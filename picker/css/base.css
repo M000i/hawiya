@@ -33,6 +33,7 @@
     background: var(--pk-color-background);
     color: var(--pk-color-on-surface);
     font-family: var(--pk-font-sans);
+    font-weight: var(--pk-font-weight-regular);
     line-height: var(--pk-leading-ar);
   }
 

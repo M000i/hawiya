@@ -72,13 +72,15 @@
       padding-block: 10px;
       padding-inline: 20px;
       font: inherit;
-      font-weight: var(--pk-font-weight-bold);
+      font-weight: var(--pk-font-weight-semibold);
       color: var(--pk-color-on-primary);
       background: var(--pk-color-primary);
       border: 0;
       border-radius: var(--pk-radius-full);
       box-shadow: var(--pk-shadow-lg);
       cursor: pointer;
+      font-size: var(--pk-font-size-base);
+      line-height: 1.4;
     }
     /* Open: the preview covers the page and scrolls on its own; the page behind keeps its place. */
     body.preview-sheet-open {
@@ -122,7 +124,7 @@
   .lang-toggle {
     flex: none;
     font: inherit;
-    font-weight: var(--pk-font-weight-bold);
+    font-weight: var(--pk-font-weight-medium);
     padding-block: 6px;
     padding-inline: 14px;
     color: var(--pk-color-on-surface);
@@ -130,6 +132,8 @@
     border: var(--pk-border-hairline) solid var(--pk-color-control-border);
     border-radius: var(--pk-radius-full);
     cursor: pointer;
+    font-size: var(--pk-font-size-sm);
+    line-height: 1.4;
   }
 
   .notice {
@@ -146,6 +150,7 @@
   .top h1 {
     margin: 0;
     font-size: var(--pk-font-size-2xl);
+    line-height: 1.35;
   }
 
   .sub {
@@ -166,8 +171,9 @@
   .group legend {
     margin: 0 0 var(--pk-space-2);
     padding: 0;
-    font-size: var(--pk-font-size-base);
+    font-size: var(--pk-font-size-lg);
     font-weight: var(--pk-font-weight-bold);
+    line-height: 1.45;
   }
 
   .group legend {
@@ -231,7 +237,8 @@
   }
 
   .identity-name {
-    font-weight: var(--pk-font-weight-bold);
+    font-weight: var(--pk-font-weight-semibold);
+    line-height: 1.5;
   }
 
   .identity-name-en {
@@ -243,7 +250,7 @@
   .identity-font {
     grid-column: 2;
     color: var(--pk-color-muted-text);
-    font-size: var(--pk-font-size-xs);
+    font-size: var(--pk-font-size-sm);
   }
 
   .identity-font {
@@ -252,22 +259,24 @@
 
   .identity-why {
     grid-column: 2;
-    font-size: var(--pk-font-size-xs);
-    font-weight: var(--pk-font-weight-semibold);
+    font-size: var(--pk-font-size-sm);
+    font-weight: var(--pk-font-weight-medium);
   }
 
   .identity-best {
     padding-inline: var(--pk-space-2);
-    font-size: 0.75rem;
-    font-weight: var(--pk-font-weight-bold);
+    font-size: var(--pk-font-size-xs);
+    font-weight: var(--pk-font-weight-semibold);
     color: var(--pk-color-on-primary);
     background: var(--pk-color-primary);
     border-radius: var(--pk-radius-full);
+    line-height: 1.5;
   }
 
   .identity-ranked {
     margin: calc(-1 * var(--pk-space-1)) 0 var(--pk-space-2);
     font-weight: var(--pk-font-weight-semibold);
+    font-size: var(--pk-font-size-sm);
   }
 
   .identity-lead {
@@ -317,6 +326,11 @@
     gap: var(--pk-space-2);
   }
 
+  .custom-color > span {
+    font-size: var(--pk-font-size-md);
+    font-weight: var(--pk-font-weight-semibold);
+  }
+
   .custom-color input {
     inline-size: 44px;
     block-size: 32px;
@@ -353,14 +367,14 @@
   .font-label {
     margin-inline-start: auto;
     color: var(--pk-color-muted-text);
-    font-size: var(--pk-font-size-xs);
+    font-size: var(--pk-font-size-sm);
     direction: ltr;
   }
 
   .note {
     margin: var(--pk-space-2) 0 0;
     color: var(--pk-color-muted-text);
-    font-size: var(--pk-font-size-xs);
+    font-size: var(--pk-font-size-sm);
   }
 
   .session-note {
@@ -391,15 +405,19 @@
   .radius-row output {
     min-inline-size: 3.5em;
     font-variant-numeric: tabular-nums;
+    font-size: var(--pk-font-size-sm);
+    font-weight: var(--pk-font-weight-medium);
   }
 
   .export-btn,
   .secondary-btn {
     font: inherit;
-    font-weight: var(--pk-font-weight-bold);
+    font-weight: var(--pk-font-weight-semibold);
     padding: 10px var(--pk-space-4);
     border-radius: var(--pk-radius-md);
     cursor: pointer;
+    font-size: var(--pk-font-size-md);
+    line-height: 1.4;
   }
 
   .export-btn {
@@ -432,6 +450,7 @@
     border-radius: var(--pk-radius-md);
     background: var(--pk-color-surface-sunken);
     border-inline-start: 4px solid var(--pk-color-muted-text);
+    font-size: var(--pk-font-size-sm);
   }
 
   .export-status[data-tone='ok'] {
@@ -451,13 +470,14 @@
   .copy-fallback {
     inline-size: 100%;
     min-block-size: var(--pk-size-copy-min);
-    font: 12px/1.5 var(--pk-font-mono);
+    font: var(--pk-font-size-xs)/1.5 var(--pk-font-mono);
     text-align: start;
   }
 
   .preview-wrap h2 {
     margin: 0 0 var(--pk-space-2);
     font-size: var(--pk-font-size-base);
+    line-height: 1.5;
   }
 
   /* The scene frame is the tool's (design system "Hawiya Design System", PreviewPanel; Migration slice 6): the
@@ -485,18 +505,24 @@
     margin-block-end: var(--pk-space-2);
   }
 
+  .field > span {
+    font-size: var(--pk-font-size-md);
+    font-weight: var(--pk-font-weight-semibold);
+  }
+
   .field input {
     font: inherit;
     padding-block: var(--pk-space-2);
     padding-inline: 10px;
     border: var(--pk-border-hairline) solid var(--pk-color-control-border);
     border-radius: var(--pk-radius-md);
+    line-height: 1.4;
   }
 
   .field-error {
     margin: 0 0 var(--pk-space-2);
     color: var(--pk-color-danger);
-    font-size: var(--pk-font-size-xs);
+    font-size: var(--pk-font-size-sm);
   }
 
   .saved-actions {
@@ -529,14 +555,14 @@
   }
 
   .saved-name {
-    font-weight: var(--pk-font-weight-bold);
+    font-weight: var(--pk-font-weight-semibold);
     overflow-wrap: anywhere;
   }
 
   .saved-meta {
     flex: 1;
     color: var(--pk-color-muted-text);
-    font-size: var(--pk-font-size-xs);
+    font-size: var(--pk-font-size-sm);
   }
 
   /* Preview header and its two keys (task 2.6). */
@@ -557,7 +583,7 @@
   .preview-close {
     margin-inline-start: auto;
     font: inherit;
-    font-weight: var(--pk-font-weight-bold);
+    font-weight: var(--pk-font-weight-semibold);
     padding-block: 6px;
     padding-inline: 14px;
     color: var(--pk-color-on-surface);
@@ -565,6 +591,8 @@
     border: var(--pk-border-hairline) solid var(--pk-color-control-border);
     border-radius: var(--pk-radius-full);
     cursor: pointer;
+    font-size: var(--pk-font-size-md);
+    line-height: 1.4;
   }
 
   .preview-controls {
@@ -590,6 +618,8 @@
     background: transparent;
     border: 0;
     cursor: pointer;
+    font-weight: var(--pk-font-weight-medium);
+    line-height: 1.4;
   }
 
   .seg button[aria-pressed='true'] {
@@ -615,11 +645,12 @@
     padding-block: var(--pk-space-0-5);
     padding-inline: 10px;
     font-size: var(--pk-font-size-xs);
-    font-weight: var(--pk-font-weight-bold);
+    font-weight: var(--pk-font-weight-semibold);
     color: var(--pk-color-on-warning-soft);
     background: var(--pk-color-warning-soft);
     border: var(--pk-border-hairline) solid var(--pk-color-warning);
     border-radius: var(--pk-radius-full);
+    line-height: 1.5;
   }
 
   /* Advanced mode: element list and galleries (task 2.9). */
@@ -654,12 +685,14 @@
   }
 
   .g-toggle-label {
-    font-weight: var(--pk-font-weight-bold);
+    font-weight: var(--pk-font-weight-semibold);
+    font-size: var(--pk-font-size-md);
+    line-height: 1.4;
   }
 
   .g-toggle-current {
     color: var(--pk-color-muted-text);
-    font-size: var(--pk-font-size-xs);
+    font-size: var(--pk-font-size-sm);
   }
 
   .g-panel {
@@ -678,12 +711,18 @@
     gap: var(--pk-space-2);
     padding: 10px;
     font: inherit;
-    font-size: var(--pk-font-size-xs);
+    font-size: var(--pk-font-size-sm);
     color: inherit;
     background: var(--pk-color-surface);
     border: var(--pk-border-strong) solid var(--pk-color-border);
     border-radius: 10px;
     cursor: pointer;
+  }
+
+  .g-card-name {
+    font-size: var(--pk-font-size-base);
+    font-weight: var(--pk-font-weight-semibold);
+    line-height: 1.5;
   }
 
   .g-card[aria-pressed='true'] {
@@ -747,6 +786,7 @@
   .g-slider-value {
     font-variant-numeric: tabular-nums;
     text-align: end;
+    font-weight: var(--pk-font-weight-medium);
   }
 
   /* Colors gallery (task 2.10). */
@@ -785,7 +825,7 @@
 
   .c-title {
     margin: 0;
-    font-weight: var(--pk-font-weight-bold);
+    font-weight: var(--pk-font-weight-semibold);
     font-size: var(--pk-font-size-sm);
   }
 
@@ -795,7 +835,8 @@
   }
 
   .c-label {
-    font-size: var(--pk-font-size-sm);
+    font-size: var(--pk-font-size-md);
+    font-weight: var(--pk-font-weight-semibold);
   }
 
   .c-row {
@@ -813,6 +854,8 @@
     padding-inline: 10px;
     border: var(--pk-border-hairline) solid var(--pk-color-control-border);
     border-radius: var(--pk-radius-md);
+    font-size: var(--pk-font-size-sm);
+    line-height: 1.4;
   }
 
   .c-text[aria-invalid='true'] {
@@ -906,7 +949,7 @@
   .f-meta,
   .f-families {
     color: var(--pk-color-muted-text);
-    font-size: 0.75rem;
+    font-size: var(--pk-font-size-sm);
   }
 
   /* Icons gallery (task 2.12). */
@@ -1061,6 +1104,7 @@
     border-inline-start: 4px solid var(--pk-color-danger);
     border-radius: var(--pk-radius-md);
     box-shadow: var(--pk-shadow-md);
+    font-size: var(--pk-font-size-sm);
   }
 
   .r-warn {
@@ -1070,6 +1114,8 @@
   .r-title {
     margin: 0;
     font-weight: var(--pk-font-weight-bold);
+    font-size: var(--pk-font-size-base);
+    line-height: 1.5;
   }
 
   .r-reasons {
@@ -1124,6 +1170,8 @@
     border: var(--pk-border-hairline) solid var(--pk-color-control-border);
     border-radius: 6px;
     cursor: pointer;
+    font-weight: var(--pk-font-weight-medium);
+    line-height: 1.4;
   }
 
   .r-apply {
@@ -1146,6 +1194,7 @@
   .gd-heading {
     margin: 0 0 var(--pk-space-1);
     font-size: var(--pk-font-size-base);
+    line-height: 1.5;
   }
 
   .gd-heading:focus,
@@ -1161,7 +1210,7 @@
   .gd-label {
     margin: 0 0 6px;
     font-size: var(--pk-font-size-sm);
-    font-weight: var(--pk-font-weight-bold);
+    font-weight: var(--pk-font-weight-semibold);
   }
 
   .gd-options {
@@ -1180,6 +1229,8 @@
     border: var(--pk-border-hairline) solid var(--pk-color-control-border);
     border-radius: var(--pk-radius-full);
     cursor: pointer;
+    font-weight: var(--pk-font-weight-medium);
+    line-height: 1.4;
   }
 
   .gd-option[aria-pressed='true'] {
@@ -1193,6 +1244,8 @@
     align-items: center;
     gap: var(--pk-space-2);
     font-size: var(--pk-font-size-sm);
+    font-weight: var(--pk-font-weight-medium);
+    line-height: 1.4;
   }
 
   .gd-nav {
@@ -1205,6 +1258,12 @@
   .gd-done {
     margin: 0;
     font-weight: var(--pk-font-weight-bold);
+    font-size: var(--pk-font-size-sm);
+  }
+
+  #guided-progress {
+    font-weight: var(--pk-font-weight-medium);
+    font-variant-numeric: tabular-nums;
   }
 
   .gd-note:empty {
@@ -1226,8 +1285,8 @@
   .g-auto {
     padding-block: var(--pk-space-0-5);
     padding-inline: var(--pk-space-2);
-    font-size: 0.75rem;
-    font-weight: var(--pk-font-weight-regular);
+    font-size: var(--pk-font-size-xs);
+    font-weight: var(--pk-font-weight-semibold);
     color: var(--pk-color-on-info-soft);
     background: var(--pk-color-info-soft);
     border-radius: var(--pk-radius-full);
@@ -1236,9 +1295,11 @@
   .g-fit {
     padding-block: var(--pk-space-0-5);
     padding-inline: var(--pk-space-2);
-    font-size: 0.75rem;
+    font-size: var(--pk-font-size-xs);
     color: var(--pk-color-on-success-soft);
     background: var(--pk-color-success-soft);
     border-radius: var(--pk-radius-full);
+    font-weight: var(--pk-font-weight-semibold);
+    line-height: 1.5;
   }
 }
