@@ -47,6 +47,9 @@
     --pk-color-warning-border: light-dark(#fcd34d, #b45309);
     --pk-color-on-warning-soft: light-dark(#92400e, #fde68a);
     --pk-color-danger: light-dark(#b91c1c, #f87171);
+    /* The danger fill and its text, read by the review tool (its blocked and failed messages), at its values. */
+    --pk-color-danger-soft: light-dark(#fee2e2, #7f1d1d);
+    --pk-color-on-danger-soft: light-dark(#991b1b, #fecaca);
 
     /* A 1px inner edge so pale ramp steps keep their shape */
     --pk-color-swatch-inset: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.16));

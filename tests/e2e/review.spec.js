@@ -372,3 +372,58 @@ test('every published template draws in the four states without errors or overfl
     fs.rmSync(L.dir, { recursive: true, force: true });
   }
 });
+
+// Migration slice 5 (design system "Hawiya Design System"): the review page paints with the picker's shared tokens
+// and fonts, and follows the device's light or dark setting like the picker; its specimen grounds stay fixed.
+test('the review page uses the picker’s shared colours and fonts, light and dark', async ({ page }) => {
+  const L = library();
+  const s = await start(L.lib);
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && !/fonts\.g|net::/.test(m.text()) && errors.push(m.text()));
+  await page.route('https://fonts.googleapis.com/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/css', body: '' })
+  );
+  const look = () =>
+    page.evaluate(async () => {
+      await document.fonts.ready;
+      const cs = (sel) => getComputedStyle(document.querySelector(sel));
+      return {
+        page: cs('body').backgroundColor,
+        text: cs('body').color,
+        card: cs('.r-card').backgroundColor,
+        font: document.fonts.check('16px pk-sans-arabic', 'مراجعة'),
+        family: cs('body').fontFamily.split(',')[0]
+      };
+    });
+  try {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto(s.url);
+    await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
+    expect(await look()).toEqual({
+      page: 'rgb(246, 247, 249)',
+      text: 'rgb(17, 24, 39)',
+      card: 'rgb(255, 255, 255)',
+      font: true,
+      family: 'pk-sans'
+    });
+    await page.emulateMedia({ colorScheme: 'dark' });
+    expect(await look()).toEqual({
+      page: 'rgb(20, 20, 20)',
+      text: 'rgb(239, 239, 239)',
+      card: 'rgb(28, 28, 28)',
+      font: true,
+      family: 'pk-sans'
+    });
+    // The shadow samples keep their fixed light ground on a dark page.
+    await page.locator('.r-tab[data-element="shadows"]').click();
+    await expect(page.locator('.r-shadows[data-mode="light"]').first()).toHaveCSS(
+      'background-color',
+      'rgb(244, 244, 245)'
+    );
+    expect(errors).toEqual([]);
+  } finally {
+    s.child.kill();
+    fs.rmSync(L.dir, { recursive: true, force: true });
+  }
+});

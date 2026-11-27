@@ -1,34 +1,23 @@
+/*
+ * The review page paints with the picker's shared tokens (picker/css/tokens.css, linked first), so the two follow
+ * the same colours and fonts, light and dark (design system "Hawiya Design System", Migration slice 5). The --r-
+ * names stay as aliases, so the rules below read as before. Only the fixed light and dark specimen grounds of the
+ * shadow and icon samples write their own colours: they show an identity on a set ground, whatever the device.
+ */
 :root {
-  --r-bg: #f7f7f8;
-  --r-surface: #ffffff;
-  --r-text: #18181b;
-  --r-muted: #52525b;
-  --r-border: #d4d4d8;
-  --r-accent: #1d4ed8;
-  --r-ok: #166534;
-  --r-ok-bg: #dcfce7;
-  --r-draft: #92400e;
-  --r-draft-bg: #fef3c7;
-  --r-bad: #991b1b;
-  --r-bad-bg: #fee2e2;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --r-bg: #18181b;
-    --r-surface: #27272a;
-    --r-text: #f4f4f5;
-    --r-muted: #d4d4d8;
-    --r-border: #52525b;
-    --r-accent: #93c5fd;
-    --r-ok: #bbf7d0;
-    --r-ok-bg: #14532d;
-    --r-draft: #fde68a;
-    --r-draft-bg: #78350f;
-    --r-bad: #fecaca;
-    --r-bad-bg: #7f1d1d;
-    color-scheme: dark;
-  }
+  --r-bg: var(--pk-color-background);
+  --r-surface: var(--pk-color-surface);
+  --r-text: var(--pk-color-on-surface);
+  --r-muted: var(--pk-color-muted-text);
+  --r-border: var(--pk-color-control-border);
+  --r-accent: var(--pk-color-focus-ring);
+  --r-ok: var(--pk-color-on-success-soft);
+  --r-ok-bg: var(--pk-color-success-soft);
+  --r-draft: var(--pk-color-on-warning-soft);
+  --r-draft-bg: var(--pk-color-warning-soft);
+  --r-bad: var(--pk-color-on-danger-soft);
+  --r-bad-bg: var(--pk-color-danger-soft);
+  color-scheme: light dark;
 }
 * {
   box-sizing: border-box;
@@ -37,7 +26,7 @@ body {
   margin: 0;
   padding-block: 16px 48px;
   padding-inline: 16px;
-  font-family: system-ui, sans-serif;
+  font-family: var(--pk-font-sans);
   line-height: 1.6;
   background: var(--r-bg);
   color: var(--r-text);
@@ -149,7 +138,7 @@ body {
 .r-id {
   direction: ltr;
   unicode-bidi: isolate;
-  font-family: ui-monospace, monospace;
+  font-family: var(--pk-font-mono);
 }
 .r-status {
   padding-block: 0;

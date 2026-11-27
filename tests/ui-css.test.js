@@ -35,6 +35,26 @@ test('colours, shadows and font families are written only in tokens.css; the res
   }
 });
 
+test('the review tool paints with the shared tokens; only its fixed specimen grounds write colours', () => {
+  const review = css('tools/review/review.css');
+  // The light and dark grounds of the shadow and icon samples, fixed whatever the device (Migration slice 5).
+  const SPECIMEN = new Set(['#ffffff', '#f4f4f5', '#e4e4e7', '#27272a', '#18181b']);
+  for (const line of review.split('\n').filter((l) => COLOR_LITERAL.test(l))) {
+    assert.doesNotMatch(line, /\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(|\b(white|black)\b/, line);
+    for (const hex of line.match(/#[0-9a-fA-F]{3,8}\b/g) || []) assert.ok(SPECIMEN.has(hex.toLowerCase()), line);
+  }
+  assert.doesNotMatch(
+    review,
+    /font-family\s*:(?!\s*var\(--pk-font-)/,
+    'review.css: font families come from --pk-font-*'
+  );
+  for (const n of declaredIn(review)) assert.match(n, /^--r-/, `review.css declares only its --r- aliases, not ${n}`);
+  const declared = new Set(declaredIn(css('picker/css/tokens.css')));
+  for (const n of usedIn(review).filter((u) => u.startsWith('--pk-')))
+    assert.ok(declared.has(n), `review.css reads ${n}, which tokens.css does not declare`);
+  assert.match(read('tools/review/index.html'), /href="\/picker\/css\/tokens\.css"[^]*href="review\.css"/);
+});
+
 test('picker/css declares only --pk- tokens (plus the fonts gallery --f-size), and every one it reads exists and is used', () => {
   const all = PICKER_CSS.map(css).join('\n');
   const declared = new Set(declaredIn(all));
@@ -44,6 +64,8 @@ test('picker/css declares only --pk- tokens (plus the fonts gallery --f-size), a
     if (n === '--f-adjust') continue; // set by fonts.js on each specimen
     assert.ok(declared.has(n), `${n} is read but never declared`);
   }
+  // tokens.css is shared with the review tool, so a token it alone reads counts as read.
+  for (const n of usedIn(css('tools/review/review.css'))) used.add(n);
   for (const n of declaredIn(css('picker/css/tokens.css'))) assert.ok(used.has(n), `${n} is declared but never read`);
 });
 

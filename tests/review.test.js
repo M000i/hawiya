@@ -271,6 +271,18 @@ test(
       assert.match(r.text, /review\.js/);
       r = await request(s, { path: '/picker/js/core/color.js' });
       assert.equal(r.status, 200);
+      // The shared tokens and the page's own fonts (Migration slice 5), from the same origin only.
+      assert.match(
+        (await request(s, { path: '/' })).headers['content-security-policy'],
+        /font-src 'self' https:\/\/fonts\.gstatic\.com;/
+      );
+      r = await request(s, { path: '/picker/css/tokens.css' });
+      assert.equal(r.status, 200);
+      assert.match(r.headers['content-type'], /^text\/css/);
+      r = await request(s, { path: '/picker/fonts/IBMPlexSansArabic-Regular.woff2' });
+      assert.equal(r.status, 200);
+      assert.equal(r.headers['content-type'], 'font/woff2');
+      assert.equal((await request(s, { path: '/picker/fonts/license.txt' })).status, 404);
       for (const p of [
         '/../library/elements/radius.json',
         '/picker/../tools/review-server.js',
