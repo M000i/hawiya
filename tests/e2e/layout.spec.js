@@ -368,3 +368,33 @@ test('the line is at 760 px: 760 is wide (pinned preview, no button), 759 is nar
   expect(await at(760)).toEqual({ position: 'sticky', columns: 2, button: false });
   expect(await at(759)).toEqual({ position: 'static', columns: 1, button: true });
 });
+
+test('the choices column is never narrower than 340 px on a wide screen, and grows with large screens up to 400 px', async ({
+  page
+}) => {
+  // Owner's choice (design system "Hawiya Design System", column width): the same 340 px as before up to about
+  // 1130 px of screen, then 30% of the screen, at most 400 px.
+  await start(page);
+  const widths = {};
+  for (const lang of ['ar', 'en']) {
+    if (lang === 'en') await page.locator('#lang-toggle').click();
+    for (const width of [800, 1100, 1200, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      widths[`${lang} ${width}`] = await page.evaluate(() =>
+        Math.round(document.getElementById('controls').getBoundingClientRect().width)
+      );
+    }
+  }
+  expect(widths).toEqual({
+    'ar 800': 340,
+    'ar 1100': 340,
+    'ar 1200': 360,
+    'ar 1440': 400,
+    'ar 1920': 400,
+    'en 800': 340,
+    'en 1100': 340,
+    'en 1200': 360,
+    'en 1440': 400,
+    'en 1920': 400
+  });
+});

@@ -103,7 +103,9 @@
     --pk-z-sheet: 30;
 
     /* Sizes */
-    --pk-size-column: minmax(260px, 340px);
+    /* The controls column: never narrower than before, wider on large screens (owner's choice): 340px up to about
+       1130px of screen, then 30% of the screen up to 400px. */
+    --pk-size-column: minmax(260px, clamp(340px, 30vw, 400px));
     --pk-size-swatch: 36px;
     --pk-size-sample: 44px;
     --pk-size-slider-output: 4.5em;
