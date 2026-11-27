@@ -18,7 +18,7 @@ own license. The full text of every license follows the list.
 | [DaisyUI](https://github.com/saadeghi/daisyui) | MIT | Color values from its themes (packages/daisyui/src/themes). |
 | [Catppuccin](https://github.com/catppuccin/palette) | MIT | Accent colors of its Latte flavor (palette.json). |
 | [Primer Primitives](https://github.com/primer/primitives) | MIT | Color values from its light base scales (src/tokens/base/color/light/light.json5). |
-| [IBM Plex](https://github.com/IBM/plex) | OFL-1.1 | Font, served by Google Fonts. |
+| [IBM Plex](https://github.com/IBM/plex) | OFL-1.1 | Font, served by Google Fonts. The tool's own page also ships IBM Plex Sans Arabic, IBM Plex Sans (Latin1 split) and IBM Plex Mono (Latin1 split) as unchanged files from IBM's packages, in picker/fonts/ with their license. |
 | [Noto Arabic](https://github.com/notofonts/arabic) | OFL-1.1 | Font, served by Google Fonts. |
 | [Noto Sans](https://github.com/notofonts/latin-greek-cyrillic) | OFL-1.1 | Font, served by Google Fonts. |
 | [Cairo](https://github.com/Gue3bara/Cairo) | OFL-1.1 | Font, served by Google Fonts. |
@@ -169,7 +169,7 @@ Copyright (c) 2018 GitHub Inc.
 
 - Repository: https://github.com/IBM/plex
 - License: SIL Open Font License 1.1 (`OFL-1.1`), read from https://github.com/IBM/plex/blob/master/LICENSE.txt on 2026-11-16
-- Used for: Font, served by Google Fonts.
+- Used for: Font, served by Google Fonts. The tool's own page also ships IBM Plex Sans Arabic, IBM Plex Sans (Latin1 split) and IBM Plex Mono (Latin1 split) as unchanged files from IBM's packages, in picker/fonts/ with their license.
 
 ```text
 Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"

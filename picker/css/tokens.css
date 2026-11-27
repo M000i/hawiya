@@ -52,9 +52,9 @@
     --pk-shadow-md: 0 2px 8px rgb(0 0 0 / 0.08);
     --pk-shadow-lg: 0 4px 14px rgb(17 24 39 / 30%);
 
-    /* Font families */
-    --pk-font-sans: system-ui, sans-serif;
-    --pk-font-mono: ui-monospace, monospace;
+    /* Font families: the faces below first, then the system's own */
+    --pk-font-sans: 'pk-sans', 'pk-sans-arabic', system-ui, sans-serif;
+    --pk-font-mono: 'pk-mono', ui-monospace, monospace;
 
     /* Text sizes (rem keeps the reader's own browser text size; 1rem = 16px) and weights */
     --pk-font-size-xs: 0.8125rem;
@@ -107,5 +107,68 @@
     --pk-size-fab-room: 88px;
     --pk-size-copy-min: 160px;
     --pk-size-rules-max: 45vh;
+  }
+
+  /*
+   * The interface fonts ship with the page: IBM Plex Sans Arabic, IBM Plex Sans and IBM Plex Mono, unchanged files
+   * from IBM's own packages (SIL OFL 1.1, licence in picker/fonts/license.txt; listed in THIRD_PARTY_NOTICES.md).
+   * They carry their own family names (pk-*), so they never mix with the identity fonts the preview loads from
+   * Google Fonts under the real names. The Latin files are IBM's Latin1 split; a character they lack falls through to
+   * pk-sans-arabic, which also draws Latin. Without the files (a page opened as a file in Chrome) the system font
+   * draws the page, as before.
+   */
+  @font-face {
+    font-family: 'pk-sans-arabic';
+    src: url('../fonts/IBMPlexSansArabic-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'pk-sans-arabic';
+    src: url('../fonts/IBMPlexSansArabic-Medium.woff2') format('woff2');
+    font-weight: 500;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'pk-sans-arabic';
+    src: url('../fonts/IBMPlexSansArabic-SemiBold.woff2') format('woff2');
+    font-weight: 600;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'pk-sans-arabic';
+    src: url('../fonts/IBMPlexSansArabic-Bold.woff2') format('woff2');
+    font-weight: 700;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'pk-sans';
+    src: url('../fonts/IBMPlexSans-Regular-Latin1.woff2') format('woff2');
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'pk-sans';
+    src: url('../fonts/IBMPlexSans-Medium-Latin1.woff2') format('woff2');
+    font-weight: 500;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'pk-sans';
+    src: url('../fonts/IBMPlexSans-SemiBold-Latin1.woff2') format('woff2');
+    font-weight: 600;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'pk-sans';
+    src: url('../fonts/IBMPlexSans-Bold-Latin1.woff2') format('woff2');
+    font-weight: 700;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'pk-mono';
+    src: url('../fonts/IBMPlexMono-Regular-Latin1.woff2') format('woff2');
+    font-weight: 400;
+    font-display: swap;
   }
 }

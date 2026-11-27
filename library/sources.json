@@ -122,7 +122,7 @@
     "copyright": [
       "Copyright © 2017 IBM Corp. with Reserved Font Name \"Plex\""
     ],
-    "use": "Font, served by Google Fonts.",
+    "use": "Font, served by Google Fonts. The tool's own page also ships IBM Plex Sans Arabic, IBM Plex Sans (Latin1 split) and IBM Plex Mono (Latin1 split) as unchanged files from IBM's packages, in picker/fonts/ with their license.",
     "fonts": [
       "IBM Plex Sans",
       "IBM Plex Sans Arabic",
