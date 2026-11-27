@@ -938,8 +938,9 @@
     border-radius: 6px;
   }
 
-  /* Meanings in the identity's mirror list turn around in right-to-left text (R-093). */
-  [dir='rtl'] .hw-icon[data-mirror='true'] svg {
+  /* Meanings in the identity's mirror list turn around in right-to-left text (R-093). :dir() follows the icon's own
+     direction, so an icon inside a left-to-right island is not turned. The transform stays (icons.spec.js reads it). */
+  .hw-icon[data-mirror='true']:dir(rtl) svg {
     transform: scaleX(-1);
   }
 
