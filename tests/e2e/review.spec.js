@@ -401,8 +401,8 @@ test('the review page uses the picker’s shared colours and fonts, light and da
     await page.goto(s.url);
     await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
     expect(await look()).toEqual({
-      page: 'rgb(246, 247, 249)',
-      text: 'rgb(17, 24, 39)',
+      page: 'rgb(246, 246, 246)',
+      text: 'rgb(20, 20, 20)',
       card: 'rgb(255, 255, 255)',
       font: true,
       family: 'pk-sans'

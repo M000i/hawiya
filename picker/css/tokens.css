@@ -2,8 +2,9 @@
  * The tool's own tokens (design system "Hawiya Design System"). Every value the page's CSS paints with lives here,
  * under the design system's names; the other stylesheets only read them.
  *
- * Today these hold the page's current values, so the page looks exactly as before. The restyle the owner approves
- * (section Migration, step 7) changes values here, not names.
+ * The restyle (section Migration, step 7) changes values here, not names, one part at a time with the owner's OK.
+ * Colours are the design system's since step 7a: neutral grays with no hue, a control edge of 3:1 or more, and
+ * lighter hairlines for containers. Sizes are still the page's earlier values until their own part.
  *
  * Every name starts with --pk-: the preview's shadow roots inherit the page's custom properties, and --color-*,
  * --space-*, --radius-*, --font-* and friends belong to the identity being previewed.
@@ -16,20 +17,20 @@
 @layer tokens {
   :root {
     /* Grounds */
-    --pk-color-background: light-dark(#f6f7f9, #141414);
+    --pk-color-background: light-dark(#f6f6f6, #141414);
     --pk-color-surface: light-dark(#ffffff, #1c1c1c);
-    --pk-color-surface-sunken: light-dark(#f6f7f9, #141414);
+    --pk-color-surface-sunken: light-dark(#efefef, #141414);
 
     /* Text */
-    --pk-color-on-surface: light-dark(#111827, #efefef);
-    --pk-color-muted-text: light-dark(#4b5563, #a3a3a3);
+    --pk-color-on-surface: light-dark(#141414, #efefef);
+    --pk-color-muted-text: light-dark(#525252, #a3a3a3);
 
     /* Edges: containers and cards at rest; edges that identify a control */
-    --pk-color-border: light-dark(#d1d5db, #303030);
-    --pk-color-control-border: light-dark(#d1d5db, #737373);
+    --pk-color-border: light-dark(#e2e2e2, #303030);
+    --pk-color-control-border: light-dark(#858585, #737373);
 
     /* The one action and selection colour, and what sits on it */
-    --pk-color-primary: light-dark(#111827, #efefef);
+    --pk-color-primary: light-dark(#141414, #efefef);
     --pk-color-on-primary: light-dark(#ffffff, #141414);
 
     /* Focus, and the four tones */
@@ -38,25 +39,23 @@
     --pk-color-info-soft: light-dark(#dbeafe, #1d2a4e);
     --pk-color-on-info-soft: light-dark(#1e3a8a, #dbeafe);
     --pk-color-success: light-dark(#15803d, #4ade80);
-    --pk-color-success-soft: light-dark(#d1fae5, #183524);
-    --pk-color-on-success-soft: light-dark(#065f46, #bbf7d0);
+    --pk-color-success-soft: light-dark(#dcfce7, #183524);
+    --pk-color-on-success-soft: light-dark(#166534, #bbf7d0);
     --pk-color-warning: light-dark(#b45309, #fbbf24);
     --pk-color-warning-soft: light-dark(#fef3c7, #452716);
-    /* Today's second, lighter warning fill (the session note); the restyle merges it into warning-soft. */
-    --pk-color-warning-softer: light-dark(#fffbeb, #452716);
     --pk-color-warning-border: light-dark(#fcd34d, #b45309);
     --pk-color-on-warning-soft: light-dark(#92400e, #fde68a);
     --pk-color-danger: light-dark(#b91c1c, #f87171);
-    /* The danger fill and its text, read by the review tool (its blocked and failed messages), at its values. */
-    --pk-color-danger-soft: light-dark(#fee2e2, #7f1d1d);
+    /* The danger fill and its text (the review tool's blocked and failed messages). */
+    --pk-color-danger-soft: light-dark(#fee2e2, #491c1c);
     --pk-color-on-danger-soft: light-dark(#991b1b, #fecaca);
 
     /* A 1px inner edge so pale ramp steps keep their shape */
-    --pk-color-swatch-inset: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.16));
+    --pk-color-swatch-inset: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.16));
 
     /* Shadows: only on layers that float over content (dark values below: light-dark() takes colours only) */
-    --pk-shadow-md: 0 2px 8px rgb(0 0 0 / 0.08);
-    --pk-shadow-lg: 0 4px 14px rgb(17 24 39 / 30%);
+    --pk-shadow-md: 0 2px 8px rgb(20 20 20 / 0.08), 0 1px 2px rgb(20 20 20 / 0.06);
+    --pk-shadow-lg: 0 4px 14px rgb(20 20 20 / 0.3);
 
     /* Font families: the faces below first, then the system's own */
     --pk-font-sans: 'pk-sans', 'pk-sans-arabic', system-ui, sans-serif;

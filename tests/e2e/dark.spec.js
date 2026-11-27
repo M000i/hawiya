@@ -1,5 +1,5 @@
 // The tool's own page follows the device's light or dark setting (owner's choice, design system "Hawiya Design
-// System"): light stays as it was, dark turns every ground, text and edge dark, and in dark the tool's own text
+// System"): light and dark each take the design system's values (step 7a), and in dark the tool's own text
 // still reaches WCAG AA in both languages. The preview keeps its own light/dark switch.
 'use strict';
 const { test, expect } = require('@playwright/test');
@@ -29,8 +29,8 @@ test('the page follows the device: light stays light, dark turns dark', async ({
   await start(page, 'light');
   expect(await grounds(page)).toEqual({
     scheme: 'light dark',
-    page: 'rgb(246, 247, 249)',
-    text: 'rgb(17, 24, 39)',
+    page: 'rgb(246, 246, 246)',
+    text: 'rgb(20, 20, 20)',
     group: 'rgb(255, 255, 255)'
   });
   await page.emulateMedia({ colorScheme: 'dark' });

@@ -374,7 +374,7 @@
 
   .session-note[data-tone='warn'] {
     color: var(--pk-color-on-warning-soft);
-    background: var(--pk-color-warning-softer);
+    background: var(--pk-color-warning-soft);
     border-color: var(--pk-color-warning-border);
   }
 

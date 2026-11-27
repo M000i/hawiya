@@ -202,7 +202,7 @@ test('the preview frame is the tool’s: one edge for every identity, light and 
       };
     });
   for (const [scheme, edge] of [
-    ['light', 'rgb(209, 213, 219)'],
+    ['light', 'rgb(226, 226, 226)'],
     ['dark', 'rgb(48, 48, 48)']
   ]) {
     await page.emulateMedia({ colorScheme: scheme });
