@@ -17,7 +17,7 @@
   var STAGE =
     ':host{display:block;inline-size:100%}' +
     '.c-stage{display:flex;align-items:center;justify-content:center;box-sizing:border-box;inline-size:100%;' +
-    'min-block-size:64px;padding:12px;border-radius:8px;pointer-events:none;' +
+    'min-block-size:64px;padding:12px;border-radius:inherit;pointer-events:none;' +
     'background:var(--color-background);color:var(--color-on-surface);font-family:var(--font-body)}' +
     '.c-stage>*{max-inline-size:100%;box-sizing:border-box;text-align:start}' +
     // The page's «reduce motion» rule does not reach inside this shadow root (task 2.22).

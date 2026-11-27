@@ -179,3 +179,51 @@ test('the brand name in the scene is the identity name, shown as text', async ({
   });
   expect(logo).toEqual({ text: 'متجر & ورد', children: 0 });
 });
+
+// Migration slice 6 (design system "Hawiya Design System", PreviewPanel): the frame around the scene is the tool's,
+// on the host element, the same for every identity, and it follows the page's light or dark; the scene keeps its
+// own colour scheme and draws no frame of its own. The gallery samples take their corner from the host too.
+test('the preview frame is the tool’s: one edge for every identity, light and dark', async ({ page }) => {
+  await page.route('https://fonts.googleapis.com/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/css', body: '' })
+  );
+  const frame = () =>
+    page.evaluate(() => {
+      const host = document.getElementById('preview');
+      const wrap = host.shadowRoot.querySelector('.scene');
+      const h = getComputedStyle(host);
+      return {
+        edge: h.borderTopColor,
+        width: h.borderTopWidth,
+        corner: h.borderTopLeftRadius,
+        clips: h.overflowX,
+        sceneEdge: getComputedStyle(wrap).borderTopWidth,
+        sceneScheme: getComputedStyle(wrap).colorScheme
+      };
+    });
+  for (const [scheme, edge] of [
+    ['light', 'rgb(209, 213, 219)'],
+    ['dark', 'rgb(48, 48, 48)']
+  ]) {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.goto(PAGE);
+    for (const i of [0, 1]) {
+      await page.locator('.identity-card').nth(i).click();
+      for (const mode of ['light', 'dark']) {
+        await page.locator(`[data-preview-mode="${mode}"]`).click();
+        expect([scheme, i, mode, await frame()]).toEqual([
+          scheme,
+          i,
+          mode,
+          { edge, width: '1px', corner: '12px', clips: 'hidden', sceneEdge: '0px', sceneScheme: mode }
+        ]);
+      }
+    }
+  }
+  await page.locator('[data-element="buttons"] > .g-toggle').click();
+  const sample = page.locator('#g-panel-buttons .c-sample').first();
+  await expect(sample).toHaveCSS('border-top-left-radius', '8px');
+  expect(
+    await sample.evaluate((h) => getComputedStyle(h.shadowRoot.querySelector('.c-stage')).borderTopLeftRadius)
+  ).toBe('8px');
+});

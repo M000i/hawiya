@@ -23,8 +23,9 @@
     ':host { all: initial; display: block; }',
     '.scene { box-sizing: border-box; min-block-size: 100%; container-type: inline-size; font-family: var(--font-body); font-size: var(--sc-body);',
     '  line-height: var(--line-height); color: var(--color-on-surface); background: var(--color-background);',
-    '  border: 1px solid var(--color-border); border-radius: 12px; overflow: hidden;',
-    // Rules the tool puts on the host element itself win over :host, so the scene resets what it would inherit.
+    // The frame (edge, corner, clipping) is the tool's, on the host element (picker.css .preview); nothing here
+    // reads a --pk- name. Rules the tool puts on the host element itself win over :host, so the scene resets what
+    // it would inherit.
     '  font-style: normal; font-weight: 400; letter-spacing: normal; word-spacing: normal; text-transform: none;',
     '  text-align: start; text-indent: 0; white-space: normal; visibility: visible; }',
     '.scene *, .scene *::before, .scene *::after { box-sizing: border-box; }',

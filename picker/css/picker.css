@@ -460,8 +460,18 @@
     font-size: var(--pk-font-size-base);
   }
 
+  /* The scene frame is the tool's (design system "Hawiya Design System", PreviewPanel; Migration slice 6): the
+     tool's edge and corner around the identity's scene, the same whatever identity is shown. It clips, as the scene
+     did before: parts of a scene with their own fill (the dashboard's side bar, the form's head) reach the
+     corners. No focusable part of a scene sits within reach of the edge, so no focus ring is cut.
+     The shadow root's :host { all: initial } would reset color-scheme too, and the edge would then always take its
+     light value; the frame follows the page instead. The scene inside sets its own (preview.js). */
   .preview {
     display: block;
+    color-scheme: inherit;
+    border: var(--pk-border-hairline) solid var(--pk-color-border);
+    border-radius: var(--pk-radius-lg);
+    overflow: hidden;
   }
 
   /* Storage notice and the saved identities panel (task 2.5). */
@@ -986,9 +996,11 @@
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   }
 
+  /* The sample's corner is the tool's; the stage inside its shadow root takes it (border-radius: inherit). */
   .c-sample {
     display: block;
     inline-size: 100%;
+    border-radius: var(--pk-radius-md);
   }
 
   /* Modes: the identity's light and dark backgrounds, the default one marked. */
