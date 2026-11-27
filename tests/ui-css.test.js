@@ -67,6 +67,18 @@ test('every picker/css file names the same layers first and puts every rule in a
   }
 });
 
+test('every colour and shadow token has a dark value: the page follows the device', () => {
+  const tokens = css('picker/css/tokens.css');
+  const root = /:root\s*\{([^}]*)\}/.exec(tokens)[1];
+  for (const m of root.matchAll(/(--pk-color-[\w-]+)\s*:\s*([^;]+);/g))
+    assert.match(m[2].trim(), /^light-dark\(.+,.+\)$/, `${m[1]} needs light-dark(light, dark)`);
+  const dark = /@media \(prefers-color-scheme: dark\)\s*\{\s*:root\s*\{([^}]*)\}/.exec(tokens);
+  assert.ok(dark, 'tokens.css has a dark block for the shadows');
+  for (const m of root.matchAll(/(--pk-shadow-[\w-]+)\s*:/g))
+    assert.ok(dark[1].includes(m[1] + ':'), `${m[1]} in dark`);
+  assert.match(css('picker/css/base.css'), /color-scheme:\s*light dark/);
+});
+
 test('the room kept inside scroll boxes holds the whole focus ring (width + offset + 1px)', () => {
   const tokens = css('picker/css/tokens.css');
   const px = (name) => Number((new RegExp(`${name}:\\s*([0-9.]+)px`).exec(tokens) || [])[1]);

@@ -23,8 +23,9 @@
 }
 
 @layer base {
+  /* The page follows the device's light or dark setting (owner's choice); the tokens hold both values. */
   :root {
-    color-scheme: light;
+    color-scheme: light dark;
   }
 
   body {

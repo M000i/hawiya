@@ -7,48 +7,51 @@
  *
  * Every name starts with --pk-: the preview's shadow roots inherit the page's custom properties, and --color-*,
  * --space-*, --radius-*, --font-* and friends belong to the identity being previewed.
+ *
+ * Light and dark (owner's choice: the page follows the device). Every colour is light-dark(light, dark); base.css
+ * sets color-scheme: light dark, so the device's setting picks one. The preview keeps its own light/dark switch.
  */
 @layer tokens, reset, base, layout, components, utilities;
 
 @layer tokens {
   :root {
     /* Grounds */
-    --pk-color-background: #f6f7f9;
-    --pk-color-surface: #ffffff;
-    --pk-color-surface-sunken: #f6f7f9;
+    --pk-color-background: light-dark(#f6f7f9, #141414);
+    --pk-color-surface: light-dark(#ffffff, #1c1c1c);
+    --pk-color-surface-sunken: light-dark(#f6f7f9, #141414);
 
     /* Text */
-    --pk-color-on-surface: #111827;
-    --pk-color-muted-text: #4b5563;
+    --pk-color-on-surface: light-dark(#111827, #efefef);
+    --pk-color-muted-text: light-dark(#4b5563, #a3a3a3);
 
     /* Edges: containers and cards at rest; edges that identify a control */
-    --pk-color-border: #d1d5db;
-    --pk-color-control-border: #d1d5db;
+    --pk-color-border: light-dark(#d1d5db, #303030);
+    --pk-color-control-border: light-dark(#d1d5db, #737373);
 
     /* The one action and selection colour, and what sits on it */
-    --pk-color-primary: #111827;
-    --pk-color-on-primary: #ffffff;
+    --pk-color-primary: light-dark(#111827, #efefef);
+    --pk-color-on-primary: light-dark(#ffffff, #141414);
 
     /* Focus, and the four tones */
-    --pk-color-focus-ring: #1d4ed8;
-    --pk-color-info: #1d4ed8;
-    --pk-color-info-soft: #dbeafe;
-    --pk-color-on-info-soft: #1e3a8a;
-    --pk-color-success: #15803d;
-    --pk-color-success-soft: #d1fae5;
-    --pk-color-on-success-soft: #065f46;
-    --pk-color-warning: #b45309;
-    --pk-color-warning-soft: #fef3c7;
+    --pk-color-focus-ring: light-dark(#1d4ed8, #93c5fd);
+    --pk-color-info: light-dark(#1d4ed8, #93c5fd);
+    --pk-color-info-soft: light-dark(#dbeafe, #1d2a4e);
+    --pk-color-on-info-soft: light-dark(#1e3a8a, #dbeafe);
+    --pk-color-success: light-dark(#15803d, #4ade80);
+    --pk-color-success-soft: light-dark(#d1fae5, #183524);
+    --pk-color-on-success-soft: light-dark(#065f46, #bbf7d0);
+    --pk-color-warning: light-dark(#b45309, #fbbf24);
+    --pk-color-warning-soft: light-dark(#fef3c7, #452716);
     /* Today's second, lighter warning fill (the session note); the restyle merges it into warning-soft. */
-    --pk-color-warning-softer: #fffbeb;
-    --pk-color-warning-border: #fcd34d;
-    --pk-color-on-warning-soft: #92400e;
-    --pk-color-danger: #b91c1c;
+    --pk-color-warning-softer: light-dark(#fffbeb, #452716);
+    --pk-color-warning-border: light-dark(#fcd34d, #b45309);
+    --pk-color-on-warning-soft: light-dark(#92400e, #fde68a);
+    --pk-color-danger: light-dark(#b91c1c, #f87171);
 
     /* A 1px inner edge so pale ramp steps keep their shape */
-    --pk-color-swatch-inset: rgb(0 0 0 / 0.08);
+    --pk-color-swatch-inset: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.16));
 
-    /* Shadows: only on layers that float over content */
+    /* Shadows: only on layers that float over content (dark values below: light-dark() takes colours only) */
     --pk-shadow-md: 0 2px 8px rgb(0 0 0 / 0.08);
     --pk-shadow-lg: 0 4px 14px rgb(17 24 39 / 30%);
 
@@ -107,6 +110,14 @@
     --pk-size-fab-room: 88px;
     --pk-size-copy-min: 160px;
     --pk-size-rules-max: 45vh;
+  }
+
+  /* Shadows in dark: darker and tighter, so floating layers still lift off the dark ground. */
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --pk-shadow-md: 0 2px 8px rgb(0 0 0 / 0.6);
+      --pk-shadow-lg: 0 4px 14px rgb(0 0 0 / 0.7);
+    }
   }
 
   /*

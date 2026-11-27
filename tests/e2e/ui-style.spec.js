@@ -91,13 +91,16 @@ const STATES = [
   { name: 'en-1440', width: 1440, height: 900, lang: 'en' },
   { name: 'ar-375', width: 375, height: 800, lang: 'ar' },
   { name: 'en-375', width: 375, height: 800, lang: 'en' },
-  { name: 'ar-375-sheet', width: 375, height: 800, lang: 'ar', sheet: true }
+  { name: 'ar-375-sheet', width: 375, height: 800, lang: 'ar', sheet: true },
+  // The device set to dark: the page follows it.
+  { name: 'ar-1440-dark', width: 1440, height: 900, lang: 'ar', dark: true },
+  { name: 'en-375-dark', width: 375, height: 800, lang: 'en', dark: true }
 ];
 
 for (const st of STATES) {
   test(`the page looks the same as its fingerprint: ${st.name}`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width: st.width, height: st.height });
-    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: st.dark ? 'dark' : 'light' });
     await page.route('https://fonts.googleapis.com/**', (route) =>
       route.fulfill({ status: 200, contentType: 'text/css', body: '' })
     );
