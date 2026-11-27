@@ -1,0 +1,47 @@
+/*
+ * The tool's base: the reset, the page's colours and type, leading by language and the focus ring
+ * (design system "Hawiya Design System"). Linked after tokens.css and before picker.css.
+ */
+@layer tokens, reset, base, layout, components, utilities;
+
+@layer reset {
+  * {
+    box-sizing: border-box;
+  }
+
+  /* The hidden attribute must win over component display rules (flex/grid). */
+  [hidden] {
+    display: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  body {
+    margin: 0;
+    background: var(--pk-color-background);
+    color: var(--pk-color-on-surface);
+    font-family: var(--pk-font-sans);
+    line-height: var(--pk-leading-ar);
+  }
+
+  /* English text needs less leading than Arabic (R-091 keeps 1.6 to 1.8 for Arabic). */
+  :root:lang(en) body {
+    line-height: var(--pk-leading-en);
+  }
+
+  :focus-visible {
+    outline: var(--pk-focus-width) solid var(--pk-color-focus-ring);
+    outline-offset: var(--pk-focus-offset);
+  }
+}

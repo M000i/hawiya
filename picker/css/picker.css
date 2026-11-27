@@ -1,31 +1,10 @@
 /*
- * The tool's own stylesheet. It paints only with the tokens of tokens.css (linked first) and sits in the
- * components layer, so every rule keeps its order and strength (design system "Hawiya Design System").
+ * The tool's own page: its layout, then its components. It paints only with the tokens of tokens.css
+ * (design system "Hawiya Design System"); base.css holds the reset and the base.
  */
 @layer tokens, reset, base, layout, components, utilities;
 
-@layer components {
-  :root {
-    color-scheme: light;
-  }
-
-  * {
-    box-sizing: border-box;
-  }
-
-  /* The hidden attribute must win over component display rules (flex/grid). */
-  [hidden] {
-    display: none !important;
-  }
-
-  body {
-    margin: 0;
-    background: var(--pk-color-background);
-    color: var(--pk-color-on-surface);
-    font-family: var(--pk-font-sans);
-    line-height: var(--pk-leading-ar);
-  }
-
+@layer layout {
   .top {
     display: flex;
     align-items: flex-start;
@@ -35,51 +14,9 @@
     padding-inline: var(--pk-space-5);
   }
 
-  /* English text needs less leading than Arabic (R-091 keeps 1.6 to 1.8 for Arabic). */
-  :root:lang(en) body {
-    line-height: var(--pk-leading-en);
-  }
-
-  .lang-toggle {
-    flex: none;
-    font: inherit;
-    font-weight: var(--pk-font-weight-bold);
-    padding-block: 6px;
-    padding-inline: 14px;
-    color: var(--pk-color-on-surface);
-    background: var(--pk-color-surface);
-    border: var(--pk-border-hairline) solid var(--pk-color-control-border);
-    border-radius: var(--pk-radius-full);
-    cursor: pointer;
-  }
-
-  .stage {
-    margin: var(--pk-space-1) 0 0;
-    color: var(--pk-color-muted-text);
-    font-size: var(--pk-font-size-xs);
-  }
-
   .notice {
     margin-block: var(--pk-space-2) 0;
     margin-inline: var(--pk-space-5);
-    padding-block: var(--pk-space-2);
-    padding-inline: var(--pk-space-3);
-    color: var(--pk-color-on-surface);
-    background: var(--pk-color-surface);
-    border: var(--pk-border-hairline) solid var(--pk-color-border);
-    border-inline-start: 4px solid var(--pk-color-info);
-    border-radius: var(--pk-radius-md);
-    font-size: var(--pk-font-size-sm);
-  }
-
-  .top h1 {
-    margin: 0;
-    font-size: var(--pk-font-size-2xl);
-  }
-
-  .sub {
-    margin: 0;
-    color: var(--pk-color-muted-text);
   }
 
   .layout {
@@ -178,6 +115,48 @@
   .controls {
     display: grid;
     gap: var(--pk-space-4);
+  }
+}
+
+@layer components {
+  .lang-toggle {
+    flex: none;
+    font: inherit;
+    font-weight: var(--pk-font-weight-bold);
+    padding-block: 6px;
+    padding-inline: 14px;
+    color: var(--pk-color-on-surface);
+    background: var(--pk-color-surface);
+    border: var(--pk-border-hairline) solid var(--pk-color-control-border);
+    border-radius: var(--pk-radius-full);
+    cursor: pointer;
+  }
+
+  .stage {
+    margin: var(--pk-space-1) 0 0;
+    color: var(--pk-color-muted-text);
+    font-size: var(--pk-font-size-xs);
+  }
+
+  .notice {
+    padding-block: var(--pk-space-2);
+    padding-inline: var(--pk-space-3);
+    color: var(--pk-color-on-surface);
+    background: var(--pk-color-surface);
+    border: var(--pk-border-hairline) solid var(--pk-color-border);
+    border-inline-start: 4px solid var(--pk-color-info);
+    border-radius: var(--pk-radius-md);
+    font-size: var(--pk-font-size-sm);
+  }
+
+  .top h1 {
+    margin: 0;
+    font-size: var(--pk-font-size-2xl);
+  }
+
+  .sub {
+    margin: 0;
+    color: var(--pk-color-muted-text);
   }
 
   .group {
@@ -489,18 +468,6 @@
 
   .preview {
     display: block;
-  }
-
-  :focus-visible {
-    outline: var(--pk-focus-width) solid var(--pk-color-focus-ring);
-    outline-offset: var(--pk-focus-offset);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    * {
-      transition: none !important;
-      animation: none !important;
-    }
   }
 
   /* Storage notice and the saved identities panel (task 2.5). */
