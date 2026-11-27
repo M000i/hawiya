@@ -55,5 +55,57 @@
     /* Font families */
     --pk-font-sans: system-ui, sans-serif;
     --pk-font-mono: ui-monospace, monospace;
+
+    /* Text sizes (rem keeps the reader's own browser text size; 1rem = 16px) and weights */
+    --pk-font-size-xs: 0.8125rem;
+    --pk-font-size-sm: 0.875rem;
+    --pk-font-size-md: 0.9375rem;
+    --pk-font-size-base: 1rem;
+    --pk-font-size-lg: 1.125rem;
+    --pk-font-size-2xl: 1.75rem;
+    --pk-font-weight-regular: 400;
+    --pk-font-weight-semibold: 600;
+    --pk-font-weight-bold: 700;
+
+    /* Leading follows the language (R-091 asks 1.6 to 1.8 for Arabic) */
+    --pk-leading-ar: 1.7;
+    --pk-leading-en: 1.5;
+
+    /* Spacing: 4px steps, the same names as the spacing Hawiya exports, plus a 2px half step */
+    --pk-space-0-5: 2px;
+    --pk-space-1: 4px;
+    --pk-space-2: 8px;
+    --pk-space-3: 12px;
+    --pk-space-4: 16px;
+    --pk-space-5: 24px;
+    --pk-space-6: 32px;
+
+    /* Corners */
+    --pk-radius-sm: 4px;
+    --pk-radius-md: 8px;
+    --pk-radius-lg: 12px;
+    --pk-radius-full: 999px;
+
+    /* Edges and focus. The focus room keeps a 3px ring at a 2px offset inside scroll boxes (layout.spec.js) */
+    --pk-border-hairline: 1px;
+    --pk-border-strong: 2px;
+    --pk-focus-width: 3px;
+    --pk-focus-offset: 2px;
+    --pk-focus-room: 6px;
+
+    /* Stacking */
+    --pk-z-raised: 1;
+    --pk-z-sticky: 5;
+    --pk-z-floating: 20;
+    --pk-z-sheet: 30;
+
+    /* Sizes */
+    --pk-size-column: minmax(260px, 340px);
+    --pk-size-swatch: 36px;
+    --pk-size-sample: 44px;
+    --pk-size-slider-output: 4.5em;
+    --pk-size-fab-room: 88px;
+    --pk-size-copy-min: 160px;
+    --pk-size-rules-max: 45vh;
   }
 }

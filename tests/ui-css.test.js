@@ -67,6 +67,12 @@ test('every picker/css file names the same layers first and puts every rule in a
   }
 });
 
+test('the room kept inside scroll boxes holds the whole focus ring (width + offset + 1px)', () => {
+  const tokens = css('picker/css/tokens.css');
+  const px = (name) => Number((new RegExp(`${name}:\\s*([0-9.]+)px`).exec(tokens) || [])[1]);
+  assert.ok(px('--pk-focus-room') >= px('--pk-focus-width') + px('--pk-focus-offset') + 1);
+});
+
 test('the tool CSS uses logical properties only (R-092)', () => {
   for (const f of ALL_CSS) assert.deepEqual(physicalCss(css(f)), [], f);
 });
