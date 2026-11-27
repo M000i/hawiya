@@ -19,6 +19,54 @@ const ALL_CSS = PICKER_CSS.concat(['tools/review/review.css']);
 const IDENTITY_NAMES = /^--(color|font|space|radius|shadow|line-height|sc|text|leading|hawiya|hw)(-|$)|^--spacing$/;
 const NARROW = '(max-width: 759.98px)';
 
+const LAYERS = '@layer tokens, reset, base, layout, components, utilities;';
+const COLOR_LITERAL = /#[0-9a-fA-F]{3,8}\b|\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(|\b(white|black)\b/;
+const declaredIn = (c) => [...c.matchAll(/(--[A-Za-z0-9_-]+)\s*:/g)].map((m) => m[1]);
+const usedIn = (c) => [...c.matchAll(/var\(\s*(--[A-Za-z0-9_-]+)/g)].map((m) => m[1]);
+
+test('colours, shadows and font families are written only in tokens.css; the rest of picker/css reads them', () => {
+  for (const f of PICKER_CSS) {
+    if (f === 'picker/css/tokens.css') continue;
+    const lines = css(f)
+      .split('\n')
+      .filter((l) => COLOR_LITERAL.test(l));
+    assert.deepEqual(lines, [], `${f} writes a colour itself; give it a token in tokens.css`);
+    assert.doesNotMatch(css(f), /font-family\s*:(?!\s*var\(--pk-font-)/, `${f}: font families come from --pk-font-*`);
+  }
+});
+
+test('picker/css declares only --pk- tokens (plus the fonts gallery --f-size), and every one it reads exists and is used', () => {
+  const all = PICKER_CSS.map(css).join('\n');
+  const declared = new Set(declaredIn(all));
+  for (const n of declared) assert.match(n, /^--pk-|^--f-size$/, `${n} is not a --pk- name`);
+  const used = new Set(usedIn(all));
+  for (const n of used) {
+    if (n === '--f-adjust') continue; // set by fonts.js on each specimen
+    assert.ok(declared.has(n), `${n} is read but never declared`);
+  }
+  for (const n of declaredIn(css('picker/css/tokens.css'))) assert.ok(used.has(n), `${n} is declared but never read`);
+});
+
+test('every picker/css file names the same layers first and puts every rule in a layer', () => {
+  for (const f of PICKER_CSS) {
+    const c = css(f).trim();
+    assert.ok(c.startsWith(LAYERS), `${f} starts with: ${LAYERS}`);
+    let depth = 0;
+    let prelude = '';
+    for (const ch of c.slice(LAYERS.length)) {
+      if (ch === '{') {
+        if (depth === 0)
+          assert.match(prelude.trim(), /^@layer [a-z]+$/, `${f}: "${prelude.trim()}" is outside a layer`);
+        depth++;
+      } else if (ch === '}') {
+        depth--;
+        if (depth === 0) prelude = '';
+      } else if (depth === 0) prelude += ch;
+    }
+    assert.equal(prelude.trim(), '', `${f} ends inside a layer`);
+  }
+});
+
 test('the tool CSS uses logical properties only (R-092)', () => {
   for (const f of ALL_CSS) assert.deepEqual(physicalCss(css(f)), [], f);
 });
