@@ -78,7 +78,7 @@ git clone https://github.com/M000i/hawiya.git ~/.codex/skills/hawiya
 
 افتح الصفحة https://m000i.github.io/hawiya/ واختر، ثم اضغط «تصدير». بعدها:
 
-- **«انسخ للوكيل»:** ينسخ تعليمات قصيرة مع الملفات. الصقها في محادثة وكيلك داخل مشروعك، فيكتب الملفات بنفسه.
+- **«نسخ للوكيل»:** ينسخ تعليمات قصيرة مع الملفات. الصقها في محادثة وكيلك داخل مشروعك، فيكتب الملفات بنفسه.
   (لا يشمل `style-guide.html` لطوله.)
 - **«تنزيل الملفات الستة (zip)»:** ملف `hawiya-design.zip` فيه مجلد `design` بالملفات الستة. فك ضغطه في مجلد مشروعك الرئيسي، ثم أضف
   لوكيلك سطرًا يقول: اتبع `design/DESIGN.md` في كل عمل على الواجهة.
@@ -182,7 +182,7 @@ The skill is made for a normal, interactive chat with your agent, because it wai
 
 Open https://m000i.github.io/hawiya/, choose, press Export, then:
 
-- **Copy for the agent** («انسخ للوكيل»): copies short instructions with the files. Paste them into your agent's chat inside
+- **Copy for the agent** («نسخ للوكيل»): copies short instructions with the files. Paste them into your agent's chat inside
   your project and it writes the files. (It leaves out `style-guide.html`, which is long.)
 - **Download the six files (zip)** («تنزيل الملفات الستة (zip)»): `hawiya-design.zip` holds a `design` folder with all six files. Unzip it into your project's
   root folder, then tell your agent: follow `design/DESIGN.md` for all UI work.

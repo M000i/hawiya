@@ -132,12 +132,6 @@
     cursor: pointer;
   }
 
-  .stage {
-    margin: var(--pk-space-1) 0 0;
-    color: var(--pk-color-muted-text);
-    font-size: var(--pk-font-size-xs);
-  }
-
   .notice {
     padding-block: var(--pk-space-2);
     padding-inline: var(--pk-space-3);

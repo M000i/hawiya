@@ -97,7 +97,7 @@ changed something after exporting: ask them to press «تصدير» again) and r
 Go to Step 5 with `files`.
 
 **Tier 3 — anything else.** Ask the user to double-click `<skill>/picker/index.html`, choose, press «تصدير»,
-then «انسخ للوكيل», and paste the result in the chat. Go to Step 5 with the pasted text. The pasted text
+then «نسخ للوكيل», and paste the result in the chat. Go to Step 5 with the pasted text. The pasted text
 leaves out `style-guide.html`: if the user also wants it, they press «تنزيل» and unzip `hawiya-design.zip`
 into the project root (it holds a `design/` folder with all six files).
 

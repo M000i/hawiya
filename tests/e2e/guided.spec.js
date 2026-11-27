@@ -1,5 +1,5 @@
 // Task 2.19 (R-021, R-022, AC-15): the guided mode asks eight questions in order; every answer updates the preview;
-// the rest is derived; the result is a complete identity with motion, numerals and calendar; the advanced mode is
+// the rest is derived; the result is a complete identity with motion, numerals and calendar; detailed choice is
 // reachable at any moment.
 'use strict';
 const { test, expect } = require('@playwright/test');
@@ -160,7 +160,7 @@ test('eight questions in order build a complete identity with motion, numerals a
   expect(errors).toEqual([]);
 });
 
-test('back keeps the answers; the advanced mode is reachable at any moment; both languages', async ({ page }) => {
+test('back keeps the answers; detailed choice is reachable at any moment; both languages', async ({ page }) => {
   await start(page);
   await page.locator('#guided-start').click();
   await answer(page, '[data-guided-mood="technical"]');

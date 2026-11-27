@@ -14,7 +14,6 @@
   'app.title': 'Hawiya — UI identity picker',
   'app.name': 'Hawiya',
   'app.tagline': "Choose your app's interface identity, then export it as files your agent understands.",
-  'app.stage': 'Preview build: one identity and three choices.',
 
   'lang.switchTo': 'العربية',
   'lang.switchLabel': 'Show the page in Arabic',
@@ -121,9 +120,9 @@
   'session.loaded': 'The suggestions are based on your project data (tags and brand colors).',
   'session.none': 'There is no data about your project, so the page runs on its defaults.',
   'session.damaged': 'Your project data is damaged or invalid, so it was not used; the page runs on its defaults.',
-  'guided.title': 'Guided mode',
+  'guided.title': 'Guided questions',
   'guided.lead':
-    'Eight short questions in order. Every answer updates the preview at once, and the rest is derived from your answers. You can switch to the advanced mode at any moment.',
+    'Eight short questions in order. Every answer updates the preview at once, and the rest is derived from your answers. You can switch to detailed choice at any moment.',
   'guided.start': 'Start the questions',
   'guided.loading': 'Loading the options…',
   'guided.loadFailed': 'Some options could not be loaded. Try again.',
@@ -157,9 +156,9 @@
   'guided.back': 'Back',
   'guided.next': 'Next',
   'guided.finish': 'Finish',
-  'guided.toAdvanced': 'Go to the advanced mode',
+  'guided.toAdvanced': 'Detailed choice',
   'guided.done':
-    'Your identity is complete from eight decisions, with the rest derived from them. Change anything here or in the advanced mode, then export.',
+    'Your identity is complete from eight decisions, with the rest derived from them. Change anything here or in detailed choice, then export.',
   'guided.fontChanged': 'The font changed to «{font}» because it supports the project language.',
   'autofill.title': 'Fill the rest for me',
   'autofill.lead':
@@ -170,7 +169,7 @@
   'autofill.failed': 'Some elements could not be loaded, so nothing changed. Try again.',
   'autofill.refused': 'Nothing changed: your current choices break a blocking rule. Fix that first.',
   'autofill.mark': 'Filled automatically',
-  'advanced.title': 'Advanced mode',
+  'advanced.title': 'Detailed choice',
   'advanced.lead': 'Every element with its gallery. Open one to choose from its cards and adjust with the sliders.',
   'element.identities': 'Ready identity',
   'element.colors': 'Colors',

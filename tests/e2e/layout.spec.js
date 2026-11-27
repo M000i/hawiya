@@ -1,6 +1,6 @@
 // Tasks 10.1 and 10.2 (CHG-9, R-111, AC-31): on a wide screen the preview stays in view while the choices scroll;
 // taller than the screen, it scrolls inside. The choices column keeps its side per language and the rule messages
-// stay pinned. Under 760 px the preview is not pinned: the «المثال» button opens it over the page instead.
+// stay pinned. Under 760 px the preview is not pinned: the «المعاينة» button opens it over the page instead.
 'use strict';
 const { test, expect } = require('@playwright/test');
 const path = require('path');
@@ -163,7 +163,7 @@ const sheet = (page) =>
     };
   });
 
-test('phone 375x800: the «المثال» button opens the preview over the page; Esc and the close key bring you back', async ({
+test('phone 375x800: the «المعاينة» button opens the preview over the page; Esc and the close key bring you back', async ({
   page
 }) => {
   await page.setViewportSize({ width: 375, height: 800 });
@@ -279,7 +279,7 @@ test('phones: the button leaves every card on the first screen tappable, and the
   }
 });
 
-test('wide screen: no «المثال» button and no close key; widening the window closes an open preview', async ({
+test('wide screen: no «المعاينة» button and no close key; widening the window closes an open preview', async ({
   page
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -329,7 +329,7 @@ test('wide screen: a preview taller than its box takes a tab stop and scrolls fr
     .toBe(true);
 });
 
-test('phone 375x800: the «المثال» button and the close key reach WCAG AA in both languages', async ({ page }) => {
+test('phone 375x800: the «المعاينة» button and the close key reach WCAG AA in both languages', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await start(page);
   const ratioOf = (id) =>
