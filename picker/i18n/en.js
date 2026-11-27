@@ -16,7 +16,6 @@
   'app.tagline': "Choose your app's interface identity, then export it as files your agent understands.",
 
   'lang.switchTo': 'العربية',
-  'lang.switchLabel': 'Show the page in Arabic',
 
   'notice.fonts':
     'Fonts are loaded from Google Fonts, so they need an internet connection. The page contacts no other site on the internet.',

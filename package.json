@@ -42,6 +42,7 @@
     "@iconify-json/tabler": "1.2.46",
     "@playwright/test": "1.65.1",
     "ajv": "8.20.0",
+    "axe-core": "4.14.1",
     "culori": "4.0.2",
     "eslint": "10.15.0",
     "prettier": "3.10.1"

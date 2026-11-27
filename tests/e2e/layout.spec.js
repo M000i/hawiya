@@ -155,7 +155,9 @@ const sheet = (page) =>
         Math.round(r.top) === 0 &&
         Math.round(r.height) === window.innerHeight &&
         Math.round(r.width) === window.innerWidth,
-      choicesInert: document.getElementById('controls').inert && document.querySelector('.top').inert,
+      // The header (title, language key, notices) is made inert as a whole, so .top is inside an inert element.
+      choicesInert:
+        document.getElementById('controls').inert && document.querySelector('.top').closest('[inert]') !== null,
       closeShown: getComputedStyle(close).display !== 'none',
       focus: el && el.id,
       scrolled: Math.round(window.scrollY),

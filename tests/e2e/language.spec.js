@@ -49,7 +49,7 @@ test('opens in Arabic, right to left, with the fonts notice visible', async ({ p
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page).toHaveTitle(ar['app.title']);
-  await expect(page.locator('header.top h1')).toHaveText(ar['app.name']);
+  await expect(page.locator('header .top h1')).toHaveText(ar['app.name']);
   const notice = page.locator('#fonts-notice');
   await expect(notice).toBeVisible();
   await expect(notice).toHaveText(ar['notice.fonts']);
@@ -70,7 +70,9 @@ test('the language key flips every text and the direction, and back', async ({ p
   const toggle = page.locator('#lang-toggle');
   await expect(toggle).toHaveText('English');
   await expect(toggle).toHaveAttribute('lang', 'en');
-  await expect(toggle).toHaveAttribute('aria-label', ar['lang.switchLabel']);
+  // Its name is its own text, so voice control users can say what they see (WCAG 2.5.3, axe-core).
+  await expect(toggle).not.toHaveAttribute('aria-label');
+  await expect(toggle).toHaveAccessibleName('English');
 
   await toggle.click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -89,6 +91,7 @@ test('the language key flips every text and the direction, and back', async ({ p
   await expect(page.locator('#swatches input').first()).toHaveAttribute('aria-label', en['color.blue']);
   await expect(toggle).toHaveText('العربية');
   await expect(toggle).toHaveAttribute('lang', 'ar');
+  await expect(toggle).toHaveAccessibleName('العربية');
   // English: the choices column moves to the left.
   expect((await controlsBox()).x).toBeLessThan((await previewBox()).x);
 
@@ -123,7 +126,7 @@ test('the chosen language is remembered after a reload', async ({ page }) => {
   await page.locator('#lang-toggle').click();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.locator('header.top h1')).toHaveText(en['app.name']);
+  await expect(page.locator('header .top h1')).toHaveText(en['app.name']);
 });
 
 test('export messages and buttons follow the language, even after they are shown', async ({ page }) => {
