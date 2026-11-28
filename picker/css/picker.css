@@ -138,15 +138,88 @@
     min-block-size: var(--pk-size-control-sm);
   }
 
-  .notice {
+  /* Callouts (design system: Callout): the words, with the tone's icon at the start. A neutral fact keeps the
+     surface and the hairline; a tone is a soft fill, a 1px edge in the tone and text in on-<tone>-soft. No coloured
+     side stripes. The page note, the storage and offline warnings, the session note and the export status. */
+  .notice,
+  .session-note,
+  .export-status {
+    position: relative;
     padding-block: var(--pk-space-2);
-    padding-inline: var(--pk-space-3);
+    padding-inline: calc(var(--pk-space-3) + var(--pk-size-icon) + var(--pk-space-2)) var(--pk-space-3);
     color: var(--pk-color-on-surface);
     background: var(--pk-color-surface);
     border: var(--pk-border-hairline) solid var(--pk-color-border);
-    border-inline-start: 4px solid var(--pk-color-info);
     border-radius: var(--pk-radius-md);
     font-size: var(--pk-font-size-sm);
+  }
+
+  /* The page note keeps its place in the header (layout layer); the other two sit in their groups' flow. */
+  .session-note,
+  .export-status {
+    margin: 0;
+  }
+
+  .notice::before,
+  .session-note::before,
+  .export-status::before {
+    content: '';
+    position: absolute;
+    inset-inline-start: var(--pk-space-3);
+    inset-block-start: calc(var(--pk-space-2) + (1lh - var(--pk-size-icon)) / 2);
+    inline-size: var(--pk-size-icon);
+    block-size: var(--pk-size-icon);
+    background: var(--pk-color-muted-text);
+    mask: var(--pk-icon-info) center / contain no-repeat;
+  }
+
+  .export-status[data-tone='info'] {
+    color: var(--pk-color-on-info-soft);
+    background: var(--pk-color-info-soft);
+    border-color: var(--pk-color-info-border);
+  }
+
+  .export-status[data-tone='info']::before {
+    background: var(--pk-color-info);
+  }
+
+  .export-status[data-tone='ok'] {
+    color: var(--pk-color-on-success-soft);
+    background: var(--pk-color-success-soft);
+    border-color: var(--pk-color-success-border);
+  }
+
+  .export-status[data-tone='ok']::before {
+    background: var(--pk-color-success);
+    mask-image: var(--pk-icon-success);
+  }
+
+  .notice-warn,
+  .session-note[data-tone='warn'],
+  .export-status[data-tone='warn'] {
+    color: var(--pk-color-on-warning-soft);
+    background: var(--pk-color-warning-soft);
+    border-color: var(--pk-color-warning-border);
+  }
+
+  .notice-warn::before,
+  .session-note[data-tone='warn']::before,
+  .export-status[data-tone='warn']::before {
+    background: var(--pk-color-warning);
+    mask-image: var(--pk-icon-warning);
+  }
+
+  /* A tone icon inline before the first words: rule titles and field errors. */
+  .r-title::before,
+  .field-error::before {
+    content: '';
+    display: inline-block;
+    inline-size: var(--pk-size-icon);
+    block-size: var(--pk-size-icon);
+    margin-inline-end: var(--pk-space-1);
+    vertical-align: -0.3em;
+    background: currentColor;
+    mask: var(--pk-icon-danger) center / contain no-repeat;
   }
 
   .top h1 {
@@ -270,12 +343,14 @@
     font-weight: var(--pk-font-weight-medium);
   }
 
+  /* Badges (design system: Badge): a pill in the tone's soft fill. «Best fit» is success, never ink, so
+     "recommended" never looks like "chosen". */
   .identity-best {
     padding-inline: var(--pk-space-2);
     font-size: var(--pk-font-size-xs);
     font-weight: var(--pk-font-weight-semibold);
-    color: var(--pk-color-on-primary);
-    background: var(--pk-color-primary);
+    color: var(--pk-color-on-success-soft);
+    background: var(--pk-color-success-soft);
     border-radius: var(--pk-radius-full);
     line-height: 1.5;
     padding-block: var(--pk-space-0-5);
@@ -386,21 +461,6 @@
     font-size: var(--pk-font-size-sm);
   }
 
-  .session-note {
-    margin: 0;
-    padding-block: var(--pk-space-2);
-    padding-inline: var(--pk-space-3);
-    border: var(--pk-border-hairline) solid var(--pk-color-border);
-    border-radius: var(--pk-radius-md);
-    background: var(--pk-color-surface);
-  }
-
-  .session-note[data-tone='warn'] {
-    color: var(--pk-color-on-warning-soft);
-    background: var(--pk-color-warning-soft);
-    border-color: var(--pk-color-warning-border);
-  }
-
   .radius-row {
     display: flex;
     align-items: center;
@@ -466,23 +526,6 @@
     gap: var(--pk-space-3);
   }
 
-  .export-status {
-    margin: 0;
-    padding: var(--pk-space-3);
-    border-radius: var(--pk-radius-md);
-    background: var(--pk-color-surface-sunken);
-    border-inline-start: 4px solid var(--pk-color-muted-text);
-    font-size: var(--pk-font-size-sm);
-  }
-
-  .export-status[data-tone='ok'] {
-    border-inline-start-color: var(--pk-color-success);
-  }
-
-  .export-status[data-tone='warn'] {
-    border-inline-start-color: var(--pk-color-warning);
-  }
-
   .export-actions {
     display: flex;
     flex-wrap: wrap;
@@ -516,11 +559,7 @@
     overflow: hidden;
   }
 
-  /* Storage notice and the saved identities panel (task 2.5). */
-  .notice-warn {
-    border-inline-start-color: var(--pk-color-warning);
-  }
-
+  /* The saved identities panel (task 2.5). */
   .field {
     display: grid;
     gap: var(--pk-space-1);
@@ -699,7 +738,6 @@
     font-weight: var(--pk-font-weight-semibold);
     color: var(--pk-color-on-warning-soft);
     background: var(--pk-color-warning-soft);
-    border: var(--pk-border-hairline) solid var(--pk-color-warning);
     border-radius: var(--pk-radius-full);
     line-height: 1.5;
   }
@@ -1196,16 +1234,27 @@
     gap: var(--pk-space-2);
     padding-block: var(--pk-space-3);
     padding-inline: var(--pk-space-3);
-    background: var(--pk-color-surface);
-    border: var(--pk-border-hairline) solid var(--pk-color-border);
-    border-inline-start: 4px solid var(--pk-color-danger);
+    color: var(--pk-color-on-danger-soft);
+    background: var(--pk-color-danger-soft);
+    border: var(--pk-border-hairline) solid var(--pk-color-danger-border);
     border-radius: var(--pk-radius-md);
     box-shadow: var(--pk-shadow-md);
     font-size: var(--pk-font-size-sm);
   }
 
   .r-warn {
-    border-inline-start-color: var(--pk-color-warning);
+    color: var(--pk-color-on-warning-soft);
+    background: var(--pk-color-warning-soft);
+    border-color: var(--pk-color-warning-border);
+  }
+
+  .r-block .r-title::before {
+    background: var(--pk-color-danger);
+  }
+
+  .r-warn .r-title::before {
+    background: var(--pk-color-warning);
+    mask-image: var(--pk-icon-warning);
   }
 
   .r-title {
@@ -1272,10 +1321,19 @@
     min-block-size: var(--pk-size-control-sm);
   }
 
+  /* On a tone fill, a secondary button's edge is the tone's ink; the suggested fix is the alert's one ink button. */
+  .r-close {
+    border-color: var(--pk-color-danger);
+  }
+
+  .r-ignore {
+    border-color: var(--pk-color-warning);
+  }
+
   .r-apply {
     color: var(--pk-color-on-primary);
-    background: var(--pk-color-info);
-    border-color: var(--pk-color-info);
+    background: var(--pk-color-primary);
+    border-color: var(--pk-color-primary);
   }
 
   /* «Suits your choices» on the best-matching card of a gallery (R-025). */
@@ -1389,6 +1447,7 @@
     color: var(--pk-color-on-info-soft);
     background: var(--pk-color-info-soft);
     border-radius: var(--pk-radius-full);
+    line-height: 1.5;
   }
 
   .g-fit {
@@ -1456,11 +1515,13 @@
     }
     .export-btn:enabled:hover,
     .preview-open:hover,
+    .r-apply:hover,
     .seg button[aria-pressed='true']:hover,
     .gd-option[aria-pressed='true']:hover {
       background: var(--pk-color-primary-hover);
     }
     .export-btn:enabled:hover,
+    .r-apply:hover,
     .gd-option[aria-pressed='true']:hover {
       border-color: var(--pk-color-primary-hover);
     }
@@ -1493,7 +1554,12 @@
       background: HighlightText;
     }
     .g-toggle::after,
-    .saved-item[aria-current='true'] .saved-name::before {
+    .saved-item[aria-current='true'] .saved-name::before,
+    .notice::before,
+    .session-note::before,
+    .export-status::before,
+    .r-title::before,
+    .field-error::before {
       forced-color-adjust: none;
       background: CanvasText;
     }

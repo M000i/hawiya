@@ -1,6 +1,7 @@
 // The tool's states (design system "Hawiya Design System", section States; Migration step 7d): a chosen card shows
 // a check and an ink edge without moving, an open gallery row turns its chevron, a disabled button says so with a
-// quiet fill instead of opacity, and in forced colours a pressed item keeps the system's highlight.
+// quiet fill instead of opacity, and in forced colours a pressed item keeps the system's highlight. Notices, alerts
+// and badges (step 7e) say their tone with a fill, an edge and an icon, never a coloured side stripe.
 'use strict';
 const { test, expect } = require('@playwright/test');
 const path = require('path');
@@ -80,6 +81,63 @@ test('a disabled button keeps readable text on a quiet fill, never opacity', asy
     })
   ).toEqual(['1', 'rgb(82, 82, 82)', 'rgb(239, 239, 239)', 'rgb(198, 198, 198)', 'not-allowed']);
   expect(await page.evaluate(() => getComputedStyle(document.body).accentColor)).toBe('rgb(20, 20, 20)');
+});
+
+test('notices and alerts carry their tone in a fill, an edge and an icon, never a side stripe (step 7e)', async ({
+  page
+}) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await start(page);
+  await page.evaluate(() => {
+    document.getElementById('storage-warning').hidden = false;
+  });
+  await page.locator('[data-element="colors"] > .g-toggle').click();
+  await page.locator('[data-contrast-level="AAA"]').click();
+  await expect(page.locator('#rules [data-rules-block]')).toBeVisible();
+  await page.locator('#export-btn').click();
+  await expect(page.locator('#export-status')).toHaveAttribute('data-tone', /.+/);
+  const seen = await page.evaluate(() => {
+    const look = (el, icon) => {
+      const cs = getComputedStyle(el);
+      const mark = getComputedStyle(el, icon);
+      return {
+        edges: new Set([cs.borderTopWidth, cs.borderInlineStartWidth, cs.borderInlineEndWidth]).size,
+        fill: cs.backgroundColor,
+        icon: /^url\("data:image\/svg\+xml/.test(mark.maskImage)
+      };
+    };
+    return {
+      note: look(document.getElementById('fonts-notice'), '::before'),
+      warn: look(document.getElementById('storage-warning'), '::before'),
+      status: look(document.getElementById('export-status'), '::before'),
+      block: {
+        ...look(document.querySelector('#rules .r-block'), '::before'),
+        icon: /^url/.test(getComputedStyle(document.querySelector('#rules .r-title'), '::before').maskImage)
+      }
+    };
+  });
+  for (const [name, v] of Object.entries(seen)) {
+    expect(v.edges, name).toBe(1);
+    expect(v.icon, name).toBe(true);
+  }
+  expect(seen.note.fill).toBe('rgb(255, 255, 255)'); // a neutral fact keeps the surface
+  expect(seen.warn.fill).toBe('rgb(254, 243, 199)'); // warning-soft
+  expect(seen.block.fill).toBe('rgb(254, 226, 226)'); // danger-soft
+});
+
+test('«best fit» is a success badge, never the ink that means «chosen»', async ({ page }) => {
+  await start(page);
+  const fill = await page.evaluate(() => {
+    const b = document.createElement('span');
+    b.className = 'identity-best';
+    document.body.appendChild(b);
+    return [
+      getComputedStyle(b).backgroundColor,
+      getComputedStyle(document.querySelector('.export-btn')).backgroundColor
+    ];
+  });
+  expect(fill[0]).not.toBe(fill[1]);
+  expect(fill[0]).toBe('rgb(220, 252, 231)'); // success-soft
 });
 
 test('in forced colours a pressed segment and a chosen card keep the system highlight', async ({ page }) => {
