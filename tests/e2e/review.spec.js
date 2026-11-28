@@ -427,3 +427,44 @@ test('the review page uses the picker’s shared colours and fonts, light and da
     fs.rmSync(L.dir, { recursive: true, force: true });
   }
 });
+
+// The tool's own parts on the design system (ReviewCard): the current element is an ink chip (blue is for focus
+// only), «اعتماد» is the card's ink button, a disabled button keeps readable text without opacity, and the empty
+// message line stays in the page (a live region) without room.
+test('the review page: ink for the current tab and for «اعتماد», disabled without opacity, message kept', async ({
+  page
+}) => {
+  const L = library();
+  const s = await start(L.lib);
+  await page.route('https://fonts.googleapis.com/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/css', body: '' })
+  );
+  try {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto(s.url);
+    await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
+    const seen = await page.evaluate(() => {
+      const cs = (el) => getComputedStyle(el);
+      const tab = document.querySelector('.r-tab[aria-current="true"]');
+      const approve = document.querySelector('.r-card [data-action="approve"]');
+      const off = document.querySelector('.r-card .r-btn:disabled');
+      const msg = document.getElementById('r-message');
+      const r = msg.getBoundingClientRect();
+      return {
+        tab: [cs(tab).backgroundColor, cs(tab).color],
+        approve: approve.disabled ? null : cs(approve).backgroundColor,
+        off: [cs(off).opacity, cs(off).color, cs(off).backgroundColor],
+        message: { shown: cs(msg).display !== 'none', empty: msg.textContent === '', size: r.width * r.height },
+        card: cs(document.querySelector('.r-card')).borderTopColor
+      };
+    });
+    expect(seen.tab).toEqual(['rgb(20, 20, 20)', 'rgb(255, 255, 255)']);
+    expect(seen.off).toEqual(['1', 'rgb(82, 82, 82)', 'rgb(239, 239, 239)']);
+    if (seen.approve) expect(seen.approve).toBe('rgb(20, 20, 20)');
+    expect(seen.message).toEqual({ shown: true, empty: true, size: 0 });
+    expect(seen.card).toBe('rgb(226, 226, 226)'); // a hairline, not a control edge
+  } finally {
+    s.child.kill();
+    fs.rmSync(L.dir, { recursive: true, force: true });
+  }
+});

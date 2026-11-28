@@ -1,8 +1,12 @@
 /*
  * The review page paints with the picker's shared tokens (picker/css/tokens.css, linked first), so the two follow
  * the same colours and fonts, light and dark (design system "Hawiya Design System", Migration slice 5). The --r-
- * names stay as aliases, so the rules below read as before. Only the fixed light and dark specimen grounds of the
- * shadow and icon samples write their own colours: they show an identity on a set ground, whatever the device.
+ * names stay as aliases. Only the fixed light and dark specimen grounds of the shadow and icon samples write their own
+ * colours: they show an identity on a set ground, whatever the device.
+ * The tool's own parts follow the design system like the picker (Migration steps 7 and 8, ReviewCard): the type
+ * scale and spacing steps, chips for the element tabs (ink when current), small buttons with «اعتماد» as the card's
+ * one ink button, badges as tone pills, callouts with a tone icon instead of a plain box, states under the pointer,
+ * disabled without opacity, and forced colours. The specimens below keep their own sizes.
  */
 :root {
   --r-bg: var(--pk-color-background);
@@ -10,6 +14,7 @@
   --r-text: var(--pk-color-on-surface);
   --r-muted: var(--pk-color-muted-text);
   --r-border: var(--pk-color-control-border);
+  --r-line: var(--pk-color-border);
   --r-accent: var(--pk-color-focus-ring);
   --r-ok: var(--pk-color-on-success-soft);
   --r-ok-bg: var(--pk-color-success-soft);
@@ -24,164 +29,250 @@
 }
 body {
   margin: 0;
-  padding-block: 16px 48px;
-  padding-inline: 16px;
+  padding-block: var(--pk-space-4) calc(var(--pk-space-6) + var(--pk-space-4));
+  padding-inline: var(--pk-space-4);
   font-family: var(--pk-font-sans);
-  line-height: 1.6;
+  font-weight: var(--pk-font-weight-regular);
+  line-height: var(--pk-leading-ar);
   background: var(--r-bg);
   color: var(--r-text);
+  accent-color: var(--pk-color-primary);
+}
+:root:lang(en) body {
+  line-height: var(--pk-leading-en);
 }
 :focus-visible {
-  outline: 3px solid var(--r-accent);
-  outline-offset: 2px;
+  outline: var(--pk-focus-width) solid var(--r-accent);
+  outline-offset: var(--pk-focus-offset);
 }
 .r-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 24px;
+  gap: var(--pk-space-3) var(--pk-space-5);
 }
 .r-head h1 {
   margin: 0;
-  font-size: 1.4rem;
+  font-size: var(--pk-font-size-2xl);
+  line-height: 1.35;
 }
 .r-counts {
   display: flex;
-  gap: 16px;
+  gap: var(--pk-space-2);
   margin: 0;
 }
-.r-count {
-  padding-block: 2px;
-  padding-inline: 10px;
-  border-radius: 999px;
+/* Badges: a pill in the tone's soft fill. */
+.r-count,
+.r-status {
+  padding-block: var(--pk-space-0-5);
+  padding-inline: var(--pk-space-2);
+  border-radius: var(--pk-radius-full);
+  font-size: var(--pk-font-size-xs);
+  font-weight: var(--pk-font-weight-semibold);
+  line-height: 1.5;
 }
-.r-count--reviewed {
+.r-count--reviewed,
+.r-status[data-state='reviewed'] {
   background: var(--r-ok-bg);
   color: var(--r-ok);
 }
-.r-count--drafts {
+.r-count--drafts,
+.r-status[data-state='draft'] {
   background: var(--r-draft-bg);
   color: var(--r-draft);
 }
+/* The language key and the element tabs are pills; the card buttons are small buttons. */
 .r-lang,
 .r-tab,
 .r-btn {
   font: inherit;
+  font-size: var(--pk-font-size-sm);
+  font-weight: var(--pk-font-weight-medium);
+  line-height: 1.4;
   cursor: pointer;
-  border: 1px solid var(--r-border);
+  border: var(--pk-border-hairline) solid var(--r-border);
   background: var(--r-surface);
   color: var(--r-text);
-  border-radius: 8px;
-  padding-block: 6px;
-  padding-inline: 12px;
+  border-radius: var(--pk-radius-md);
+  padding-block: 0;
+  padding-inline: var(--pk-space-3);
+  min-block-size: var(--pk-size-control-sm);
+}
+.r-lang,
+.r-tab {
+  border-radius: var(--pk-radius-full);
 }
 .r-lang {
   margin-inline-start: auto;
 }
 .r-hint {
   color: var(--r-muted);
-  margin-block: 8px 12px;
+  font-size: var(--pk-font-size-sm);
+  margin-block: var(--pk-space-2) var(--pk-space-3);
 }
 .r-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-block-end: 12px;
+  gap: var(--pk-space-2);
+  margin-block-end: var(--pk-space-3);
 }
+/* The current element: an ink chip, like a pressed chip in the picker (blue is for focus only). */
 .r-tab[aria-current='true'] {
-  border-color: var(--r-accent);
-  box-shadow: inset 0 0 0 1px var(--r-accent);
+  color: var(--pk-color-on-primary);
+  background: var(--pk-color-primary);
+  border-color: var(--pk-color-primary);
 }
 .r-tab small {
   color: var(--r-muted);
+  font-size: inherit;
+  font-weight: var(--pk-font-weight-regular);
+  font-variant-numeric: tabular-nums;
 }
-.r-message:empty {
-  display: none;
+.r-tab[aria-current='true'] small {
+  color: inherit;
+}
+/* Callouts: the message line and a card's problems. The words with the tone's icon at the start: a neutral fact on
+   the surface with a hairline, a failure on the danger fill with its edge. The message line is a live region: empty,
+   it stays in the page without room, so its next message is announced. */
+.r-message,
+.r-problems {
+  position: relative;
+  padding-block: var(--pk-space-2);
+  padding-inline: calc(var(--pk-space-3) + var(--pk-size-icon) + var(--pk-space-2)) var(--pk-space-3);
+  border-radius: var(--pk-radius-md);
+  font-size: var(--pk-font-size-sm);
+}
+.r-message::before,
+.r-problems::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: var(--pk-space-3);
+  inset-block-start: calc(var(--pk-space-2) + (1lh - var(--pk-size-icon)) / 2);
+  inline-size: var(--pk-size-icon);
+  block-size: var(--pk-size-icon);
+  background: var(--r-muted);
+  mask: var(--pk-icon-info) center / contain no-repeat;
 }
 .r-message {
-  padding: 8px 12px;
-  border-radius: 8px;
   background: var(--r-surface);
-  border: 1px solid var(--r-border);
+  border: var(--pk-border-hairline) solid var(--r-line);
 }
-.r-message[data-kind='bad'] {
+.r-message:empty {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.r-message:empty::before {
+  content: none;
+}
+.r-message[data-kind='bad'],
+.r-problems {
   background: var(--r-bad-bg);
   color: var(--r-bad);
+  border: var(--pk-border-hairline) solid var(--pk-color-danger-border);
+}
+.r-message[data-kind='bad']::before,
+.r-problems::before {
+  background: var(--pk-color-danger);
+  mask-image: var(--pk-icon-danger);
+}
+.r-problems {
+  margin: 0;
+}
+.r-problems ul {
+  margin: var(--pk-space-1) 0 0;
+  padding-inline-start: var(--pk-space-5);
 }
 .r-list {
   display: grid;
-  gap: 16px;
+  gap: var(--pk-space-4);
 }
 .r-card {
   background: var(--r-surface);
-  border: 1px solid var(--r-border);
-  border-radius: 12px;
-  padding: 16px;
+  border: var(--pk-border-hairline) solid var(--r-line);
+  border-radius: var(--pk-radius-lg);
+  padding: var(--pk-space-4);
   display: grid;
-  gap: 12px;
+  gap: var(--pk-space-3);
 }
 .r-card-head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 8px 16px;
+  gap: var(--pk-space-2) var(--pk-space-4);
 }
 .r-card-head h2 {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: var(--pk-font-size-lg);
+  line-height: 1.45;
 }
 .r-id,
 .r-meta {
   color: var(--r-muted);
-  font-size: 0.9rem;
+  font-size: var(--pk-font-size-sm);
 }
 .r-id {
   direction: ltr;
   unicode-bidi: isolate;
   font-family: var(--pk-font-mono);
 }
-.r-status {
-  padding-block: 0;
-  padding-inline: 8px;
-  border-radius: 999px;
-  font-size: 0.9rem;
-}
-.r-status[data-state='reviewed'] {
-  background: var(--r-ok-bg);
-  color: var(--r-ok);
-}
-.r-status[data-state='draft'] {
-  background: var(--r-draft-bg);
-  color: var(--r-draft);
-}
 .r-actions {
   display: flex;
-  gap: 8px;
+  gap: var(--pk-space-2);
   margin-inline-start: auto;
 }
+/* «اعتماد» is the card's one ink button. */
 .r-btn[data-action='approve'] {
-  border-color: var(--r-ok);
+  color: var(--pk-color-on-primary);
+  background: var(--pk-color-primary);
+  border-color: var(--pk-color-primary);
 }
+/* Disabled: a quiet fill and a faint edge, never opacity; the text stays readable. */
 .r-btn:disabled {
-  opacity: 0.5;
+  color: var(--pk-color-disabled-text);
+  background: var(--pk-color-disabled-fill);
+  border-color: var(--pk-color-disabled-border);
   cursor: not-allowed;
 }
-.r-problems {
-  margin: 0;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: var(--r-bad-bg);
-  color: var(--r-bad);
+/* Under the pointer, only where there is one. */
+@media (hover: hover) {
+  .r-lang:hover,
+  .r-tab:not([aria-current='true']):hover,
+  .r-btn:not([data-action='approve']):enabled:hover {
+    background: var(--pk-color-hover-fill);
+  }
+  .r-tab[aria-current='true']:hover,
+  .r-btn[data-action='approve']:enabled:hover {
+    background: var(--pk-color-primary-hover);
+    border-color: var(--pk-color-primary-hover);
+  }
 }
-.r-problems ul {
-  margin: 4px 0 0;
-  padding-inline-start: 20px;
+/* Touch screens: every control is at least 44px. */
+@media (pointer: coarse) {
+  .r-lang,
+  .r-tab,
+  .r-btn {
+    min-block-size: var(--pk-size-target-coarse);
+  }
+}
+/* Forced colours: the current tab keeps the system highlight; the callout icons keep their shapes. */
+@media (forced-colors: active) {
+  .r-tab[aria-current='true'] {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: Highlight;
+  }
+  .r-message::before,
+  .r-problems::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
 }
 .r-extra {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--pk-space-2);
 }
 /* Shadow samples (task 3.9): fixed light and dark surfaces, whatever the page theme. */
 .r-shadows {
@@ -281,15 +372,15 @@ body {
 .r-states {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
-  gap: 12px;
+  gap: var(--pk-space-3);
 }
 .r-state {
   margin: 0;
   display: grid;
-  gap: 4px;
+  gap: var(--pk-space-1);
 }
 .r-state figcaption {
-  font-size: 0.85rem;
+  font-size: var(--pk-font-size-xs);
   color: var(--r-muted);
 }
 .r-scene {
