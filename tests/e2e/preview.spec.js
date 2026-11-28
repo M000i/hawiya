@@ -48,8 +48,8 @@ for (const lang of ['ar', 'en']) {
       await page.goto(PAGE);
       await page.locator(`[data-preview-lang="${lang}"]`).click();
       await page.locator(`[data-preview-mode="${mode}"]`).click();
-      await expect(page.locator(`[data-preview-lang="${lang}"]`)).toHaveAttribute('aria-pressed', 'true');
-      await expect(page.locator(`[data-preview-mode="${mode}"]`)).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator(`[data-preview-lang="${lang}"]`)).toHaveAttribute('aria-checked', 'true');
+      await expect(page.locator(`[data-preview-mode="${mode}"]`)).toHaveAttribute('aria-checked', 'true');
       const T = await sceneText(page);
 
       let s = await scene(page);
@@ -113,7 +113,7 @@ test('until a key is pressed, the preview follows the identity and the device', 
   // The starter identity: Arabic project, modes template "follow the device".
   let s = await scene(page);
   expect([s.lang, s.mode]).toEqual(['ar', 'dark']);
-  await expect(page.locator('[data-preview-mode="dark"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-preview-mode="dark"]')).toHaveAttribute('aria-checked', 'true');
   await page.emulateMedia({ colorScheme: 'light' });
   await page.reload();
   s = await scene(page);

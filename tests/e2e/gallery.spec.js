@@ -126,7 +126,7 @@ test('corners: cards choose, sliders adjust, and the preview cards and buttons f
   const cards = panel(page, 'radius').locator('[data-template]');
   await expect(cards).toHaveCount(3);
   await expect(panel(page, 'radius').locator('[data-template="radius-medium"]')).toHaveAttribute(
-    'aria-pressed',
+    'aria-checked',
     'true'
   );
 
@@ -148,7 +148,7 @@ test('corners: cards choose, sliders adjust, and the preview cards and buttons f
 
   // Another card: adjustments cleared, preview follows, sliders show the new values.
   await panel(page, 'radius').locator('[data-template="radius-round"]').click();
-  await expect(panel(page, 'radius').locator('[data-template="radius-round"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(panel(page, 'radius').locator('[data-template="radius-round"]')).toHaveAttribute('aria-checked', 'true');
   expect(await page.evaluate(() => window.Hawiya.state.choices().selections.radius)).toEqual({
     template: 'radius-round'
   });
@@ -244,7 +244,7 @@ test('the ready identity entry shows the cards; template names follow the interf
   expect(published).toBe(45);
   await expect(panel(page, 'identities').locator('[data-identity]')).toHaveCount(published);
   await panel(page, 'identities').locator('[data-identity="warm-friendly"]').click();
-  await expect(page.locator('#identity-list [data-identity="warm-friendly"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#identity-list [data-identity="warm-friendly"]')).toHaveAttribute('aria-checked', 'true');
   await toggle(page, 'radius').click();
   await expect(panel(page, 'radius').locator('.g-card-name').first()).toHaveText('زوايا حادة');
   await page.locator('#lang-toggle').click();

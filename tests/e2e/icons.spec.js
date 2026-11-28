@@ -112,7 +112,7 @@ test('set, weight, fill and container: each choice reaches the identity and the 
   const outline = (await sceneIcon(page, '.sc-points .hw-icon')).html;
   await panel(page).locator('[data-icon-fill="filled"]').click();
   expect(await ext()).toEqual({ library: 'phosphor', weight: 'regular', fill: 'filled', container: 'none' });
-  await expect(panel(page).locator('[data-icon-fill="filled"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(panel(page).locator('[data-icon-fill="filled"]')).toHaveAttribute('aria-checked', 'true');
   expect((await sceneIcon(page, '.sc-points .hw-icon')).html).not.toBe(outline);
 
   // Container.

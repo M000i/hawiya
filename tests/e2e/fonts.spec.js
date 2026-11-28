@@ -97,7 +97,7 @@ test('the project language decides which fonts show, and sets the identity langu
   await openFonts(page);
   const ids = () => visibleCards(page).evaluateAll((n) => n.map((x) => x.getAttribute('data-template')));
   // Starter identity: Arabic project.
-  await expect(panel(page).locator('[data-project-lang="ar"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(panel(page).locator('[data-project-lang="ar"]')).toHaveAttribute('aria-checked', 'true');
   expect(await ids()).toEqual([
     'pair-plex-arabic-plex-sans',
     'pair-noto-sans-arabic-noto-sans',
@@ -106,7 +106,7 @@ test('the project language decides which fonts show, and sets the identity langu
   ]);
 
   await panel(page).locator('[data-project-lang="en"]').click();
-  await expect(panel(page).locator('[data-project-lang="en"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(panel(page).locator('[data-project-lang="en"]')).toHaveAttribute('aria-checked', 'true');
   expect(await ids()).toEqual([
     'pair-plex-arabic-plex-sans',
     'pair-noto-sans-arabic-noto-sans',
@@ -144,7 +144,7 @@ test('a font card chooses the font; the card shows the size adjustment and the n
   await openFonts(page);
   const card = panel(page).locator('[data-template="pair-noto-sans-arabic-noto-sans"]');
   await card.click();
-  await expect(card).toHaveAttribute('aria-pressed', 'true');
+  await expect(card).toHaveAttribute('aria-checked', 'true');
   const id = await page.evaluate(() => window.Hawiya.state.identity());
   expect(id.tokens.font.body).toMatchObject({ arabic: 'Noto Sans Arabic', latin: 'Noto Sans', latinSizeAdjust: 1 });
   // The chosen font is loaded for the preview.

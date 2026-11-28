@@ -135,7 +135,7 @@
     var current = chosen(element);
     var fit = fitting(element);
     Array.prototype.forEach.call(panel.querySelectorAll('[data-template]'), function (b) {
-      b.setAttribute('aria-pressed', String(b.getAttribute('data-template') === current));
+      H.choice.mark(b, b.getAttribute('data-template') === current);
       var badge = b.querySelector('.g-fit');
       if (b.getAttribute('data-template') === fit) {
         if (!badge) {
@@ -170,8 +170,10 @@
     // A part may add its own controls before the cards (e.g. suggestions) and after them (e.g. inputs, results).
     if (part && part.before) panel.appendChild(part.before(partContext(element)));
     var cards = el('div', 'g-cards');
+    // The cards are one radiogroup named by the row's label: one Tab stop, the arrows move the choice.
+    H.choice.group(cards, { labelledby: panel.getAttribute('data-labelledby') });
     H.library.view().templates[element].forEach(function (tpl) {
-      var b = el('button', 'g-card');
+      var b = H.choice.option(el('button', 'g-card'));
       b.type = 'button';
       b.setAttribute('data-template', tpl.id);
       if (part && part.sample) b.appendChild(part.sample(tpl, { el: el, t: t }));
@@ -256,12 +258,14 @@
       var panelId = 'g-panel-' + entry.id;
       button.setAttribute('aria-controls', panelId);
       var label = el('span', 'g-toggle-label');
+      label.id = 'g-label-' + entry.id;
       label.setAttribute('data-i18n', entry.key);
       label.textContent = t(entry.key);
       button.appendChild(label);
       button.appendChild(el('span', 'g-toggle-current', summary(entry)));
       var panel = el('div', 'g-panel');
       panel.id = panelId;
+      panel.setAttribute('data-labelledby', label.id);
       panel.hidden = true;
       button.addEventListener('click', function () {
         open(entry, button, panel);
@@ -300,15 +304,14 @@
     title.setAttribute('data-i18n', def.key);
     title.textContent = ctx.t(def.key);
     box.appendChild(title);
-    var seg = ctx.el('div', 'seg');
-    seg.setAttribute('role', 'group');
+    var seg = H.choice.group(ctx.el('div', 'seg'));
     seg.setAttribute('data-i18n-attr', 'aria-label:' + def.key);
     seg.setAttribute('aria-label', ctx.t(def.key));
     def.items.forEach(function (item) {
       var b = ctx.el('button');
       b.type = 'button';
       b.setAttribute(def.attr, item.id);
-      b.setAttribute('aria-pressed', 'false');
+      H.choice.option(b);
       b.setAttribute('data-i18n', item.key);
       b.textContent = ctx.t(item.key);
       b.addEventListener('click', function () {

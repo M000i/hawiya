@@ -42,8 +42,8 @@ test('a chosen identity card and gallery card show the check and the ink edge, a
   expect(after).toEqual({ disc: 'rgb(20, 20, 20)', mark: true, edge: 'rgb(20, 20, 20)', size: before.size });
 
   await page.locator('[data-element="colors"] > .g-toggle').click();
-  await expect(page.locator('#g-panel-colors .g-card[aria-pressed="true"]')).toHaveCount(1);
-  const g = await check(page, '#g-panel-colors .g-card[aria-pressed="true"]');
+  await expect(page.locator('#g-panel-colors .g-card[aria-checked="true"]')).toHaveCount(1);
+  const g = await check(page, '#g-panel-colors .g-card[aria-checked="true"]');
   expect(g.disc).toBe('rgb(20, 20, 20)');
   expect(g.mark).toBe(true);
 });
@@ -145,9 +145,9 @@ test('in forced colours a pressed segment and a chosen card keep the system high
   await start(page);
   await page.locator('.identity-card >> nth=0').click();
   const seen = await page.evaluate(() => {
-    const pressed = document.querySelector('.seg button[aria-pressed="true"]');
-    const other = document.querySelector('.seg button[aria-pressed="false"]');
-    const card = document.querySelector('.identity-card[aria-pressed="true"]');
+    const pressed = document.querySelector('.seg button[aria-checked="true"]');
+    const other = document.querySelector('.seg button[aria-checked="false"]');
+    const card = document.querySelector('.identity-card[aria-checked="true"]');
     return {
       pressed: getComputedStyle(pressed).backgroundColor,
       other: getComputedStyle(other).backgroundColor,

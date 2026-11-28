@@ -29,6 +29,7 @@ const browser = {
   DOMParser: 'readonly',
   Event: 'readonly',
   getComputedStyle: 'readonly',
+  MutationObserver: 'readonly',
   TextEncoder: 'readonly',
   TextDecoder: 'readonly',
   atob: 'readonly',

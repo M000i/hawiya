@@ -124,10 +124,10 @@ test('choosing a button and a card changes them in every scene', async ({ page }
   await openPanel(page, 'buttons', 3);
   // Clicking the picture chooses the card around it.
   await card(page, 'buttons', 'button-outline').locator('[data-recipe]').click();
-  await expect(card(page, 'buttons', 'button-outline')).toHaveAttribute('aria-pressed', 'true');
+  await expect(card(page, 'buttons', 'button-outline')).toHaveAttribute('aria-checked', 'true');
   await openPanel(page, 'cards', 3);
   await card(page, 'cards', 'card-elevated').click();
-  await expect(card(page, 'cards', 'card-elevated')).toHaveAttribute('aria-pressed', 'true');
+  await expect(card(page, 'cards', 'card-elevated')).toHaveAttribute('aria-checked', 'true');
   expect(await page.evaluate(() => window.Hawiya.state.identity().extensions.components)).toEqual({
     button: 'button-outline',
     card: 'card-elevated'
@@ -159,7 +159,7 @@ test('modes: the default mode is a simple choice that the preview follows', asyn
       document.getElementById('preview').shadowRoot.querySelector('.scene').getAttribute('data-mode')
     );
   await card(page, 'modes', 'modes-dark-first').click();
-  await expect(card(page, 'modes', 'modes-dark-first')).toHaveAttribute('aria-pressed', 'true');
+  await expect(card(page, 'modes', 'modes-dark-first')).toHaveAttribute('aria-checked', 'true');
   expect(await mode()).toBe('dark');
   await card(page, 'modes', 'modes-light-first').click();
   expect(await mode()).toBe('light');
@@ -190,7 +190,7 @@ test('direction: language cards, numerals and calendar; numerals and calendar su
   await expect(example).toContainText('1,234.5');
 
   await panel.locator('[data-numerals="arab"]').click();
-  await expect(panel.locator('[data-numerals="arab"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(panel.locator('[data-numerals="arab"]')).toHaveAttribute('aria-checked', 'true');
   expect((await ext()).numerals).toBe('arab');
   await expect(example).toContainText('١٬٢٣٤٫٥');
   // The preview's Arabic numbers follow (the dashboard scene shows figures).

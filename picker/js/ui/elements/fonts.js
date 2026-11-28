@@ -250,15 +250,14 @@
       title.setAttribute('data-i18n', 'fonts.project.label');
       title.textContent = ctx.t('fonts.project.label');
       box.appendChild(title);
-      var seg = ctx.el('div', 'seg f-langs');
-      seg.setAttribute('role', 'group');
+      var seg = H.choice.group(ctx.el('div', 'seg f-langs'));
       seg.setAttribute('data-i18n-attr', 'aria-label:fonts.project.label');
       seg.setAttribute('aria-label', ctx.t('fonts.project.label'));
       LANGS.forEach(function (lang) {
         var b = ctx.el('button');
         b.type = 'button';
         b.setAttribute('data-project-lang', lang.id);
-        b.setAttribute('aria-pressed', 'false');
+        H.choice.option(b);
         b.setAttribute('data-i18n', lang.key);
         b.textContent = ctx.t(lang.key);
         b.addEventListener('click', function () {
@@ -280,7 +279,7 @@
     update: function (panel, ctx) {
       var language = ctx.identity.project.language;
       Array.prototype.forEach.call(panel.querySelectorAll('[data-project-lang]'), function (b) {
-        b.setAttribute('aria-pressed', String(b.getAttribute('data-project-lang') === language));
+        H.choice.mark(b, b.getAttribute('data-project-lang') === language);
       });
       var shown = 0;
       Array.prototype.forEach.call(panel.querySelectorAll('[data-template]'), function (card) {

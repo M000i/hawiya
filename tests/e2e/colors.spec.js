@@ -107,7 +107,7 @@ test('a ready palette: one click, adjustments cleared, the fields show its color
   await openColors(page);
   await primaryInput(page).fill('#111111');
   await panel(page).locator('[data-template="palette-rose"]').click();
-  await expect(panel(page).locator('[data-template="palette-rose"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(panel(page).locator('[data-template="palette-rose"]')).toHaveAttribute('aria-checked', 'true');
   expect((await choices(page)).selections.colors).toEqual({ template: 'palette-rose' });
   await expect(primaryInput(page)).toHaveValue('#E11D48');
   await expect(secondaryInput(page)).toHaveValue('');

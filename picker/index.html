@@ -37,7 +37,7 @@
           <h2 id="identity-title" data-i18n="identity.title"></h2>
           <p class="note identity-lead" data-i18n="identity.lead"></p>
           <p class="note identity-ranked" id="identity-ranked" data-i18n="identity.ranked" hidden></p>
-          <div class="identity-list" id="identity-list"></div>
+          <div class="identity-list" id="identity-list" aria-labelledby="identity-title"></div>
           <p class="note" id="identity-empty" data-i18n="identity.empty" hidden></p>
         </section>
 
@@ -157,40 +157,68 @@
           <!-- Narrow screens only (task 10.2, R-111): closes the preview opened by the preview.open button. -->
           <button type="button" class="preview-close" id="preview-close" data-i18n="preview.close"></button>
           <div class="preview-controls">
-            <div class="seg" role="group" data-i18n-attr="aria-label:preview.langLabel">
-              <button type="button" data-preview-lang="ar" aria-pressed="false" data-i18n="preview.ar"></button>
-              <button type="button" data-preview-lang="en" aria-pressed="false" data-i18n="preview.en"></button>
+            <div class="seg" role="radiogroup" data-i18n-attr="aria-label:preview.langLabel">
+              <button
+                type="button"
+                data-preview-lang="ar"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.ar"
+              ></button>
+              <button
+                type="button"
+                data-preview-lang="en"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.en"
+              ></button>
             </div>
-            <div class="seg" role="group" data-i18n-attr="aria-label:preview.modeLabel">
-              <button type="button" data-preview-mode="light" aria-pressed="false" data-i18n="preview.light"></button>
-              <button type="button" data-preview-mode="dark" aria-pressed="false" data-i18n="preview.dark"></button>
+            <div class="seg" role="radiogroup" data-i18n-attr="aria-label:preview.modeLabel">
+              <button
+                type="button"
+                data-preview-mode="light"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.light"
+              ></button>
+              <button
+                type="button"
+                data-preview-mode="dark"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.dark"
+              ></button>
             </div>
           </div>
         </div>
         <div class="preview-scenes">
-          <div class="seg seg-scenes" role="group" data-i18n-attr="aria-label:preview.sceneLabel">
+          <div class="seg seg-scenes" role="radiogroup" data-i18n-attr="aria-label:preview.sceneLabel">
             <button
               type="button"
               data-preview-scene="landing"
-              aria-pressed="false"
+              role="radio"
+              aria-checked="false"
               data-i18n="preview.scene.landing"
             ></button>
             <button
               type="button"
               data-preview-scene="dashboard"
-              aria-pressed="false"
+              role="radio"
+              aria-checked="false"
               data-i18n="preview.scene.dashboard"
             ></button>
             <button
               type="button"
               data-preview-scene="form"
-              aria-pressed="false"
+              role="radio"
+              aria-checked="false"
               data-i18n="preview.scene.form"
             ></button>
             <button
               type="button"
               data-preview-scene="mobile"
-              aria-pressed="false"
+              role="radio"
+              aria-checked="false"
               data-i18n="preview.scene.mobile"
             ></button>
           </div>
@@ -214,6 +242,7 @@
     <script src="i18n/ar.js"></script>
     <script src="i18n/en.js"></script>
     <script src="js/ui/i18n.js"></script>
+    <script src="js/ui/choice.js"></script>
     <script src="data/starter.js"></script>
     <script src="data/identities.js"></script>
     <script src="data/font-faces.js"></script>

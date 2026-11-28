@@ -78,9 +78,9 @@ test('one click fills all elements with a complete, valid identity and the previ
     expect(result.verdict.valid, JSON.stringify(result.verdict.errors)).toBe(true);
     expect(Object.keys(result.id.selections)).toEqual(ELEMENTS);
     for (const e of ELEMENTS) expect(result.id.selections[e]).toEqual({ template: r.templates[e] });
-    await expect(page.locator(`[data-identity="${r.id}"]`)).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator(`[data-identity="${r.id}"]`)).toHaveAttribute('aria-checked', 'true');
     for (const o of ready.filter((x) => x.id !== r.id)) {
-      await expect(page.locator(`[data-identity="${o.id}"]`)).toHaveAttribute('aria-pressed', 'false');
+      await expect(page.locator(`[data-identity="${o.id}"]`)).toHaveAttribute('aria-checked', 'false');
     }
     // The preview shows this identity: its button corners and fill.
     const scene = await page.evaluate(() => {
@@ -121,11 +121,11 @@ test('one click gives a valid exported file', async ({ page }) => {
 test('adjustments are cleared by a click; a name the user typed is kept', async ({ page }) => {
   await page.goto(PAGE);
   const calm = page.locator('[data-identity="calm-corporate"]');
-  await expect(calm).toHaveAttribute('aria-pressed', 'true');
+  await expect(calm).toHaveAttribute('aria-checked', 'true');
   await page.locator('#radius-input').fill('22');
-  await expect(calm).toHaveAttribute('aria-pressed', 'false');
+  await expect(calm).toHaveAttribute('aria-checked', 'false');
   await calm.click();
-  await expect(calm).toHaveAttribute('aria-pressed', 'true');
+  await expect(calm).toHaveAttribute('aria-checked', 'true');
   expect(await page.evaluate(() => window.Hawiya.state.choices().selections.radius)).toEqual({
     template: 'radius-medium'
   });
@@ -139,6 +139,6 @@ test('adjustments are cleared by a click; a name the user typed is kept', async 
   await expect(page.locator('#identity-name')).toHaveValue('متجر الورد');
   // The choice is saved as the draft like any other.
   await page.reload();
-  await expect(calm).toHaveAttribute('aria-pressed', 'true');
+  await expect(calm).toHaveAttribute('aria-checked', 'true');
   await expect(page.locator('#identity-name')).toHaveValue('متجر الورد');
 });

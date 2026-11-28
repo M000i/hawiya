@@ -166,7 +166,7 @@
     var b = el('button', 'identity-card');
     b.type = 'button';
     b.setAttribute('data-identity', identity.id);
-    b.setAttribute('aria-pressed', 'false');
+    H.choice.option(b);
 
     var swatches = el('span', 'identity-swatches');
     swatches.setAttribute('aria-hidden', 'true');
@@ -241,6 +241,8 @@
   function renderInto(container) {
     var list = document.createElement('div');
     list.className = 'identity-list';
+    // One Tab stop; the arrows only move the focus, since a ready identity replaces every choice (choice.js).
+    H.choice.group(list, { manual: true, labelledby: container.getAttribute('data-labelledby') });
     container.textContent = '';
     container.appendChild(list);
     lists.push(list);
@@ -260,7 +262,7 @@
       ready().forEach(function (i) {
         if (i.id === id) identity = i;
       });
-      b.setAttribute('aria-pressed', String(!!identity && matches(identity, c)));
+      H.choice.mark(b, !!identity && matches(identity, c));
     });
   }
 
@@ -269,7 +271,7 @@
   function init() {
     els.empty = document.getElementById('identity-empty');
     els.ranked = document.getElementById('identity-ranked');
-    lists.push(document.getElementById('identity-list'));
+    lists.push(H.choice.group(document.getElementById('identity-list'), { manual: true }));
     render();
     document.addEventListener('hawiya:state', mark);
     document.addEventListener('hawiya:lang', render);

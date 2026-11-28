@@ -278,7 +278,11 @@
       var v = parseInt(e.target.value, 10);
       if (!isNaN(v)) setRadius(v);
     });
-    // Preview keys: language and light/dark of the preview only (not the tool, not the identity).
+    // Preview keys: language and light/dark of the preview only (not the tool, not the identity). Each switch and
+    // the scenes are one radiogroup (choice.js).
+    Array.prototype.forEach.call(document.querySelectorAll('.preview-wrap .seg'), function (seg) {
+      H.choice.group(seg);
+    });
     Array.prototype.forEach.call(document.querySelectorAll('[data-preview-lang]'), function (b) {
       b.addEventListener('click', function () {
         H.preview.setLang(b.getAttribute('data-preview-lang'));
@@ -296,15 +300,15 @@
     });
     document.addEventListener('hawiya:preview', function (e) {
       Array.prototype.forEach.call(document.querySelectorAll('[data-preview-scene]'), function (b) {
-        b.setAttribute('aria-pressed', String(b.getAttribute('data-preview-scene') === e.detail.scene));
+        H.choice.mark(b, b.getAttribute('data-preview-scene') === e.detail.scene);
       });
       // The mobile scene is a layout in a fixed-width frame, not a device simulation (R-034).
       document.getElementById('approx-badge').hidden = e.detail.scene !== 'mobile';
       Array.prototype.forEach.call(document.querySelectorAll('[data-preview-lang]'), function (b) {
-        b.setAttribute('aria-pressed', String(b.getAttribute('data-preview-lang') === e.detail.lang));
+        H.choice.mark(b, b.getAttribute('data-preview-lang') === e.detail.lang);
       });
       Array.prototype.forEach.call(document.querySelectorAll('[data-preview-mode]'), function (b) {
-        b.setAttribute('aria-pressed', String(b.getAttribute('data-preview-mode') === e.detail.mode));
+        H.choice.mark(b, b.getAttribute('data-preview-mode') === e.detail.mode);
       });
     });
     setupPreviewSheet();

@@ -190,7 +190,7 @@
     var b = el('button', 'gd-option');
     b.type = 'button';
     b.setAttribute(attr, value);
-    b.setAttribute('aria-pressed', 'false');
+    H.choice.option(b);
     b.textContent = text;
     b.addEventListener('click', function () {
       note(null);
@@ -199,21 +199,23 @@
     return b;
   }
 
-  // label: { key } of the group's title, or null.
+  // label: { key } of the group's title, or null. The answers are one radiogroup (choice.js), named by the title,
+  // or by the question when the group has none.
+  var labels = 0;
   function group(label, children) {
     var box = el('div', 'gd-group');
-    box.setAttribute('role', 'group');
+    var name = 'guided-heading';
     if (label) {
       var p = el('p', 'gd-label');
       p.textContent = t(label.key);
+      p.id = name = 'gd-label-' + ++labels;
       box.appendChild(p);
-      box.setAttribute('aria-label', t(label.key));
     }
     var list = el('div', 'gd-options');
     children.forEach(function (c) {
       list.appendChild(c);
     });
-    box.appendChild(list);
+    box.appendChild(H.choice.group(list, { labelledby: name }));
     return box;
   }
 
@@ -320,7 +322,7 @@
     var s = STEPS[step];
     function press(attr, current) {
       Array.prototype.forEach.call(els.options.querySelectorAll('[' + attr + ']'), function (b) {
-        b.setAttribute('aria-pressed', String(b.getAttribute(attr) === current));
+        H.choice.mark(b, b.getAttribute(attr) === current);
       });
     }
     press('data-guided-mood', mood);

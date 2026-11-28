@@ -50,7 +50,7 @@ test('a weak color is refused with the reason; the suggested color applies the s
   await expect(block(page)).toContainText('7:1');
   expect((await identity(page)).project.contrast).toBe('AA'); // not applied
   expect((await identity(page)).tokens.color).toEqual(before.tokens.color);
-  await expect(page.locator('[data-contrast-level="AA"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-contrast-level="AA"]')).toHaveAttribute('aria-checked', 'true');
 
   // The suggestion: AAA with the nearest colors that pass.
   const suggested = await page.evaluate(() => window.Hawiya.rulesUi.blocked().suggestion.overrides);
@@ -61,7 +61,7 @@ test('a weak color is refused with the reason; the suggested color applies the s
   expect(id.project.contrast).toBe('AAA');
   expect(id.tokens.color.light.primary).toBe(suggested.primary);
   expect(await allowed(page)).toBe(true);
-  await expect(page.locator('[data-contrast-level="AAA"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-contrast-level="AAA"]')).toHaveAttribute('aria-checked', 'true');
 
   // A mid blue as the primary: its button text misses 7:1, so it is refused too.
   const input = page.locator('#g-panel-colors [data-color-input="primary"]');

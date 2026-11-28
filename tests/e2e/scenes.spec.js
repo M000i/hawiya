@@ -61,7 +61,7 @@ for (const scene of SCENES) {
         const errors = watchErrors(page);
         await page.goto(PAGE);
         await show(page, scene, lang, mode);
-        await expect(page.locator(`[data-preview-scene="${scene}"]`)).toHaveAttribute('aria-pressed', 'true');
+        await expect(page.locator(`[data-preview-scene="${scene}"]`)).toHaveAttribute('aria-checked', 'true');
         await page.locator('#radius-input').fill('16');
         const id = await page.evaluate(() => window.Hawiya.state.identity());
         const s = await state(page);

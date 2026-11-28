@@ -44,7 +44,7 @@ test('choices survive closing the browser and opening the page again', async () 
     await expect(page.locator('#radius-input')).toHaveValue('14');
     await expect(page.locator('#fonts input[value="pair-cairo"]')).toBeChecked();
     await expect(page.locator('#identity-name')).toHaveValue('متجر الورد');
-    await expect(page.locator('[data-identity="calm-corporate"]')).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('[data-identity="calm-corporate"]')).toHaveAttribute('aria-checked', 'false');
     await ctx.close();
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -141,7 +141,7 @@ test('a damaged draft: the page starts from the ready identity, says so, and kee
   );
   await page.reload();
   await expect(page.locator('#saved-note')).toHaveText(ar['saved.draftUnreadable']);
-  await expect(page.locator('[data-identity="calm-corporate"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-identity="calm-corporate"]')).toHaveAttribute('aria-checked', 'true');
   await tealSwatch(page).check();
   const all = await store(page);
   const kept = Object.keys(all).filter((k) => k.startsWith('hawiya.draft.unreadable-'));

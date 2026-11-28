@@ -61,7 +61,7 @@ test('a finance dashboard puts the finance identity first, marks it, and says wh
 
   // One click on the best fit still fills every element, as before.
   await page.locator('#identity-list [data-identity]').first().click();
-  await expect(page.locator('#identity-list [data-identity="sober-finance"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#identity-list [data-identity="sober-finance"]')).toHaveAttribute('aria-checked', 'true');
 });
 
 test('a session without sectors still ranks by feel, and a health app finds the health identity', async ({ page }) => {

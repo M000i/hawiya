@@ -206,12 +206,12 @@
       var samples = (tpl && tpl.extras && tpl.extras.samples) || {};
       Array.prototype.forEach.call(panel.querySelectorAll('[data-icon-fill]'), function (b) {
         var f = b.getAttribute('data-icon-fill');
-        b.setAttribute('aria-pressed', String(f === ext.icons.fill));
+        H.choice.mark(b, f === ext.icons.fill);
         // Only the fills this set draws in this weight can be chosen.
         b.disabled = !samples[f];
       });
       Array.prototype.forEach.call(panel.querySelectorAll('[data-icon-container]'), function (b) {
-        b.setAttribute('aria-pressed', String(b.getAttribute('data-icon-container') === ext.icons.container));
+        H.choice.mark(b, b.getAttribute('data-icon-container') === ext.icons.container);
       });
       var strip = panel.querySelector('[data-icon-strip]');
       if (strip && tpl) {

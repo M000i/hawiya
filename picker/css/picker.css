@@ -284,7 +284,7 @@
   }
 
   /* Chosen: the ink edge (1px plus a 1px inset, so nothing moves) and the check (below, with the gallery cards). */
-  .identity-card[aria-pressed='true'] {
+  .identity-card[aria-checked='true'] {
     border-color: var(--pk-color-primary);
     box-shadow: inset 0 0 0 var(--pk-border-hairline) var(--pk-color-primary);
   }
@@ -700,7 +700,7 @@
     border-radius: var(--pk-radius-full);
   }
 
-  .seg button[aria-pressed='true'] {
+  .seg button[aria-checked='true'] {
     color: var(--pk-color-on-primary);
     background: var(--pk-color-primary);
   }
@@ -831,17 +831,17 @@
     line-height: 1.5;
   }
 
-  .g-card[aria-pressed='true'] {
+  .g-card[aria-checked='true'] {
     border-color: var(--pk-color-primary);
     box-shadow: inset 0 0 0 var(--pk-border-hairline) var(--pk-color-primary);
   }
 
   /* The check on a chosen option card: a disc in ink at the top inline-end corner with Lucide's check in the
      colour on ink. Not mirrored. */
-  .identity-card[aria-pressed='true']::before,
-  .identity-card[aria-pressed='true']::after,
-  .g-card[aria-pressed='true']::before,
-  .g-card[aria-pressed='true']::after {
+  .identity-card[aria-checked='true']::before,
+  .identity-card[aria-checked='true']::after,
+  .g-card[aria-checked='true']::before,
+  .g-card[aria-checked='true']::after {
     content: '';
     position: absolute;
     inset-block-start: var(--pk-space-2);
@@ -850,14 +850,14 @@
     block-size: var(--pk-size-check);
   }
 
-  .identity-card[aria-pressed='true']::before,
-  .g-card[aria-pressed='true']::before {
+  .identity-card[aria-checked='true']::before,
+  .g-card[aria-checked='true']::before {
     border-radius: var(--pk-radius-full);
     background: var(--pk-color-primary);
   }
 
-  .identity-card[aria-pressed='true']::after,
-  .g-card[aria-pressed='true']::after {
+  .identity-card[aria-checked='true']::after,
+  .g-card[aria-checked='true']::after {
     background: var(--pk-color-on-primary);
     mask: var(--pk-icon-check) center / 70% no-repeat;
   }
@@ -1390,7 +1390,7 @@
     min-block-size: var(--pk-size-control-md);
   }
 
-  .gd-option[aria-pressed='true'] {
+  .gd-option[aria-checked='true'] {
     color: var(--pk-color-on-primary);
     background: var(--pk-color-primary);
     border-color: var(--pk-color-primary);
@@ -1509,24 +1509,24 @@
     .preview-close:hover,
     .r-close:hover,
     .r-ignore:hover,
-    .seg button:not([aria-pressed='true']):enabled:hover,
-    .gd-option:not([aria-pressed='true']):hover {
+    .seg button:not([aria-checked='true']):enabled:hover,
+    .gd-option:not([aria-checked='true']):hover {
       background: var(--pk-color-hover-fill);
     }
     .export-btn:enabled:hover,
     .preview-open:hover,
     .r-apply:hover,
-    .seg button[aria-pressed='true']:hover,
-    .gd-option[aria-pressed='true']:hover {
+    .seg button[aria-checked='true']:hover,
+    .gd-option[aria-checked='true']:hover {
       background: var(--pk-color-primary-hover);
     }
     .export-btn:enabled:hover,
     .r-apply:hover,
-    .gd-option[aria-pressed='true']:hover {
+    .gd-option[aria-checked='true']:hover {
       border-color: var(--pk-color-primary-hover);
     }
-    .identity-card:not([aria-pressed='true']):hover,
-    .g-card:not([aria-pressed='true']):hover,
+    .identity-card:not([aria-checked='true']):hover,
+    .g-card:not([aria-checked='true']):hover,
     .font-option:not(:has(input:checked)):hover,
     .g-toggle:hover {
       border-color: var(--pk-color-control-border);
@@ -1537,19 +1537,19 @@
      would vanish: pressed items take the system's highlight, the checks and the chevron keep their shapes, and colour
      samples keep their colours, which are the content. */
   @media (forced-colors: active) {
-    .seg button[aria-pressed='true'],
-    .gd-option[aria-pressed='true'] {
+    .seg button[aria-checked='true'],
+    .gd-option[aria-checked='true'] {
       forced-color-adjust: none;
       color: HighlightText;
       background: Highlight;
     }
-    .identity-card[aria-pressed='true']::before,
-    .g-card[aria-pressed='true']::before {
+    .identity-card[aria-checked='true']::before,
+    .g-card[aria-checked='true']::before {
       forced-color-adjust: none;
       background: Highlight;
     }
-    .identity-card[aria-pressed='true']::after,
-    .g-card[aria-pressed='true']::after {
+    .identity-card[aria-checked='true']::after,
+    .g-card[aria-checked='true']::after {
       forced-color-adjust: none;
       background: HighlightText;
     }

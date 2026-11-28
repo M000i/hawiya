@@ -51,7 +51,7 @@ const previewButton = (page) =>
 
 async function answer(page, selector) {
   await page.locator(`#guided-options ${selector}`).click();
-  await expect(page.locator(`#guided-options ${selector}`)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator(`#guided-options ${selector}`)).toHaveAttribute('aria-checked', 'true');
 }
 async function next(page) {
   await page.locator('#guided-next').click();
@@ -168,7 +168,7 @@ test('back keeps the answers; detailed choice is reachable at any moment; both l
   await answer(page, '[data-guided-template="palette-teal"]');
   await page.locator('#guided-back').click();
   expect(await step(page)).toBe('mood');
-  await expect(page.locator('#guided-options [data-guided-mood="technical"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#guided-options [data-guided-mood="technical"]')).toHaveAttribute('aria-checked', 'true');
   await expect(page.locator('#guided-back')).toBeDisabled();
 
   await page.locator('#lang-toggle').click();

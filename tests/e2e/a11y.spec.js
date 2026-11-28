@@ -62,10 +62,17 @@ test('keyboard only: choose a ready identity, export, and download, with a visib
     stops.push(f);
     return f;
   };
-  // Open the ready identities and pick «warm friendly» with Enter.
-  await tabTo(page, (f) => watch(f).identity === 'warm-friendly');
+  // The ready identities are one Tab stop (a radiogroup, design system step 8): Tab reaches the list, the arrows
+  // move the focus without choosing (a ready identity replaces every choice), and Enter picks «warm friendly».
+  await tabTo(page, (f) => watch(f).identity !== null);
+  for (let i = 0; i < 60 && (await focused(page)).identity !== 'warm-friendly'; i++) {
+    await page.keyboard.press('ArrowDown');
+    watch(await focused(page));
+  }
+  await expect(page.locator('[data-identity="warm-friendly"]')).toBeFocused();
+  await expect(page.locator('[data-identity="warm-friendly"]')).toHaveAttribute('aria-checked', 'false');
   await page.keyboard.press('Enter');
-  await expect(page.locator('[data-identity="warm-friendly"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-identity="warm-friendly"]')).toHaveAttribute('aria-checked', 'true');
   expect(await page.evaluate(() => window.Hawiya.state.identity().selections.buttons.template)).toBe('button-soft');
   // On to «Export».
   await tabTo(page, (f) => watch(f).id === 'export-btn');
@@ -94,7 +101,9 @@ test('every keyboard stop of the whole page shows a focus ring (galleries, guide
     if (stops.length > 5 && f.key === stops[0].key) break; // back at the start
     stops.push(f);
   }
-  expect(stops.length).toBeGreaterThan(80);
+  // Every single-choice set is one stop (design system step 8: 45 identity cards, every gallery's cards and every
+  // switch each count once), so the walk is shorter than the 80+ stops before; it still crosses the whole page.
+  expect(stops.length).toBeGreaterThan(45);
   expect(stops.filter((f) => !f.ring || !f.visible)).toEqual([]);
 });
 

@@ -147,10 +147,10 @@
     update: function (panel, ctx) {
       var ext = ctx.identity.extensions;
       Array.prototype.forEach.call(panel.querySelectorAll('[data-numerals]'), function (b) {
-        b.setAttribute('aria-pressed', String(b.getAttribute('data-numerals') === ext.numerals));
+        H.choice.mark(b, b.getAttribute('data-numerals') === ext.numerals);
       });
       Array.prototype.forEach.call(panel.querySelectorAll('[data-calendar]'), function (b) {
-        b.setAttribute('aria-pressed', String(b.getAttribute('data-calendar') === ext.calendar));
+        H.choice.mark(b, b.getAttribute('data-calendar') === ext.calendar);
       });
       var ex = panel.querySelector('[data-direction-example]');
       var text = example(ext);

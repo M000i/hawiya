@@ -238,7 +238,7 @@
       var id = ctx.identity;
       var colors = id.tokens.color;
       Array.prototype.forEach.call(panel.querySelectorAll('[data-contrast-level]'), function (b) {
-        b.setAttribute('aria-pressed', String(b.getAttribute('data-contrast-level') === id.project.contrast));
+        H.choice.mark(b, b.getAttribute('data-contrast-level') === id.project.contrast);
       });
       var ov = ctx.choices.selections.colors.overrides || {};
       var primary = panel.querySelector('[data-color-input="primary"]');

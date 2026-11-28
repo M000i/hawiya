@@ -216,9 +216,9 @@ test('phone 375x800: the «المعاينة» button opens the preview over the 
       expect([lang, how, closeAtEnd]).toEqual([lang, how, { scrolledInside: true, onScreen: true }]);
       // The preview's own keys still work inside.
       await page.locator('[data-preview-mode="dark"]').click();
-      await expect(page.locator('[data-preview-mode="dark"]')).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('[data-preview-mode="dark"]')).toHaveAttribute('aria-checked', 'true');
       await page.locator('[data-preview-mode="light"]').click();
-      await expect(page.locator('[data-preview-mode="light"]')).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('[data-preview-mode="light"]')).toHaveAttribute('aria-checked', 'true');
 
       if (how === 'Escape') await page.keyboard.press('Escape');
       else await page.locator('#preview-close').click();
