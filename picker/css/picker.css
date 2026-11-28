@@ -204,13 +204,16 @@
     font: inherit;
     color: inherit;
     background: var(--pk-color-surface);
-    border: var(--pk-border-strong) solid var(--pk-color-border);
+    border: var(--pk-border-hairline) solid var(--pk-color-border);
     border-radius: var(--pk-radius-md);
     cursor: pointer;
+    position: relative;
   }
 
+  /* Chosen: the ink edge (1px plus a 1px inset, so nothing moves) and the check (below, with the gallery cards). */
   .identity-card[aria-pressed='true'] {
     border-color: var(--pk-color-primary);
+    box-shadow: inset 0 0 0 var(--pk-border-hairline) var(--pk-color-primary);
   }
 
   .identity-swatches {
@@ -231,11 +234,13 @@
     margin-inline-start: calc(-1 * var(--pk-space-2));
   }
 
+  /* The names keep clear of the check at the card's corner, chosen or not, so choosing moves nothing. */
   .identity-names {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0 var(--pk-space-2);
+    padding-inline-end: var(--pk-size-check);
   }
 
   .identity-name {
@@ -361,6 +366,7 @@
 
   .font-option:has(input:checked) {
     border-color: var(--pk-color-primary);
+    box-shadow: inset 0 0 0 var(--pk-border-hairline) var(--pk-color-primary);
   }
 
   .font-sample {
@@ -434,8 +440,17 @@
     padding-inline: var(--pk-space-5);
   }
 
+  /* Disabled: a quiet fill and a faint edge, never opacity; the text keeps 6:1 or more (a11y.spec.js). Export-style
+     buttons are disabled only while their lists load, so their cursor says «busy». */
+  .export-btn:disabled,
+  .secondary-btn:disabled {
+    color: var(--pk-color-disabled-text);
+    background: var(--pk-color-disabled-fill);
+    border-color: var(--pk-color-disabled-border);
+    cursor: not-allowed;
+  }
+
   .export-btn:disabled {
-    opacity: 0.6;
     cursor: progress;
   }
 
@@ -560,6 +575,18 @@
 
   .saved-item[aria-current='true'] {
     border-color: var(--pk-color-primary);
+    box-shadow: inset 0 0 0 var(--pk-border-hairline) var(--pk-color-primary);
+  }
+
+  .saved-item[aria-current='true'] .saved-name::before {
+    content: '';
+    display: inline-block;
+    inline-size: 1em;
+    block-size: 1em;
+    margin-inline-end: var(--pk-space-1);
+    vertical-align: -0.125em;
+    background: currentColor;
+    mask: var(--pk-icon-check) center / contain no-repeat;
   }
 
   .saved-name {
@@ -639,6 +666,14 @@
     background: var(--pk-color-primary);
   }
 
+  /* The ring is drawn over the neighbours, with a ring of the surface colour inside it, so it still shows where it
+     crosses a pressed (ink) neighbour. */
+  .seg button:focus-visible {
+    position: relative;
+    z-index: var(--pk-z-raised);
+    box-shadow: 0 0 0 var(--pk-focus-offset) var(--pk-color-surface);
+  }
+
   /* Scene switcher and the "approximate" label of the mobile scene (task 2.7). */
   .preview-scenes {
     display: flex;
@@ -695,10 +730,25 @@
     border-radius: var(--pk-radius-md);
     cursor: pointer;
     min-block-size: var(--pk-size-control-md);
+    position: relative;
+    padding-inline-end: calc(var(--pk-space-3) + var(--pk-size-icon) + var(--pk-space-2));
   }
 
-  .g-toggle[aria-expanded='true'] {
-    border-color: var(--pk-color-primary);
+  /* Lucide's chevron at the inline end; it turns over when the panel is open. Never mirrored. */
+  .g-toggle::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: var(--pk-space-3);
+    inline-size: var(--pk-size-icon);
+    block-size: var(--pk-size-icon);
+    margin-block: auto;
+    background: var(--pk-color-muted-text);
+    mask: var(--pk-icon-chevron-down) center / contain no-repeat;
+  }
+
+  .g-toggle[aria-expanded='true']::after {
+    rotate: 180deg;
   }
 
   .g-toggle-label {
@@ -731,9 +781,10 @@
     font-size: var(--pk-font-size-sm);
     color: inherit;
     background: var(--pk-color-surface);
-    border: var(--pk-border-strong) solid var(--pk-color-border);
+    border: var(--pk-border-hairline) solid var(--pk-color-border);
     border-radius: var(--pk-radius-md);
     cursor: pointer;
+    position: relative;
   }
 
   .g-card-name {
@@ -744,6 +795,33 @@
 
   .g-card[aria-pressed='true'] {
     border-color: var(--pk-color-primary);
+    box-shadow: inset 0 0 0 var(--pk-border-hairline) var(--pk-color-primary);
+  }
+
+  /* The check on a chosen option card: a disc in ink at the top inline-end corner with Lucide's check in the
+     colour on ink. Not mirrored. */
+  .identity-card[aria-pressed='true']::before,
+  .identity-card[aria-pressed='true']::after,
+  .g-card[aria-pressed='true']::before,
+  .g-card[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    inset-block-start: var(--pk-space-2);
+    inset-inline-end: var(--pk-space-2);
+    inline-size: var(--pk-size-check);
+    block-size: var(--pk-size-check);
+  }
+
+  .identity-card[aria-pressed='true']::before,
+  .g-card[aria-pressed='true']::before {
+    border-radius: var(--pk-radius-full);
+    background: var(--pk-color-primary);
+  }
+
+  .identity-card[aria-pressed='true']::after,
+  .g-card[aria-pressed='true']::after {
+    background: var(--pk-color-on-primary);
+    mask: var(--pk-icon-check) center / 70% no-repeat;
   }
 
   .g-sample {
@@ -1040,7 +1118,8 @@
   }
 
   .seg button:disabled {
-    opacity: 0.4;
+    color: var(--pk-color-disabled-text);
+    background: var(--pk-color-disabled-fill);
     cursor: not-allowed;
   }
 
@@ -1360,6 +1439,70 @@
     .c-picker {
       inline-size: var(--pk-size-target-coarse);
       block-size: var(--pk-size-target-coarse);
+    }
+  }
+
+  /* Under the pointer, only where there is one: quiet controls take a soft fill, ink ones a lighter ink, and option
+     cards and disclosure rows a control edge. */
+  @media (hover: hover) {
+    .secondary-btn:enabled:hover,
+    .lang-toggle:hover,
+    .preview-close:hover,
+    .r-close:hover,
+    .r-ignore:hover,
+    .seg button:not([aria-pressed='true']):enabled:hover,
+    .gd-option:not([aria-pressed='true']):hover {
+      background: var(--pk-color-hover-fill);
+    }
+    .export-btn:enabled:hover,
+    .preview-open:hover,
+    .seg button[aria-pressed='true']:hover,
+    .gd-option[aria-pressed='true']:hover {
+      background: var(--pk-color-primary-hover);
+    }
+    .export-btn:enabled:hover,
+    .gd-option[aria-pressed='true']:hover {
+      border-color: var(--pk-color-primary-hover);
+    }
+    .identity-card:not([aria-pressed='true']):hover,
+    .g-card:not([aria-pressed='true']):hover,
+    .font-option:not(:has(input:checked)):hover,
+    .g-toggle:hover {
+      border-color: var(--pk-color-control-border);
+    }
+  }
+
+  /* Forced colours (Windows contrast themes) replace the page's colours, and selection drawn by colour alone
+     would vanish: pressed items take the system's highlight, the checks and the chevron keep their shapes, and colour
+     samples keep their colours, which are the content. */
+  @media (forced-colors: active) {
+    .seg button[aria-pressed='true'],
+    .gd-option[aria-pressed='true'] {
+      forced-color-adjust: none;
+      color: HighlightText;
+      background: Highlight;
+    }
+    .identity-card[aria-pressed='true']::before,
+    .g-card[aria-pressed='true']::before {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
+    .identity-card[aria-pressed='true']::after,
+    .g-card[aria-pressed='true']::after {
+      forced-color-adjust: none;
+      background: HighlightText;
+    }
+    .g-toggle::after,
+    .saved-item[aria-current='true'] .saved-name::before {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+    .swatch span,
+    .identity-dot {
+      forced-color-adjust: none;
+    }
+    .swatch input:checked + span {
+      box-shadow: 0 0 0 var(--pk-border-strong) Highlight;
     }
   }
 }

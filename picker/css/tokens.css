@@ -4,7 +4,8 @@
  *
  * The restyle (section Migration, step 7) changes values here, not names, one part at a time with the owner's OK.
  * Colours are the design system's since step 7a: neutral grays with no hue, a control edge of 3:1 or more, and
- * lighter hairlines for containers. Sizes are still the page's earlier values until their own part.
+ * lighter hairlines for containers. The type scale since 7b, control heights and spacing since 7c, and the states
+ * (chosen, open, under the pointer, disabled) since 7d.
  *
  * Every name starts with --pk-: the preview's shadow roots inherit the page's custom properties, and --color-*,
  * --space-*, --radius-*, --font-* and friends belong to the identity being previewed.
@@ -31,7 +32,16 @@
 
     /* The one action and selection colour, and what sits on it */
     --pk-color-primary: light-dark(#141414, #efefef);
+    --pk-color-primary-hover: light-dark(#303030, #c6c6c6);
     --pk-color-on-primary: light-dark(#ffffff, #141414);
+
+    /* Under the pointer (only where there is one: @media (hover: hover)) */
+    --pk-color-hover-fill: light-dark(#efefef, #262626);
+
+    /* Disabled: the fill, the faint edge and the cursor say it; the text stays readable (6:1 or more) */
+    --pk-color-disabled-text: light-dark(#525252, #a3a3a3);
+    --pk-color-disabled-fill: light-dark(#efefef, #262626);
+    --pk-color-disabled-border: light-dark(#c6c6c6, #303030);
 
     /* Focus, and the four tones */
     --pk-color-focus-ring: light-dark(#1d4ed8, #93c5fd);
@@ -118,12 +128,21 @@
     /* Colour dots: small (rule suggestions, mode samples), stacked palette dots on cards */
     --pk-size-dot-sm: 16px;
     --pk-size-dot-md: 24px;
+    /* The check disc on a chosen option card; interface icons beside a label follow the label's size */
+    --pk-size-check: 20px;
+    --pk-size-icon: 1.25em;
     --pk-size-swatch: 36px;
     --pk-size-sample: 44px;
     --pk-size-slider-output: 4.5em;
     --pk-size-fab-room: 88px;
     --pk-size-copy-min: 160px;
     --pk-size-rules-max: 45vh;
+
+    /* Interface icons, drawn as CSS masks so the markup needs nothing extra: Lucide's check and chevron-down
+       (@iconify-json/lucide 1.2.155, ISC; the shapes unchanged, the check at stroke 3 so it reads at 14px). A mask
+       keeps only the shape; the colour comes from the element's background. */
+    --pk-icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M20 6L9 17l-5-5'/%3E%3C/svg%3E");
+    --pk-icon-chevron-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m6 9l6 6l6-6'/%3E%3C/svg%3E");
   }
 
   /* Shadows in dark: darker and tighter, so floating layers still lift off the dark ground. */

@@ -187,14 +187,14 @@
     "copyright": [
       "Copyright (c) 2026 Lucide Icons and Contributors"
     ],
-    "use": "Icon set: 14 sample icons copied as SVG shapes for the gallery and preview (tools/icons-extract.js).",
+    "use": "Icon set: 14 sample icons copied as SVG shapes for the gallery and preview (tools/icons-extract.js). The tool's own page also draws two Lucide shapes as CSS masks: check (the chosen card) and chevron-down (the gallery rows), in picker/css/tokens.css.",
     "also": [
       {
         "license": "MIT",
         "copyright": [
           "Copyright (c) 2013-present Cole Bemis"
         ],
-        "for": "Lucide icons derived from the Feather project (among the samples: arrow-right, chevron-right, search, plus, x, check and clock)."
+        "for": "Lucide icons derived from the Feather project (among the samples: arrow-right, chevron-right, search, plus, x, check and clock; on the tool's page: check and chevron-down)."
       }
     ]
   },

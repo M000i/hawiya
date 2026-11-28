@@ -35,6 +35,8 @@
     font-family: var(--pk-font-sans);
     font-weight: var(--pk-font-weight-regular);
     line-height: var(--pk-leading-ar);
+    /* Native radios, checkboxes and sliders in the tool's ink, not the browser's blue (the previews reset it). */
+    accent-color: var(--pk-color-primary);
   }
 
   /* English text needs less leading than Arabic (R-091 keeps 1.6 to 1.8 for Arabic). */

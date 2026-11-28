@@ -22,7 +22,7 @@ own license. The full text of every license follows the list.
 | [Noto Arabic](https://github.com/notofonts/arabic) | OFL-1.1 | Font, served by Google Fonts. |
 | [Noto Sans](https://github.com/notofonts/latin-greek-cyrillic) | OFL-1.1 | Font, served by Google Fonts. |
 | [Cairo](https://github.com/Gue3bara/Cairo) | OFL-1.1 | Font, served by Google Fonts. |
-| [Lucide](https://github.com/lucide-icons/lucide) | ISC + MIT | Icon set: 14 sample icons copied as SVG shapes for the gallery and preview (tools/icons-extract.js). |
+| [Lucide](https://github.com/lucide-icons/lucide) | ISC + MIT | Icon set: 14 sample icons copied as SVG shapes for the gallery and preview (tools/icons-extract.js). The tool's own page also draws two Lucide shapes as CSS masks: check (the chosen card) and chevron-down (the gallery rows), in picker/css/tokens.css. |
 | [Phosphor Icons](https://github.com/phosphor-icons/core) | MIT | Icon set: 14 sample icons copied as SVG shapes for the gallery and preview (tools/icons-extract.js). |
 | [Tabler Icons](https://github.com/tabler/tabler-icons) | MIT | Icon set: 14 sample icons copied as SVG shapes for the gallery and preview (tools/icons-extract.js). |
 | [Inter](https://github.com/rsms/inter) | OFL-1.1 | Font, served by Google Fonts. |
@@ -209,13 +209,13 @@ Copyright 2009 The Cairo Project Authors (https://github.com/Gue3bara/Cairo)
 
 - Repository: https://github.com/lucide-icons/lucide
 - License: ISC License (`ISC`), read from https://github.com/lucide-icons/lucide/blob/main/LICENSE on 2026-11-16
-- Used for: Icon set: 14 sample icons copied as SVG shapes for the gallery and preview (tools/icons-extract.js).
+- Used for: Icon set: 14 sample icons copied as SVG shapes for the gallery and preview (tools/icons-extract.js). The tool's own page also draws two Lucide shapes as CSS masks: check (the chosen card) and chevron-down (the gallery rows), in picker/css/tokens.css.
 
 ```text
 Copyright (c) 2026 Lucide Icons and Contributors
 ```
 
-Also under the MIT License (`MIT`): Lucide icons derived from the Feather project (among the samples: arrow-right, chevron-right, search, plus, x, check and clock).
+Also under the MIT License (`MIT`): Lucide icons derived from the Feather project (among the samples: arrow-right, chevron-right, search, plus, x, check and clock; on the tool's page: check and chevron-down).
 
 ```text
 Copyright (c) 2013-present Cole Bemis
