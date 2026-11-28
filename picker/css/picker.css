@@ -69,8 +69,8 @@
       inset-inline-end: var(--pk-space-4);
       z-index: var(--pk-z-floating);
       display: inline-flex;
-      padding-block: 10px;
-      padding-inline: 20px;
+      padding-block: 0;
+      padding-inline: var(--pk-space-5);
       font: inherit;
       font-weight: var(--pk-font-weight-semibold);
       color: var(--pk-color-on-primary);
@@ -81,6 +81,7 @@
       cursor: pointer;
       font-size: var(--pk-font-size-base);
       line-height: 1.4;
+      min-block-size: var(--pk-size-control-lg);
     }
     /* Open: the preview covers the page and scrolls on its own; the page behind keeps its place. */
     body.preview-sheet-open {
@@ -125,8 +126,8 @@
     flex: none;
     font: inherit;
     font-weight: var(--pk-font-weight-medium);
-    padding-block: 6px;
-    padding-inline: 14px;
+    padding-block: 0;
+    padding-inline: var(--pk-space-3);
     color: var(--pk-color-on-surface);
     background: var(--pk-color-surface);
     border: var(--pk-border-hairline) solid var(--pk-color-control-border);
@@ -134,6 +135,7 @@
     cursor: pointer;
     font-size: var(--pk-font-size-sm);
     line-height: 1.4;
+    min-block-size: var(--pk-size-control-sm);
   }
 
   .notice {
@@ -169,7 +171,7 @@
 
   .group h2,
   .group legend {
-    margin: 0 0 var(--pk-space-2);
+    margin: 0 0 var(--pk-space-3);
     padding: 0;
     font-size: var(--pk-font-size-lg);
     font-weight: var(--pk-font-weight-bold);
@@ -195,7 +197,7 @@
     display: grid;
     grid-template-columns: auto 1fr;
     align-items: center;
-    gap: var(--pk-space-0-5) 10px;
+    gap: var(--pk-space-1) var(--pk-space-3);
     inline-size: 100%;
     padding: var(--pk-space-3);
     text-align: start;
@@ -203,7 +205,7 @@
     color: inherit;
     background: var(--pk-color-surface);
     border: var(--pk-border-strong) solid var(--pk-color-border);
-    border-radius: 10px;
+    border-radius: var(--pk-radius-md);
     cursor: pointer;
   }
 
@@ -218,9 +220,9 @@
   }
 
   .identity-dot {
-    inline-size: 22px;
-    block-size: 22px;
-    border-radius: 50%;
+    inline-size: var(--pk-size-dot-md);
+    block-size: var(--pk-size-dot-md);
+    border-radius: var(--pk-radius-full);
     border: var(--pk-border-strong) solid var(--pk-color-surface);
     box-shadow: 0 0 0 var(--pk-border-hairline) var(--pk-color-control-border);
   }
@@ -271,6 +273,7 @@
     background: var(--pk-color-primary);
     border-radius: var(--pk-radius-full);
     line-height: 1.5;
+    padding-block: var(--pk-space-0-5);
   }
 
   .identity-ranked {
@@ -280,7 +283,7 @@
   }
 
   .identity-lead {
-    margin: 0 0 var(--pk-space-2);
+    margin: 0 0 var(--pk-space-3);
   }
 
   .swatches {
@@ -305,8 +308,8 @@
     display: block;
     inline-size: var(--pk-size-swatch);
     block-size: var(--pk-size-swatch);
-    border-radius: 50%;
-    border: 3px solid var(--pk-color-surface);
+    border-radius: var(--pk-radius-full);
+    border: var(--pk-border-strong) solid var(--pk-color-surface);
     box-shadow: 0 0 0 var(--pk-border-hairline) var(--pk-color-control-border);
     cursor: pointer;
   }
@@ -332,11 +335,11 @@
   }
 
   .custom-color input {
-    inline-size: 44px;
-    block-size: 32px;
-    padding: 0;
+    inline-size: var(--pk-size-control-md);
+    block-size: var(--pk-size-control-md);
+    padding: var(--pk-space-0-5);
     border: var(--pk-border-hairline) solid var(--pk-color-control-border);
-    border-radius: 6px;
+    border-radius: var(--pk-radius-md);
     background: none;
     cursor: pointer;
   }
@@ -349,8 +352,8 @@
   .font-option {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: var(--pk-space-2) 10px;
+    gap: var(--pk-space-3);
+    padding: var(--pk-space-3);
     border: var(--pk-border-hairline) solid var(--pk-color-border);
     border-radius: var(--pk-radius-md);
     cursor: pointer;
@@ -403,7 +406,7 @@
   }
 
   .radius-row output {
-    min-inline-size: 3.5em;
+    min-inline-size: var(--pk-size-slider-output);
     font-variant-numeric: tabular-nums;
     font-size: var(--pk-font-size-sm);
     font-weight: var(--pk-font-weight-medium);
@@ -413,11 +416,13 @@
   .secondary-btn {
     font: inherit;
     font-weight: var(--pk-font-weight-semibold);
-    padding: 10px var(--pk-space-4);
     border-radius: var(--pk-radius-md);
     cursor: pointer;
     font-size: var(--pk-font-size-md);
     line-height: 1.4;
+    padding-block: 0;
+    padding-inline: var(--pk-space-4);
+    min-block-size: var(--pk-size-control-md);
   }
 
   .export-btn {
@@ -425,6 +430,8 @@
     color: var(--pk-color-on-primary);
     background: var(--pk-color-primary);
     border: var(--pk-border-hairline) solid var(--pk-color-primary);
+    min-block-size: var(--pk-size-control-lg);
+    padding-inline: var(--pk-space-5);
   }
 
   .export-btn:disabled {
@@ -441,12 +448,12 @@
   .export-result {
     margin-block-start: var(--pk-space-3);
     display: grid;
-    gap: 10px;
+    gap: var(--pk-space-3);
   }
 
   .export-status {
     margin: 0;
-    padding: 10px var(--pk-space-3);
+    padding: var(--pk-space-3);
     border-radius: var(--pk-radius-md);
     background: var(--pk-color-surface-sunken);
     border-inline-start: 4px solid var(--pk-color-muted-text);
@@ -512,11 +519,12 @@
 
   .field input {
     font: inherit;
-    padding-block: var(--pk-space-2);
-    padding-inline: 10px;
+    padding-block: 0;
+    padding-inline: var(--pk-space-3);
     border: var(--pk-border-hairline) solid var(--pk-color-control-border);
     border-radius: var(--pk-radius-md);
     line-height: 1.4;
+    min-block-size: var(--pk-size-control-md);
   }
 
   .field-error {
@@ -545,7 +553,7 @@
     align-items: center;
     gap: var(--pk-space-1) var(--pk-space-3);
     padding-block: var(--pk-space-2);
-    padding-inline: 10px;
+    padding-inline: var(--pk-space-3);
     border: var(--pk-border-hairline) solid var(--pk-color-border);
     border-radius: var(--pk-radius-md);
   }
@@ -584,15 +592,16 @@
     margin-inline-start: auto;
     font: inherit;
     font-weight: var(--pk-font-weight-semibold);
-    padding-block: 6px;
-    padding-inline: 14px;
+    padding-block: 0;
+    padding-inline: var(--pk-space-4);
     color: var(--pk-color-on-surface);
     background: var(--pk-color-surface);
     border: var(--pk-border-hairline) solid var(--pk-color-control-border);
-    border-radius: var(--pk-radius-full);
+    border-radius: var(--pk-radius-md);
     cursor: pointer;
     font-size: var(--pk-font-size-md);
     line-height: 1.4;
+    min-block-size: var(--pk-size-control-md);
   }
 
   .preview-controls {
@@ -605,14 +614,15 @@
     display: inline-flex;
     border: var(--pk-border-hairline) solid var(--pk-color-control-border);
     border-radius: var(--pk-radius-full);
-    overflow: hidden;
     background: var(--pk-color-surface);
+    gap: var(--pk-space-0-5);
+    padding: var(--pk-space-0-5);
   }
 
   .seg button {
     font: inherit;
     font-size: var(--pk-font-size-sm);
-    padding-block: var(--pk-space-1);
+    padding-block: 0;
     padding-inline: var(--pk-space-3);
     color: var(--pk-color-on-surface);
     background: transparent;
@@ -620,6 +630,8 @@
     cursor: pointer;
     font-weight: var(--pk-font-weight-medium);
     line-height: 1.4;
+    min-block-size: var(--pk-size-control-sm);
+    border-radius: var(--pk-radius-full);
   }
 
   .seg button[aria-pressed='true'] {
@@ -641,9 +653,13 @@
     border-radius: var(--pk-radius-lg);
   }
 
+  .seg-scenes button {
+    border-radius: var(--pk-radius-md);
+  }
+
   .approx-badge {
     padding-block: var(--pk-space-0-5);
-    padding-inline: 10px;
+    padding-inline: var(--pk-space-2);
     font-size: var(--pk-font-size-xs);
     font-weight: var(--pk-font-weight-semibold);
     color: var(--pk-color-on-warning-soft);
@@ -656,7 +672,7 @@
   /* Advanced mode: element list and galleries (task 2.9). */
   .element-list {
     display: grid;
-    gap: 6px;
+    gap: var(--pk-space-2);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -678,6 +694,7 @@
     border: var(--pk-border-hairline) solid var(--pk-color-border);
     border-radius: var(--pk-radius-md);
     cursor: pointer;
+    min-block-size: var(--pk-size-control-md);
   }
 
   .g-toggle[aria-expanded='true'] {
@@ -696,12 +713,12 @@
   }
 
   .g-panel {
-    padding-block: 10px var(--pk-space-1);
+    padding-block: var(--pk-space-3) var(--pk-space-1);
   }
 
   .g-cards {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 104px), 1fr));
     gap: var(--pk-space-2);
   }
 
@@ -709,13 +726,13 @@
     display: grid;
     justify-items: center;
     gap: var(--pk-space-2);
-    padding: 10px;
+    padding: var(--pk-space-3);
     font: inherit;
     font-size: var(--pk-font-size-sm);
     color: inherit;
     background: var(--pk-color-surface);
     border: var(--pk-border-strong) solid var(--pk-color-border);
-    border-radius: 10px;
+    border-radius: var(--pk-radius-md);
     cursor: pointer;
   }
 
@@ -796,9 +813,9 @@
   }
 
   .c-dots .c-swatch {
-    inline-size: 30px;
-    block-size: 30px;
-    border-radius: 50%;
+    inline-size: var(--pk-size-dot-md);
+    block-size: var(--pk-size-dot-md);
+    border-radius: var(--pk-radius-full);
     border: var(--pk-border-strong) solid var(--pk-color-surface);
     box-shadow: 0 0 0 var(--pk-border-hairline) var(--pk-color-control-border);
   }
@@ -850,12 +867,13 @@
     min-inline-size: 0;
     font: inherit;
     font-family: var(--pk-font-mono);
-    padding-block: 6px;
-    padding-inline: 10px;
+    padding-block: 0;
+    padding-inline: var(--pk-space-3);
     border: var(--pk-border-hairline) solid var(--pk-color-control-border);
     border-radius: var(--pk-radius-md);
     font-size: var(--pk-font-size-sm);
     line-height: 1.4;
+    min-block-size: var(--pk-size-control-md);
   }
 
   .c-text[aria-invalid='true'] {
@@ -863,18 +881,18 @@
   }
 
   .c-picker {
-    inline-size: 44px;
-    block-size: 34px;
-    padding: 0;
+    inline-size: var(--pk-size-control-md);
+    block-size: var(--pk-size-control-md);
+    padding: var(--pk-space-0-5);
     border: var(--pk-border-hairline) solid var(--pk-color-control-border);
-    border-radius: 6px;
+    border-radius: var(--pk-radius-md);
     background: none;
     cursor: pointer;
   }
 
   .c-result {
     display: grid;
-    gap: 6px;
+    gap: var(--pk-space-2);
   }
 
   .c-ramp {
@@ -897,7 +915,7 @@
 
   .c-steps .c-swatch {
     display: block;
-    block-size: 22px;
+    block-size: var(--pk-size-dot-md);
     border-radius: var(--pk-radius-sm);
     box-shadow: inset 0 0 0 var(--pk-border-hairline) var(--pk-color-swatch-inset);
   }
@@ -905,7 +923,7 @@
   /* Fonts gallery (task 2.11). */
   .f-project {
     display: grid;
-    gap: 6px;
+    gap: var(--pk-space-2);
     margin-block-end: var(--pk-space-3);
   }
 
@@ -993,27 +1011,27 @@
 
   /* Icon cards are wider so the 14 samples fit in two rows. */
   #g-panel-icons .g-cards {
-    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
   }
 
   .i-grid {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
     justify-items: center;
-    gap: 6px;
+    gap: var(--pk-space-2);
     inline-size: 100%;
     font-size: var(--pk-font-size-base);
   }
 
   .i-settings {
     display: grid;
-    gap: 10px;
+    gap: var(--pk-space-3);
     margin-block-start: var(--pk-space-3);
   }
 
   .i-setting {
     display: grid;
-    gap: 6px;
+    gap: var(--pk-space-2);
   }
 
   .i-setting .seg {
@@ -1029,14 +1047,14 @@
   .i-strip {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: var(--pk-space-3);
     font-size: 1.25rem;
   }
 
   /* Buttons and cards: each sample is the real recipe in the identity's colors (elements/components.js). */
   #g-panel-buttons .g-cards,
   #g-panel-cards .g-cards {
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
   }
 
   /* The sample's corner is the tool's; the stage inside its shadow root takes it (border-radius: inherit). */
@@ -1066,9 +1084,9 @@
   }
 
   .m-dot {
-    inline-size: 14px;
-    block-size: 14px;
-    border-radius: 50%;
+    inline-size: var(--pk-size-dot-sm);
+    block-size: var(--pk-size-dot-sm);
+    border-radius: var(--pk-radius-full);
   }
 
   .d-example {
@@ -1096,8 +1114,8 @@
   .r-block,
   .r-warn {
     display: grid;
-    gap: 6px;
-    padding-block: 10px;
+    gap: var(--pk-space-2);
+    padding-block: var(--pk-space-3);
     padding-inline: var(--pk-space-3);
     background: var(--pk-color-surface);
     border: var(--pk-border-hairline) solid var(--pk-color-border);
@@ -1120,7 +1138,7 @@
 
   .r-reasons {
     margin: 0;
-    padding-inline-start: 18px;
+    padding-inline-start: var(--pk-space-4);
     display: grid;
     gap: var(--pk-space-1);
   }
@@ -1129,7 +1147,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 6px 10px;
+    gap: var(--pk-space-2) var(--pk-space-3);
   }
 
   .r-suggestion {
@@ -1142,13 +1160,13 @@
   .r-chip {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--pk-space-2);
   }
 
   .r-dot {
-    inline-size: 18px;
-    block-size: 18px;
-    border-radius: 50%;
+    inline-size: var(--pk-size-dot-sm);
+    block-size: var(--pk-size-dot-sm);
+    border-radius: var(--pk-radius-full);
     border: var(--pk-border-hairline) solid var(--pk-color-control-border);
   }
 
@@ -1163,15 +1181,16 @@
   .r-ignore {
     font: inherit;
     font-size: var(--pk-font-size-sm);
-    padding-block: var(--pk-space-1);
-    padding-inline: 10px;
+    padding-block: 0;
+    padding-inline: var(--pk-space-3);
     color: var(--pk-color-on-surface);
     background: var(--pk-color-surface);
     border: var(--pk-border-hairline) solid var(--pk-color-control-border);
-    border-radius: 6px;
+    border-radius: var(--pk-radius-md);
     cursor: pointer;
     font-weight: var(--pk-font-weight-medium);
     line-height: 1.4;
+    min-block-size: var(--pk-size-control-sm);
   }
 
   .r-apply {
@@ -1208,7 +1227,7 @@
   }
 
   .gd-label {
-    margin: 0 0 6px;
+    margin: 0 0 var(--pk-space-2);
     font-size: var(--pk-font-size-sm);
     font-weight: var(--pk-font-weight-semibold);
   }
@@ -1222,8 +1241,8 @@
   .gd-option {
     font: inherit;
     font-size: var(--pk-font-size-sm);
-    padding-block: 6px;
-    padding-inline: var(--pk-space-3);
+    padding-block: 0;
+    padding-inline: var(--pk-space-4);
     color: var(--pk-color-on-surface);
     background: var(--pk-color-surface);
     border: var(--pk-border-hairline) solid var(--pk-color-control-border);
@@ -1231,6 +1250,7 @@
     cursor: pointer;
     font-weight: var(--pk-font-weight-medium);
     line-height: 1.4;
+    min-block-size: var(--pk-size-control-md);
   }
 
   .gd-option[aria-pressed='true'] {
@@ -1301,5 +1321,45 @@
     border-radius: var(--pk-radius-full);
     font-weight: var(--pk-font-weight-semibold);
     line-height: 1.5;
+  }
+
+  /* Colour wells: the chosen colour fills the well inside a 2px margin (design system: colour well). */
+  .custom-color input::-webkit-color-swatch-wrapper,
+  .c-picker::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+  .custom-color input::-webkit-color-swatch,
+  .c-picker::-webkit-color-swatch {
+    border: 0;
+    border-radius: var(--pk-radius-sm);
+  }
+  .custom-color input::-moz-color-swatch,
+  .c-picker::-moz-color-swatch {
+    border: 0;
+    border-radius: var(--pk-radius-sm);
+  }
+
+  /* Touch screens: every control is at least 44px (design system: control heights). The Export and floating
+     buttons are already 48px. */
+  @media (pointer: coarse) {
+    .secondary-btn,
+    .lang-toggle,
+    .preview-close,
+    .r-apply,
+    .r-close,
+    .r-ignore,
+    .seg button,
+    .gd-option,
+    .field input,
+    .c-text,
+    .g-toggle {
+      min-block-size: var(--pk-size-target-coarse);
+    }
+    .swatch span,
+    .custom-color input,
+    .c-picker {
+      inline-size: var(--pk-size-target-coarse);
+      block-size: var(--pk-size-target-coarse);
+    }
   }
 }

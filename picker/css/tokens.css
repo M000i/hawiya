@@ -109,6 +109,15 @@
     /* The controls column: never narrower than before, wider on large screens (owner's choice): 340px up to about
        1130px of screen, then 30% of the screen up to 400px. */
     --pk-size-column: minmax(260px, clamp(340px, 30vw, 400px));
+    /* Control heights: small (switches, small buttons), default (buttons, fields, chips, rows), large */
+    --pk-size-control-sm: 32px;
+    --pk-size-control-md: 40px;
+    --pk-size-control-lg: 48px;
+    /* Every control under a coarse pointer (touch screens) */
+    --pk-size-target-coarse: 44px;
+    /* Colour dots: small (rule suggestions, mode samples), stacked palette dots on cards */
+    --pk-size-dot-sm: 16px;
+    --pk-size-dot-md: 24px;
     --pk-size-swatch: 36px;
     --pk-size-sample: 44px;
     --pk-size-slider-output: 4.5em;
