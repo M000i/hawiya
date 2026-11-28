@@ -3,6 +3,7 @@
 // reachable at any moment.
 'use strict';
 const { test, expect } = require('@playwright/test');
+const fill = require('./fill');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -68,9 +69,7 @@ test('eight questions in order build a complete identity with motion, numerals a
   const seen = [];
   // 1. Character: a friendly, soft identity; everything not answered is derived from it.
   seen.push(await step(page));
-  await expect(page.locator('#guided-progress')).toHaveText(
-    ar['guided.progress'].replace('{n}', '1').replace('{total}', '8')
-  );
+  await expect(page.locator('#guided-progress')).toHaveText(fill(ar['guided.progress'], { n: '1', total: '8' }));
   await expect(page.locator('#guided-heading')).toHaveText(ar['guided.q.mood']);
   const p0 = await previewButton(page);
   await answer(page, '[data-guided-mood="friendly"]');
@@ -174,9 +173,7 @@ test('back keeps the answers; detailed choice is reachable at any moment; both l
   await page.locator('#lang-toggle').click();
   await expect(page.locator('#guided-heading')).toHaveText(en['guided.q.mood']);
   await expect(page.locator('#guided-options [data-guided-mood="technical"]')).toHaveText(en['guided.mood.technical']);
-  await expect(page.locator('#guided-progress')).toHaveText(
-    en['guided.progress'].replace('{n}', '1').replace('{total}', '8')
-  );
+  await expect(page.locator('#guided-progress')).toHaveText(fill(en['guided.progress'], { n: '1', total: '8' }));
 
   await page.locator('#guided-advanced').click();
   await expect(page.locator('#advanced-title')).toBeFocused();

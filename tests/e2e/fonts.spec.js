@@ -3,6 +3,7 @@
 // the pair's size adjustment and the numerals font.
 'use strict';
 const { test, expect } = require('@playwright/test');
+const fill = require('./fill');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -166,7 +167,7 @@ test('a font card chooses the font; the card shows the size adjustment and the n
   await expect(digits).toHaveAttribute('data-numerals', 'Noto Sans Arabic');
   await expect(digits).toContainText('0123456789');
   await expect(digits).toContainText('٠١٢٣٤٥٦٧٨٩');
-  await expect(card.locator('.f-meta')).toHaveText(ar['fonts.numerals'].replace('{font}', 'Noto Sans Arabic'));
+  await expect(card.locator('.f-meta')).toHaveText(fill(ar['fonts.numerals'], { font: 'Noto Sans Arabic' }));
   // An English-only font shows Latin digits only.
   await panel(page).locator('[data-project-lang="en"]').click();
   await expect(panel(page).locator('[data-template="font-inter"] .f-digits')).toHaveText('0123456789');

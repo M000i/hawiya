@@ -40,7 +40,7 @@
       .map(function (p) {
         var params = p[1];
         if (params && params.names) {
-          params = { names: params.names.join(t('export.listSeparator')) };
+          params = { names: H.i18n.list(params.names) }; // each file name isolated, so the list reads in order
         }
         return t('export.' + p[0], params);
       })

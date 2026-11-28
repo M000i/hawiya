@@ -9,6 +9,7 @@ const { pathToFileURL } = require('url');
 
 const PAGE = pathToFileURL(path.join(__dirname, '../../picker/index.html')).href;
 const ar = require('../../picker/i18n/ar.js');
+const fill = require('./fill');
 const CHANNEL = process.env.HAWIYA_PW_CHANNEL === 'chromium' ? undefined : process.env.HAWIYA_PW_CHANNEL || 'chrome';
 
 function watchErrors(page) {
@@ -58,7 +59,7 @@ test('save under a name, change, open it again, update it, and save a new copy',
   await page.locator('#identity-name').fill('مشروعي');
   await tealSwatch(page).check();
   await page.locator('#save-btn').click();
-  await expect(page.locator('#saved-note')).toHaveText(ar['saved.created'].replace('{name}', 'مشروعي'));
+  await expect(page.locator('#saved-note')).toHaveText(fill(ar['saved.created'], { name: 'مشروعي' }));
   await expect(page.locator('.saved-item')).toHaveCount(1);
   await expect(page.locator('#saved-empty')).toBeHidden();
 
@@ -73,7 +74,7 @@ test('save under a name, change, open it again, update it, and save a new copy',
   // Edit and Save: the same entry is updated.
   await page.locator('#radius-input').fill('20');
   await page.locator('#save-btn').click();
-  await expect(page.locator('#saved-note')).toHaveText(ar['saved.updated'].replace('{name}', 'مشروعي'));
+  await expect(page.locator('#saved-note')).toHaveText(fill(ar['saved.updated'], { name: 'مشروعي' }));
   await expect(page.locator('.saved-item')).toHaveCount(1);
   await page.locator('#save-new-btn').click();
   await expect(page.locator('.saved-item')).toHaveCount(2);
@@ -199,7 +200,7 @@ test('review fixes: unreadable list notice, no false "opened", Save keeps updati
   await page.reload();
   await tealSwatch(page).check();
   await page.locator('#save-btn').click();
-  await expect(page.locator('#saved-note')).toHaveText(ar['saved.updated'].replace('{name}', 'Mine'));
+  await expect(page.locator('#saved-note')).toHaveText(fill(ar['saved.updated'], { name: 'Mine' }));
   await expect(page.locator('.saved-item')).toHaveCount(1);
 
   // Another tab saves: this tab's list follows.
@@ -412,12 +413,12 @@ test('3.0b review: an old draft in another project never overwrites a saved iden
       await page.locator('[data-identity="warm-friendly"]').click();
       await page.locator('#identity-name').fill('Brand');
       await page.locator('#save-btn').click();
-      await expect(page.locator('#saved-note')).toHaveText(ar['saved.updated'].replace('{name}', 'Brand'));
+      await expect(page.locator('#saved-note')).toHaveText(fill(ar['saved.updated'], { name: 'Brand' }));
     });
     await run(A, async (page) => {
       expect(await buttonsOf(page)).toBe('button-solid'); // A's old draft
       await page.locator('#save-btn').click();
-      await expect(page.locator('#saved-note')).toHaveText(ar['saved.conflictCopy'].replace('{name}', 'Brand'));
+      await expect(page.locator('#saved-note')).toHaveText(fill(ar['saved.conflictCopy'], { name: 'Brand' }));
       const items = await saved(page);
       expect(items).toHaveLength(2);
       expect(items[0].identity.selections.buttons.template).toBe('button-soft'); // B's version kept

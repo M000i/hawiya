@@ -2,7 +2,14 @@
  * Interface language (task 2.3, R-032). Load picker/i18n/ar.js and en.js first.
  * Browser: window.Hawiya.i18n.
  *
- *   t(key [, params])   text for the current language; {name} placeholders are filled from params
+ *   t(key [, params])   text for the current language; {name} placeholders are filled from params, each value
+ *                       isolated (FSI…PDI) so a hex code, a number or a Latin name keeps its own direction
+ *                       inside an Arabic sentence (design system: inserted values)
+ *   plural(key, count [, params])
+ *                       the form of key for count (Intl.PluralRules; Arabic has six): key.one, key.two, key.few,
+ *                       key.many, key.other in the dictionaries, falling back to key.other; {count} is filled
+ *   list(items)         items joined with the language's separator, each isolated, for a {placeholder}: a list of
+ *                       file names then reads in order in Arabic too
  *   lang()              'ar' or 'en'
  *   setLang(lang)       switches every text, <html lang/dir> and the title, then fires 'hawiya:lang'
  *   say(el, key|null)   a message that stays in the page (a live region): with a key, its text, kept in the
@@ -41,6 +48,16 @@
     }
   }
 
+  var FSI = '\u2068';
+  var PDI = '\u2069';
+
+  // A value that already starts with an isolate (a list from list()) is left as it is: wrapped again, a list of
+  // Latin names would read as one left-to-right run, last name first for an Arabic reader.
+  function isolate(value) {
+    var v = String(value);
+    return v.charAt(0) === FSI ? v : FSI + v + PDI;
+  }
+
   function t(key, params) {
     var dict = DATA[current] || {};
     if (!Object.prototype.hasOwnProperty.call(dict, key)) {
@@ -48,8 +65,32 @@
       return key;
     }
     return dict[key].replace(/\{([a-zA-Z]+)\}/g, function (all, name) {
-      return params && Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : all;
+      return params && Object.prototype.hasOwnProperty.call(params, name) ? isolate(params[name]) : all;
     });
+  }
+
+  function plural(key, count, params) {
+    var form = 'other';
+    try {
+      form = new Intl.PluralRules(current).select(count);
+    } catch (e) {
+      /* no Intl.PluralRules: the general form */
+    }
+    var dict = DATA[current] || {};
+    var k = Object.prototype.hasOwnProperty.call(dict, key + '.' + form) ? key + '.' + form : key + '.other';
+    var filled = { count: count };
+    Object.keys(params || {}).forEach(function (n) {
+      filled[n] = params[n];
+    });
+    return t(k, filled);
+  }
+
+  function list(items) {
+    return items
+      .map(function (x) {
+        return FSI + String(x) + PDI;
+      })
+      .join(t('export.listSeparator'));
   }
 
   function apply(root) {
@@ -103,6 +144,8 @@
 
   H.i18n = {
     t: t,
+    plural: plural,
+    list: list,
     say: say,
     apply: apply,
     setLang: setLang,

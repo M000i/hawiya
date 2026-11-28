@@ -2,6 +2,7 @@
 // blocking rules, marks the filled ones, and gives the same result as the core module for the same choices.
 'use strict';
 const { test, expect } = require('@playwright/test');
+const fill = require('./fill');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -57,9 +58,7 @@ test('after a color and a font, the button fills the other nine elements within 
   await expect(box(page)).toBeHidden(); // one choice is not enough
   await page.locator('#fonts input[value="pair-cairo"]').check();
   await expect(box(page)).toBeVisible();
-  await expect(page.locator('#autofill-lead')).toHaveText(
-    ar['autofill.lead'].replace('{chosen}', '2').replace('{total}', '11')
-  );
+  await expect(page.locator('#autofill-lead')).toHaveText(fill(ar['autofill.lead'], { chosen: '2', total: '11' }));
   const before = await state(page);
   expect(before.chosen).toEqual(['colors', 'fonts']);
   // Not decided by the user: still the starting point's, so already marked «filled automatically».
@@ -68,7 +67,7 @@ test('after a color and a font, the button fills the other nine elements within 
   await page.locator('#autofill-btn').click();
   const missing = ELEMENTS.filter((e) => !['colors', 'fonts'].includes(e));
   await expect.poll(() => marked(page)).toEqual(missing);
-  await expect(page.locator('#autofill-note')).toHaveText(ar['autofill.done'].replace('{count}', '9'));
+  await expect(page.locator('#autofill-note')).toHaveText(fill(ar['autofill.done'], { count: '9' }));
   await expect(page.locator('[data-element="radius"] [data-auto-filled]')).toHaveText(ar['autofill.mark']);
   const after = await state(page);
   expect(after.allowed).toBe(true);
@@ -80,7 +79,7 @@ test('after a color and a font, the button fills the other nine elements within 
   expect(after.choices.selections).toEqual(expected.choices.selections);
   // Pressing again with nothing changed gives the same result.
   await page.locator('#autofill-btn').click();
-  await expect(page.locator('#autofill-note')).toHaveText(ar['autofill.done'].replace('{count}', '9'));
+  await expect(page.locator('#autofill-note')).toHaveText(fill(ar['autofill.done'], { count: '9' }));
   expect((await state(page)).choices).toEqual(after.choices);
   expect(errors).toEqual([]);
 });
@@ -106,9 +105,7 @@ test('changing a filled element makes it the user’s: its mark goes; marks foll
 
   await page.locator('#lang-toggle').click();
   await expect(page.locator('[data-element="shadows"] [data-auto-filled]')).toHaveText(en['autofill.mark']);
-  await expect(page.locator('#autofill-lead')).toHaveText(
-    en['autofill.lead'].replace('{chosen}', '3').replace('{total}', '11')
-  );
+  await expect(page.locator('#autofill-lead')).toHaveText(fill(en['autofill.lead'], { chosen: '3', total: '11' }));
 
   // After a reload the draft keeps the marks, and what the user chose is still theirs.
   await page.reload();

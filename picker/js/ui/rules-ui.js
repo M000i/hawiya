@@ -55,15 +55,16 @@
         text: t(ROLE[p.text].key),
         on: t(ROLE[p.on].key),
         mode: t(MODE[p.mode].key),
-        ratio: p.shown,
-        required: p.required
+        // The whole ratio is one value: isolated alone, the number would end up after «:1» in an Arabic sentence.
+        ratio: p.shown + ':1',
+        required: p.required + ':1'
       });
     }
     if (p.rule === 'font-language') {
       var langs = p.missing.map(function (l) {
         return t(LANG[l].key);
       });
-      return t('rules.block.fontLanguage', { languages: langs.join(t('export.listSeparator')) });
+      return t('rules.block.fontLanguage', { languages: H.i18n.list(langs) });
     }
     if (p.rule === 'font-numerals') return t('rules.block.fontNumerals');
     if (p.rule === 'arabic-typography') return t('rules.block.arabicTypography', { property: p.property });
@@ -138,7 +139,7 @@
     });
     if (reasons.length > MAX_SHOWN) {
       var more = el('li');
-      more.textContent = t('rules.more', { count: reasons.length - MAX_SHOWN });
+      more.textContent = H.i18n.plural('rules.more', reasons.length - MAX_SHOWN);
       list.appendChild(more);
     }
     sec.appendChild(list);

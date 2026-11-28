@@ -5,6 +5,7 @@
 const { test, expect } = require('@playwright/test');
 const path = require('path');
 const { pathToFileURL } = require('url');
+const fill = require('./fill');
 
 const PAGE = pathToFileURL(path.join(__dirname, '../../picker/index.html')).href;
 // Written on the first library (37 templates, 2 identities): run on a copy of the page with that data (task 3.14).
@@ -132,7 +133,7 @@ test('corners: cards choose, sliders adjust, and the preview cards and buttons f
 
   await setRange(slider(page, 'radius', 'lg'), 30);
   expect(await scene(page, (r) => getComputedStyle(r.querySelector('.hw-card')).borderTopLeftRadius)).toBe('30px');
-  await expect(panel(page, 'radius').locator('output').nth(2)).toHaveText('30 px');
+  await expect(panel(page, 'radius').locator('output').nth(2)).toHaveText(fill(ar['gallery.px'], { value: '30' }));
   await setRange(slider(page, 'radius', 'md'), 2);
   expect(await scene(page, (r) => getComputedStyle(r.querySelector('.hw-btn')).borderTopLeftRadius)).toBe('2px');
   expect(await page.evaluate(() => window.Hawiya.state.choices().selections.radius)).toEqual({

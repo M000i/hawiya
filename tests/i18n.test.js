@@ -78,6 +78,9 @@ test('every key the page uses exists, and every key is used', () => {
     for (const m of src.matchAll(/\bt\('([a-zA-Z.]*[a-zA-Z])'(?! \+)/g)) used.add(m[1]);
     for (const m of src.matchAll(/key: '([a-zA-Z.]+)'/g)) used.add(m[1]);
     for (const m of src.matchAll(/data-i18n', '([a-zA-Z.]+)'/g)) used.add(m[1]);
+    // i18n.plural('key', count) reads key.one, key.two, key.few, key.many and key.other.
+    for (const m of src.matchAll(/\bplural\('([a-zA-Z.]+)'/g))
+      for (const k of Object.keys(ar)) if (k.startsWith(m[1] + '.')) used.add(k);
     // i18n.say(element, 'key') and i18n.say(element, condition ? 'key' : null) fill a message that stays in the page.
     for (const m of src.matchAll(/\bsay\(([^;]*?)\);/g))
       for (const k of m[1].matchAll(/'([a-zA-Z]+(?:\.[a-zA-Z]+)+)'/g)) used.add(k[1]);
@@ -107,11 +110,11 @@ test('no visible text is written in the page code', () => {
   for (const file of UI) {
     const src = read(file);
     assert.doesNotMatch(src, /[؀-ۿ]/, `${file} contains Arabic text`);
-    // Every text the scripts write comes from t() / text() (the dictionaries), is cleared, or is a proper
+    // Every text the scripts write comes from t() / plural() / text() (the dictionaries), is cleared, or is a proper
     // name (font family) or data (the export JSON) that is the same in both languages.
     // A style sheet (css, e.g. a library recipe drawn in a gallery sample) is not visible text.
     const allowed =
-      /^(t\(|text\(|''$|parts \? text\(parts\) : ''$|key \? t\(key, params\) : ''$|families\(f\)\.join\(' \+ '\)$|item\.name \|\| t\(|item\.status === 'ok' \? formatTime\(item\.updatedAt\) : statusText\(item\.status\)$|ctx\.t\(|text$|css$|summary\(entry\)$|def\.unit === 'px' \? t\(|JSON\.stringify\(bundle\))/;
+      /^(t\(|H\.i18n\.plural\(|text\(|''$|parts \? text\(parts\) : ''$|key \? t\(key, params\) : ''$|families\(f\)\.join\(' \+ '\)$|item\.name \|\| t\(|item\.status === 'ok' \? formatTime\(item\.updatedAt\) : statusText\(item\.status\)$|ctx\.t\(|text$|css$|summary\(entry\)$|def\.unit === 'px' \? t\(|JSON\.stringify\(bundle\))/;
     // A small el(tag, class, text) helper writes library content; it must never get literal text.
     assert.doesNotMatch(src, /\bel\('[a-z0-9]+', [^,)]+, ['"][^'"]/, `${file} passes literal text to el()`);
     for (const m of src.matchAll(/textContent\s*=\s*([^;]+);/g)) {

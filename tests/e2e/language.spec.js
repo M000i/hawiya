@@ -1,6 +1,7 @@
 // Task 2.3 (R-032, R-034): the language key flips every text and the direction, and the page says where fonts come from.
 'use strict';
 const { test, expect } = require('@playwright/test');
+const fill = require('./fill');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -87,7 +88,7 @@ test('the language key flips every text and the direction, and back', async ({ p
     )
   );
   for (const a of attrs) expect(a).not.toMatch(ARABIC);
-  await expect(page.locator('#radius-value')).toHaveText(en['radius.value'].replace('{value}', '8'));
+  await expect(page.locator('#radius-value')).toHaveText(fill(en['radius.value'], { value: '8' }));
   await expect(page.locator('#swatches input').first()).toHaveAttribute('aria-label', en['color.blue']);
   await expect(toggle).toHaveText('العربية');
   await expect(toggle).toHaveAttribute('lang', 'ar');

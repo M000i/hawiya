@@ -2,6 +2,7 @@
 // the suggested color; a warning shows with «Ignore»; messages in both languages.
 'use strict';
 const { test, expect } = require('@playwright/test');
+const fill = require('./fill');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -47,7 +48,7 @@ test('a weak color is refused with the reason; the suggested color applies the s
   await expect(block(page)).toHaveAttribute('role', 'alert');
   await expect(block(page).locator('.r-title')).toHaveText(ar['rules.blocked.title']);
   await expect(block(page)).toContainText(ar['rules.role.onPrimary']);
-  await expect(block(page)).toContainText('7:1');
+  await expect(block(page)).toContainText(fill('{required}', { required: '7:1' })); // the ratio is one isolated value
   expect((await identity(page)).project.contrast).toBe('AA'); // not applied
   expect((await identity(page)).tokens.color).toEqual(before.tokens.color);
   await expect(page.locator('[data-contrast-level="AA"]')).toHaveAttribute('aria-checked', 'true');
@@ -119,7 +120,7 @@ test('button corners rounder than the card warn, are applied, and can be ignored
   expect((await identity(page)).tokens.radius.md).toBe(20); // a warning never blocks
   await expect(warnings(page)).toBeVisible();
   const item = warnings(page).locator('[data-rules-warning="button-radius-over-card"]');
-  await expect(item).toContainText(ar['rules.warn.buttonRadius'].replace('{button}', '20').replace('{card}', '12'));
+  await expect(item).toContainText(fill(ar['rules.warn.buttonRadius'], { button: '20', card: '12' }));
   await expect(block(page)).toHaveCount(0);
 
   await item.locator('[data-rules-ignore]').click();
