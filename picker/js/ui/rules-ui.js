@@ -220,10 +220,18 @@
     return sec;
   }
 
+  // The panel is rebuilt only when what it says changes, so a screen reader does not read the same warnings again
+  // after every choice. It stays hidden while empty: shown in place when a message comes, it keeps the page still
+  // (the browser's scroll anchoring holds what the reader was looking at; a box that only changes its position
+  // would push it down). Its messages announce themselves (the blocking one is role="alert").
+  var shown = null;
   function render() {
     if (!box) return;
-    box.textContent = '';
     var warnings = currentWarnings();
+    var said = JSON.stringify([H.i18n.lang(), blocked, warnings]);
+    if (said === shown) return;
+    shown = said;
+    box.textContent = '';
     if (blocked) box.appendChild(blockSection());
     if (warnings.length) box.appendChild(warnSection(warnings));
     box.hidden = !blocked && !warnings.length;

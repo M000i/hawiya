@@ -89,7 +89,7 @@ test('notices and alerts carry their tone in a fill, an edge and an icon, never 
   await page.emulateMedia({ colorScheme: 'light' });
   await start(page);
   await page.evaluate(() => {
-    document.getElementById('storage-warning').hidden = false;
+    window.Hawiya.i18n.say(document.getElementById('storage-warning'), 'storage.unavailable');
   });
   await page.locator('[data-element="colors"] > .g-toggle').click();
   await page.locator('[data-contrast-level="AAA"]').click();

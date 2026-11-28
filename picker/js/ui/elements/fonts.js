@@ -45,8 +45,7 @@
   }
 
   function notify() {
-    var n = document.getElementById('fonts-offline');
-    if (n) n.hidden = false;
+    H.i18n.say(document.getElementById('fonts-offline'), 'fonts.offline');
   }
 
   function load(families) {

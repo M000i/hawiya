@@ -86,19 +86,26 @@
     return JSON.stringify([H.state.choices(), H.state.chosen()]);
   }
 
+  // Busy while the lists load: disabled, so a second press waits, and aria-busy for the reason.
+  function busy(on) {
+    els.button.disabled = on;
+    if (on) els.button.setAttribute('aria-busy', 'true');
+    else els.button.removeAttribute('aria-busy');
+  }
+
   function onPress() {
-    els.button.disabled = true;
+    busy(true);
     note('autofill.loading');
     var pressed = snapshot();
     // Every element's full list, so the same choices always give the same result.
     Promise.all(H.resolve.ELEMENTS.map(H.library.load)).then(
       function () {
-        els.button.disabled = false;
+        busy(false);
         if (snapshot() !== pressed || els.box.hidden) return note(null);
         apply();
       },
       function () {
-        els.button.disabled = false;
+        busy(false);
         note('autofill.failed');
       }
     );

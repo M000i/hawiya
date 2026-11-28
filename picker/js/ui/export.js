@@ -164,6 +164,8 @@
   /* Sends `bundle`; the outcome is shown even if the choices changed meanwhile (the panel stays visible). */
   function saveToServer(token, bundle) {
     setStatus([['saving']], 'info');
+    // Busy while the server works; the button stays usable (copy and download serve the current choices).
+    els.button.setAttribute('aria-busy', 'true');
     var controller = typeof AbortController === 'function' ? new AbortController() : null;
     var timedOut = false;
     var timer = setTimeout(function () {
@@ -230,6 +232,7 @@
       )
       .then(function () {
         clearTimeout(timer);
+        els.button.removeAttribute('aria-busy');
       });
   }
 

@@ -78,6 +78,9 @@ test('every key the page uses exists, and every key is used', () => {
     for (const m of src.matchAll(/\bt\('([a-zA-Z.]*[a-zA-Z])'(?! \+)/g)) used.add(m[1]);
     for (const m of src.matchAll(/key: '([a-zA-Z.]+)'/g)) used.add(m[1]);
     for (const m of src.matchAll(/data-i18n', '([a-zA-Z.]+)'/g)) used.add(m[1]);
+    // i18n.say(element, 'key') and i18n.say(element, condition ? 'key' : null) fill a message that stays in the page.
+    for (const m of src.matchAll(/\bsay\(([^;]*?)\);/g))
+      for (const k of m[1].matchAll(/'([a-zA-Z]+(?:\.[a-zA-Z]+)+)'/g)) used.add(k[1]);
     // state.js shows panel messages through note('key', params).
     for (const m of src.matchAll(/\bnote\('([a-zA-Z.]+)'/g)) used.add(m[1]);
     // export.js keeps messages as ['name', params] parts, read as 'export.' + name.

@@ -366,13 +366,20 @@
     draw(true);
   }
 
+  // Busy while the lists load: disabled, so a second press waits, and aria-busy for the reason.
+  function busy(on) {
+    els.start.disabled = on;
+    if (on) els.start.setAttribute('aria-busy', 'true');
+    else els.start.removeAttribute('aria-busy');
+  }
+
   function start() {
-    els.start.disabled = true;
+    busy(true);
     note('guided.loading');
     // Every element's full list: the questions offer all of it and the derivation needs all of it.
     Promise.all(H.resolve.ELEMENTS.map(H.library.load)).then(
       function () {
-        els.start.disabled = false;
+        busy(false);
         els.start.hidden = true;
         els.body.hidden = false;
         note(null);
@@ -381,7 +388,7 @@
         go(0);
       },
       function () {
-        els.start.disabled = false;
+        busy(false);
         note('guided.loadFailed');
       }
     );

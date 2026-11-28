@@ -24,9 +24,9 @@
       </div>
 
       <p class="notice" id="fonts-notice" role="note" data-i18n="notice.fonts"></p>
-      <p class="notice notice-warn" id="fonts-offline" role="status" data-i18n="fonts.offline" hidden></p>
-      <p class="notice notice-warn" id="storage-warning" role="alert" data-i18n="storage.unavailable" hidden></p>
-      <p class="notice notice-warn" id="port-fallback" role="status" data-i18n="saved.portFallback" hidden></p>
+      <p class="notice notice-warn" id="fonts-offline" role="status"></p>
+      <p class="notice notice-warn" id="storage-warning" role="alert"></p>
+      <p class="notice notice-warn" id="port-fallback" role="status"></p>
     </header>
 
     <main class="layout">
@@ -109,15 +109,7 @@
           <h2 id="saved-title" data-i18n="saved.title"></h2>
           <label class="field" for="identity-name">
             <span data-i18n="saved.nameLabel"></span>
-            <input
-              type="text"
-              id="identity-name"
-              name="identity-name"
-              maxlength="80"
-              dir="auto"
-              autocomplete="off"
-              aria-describedby="identity-name-error"
-            />
+            <input type="text" id="identity-name" name="identity-name" maxlength="80" dir="auto" autocomplete="off" />
           </label>
           <p class="field-error" id="identity-name-error" data-i18n="saved.nameInvalid" hidden></p>
           <div class="saved-actions">
@@ -132,8 +124,8 @@
         <section class="group export" aria-labelledby="export-title">
           <h2 id="export-title" data-i18n="export.title"></h2>
           <button type="button" id="export-btn" class="export-btn" data-i18n="export.button"></button>
+          <p id="export-status" class="export-status" role="status" aria-live="polite"></p>
           <div id="export-result" class="export-result" hidden>
-            <p id="export-status" class="export-status" role="status" aria-live="polite"></p>
             <div class="export-actions" id="export-actions">
               <button type="button" id="copy-btn" class="secondary-btn" data-i18n="export.copy"></button>
               <button type="button" id="download-btn" class="secondary-btn" data-i18n="export.downloadZip"></button>

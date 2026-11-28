@@ -160,6 +160,25 @@
     margin: 0;
   }
 
+  .export-status:not(:empty) {
+    margin-block-start: var(--pk-space-3);
+  }
+
+  /* A message area is a live region that stays in the page while it is empty, so its first message is announced
+     (design system: live regions); empty, it takes no room and draws nothing. It stays in the flow: a box that only
+     changed its position when a message came would push down what the reader is looking at (scroll anchoring). */
+  .notice:empty,
+  .export-status:empty {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .notice:empty::before,
+  .export-status:empty::before {
+    content: none;
+  }
+
   .notice::before,
   .session-note::before,
   .export-status::before {
@@ -500,8 +519,7 @@
     padding-inline: var(--pk-space-5);
   }
 
-  /* Disabled: a quiet fill and a faint edge, never opacity; the text keeps 6:1 or more (a11y.spec.js). Export-style
-     buttons are disabled only while their lists load, so their cursor says «busy». */
+  /* Disabled: a quiet fill and a faint edge, never opacity; the text keeps 6:1 or more (a11y.spec.js). */
   .export-btn:disabled,
   .secondary-btn:disabled {
     color: var(--pk-color-disabled-text);
@@ -510,7 +528,9 @@
     cursor: not-allowed;
   }
 
-  .export-btn:disabled {
+  /* Busy (the lists load, the server saves): the cursor says so; no spinner. */
+  .export-btn[aria-busy='true'],
+  .secondary-btn[aria-busy='true'] {
     cursor: progress;
   }
 
@@ -569,6 +589,10 @@
   .field > span {
     font-size: var(--pk-font-size-md);
     font-weight: var(--pk-font-weight-semibold);
+  }
+
+  .field input[aria-invalid='true'] {
+    border-color: var(--pk-color-danger);
   }
 
   .field input {
@@ -1423,8 +1447,9 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* Empty messages stay in the page (live regions), without room. */
   .gd-note:empty {
-    display: none;
+    margin: 0;
   }
 
   .autofill .note {
@@ -1436,7 +1461,7 @@
   }
 
   .autofill #autofill-note:empty {
-    display: none;
+    margin: 0;
   }
 
   .g-auto {

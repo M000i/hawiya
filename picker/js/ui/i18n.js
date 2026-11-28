@@ -5,6 +5,9 @@
  *   t(key [, params])   text for the current language; {name} placeholders are filled from params
  *   lang()              'ar' or 'en'
  *   setLang(lang)       switches every text, <html lang/dir> and the title, then fires 'hawiya:lang'
+ *   say(el, key|null)   a message that stays in the page (a live region): with a key, its text, kept in the
+ *                       interface language; with null, empty, so the next message is announced (design system:
+ *                       live regions stay rendered)
  *   apply(root)         fills elements under root:
  *                         data-i18n="key"                        -> textContent
  *                         data-i18n-attr="aria-label:key;title:key" -> attributes
@@ -64,6 +67,17 @@
     });
   }
 
+  function say(el, key) {
+    if (!el) return;
+    if (key) {
+      el.setAttribute('data-i18n', key);
+      el.textContent = t(key);
+    } else {
+      el.removeAttribute('data-i18n');
+      el.textContent = '';
+    }
+  }
+
   function other() {
     return current === 'ar' ? 'en' : 'ar';
   }
@@ -89,6 +103,7 @@
 
   H.i18n = {
     t: t,
+    say: say,
     apply: apply,
     setLang: setLang,
     lang: function () {

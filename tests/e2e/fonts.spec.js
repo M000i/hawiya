@@ -406,7 +406,7 @@ test('the font cards and the font loader skip device fonts and trim names; no fa
       arFont: box.querySelector('.f-ar').style.fontFamily,
       heading: box.querySelector('.f-heading').getAttribute('data-heading'),
       families: box.querySelector('.f-families').textContent,
-      offline: !document.getElementById('fonts-offline').hidden
+      offline: document.getElementById('fonts-offline').textContent !== '' // the live region stays, empty
     };
   });
   expect(asked.filter((u) => /family=(system-ui|BlinkMacSystemFont|sans-serif|-apple-system)/i.test(u))).toEqual([]);

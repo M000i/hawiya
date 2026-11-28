@@ -127,3 +127,67 @@ test('the ready identities: the arrows move only the focus; Space chooses', asyn
   await expect(page.locator(`[data-identity="${focusedId}"]`)).toHaveAttribute('aria-checked', 'true');
   await expect(page.locator(`[data-identity="${focusedId}"]`)).toHaveAttribute('tabindex', '0');
 });
+
+// Messages for screen readers (step 8b): live regions stay in the page while empty, so their first message is
+// announced; empty, they take no room. The rules panel is not rebuilt when what it says has not changed.
+test('message areas stay in the page while empty, take no room, and show their message when there is one', async ({
+  page
+}) => {
+  await start(page);
+  const ids = ['fonts-offline', 'storage-warning', 'port-fallback', 'export-status'];
+  const look = () =>
+    page.evaluate(
+      (list) =>
+        list.map((id) => {
+          const el = document.getElementById(id);
+          const r = el.getBoundingClientRect();
+          return { id, live: !el.hidden && getComputedStyle(el).display !== 'none', size: r.width * r.height };
+        }),
+      ids
+    );
+  for (const m of await look()) expect(m, m.id).toEqual({ id: m.id, live: true, size: 0 });
+  await page.locator('#export-btn').click();
+  await expect(page.locator('#export-status')).not.toBeEmpty();
+  await expect(page.locator('#export-status')).toBeVisible();
+});
+
+test('the rules panel keeps its warnings in place when a change leaves them as they are', async ({ page }) => {
+  await start(page);
+  await page.locator('[data-element="radius"] > .g-toggle').click();
+  await page.locator('#g-panel-radius [data-adjust="md"]').fill('20'); // button corners rounder than the card
+  const warning = page.locator('#rules [data-rules-warning="button-radius-over-card"]');
+  await expect(warning).toBeVisible();
+  await page.evaluate(() => {
+    window.__mutations = 0;
+    new MutationObserver((list) => (window.__mutations += list.length)).observe(document.getElementById('rules'), {
+      childList: true,
+      subtree: true,
+      characterData: true
+    });
+  });
+  // A change elsewhere that leaves the same warning: the panel is not redrawn, so it is not read out again.
+  await page.locator('#g-panel-radius [data-adjust="sm"]').fill('6');
+  await page.evaluate(() => new Promise((r) => setTimeout(r, 50)));
+  expect(await page.evaluate(() => window.__mutations)).toBe(0);
+  await expect(warning).toBeVisible();
+  // A different value is a different message: redrawn.
+  await page.locator('#g-panel-radius [data-adjust="md"]').fill('22');
+  await expect(warning).toContainText('22');
+  expect(await page.evaluate(() => window.__mutations)).toBeGreaterThan(0);
+});
+
+test('an invalid name marks the field and points it at the message; a valid one clears both', async ({ page }) => {
+  await start(page);
+  const field = page.locator('#identity-name');
+  await field.fill('   ');
+  await field.blur();
+  await expect(page.locator('#identity-name-error')).toBeVisible();
+  await expect(field).toHaveAttribute('aria-invalid', 'true');
+  await expect(field).toHaveAttribute('aria-describedby', 'identity-name-error');
+  await expect(field).toHaveAccessibleDescription(/.+/);
+  await field.fill('متجر الورد');
+  await field.blur();
+  await expect(page.locator('#identity-name-error')).toBeHidden();
+  await expect(field).not.toHaveAttribute('aria-invalid', /.*/);
+  await expect(field).not.toHaveAttribute('aria-describedby', /.*/);
+});

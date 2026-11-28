@@ -97,7 +97,7 @@
   /* ---------- messages ---------- */
 
   function showWarning(on) {
-    els.warning.hidden = !on;
+    H.i18n.say(els.warning, on ? 'storage.unavailable' : null);
   }
 
   function note(key, params) {
@@ -321,8 +321,16 @@
     });
     // An invalid name (empty, or with characters the identity forbids) is not applied; the field keeps
     // what was typed so it can be corrected.
+    // The field says it is invalid and points at the message while it is (design system: Invalid).
     els.nameError.hidden = ok;
-    if (!ok) els.name.value = name;
+    if (ok) {
+      els.name.removeAttribute('aria-invalid');
+      els.name.removeAttribute('aria-describedby');
+    } else {
+      els.name.setAttribute('aria-invalid', 'true');
+      els.name.setAttribute('aria-describedby', els.nameError.id);
+      els.name.value = name;
+    }
   }
 
   function init() {
@@ -346,7 +354,10 @@
     });
     showWarning(!store.available());
     // On the fallback port the address differs from every earlier run: the identities saved then are not here.
-    document.getElementById('port-fallback').hidden = !(fromSaveServer() && location.port !== FIXED_PORT);
+    H.i18n.say(
+      document.getElementById('port-fallback'),
+      fromSaveServer() && location.port !== FIXED_PORT ? 'saved.portFallback' : null
+    );
 
     // The draft may use templates outside the starter set: load their elements first (task 2.9). When nothing is
     // missing this runs at once, so the page is ready as soon as the scripts have run.
