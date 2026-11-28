@@ -416,6 +416,10 @@ const CASES = [
         const u = c.find(l, 'pair-readex-pro-ibm-plex-sans');
         u.source = { name: 'IBM Plex', url: 'https://github.com/IBM/plex', license: 'OFL-1.1' };
         u.extras.sources = ['plex'];
+        // Library batch 2: a third pair uses Readex Pro.
+        const v = c.find(l, 'pair-ar-alexandria-readex-pro');
+        v.source = { name: 'Alexandria', url: 'https://github.com/Gue3bara/Alexandria', license: 'OFL-1.1' };
+        v.extras.sources = ['alexandria'];
       });
     },
     /no template uses this source/
