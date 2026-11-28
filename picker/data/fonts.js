@@ -4367,5 +4367,968 @@
       "state": "reviewed",
       "reviewedAt": "2026-11-18"
     }
+  },
+  {
+    "id": "pair-el-messiri",
+    "element": "fonts",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0627\u0644\u0645\u0633\u064a\u0631\u064a",
+      "en": "El Messiri"
+    },
+    "tags": [
+      "editorial",
+      "luxury"
+    ],
+    "platforms": [
+      "web"
+    ],
+    "metrics": {
+      "roundness": 0.6,
+      "density": 0.5,
+      "intensity": 0.5
+    },
+    "tokens": {
+      "font": {
+        "heading": {
+          "$type": "fontFamily",
+          "$value": [
+            "El Messiri",
+            "El Messiri",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "body": {
+          "$type": "fontFamily",
+          "$value": [
+            "El Messiri",
+            "El Messiri",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "numerals": {
+          "$type": "fontFamily",
+          "$value": [
+            "El Messiri",
+            "El Messiri",
+            "system-ui",
+            "sans-serif"
+          ]
+        }
+      }
+    },
+    "extras": {
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "arabic": "El Messiri",
+      "latin": "El Messiri",
+      "numeralsFont": "El Messiri",
+      "latinSizeAdjust": 1,
+      "easternArabicDigits": true,
+      "sources": [
+        "el-messiri"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true,
+      "notes": "One font with Arabic and Latin letters. Eastern Arabic digits: drawn by El Messiri (measured in Chrome with the real files, library batch 2)."
+    },
+    "source": {
+      "name": "El Messiri",
+      "url": "https://github.com/Gue3bara/El-Messiri",
+      "license": "OFL-1.1"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "pair-estedad",
+    "element": "fonts",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0627\u0633\u062a\u0639\u062f\u0627\u062f",
+      "en": "Estedad"
+    },
+    "tags": [
+      "minimal",
+      "technical"
+    ],
+    "platforms": [
+      "web"
+    ],
+    "metrics": {
+      "roundness": 0.4,
+      "density": 0.6,
+      "intensity": 0.4
+    },
+    "tokens": {
+      "font": {
+        "heading": {
+          "$type": "fontFamily",
+          "$value": [
+            "Estedad",
+            "Estedad",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "body": {
+          "$type": "fontFamily",
+          "$value": [
+            "Estedad",
+            "Estedad",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "numerals": {
+          "$type": "fontFamily",
+          "$value": [
+            "Estedad",
+            "Estedad",
+            "system-ui",
+            "sans-serif"
+          ]
+        }
+      }
+    },
+    "extras": {
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "arabic": "Estedad",
+      "latin": "Estedad",
+      "numeralsFont": "Estedad",
+      "latinSizeAdjust": 1,
+      "easternArabicDigits": true,
+      "sources": [
+        "estedad"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true,
+      "notes": "One font with Arabic and Latin letters. Eastern Arabic digits: drawn by Estedad (measured in Chrome with the real files, library batch 2)."
+    },
+    "source": {
+      "name": "Estedad",
+      "url": "https://github.com/aminabedi68/Estedad",
+      "license": "OFL-1.1"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "pair-playpen-sans-arabic",
+    "element": "fonts",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0628\u0644\u0627\u064a \u0628\u0646",
+      "en": "Playpen Sans Arabic"
+    },
+    "tags": [
+      "playful",
+      "soft"
+    ],
+    "platforms": [
+      "web"
+    ],
+    "metrics": {
+      "roundness": 0.8,
+      "density": 0.5,
+      "intensity": 0.7
+    },
+    "tokens": {
+      "font": {
+        "heading": {
+          "$type": "fontFamily",
+          "$value": [
+            "Playpen Sans Arabic",
+            "Playpen Sans Arabic",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "body": {
+          "$type": "fontFamily",
+          "$value": [
+            "Playpen Sans Arabic",
+            "Playpen Sans Arabic",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "numerals": {
+          "$type": "fontFamily",
+          "$value": [
+            "Playpen Sans Arabic",
+            "Playpen Sans Arabic",
+            "system-ui",
+            "sans-serif"
+          ]
+        }
+      }
+    },
+    "extras": {
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "arabic": "Playpen Sans Arabic",
+      "latin": "Playpen Sans Arabic",
+      "numeralsFont": "Playpen Sans Arabic",
+      "latinSizeAdjust": 1,
+      "easternArabicDigits": true,
+      "sources": [
+        "playpen-sans"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true,
+      "notes": "One font with Arabic and Latin letters. Eastern Arabic digits: drawn by Playpen Sans Arabic (measured in Chrome with the real files, library batch 2)."
+    },
+    "source": {
+      "name": "Playpen Sans",
+      "url": "https://github.com/TypeTogether/Playpen-Sans",
+      "license": "OFL-1.1"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "pair-harmattan",
+    "element": "fonts",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0647\u0631\u0645\u062a\u0627\u0646",
+      "en": "Harmattan"
+    },
+    "tags": [
+      "minimal",
+      "editorial"
+    ],
+    "platforms": [
+      "web"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.6,
+      "intensity": 0.3
+    },
+    "tokens": {
+      "font": {
+        "heading": {
+          "$type": "fontFamily",
+          "$value": [
+            "Harmattan",
+            "Harmattan",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "body": {
+          "$type": "fontFamily",
+          "$value": [
+            "Harmattan",
+            "Harmattan",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "numerals": {
+          "$type": "fontFamily",
+          "$value": [
+            "Harmattan",
+            "Harmattan",
+            "system-ui",
+            "sans-serif"
+          ]
+        }
+      }
+    },
+    "extras": {
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "arabic": "Harmattan",
+      "latin": "Harmattan",
+      "numeralsFont": "Harmattan",
+      "latinSizeAdjust": 1,
+      "easternArabicDigits": true,
+      "sources": [
+        "harmattan"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true,
+      "notes": "One font with Arabic and Latin letters. Eastern Arabic digits: drawn by Harmattan (measured in Chrome with the real files, library batch 2)."
+    },
+    "source": {
+      "name": "Harmattan",
+      "url": "https://github.com/silnrsi/font-harmattan",
+      "license": "OFL-1.1"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "pair-ar-alexandria-readex-pro",
+    "element": "fonts",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0639\u0646\u0627\u0648\u064a\u0646 \u0627\u0644\u0625\u0633\u0643\u0646\u062f\u0631\u064a\u0629 \u0648\u0646\u0635 \u0631\u064a\u062f\u0643\u0633 \u0628\u0631\u0648",
+      "en": "Alexandria headings, Readex Pro text"
+    },
+    "tags": [
+      "technical",
+      "corporate"
+    ],
+    "platforms": [
+      "web"
+    ],
+    "metrics": {
+      "roundness": 0.4,
+      "density": 0.6,
+      "intensity": 0.5
+    },
+    "tokens": {
+      "font": {
+        "heading": {
+          "$type": "fontFamily",
+          "$value": [
+            "Alexandria",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "body": {
+          "$type": "fontFamily",
+          "$value": [
+            "Readex Pro",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "numerals": {
+          "$type": "fontFamily",
+          "$value": [
+            "Readex Pro",
+            "system-ui",
+            "sans-serif"
+          ]
+        }
+      }
+    },
+    "extras": {
+      "languages": [
+        "ar"
+      ],
+      "arabic": "Readex Pro",
+      "headingArabic": "Alexandria",
+      "numeralsFont": "Readex Pro",
+      "easternArabicDigits": true,
+      "sources": [
+        "readex-pro",
+        "alexandria"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true,
+      "notes": "Arabic only: Alexandria for headings, Readex Pro for text. Eastern Arabic digits: drawn by Readex Pro (measured in Chrome with the real files, library batch 2)."
+    },
+    "source": {
+      "name": "Readex Pro",
+      "url": "https://github.com/ThomasJockin/readexpro",
+      "license": "OFL-1.1"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "pair-ar-cairo-markazi-text",
+    "element": "fonts",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0639\u0646\u0627\u0648\u064a\u0646 \u0627\u0644\u0642\u0627\u0647\u0631\u0629 \u0648\u0646\u0635 \u0627\u0644\u0645\u0631\u0643\u0632\u064a",
+      "en": "Cairo headings, Markazi Text text"
+    },
+    "tags": [
+      "editorial",
+      "corporate"
+    ],
+    "platforms": [
+      "web"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.5
+    },
+    "tokens": {
+      "font": {
+        "heading": {
+          "$type": "fontFamily",
+          "$value": [
+            "Cairo",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "body": {
+          "$type": "fontFamily",
+          "$value": [
+            "Markazi Text",
+            "ui-serif",
+            "serif"
+          ]
+        },
+        "numerals": {
+          "$type": "fontFamily",
+          "$value": [
+            "Markazi Text",
+            "ui-serif",
+            "serif"
+          ]
+        }
+      }
+    },
+    "extras": {
+      "languages": [
+        "ar"
+      ],
+      "arabic": "Markazi Text",
+      "headingArabic": "Cairo",
+      "numeralsFont": "Markazi Text",
+      "easternArabicDigits": true,
+      "sources": [
+        "markazi-text",
+        "cairo"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true,
+      "notes": "Arabic only: Cairo for headings, Markazi Text for text. Eastern Arabic digits: drawn by Markazi Text (measured in Chrome with the real files, library batch 2)."
+    },
+    "source": {
+      "name": "Markazi Text",
+      "url": "https://github.com/BornaIz/markazitext",
+      "license": "OFL-1.1"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "pair-ar-tajawal-amiri",
+    "element": "fonts",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0639\u0646\u0627\u0648\u064a\u0646 \u062a\u062c\u0648\u0627\u0644 \u0648\u0646\u0635 \u0627\u0644\u0623\u0645\u064a\u0631\u064a",
+      "en": "Tajawal headings, Amiri text"
+    },
+    "tags": [
+      "editorial",
+      "retro"
+    ],
+    "platforms": [
+      "web"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.4,
+      "intensity": 0.5
+    },
+    "tokens": {
+      "font": {
+        "heading": {
+          "$type": "fontFamily",
+          "$value": [
+            "Tajawal",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "body": {
+          "$type": "fontFamily",
+          "$value": [
+            "Amiri",
+            "ui-serif",
+            "serif"
+          ]
+        },
+        "numerals": {
+          "$type": "fontFamily",
+          "$value": [
+            "Amiri",
+            "ui-serif",
+            "serif"
+          ]
+        }
+      }
+    },
+    "extras": {
+      "languages": [
+        "ar"
+      ],
+      "arabic": "Amiri",
+      "headingArabic": "Tajawal",
+      "numeralsFont": "Amiri",
+      "easternArabicDigits": true,
+      "sources": [
+        "amiri",
+        "tajawal"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true,
+      "notes": "Arabic only: Tajawal for headings, Amiri for text. Eastern Arabic digits: drawn by Amiri (measured in Chrome with the real files, library batch 2)."
+    },
+    "source": {
+      "name": "Amiri",
+      "url": "https://github.com/aliftype/amiri",
+      "license": "OFL-1.1"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "pair-ar-rubik-estedad",
+    "element": "fonts",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0639\u0646\u0627\u0648\u064a\u0646 \u0631\u0648\u0628\u064a\u0643 \u0648\u0646\u0635 \u0627\u0633\u062a\u0639\u062f\u0627\u062f",
+      "en": "Rubik headings, Estedad text"
+    },
+    "tags": [
+      "soft",
+      "minimal"
+    ],
+    "platforms": [
+      "web"
+    ],
+    "metrics": {
+      "roundness": 0.6,
+      "density": 0.5,
+      "intensity": 0.4
+    },
+    "tokens": {
+      "font": {
+        "heading": {
+          "$type": "fontFamily",
+          "$value": [
+            "Rubik",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "body": {
+          "$type": "fontFamily",
+          "$value": [
+            "Estedad",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "numerals": {
+          "$type": "fontFamily",
+          "$value": [
+            "Estedad",
+            "system-ui",
+            "sans-serif"
+          ]
+        }
+      }
+    },
+    "extras": {
+      "languages": [
+        "ar"
+      ],
+      "arabic": "Estedad",
+      "headingArabic": "Rubik",
+      "numeralsFont": "Estedad",
+      "easternArabicDigits": true,
+      "sources": [
+        "estedad",
+        "rubik"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true,
+      "notes": "Arabic only: Rubik for headings, Estedad for text. Eastern Arabic digits: drawn by Estedad (measured in Chrome with the real files, library batch 2)."
+    },
+    "source": {
+      "name": "Estedad",
+      "url": "https://github.com/aminabedi68/Estedad",
+      "license": "OFL-1.1"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "pair-ar-baloo-bhaijaan-2-playpen-sans-arabic",
+    "element": "fonts",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0639\u0646\u0627\u0648\u064a\u0646 \u0628\u0627\u0644\u0648 \u0648\u0646\u0635 \u0628\u0644\u0627\u064a \u0628\u0646",
+      "en": "Baloo Bhaijaan 2 headings, Playpen Sans Arabic text"
+    },
+    "tags": [
+      "playful",
+      "vivid"
+    ],
+    "platforms": [
+      "web"
+    ],
+    "metrics": {
+      "roundness": 0.9,
+      "density": 0.5,
+      "intensity": 0.8
+    },
+    "tokens": {
+      "font": {
+        "heading": {
+          "$type": "fontFamily",
+          "$value": [
+            "Baloo Bhaijaan 2",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "body": {
+          "$type": "fontFamily",
+          "$value": [
+            "Playpen Sans Arabic",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "numerals": {
+          "$type": "fontFamily",
+          "$value": [
+            "Playpen Sans Arabic",
+            "system-ui",
+            "sans-serif"
+          ]
+        }
+      }
+    },
+    "extras": {
+      "languages": [
+        "ar"
+      ],
+      "arabic": "Playpen Sans Arabic",
+      "headingArabic": "Baloo Bhaijaan 2",
+      "numeralsFont": "Playpen Sans Arabic",
+      "easternArabicDigits": true,
+      "sources": [
+        "playpen-sans",
+        "baloo-bhaijaan-2"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true,
+      "notes": "Arabic only: Baloo Bhaijaan 2 for headings, Playpen Sans Arabic for text. Eastern Arabic digits: drawn by Playpen Sans Arabic (measured in Chrome with the real files, library batch 2)."
+    },
+    "source": {
+      "name": "Playpen Sans",
+      "url": "https://github.com/TypeTogether/Playpen-Sans",
+      "license": "OFL-1.1"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "pair-en-eb-garamond-noto-sans",
+    "element": "fonts",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0639\u0646\u0627\u0648\u064a\u0646 \u0625\u064a \u0628\u064a \u063a\u0627\u0631\u0627\u0645\u0648\u0646\u062f \u0648\u0646\u0635 \u0646\u0648\u062a\u0648",
+      "en": "EB Garamond headings, Noto Sans text"
+    },
+    "tags": [
+      "editorial",
+      "luxury"
+    ],
+    "platforms": [
+      "web"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.5
+    },
+    "tokens": {
+      "font": {
+        "heading": {
+          "$type": "fontFamily",
+          "$value": [
+            "EB Garamond",
+            "ui-serif",
+            "serif"
+          ]
+        },
+        "body": {
+          "$type": "fontFamily",
+          "$value": [
+            "Noto Sans",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "numerals": {
+          "$type": "fontFamily",
+          "$value": [
+            "Noto Sans",
+            "system-ui",
+            "sans-serif"
+          ]
+        }
+      }
+    },
+    "extras": {
+      "languages": [
+        "en"
+      ],
+      "latin": "Noto Sans",
+      "headingLatin": "EB Garamond",
+      "numeralsFont": "Noto Sans",
+      "easternArabicDigits": false,
+      "sources": [
+        "noto-latin",
+        "eb-garamond"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true,
+      "notes": "Latin only: for English projects. Eastern Arabic digits: not drawn by Noto Sans (measured in Chrome with the real files, library batch 2)."
+    },
+    "source": {
+      "name": "Noto Sans",
+      "url": "https://github.com/notofonts/latin-greek-cyrillic",
+      "license": "OFL-1.1"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "pair-en-ibm-plex-sans-serif",
+    "element": "fonts",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0639\u0646\u0627\u0648\u064a\u0646 \u0628\u0644\u0643\u0633 \u0648\u0646\u0635 \u0628\u0644\u0643\u0633 \u0633\u064a\u0631\u0641",
+      "en": "IBM Plex Sans headings, IBM Plex Serif text"
+    },
+    "tags": [
+      "editorial",
+      "corporate"
+    ],
+    "platforms": [
+      "web"
+    ],
+    "metrics": {
+      "roundness": 0.4,
+      "density": 0.5,
+      "intensity": 0.4
+    },
+    "tokens": {
+      "font": {
+        "heading": {
+          "$type": "fontFamily",
+          "$value": [
+            "IBM Plex Sans",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "body": {
+          "$type": "fontFamily",
+          "$value": [
+            "IBM Plex Serif",
+            "ui-serif",
+            "serif"
+          ]
+        },
+        "numerals": {
+          "$type": "fontFamily",
+          "$value": [
+            "IBM Plex Serif",
+            "ui-serif",
+            "serif"
+          ]
+        }
+      }
+    },
+    "extras": {
+      "languages": [
+        "en"
+      ],
+      "latin": "IBM Plex Serif",
+      "headingLatin": "IBM Plex Sans",
+      "numeralsFont": "IBM Plex Serif",
+      "easternArabicDigits": false,
+      "sources": [
+        "plex"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true,
+      "notes": "Latin only: for English projects. Eastern Arabic digits: not drawn by IBM Plex Serif (measured in Chrome with the real files, library batch 2)."
+    },
+    "source": {
+      "name": "IBM Plex",
+      "url": "https://github.com/IBM/plex",
+      "license": "OFL-1.1"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "pair-en-geist-jetbrains-mono",
+    "element": "fonts",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0639\u0646\u0627\u0648\u064a\u0646 \u062c\u064a\u0633\u062a \u0648\u0646\u0635 \u062c\u062a \u0628\u0631\u064a\u0646\u0632 \u0645\u0648\u0646\u0648",
+      "en": "Geist headings, JetBrains Mono text"
+    },
+    "tags": [
+      "technical",
+      "data-dense"
+    ],
+    "platforms": [
+      "web"
+    ],
+    "metrics": {
+      "roundness": 0.2,
+      "density": 0.8,
+      "intensity": 0.4
+    },
+    "tokens": {
+      "font": {
+        "heading": {
+          "$type": "fontFamily",
+          "$value": [
+            "Geist",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "body": {
+          "$type": "fontFamily",
+          "$value": [
+            "JetBrains Mono",
+            "ui-monospace",
+            "monospace"
+          ]
+        },
+        "numerals": {
+          "$type": "fontFamily",
+          "$value": [
+            "JetBrains Mono",
+            "ui-monospace",
+            "monospace"
+          ]
+        }
+      }
+    },
+    "extras": {
+      "languages": [
+        "en"
+      ],
+      "latin": "JetBrains Mono",
+      "headingLatin": "Geist",
+      "numeralsFont": "JetBrains Mono",
+      "easternArabicDigits": false,
+      "sources": [
+        "jetbrains-mono",
+        "geist"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true,
+      "notes": "Latin only: for English projects. Eastern Arabic digits: not drawn by JetBrains Mono (measured in Chrome with the real files, library batch 2)."
+    },
+    "source": {
+      "name": "JetBrains Mono",
+      "url": "https://github.com/JetBrains/JetBrainsMono",
+      "license": "OFL-1.1"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
   }
 ]);

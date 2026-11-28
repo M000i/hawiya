@@ -1606,5 +1606,665 @@
       "state": "reviewed",
       "reviewedAt": "2026-11-18"
     }
+  },
+  {
+    "id": "card-quote",
+    "element": "cards",
+    "kind": "composite",
+    "name": {
+      "ar": "\u0643\u0631\u062a \u0627\u0642\u062a\u0628\u0627\u0633 \u0628\u062d\u0627\u0641\u0629 \u062c\u0627\u0646\u0628\u064a\u0629",
+      "en": "Quote card"
+    },
+    "tags": [
+      "editorial",
+      "minimal"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0,
+      "density": 0.5,
+      "intensity": 0.4
+    },
+    "tokens": {
+      "card": {
+        "padding": {
+          "$type": "dimension",
+          "$value": {
+            "value": 24,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "recipe": {
+      "html": "\u003carticle class=\"hw-card\">\u003ch3 class=\"hw-card-title\">{title}\u003c/h3>\u003cp class=\"hw-card-body\">{body}\u003c/p>\u003c/article>",
+      "css": ".hw-card{background:var(--color-background);border:none;border-inline-start:3px solid var(--color-on-surface);border-radius:0;padding:var(--space-5)}.hw-card-title{margin:0 0 var(--space-2);font-family:var(--font-heading);font-size:var(--font-size-lg);color:var(--color-on-surface)}.hw-card-body{margin:0;font-family:var(--font-body);font-size:var(--font-size-base);line-height:var(--line-height);color:var(--color-muted-text)}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "card-primary-compact",
+    "element": "cards",
+    "kind": "composite",
+    "name": {
+      "ar": "\u0643\u0631\u062a \u0623\u0633\u0627\u0633\u064a \u0635\u063a\u064a\u0631",
+      "en": "Compact primary card"
+    },
+    "tags": [
+      "vivid",
+      "data-dense"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.2,
+      "density": 0.8,
+      "intensity": 0.8
+    },
+    "tokens": {
+      "card": {
+        "padding": {
+          "$type": "dimension",
+          "$value": {
+            "value": 16,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "recipe": {
+      "html": "\u003carticle class=\"hw-card\">\u003ch3 class=\"hw-card-title\">{title}\u003c/h3>\u003cp class=\"hw-card-body\">{body}\u003c/p>\u003c/article>",
+      "css": ".hw-card{background:var(--color-primary);color:var(--color-on-primary);border:none;border-radius:var(--radius-sm);padding:var(--space-4)}.hw-card-title{margin:0 0 var(--space-1);font-family:var(--font-heading);font-size:var(--font-size-base);color:var(--color-on-primary)}.hw-card-body{margin:0;font-family:var(--font-body);font-size:var(--font-size-base);line-height:var(--line-height);color:var(--color-on-primary)}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "card-secondary-elevated",
+    "element": "cards",
+    "kind": "composite",
+    "name": {
+      "ar": "\u0643\u0631\u062a \u062b\u0627\u0646\u0648\u064a \u0645\u0631\u062a\u0641\u0639",
+      "en": "Elevated secondary card"
+    },
+    "tags": [
+      "playful",
+      "vivid"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.6,
+      "density": 0.3,
+      "intensity": 0.8
+    },
+    "tokens": {
+      "card": {
+        "padding": {
+          "$type": "dimension",
+          "$value": {
+            "value": 24,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "recipe": {
+      "html": "\u003carticle class=\"hw-card\">\u003ch3 class=\"hw-card-title\">{title}\u003c/h3>\u003cp class=\"hw-card-body\">{body}\u003c/p>\u003c/article>",
+      "css": ".hw-card{background:var(--color-secondary);color:var(--color-on-secondary);border:none;box-shadow:var(--shadow-lg);border-radius:var(--radius-lg);padding:var(--space-5)}.hw-card-title{margin:0 0 var(--space-2);font-family:var(--font-heading);font-size:var(--font-size-lg);color:var(--color-on-secondary)}.hw-card-body{margin:0;font-family:var(--font-body);font-size:var(--font-size-base);line-height:var(--line-height);color:var(--color-on-secondary)}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "card-bordered-shadow",
+    "element": "cards",
+    "kind": "composite",
+    "name": {
+      "ar": "\u0643\u0631\u062a \u0628\u0625\u0637\u0627\u0631 \u0648\u0638\u0644",
+      "en": "Bordered shadow card"
+    },
+    "tags": [
+      "corporate",
+      "soft"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.4,
+      "density": 0.5,
+      "intensity": 0.5
+    },
+    "tokens": {
+      "card": {
+        "padding": {
+          "$type": "dimension",
+          "$value": {
+            "value": 24,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "recipe": {
+      "html": "\u003carticle class=\"hw-card\">\u003ch3 class=\"hw-card-title\">{title}\u003c/h3>\u003cp class=\"hw-card-body\">{body}\u003c/p>\u003c/article>",
+      "css": ".hw-card{background:var(--color-surface);border:1px solid var(--color-border);box-shadow:var(--shadow-md);border-radius:var(--radius-sm);padding:var(--space-5)}.hw-card-title{margin:0 0 var(--space-2);font-family:var(--font-heading);font-size:var(--font-size-lg);color:var(--color-on-surface)}.hw-card-body{margin:0;font-family:var(--font-body);font-size:var(--font-size-base);line-height:var(--line-height);color:var(--color-muted-text)}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "card-top-accent-secondary-wide",
+    "element": "cards",
+    "kind": "composite",
+    "name": {
+      "ar": "\u0643\u0631\u062a \u0628\u062d\u0627\u0641\u0629 \u0639\u0644\u0648\u064a\u0629 \u062b\u0627\u0646\u0648\u064a\u0629 \u0639\u0631\u064a\u0636\u0629",
+      "en": "Wide secondary top edge"
+    },
+    "tags": [
+      "playful",
+      "material"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.4,
+      "density": 0.5,
+      "intensity": 0.6
+    },
+    "tokens": {
+      "card": {
+        "padding": {
+          "$type": "dimension",
+          "$value": {
+            "value": 24,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "recipe": {
+      "html": "\u003carticle class=\"hw-card\">\u003ch3 class=\"hw-card-title\">{title}\u003c/h3>\u003cp class=\"hw-card-body\">{body}\u003c/p>\u003c/article>",
+      "css": ".hw-card{background:var(--color-surface);border:none;border-block-start:6px solid var(--color-secondary);box-shadow:var(--shadow-md);border-radius:var(--radius-md);padding:var(--space-5)}.hw-card-title{margin:0 0 var(--space-2);font-family:var(--font-heading);font-size:var(--font-size-lg);color:var(--color-on-surface)}.hw-card-body{margin:0;font-family:var(--font-body);font-size:var(--font-size-base);line-height:var(--line-height);color:var(--color-muted-text)}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "card-bottom-accent-secondary",
+    "element": "cards",
+    "kind": "composite",
+    "name": {
+      "ar": "\u0643\u0631\u062a \u0628\u062e\u0637 \u0633\u0641\u0644\u064a \u062b\u0627\u0646\u0648\u064a",
+      "en": "Secondary bottom rule"
+    },
+    "tags": [
+      "editorial",
+      "playful"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.2,
+      "density": 0.5,
+      "intensity": 0.5
+    },
+    "tokens": {
+      "card": {
+        "padding": {
+          "$type": "dimension",
+          "$value": {
+            "value": 24,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "recipe": {
+      "html": "\u003carticle class=\"hw-card\">\u003ch3 class=\"hw-card-title\">{title}\u003c/h3>\u003cp class=\"hw-card-body\">{body}\u003c/p>\u003c/article>",
+      "css": ".hw-card{background:var(--color-background);border:1px solid var(--color-border);border-block-end:4px solid var(--color-secondary);border-radius:var(--radius-sm);padding:var(--space-5)}.hw-card-title{margin:0 0 var(--space-2);font-family:var(--font-heading);font-size:var(--font-size-lg);color:var(--color-on-surface)}.hw-card-body{margin:0;font-family:var(--font-body);font-size:var(--font-size-base);line-height:var(--line-height);color:var(--color-muted-text)}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "card-dashed-primary",
+    "element": "cards",
+    "kind": "composite",
+    "name": {
+      "ar": "\u0643\u0631\u062a \u0628\u0625\u0637\u0627\u0631 \u0623\u0633\u0627\u0633\u064a \u0645\u062a\u0642\u0637\u0639",
+      "en": "Dashed primary frame"
+    },
+    "tags": [
+      "playful",
+      "technical"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.6,
+      "density": 0.5,
+      "intensity": 0.5
+    },
+    "tokens": {
+      "card": {
+        "padding": {
+          "$type": "dimension",
+          "$value": {
+            "value": 32,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "recipe": {
+      "html": "\u003carticle class=\"hw-card\">\u003ch3 class=\"hw-card-title\">{title}\u003c/h3>\u003cp class=\"hw-card-body\">{body}\u003c/p>\u003c/article>",
+      "css": ".hw-card{background:transparent;border:2px dashed var(--color-primary);border-radius:var(--radius-lg);padding:var(--space-6)}.hw-card-title{margin:0 0 var(--space-3);font-family:var(--font-heading);font-size:var(--font-size-lg);color:var(--color-on-surface)}.hw-card-body{margin:0;font-family:var(--font-body);font-size:var(--font-size-base);line-height:var(--line-height);color:var(--color-muted-text)}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "card-border-hover",
+    "element": "cards",
+    "kind": "composite",
+    "name": {
+      "ar": "\u0643\u0631\u062a \u064a\u062a\u0644\u0648\u0651\u0646 \u0625\u0637\u0627\u0631\u0647 \u0639\u0646\u062f \u0627\u0644\u0645\u0631\u0648\u0631",
+      "en": "Border-on-hover card"
+    },
+    "tags": [
+      "minimal",
+      "corporate"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.4,
+      "density": 0.6,
+      "intensity": 0.3
+    },
+    "tokens": {
+      "card": {
+        "padding": {
+          "$type": "dimension",
+          "$value": {
+            "value": 16,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "recipe": {
+      "html": "\u003carticle class=\"hw-card\">\u003ch3 class=\"hw-card-title\">{title}\u003c/h3>\u003cp class=\"hw-card-body\">{body}\u003c/p>\u003c/article>",
+      "css": ".hw-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md);transition:border-color .2s ease;padding:var(--space-4)}.hw-card:hover{border-color:var(--color-primary)}.hw-card-title{margin:0 0 var(--space-2);font-family:var(--font-heading);font-size:var(--font-size-lg);color:var(--color-on-surface)}.hw-card-body{margin:0;font-family:var(--font-body);font-size:var(--font-size-base);line-height:var(--line-height);color:var(--color-muted-text)}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": ".hw-card{transition:none}"
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "card-elevated-sharp",
+    "element": "cards",
+    "kind": "composite",
+    "name": {
+      "ar": "\u0643\u0631\u062a \u0645\u0631\u062a\u0641\u0639 \u0628\u0632\u0648\u0627\u064a\u0627 \u0642\u0627\u0626\u0645\u0629",
+      "en": "Sharp elevated card"
+    },
+    "tags": [
+      "material",
+      "technical"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0,
+      "density": 0.5,
+      "intensity": 0.6
+    },
+    "tokens": {
+      "card": {
+        "padding": {
+          "$type": "dimension",
+          "$value": {
+            "value": 24,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "recipe": {
+      "html": "\u003carticle class=\"hw-card\">\u003ch3 class=\"hw-card-title\">{title}\u003c/h3>\u003cp class=\"hw-card-body\">{body}\u003c/p>\u003c/article>",
+      "css": ".hw-card{background:var(--color-surface);border:none;box-shadow:var(--shadow-md);border-radius:0;padding:var(--space-5)}.hw-card-title{margin:0 0 var(--space-2);font-family:var(--font-heading);font-size:var(--font-size-lg);color:var(--color-on-surface)}.hw-card-body{margin:0;font-family:var(--font-body);font-size:var(--font-size-base);line-height:var(--line-height);color:var(--color-muted-text)}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "card-small-lift",
+    "element": "cards",
+    "kind": "composite",
+    "name": {
+      "ar": "\u0643\u0631\u062a \u0635\u063a\u064a\u0631 \u064a\u0631\u062a\u0641\u0639 \u0639\u0646\u062f \u0627\u0644\u0645\u0631\u0648\u0631",
+      "en": "Small lift card"
+    },
+    "tags": [
+      "soft",
+      "playful"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.2,
+      "density": 0.6,
+      "intensity": 0.5
+    },
+    "tokens": {
+      "card": {
+        "padding": {
+          "$type": "dimension",
+          "$value": {
+            "value": 16,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "recipe": {
+      "html": "\u003carticle class=\"hw-card\">\u003ch3 class=\"hw-card-title\">{title}\u003c/h3>\u003cp class=\"hw-card-body\">{body}\u003c/p>\u003c/article>",
+      "css": ".hw-card{background:var(--color-background);border:1px solid var(--color-border);box-shadow:var(--shadow-sm);border-radius:var(--radius-sm);transition:box-shadow .2s ease,transform .2s ease;padding:var(--space-4)}.hw-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px)}.hw-card-title{margin:0 0 var(--space-2);font-family:var(--font-heading);font-size:var(--font-size-lg);color:var(--color-on-surface)}.hw-card-body{margin:0;font-family:var(--font-body);font-size:var(--font-size-base);line-height:var(--line-height);color:var(--color-muted-text)}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": ".hw-card{transition:none}.hw-card:hover{transform:none}"
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "card-airy-hairline",
+    "element": "cards",
+    "kind": "composite",
+    "name": {
+      "ar": "\u0643\u0631\u062a \u0641\u0633\u064a\u062d \u0628\u0625\u0637\u0627\u0631 \u0631\u0641\u064a\u0639",
+      "en": "Airy hairline card"
+    },
+    "tags": [
+      "luxury",
+      "minimal"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.2,
+      "density": 0.2,
+      "intensity": 0.2
+    },
+    "tokens": {
+      "card": {
+        "padding": {
+          "$type": "dimension",
+          "$value": {
+            "value": 32,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "recipe": {
+      "html": "\u003carticle class=\"hw-card\">\u003ch3 class=\"hw-card-title\">{title}\u003c/h3>\u003cp class=\"hw-card-body\">{body}\u003c/p>\u003c/article>",
+      "css": ".hw-card{background:transparent;border:1px solid var(--color-border);border-radius:var(--radius-sm);padding:var(--space-6)}.hw-card-title{margin:0 0 var(--space-3);font-family:var(--font-heading);font-size:var(--font-size-lg);color:var(--color-on-surface)}.hw-card-body{margin:0;font-family:var(--font-body);font-size:var(--font-size-base);line-height:var(--line-height);color:var(--color-muted-text)}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "card-header-secondary",
+    "element": "cards",
+    "kind": "composite",
+    "name": {
+      "ar": "\u0643\u0631\u062a \u0628\u0631\u0623\u0633 \u062b\u0627\u0646\u0648\u064a",
+      "en": "Secondary-header card"
+    },
+    "tags": [
+      "playful",
+      "corporate"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.6,
+      "density": 0.5,
+      "intensity": 0.7
+    },
+    "tokens": {
+      "card": {
+        "padding": {
+          "$type": "dimension",
+          "$value": {
+            "value": 16,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "recipe": {
+      "html": "\u003carticle class=\"hw-card\">\u003cheader class=\"hw-card-head\">\u003ch3 class=\"hw-card-title\">{title}\u003c/h3>\u003c/header>\u003cp class=\"hw-card-body\">{body}\u003c/p>\u003c/article>",
+      "css": ".hw-card{background:var(--color-surface);border:none;box-shadow:var(--shadow-md);border-radius:var(--radius-lg);overflow:hidden;padding:0}.hw-card-title{margin:0 0 var(--space-2);font-family:var(--font-heading);font-size:var(--font-size-lg);color:var(--color-on-secondary)}.hw-card-body{margin:0;font-family:var(--font-body);font-size:var(--font-size-base);line-height:var(--line-height);color:var(--color-muted-text)}.hw-card-head{padding-block:var(--space-3);padding-inline:var(--space-4);background:var(--color-secondary);color:var(--color-on-secondary)}.hw-card-head .hw-card-title{margin:0}.hw-card-body{padding:var(--space-4)}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
   }
 ]);

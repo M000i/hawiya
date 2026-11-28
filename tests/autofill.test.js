@@ -139,21 +139,43 @@ test('known result, computed by hand: a soft, playful color and font give a roun
   assert.equal(tealOut.choices.selections.fonts.template, 'pair-cairo');
 });
 
-test('AAA with the colors left to fill: the nearest passing colors are used instead of a blocked palette', () => {
+// The page's state at AAA: the starter palette with the suggested colors.
+function aaaStart() {
   const before = starter();
   before.project = { contrast: 'AAA' };
   before.selections.fonts = { template: 'pair-cairo' };
   before.selections.radius = { template: 'radius-round' };
-  // The page's state: the starter palette with the suggested colors (B-041: every palette misses 7:1).
   const r = rules.identity(resolve.resolve(before, data), find);
   assert.equal(r.allowed, false);
   before.selections.colors.overrides = { ...r.suggestion.overrides };
-  const out = autofill.fill(before, ['fonts', 'radius'], data);
+  return before;
+}
+
+test('AAA with the colors left to fill: the nearest passing colors are used instead of a blocked palette', () => {
+  // Only the palettes that miss 7:1 (B-041). Library batch 2 (2026-11-29) added palettes that reach AAA as they are:
+  // the next test.
+  const blocked = {
+    ...data,
+    templates: { ...data.templates, colors: data.templates.colors.filter((t) => t.a11y.contrast !== 'AAA') }
+  };
+  const before = aaaStart();
+  const out = autofill.fill(before, ['fonts', 'radius'], blocked);
   assertComplete(before, ['fonts', 'radius'], out, 'AAA');
   // The palette that suits a soft, playful font and round corners (teal .96; blue .346667, rose .32 by hand) is
   // used with the nearest colors that pass 7:1, instead of keeping the starter's blue.
   assert.equal(out.choices.selections.colors.template, 'palette-teal');
   assert.ok(out.choices.selections.colors.overrides, 'colors adjusted to pass 7:1');
+  assert.equal(resolve.resolve(out.choices, data).project.contrast, 'AAA');
+});
+
+test('AAA with the colors left to fill: a palette that reaches 7:1 as it is, and fits as well, is used unchanged', () => {
+  const before = aaaStart();
+  const out = autofill.fill(before, ['fonts', 'radius'], data);
+  assertComplete(before, ['fonts', 'radius'], out, 'AAA, whole library');
+  // «Chocolate and mint» (batch 2) has teal's tags and values (soft, playful; .5 .5 .5), so the two score the same and
+  // the id order puts it first; it reaches AAA without any adjustment.
+  assert.equal(out.choices.selections.colors.template, 'palette-tailwind-amber-emerald');
+  assert.equal(out.choices.selections.colors.overrides, undefined);
   assert.equal(resolve.resolve(out.choices, data).project.contrast, 'AAA');
 });
 

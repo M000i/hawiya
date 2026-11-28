@@ -9241,5 +9241,2348 @@
       "state": "reviewed",
       "reviewedAt": "2026-11-18"
     }
+  },
+  {
+    "id": "palette-tailwind-yellow-teal",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0628\u0631\u0648\u0646\u0632\u064a \u0648\u0641\u064a\u0631\u0648\u0632\u064a \u0641\u0627\u062a\u062d",
+      "en": "Bronze and light teal"
+    },
+    "tags": [
+      "retro",
+      "editorial"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.5
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5216,
+              0.302,
+              0.0549
+            ],
+            "hex": "#854d0e"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3686,
+              0.9176,
+              0.8314
+            ],
+            "hex": "#5eead4"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Tailwind CSS v3 yellow-800 / teal-300"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Tailwind CSS",
+      "url": "https://github.com/tailwindlabs/tailwindcss",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-tailwind-indigo-yellow",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0646\u064a\u0644\u064a \u0639\u0645\u064a\u0642 \u0648\u0623\u0635\u0641\u0631 \u0641\u0627\u062a\u062d",
+      "en": "Deep indigo and pale yellow"
+    },
+    "tags": [
+      "corporate",
+      "vivid"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.8
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2157,
+              0.1882,
+              0.6392
+            ],
+            "hex": "#3730a3"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9922,
+              0.8784,
+              0.2784
+            ],
+            "hex": "#fde047"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Tailwind CSS v3 indigo-800 / yellow-300"
+    },
+    "a11y": {
+      "contrast": "AAA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Tailwind CSS",
+      "url": "https://github.com/tailwindlabs/tailwindcss",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-tailwind-stone-emerald",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u062d\u062c\u0631\u064a \u0648\u0632\u0645\u0631\u062f\u064a \u0641\u0627\u062a\u062d",
+      "en": "Stone and light emerald"
+    },
+    "tags": [
+      "minimal",
+      "soft"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.3
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3412,
+              0.3255,
+              0.3059
+            ],
+            "hex": "#57534e"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2039,
+              0.8275,
+              0.6
+            ],
+            "hex": "#34d399"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Tailwind CSS v3 stone-600 / emerald-400"
+    },
+    "a11y": {
+      "contrast": "AAA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Tailwind CSS",
+      "url": "https://github.com/tailwindlabs/tailwindcss",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-open-color-orange-cyan",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0628\u0631\u062a\u0642\u0627\u0644\u064a \u0645\u062d\u0631\u0648\u0642 \u0648\u0633\u0645\u0627\u0648\u064a",
+      "en": "Burnt orange and cyan"
+    },
+    "tags": [
+      "vivid",
+      "playful"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.8
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.851,
+              0.2824,
+              0.0588
+            ],
+            "hex": "#d9480f"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2314,
+              0.7882,
+              0.8588
+            ],
+            "hex": "#3bc9db"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Open Color orange 9 / cyan 4"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Open Color",
+      "url": "https://github.com/yeun/open-color",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-open-color-blue-pink",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0623\u0632\u0631\u0642 \u0648\u0632\u0647\u0631\u064a \u0641\u0627\u062a\u062d",
+      "en": "Blue and light pink"
+    },
+    "tags": [
+      "playful",
+      "soft"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.7
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1098,
+              0.4941,
+              0.8392
+            ],
+            "hex": "#1c7ed6"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9686,
+              0.5137,
+              0.6745
+            ],
+            "hex": "#f783ac"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Open Color blue 7 / pink 4"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Open Color",
+      "url": "https://github.com/yeun/open-color",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-open-color-grape-lime",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0639\u0646\u0628\u064a \u0648\u0644\u064a\u0645\u0648\u0646\u064a",
+      "en": "Grape and lime"
+    },
+    "tags": [
+      "vivid",
+      "playful"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.9
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6824,
+              0.2431,
+              0.7882
+            ],
+            "hex": "#ae3ec9"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5804,
+              0.8471,
+              0.1765
+            ],
+            "hex": "#94d82d"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Open Color grape 7 / lime 5"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Open Color",
+      "url": "https://github.com/yeun/open-color",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-radix-ruby-gold",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u064a\u0627\u0642\u0648\u062a\u064a \u0648\u0630\u0647\u0628\u064a \u0628\u0627\u0647\u062a",
+      "en": "Ruby and muted gold"
+    },
+    "tags": [
+      "luxury",
+      "editorial"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.7
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7922,
+              0.1412,
+              0.302
+            ],
+            "hex": "#ca244d"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5922,
+              0.5137,
+              0.3961
+            ],
+            "hex": "#978365"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Radix Colors ruby-11 / gold-9"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Radix Colors",
+      "url": "https://github.com/radix-ui/colors",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-radix-teal-ruby",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0623\u062e\u0636\u0631 \u0645\u0632\u0631\u0642 \u0648\u064a\u0627\u0642\u0648\u062a\u064a",
+      "en": "Teal and ruby"
+    },
+    "tags": [
+      "editorial",
+      "vivid"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.7
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0,
+              0.5216,
+              0.451
+            ],
+            "hex": "#008573"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.898,
+              0.2745,
+              0.4
+            ],
+            "hex": "#e54666"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Radix Colors teal-11 / ruby-9"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Radix Colors",
+      "url": "https://github.com/radix-ui/colors",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-radix-brown-sky",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0628\u0646\u064a \u0648\u0633\u0645\u0627\u0648\u064a \u0641\u0627\u062a\u062d",
+      "en": "Brown and light sky"
+    },
+    "tags": [
+      "soft",
+      "retro"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.4
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5059,
+              0.3686,
+              0.2745
+            ],
+            "hex": "#815e46"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4549,
+              0.8549,
+              0.9725
+            ],
+            "hex": "#74daf8"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Radix Colors brown-11 / sky-10"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Radix Colors",
+      "url": "https://github.com/radix-ui/colors",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-radix-amber-iris",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0643\u0647\u0631\u0645\u0627\u0646\u064a \u0648\u0628\u0646\u0641\u0633\u062c\u064a \u0645\u0632\u0631\u0642",
+      "en": "Amber and iris"
+    },
+    "tags": [
+      "playful",
+      "vivid"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.8
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6706,
+              0.3922,
+              0
+            ],
+            "hex": "#ab6400"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3176,
+              0.3176,
+              0.8039
+            ],
+            "hex": "#5151cd"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Radix Colors amber-11 / iris-10"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Radix Colors",
+      "url": "https://github.com/radix-ui/colors",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-radix-violet-red",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0628\u0646\u0641\u0633\u062c\u064a \u0648\u0623\u062d\u0645\u0631",
+      "en": "Violet and red"
+    },
+    "tags": [
+      "vivid",
+      "editorial"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.8
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3961,
+              0.3137,
+              0.7255
+            ],
+            "hex": "#6550b9"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.898,
+              0.2824,
+              0.302
+            ],
+            "hex": "#e5484d"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Radix Colors violet-11 / red-9"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Radix Colors",
+      "url": "https://github.com/radix-ui/colors",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-radix-lime-bronze",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0632\u064a\u062a\u0648\u0646\u064a \u0648\u0628\u0631\u0648\u0646\u0632\u064a",
+      "en": "Olive and bronze"
+    },
+    "tags": [
+      "soft",
+      "retro"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.4
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3608,
+              0.4863,
+              0.1843
+            ],
+            "hex": "#5c7c2f"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6314,
+              0.502,
+              0.4471
+            ],
+            "hex": "#a18072"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Radix Colors lime-11 / bronze-9"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Radix Colors",
+      "url": "https://github.com/radix-ui/colors",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-tailwind-red-cyan",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u062e\u0645\u0631\u064a \u062f\u0627\u0643\u0646 \u0648\u0633\u0645\u0627\u0648\u064a \u0641\u0627\u062a\u062d",
+      "en": "Deep maroon and light cyan"
+    },
+    "tags": [
+      "luxury",
+      "editorial"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.6
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.498,
+              0.1137,
+              0.1137
+            ],
+            "hex": "#7f1d1d"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1333,
+              0.8275,
+              0.9333
+            ],
+            "hex": "#22d3ee"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Tailwind CSS v3 red-900 / cyan-400"
+    },
+    "a11y": {
+      "contrast": "AAA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Tailwind CSS",
+      "url": "https://github.com/tailwindlabs/tailwindcss",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-tailwind-orange-blue",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0635\u062f\u0626\u064a \u0648\u0623\u0632\u0631\u0642 \u0645\u0644\u0643\u064a",
+      "en": "Rust and royal blue"
+    },
+    "tags": [
+      "corporate",
+      "retro"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.6
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4863,
+              0.1765,
+              0.0706
+            ],
+            "hex": "#7c2d12"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1137,
+              0.3059,
+              0.8471
+            ],
+            "hex": "#1d4ed8"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Tailwind CSS v3 orange-900 / blue-700"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Tailwind CSS",
+      "url": "https://github.com/tailwindlabs/tailwindcss",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-tailwind-amber-emerald",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0634\u0648\u0643\u0648\u0644\u0627\u062a\u0629 \u0648\u0646\u0639\u0646\u0627\u0639",
+      "en": "Chocolate and mint"
+    },
+    "tags": [
+      "playful",
+      "soft"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.5
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2706,
+              0.102,
+              0.0118
+            ],
+            "hex": "#451a03"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4314,
+              0.9059,
+              0.7176
+            ],
+            "hex": "#6ee7b7"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Tailwind CSS v3 amber-950 / emerald-300"
+    },
+    "a11y": {
+      "contrast": "AAA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Tailwind CSS",
+      "url": "https://github.com/tailwindlabs/tailwindcss",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-tailwind-lime-orange",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0632\u064a\u062a\u0648\u0646\u064a \u0648\u0628\u0631\u062a\u0642\u0627\u0644\u064a \u0645\u062d\u0631\u0648\u0642",
+      "en": "Olive and burnt orange"
+    },
+    "tags": [
+      "retro",
+      "playful"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.6
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.302,
+              0.4863,
+              0.0588
+            ],
+            "hex": "#4d7c0f"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7608,
+              0.2549,
+              0.0471
+            ],
+            "hex": "#c2410c"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Tailwind CSS v3 lime-700 / orange-700"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Tailwind CSS",
+      "url": "https://github.com/tailwindlabs/tailwindcss",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-tailwind-emerald-amber",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0623\u062e\u0636\u0631 \u0627\u0644\u063a\u0627\u0628\u0629 \u0648\u0639\u0633\u0644\u064a",
+      "en": "Forest green and honey"
+    },
+    "tags": [
+      "luxury",
+      "retro"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.5
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0235,
+              0.3059,
+              0.2314
+            ],
+            "hex": "#064e3b"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5725,
+              0.251,
+              0.0549
+            ],
+            "hex": "#92400e"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Tailwind CSS v3 emerald-900 / amber-800"
+    },
+    "a11y": {
+      "contrast": "AAA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Tailwind CSS",
+      "url": "https://github.com/tailwindlabs/tailwindcss",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-tailwind-teal-rose",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0628\u062d\u0631\u064a \u0639\u0645\u064a\u0642 \u0648\u0648\u0631\u062f\u064a",
+      "en": "Deep teal and rose"
+    },
+    "tags": [
+      "editorial",
+      "soft"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.6
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0745,
+              0.3059,
+              0.2902
+            ],
+            "hex": "#134e4a"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8824,
+              0.1137,
+              0.2824
+            ],
+            "hex": "#e11d48"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Tailwind CSS v3 teal-900 / rose-600"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Tailwind CSS",
+      "url": "https://github.com/tailwindlabs/tailwindcss",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-tailwind-cyan-pink",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0628\u062a\u0631\u0648\u0644\u064a \u0648\u062a\u0648\u062a\u064a",
+      "en": "Petrol and raspberry"
+    },
+    "tags": [
+      "editorial",
+      "luxury"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.6
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0863,
+              0.3059,
+              0.3882
+            ],
+            "hex": "#164e63"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7451,
+              0.0941,
+              0.3647
+            ],
+            "hex": "#be185d"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Tailwind CSS v3 cyan-900 / pink-700"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Tailwind CSS",
+      "url": "https://github.com/tailwindlabs/tailwindcss",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-tailwind-sky-red",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0623\u0632\u0631\u0642 \u0628\u062d\u0631\u064a \u0648\u0623\u062d\u0645\u0631",
+      "en": "Sea blue and red"
+    },
+    "tags": [
+      "corporate",
+      "vivid"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.7
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0275,
+              0.349,
+              0.5216
+            ],
+            "hex": "#075985"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8627,
+              0.149,
+              0.149
+            ],
+            "hex": "#dc2626"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Tailwind CSS v3 sky-800 / red-600"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Tailwind CSS",
+      "url": "https://github.com/tailwindlabs/tailwindcss",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-tailwind-blue-green",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0623\u0632\u0631\u0642 \u0645\u0644\u0643\u064a \u0648\u0623\u062e\u0636\u0631 \u0641\u0627\u062a\u062d",
+      "en": "Royal blue and light green"
+    },
+    "tags": [
+      "technical",
+      "vivid"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.8
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1137,
+              0.3059,
+              0.8471
+            ],
+            "hex": "#1d4ed8"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2902,
+              0.8706,
+              0.502
+            ],
+            "hex": "#4ade80"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Tailwind CSS v3 blue-700 / green-400"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Tailwind CSS",
+      "url": "https://github.com/tailwindlabs/tailwindcss",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-tailwind-slate-fuchsia",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0623\u0631\u062f\u0648\u0627\u0632\u064a \u0648\u0641\u0648\u0634\u064a",
+      "en": "Slate and fuchsia"
+    },
+    "tags": [
+      "technical",
+      "minimal"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.5
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2784,
+              0.3333,
+              0.4118
+            ],
+            "hex": "#475569"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7529,
+              0.149,
+              0.8275
+            ],
+            "hex": "#c026d3"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Tailwind CSS v3 slate-600 / fuchsia-600"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Tailwind CSS",
+      "url": "https://github.com/tailwindlabs/tailwindcss",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-tailwind-navy-violet",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0643\u062d\u0644\u064a \u0644\u064a\u0644\u064a \u0648\u0628\u0646\u0641\u0633\u062c\u064a",
+      "en": "Midnight navy and violet"
+    },
+    "tags": [
+      "technical",
+      "luxury"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.6
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0902,
+              0.1451,
+              0.3294
+            ],
+            "hex": "#172554"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5451,
+              0.3608,
+              0.9647
+            ],
+            "hex": "#8b5cf6"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Tailwind CSS v3 blue-950 / violet-500"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Tailwind CSS",
+      "url": "https://github.com/tailwindlabs/tailwindcss",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-tailwind-rose-purple",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0648\u0631\u062f\u064a \u062e\u0645\u0631\u064a \u0648\u0623\u0631\u062c\u0648\u0627\u0646\u064a",
+      "en": "Wine rose and purple"
+    },
+    "tags": [
+      "luxury",
+      "editorial"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.7
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6235,
+              0.0706,
+              0.2235
+            ],
+            "hex": "#9f1239"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5765,
+              0.2,
+              0.9176
+            ],
+            "hex": "#9333ea"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Tailwind CSS v3 rose-800 / purple-600"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Tailwind CSS",
+      "url": "https://github.com/tailwindlabs/tailwindcss",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-open-color-violet-yellow",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0628\u0646\u0641\u0633\u062c\u064a \u0648\u0628\u0631\u062a\u0642\u0627\u0644\u064a \u0630\u0647\u0628\u064a",
+      "en": "Violet and golden orange"
+    },
+    "tags": [
+      "playful",
+      "vivid"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.9
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4392,
+              0.2824,
+              0.9098
+            ],
+            "hex": "#7048e8"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9412,
+              0.549,
+              0
+            ],
+            "hex": "#f08c00"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Open Color violet 7 / yellow 8"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Open Color",
+      "url": "https://github.com/yeun/open-color",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-open-color-pink-indigo",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0632\u0647\u0631\u064a \u063a\u0627\u0645\u0642 \u0648\u0646\u064a\u0644\u064a",
+      "en": "Deep pink and indigo"
+    },
+    "tags": [
+      "vivid",
+      "editorial"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.8
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8392,
+              0.2,
+              0.4235
+            ],
+            "hex": "#d6336c"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2118,
+              0.3098,
+              0.7804
+            ],
+            "hex": "#364fc7"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Open Color pink 7 / indigo 9"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Open Color",
+      "url": "https://github.com/yeun/open-color",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-open-color-deep-green-grape",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0623\u062e\u0636\u0631 \u0639\u0645\u064a\u0642 \u0648\u0639\u0646\u0628\u064a",
+      "en": "Deep green and grape"
+    },
+    "tags": [
+      "playful",
+      "vivid"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.8
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1686,
+              0.5412,
+              0.2431
+            ],
+            "hex": "#2b8a3e"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6824,
+              0.2431,
+              0.7882
+            ],
+            "hex": "#ae3ec9"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Open Color green 9 / grape 7"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Open Color",
+      "url": "https://github.com/yeun/open-color",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-radix-plum-grass",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0628\u0631\u0642\u0648\u0642\u064a \u0648\u0639\u0634\u0628\u064a",
+      "en": "Plum and grass"
+    },
+    "tags": [
+      "playful",
+      "editorial"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.7
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5843,
+              0.2431,
+              0.6392
+            ],
+            "hex": "#953ea3"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2431,
+              0.6078,
+              0.3098
+            ],
+            "hex": "#3e9b4f"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Radix Colors plum-11 / grass-10"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Radix Colors",
+      "url": "https://github.com/radix-ui/colors",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-radix-indigo-amber",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0646\u064a\u0644\u064a \u0648\u0643\u0647\u0631\u0645\u0627\u0646\u064a \u0641\u0627\u062a\u062d",
+      "en": "Indigo and light amber"
+    },
+    "tags": [
+      "corporate",
+      "technical"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.6
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2275,
+              0.3569,
+              0.7804
+            ],
+            "hex": "#3a5bc7"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8863,
+              0.6392,
+              0.2118
+            ],
+            "hex": "#e2a336"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Radix Colors indigo-11 / amber-8"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Radix Colors",
+      "url": "https://github.com/radix-ui/colors",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-radix-gold-crimson",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0630\u0647\u0628\u064a \u062a\u0631\u0627\u0628\u064a \u0648\u0642\u0631\u0645\u0632\u064a",
+      "en": "Earthy gold and crimson"
+    },
+    "tags": [
+      "luxury",
+      "retro"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.4
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4431,
+              0.3843,
+              0.2941
+            ],
+            "hex": "#71624b"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7961,
+              0.1137,
+              0.3882
+            ],
+            "hex": "#cb1d63"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Radix Colors gold-11 / crimson-11"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Radix Colors",
+      "url": "https://github.com/radix-ui/colors",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-radix-tomato-blue",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0637\u0645\u0627\u0637\u0645\u064a \u062f\u0627\u0643\u0646 \u0648\u0623\u0632\u0631\u0642",
+      "en": "Deep tomato and blue"
+    },
+    "tags": [
+      "vivid",
+      "playful"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.8
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8196,
+              0.2039,
+              0.0824
+            ],
+            "hex": "#d13415"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.051,
+              0.4549,
+              0.8078
+            ],
+            "hex": "#0d74ce"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Radix Colors tomato-11 / blue-11"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Radix Colors",
+      "url": "https://github.com/radix-ui/colors",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-radix-cyan-plum",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0633\u0645\u0627\u0648\u064a \u0648\u0628\u0631\u0642\u0648\u0642\u064a",
+      "en": "Cyan and plum"
+    },
+    "tags": [
+      "soft",
+      "playful"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.6
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0275,
+              0.5922,
+              0.7255
+            ],
+            "hex": "#0797b9"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6314,
+              0.2667,
+              0.6863
+            ],
+            "hex": "#a144af"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Radix Colors cyan-10 / plum-10"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Radix Colors",
+      "url": "https://github.com/radix-ui/colors",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "palette-radix-crimson-yellow",
+    "element": "colors",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0642\u0631\u0645\u0632\u064a \u0648\u0623\u0635\u0641\u0631 \u0628\u0627\u0647\u062a",
+      "en": "Crimson and pale yellow"
+    },
+    "tags": [
+      "editorial",
+      "vivid"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.8
+    },
+    "tokens": {
+      "color": {
+        "primary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7961,
+              0.1137,
+              0.3882
+            ],
+            "hex": "#cb1d63"
+          }
+        },
+        "secondary": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9529,
+              0.8431,
+              0.4078
+            ],
+            "hex": "#f3d768"
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Radix Colors crimson-11 / yellow-6"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Radix Colors",
+      "url": "https://github.com/radix-ui/colors",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
   }
 ]);
