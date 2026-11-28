@@ -496,12 +496,13 @@ test('fonts: 40+ pairs (bilingual, Arabic, English) from the confirmed fonts, ea
 });
 
 // Task 3.9 (R-042, R-044, R-045, R-046, R-050, R-051): the numeric elements and the settings.
-test('numeric elements and settings: 8 scales, 8 corners, 10 shadows with dark values, 6 spacings, 5 modes, direction', () => {
+// Library batch 2 (2026-11-29): 5 scales, 5 corners, 6 shadows and 4 spacings more.
+test('numeric elements and settings: 13 scales, 13 corners, 16 shadows with dark values, 10 spacings, 5 modes, direction', () => {
   const T = lib.templates;
-  assert.equal(T['type-scale'].length, 8);
-  assert.equal(T.radius.length, 8);
-  assert.equal(T.shadows.length, 10);
-  assert.equal(T.spacing.length, 6);
+  assert.equal(T['type-scale'].length, 13);
+  assert.equal(T.radius.length, 13);
+  assert.equal(T.shadows.length, 16);
+  assert.equal(T.spacing.length, 10);
   assert.equal(T.modes.length, 5);
   assert.deepEqual(T.direction.map((t) => t.tokens.direction.$value).sort(), ['both', 'ltr', 'rtl']);
   for (const t of T['type-scale']) {
