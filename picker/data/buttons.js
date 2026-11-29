@@ -2553,5 +2553,625 @@
       "state": "reviewed",
       "reviewedAt": "2026-11-29"
     }
+  },
+  {
+    "id": "button-large-square-outline",
+    "element": "buttons",
+    "kind": "composite",
+    "name": {
+      "ar": "\u0632\u0631 \u0643\u0628\u064a\u0631 \u0628\u0625\u0637\u0627\u0631 \u062f\u0627\u0643\u0646 \u0648\u0632\u0648\u0627\u064a\u0627 \u0642\u0627\u0626\u0645\u0629",
+      "en": "Large square dark outline"
+    },
+    "tags": [
+      "brutalist",
+      "editorial"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0,
+      "density": 0.3,
+      "intensity": 0.6
+    },
+    "tokens": {
+      "button": {
+        "paddingBlock": {
+          "$type": "dimension",
+          "$value": {
+            "value": 12,
+            "unit": "px"
+          }
+        },
+        "paddingInline": {
+          "$type": "dimension",
+          "$value": {
+            "value": 32,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "recipe": {
+      "html": "\u003cbutton class=\"hw-btn\" type=\"button\">{label}\u003c/button>",
+      "css": ".hw-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding-block:var(--space-3);padding-inline:var(--space-6);border-radius:0;font-family:var(--font-body);font-size:var(--font-size-lg);line-height:1.2;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease;background:transparent;color:var(--color-on-surface);border:2px solid var(--color-on-surface)}.hw-btn:hover{background:var(--color-surface)}.hw-btn:active{transform:translateY(1px)}.hw-btn:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": ".hw-btn{transition:none}.hw-btn:active{transform:none}"
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "button-compact-raised-pill",
+    "element": "buttons",
+    "kind": "composite",
+    "name": {
+      "ar": "\u0632\u0631 \u0643\u0628\u0633\u0648\u0644\u064a \u0635\u063a\u064a\u0631 \u0645\u0631\u062a\u0641\u0639",
+      "en": "Compact raised pill"
+    },
+    "tags": [
+      "material",
+      "soft"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 1,
+      "density": 0.9,
+      "intensity": 0.4
+    },
+    "tokens": {
+      "button": {
+        "paddingBlock": {
+          "$type": "dimension",
+          "$value": {
+            "value": 4,
+            "unit": "px"
+          }
+        },
+        "paddingInline": {
+          "$type": "dimension",
+          "$value": {
+            "value": 12,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "recipe": {
+      "html": "\u003cbutton class=\"hw-btn\" type=\"button\">{label}\u003c/button>",
+      "css": ".hw-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding-block:var(--space-1);padding-inline:var(--space-3);border-radius:var(--radius-full);font-family:var(--font-body);font-size:var(--font-size-sm);line-height:1.2;cursor:pointer;transition:box-shadow .15s ease;background:var(--color-surface);color:var(--color-on-surface);border:none;box-shadow:var(--shadow-sm)}.hw-btn:hover{box-shadow:var(--shadow-md)}.hw-btn:active{transform:translateY(1px)}.hw-btn:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": ".hw-btn{transition:none}.hw-btn:active{transform:none}"
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "button-secondary-key-press",
+    "element": "buttons",
+    "kind": "composite",
+    "name": {
+      "ar": "\u0632\u0631 \u0645\u0641\u062a\u0627\u062d \u062b\u0627\u0646\u0648\u064a",
+      "en": "Secondary key-press"
+    },
+    "tags": [
+      "playful",
+      "retro"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.4,
+      "density": 0.5,
+      "intensity": 0.8
+    },
+    "tokens": {
+      "button": {
+        "paddingBlock": {
+          "$type": "dimension",
+          "$value": {
+            "value": 8,
+            "unit": "px"
+          }
+        },
+        "paddingInline": {
+          "$type": "dimension",
+          "$value": {
+            "value": 16,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "recipe": {
+      "html": "\u003cbutton class=\"hw-btn\" type=\"button\">{label}\u003c/button>",
+      "css": ".hw-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding-block:var(--space-2);padding-inline:var(--space-4);border-radius:var(--radius-md);font-family:var(--font-body);font-size:var(--font-size-base);line-height:1.2;cursor:pointer;transition:box-shadow .15s ease;background:var(--color-secondary);color:var(--color-on-secondary);border:none;box-shadow:0 3px 0 var(--color-on-surface)}.hw-btn:hover{box-shadow:0 4px 0 var(--color-on-surface)}.hw-btn:active{transform:translateY(3px);box-shadow:none}.hw-btn:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": ".hw-btn{transition:none}.hw-btn:active{transform:none}"
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "button-compact-quiet-pill",
+    "element": "buttons",
+    "kind": "composite",
+    "name": {
+      "ar": "\u0632\u0631 \u0643\u0628\u0633\u0648\u0644\u064a \u0635\u063a\u064a\u0631 \u0647\u0627\u062f\u0626",
+      "en": "Compact quiet pill"
+    },
+    "tags": [
+      "minimal",
+      "soft"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 1,
+      "density": 0.9,
+      "intensity": 0.2
+    },
+    "tokens": {
+      "button": {
+        "paddingBlock": {
+          "$type": "dimension",
+          "$value": {
+            "value": 4,
+            "unit": "px"
+          }
+        },
+        "paddingInline": {
+          "$type": "dimension",
+          "$value": {
+            "value": 12,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "recipe": {
+      "html": "\u003cbutton class=\"hw-btn\" type=\"button\">{label}\u003c/button>",
+      "css": ".hw-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding-block:var(--space-1);padding-inline:var(--space-3);border-radius:var(--radius-full);font-family:var(--font-body);font-size:var(--font-size-sm);line-height:1.2;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease;background:var(--color-background);color:var(--color-on-surface);border:1px solid var(--color-border)}.hw-btn:hover{background:var(--color-surface)}.hw-btn:active{transform:translateY(1px)}.hw-btn:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": ".hw-btn{transition:none}.hw-btn:active{transform:none}"
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "button-large-dashed",
+    "element": "buttons",
+    "kind": "composite",
+    "name": {
+      "ar": "\u0632\u0631 \u0643\u0628\u064a\u0631 \u0628\u0625\u0637\u0627\u0631 \u0645\u062a\u0642\u0637\u0639",
+      "en": "Large dashed button"
+    },
+    "tags": [
+      "technical",
+      "playful"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.2,
+      "density": 0.3,
+      "intensity": 0.4
+    },
+    "tokens": {
+      "button": {
+        "paddingBlock": {
+          "$type": "dimension",
+          "$value": {
+            "value": 12,
+            "unit": "px"
+          }
+        },
+        "paddingInline": {
+          "$type": "dimension",
+          "$value": {
+            "value": 32,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "recipe": {
+      "html": "\u003cbutton class=\"hw-btn\" type=\"button\">{label}\u003c/button>",
+      "css": ".hw-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding-block:var(--space-3);padding-inline:var(--space-6);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:var(--font-size-lg);line-height:1.2;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease;background:transparent;color:var(--color-accent-text);border:2px dashed var(--color-control-border)}.hw-btn:hover{background:var(--color-surface)}.hw-btn:active{transform:translateY(1px)}.hw-btn:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": ".hw-btn{transition:none}.hw-btn:active{transform:none}"
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "button-large-framed-pill",
+    "element": "buttons",
+    "kind": "composite",
+    "name": {
+      "ar": "\u0632\u0631 \u0643\u0628\u0633\u0648\u0644\u064a \u0643\u0628\u064a\u0631 \u0628\u0625\u0637\u0627\u0631 \u062f\u0627\u0643\u0646",
+      "en": "Large framed pill"
+    },
+    "tags": [
+      "vivid",
+      "playful"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 1,
+      "density": 0.3,
+      "intensity": 0.9
+    },
+    "tokens": {
+      "button": {
+        "paddingBlock": {
+          "$type": "dimension",
+          "$value": {
+            "value": 12,
+            "unit": "px"
+          }
+        },
+        "paddingInline": {
+          "$type": "dimension",
+          "$value": {
+            "value": 32,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "recipe": {
+      "html": "\u003cbutton class=\"hw-btn\" type=\"button\">{label}\u003c/button>",
+      "css": ".hw-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding-block:var(--space-3);padding-inline:var(--space-6);border-radius:var(--radius-full);font-family:var(--font-body);font-size:var(--font-size-lg);line-height:1.2;cursor:pointer;transition:box-shadow .15s ease;background:var(--color-primary);color:var(--color-on-primary);border:2px solid var(--color-on-surface)}.hw-btn:hover{box-shadow:var(--shadow-md)}.hw-btn:active{transform:translateY(1px)}.hw-btn:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": ".hw-btn{transition:none}.hw-btn:active{transform:none}"
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "button-compact-muted-outline",
+    "element": "buttons",
+    "kind": "composite",
+    "name": {
+      "ar": "\u0632\u0631 \u0635\u063a\u064a\u0631 \u062e\u0627\u0641\u062a \u0628\u0625\u0637\u0627\u0631",
+      "en": "Compact muted outline"
+    },
+    "tags": [
+      "minimal",
+      "data-dense"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.2,
+      "density": 0.9,
+      "intensity": 0.1
+    },
+    "tokens": {
+      "button": {
+        "paddingBlock": {
+          "$type": "dimension",
+          "$value": {
+            "value": 4,
+            "unit": "px"
+          }
+        },
+        "paddingInline": {
+          "$type": "dimension",
+          "$value": {
+            "value": 12,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "recipe": {
+      "html": "\u003cbutton class=\"hw-btn\" type=\"button\">{label}\u003c/button>",
+      "css": ".hw-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding-block:var(--space-1);padding-inline:var(--space-3);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:var(--font-size-sm);line-height:1.2;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease;background:transparent;color:var(--color-muted-text);border:1px solid var(--color-border)}.hw-btn:hover{background:var(--color-surface)}.hw-btn:active{transform:translateY(1px)}.hw-btn:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": ".hw-btn{transition:none}.hw-btn:active{transform:none}"
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "button-secondary-floating",
+    "element": "buttons",
+    "kind": "composite",
+    "name": {
+      "ar": "\u0632\u0631 \u062b\u0627\u0646\u0648\u064a \u0639\u0627\u0626\u0645",
+      "en": "Floating secondary"
+    },
+    "tags": [
+      "material",
+      "vivid"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.6,
+      "density": 0.5,
+      "intensity": 0.8
+    },
+    "tokens": {
+      "button": {
+        "paddingBlock": {
+          "$type": "dimension",
+          "$value": {
+            "value": 8,
+            "unit": "px"
+          }
+        },
+        "paddingInline": {
+          "$type": "dimension",
+          "$value": {
+            "value": 16,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "recipe": {
+      "html": "\u003cbutton class=\"hw-btn\" type=\"button\">{label}\u003c/button>",
+      "css": ".hw-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding-block:var(--space-2);padding-inline:var(--space-4);border-radius:var(--radius-lg);font-family:var(--font-body);font-size:var(--font-size-base);line-height:1.2;cursor:pointer;transition:box-shadow .15s ease;background:var(--color-secondary);color:var(--color-on-secondary);border:none;box-shadow:var(--shadow-md)}.hw-btn:hover{box-shadow:var(--shadow-lg)}.hw-btn:active{transform:translateY(1px)}.hw-btn:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": ".hw-btn{transition:none}.hw-btn:active{transform:none}"
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "button-surface-bottom-edge",
+    "element": "buttons",
+    "kind": "composite",
+    "name": {
+      "ar": "\u0632\u0631 \u0633\u0637\u062d\u064a \u0628\u062d\u0627\u0641\u0629 \u0633\u0641\u0644\u064a\u0629",
+      "en": "Surface bottom-edge button"
+    },
+    "tags": [
+      "retro",
+      "corporate"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.4,
+      "density": 0.5,
+      "intensity": 0.5
+    },
+    "tokens": {
+      "button": {
+        "paddingBlock": {
+          "$type": "dimension",
+          "$value": {
+            "value": 8,
+            "unit": "px"
+          }
+        },
+        "paddingInline": {
+          "$type": "dimension",
+          "$value": {
+            "value": 16,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "recipe": {
+      "html": "\u003cbutton class=\"hw-btn\" type=\"button\">{label}\u003c/button>",
+      "css": ".hw-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding-block:var(--space-2);padding-inline:var(--space-4);border-radius:var(--radius-md);font-family:var(--font-body);font-size:var(--font-size-base);line-height:1.2;cursor:pointer;transition:box-shadow .15s ease;background:var(--color-surface);color:var(--color-on-surface);border:1px solid var(--color-on-surface);box-shadow:0 2px 0 var(--color-on-surface)}.hw-btn:hover{box-shadow:0 3px 0 var(--color-on-surface)}.hw-btn:active{transform:translateY(2px);box-shadow:none}.hw-btn:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": ".hw-btn{transition:none}.hw-btn:active{transform:none}"
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "button-large-square-primary",
+    "element": "buttons",
+    "kind": "composite",
+    "name": {
+      "ar": "\u0632\u0631 \u0623\u0633\u0627\u0633\u064a \u0643\u0628\u064a\u0631 \u0628\u0632\u0648\u0627\u064a\u0627 \u0642\u0627\u0626\u0645\u0629",
+      "en": "Large square primary"
+    },
+    "tags": [
+      "corporate",
+      "editorial"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0,
+      "density": 0.3,
+      "intensity": 0.7
+    },
+    "tokens": {
+      "button": {
+        "paddingBlock": {
+          "$type": "dimension",
+          "$value": {
+            "value": 12,
+            "unit": "px"
+          }
+        },
+        "paddingInline": {
+          "$type": "dimension",
+          "$value": {
+            "value": 32,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "recipe": {
+      "html": "\u003cbutton class=\"hw-btn\" type=\"button\">{label}\u003c/button>",
+      "css": ".hw-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding-block:var(--space-3);padding-inline:var(--space-6);border-radius:0;font-family:var(--font-body);font-size:var(--font-size-lg);line-height:1.2;cursor:pointer;transition:box-shadow .15s ease;background:var(--color-primary);color:var(--color-on-primary);border:none;box-shadow:var(--shadow-sm)}.hw-btn:hover{box-shadow:var(--shadow-md)}.hw-btn:active{transform:translateY(1px)}.hw-btn:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": ".hw-btn{transition:none}.hw-btn:active{transform:none}"
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
   }
 ]);

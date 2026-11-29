@@ -5330,5 +5330,729 @@
       "state": "reviewed",
       "reviewedAt": "2026-11-29"
     }
+  },
+  {
+    "id": "pair-lemonada",
+    "element": "fonts",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0644\u064a\u0645\u0648\u0646\u0627\u062f\u0629",
+      "en": "Lemonada"
+    },
+    "tags": [
+      "playful",
+      "soft"
+    ],
+    "platforms": [
+      "web"
+    ],
+    "metrics": {
+      "roundness": 0.8,
+      "density": 0.5,
+      "intensity": 0.7
+    },
+    "tokens": {
+      "font": {
+        "heading": {
+          "$type": "fontFamily",
+          "$value": [
+            "Lemonada",
+            "Lemonada",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "body": {
+          "$type": "fontFamily",
+          "$value": [
+            "Lemonada",
+            "Lemonada",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "numerals": {
+          "$type": "fontFamily",
+          "$value": [
+            "Lemonada",
+            "Lemonada",
+            "system-ui",
+            "sans-serif"
+          ]
+        }
+      }
+    },
+    "extras": {
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "arabic": "Lemonada",
+      "latin": "Lemonada",
+      "numeralsFont": "Lemonada",
+      "latinSizeAdjust": 1,
+      "easternArabicDigits": true,
+      "sources": [
+        "lemonada"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true,
+      "notes": "One font with Arabic and Latin letters. Eastern Arabic digits: drawn by Lemonada (measured in Chrome with the real files, library batch 3)."
+    },
+    "source": {
+      "name": "Lemonada",
+      "url": "https://github.com/Gue3bara/Lemonada",
+      "license": "OFL-1.1"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "pair-alyamama",
+    "element": "fonts",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0627\u0644\u064a\u0645\u0627\u0645\u0629",
+      "en": "Alyamama"
+    },
+    "tags": [
+      "minimal",
+      "corporate"
+    ],
+    "platforms": [
+      "web"
+    ],
+    "metrics": {
+      "roundness": 0.3,
+      "density": 0.6,
+      "intensity": 0.4
+    },
+    "tokens": {
+      "font": {
+        "heading": {
+          "$type": "fontFamily",
+          "$value": [
+            "Alyamama",
+            "Alyamama",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "body": {
+          "$type": "fontFamily",
+          "$value": [
+            "Alyamama",
+            "Alyamama",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "numerals": {
+          "$type": "fontFamily",
+          "$value": [
+            "Alyamama",
+            "Alyamama",
+            "system-ui",
+            "sans-serif"
+          ]
+        }
+      }
+    },
+    "extras": {
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "arabic": "Alyamama",
+      "latin": "Alyamama",
+      "numeralsFont": "Alyamama",
+      "latinSizeAdjust": 1,
+      "easternArabicDigits": true,
+      "sources": [
+        "alyamama"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true,
+      "notes": "One font with Arabic and Latin letters. Eastern Arabic digits: drawn by Alyamama (measured in Chrome with the real files, library batch 3)."
+    },
+    "source": {
+      "name": "Alyamama",
+      "url": "https://github.com/Mestaratype/AlYamama",
+      "license": "OFL-1.1"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "pair-reem-kufi",
+    "element": "fonts",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0631\u064a\u0645 \u0643\u0648\u0641\u064a",
+      "en": "Reem Kufi"
+    },
+    "tags": [
+      "retro",
+      "editorial"
+    ],
+    "platforms": [
+      "web"
+    ],
+    "metrics": {
+      "roundness": 0.3,
+      "density": 0.5,
+      "intensity": 0.6
+    },
+    "tokens": {
+      "font": {
+        "heading": {
+          "$type": "fontFamily",
+          "$value": [
+            "Reem Kufi",
+            "Reem Kufi",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "body": {
+          "$type": "fontFamily",
+          "$value": [
+            "Reem Kufi",
+            "Reem Kufi",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "numerals": {
+          "$type": "fontFamily",
+          "$value": [
+            "Reem Kufi",
+            "Reem Kufi",
+            "system-ui",
+            "sans-serif"
+          ]
+        }
+      }
+    },
+    "extras": {
+      "languages": [
+        "ar",
+        "en"
+      ],
+      "arabic": "Reem Kufi",
+      "latin": "Reem Kufi",
+      "numeralsFont": "Reem Kufi",
+      "latinSizeAdjust": 1,
+      "easternArabicDigits": true,
+      "sources": [
+        "reem-kufi"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true,
+      "notes": "One font with Arabic and Latin letters. Eastern Arabic digits: drawn by Reem Kufi (measured in Chrome with the real files, library batch 3)."
+    },
+    "source": {
+      "name": "Reem Kufi",
+      "url": "https://github.com/aliftype/reem-kufi",
+      "license": "OFL-1.1"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "pair-ar-zain-el-messiri",
+    "element": "fonts",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0639\u0646\u0627\u0648\u064a\u0646 \u0632\u064a\u0646 \u0648\u0646\u0635 \u0627\u0644\u0645\u0633\u064a\u0631\u064a",
+      "en": "Zain headings, El Messiri text"
+    },
+    "tags": [
+      "editorial",
+      "luxury"
+    ],
+    "platforms": [
+      "web"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.5
+    },
+    "tokens": {
+      "font": {
+        "heading": {
+          "$type": "fontFamily",
+          "$value": [
+            "Zain",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "body": {
+          "$type": "fontFamily",
+          "$value": [
+            "El Messiri",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "numerals": {
+          "$type": "fontFamily",
+          "$value": [
+            "El Messiri",
+            "system-ui",
+            "sans-serif"
+          ]
+        }
+      }
+    },
+    "extras": {
+      "languages": [
+        "ar"
+      ],
+      "arabic": "El Messiri",
+      "headingArabic": "Zain",
+      "numeralsFont": "El Messiri",
+      "easternArabicDigits": true,
+      "sources": [
+        "el-messiri",
+        "zain"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true,
+      "notes": "Arabic only: Zain for headings, El Messiri for text. Eastern Arabic digits: drawn by El Messiri (measured in Chrome with the real files, library batch 3)."
+    },
+    "source": {
+      "name": "El Messiri",
+      "url": "https://github.com/Gue3bara/El-Messiri",
+      "license": "OFL-1.1"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "pair-ar-readex-pro-kufam",
+    "element": "fonts",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0639\u0646\u0627\u0648\u064a\u0646 \u0631\u064a\u062f\u0643\u0633 \u0628\u0631\u0648 \u0648\u0646\u0635 \u0643\u0648\u0641\u0627\u0645",
+      "en": "Readex Pro headings, Kufam text"
+    },
+    "tags": [
+      "technical",
+      "vivid"
+    ],
+    "platforms": [
+      "web"
+    ],
+    "metrics": {
+      "roundness": 0.3,
+      "density": 0.6,
+      "intensity": 0.6
+    },
+    "tokens": {
+      "font": {
+        "heading": {
+          "$type": "fontFamily",
+          "$value": [
+            "Readex Pro",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "body": {
+          "$type": "fontFamily",
+          "$value": [
+            "Kufam",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "numerals": {
+          "$type": "fontFamily",
+          "$value": [
+            "Kufam",
+            "system-ui",
+            "sans-serif"
+          ]
+        }
+      }
+    },
+    "extras": {
+      "languages": [
+        "ar"
+      ],
+      "arabic": "Kufam",
+      "headingArabic": "Readex Pro",
+      "numeralsFont": "Kufam",
+      "easternArabicDigits": true,
+      "sources": [
+        "kufam",
+        "readex-pro"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true,
+      "notes": "Arabic only: Readex Pro for headings, Kufam for text. Eastern Arabic digits: drawn by Kufam (measured in Chrome with the real files, library batch 3)."
+    },
+    "source": {
+      "name": "Kufam",
+      "url": "https://github.com/originaltype/kufam",
+      "license": "OFL-1.1"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "pair-ar-beiruti-baloo-bhaijaan-2",
+    "element": "fonts",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0639\u0646\u0627\u0648\u064a\u0646 \u0628\u064a\u0631\u0648\u062a\u064a \u0648\u0646\u0635 \u0628\u0627\u0644\u0648",
+      "en": "Beiruti headings, Baloo Bhaijaan 2 text"
+    },
+    "tags": [
+      "playful",
+      "soft"
+    ],
+    "platforms": [
+      "web"
+    ],
+    "metrics": {
+      "roundness": 0.8,
+      "density": 0.5,
+      "intensity": 0.6
+    },
+    "tokens": {
+      "font": {
+        "heading": {
+          "$type": "fontFamily",
+          "$value": [
+            "Beiruti",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "body": {
+          "$type": "fontFamily",
+          "$value": [
+            "Baloo Bhaijaan 2",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "numerals": {
+          "$type": "fontFamily",
+          "$value": [
+            "Baloo Bhaijaan 2",
+            "system-ui",
+            "sans-serif"
+          ]
+        }
+      }
+    },
+    "extras": {
+      "languages": [
+        "ar"
+      ],
+      "arabic": "Baloo Bhaijaan 2",
+      "headingArabic": "Beiruti",
+      "numeralsFont": "Baloo Bhaijaan 2",
+      "easternArabicDigits": true,
+      "sources": [
+        "baloo-bhaijaan-2",
+        "beiruti"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true,
+      "notes": "Arabic only: Beiruti for headings, Baloo Bhaijaan 2 for text. Eastern Arabic digits: drawn by Baloo Bhaijaan 2 (measured in Chrome with the real files, library batch 3)."
+    },
+    "source": {
+      "name": "Baloo 2",
+      "url": "https://github.com/EkType/Baloo2-Variable",
+      "license": "OFL-1.1"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "pair-ar-almarai-alyamama",
+    "element": "fonts",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0639\u0646\u0627\u0648\u064a\u0646 \u0627\u0644\u0645\u0631\u0627\u0639\u064a \u0648\u0646\u0635 \u0627\u0644\u064a\u0645\u0627\u0645\u0629",
+      "en": "Almarai headings, Alyamama text"
+    },
+    "tags": [
+      "corporate",
+      "minimal"
+    ],
+    "platforms": [
+      "web"
+    ],
+    "metrics": {
+      "roundness": 0.3,
+      "density": 0.6,
+      "intensity": 0.4
+    },
+    "tokens": {
+      "font": {
+        "heading": {
+          "$type": "fontFamily",
+          "$value": [
+            "Almarai",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "body": {
+          "$type": "fontFamily",
+          "$value": [
+            "Alyamama",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "numerals": {
+          "$type": "fontFamily",
+          "$value": [
+            "Alyamama",
+            "system-ui",
+            "sans-serif"
+          ]
+        }
+      }
+    },
+    "extras": {
+      "languages": [
+        "ar"
+      ],
+      "arabic": "Alyamama",
+      "headingArabic": "Almarai",
+      "numeralsFont": "Alyamama",
+      "easternArabicDigits": true,
+      "sources": [
+        "alyamama",
+        "almarai"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true,
+      "notes": "Arabic only: Almarai for headings, Alyamama for text. Eastern Arabic digits: drawn by Alyamama (measured in Chrome with the real files, library batch 3)."
+    },
+    "source": {
+      "name": "Alyamama",
+      "url": "https://github.com/Mestaratype/AlYamama",
+      "license": "OFL-1.1"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "pair-en-noto-sans-fraunces",
+    "element": "fonts",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0639\u0646\u0627\u0648\u064a\u0646 \u0646\u0648\u062a\u0648 \u0648\u0646\u0635 \u0641\u0631\u0627\u0648\u0646\u0633\u064a\u0632",
+      "en": "Noto Sans headings, Fraunces text"
+    },
+    "tags": [
+      "editorial",
+      "soft"
+    ],
+    "platforms": [
+      "web"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.5
+    },
+    "tokens": {
+      "font": {
+        "heading": {
+          "$type": "fontFamily",
+          "$value": [
+            "Noto Sans",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "body": {
+          "$type": "fontFamily",
+          "$value": [
+            "Fraunces",
+            "ui-serif",
+            "serif"
+          ]
+        },
+        "numerals": {
+          "$type": "fontFamily",
+          "$value": [
+            "Fraunces",
+            "ui-serif",
+            "serif"
+          ]
+        }
+      }
+    },
+    "extras": {
+      "languages": [
+        "en"
+      ],
+      "latin": "Fraunces",
+      "headingLatin": "Noto Sans",
+      "numeralsFont": "Fraunces",
+      "easternArabicDigits": false,
+      "sources": [
+        "fraunces",
+        "noto-latin"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true,
+      "notes": "Latin only: for English projects. Eastern Arabic digits: not drawn by Fraunces (measured in Chrome with the real files, library batch 3)."
+    },
+    "source": {
+      "name": "Fraunces",
+      "url": "https://github.com/undercasetype/Fraunces",
+      "license": "OFL-1.1"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "pair-en-bricolage-grotesque-inter-geist-mono",
+    "element": "fonts",
+    "kind": "curated",
+    "name": {
+      "ar": "\u0639\u0646\u0627\u0648\u064a\u0646 \u0628\u0631\u064a\u0643\u0648\u0644\u0627\u062c \u0648\u0646\u0635 \u0625\u0646\u062a\u0631 \u0648\u0623\u0631\u0642\u0627\u0645 \u062c\u064a\u0633\u062a \u0645\u0648\u0646\u0648",
+      "en": "Bricolage headings, Inter text, Geist Mono numbers"
+    },
+    "tags": [
+      "technical",
+      "data-dense"
+    ],
+    "platforms": [
+      "web"
+    ],
+    "metrics": {
+      "roundness": 0.3,
+      "density": 0.7,
+      "intensity": 0.5
+    },
+    "tokens": {
+      "font": {
+        "heading": {
+          "$type": "fontFamily",
+          "$value": [
+            "Bricolage Grotesque",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "body": {
+          "$type": "fontFamily",
+          "$value": [
+            "Inter",
+            "system-ui",
+            "sans-serif"
+          ]
+        },
+        "numerals": {
+          "$type": "fontFamily",
+          "$value": [
+            "Geist Mono",
+            "ui-monospace",
+            "monospace"
+          ]
+        }
+      }
+    },
+    "extras": {
+      "languages": [
+        "en"
+      ],
+      "latin": "Inter",
+      "headingLatin": "Bricolage Grotesque",
+      "numeralsFont": "Geist Mono",
+      "easternArabicDigits": false,
+      "sources": [
+        "inter",
+        "bricolage-grotesque",
+        "geist"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true,
+      "notes": "Latin only: for English projects; Geist Mono for numbers. Eastern Arabic digits: not drawn by Geist Mono (measured in Chrome with the real files, library batch 3)."
+    },
+    "source": {
+      "name": "Inter",
+      "url": "https://github.com/rsms/inter",
+      "license": "OFL-1.1"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
   }
 ]);

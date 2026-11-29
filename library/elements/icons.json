@@ -7759,7 +7759,8 @@
       "license": "MIT"
     },
     "status": {
-      "state": "draft"
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
     }
   },
   {
@@ -7936,7 +7937,8 @@
       "license": "MIT"
     },
     "status": {
-      "state": "draft"
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
     }
   },
   {
@@ -8167,7 +8169,8 @@
       "license": "CC-BY-4.0"
     },
     "status": {
-      "state": "draft"
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
     }
   },
   {
@@ -8340,7 +8343,8 @@
       "license": "MIT"
     },
     "status": {
-      "state": "draft"
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
     }
   },
   {
@@ -8513,7 +8517,8 @@
       "license": "Apache-2.0"
     },
     "status": {
-      "state": "draft"
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
     }
   },
   {
@@ -8632,7 +8637,8 @@
       "license": "CC-BY-4.0"
     },
     "status": {
-      "state": "draft"
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
     }
   },
   {
@@ -8751,7 +8757,8 @@
       "license": "MIT"
     },
     "status": {
-      "state": "draft"
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
     }
   },
   {
@@ -8924,7 +8931,8 @@
       "license": "Apache-2.0"
     },
     "status": {
-      "state": "draft"
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
     }
   },
   {
@@ -9097,7 +9105,8 @@
       "license": "CC-BY-4.0"
     },
     "status": {
-      "state": "draft"
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
     }
   }
 ]

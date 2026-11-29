@@ -960,5 +960,224 @@
       "state": "reviewed",
       "reviewedAt": "2026-11-29"
     }
+  },
+  {
+    "id": "scale-dashboard",
+    "element": "type-scale",
+    "kind": "numeric",
+    "name": {
+      "ar": "\u0633\u0644\u0651\u0645 \u0644\u0648\u062d\u0627\u062a \u0627\u0644\u0645\u062a\u0627\u0628\u0639\u0629 (1.125)",
+      "en": "Dashboard (1.125)"
+    },
+    "tags": [
+      "data-dense",
+      "corporate"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0,
+      "density": 0.8,
+      "intensity": 0.3
+    },
+    "tokens": {
+      "typeScale": {
+        "base": {
+          "$type": "dimension",
+          "$value": {
+            "value": 14,
+            "unit": "px"
+          }
+        },
+        "ratio": {
+          "$type": "number",
+          "$value": 1.125
+        },
+        "steps": {
+          "$type": "number",
+          "$value": 5
+        },
+        "below": {
+          "$type": "number",
+          "$value": 2
+        }
+      },
+      "lineHeight": {
+        "ar": {
+          "$type": "number",
+          "$value": 1.6
+        },
+        "en": {
+          "$type": "number",
+          "$value": 1.4
+        }
+      }
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "scale-poster",
+    "element": "type-scale",
+    "kind": "numeric",
+    "name": {
+      "ar": "\u0633\u0644\u0651\u0645 \u0627\u0644\u0645\u0644\u0635\u0642\u0627\u062a (1.5)",
+      "en": "Poster (1.5)"
+    },
+    "tags": [
+      "vivid",
+      "playful"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0,
+      "density": 0.2,
+      "intensity": 0.9
+    },
+    "tokens": {
+      "typeScale": {
+        "base": {
+          "$type": "dimension",
+          "$value": {
+            "value": 22,
+            "unit": "px"
+          }
+        },
+        "ratio": {
+          "$type": "number",
+          "$value": 1.5
+        },
+        "steps": {
+          "$type": "number",
+          "$value": 4
+        },
+        "below": {
+          "$type": "number",
+          "$value": 1
+        }
+      },
+      "lineHeight": {
+        "ar": {
+          "$type": "number",
+          "$value": 1.7
+        },
+        "en": {
+          "$type": "number",
+          "$value": 1.35
+        }
+      }
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
+  },
+  {
+    "id": "scale-small-steps",
+    "element": "type-scale",
+    "kind": "numeric",
+    "name": {
+      "ar": "\u0633\u0644\u0651\u0645 \u0628\u062e\u0637\u0648\u0627\u062a \u0635\u063a\u064a\u0631\u0629 (1.1)",
+      "en": "Small steps (1.1)"
+    },
+    "tags": [
+      "minimal",
+      "technical"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0,
+      "density": 0.6,
+      "intensity": 0.2
+    },
+    "tokens": {
+      "typeScale": {
+        "base": {
+          "$type": "dimension",
+          "$value": {
+            "value": 16,
+            "unit": "px"
+          }
+        },
+        "ratio": {
+          "$type": "number",
+          "$value": 1.1
+        },
+        "steps": {
+          "$type": "number",
+          "$value": 7
+        },
+        "below": {
+          "$type": "number",
+          "$value": 2
+        }
+      },
+      "lineHeight": {
+        "ar": {
+          "$type": "number",
+          "$value": 1.7
+        },
+        "en": {
+          "$type": "number",
+          "$value": 1.5
+        }
+      }
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-11-29"
+    }
   }
 ]);

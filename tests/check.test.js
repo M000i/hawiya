@@ -1559,7 +1559,8 @@ test('font-faces.json: shape, unused families, a missing file, and drafts', () =
               .map((f) => ({ ...f, subset: 'arabic' })))
         ),
       [
-        'font-inter',
+        // Library batch 3: a second template uses Inter for Latin text.
+        'font-inter, pair-en-bricolage-grotesque-inter-geist-mono',
         /^the family "Inter" has no latin @font-face rules at weight 400, and a template uses it for Latin text$/
       ]
     ],
