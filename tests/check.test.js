@@ -407,7 +407,8 @@ const CASES = [
     'license',
     'readex-pro',
     (c) => {
-      // Readex Pro is used by two pairs (tasks 3.8, 5.2): pointing both elsewhere leaves its source unused.
+      // Readex Pro is used by several pairs (tasks 3.8, 5.2, library batches 2 and 3): pointing all of them elsewhere
+      // leaves its source unused.
       c.edit('elements/fonts.json', (l) => {
         const t = c.find(l, 'pair-readex-pro-outfit');
         t.source = { name: 'IBM Plex', url: 'https://github.com/IBM/plex', license: 'OFL-1.1' };
@@ -420,6 +421,8 @@ const CASES = [
         const v = c.find(l, 'pair-ar-alexandria-readex-pro');
         v.source = { name: 'Alexandria', url: 'https://github.com/Gue3bara/Alexandria', license: 'OFL-1.1' };
         v.extras.sources = ['alexandria'];
+        // Library batch 3: a fourth pair uses Readex Pro (for its headings).
+        c.find(l, 'pair-ar-readex-pro-kufam').extras.sources = ['kufam'];
       });
     },
     /no template uses this source/
