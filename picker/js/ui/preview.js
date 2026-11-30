@@ -26,6 +26,13 @@
  *   ctx.layer         a box that stays at the top of the stage's window while the example scrolls: dialogs, side
  *                     panels and toasts go in it, sized by var(--sc-view), the height of the window
  *   ctx.live          false where nothing can be clicked (the library review page)
+ *
+ * The keyboard (so the choices under the stage stay a few Tab presses away): the example's keys and fields are out of
+ * the page's Tab order until the user enters the example: a click in it, or Enter on the stage's window (which is a
+ * tab stop while the example has controls, app.js). Inside, Tab goes through the example; Esc (when nothing in the
+ * example used it, a dialog closing say) or leaving it puts them out of the order again.
+ *   preview.hasControls()   true when the scene on screen has something to press or type into
+ *   preview.enter()         lets the keyboard into the example and focuses its first control
  */
 (function () {
   'use strict';
@@ -64,6 +71,9 @@
   var sceneName = 'landing';
   var chosen = { lang: null, mode: null }; // null = follow the identity
   var memory = {}; // scene name → what the user did in it, kept while the page is open
+  var inside = false; // the keyboard is inside the example: its controls are in the Tab order
+  var drawing = false; // a redraw is replacing the example (its focus moves on without leaving)
+  var FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]';
 
   function template(element, id) {
     return H.library.find(element, id);
@@ -298,6 +308,36 @@
       }
   }
 
+  /* Outside the example, its controls leave the Tab order (marked, so entering puts them back as they were). */
+  function syncTabOrder() {
+    if (!shadow) return;
+    Array.prototype.forEach.call(shadow.querySelectorAll(FOCUSABLE), function (n) {
+      if (inside) {
+        if (n.hasAttribute('data-pk-out')) {
+          var was = n.getAttribute('data-pk-out');
+          if (was) n.setAttribute('tabindex', was);
+          else n.removeAttribute('tabindex');
+          n.removeAttribute('data-pk-out');
+        }
+      } else if (!n.hasAttribute('data-pk-out') && n.tabIndex >= 0) {
+        n.setAttribute('data-pk-out', n.getAttribute('tabindex') || '');
+        n.setAttribute('tabindex', '-1');
+      }
+    });
+  }
+
+  function setInside(on) {
+    if (inside === on) return;
+    inside = on;
+    syncTabOrder();
+  }
+
+  function firstControl() {
+    var list = shadow ? shadow.querySelectorAll(FOCUSABLE) : [];
+    for (var i = 0; i < list.length; i++) if (list[i].tabIndex >= 0 && !list[i].disabled) return list[i];
+    return null;
+  }
+
   /* quiet: a redraw after something the user did inside the example; the rest of the tool is not told. */
   function draw(quiet) {
     if (!shadow || !identity) return;
@@ -306,12 +346,16 @@
     var keep = quiet ? snapshot() : null;
     var nodes = sceneNodes(identity, L, M, sceneName, true);
     if (!nodes) return;
+    drawing = true;
     shadow.textContent = '';
     shadow.appendChild(nodes[0]);
     shadow.appendChild(nodes[1]);
     host.setAttribute('data-lang', L);
     host.setAttribute('data-mode', M);
-    if (keep) return restore(keep);
+    syncTabOrder();
+    if (keep) restore(keep);
+    drawing = false;
+    if (keep) return;
     document.dispatchEvent(new CustomEvent('hawiya:preview', { detail: { lang: L, mode: M, scene: sceneName } }));
   }
 
@@ -319,6 +363,20 @@
     mount: function (elm) {
       host = elm;
       shadow = elm.attachShadow({ mode: 'open' });
+      // A click inside lets the keyboard in too (Tab then goes on inside the example); leaving puts it out.
+      shadow.addEventListener('pointerdown', function () {
+        setInside(true);
+      });
+      // Focus that moves to another node of the example stays inside; anything else leaves (not a redraw's own).
+      shadow.addEventListener('focusout', function (e) {
+        if (!drawing && (!e.relatedTarget || !shadow.contains(e.relatedTarget))) setInside(false);
+      });
+      shadow.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' || e.defaultPrevented || !inside) return;
+        setInside(false);
+        var box = host.closest ? host.closest('.stage-window') : null;
+        if (box && box.hasAttribute('tabindex')) box.focus();
+      });
       // The layer for dialogs follows the window's height.
       if (window.ResizeObserver) {
         var box = elm.closest ? elm.closest('.stage-window') : null;
@@ -350,6 +408,15 @@
     // The gallery's button and card samples draw recipes the same way (elements/components.js).
     fromRecipe: fromRecipe,
     sceneNodes: sceneNodes,
+    hasControls: function () {
+      return !!(shadow && shadow.querySelector(FOCUSABLE));
+    },
+    enter: function () {
+      setInside(true);
+      var first = firstControl();
+      if (first) first.focus();
+      return !!first;
+    },
     // Starts a scene again from its first state (and the next draw shows it so).
     reset: function (name) {
       delete memory[name || sceneName];

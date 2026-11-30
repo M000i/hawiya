@@ -1627,6 +1627,10 @@
     text-align: center;
   }
 
+  .stage-hint {
+    flex-basis: 100%;
+  }
+
   .stage-caption strong {
     color: var(--pk-color-on-surface);
   }

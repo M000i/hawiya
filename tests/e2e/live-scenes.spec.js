@@ -135,3 +135,39 @@ test('the review page draws a scene from its first state, not from what the user
   });
   expect(fresh).toBe('0');
 });
+
+test('the keyboard: the example is one stop until Enter lets it in; Tab then goes through it, Esc comes back out', async ({
+  page
+}) => {
+  const ar = require('../../picker/i18n/ar.js');
+  await open(page);
+  const stage = page.locator('#stage-window');
+  await expect(stage).toHaveAttribute('tabindex', '0');
+  await expect(page.locator('.stage-hint')).toHaveText(ar['preview.tryHint']);
+  const out = () =>
+    inScene(page, "return [...root.querySelectorAll('button, input')].map((n) => n.tabIndex).join(',')");
+  expect(await out()).toBe('-1,-1,-1');
+  const active = () =>
+    page.evaluate(() => {
+      const a = document.activeElement;
+      return a.id === 'preview' ? a.shadowRoot.activeElement.className : a.id;
+    });
+  await stage.focus();
+  await page.keyboard.press('Enter');
+  expect(await active()).toBe('p-add');
+  expect(await out()).toBe('0,0,0');
+  await page.keyboard.press('Tab');
+  expect(await active()).toBe('p-field');
+  await page.keyboard.press('Escape');
+  expect(await active()).toBe('stage-window');
+  expect(await out()).toBe('-1,-1,-1');
+  // A click inside lets the keyboard in as well, and it stays in through the redraw the click causes.
+  await inScene(
+    page,
+    "root.querySelector('.p-add').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));"
+  );
+  await inScene(page, "root.querySelector('.p-add').focus(); root.querySelector('.p-add').click();");
+  expect(await out()).toBe('0,0,0');
+  await page.keyboard.press('Tab');
+  expect(await active()).toBe('p-field');
+});

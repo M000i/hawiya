@@ -164,13 +164,17 @@
 
   // The Stage design (owner's choice, 2026-11-30): the example sits in the stage's window, always in view on every
   // screen. An example taller than the window scrolls inside it, and can be scrolled from the keyboard: the window
-  // takes a tab stop only while it really scrolls (Safari does not make a scroll box focusable by itself).
+  // takes a tab stop while it really scrolls (Safari does not make a scroll box focusable by itself).
   function setupStageWindow() {
     var box = document.getElementById('stage-window');
+    // It is also a stop while the example has controls: Enter on it lets the keyboard into the example (preview.js).
     function syncScrollStop() {
-      if (box.scrollHeight > box.clientHeight + 1) box.setAttribute('tabindex', '0');
+      if (box.scrollHeight > box.clientHeight + 1 || H.preview.hasControls()) box.setAttribute('tabindex', '0');
       else box.removeAttribute('tabindex');
     }
+    box.addEventListener('keydown', function (e) {
+      if (e.target === box && e.key === 'Enter' && H.preview.enter()) e.preventDefault();
+    });
     window.addEventListener('resize', syncScrollStop);
     document.addEventListener('hawiya:preview', syncScrollStop);
     document.addEventListener('hawiya:lang', syncScrollStop);

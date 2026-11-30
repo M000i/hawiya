@@ -332,6 +332,7 @@
   'preview.scene.desktop': 'كمبيوتر',
   'preview.scene.extension': 'إضافة متصفح',
   'preview.approximate': 'تقريبي',
+  'preview.tryHint': 'المثال يعمل: انقر فيه وجرّبه، أو اضغط Enter عليه من لوحة المفاتيح.',
 
   'export.title': 'التصدير',
   'export.button': 'تصدير',

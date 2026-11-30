@@ -338,6 +338,7 @@
   'preview.scene.desktop': 'Desktop',
   'preview.scene.extension': 'Extension',
   'preview.approximate': 'Approximate',
+  'preview.tryHint': 'The example works: click in it and try it, or press Enter on it from the keyboard.',
 
   'export.title': 'Export',
   'export.button': 'Export',
