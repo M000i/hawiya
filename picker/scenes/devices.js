@@ -965,6 +965,8 @@
     '.dv-tool .dv-glyph { inline-size: 18px; block-size: 18px; }',
     '.dv-omni { display: flex; align-items: center; gap: 8px; flex: 1; min-inline-size: 0; block-size: 36px; padding-inline: 12px 4px; border-radius: 999px; background: color-mix(in srgb, var(--color-on-surface) 6%, transparent); }',
     '.dv-omni:focus-within { background: var(--color-background); box-shadow: 0 0 0 2px var(--color-focus-ring); }',
+    // The address box shows the ring when its field has the focus: the field itself needs none of its own.
+    '.dv-url:focus-visible { outline: none; }',
     '.dv-lock { inline-size: 15px; block-size: 15px; color: var(--color-muted-text); }',
     '.dv-url { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 0; background: none; outline: none; font-size: 14px; text-align: start; }',
     '.dv-star { inline-size: 28px !important; block-size: 28px !important; }',
