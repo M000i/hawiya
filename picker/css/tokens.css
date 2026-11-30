@@ -18,7 +18,7 @@
 @layer tokens {
   :root {
     /* Grounds */
-    --pk-color-background: light-dark(#f6f6f6, #141414);
+    --pk-color-background: light-dark(#eceef0, #141414);
     --pk-color-surface: light-dark(#ffffff, #1c1c1c);
     --pk-color-surface-sunken: light-dark(#efefef, #141414);
 
@@ -34,6 +34,10 @@
     --pk-color-primary: light-dark(#141414, #efefef);
     --pk-color-primary-hover: light-dark(#303030, #c6c6c6);
     --pk-color-on-primary: light-dark(#ffffff, #141414);
+
+    /* The dock (ink): a tab at rest and the value under its name; the open tab takes the surface */
+    --pk-color-dock-text: light-dark(#c9cdd3, #3a3f47);
+    --pk-color-dock-value: light-dark(#a2a8b0, #555b64);
 
     /* Under the pointer (only where there is one: @media (hover: hover)) */
     --pk-color-hover-fill: light-dark(#efefef, #262626);
@@ -70,6 +74,9 @@
     /* Shadows: only on layers that float over content (dark values below: light-dark() takes colours only) */
     --pk-shadow-md: 0 2px 8px rgb(20 20 20 / 0.08), 0 1px 2px rgb(20 20 20 / 0.06);
     --pk-shadow-lg: 0 4px 14px rgb(20 20 20 / 0.3);
+    /* «المنصّة»: the example's window stands on the stage; the panel under it and the sheet lift a little */
+    --pk-shadow-stage: 0 44px 80px -36px rgb(20 20 20 / 0.5);
+    --pk-shadow-tray: 0 18px 40px -22px rgb(20 20 20 / 0.4);
 
     /* Font families: the faces below first, then the system's own */
     --pk-font-sans: 'pk-sans', 'pk-sans-arabic', system-ui, sans-serif;
@@ -104,6 +111,8 @@
     --pk-radius-sm: 4px;
     --pk-radius-md: 8px;
     --pk-radius-lg: 12px;
+    --pk-radius-xl: 18px;
+    --pk-radius-2xl: 22px;
     --pk-radius-full: 999px;
 
     /* Edges and focus. The focus room keeps a 3px ring at a 2px offset inside scroll boxes (layout.spec.js) */
@@ -120,9 +129,22 @@
     --pk-z-sheet: 30;
 
     /* Sizes */
-    /* The controls column: never narrower than before, wider on large screens (owner's choice): 340px up to about
-       1130px of screen, then 30% of the screen up to 400px. */
-    --pk-size-column: minmax(260px, clamp(340px, 30vw, 400px));
+    /* «المنصّة»: the widest the stage, the panel and the dock grow; the window's height leaves room for the bar,
+       the first rows of a panel and the dock on a laptop, and for the panel on a phone; the sheet's width */
+    --pk-size-stage-max: 60rem;
+    --pk-size-stage: clamp(220px, calc(100dvh - 30rem), 560px);
+    --pk-size-stage-narrow: clamp(180px, 31dvh, 300px);
+    --pk-size-dock-room: 104px;
+    --pk-size-dock-tab: 6.5rem;
+    --pk-size-dock-tab-narrow: 5.25rem;
+    --pk-size-sheet: 26rem;
+    --pk-size-glow-blur: 80px;
+    --pk-size-card-min: 15rem;
+    /* Motion: quick state changes, the slower floor light; one ease-out curve */
+    --pk-duration-fast: 0.2s;
+    --pk-duration-enter: 0.45s;
+    --pk-duration-light: 0.9s;
+    --pk-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
     /* Control heights: small (switches, small buttons), default (buttons, fields, chips, rows), large */
     --pk-size-control-sm: 32px;
     --pk-size-control-md: 40px;
@@ -138,9 +160,8 @@
     --pk-size-swatch: 36px;
     --pk-size-sample: 44px;
     --pk-size-slider-output: 4.5em;
-    --pk-size-fab-room: 88px;
     --pk-size-copy-min: 160px;
-    --pk-size-rules-max: 45vh;
+    --pk-size-rules-max: 22dvh;
 
     /* Interface icons, drawn as CSS masks so the markup needs nothing extra: Lucide's check, the four tone icons
        and chevron-down (@iconify-json/lucide 1.2.155, ISC; the shapes unchanged, the check at stroke 3 so it reads
@@ -159,6 +180,8 @@
     :root {
       --pk-shadow-md: 0 2px 8px rgb(0 0 0 / 0.6);
       --pk-shadow-lg: 0 4px 14px rgb(0 0 0 / 0.7);
+      --pk-shadow-stage: 0 44px 80px -36px rgb(0 0 0 / 0.9);
+      --pk-shadow-tray: 0 18px 40px -22px rgb(0 0 0 / 0.8);
     }
   }
 

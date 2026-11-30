@@ -34,7 +34,8 @@ const UI = [
   'picker/js/ui/session.js',
   'picker/js/ui/guided.js',
   'picker/js/ui/describe-ui.js',
-  'picker/js/ui/project-type.js'
+  'picker/js/ui/project-type.js',
+  'picker/js/ui/dock.js'
 ];
 
 test('Arabic and English have the same keys, non-empty texts and the same placeholders', () => {

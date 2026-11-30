@@ -1,0 +1,140 @@
+/*
+ * The Stage design (owner's choice, 2026-11-30): the dock, its panels, the stage's light and the description sheet.
+ * Browser: window.Hawiya.dock. Loads after state.js, app.js and project-type.js.
+ *
+ * The dock is a tab list that floats at the bottom of the page: one tab per group of choices (ready identities,
+ * color, font, corners, every part, guided questions, saved identities). One panel shows at a time under the
+ * stage. The first four tabs carry the current value under their name, so the choice is read without opening them.
+ *   - keyboard: one Tab stop; the arrows move between tabs and open them (ArrowLeft is next on a right-to-left
+ *     page), Home and End go to the first and the last;
+ *   - the stage's floor light takes the identity's primary color, and the caption its name;
+ *   - «Describe your choices» in the bar opens the sheet with the description and the export; the close key or
+ *     Esc closes it and the focus goes back to the key that opened it.
+ *
+ *   dock.show(name)   opens that panel (other modules call it before moving the focus into a panel)
+ *   dock.current()    the open panel's name
+ */
+(function () {
+  'use strict';
+
+  var H = (window.Hawiya = window.Hawiya || {});
+  var tabs = [];
+  var els = {};
+  var open = 'identities';
+
+  function panelOf(name) {
+    return document.getElementById('panel-' + name);
+  }
+
+  function show(name, focus) {
+    if (!panelOf(name)) return;
+    open = name;
+    tabs.forEach(function (tab) {
+      var on = tab.getAttribute('data-tab') === name;
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      tab.setAttribute('tabindex', on ? '0' : '-1');
+      panelOf(tab.getAttribute('data-tab')).hidden = !on;
+      if (on && focus) tab.focus();
+      // The dock scrolls sideways on a narrow screen: the open tab is brought into it.
+      if (on && tab.scrollIntoView) tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+    document.dispatchEvent(new CustomEvent('hawiya:dock', { detail: { panel: name } }));
+  }
+
+  function onKey(e) {
+    var at = tabs.indexOf(e.target.closest ? e.target.closest('[role="tab"]') : null);
+    if (at === -1 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    var rtl = getComputedStyle(els.dock).direction === 'rtl';
+    var to = null;
+    if (e.key === 'ArrowRight') to = at + (rtl ? -1 : 1);
+    else if (e.key === 'ArrowLeft') to = at + (rtl ? 1 : -1);
+    else if (e.key === 'Home') to = 0;
+    else if (e.key === 'End') to = tabs.length - 1;
+    if (to === null) return;
+    e.preventDefault();
+    show(tabs[(to + tabs.length) % tabs.length].getAttribute('data-tab'), true);
+  }
+
+  /* What the first four tabs say under their name, the stage's light and its caption. */
+  function sync() {
+    var id = H.state.identity();
+    var font = id.tokens.font.body;
+    var values = {
+      identities: id.name,
+      color: id.tokens.color.light.primary,
+      font: font.arabic || font.latin || '',
+      radius: H.i18n.t('radius.value', { value: id.tokens.radius.md })
+    };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-dock-value]'), function (el) {
+      var text = values[el.getAttribute('data-dock-value')] || '';
+      if (el.textContent !== text) el.textContent = text;
+    });
+    var text = id.name;
+    if (els.name.textContent !== text) els.name.textContent = text;
+    els.glow.style.backgroundColor = id.tokens.color.light.primary;
+  }
+
+  /* ---------- the description sheet ---------- */
+
+  function sheetOpen() {
+    return !els.sheet.hidden;
+  }
+
+  function setSheet(on) {
+    if (on === sheetOpen()) return;
+    els.sheet.hidden = !on;
+    els.sheetOpen.setAttribute('aria-expanded', on ? 'true' : 'false');
+    document.body.classList.toggle('sheet-on', on);
+    if (on) els.sheetClose.focus();
+    else els.sheetOpen.focus({ preventScroll: true });
+  }
+
+  function init() {
+    els.dock = document.getElementById('dock');
+    els.name = document.getElementById('stage-name');
+    els.glow = document.getElementById('stage-glow');
+    els.sheet = document.getElementById('sheet');
+    els.sheetOpen = document.getElementById('sheet-open');
+    els.sheetClose = document.getElementById('sheet-close');
+    if (!els.dock || !els.sheet) return;
+    tabs = Array.prototype.slice.call(els.dock.querySelectorAll('[role="tab"]'));
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        show(tab.getAttribute('data-tab'));
+      });
+    });
+    els.dock.addEventListener('keydown', onKey);
+    els.sheetOpen.addEventListener('click', function () {
+      setSheet(!sheetOpen());
+    });
+    els.sheetClose.addEventListener('click', function () {
+      setSheet(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && sheetOpen()) {
+        e.preventDefault();
+        setSheet(false);
+      }
+    });
+    document.addEventListener('hawiya:state', sync);
+    document.addEventListener('hawiya:lang', sync);
+    show(open);
+    sync();
+  }
+
+  H.dock = {
+    show: function (name) {
+      show(name);
+    },
+    current: function () {
+      return open;
+    },
+    sheet: setSheet
+  };
+
+  function boot() {
+    H.state.whenReady(init);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();

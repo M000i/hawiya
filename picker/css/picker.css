@@ -5,119 +5,138 @@
 @layer tokens, reset, base, layout, components, utilities;
 
 @layer layout {
+  /* «المنصّة» (owner's choice, 2026-11-30). The bar scrolls away; the stage with the live example stays at the top
+     of the screen; the open panel follows in the page's own scroll; the dock floats at the bottom. */
   .top {
     display: flex;
-    align-items: flex-start;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    gap: var(--pk-space-4);
-    padding-block: var(--pk-space-5) var(--pk-space-2);
+    gap: var(--pk-space-2) var(--pk-space-4);
+    padding-block: var(--pk-space-3) var(--pk-space-2);
     padding-inline: var(--pk-space-5);
   }
 
-  .notice {
-    margin-block: var(--pk-space-2) 0;
-    margin-inline: var(--pk-space-5);
+  .top-actions {
+    display: flex;
+    gap: var(--pk-space-2);
+  }
+
+  .preview-wrap {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--pk-z-sticky);
+    display: grid;
+    justify-items: center;
+    gap: var(--pk-space-2);
+    padding-block: var(--pk-space-2) var(--pk-space-3);
+    padding-inline: var(--pk-space-5);
+    background: var(--pk-color-background);
+    overflow: clip;
+  }
+
+  .preview-wrap > * {
+    inline-size: min(var(--pk-size-stage-max), 100%);
+  }
+
+  .stage {
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* The window scrolls on its own; its focus ring stays inside the stage. */
+  .stage-window {
+    position: relative;
+    block-size: var(--pk-size-stage);
+    overflow-y: auto;
   }
 
   .layout {
     display: grid;
-    grid-template-columns: var(--pk-size-column) 1fr;
-    gap: var(--pk-space-5);
-    padding: var(--pk-space-4) var(--pk-space-5) var(--pk-space-6);
-    align-items: start;
+    justify-items: center;
+    gap: var(--pk-space-3);
+    padding-block: var(--pk-space-2) var(--pk-space-4);
+    padding-inline: var(--pk-space-5);
   }
 
-  /* The preview stays in view while the choices scroll (CHG-9, task 10.1, R-111); taller than the screen, it
-   scrolls inside. The padding, undone by the margin, keeps focus outlines (3px + 2px offset) inside the box.
-   Its height leaves out the layout's 32px bottom padding, so at the end of the page it is not pushed up. */
-  .preview-wrap {
-    position: sticky;
-    inset-block-start: 0;
-    max-block-size: calc(100vh - var(--pk-space-6));
-    max-block-size: calc(100dvh - var(--pk-space-6));
-    overflow-y: auto;
-    padding: var(--pk-focus-room);
-    margin: calc(-1 * var(--pk-focus-room));
-  }
-
-  /* The preview.open button and the close key exist for narrow screens only (task 10.2); the rules below show them. */
-  .preview-open,
-  .preview-close {
-    display: none;
-  }
-
-  /* Narrow = under 760 px; 760 itself is wide (R-111). The same query is in picker/js/ui/app.js. */
-  @media (max-width: 759.98px) {
-    .layout {
-      grid-template-columns: 1fr;
-      padding-inline: var(--pk-space-4);
-    }
-    .preview-wrap {
-      position: static;
-      max-block-size: none;
-      overflow: visible;
-      padding: 0;
-      margin: 0;
-    }
-    /* The preview.open button (task 10.2, R-111): always in reach; the page ends with room for it. */
-    .layout {
-      padding-block-end: var(--pk-size-fab-room);
-    }
-    .preview-open {
-      position: fixed;
-      inset-block-end: var(--pk-space-4);
-      inset-inline-end: var(--pk-space-4);
-      z-index: var(--pk-z-floating);
-      display: inline-flex;
-      padding-block: 0;
-      padding-inline: var(--pk-space-5);
-      font: inherit;
-      font-weight: var(--pk-font-weight-semibold);
-      color: var(--pk-color-on-primary);
-      background: var(--pk-color-primary);
-      border: 0;
-      border-radius: var(--pk-radius-full);
-      box-shadow: var(--pk-shadow-lg);
-      cursor: pointer;
-      font-size: var(--pk-font-size-base);
-      line-height: 1.4;
-      min-block-size: var(--pk-size-control-lg);
-    }
-    /* Open: the preview covers the page and scrolls on its own; the page behind keeps its place. */
-    body.preview-sheet-open {
-      overflow: hidden;
-    }
-    body.preview-sheet-open .preview-wrap {
-      position: fixed;
-      inset: 0;
-      z-index: var(--pk-z-sheet);
-      overflow-y: auto;
-      padding: var(--pk-space-4);
-      background: var(--pk-color-background);
-    }
-    body.preview-sheet-open .preview-close {
-      display: inline-flex;
-    }
-    /* The header with the close key stays on top while the open preview scrolls (its 16px padding above it). */
-    body.preview-sheet-open .preview-head {
-      position: sticky;
-      inset-block-start: calc(-1 * var(--pk-space-4));
-      z-index: var(--pk-z-raised);
-      margin-block-start: calc(-1 * var(--pk-space-4));
-      padding-block: var(--pk-space-4) var(--pk-space-2);
-      background: var(--pk-color-background);
-    }
-    .top {
-      padding-inline: var(--pk-space-4);
-    }
-    .notice {
-      margin-inline: var(--pk-space-4);
-    }
+  .layout > * {
+    inline-size: min(var(--pk-size-stage-max), 100%);
   }
 
   .controls {
     display: grid;
     gap: var(--pk-space-4);
+  }
+
+  /* The dock floats over the page's end; the footer leaves room for it. */
+  .dock {
+    position: fixed;
+    inset-block-end: var(--pk-space-4);
+    inset-inline: 0;
+    z-index: var(--pk-z-floating);
+    display: flex;
+    justify-content: center;
+    padding-inline: var(--pk-space-4);
+    pointer-events: none;
+  }
+
+  .dock-tabs {
+    pointer-events: auto;
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+
+  .foot {
+    display: grid;
+    justify-items: center;
+    gap: var(--pk-space-3);
+    padding-block: 0 var(--pk-size-dock-room);
+    padding-inline: var(--pk-space-5);
+  }
+
+  .foot > * {
+    inline-size: min(var(--pk-size-stage-max), 100%);
+  }
+
+  /* The sheet with the description and the export: beside the stage on a wide screen, from the bottom on a
+     narrow one. */
+  .sheet {
+    position: fixed;
+    z-index: var(--pk-z-sheet);
+    inset-block: var(--pk-space-4);
+    inset-inline-end: var(--pk-space-4);
+    inline-size: min(var(--pk-size-sheet), calc(100% - 2 * var(--pk-space-4)));
+    overflow-y: auto;
+  }
+
+  /* Narrow = under 760 px; 760 itself is wide (R-111). */
+  @media (max-width: 759.98px) {
+    .top,
+    .preview-wrap,
+    .layout,
+    .foot {
+      padding-inline: var(--pk-space-4);
+    }
+    .stage-window {
+      block-size: var(--pk-size-stage-narrow);
+    }
+    .dock {
+      inset-block-end: var(--pk-space-2);
+      padding-inline: var(--pk-space-2);
+    }
+    .sheet {
+      inset-block: auto 0;
+      inset-inline: 0;
+      inline-size: auto;
+      max-block-size: 86dvh;
+    }
+  }
+
+  /* A screen too short for a pinned stage (a phone on its side): everything scrolls. */
+  @media (max-height: 519.98px) {
+    .preview-wrap {
+      position: static;
+    }
   }
 }
 
@@ -241,6 +260,13 @@
     mask: var(--pk-icon-danger) center / contain no-repeat;
   }
 
+  .brand {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--pk-space-3);
+  }
+
   .top h1 {
     margin: 0;
     font-size: var(--pk-font-size-2xl);
@@ -250,6 +276,7 @@
   .sub {
     margin: 0;
     color: var(--pk-color-muted-text);
+    font-size: var(--pk-font-size-sm);
   }
 
   .group {
@@ -282,6 +309,7 @@
   /* Ready identity cards (task 2.8). */
   .identity-list {
     display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--pk-size-card-min), 100%), 1fr));
     gap: var(--pk-space-2);
   }
 
@@ -501,7 +529,7 @@
   .secondary-btn {
     font: inherit;
     font-weight: var(--pk-font-weight-semibold);
-    border-radius: var(--pk-radius-md);
+    border-radius: var(--pk-radius-full);
     cursor: pointer;
     font-size: var(--pk-font-size-md);
     line-height: 1.4;
@@ -591,9 +619,6 @@
   .preview {
     display: block;
     color-scheme: inherit;
-    border: var(--pk-border-hairline) solid var(--pk-color-border);
-    border-radius: var(--pk-radius-lg);
-    overflow: hidden;
   }
 
   /* The saved identities panel (task 2.5). */
@@ -612,7 +637,7 @@
     border-color: var(--pk-color-danger);
   }
 
-  /* «Project type»: the title and one compact list on one line, so the ready identities stay on the first screen. */
+  /* «Project type»: its name and one compact list, in the bar. */
   .type-row {
     display: flex;
     flex-wrap: wrap;
@@ -620,12 +645,12 @@
     gap: var(--pk-space-2) var(--pk-space-3);
   }
 
-  .group .type-row h2 {
-    margin: 0;
+  .type-row label {
+    font-size: var(--pk-font-size-sm);
+    font-weight: var(--pk-font-weight-semibold);
   }
 
   .type-select {
-    flex: 1 1 12rem;
     min-inline-size: 0;
     font: inherit;
     padding-block: 0;
@@ -711,28 +736,17 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--pk-space-2) var(--pk-space-4);
-    margin-block-end: var(--pk-space-2);
   }
 
+  /* The stage needs no visible title: the example is the title. It stays for assistive technology. */
   .preview-head h2 {
-    margin: 0;
-  }
-
-  /* The close key of the preview opened over the page on a narrow screen (task 10.2). */
-  .preview-close {
-    margin-inline-start: auto;
-    font: inherit;
-    font-weight: var(--pk-font-weight-semibold);
-    padding-block: 0;
-    padding-inline: var(--pk-space-4);
-    color: var(--pk-color-on-surface);
-    background: var(--pk-color-surface);
-    border: var(--pk-border-hairline) solid var(--pk-color-control-border);
-    border-radius: var(--pk-radius-md);
-    cursor: pointer;
-    font-size: var(--pk-font-size-md);
-    line-height: 1.4;
-    min-block-size: var(--pk-size-control-md);
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    text-wrap: nowrap;
   }
 
   .preview-controls {
@@ -784,7 +798,6 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--pk-space-2);
-    margin-block-end: var(--pk-space-2);
   }
 
   .seg-scenes {
@@ -1278,9 +1291,6 @@
 
   /* Blocking and warning messages (rules-ui.js): stay in view while the galleries scroll. */
   .rules {
-    position: sticky;
-    inset-block-start: 0;
-    z-index: var(--pk-z-sticky);
     display: grid;
     gap: var(--pk-space-2);
     max-block-size: var(--pk-size-rules-max);
@@ -1543,12 +1553,230 @@
     border-radius: var(--pk-radius-sm);
   }
 
+  /* ---------- «المنصّة»: the stage, the panel, the dock and the sheet ---------- */
+
+  .sheet-open {
+    font: inherit;
+    font-weight: var(--pk-font-weight-semibold);
+    padding-block: 0;
+    padding-inline: var(--pk-space-4);
+    color: var(--pk-color-on-primary);
+    background: var(--pk-color-primary);
+    border: 0;
+    border-radius: var(--pk-radius-full);
+    cursor: pointer;
+    line-height: 1.4;
+    min-block-size: var(--pk-size-control-md);
+  }
+
+  /* The floor light under the example takes the identity's own color (dock.js sets it). */
+  .stage-glow {
+    position: absolute;
+    z-index: -1;
+    inset-inline: 16%;
+    inset-block-end: -6%;
+    block-size: 46%;
+    border-radius: 50%;
+    background: var(--pk-color-border);
+    filter: blur(var(--pk-size-glow-blur));
+    opacity: 0.4;
+    transition: background-color var(--pk-duration-light) var(--pk-ease-out);
+  }
+
+  .stage-window {
+    background: var(--pk-color-surface);
+    border: var(--pk-border-hairline) solid var(--pk-color-border);
+    border-radius: var(--pk-radius-xl);
+    box-shadow: var(--pk-shadow-stage);
+  }
+
+  .stage-window:focus-visible {
+    outline-offset: calc(-1 * var(--pk-focus-width));
+  }
+
+  .stage-caption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 var(--pk-space-3);
+    margin: var(--pk-space-1) 0 0;
+    color: var(--pk-color-muted-text);
+    font-size: var(--pk-font-size-sm);
+    text-align: center;
+  }
+
+  .stage-caption strong {
+    color: var(--pk-color-on-surface);
+  }
+
+  /* The open panel: one surface under the stage; the groups inside it lose their own box. */
+  .tray-panel {
+    display: grid;
+    gap: var(--pk-space-5);
+    padding: var(--pk-space-4) var(--pk-space-5) var(--pk-space-5);
+    background: var(--pk-color-surface);
+    border-radius: var(--pk-radius-2xl);
+    box-shadow: var(--pk-shadow-tray);
+    animation: pk-rise var(--pk-duration-enter) var(--pk-ease-out);
+  }
+
+  .tray-panel .group,
+  .sheet .group {
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+
+  @keyframes pk-rise {
+    from {
+      opacity: 0;
+      transform: translateY(var(--pk-space-3));
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .dock-tabs {
+    display: flex;
+    gap: var(--pk-space-1);
+    padding: var(--pk-space-1);
+    background: var(--pk-color-primary);
+    border-radius: var(--pk-radius-full);
+    box-shadow: var(--pk-shadow-lg);
+    scrollbar-width: none;
+  }
+
+  .dock-tab {
+    flex: none;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    min-inline-size: var(--pk-size-dock-tab);
+    min-block-size: var(--pk-size-control-lg);
+    padding-block: var(--pk-space-1);
+    padding-inline: var(--pk-space-4);
+    font: inherit;
+    font-size: var(--pk-font-size-md);
+    font-weight: var(--pk-font-weight-medium);
+    line-height: 1.35;
+    color: var(--pk-color-dock-text);
+    background: transparent;
+    border: 0;
+    border-radius: var(--pk-radius-full);
+    cursor: pointer;
+    transition:
+      background-color var(--pk-duration-fast),
+      color var(--pk-duration-fast);
+  }
+
+  .dock-value {
+    max-inline-size: var(--pk-size-dock-tab);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-wrap: nowrap;
+    font-size: var(--pk-font-size-xs);
+    font-weight: var(--pk-font-weight-regular);
+    color: var(--pk-color-dock-value);
+  }
+
+  .dock-value:empty {
+    display: none;
+  }
+
+  .dock-tab[aria-selected='true'] {
+    color: var(--pk-color-on-surface);
+    background: var(--pk-color-surface);
+    font-weight: var(--pk-font-weight-bold);
+  }
+
+  .dock-tab[aria-selected='true'] .dock-value {
+    color: var(--pk-color-muted-text);
+  }
+
+  /* On the ink dock the page's ring would vanish: the ring is the surface colour, inside the tab. */
+  .dock-tab:focus-visible {
+    outline-color: var(--pk-color-on-primary);
+    outline-offset: calc(-1 * var(--pk-focus-width));
+  }
+
+  .dock-tab[aria-selected='true']:focus-visible {
+    outline-color: var(--pk-color-focus-ring);
+  }
+
+  .sheet {
+    display: grid;
+    align-content: start;
+    gap: var(--pk-space-5);
+    padding: var(--pk-space-5);
+    background: var(--pk-color-surface);
+    border: var(--pk-border-hairline) solid var(--pk-color-border);
+    border-radius: var(--pk-radius-2xl);
+    box-shadow: var(--pk-shadow-lg);
+    animation: pk-rise var(--pk-duration-enter) var(--pk-ease-out);
+  }
+
+  .sheet-close {
+    justify-self: end;
+    font: inherit;
+    font-weight: var(--pk-font-weight-medium);
+    padding-block: 0;
+    padding-inline: var(--pk-space-4);
+    color: var(--pk-color-on-surface);
+    background: var(--pk-color-surface);
+    border: var(--pk-border-hairline) solid var(--pk-color-control-border);
+    border-radius: var(--pk-radius-full);
+    cursor: pointer;
+    line-height: 1.4;
+    min-block-size: var(--pk-size-control-md);
+  }
+
+  @media (max-width: 759.98px) {
+    /* One row of keys over the example; it scrolls sideways rather than taking a second row from the stage. */
+    .preview-head {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding: var(--pk-focus-room);
+      margin: calc(-1 * var(--pk-focus-room));
+      scrollbar-width: none;
+    }
+    .preview-head > *,
+    .seg-scenes {
+      flex: none;
+      flex-wrap: nowrap;
+    }
+    .sub {
+      display: none;
+    }
+    .tray-panel {
+      padding: var(--pk-space-4);
+    }
+    /* The first cards matter more than the line that introduces them on a small screen. */
+    .tray-panel .identity-lead {
+      display: none;
+    }
+    .dock-tab {
+      min-inline-size: var(--pk-size-dock-tab-narrow);
+      padding-inline: var(--pk-space-3);
+    }
+    .dock-tabs {
+      inline-size: 100%;
+    }
+    .sheet {
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
+  }
+
   /* Touch screens: every control is at least 44px (design system: control heights). The Export and floating
      buttons are already 48px. */
   @media (pointer: coarse) {
     .secondary-btn,
     .lang-toggle,
-    .preview-close,
+    .sheet-open,
+    .sheet-close,
     .r-apply,
     .r-close,
     .r-ignore,
@@ -1573,7 +1801,6 @@
   @media (hover: hover) {
     .secondary-btn:enabled:hover,
     .lang-toggle:hover,
-    .preview-close:hover,
     .r-close:hover,
     .r-ignore:hover,
     .seg button:not([aria-checked='true']):enabled:hover,

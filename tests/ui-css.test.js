@@ -122,11 +122,10 @@ test("the tool CSS declares none of the identity's custom property names", () =>
   }
 });
 
-test('the narrow-screen query is the same string in the CSS and in app.js (R-111)', () => {
-  const inJs = [...read('picker/js/ui/app.js').matchAll(/matchMedia\('([^']+)'\)/g)]
-    .map((m) => m[1])
-    .filter((q) => /width/.test(q));
-  assert.deepEqual([...new Set(inJs)], [NARROW]);
+// The Stage design (2026-11-30): the page no longer switches behaviour by width in JavaScript (the preview is in view
+// on every screen), so the one width query lives in the CSS only.
+test('the narrow-screen query is one string everywhere in the CSS, and app.js asks for no width (R-111)', () => {
+  assert.doesNotMatch(read('picker/js/ui/app.js'), /matchMedia\(/);
   let found = 0;
   for (const f of PICKER_CSS) {
     for (const m of css(f).matchAll(/@media\s+([^{]+)\{/g)) {

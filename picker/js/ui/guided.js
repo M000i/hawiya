@@ -398,6 +398,7 @@
     var title = document.getElementById('advanced-title');
     if (!title) return;
     title.setAttribute('tabindex', '-1');
+    if (H.dock) H.dock.show('advanced'); // the detailed choices are a panel of their own
     title.scrollIntoView({ block: 'start' });
     title.focus();
   }
