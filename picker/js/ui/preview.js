@@ -28,6 +28,11 @@
  *   ctx.live          false where nothing can be clicked (the library review page)
  *   ctx.reveal(sel)   scrolls the stage's window (only it, never the page) to the scene's element that matches the
  *                     selector, or to the top for 0: a menu link to a section, a new page shown from its start
+ *   ctx.view          the window's height in pixels (also var(--sc-view), and var(--sc-view-n) as a plain number)
+ *   ctx.phone(o), ctx.mac(o), ctx.macWindow(o), ctx.browser(o)
+ *                     device frames (scenes/devices.js: an iPhone, a computer's desktop and window, a browser) for a
+ *                     scene that says scene.device ('phone', 'mac' or 'browser'): it then gets their styles, and is
+ *                     drawn again when the window's height changes (the full-screen key)
  *
  * The keyboard (so the choices under the stage stay a few Tab presses away): the example's keys and fields are out of
  * the page's Tab order until the user enters the example: a click in it, or Enter on the stage's window (which is a
@@ -193,7 +198,9 @@
     var card = template('cards', identity.extensions.components.card);
 
     var style = el('style');
-    style.textContent = [BASE, recipeCss(button), recipeCss(card), scene.css].join('\n');
+    // A scene in a device (scene.device: phone, mac or browser) gets the frames' styles too (scenes/devices.js).
+    var kit = scene.device && H.devices ? H.devices.css : '';
+    style.textContent = [BASE, kit, recipeCss(button), recipeCss(card), scene.css].join('\n');
 
     var wrap = el('div', 'scene');
     wrap.setAttribute('dir', L === 'ar' ? 'rtl' : 'ltr');
@@ -216,73 +223,81 @@
     Object.keys(sz).forEach(function (k) {
       wrap.style.setProperty(k, sz[k]);
     });
-    wrap.style.setProperty('--sc-view', (live ? viewHeight() : 600) + 'px');
+    var view = live ? viewHeight() : 600;
+    wrap.style.setProperty('--sc-view', view + 'px');
+    wrap.style.setProperty('--sc-view-n', String(view)); // the same height as a plain number (a device's scale)
     var layer = el('div', 'sc-layer');
     wrap.appendChild(layer);
 
-    wrap.appendChild(
-      scene.render({
-        lang: L,
-        mode: M,
-        el: el,
-        brand: identity.name,
-        state: state,
-        live: !!live,
-        layer: layer,
-        set: function (patch) {
-          merge(patch);
-          if (current()) draw(true);
-        },
-        keep: merge,
-        reveal: function (sel) {
-          var box = live && host && host.closest ? host.closest('.stage-window') : null;
-          if (!box || !current()) return;
-          var top = 0;
-          if (sel) {
-            var n = shadow.querySelector(sel);
-            if (!n) return;
-            top = n.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientTop + box.scrollTop - 8;
-          }
-          var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          box.scrollTo({ top: Math.max(0, top), behavior: still ? 'auto' : 'smooth' });
-        },
-        later: function (ms, fn) {
-          if (!live) return;
-          setTimeout(function () {
-            fn(state);
-            if (current()) draw(true);
-          }, ms);
-        },
-        // Numbers in the preview language; Arabic uses the identity's digits (latn or arab).
-        num: function (n, opts) {
-          var locale = L === 'ar' ? 'ar-u-nu-' + identity.extensions.numerals : 'en-u-nu-latn';
-          try {
-            return new Intl.NumberFormat(locale, opts).format(n);
-          } catch (e) {
-            return String(n);
-          }
-        },
-        icon: function (meaning) {
-          var tpl = template('icons', identity.selections.icons && identity.selections.icons.template);
-          var ext = identity.extensions;
-          var node =
-            tpl && H.icons
-              ? H.icons.render(tpl, meaning, {
-                  fill: ext.icons.fill,
-                  container: ext.icons.container,
-                  mirror: ext.rtl.mirror
-                })
-              : null;
-          return node || el('span', 'hw-icon');
-        },
-        button: function (label) {
-          return button ? fromRecipe(button.recipe, { label: label }) : el('button', null, label);
-        },
-        card: function (title, body) {
-          return card ? fromRecipe(card.recipe, { title: title, body: body }) : el('div', null, title);
+    var ctx = {
+      lang: L,
+      mode: M,
+      el: el,
+      brand: identity.name,
+      state: state,
+      live: !!live,
+      layer: layer,
+      set: function (patch) {
+        merge(patch);
+        if (current()) draw(true);
+      },
+      keep: merge,
+      reveal: function (sel) {
+        var box = live && host && host.closest ? host.closest('.stage-window') : null;
+        if (!box || !current()) return;
+        var top = 0;
+        if (sel) {
+          var n = shadow.querySelector(sel);
+          if (!n) return;
+          top = n.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientTop + box.scrollTop - 8;
         }
-      })
-    );
+        var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        box.scrollTo({ top: Math.max(0, top), behavior: still ? 'auto' : 'smooth' });
+      },
+      later: function (ms, fn) {
+        if (!live) return;
+        setTimeout(function () {
+          fn(state);
+          if (current()) draw(true);
+        }, ms);
+      },
+      // Numbers in the preview language; Arabic uses the identity's digits (latn or arab).
+      num: function (n, opts) {
+        var locale = L === 'ar' ? 'ar-u-nu-' + identity.extensions.numerals : 'en-u-nu-latn';
+        try {
+          return new Intl.NumberFormat(locale, opts).format(n);
+        } catch (e) {
+          return String(n);
+        }
+      },
+      icon: function (meaning) {
+        var tpl = template('icons', identity.selections.icons && identity.selections.icons.template);
+        var ext = identity.extensions;
+        var node =
+          tpl && H.icons
+            ? H.icons.render(tpl, meaning, {
+                fill: ext.icons.fill,
+                container: ext.icons.container,
+                mirror: ext.rtl.mirror
+              })
+            : null;
+        return node || el('span', 'hw-icon');
+      },
+      button: function (label) {
+        return button ? fromRecipe(button.recipe, { label: label }) : el('button', null, label);
+      },
+      card: function (title, body) {
+        return card ? fromRecipe(card.recipe, { title: title, body: body }) : el('div', null, title);
+      },
+      view: view
+    };
+    // The device frames (scenes/devices.js): an iPhone, a computer's desktop and window, a browser.
+    ['phone', 'mac', 'macWindow', 'browser'].forEach(function (name) {
+      ctx[name] = function (o) {
+        return H.devices ? H.devices[name](ctx, o) : el('div');
+      };
+    });
+    wrap.appendChild(scene.render(ctx));
 
     return [style, wrap];
   }
@@ -394,9 +409,24 @@
       // The layer for dialogs follows the window's height.
       if (window.ResizeObserver) {
         var box = elm.closest ? elm.closest('.stage-window') : null;
+        var seen = 0;
+        var again = null;
         new window.ResizeObserver(function () {
           var wrap = shadow.querySelector('.scene');
-          if (wrap) wrap.style.setProperty('--sc-view', viewHeight() + 'px');
+          var h = viewHeight();
+          if (wrap) {
+            wrap.style.setProperty('--sc-view', h + 'px');
+            wrap.style.setProperty('--sc-view-n', String(h));
+          }
+          // A device lays itself out for the window's height (the computer's dock, say): draw it again, as it was.
+          var scene = H.scenes && H.scenes[sceneName];
+          if (seen && h !== seen && scene && scene.device) {
+            clearTimeout(again);
+            again = setTimeout(function () {
+              draw(true);
+            }, 120);
+          }
+          seen = h;
         }).observe(box || elm);
       }
     },

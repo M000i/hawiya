@@ -1689,5 +1689,5 @@
     return stage;
   }
 
-  H.scenes.desktop = { css: CSS, render: render, text: TEXT, start: start };
+  H.scenes.desktop = { css: CSS, render: render, text: TEXT, start: start, device: 'mac' };
 })(typeof self !== 'undefined' ? self : this);

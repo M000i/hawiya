@@ -8,7 +8,15 @@ const { pathToFileURL } = require('url');
 const PAGE = pathToFileURL(path.join(__dirname, '../../picker/index.html')).href;
 const ar = require('../../picker/i18n/ar.js');
 const en = require('../../picker/i18n/en.js');
-const SCENES = ['landing', 'site', 'dashboard', 'app', 'form', 'mobile', 'desktop', 'extension'];
+const fs = require('fs');
+// Every example in picker/scenes (devices.js holds the frames; a file still being written registers nothing).
+const SCENES = fs
+  .readdirSync(path.join(__dirname, '../../picker/scenes'))
+  .filter((f) => f.endsWith('.js') && f !== 'devices.js')
+  .map((f) => f.slice(0, -3))
+  .filter((name) =>
+    fs.readFileSync(path.join(__dirname, `../../picker/scenes/${name}.js`), 'utf8').includes(`H.scenes.${name} =`)
+  );
 
 function watchErrors(page) {
   const errors = [];
@@ -21,7 +29,10 @@ function watchErrors(page) {
 const rgb = (hex) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`;
 
 async function show(page, scene, lang, mode) {
-  await page.locator(`[data-preview-scene="${scene}"]`).click();
+  // A key of another project type's example is hidden until that type is chosen: the engine shows it directly.
+  const key = page.locator(`[data-preview-scene="${scene}"]`);
+  if (await key.isVisible()) await key.click();
+  else await page.evaluate((s) => window.Hawiya.preview.setScene(s), scene);
   await page.locator(`[data-preview-lang="${lang}"]`).click();
   await page.locator(`[data-preview-mode="${mode}"]`).click();
 }
@@ -87,6 +98,7 @@ for (const scene of SCENES) {
 }
 
 test('at phone width every scene fits in both languages', async ({ page }) => {
+  test.setTimeout(120000);
   await page.setViewportSize({ width: 375, height: 800 });
   const errors = watchErrors(page);
   await page.goto(PAGE);
@@ -101,7 +113,9 @@ test('at phone width every scene fits in both languages', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('the mobile scene, and only it, carries the "approximate" label in the tool language', async ({ page }) => {
+test('the examples in a device, and only they, carry the "approximate" label in the tool language', async ({
+  page
+}) => {
   await page.goto(PAGE);
   const badge = page.locator('#approx-badge');
   await expect(badge).toBeHidden();
@@ -137,49 +151,55 @@ test('dashboard numbers use the identity digits in Arabic and Latin digits in En
 // Since the examples were made complete and working (2026-11-30) there are eight of them: each identity is drawn
 // straight into the preview's window through the preview engine, the way a click on its card does, which keeps the
 // test quick. Nothing may stand out of the scene's box, and nothing may make the scene or the page scroll sideways.
-test('at phone width every scene fits for every ready identity, in both languages', async ({ page }) => {
-  test.setTimeout(180000);
-  const { fullPickerPage } = require('../helpers/full-library.js');
-  await page.setViewportSize({ width: 375, height: 800 });
-  await page.route('https://fonts.googleapis.com/**', (route) =>
-    route.fulfill({ status: 200, contentType: 'text/css', body: '' })
-  );
-  const errors = watchErrors(page);
-  await page.goto(fullPickerPage());
-  const result = await page.evaluate((scenes) => {
-    const H = window.Hawiya;
-    const root = document.getElementById('preview').shadowRoot;
-    const doc = document.documentElement;
-    const bad = [];
-    let drawn = 0;
-    for (const ready of H.data.identities) {
-      const selections = {};
-      for (const e of Object.keys(ready.templates)) selections[e] = { template: ready.templates[e] };
-      const identity = H.resolve.resolve({ name: ready.name.ar, selections }, H.library.view());
-      for (const scene of scenes) {
-        for (const lang of ['ar', 'en']) {
-          const nodes = H.preview.sceneNodes(identity, lang, 'light', scene);
-          root.textContent = '';
-          root.appendChild(nodes[0]);
-          root.appendChild(nodes[1]);
-          const wrap = nodes[1];
-          const box = wrap.getBoundingClientRect();
-          let outside = 0;
-          wrap.querySelectorAll('*').forEach((n) => {
-            const r = n.getBoundingClientRect();
-            if (r.width === 0) return;
-            outside = Math.max(outside, box.left - r.left, r.right - box.right);
-          });
-          const sideways = Math.max(wrap.scrollWidth - wrap.clientWidth, doc.scrollWidth - doc.clientWidth);
-          if (outside > 0.5 || sideways > 1) bad.push([ready.id, scene, lang, Math.round(outside), sideways]);
-          drawn++;
+// Since every project type has five examples or more (2026-11-30), the examples are checked a few at a time.
+const GROUPS = [];
+for (let i = 0; i < SCENES.length; i += 4) GROUPS.push(SCENES.slice(i, i + 4));
+for (const group of GROUPS)
+  test(`at phone width every scene fits for every ready identity, in both languages: ${group.join(', ')}`, async ({
+    page
+  }) => {
+    test.setTimeout(180000);
+    const { fullPickerPage } = require('../helpers/full-library.js');
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.route('https://fonts.googleapis.com/**', (route) =>
+      route.fulfill({ status: 200, contentType: 'text/css', body: '' })
+    );
+    const errors = watchErrors(page);
+    await page.goto(fullPickerPage());
+    const result = await page.evaluate((scenes) => {
+      const H = window.Hawiya;
+      const root = document.getElementById('preview').shadowRoot;
+      const doc = document.documentElement;
+      const bad = [];
+      let drawn = 0;
+      for (const ready of H.data.identities) {
+        const selections = {};
+        for (const e of Object.keys(ready.templates)) selections[e] = { template: ready.templates[e] };
+        const identity = H.resolve.resolve({ name: ready.name.ar, selections }, H.library.view());
+        for (const scene of scenes) {
+          for (const lang of ['ar', 'en']) {
+            const nodes = H.preview.sceneNodes(identity, lang, 'light', scene);
+            root.textContent = '';
+            root.appendChild(nodes[0]);
+            root.appendChild(nodes[1]);
+            const wrap = nodes[1];
+            const box = wrap.getBoundingClientRect();
+            let outside = 0;
+            wrap.querySelectorAll('*').forEach((n) => {
+              const r = n.getBoundingClientRect();
+              if (r.width === 0) return;
+              outside = Math.max(outside, box.left - r.left, r.right - box.right);
+            });
+            const sideways = Math.max(wrap.scrollWidth - wrap.clientWidth, doc.scrollWidth - doc.clientWidth);
+            if (outside > 0.5 || sideways > 1) bad.push([ready.id, scene, lang, Math.round(outside), sideways]);
+            drawn++;
+          }
         }
       }
-    }
-    return { bad, drawn, ids: H.data.identities.length };
-  }, SCENES);
-  expect(result.ids).toBeGreaterThanOrEqual(14);
-  expect(result.bad).toEqual([]);
-  expect(result.drawn).toBe(result.ids * SCENES.length * 2);
-  expect(errors).toEqual([]);
-});
+      return { bad, drawn, ids: H.data.identities.length };
+    }, group);
+    expect(result.ids).toBeGreaterThanOrEqual(14);
+    expect(result.bad).toEqual([]);
+    expect(result.drawn).toBe(result.ids * group.length * 2);
+    expect(errors).toEqual([]);
+  });

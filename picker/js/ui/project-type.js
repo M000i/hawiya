@@ -2,10 +2,10 @@
  * «Project type» (owner's request, 2026-11-30): what the user builds (a website, a web app, a mobile app, a desktop
  * app, a browser extension, ...). The choice is the identity's project type (choices.project.type); «Not decided
  * yet» leaves it unset (the identity then names its default, web-app, but nothing says the user chose it).
- * The preview shows only the examples of the chosen type: the other scene keys are hidden. Opening the page and
+ * The preview shows only the examples of the chosen type (five or more each): the other scene keys are hidden;
+ * «Not decided» shows one example of each kind. Opening the page and
  * choosing a type (here or in the welcome question) show its first example; other changes (a ready identity) move the
- * scene on screen to that first example only when the scene is not one of its examples. Not decided: every example,
- * as before.
+ * scene on screen to that first example only when the scene is not one of its examples.
  * One compact list (a native select) at the top, so the ready identities stay on the first screen.
  * Browser only: loads after state.js, preview.js and app.js (the scene keys are wired there).
  */
@@ -25,17 +25,41 @@
     { value: 'desktop-app', key: 'projectType.desktopApp' },
     { value: 'browser-extension', key: 'projectType.browserExtension' }
   ];
-  // The preview examples of each type (scene names, the first is shown when the type is chosen).
+  // The preview examples of each type, five or more (owner, 2026-11-30: «every project type at least 5 examples»);
+  // the first is shown when the type is chosen. A type's own examples are named by what they are (Tasks, Wallet);
+  // a shared one keeps its general name (Landing page, Form).
   var SCENES = {
-    website: ['site', 'landing', 'form'],
-    landing: ['landing'],
-    'web-app': ['app', 'dashboard', 'form'],
-    dashboard: ['dashboard'],
-    'html-page': ['landing'],
-    'mobile-app': ['mobile'],
-    'desktop-app': ['desktop'],
-    'browser-extension': ['extension']
+    website: ['site', 'store', 'blog', 'landing', 'form'],
+    landing: ['landing', 'promo', 'course', 'event', 'launch'],
+    'web-app': ['app', 'chat', 'mail', 'dashboard', 'form'],
+    dashboard: ['dashboard', 'analytics', 'finance', 'sales', 'servers'],
+    'html-page': ['landing', 'promo', 'course', 'event', 'launch'],
+    'mobile-app': ['mobile', 'wallet', 'delivery', 'fitness', 'travel'],
+    'desktop-app': ['desktop', 'calendar', 'music', 'files', 'photos'],
+    'browser-extension': ['extension', 'passwords', 'translate', 'blocker', 'tabs']
   };
+  // Shown while no type is chosen: one example of each kind, as before.
+  var LEAD = ['site', 'landing', 'app', 'dashboard', 'form', 'mobile', 'desktop', 'extension'];
+  // The general names of the lead examples, and their own names among their type's examples.
+  var NAMES = [
+    { scene: 'site', key: 'preview.scene.site' },
+    { scene: 'landing', key: 'preview.scene.landing' },
+    { scene: 'app', key: 'preview.scene.app' },
+    { scene: 'dashboard', key: 'preview.scene.dashboard' },
+    { scene: 'form', key: 'preview.scene.form' },
+    { scene: 'mobile', key: 'preview.scene.mobile' },
+    { scene: 'desktop', key: 'preview.scene.desktop' },
+    { scene: 'extension', key: 'preview.scene.extension' }
+  ];
+  var OWN = [
+    { scene: 'site', key: 'preview.example.site' },
+    { scene: 'landing', key: 'preview.example.landing' },
+    { scene: 'app', key: 'preview.example.app' },
+    { scene: 'dashboard', key: 'preview.example.dashboard' },
+    { scene: 'mobile', key: 'preview.example.mobile' },
+    { scene: 'desktop', key: 'preview.example.desktop' },
+    { scene: 'extension', key: 'preview.example.extension' }
+  ];
 
   var select = null;
 
@@ -64,6 +88,19 @@
     return type && Object.prototype.hasOwnProperty.call(SCENES, type) ? SCENES[type] : null;
   }
 
+  // The name a lead example's key shows: its own name first among its type's examples, else its general name.
+  function nameOf(scene, type) {
+    function find(list) {
+      return list.filter(function (x) {
+        return x.scene === scene;
+      })[0];
+    }
+    var general = find(NAMES);
+    if (!general) return null;
+    var own = type && SCENES[type] && SCENES[type][0] === scene ? find(OWN) : null;
+    return (own || general).key;
+  }
+
   function sync() {
     var type = chosen();
     // A stored type the list does not offer (html-page) shows as «not decided»; its examples still apply.
@@ -73,9 +110,24 @@
       ? type
       : '';
     var allowed = scenesFor(type);
+    var shown = allowed || LEAD;
+    var bar = document.querySelector('.seg-scenes');
     Array.prototype.forEach.call(document.querySelectorAll('[data-preview-scene]'), function (b) {
-      b.hidden = !!allowed && allowed.indexOf(b.getAttribute('data-preview-scene')) === -1;
+      var name = b.getAttribute('data-preview-scene');
+      // An example that is not loaded (yet) has no key.
+      b.hidden = shown.indexOf(name) === -1 || !H.scenes || !H.scenes[name];
+      var k = nameOf(name, type);
+      if (k && b.getAttribute('data-i18n') !== k) {
+        b.setAttribute('data-i18n', k);
+        b.textContent = t(k);
+      }
     });
+    // The keys stand in the type's order.
+    if (bar)
+      shown.forEach(function (name) {
+        var b = bar.querySelector('[data-preview-scene="' + name + '"]');
+        if (b) bar.appendChild(b);
+      });
     if (allowed && allowed.indexOf(H.preview.scene()) === -1) H.preview.setScene(allowed[0]);
   }
 

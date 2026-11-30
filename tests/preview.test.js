@@ -37,7 +37,46 @@ test('cssVariables gives, for each mode, exactly the declarations tokens.css mak
   assert.throws(() => generate.cssVariables(ready('calm-corporate'), 'dim'), /mode must be light or dark/);
 });
 
-for (const name of ['landing', 'site', 'dashboard', 'app', 'form', 'mobile', 'desktop', 'extension']) {
+// Every example in picker/scenes (devices.js holds the device frames; a file still being written registers nothing).
+const SCENES = fs
+  .readdirSync(path.join(__dirname, '..', 'picker/scenes'))
+  .filter((f) => f.endsWith('.js') && f !== 'devices.js')
+  .map((f) => f.slice(0, -3))
+  .filter((name) =>
+    fs.readFileSync(path.join(__dirname, '..', `picker/scenes/${name}.js`), 'utf8').includes(`H.scenes.${name} =`)
+  );
+
+test('every project type has five examples or more, each one a scene file', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'picker/js/ui/project-type.js'), 'utf8');
+  const table = src.slice(src.indexOf('var SCENES = {'), src.indexOf('};', src.indexOf('var SCENES = {')));
+  const lists = [...table.matchAll(/^\s*'?([a-z-]+)'?: \[([^\]]*)\]/gm)].map((m) => [
+    m[1],
+    m[2].match(/'([a-z]+)'/g).map((x) => x.slice(1, -1))
+  ]);
+  assert.ok(lists.length >= 7);
+  for (const [type, scenes] of lists) {
+    assert.ok(scenes.length >= 5, `${type} has ${scenes.length}`);
+    for (const s of scenes)
+      assert.ok(fs.existsSync(path.join(__dirname, '..', `picker/scenes/${s}.js`)), `${type}: ${s}`);
+  }
+});
+
+test('the device frames: text in both languages with the same shape, text-only DOM, logical CSS', () => {
+  const file = path.join(__dirname, '..', 'picker/scenes/devices.js');
+  const ctx = { self: {} };
+  vm.runInNewContext(fs.readFileSync(file, 'utf8'), ctx);
+  const D = ctx.self.Hawiya.devices;
+  const shape = (o) => JSON.stringify(o, (k, v) => (typeof v === 'string' ? 's' : typeof v === 'number' ? 'n' : v));
+  assert.equal(shape(D.text.en), shape(D.text.ar));
+  assert.doesNotMatch(JSON.stringify(D.text.en), /[\u0600-\u06FF]/);
+  assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /innerHTML|insertAdjacentHTML|outerHTML|document\.write/);
+  assert.doesNotMatch(
+    D.css,
+    /(margin|padding|border|inset)-(left|right)|text-align:\s*(left|right)|(^|[\s;{])(left|right):|float:\s*(left|right)/
+  );
+});
+
+for (const name of SCENES) {
   test(`the ${name} scene has the same sample text structure in Arabic and English, text-only DOM, logical CSS`, () => {
     const file = path.join(__dirname, '..', `picker/scenes/${name}.js`);
     const ctx = { self: {} };
@@ -59,7 +98,17 @@ for (const name of ['landing', 'site', 'dashboard', 'app', 'form', 'mobile', 'de
       generate
         .cssVariables(ready('calm-corporate'), 'light')
         .map((p) => p[0])
-        .concat(['--sc-small', '--sc-body', '--sc-h3', '--sc-h2', '--sc-h1', '--sc-view'])
+        .concat([
+          '--sc-small',
+          '--sc-body',
+          '--sc-h3',
+          '--sc-h2',
+          '--sc-h1',
+          '--sc-view',
+          '--sc-view-n',
+          '--dv-top',
+          '--dv-bottom'
+        ])
     );
     for (const m of scene.css.matchAll(/var\((--[a-z0-9-]+)\)/g)) assert.ok(known.has(m[1]), `${name}: ${m[1]}`);
   });

@@ -1317,5 +1317,5 @@
     return stage;
   }
 
-  H.scenes.extension = { css: CSS, render: render, text: TEXT, start: start };
+  H.scenes.extension = { css: CSS, render: render, text: TEXT, start: start, device: 'browser' };
 })(typeof self !== 'undefined' ? self : this);

@@ -1589,5 +1589,5 @@
     return stage;
   }
 
-  H.scenes.mobile = { css: CSS, render: render, text: TEXT, start: start };
+  H.scenes.mobile = { css: CSS, render: render, text: TEXT, start: start, device: 'phone' };
 })(typeof self !== 'undefined' ? self : this);

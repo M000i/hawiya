@@ -1,0 +1,955 @@
+/*
+ * Device frames for the preview examples (owner's request, 2026-11-30: «the phone close to an iPhone in shape, the
+ * computer like a real one: an experience close to 100%»). Browser: window.Hawiya.devices. Loads before the scenes;
+ * the engine (preview.js) adds devices.css to every scene's styles and gives every scene:
+ *
+ *   ctx.phone({ screen, bar, label })
+ *       An iPhone: titanium edge, side keys, Dynamic Island, status bar (time, signal, Wi-Fi, battery), home
+ *       indicator. `screen` is the app's whole screen (an .ios-screen node, see the classes below), drawn 393 × 852
+ *       and scaled to fit the window (never under 0.42; the full-screen key shows it larger). In a narrow preview
+ *       (a phone's own browser) the frame goes and the screen fills the window, as the phone itself would. `bar`: 'light' for white status text over a dark screen top.
+ *       Inside the screen, var(--dv-top) is the status bar's height and var(--dv-bottom) the home indicator's.
+ *
+ *   ctx.mac({ app, menus, window, dock, k })
+ *       A computer desktop: a wallpaper from the identity's colors, the menu bar (system menu, the app's name and
+ *       menu, the scene's menus with their items, Wi-Fi, battery, search, the clock), the window, and the dock when
+ *       the window is tall enough. The kit keeps its own state in ctx.state (keys starting with «dv»): which menu is
+ *       open, and whether the window is open, minimized to the dock, full screen or closed (the dock's app key and
+ *       a key on the empty desktop open it again).
+ *         menus: [{ label, items: [{ label, keys, run, disabled, checked } | '-'] }]
+ *         dock:  ['files', 'browser', 'mail', ...] or { glyph, label, tone, open, run } (the scene's own app gets
+ *                open: true; a click on it brings the window back).
+ *   ctx.macWindow({ title, toolbar, sidebar, body, k })
+ *       A window for ctx.mac: the three keys (close, minimize, full screen) work through the kit's state.
+ *   ctx.browser({ tabs, active, onTab, onClose, onNew, url, secure, onBack, onForward, onReload, canBack,
+ *                 canForward, tools, page, overlay, k })
+ *       A browser window (tabs, the toolbar, the address field, the extensions' keys `tools`, the extensions menu,
+ *       the profile), for ctx.mac({ window: ... }) or alone. `page` is the page; `overlay` nodes (an extension's
+ *       popup: class dv-popup) stand over it under the toolbar.
+ *
+ * Sample text of the frames themselves (the day in the clock, the names of the dock's apps, key names) is below in
+ * both preview languages. DOM by createElement and textContent only; logical properties only; the colors are the
+ * identity's, except the hardware: the phone's edge, the window keys' red, amber and green, the switch's white knob.
+ */
+(function (root) {
+  'use strict';
+
+  var H = (root.Hawiya = root.Hawiya || {});
+  var NS = 'http://www.w3.org/2000/svg';
+
+  var TEXT = {
+    ar: {
+      day: 'الأحد',
+      system: 'قائمة النظام',
+      systemItems: ['حول هذا الجهاز', 'إعدادات النظام…', 'إسبات', 'إعادة التشغيل…', 'إيقاف التشغيل…'],
+      appItems: ['حول {app}', 'الإعدادات…', 'إخفاء {app}', 'إنهاء {app}'],
+      about: ['الإصدار 1.0', 'حسنًا'],
+      keys: ['إغلاق النافذة', 'تصغير النافذة إلى الشريط', 'ملء الشاشة', 'الخروج من ملء الشاشة'],
+      closed: ['النافذة مغلقة', 'افتحها من جديد من أيقونة التطبيق في الشريط أسفل الشاشة.', 'فتح النافذة'],
+      minimized: ['النافذة في الشريط', 'أعدها من أيقونة التطبيق في الشريط أسفل الشاشة.', 'إعادة النافذة'],
+      status: ['الواي فاي', 'البطارية', 'البحث', 'مركز التحكم'],
+      dock: 'شريط التطبيقات',
+      apps: {
+        files: 'الملفات',
+        browser: 'المتصفح',
+        mail: 'البريد',
+        messages: 'الرسائل',
+        music: 'الموسيقى',
+        photos: 'الصور',
+        calendar: 'التقويم',
+        notes: 'الملاحظات',
+        settings: 'إعدادات النظام',
+        trash: 'سلة المهملات'
+      },
+      browser: [
+        'رجوع',
+        'تقدّم',
+        'إعادة تحميل',
+        'تبويب جديد',
+        'إغلاق التبويب',
+        'اتصال آمن',
+        'إضافة إلى المفضلة',
+        'الإضافات',
+        'الملف الشخصي',
+        'العنوان',
+        'التبويبات'
+      ]
+    },
+    en: {
+      day: 'Sun',
+      system: 'System menu',
+      systemItems: ['About This Computer', 'System Settings…', 'Sleep', 'Restart…', 'Shut Down…'],
+      appItems: ['About {app}', 'Settings…', 'Hide {app}', 'Quit {app}'],
+      about: ['Version 1.0', 'OK'],
+      keys: ['Close window', 'Minimize to the dock', 'Enter full screen', 'Exit full screen'],
+      closed: ['The window is closed', 'Open it again from the app’s icon in the dock at the bottom.', 'Open window'],
+      minimized: [
+        'The window is in the dock',
+        'Bring it back from the app’s icon in the dock at the bottom.',
+        'Restore'
+      ],
+      status: ['Wi-Fi', 'Battery', 'Search', 'Control Center'],
+      dock: 'Dock',
+      apps: {
+        files: 'Files',
+        browser: 'Browser',
+        mail: 'Mail',
+        messages: 'Messages',
+        music: 'Music',
+        photos: 'Photos',
+        calendar: 'Calendar',
+        notes: 'Notes',
+        settings: 'System Settings',
+        trash: 'Trash'
+      },
+      browser: [
+        'Back',
+        'Forward',
+        'Reload',
+        'New tab',
+        'Close tab',
+        'Secure connection',
+        'Bookmark this page',
+        'Extensions',
+        'Profile',
+        'Address',
+        'Tabs'
+      ]
+    }
+  };
+
+  // Line drawings on a 24 grid (stroke), and two filled ones (signal, logo).
+  var GLYPHS = {
+    back: ['M15 18l-6-6 6-6'],
+    forward: ['M9 6l6 6-6 6'],
+    reload: ['M19.5 12a7.5 7.5 0 1 1-2.2-5.3', 'M19.5 4.5v4h-4'],
+    lock: ['M6.5 11h11v9h-11z', 'M9 11V8.5a3 3 0 0 1 6 0V11'],
+    star: ['M12 3.8l2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z'],
+    puzzle: [
+      'M10 4.5a2 2 0 0 1 4 0V6h4v4h-1.5a2 2 0 0 0 0 4H18v4h-4v-1.5a2 2 0 0 0-4 0V18H6v-4h1.5a2 2 0 0 0 0-4H6V6h4z'
+    ],
+    plus: ['M12 5v14', 'M5 12h14'],
+    close: ['M7 7l10 10', 'M17 7L7 17'],
+    minus: ['M6 12h12'],
+    expand: ['M8 4H4v4', 'M16 20h4v-4'],
+    search: ['M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13z', 'M20 20l-4.8-4.8'],
+    wifi: [
+      'M2.8 9.2a13 13 0 0 1 18.4 0',
+      'M5.8 12.6a8.7 8.7 0 0 1 12.4 0',
+      'M8.9 15.9a4.4 4.4 0 0 1 6.2 0',
+      'M12 19.2h.01'
+    ],
+    control: ['M6 5.5h12a2.5 2.5 0 0 1 0 5H6a2.5 2.5 0 0 1 0-5z', 'M6 13.5h12a2.5 2.5 0 0 1 0 5H6a2.5 2.5 0 0 1 0-5z'],
+    files: ['M3.5 7a2 2 0 0 1 2-2h3.8l2 2h7.2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z', 'M3.5 10h17'],
+    browser: [
+      'M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z',
+      'M3.5 12h17',
+      'M12 3.5c2.3 2.5 3.5 5.3 3.5 8.5s-1.2 6-3.5 8.5c-2.3-2.5-3.5-5.3-3.5-8.5s1.2-6 3.5-8.5z'
+    ],
+    mail: ['M4 6.5h16v11H4z', 'M4.5 7l7.5 6 7.5-6'],
+    messages: [
+      'M5 5h14a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 16h-9l-4.5 3.5V16H5a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 5 5z'
+    ],
+    music: [
+      'M9 17.5V6l10-2v11.5',
+      'M9 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z',
+      'M19 15.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z'
+    ],
+    photos: ['M4 5.5h16v13H4z', 'M4 15.5l4.5-4.5 4 4 2.5-2.5 5 5', 'M15.5 9h.01'],
+    calendar: ['M4.5 6h15v13.5h-15z', 'M4.5 10h15', 'M8.5 3.5v4', 'M15.5 3.5v4'],
+    notes: ['M6.5 3.5h11v17h-11z', 'M9 8h6', 'M9 11.5h6', 'M9 15h4'],
+    settings: [
+      'M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z',
+      'M12 2.5v3',
+      'M12 18.5v3',
+      'M2.5 12h3',
+      'M18.5 12h3',
+      'M5.3 5.3l2.1 2.1',
+      'M16.6 16.6l2.1 2.1',
+      'M5.3 18.7l2.1-2.1',
+      'M16.6 7.4l2.1-2.1'
+    ],
+    trash: ['M5 7h14', 'M9.5 7V4.5h5V7', 'M7 7l.9 13h8.2L17 7'],
+    menu: ['M5 7h14', 'M5 12h14', 'M5 17h14']
+  };
+  var FILLED = {
+    signal: ['M2 15h3.2v5H2z', 'M7 11.5h3.2V20H7z', 'M12 8h3.2v12H12z', 'M17 4h3.2v16H17z'],
+    logo: ['M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z']
+  };
+  // Glyphs that point forward or back: they turn around in right-to-left text.
+  var MIRROR = { back: true, forward: true };
+  // The dock's tiles take the identity's colors.
+  var TONES = {
+    files: 'primary',
+    browser: 'info',
+    mail: 'secondary',
+    messages: 'success',
+    music: 'danger',
+    photos: 'warning',
+    calendar: 'danger',
+    notes: 'warning',
+    settings: 'neutral',
+    trash: 'glass'
+  };
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function glyph(name, cls) {
+    var span = el('span', 'dv-glyph' + (cls ? ' ' + cls : ''));
+    span.setAttribute('aria-hidden', 'true');
+    if (MIRROR[name]) span.setAttribute('data-mirror', 'true');
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    var filled = !!FILLED[name];
+    (FILLED[name] || GLYPHS[name] || GLYPHS.menu).forEach(function (d) {
+      var p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', d);
+      if (filled) p.setAttribute('fill', 'currentColor');
+      else {
+        p.setAttribute('fill', 'none');
+        p.setAttribute('stroke', 'currentColor');
+        p.setAttribute('stroke-width', '1.8');
+        p.setAttribute('stroke-linecap', 'round');
+        p.setAttribute('stroke-linejoin', 'round');
+      }
+      svg.appendChild(p);
+    });
+    span.appendChild(svg);
+    return span;
+  }
+
+  function fill(s, values) {
+    return s.replace(/\{([a-z]+)\}/g, function (all, k) {
+      return Object.prototype.hasOwnProperty.call(values, k) ? values[k] : '';
+    });
+  }
+
+  function key(node, k) {
+    if (k) node.setAttribute('data-k', k);
+    return node;
+  }
+
+  function clock(ctx) {
+    return ctx.num(9) + ':' + ctx.num(41);
+  }
+
+  function battery() {
+    var b = el('span', 'dv-battery');
+    b.appendChild(el('span', 'dv-battery-level'));
+    return b;
+  }
+
+  /* ---------------------------------------------------------------- the phone */
+
+  function phone(ctx, o) {
+    o = o || {};
+    var stage = el('div', 'dv-phone-stage');
+    var dev = el('div', 'dv-phone');
+    dev.setAttribute('role', 'group');
+    if (o.label) dev.setAttribute('aria-label', o.label);
+    ['dv-key dv-key--action', 'dv-key dv-key--up', 'dv-key dv-key--down', 'dv-key dv-key--power'].forEach(function (c) {
+      var k = el('span', c);
+      k.setAttribute('aria-hidden', 'true');
+      dev.appendChild(k);
+    });
+    var glass = el('div', 'dv-glass');
+    glass.setAttribute('data-bar', o.bar === 'light' ? 'light' : 'dark');
+    if (o.screen) glass.appendChild(o.screen);
+
+    var bar = el('div', 'dv-status');
+    bar.setAttribute('aria-hidden', 'true');
+    bar.appendChild(el('span', 'dv-time', clock(ctx)));
+    bar.appendChild(el('span', 'dv-status-gap'));
+    var icons = el('span', 'dv-status-icons');
+    icons.appendChild(glyph('signal'));
+    icons.appendChild(glyph('wifi'));
+    icons.appendChild(battery());
+    bar.appendChild(icons);
+    glass.appendChild(bar);
+
+    var island = el('span', 'dv-island');
+    island.setAttribute('aria-hidden', 'true');
+    glass.appendChild(island);
+    var home = el('span', 'dv-home');
+    home.setAttribute('aria-hidden', 'true');
+    glass.appendChild(home);
+
+    dev.appendChild(glass);
+    stage.appendChild(dev);
+    return stage;
+  }
+
+  /* ---------------------------------------------------------------- the computer */
+
+  function winState(ctx) {
+    var w = ctx.state.dvWin;
+    return w === 'min' || w === 'full' || w === 'closed' ? w : 'open';
+  }
+
+  function macWindow(ctx, o) {
+    o = o || {};
+    var T = TEXT[ctx.lang];
+    var state = winState(ctx);
+    var win = el('section', 'dv-window');
+    if (o.title) win.setAttribute('aria-label', o.title);
+    win.appendChild(titlebar(ctx, T, state, o));
+    var body = el('div', 'dv-win-body');
+    if (o.sidebar) {
+      o.sidebar.classList.add('dv-sidebar');
+      body.appendChild(o.sidebar);
+    }
+    if (o.body) {
+      o.body.classList.add('dv-win-main');
+      body.appendChild(o.body);
+    }
+    win.appendChild(body);
+    return win;
+  }
+
+  function lights(ctx, T, state) {
+    var box = el('div', 'dv-lights');
+    var full = state === 'full';
+    [
+      ['close', T.keys[0], 'closed', 'close'],
+      ['min', T.keys[1], 'min', 'minus'],
+      ['zoom', full ? T.keys[3] : T.keys[2], full ? 'open' : 'full', 'expand']
+    ].forEach(function (d) {
+      var b = key(el('button', 'dv-light dv-light--' + d[0]), 'dv-light-' + d[0]);
+      b.type = 'button';
+      b.setAttribute('aria-label', d[1]);
+      if (d[0] === 'min' && full) b.disabled = true;
+      b.appendChild(glyph(d[3]));
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        ctx.set({ dvWin: d[2], dvMenu: -1 });
+      });
+      box.appendChild(b);
+    });
+    return box;
+  }
+
+  function titlebar(ctx, T, state, o) {
+    var bar = el('header', 'dv-titlebar');
+    bar.appendChild(lights(ctx, T, state));
+    if (o.toolbar) {
+      o.toolbar.classList.add('dv-toolbar-slot');
+      bar.appendChild(o.toolbar);
+    } else bar.appendChild(el('span', 'dv-title', o.title || ''));
+    // A double click on the bar fills the screen, as on the real thing.
+    bar.addEventListener('dblclick', function (e) {
+      if (e.target.closest && e.target.closest('button, input, select, textarea, [role="tab"]')) return;
+      ctx.set({ dvWin: state === 'full' ? 'open' : 'full' });
+    });
+    return bar;
+  }
+
+  function menuItems(ctx, list, mi) {
+    var menu = el('div', 'dv-menu');
+    menu.setAttribute('role', 'menu');
+    var n = 0;
+    list.forEach(function (it) {
+      if (it === '-') {
+        var hr = el('hr');
+        hr.setAttribute('role', 'separator');
+        menu.appendChild(hr);
+        return;
+      }
+      var b = key(el('button', 'dv-menu-item'), 'dv-item-' + mi + '-' + n++);
+      b.type = 'button';
+      b.setAttribute('role', it.checked == null ? 'menuitem' : 'menuitemcheckbox');
+      if (it.checked != null) b.setAttribute('aria-checked', it.checked ? 'true' : 'false');
+      if (it.disabled) b.disabled = true;
+      var check = el('span', 'dv-menu-check');
+      check.setAttribute('aria-hidden', 'true');
+      if (it.checked) check.textContent = '✓';
+      b.appendChild(check);
+      b.appendChild(el('span', 'dv-menu-label', it.label));
+      if (it.keys) {
+        var kbd = el('kbd', null, it.keys);
+        kbd.setAttribute('dir', 'ltr');
+        b.appendChild(kbd);
+      }
+      b.addEventListener('click', function () {
+        ctx.set({ dvMenu: -1 });
+        if (typeof it.run === 'function') it.run();
+      });
+      menu.appendChild(b);
+    });
+    menu.addEventListener('keydown', function (e) {
+      var items = Array.prototype.filter.call(menu.querySelectorAll('button'), function (b) {
+        return !b.disabled;
+      });
+      var i = items.indexOf(e.target);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        var next = items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length];
+        if (next) next.focus();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        ctx.set({ dvMenu: -1 });
+        var opener = menu.parentNode && menu.parentNode.querySelector('[data-k="dv-menu-' + mi + '"]');
+        if (opener) opener.focus();
+      }
+    });
+    return menu;
+  }
+
+  function mac(ctx, o) {
+    o = o || {};
+    var T = TEXT[ctx.lang];
+    var state = winState(ctx);
+    var open = typeof ctx.state.dvMenu === 'number' ? ctx.state.dvMenu : -1;
+    var roomy = (ctx.view || 600) >= 470;
+    var app = o.app || '';
+    var desk = el('div', 'dv-mac');
+    desk.setAttribute('data-win', state);
+    desk.setAttribute('data-room', roomy ? 'tall' : 'short');
+
+    // The menus: the system's, the app's own (named after it), then the scene's.
+    var menus = [
+      {
+        logo: true,
+        label: T.system,
+        items: [
+          { label: T.systemItems[0], run: about },
+          '-',
+          { label: T.systemItems[1] },
+          '-',
+          { label: T.systemItems[2] },
+          { label: T.systemItems[3] },
+          { label: T.systemItems[4] }
+        ]
+      },
+      {
+        app: true,
+        label: app,
+        items: [
+          { label: fill(T.appItems[0], { app: app }), run: about },
+          '-',
+          { label: T.appItems[1], keys: '⌘,' },
+          '-',
+          {
+            label: fill(T.appItems[2], { app: app }),
+            keys: '⌘H',
+            run: function () {
+              ctx.set({ dvWin: 'min' });
+            }
+          },
+          {
+            label: fill(T.appItems[3], { app: app }),
+            keys: '⌘Q',
+            run: function () {
+              ctx.set({ dvWin: 'closed' });
+            }
+          }
+        ]
+      }
+    ].concat(o.menus || []);
+
+    function about() {
+      ctx.set({ dvAbout: true });
+    }
+
+    var bar = el('div', 'dv-menubar');
+    bar.setAttribute('role', 'menubar');
+    var lead = el('div', 'dv-menubar-lead');
+    menus.forEach(function (m, i) {
+      var b = key(
+        el('button', 'dv-menubar-key' + (m.app ? ' dv-app-name' : '') + (m.logo ? ' dv-logo' : '')),
+        'dv-menu-' + i
+      );
+      b.type = 'button';
+      b.setAttribute('role', 'menuitem');
+      b.setAttribute('aria-haspopup', 'menu');
+      b.setAttribute('aria-expanded', open === i ? 'true' : 'false');
+      if (m.logo) {
+        b.setAttribute('aria-label', m.label);
+        b.appendChild(glyph('logo'));
+      } else b.textContent = m.label;
+      b.addEventListener('click', function () {
+        ctx.set({ dvMenu: open === i ? -1 : i });
+      });
+      // While a menu is open, the pointer moving over another name opens that one (as on the real menu bar).
+      b.addEventListener('pointerenter', function () {
+        if (open !== -1 && open !== i) ctx.set({ dvMenu: i });
+      });
+      b.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown' && open !== i) {
+          e.preventDefault();
+          ctx.set({ dvMenu: i });
+        } else if (e.key === 'Escape' && open === i) {
+          e.preventDefault();
+          ctx.set({ dvMenu: -1 });
+        }
+      });
+      var cell = el('div', 'dv-menubar-cell');
+      if (!m.logo && !m.app) cell.classList.add('dv-menubar-extra');
+      cell.appendChild(b);
+      if (open === i) {
+        var list = menuItems(ctx, m.items || [], i);
+        cell.appendChild(list);
+      }
+      lead.appendChild(cell);
+    });
+    bar.appendChild(lead);
+    var end = el('div', 'dv-menubar-end');
+    end.setAttribute('aria-hidden', 'true');
+    end.appendChild(glyph('wifi'));
+    end.appendChild(battery());
+    end.appendChild(glyph('search'));
+    end.appendChild(glyph('control'));
+    end.appendChild(el('span', 'dv-clock', T.day + ' ' + clock(ctx)));
+    bar.appendChild(end);
+    desk.appendChild(bar);
+
+    // A click outside an open menu closes it.
+    if (open !== -1) {
+      var catcher = el('div', 'dv-catch');
+      catcher.addEventListener('pointerdown', function () {
+        ctx.set({ dvMenu: -1 });
+      });
+      desk.appendChild(catcher);
+      // The open menu takes the focus when it came from the keyboard.
+      Promise.resolve().then(function () {
+        var first = desk.querySelector('.dv-menu button:not(:disabled)');
+        var active = desk.getRootNode && desk.getRootNode().activeElement;
+        if (first && active && active.classList && active.classList.contains('dv-menubar-key')) first.focus();
+      });
+    }
+
+    var area = el('div', 'dv-desk');
+    if (state === 'open' || state === 'full') {
+      if (o.window) area.appendChild(o.window);
+    } else {
+      var note = el('div', 'dv-empty');
+      var words = state === 'min' ? T.minimized : T.closed;
+      note.appendChild(el('strong', null, words[0]));
+      note.appendChild(el('span', null, words[1]));
+      var again = key(el('button', 'dv-empty-key', words[2]), 'dv-reopen');
+      again.type = 'button';
+      again.addEventListener('click', function () {
+        ctx.set({ dvWin: 'open' });
+      });
+      note.appendChild(again);
+      area.appendChild(note);
+    }
+    desk.appendChild(area);
+
+    if (ctx.state.dvAbout) {
+      var veil = el('div', 'dv-about-veil');
+      var box = el('div', 'dv-about');
+      box.setAttribute('role', 'dialog');
+      box.setAttribute('aria-modal', 'true');
+      box.setAttribute('aria-labelledby', 'dv-about-name');
+      var tile = el('span', 'dv-tile dv-tile--primary dv-about-tile');
+      tile.appendChild(glyph(o.glyph || 'notes'));
+      box.appendChild(tile);
+      var name = el('strong', null, app);
+      name.id = 'dv-about-name';
+      box.appendChild(name);
+      box.appendChild(el('span', null, T.about[0]));
+      var ok = key(el('button', 'dv-about-ok', T.about[1]), 'dv-about-ok');
+      ok.type = 'button';
+      function shut() {
+        ctx.set({ dvAbout: false });
+      }
+      ok.addEventListener('click', shut);
+      box.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          shut();
+        }
+      });
+      box.appendChild(ok);
+      veil.appendChild(box);
+      desk.appendChild(veil);
+      Promise.resolve().then(function () {
+        if (ok.isConnected) ok.focus();
+      });
+    }
+
+    if (o.dock && o.dock.length) desk.appendChild(dock(ctx, T, o.dock, state));
+    return desk;
+  }
+
+  function dock(ctx, T, items, state) {
+    var bar = el('nav', 'dv-dock');
+    bar.setAttribute('aria-label', T.dock);
+    items.forEach(function (it, i) {
+      var d = typeof it === 'string' ? { glyph: it } : it;
+      if (d.glyph === 'trash') bar.appendChild(el('span', 'dv-dock-sep'));
+      var label = d.label || T.apps[d.glyph] || '';
+      var b = key(
+        el('button', 'dv-dock-item dv-tile dv-tile--' + (d.tone || TONES[d.glyph] || 'primary')),
+        'dv-dock-' + i
+      );
+      b.type = 'button';
+      b.setAttribute('aria-label', label);
+      if (d.open) b.setAttribute('data-open', 'true');
+      if (d.open && state === 'min') b.setAttribute('data-bounce', 'true');
+      b.appendChild(glyph(d.glyph));
+      var tip = el('span', 'dv-tip', label);
+      tip.setAttribute('aria-hidden', 'true');
+      b.appendChild(tip);
+      b.addEventListener('click', function () {
+        if (d.open && state !== 'open' && state !== 'full') ctx.set({ dvWin: 'open' });
+        if (typeof d.run === 'function') d.run();
+      });
+      bar.appendChild(b);
+    });
+    return bar;
+  }
+
+  /* ---------------------------------------------------------------- the browser */
+
+  function round(name, label, k, fn, disabled) {
+    var b = key(el('button', 'dv-tool'), k);
+    b.type = 'button';
+    b.setAttribute('aria-label', label);
+    b.appendChild(glyph(name));
+    if (disabled) b.disabled = true;
+    if (typeof fn === 'function')
+      b.addEventListener('click', function () {
+        fn();
+      });
+    return b;
+  }
+
+  function browser(ctx, o) {
+    o = o || {};
+    var T = TEXT[ctx.lang].browser;
+    var state = winState(ctx);
+    var win = el('section', 'dv-window dv-browser');
+    if (o.label) win.setAttribute('aria-label', o.label);
+
+    var strip = el('header', 'dv-tabstrip');
+    strip.appendChild(lights(ctx, TEXT[ctx.lang], state));
+    var tabs = el('div', 'dv-tabs');
+    tabs.setAttribute('role', 'tablist');
+    tabs.setAttribute('aria-label', T[10]);
+    (o.tabs || []).forEach(function (tab) {
+      var on = tab.id === o.active;
+      var cell = el('div', 'dv-tab' + (on ? ' is-on' : ''));
+      var b = key(el('button', 'dv-tab-key'), 'dv-tab-' + tab.id);
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      var fav = el('span', 'dv-fav', tab.letter || (tab.title || ' ').charAt(0));
+      fav.setAttribute('aria-hidden', 'true');
+      if (tab.tone) fav.setAttribute('data-tone', tab.tone);
+      b.appendChild(fav);
+      b.appendChild(el('span', 'dv-tab-title', tab.title || ''));
+      b.addEventListener('click', function () {
+        if (typeof o.onTab === 'function') o.onTab(tab.id);
+      });
+      cell.appendChild(b);
+      if (typeof o.onClose === 'function') {
+        var x = round('close', T[4], 'dv-tab-x-' + tab.id, function () {
+          o.onClose(tab.id);
+        });
+        x.classList.add('dv-tab-x');
+        cell.appendChild(x);
+      }
+      tabs.appendChild(cell);
+    });
+    if (typeof o.onNew === 'function') {
+      var add = round('plus', T[3], 'dv-tab-new', o.onNew);
+      add.classList.add('dv-tab-new');
+      tabs.appendChild(add);
+    }
+    strip.appendChild(tabs);
+    win.appendChild(strip);
+
+    var bar = el('div', 'dv-toolbar');
+    bar.appendChild(round('back', T[0], 'dv-back', o.onBack, !o.canBack));
+    bar.appendChild(round('forward', T[1], 'dv-forward', o.onForward, !o.canForward));
+    bar.appendChild(round('reload', T[2], 'dv-reload', o.onReload));
+    var omni = el('div', 'dv-omni');
+    var lock = glyph(o.secure === false ? 'browser' : 'lock', 'dv-lock');
+    omni.appendChild(lock);
+    if (typeof o.onGo === 'function') {
+      var field = key(el('input', 'dv-url'), 'dv-url');
+      field.type = 'text';
+      field.value = o.url || '';
+      field.setAttribute('aria-label', T[9]);
+      field.setAttribute('dir', 'ltr');
+      field.setAttribute('spellcheck', 'false');
+      field.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          o.onGo(field.value);
+        }
+      });
+      omni.appendChild(field);
+    } else {
+      var url = el('span', 'dv-url', o.url || '');
+      url.setAttribute('dir', 'ltr');
+      url.setAttribute('aria-label', T[9]);
+      url.setAttribute('role', 'textbox');
+      url.setAttribute('aria-readonly', 'true');
+      omni.appendChild(url);
+    }
+    var star = round('star', T[6], 'dv-star');
+    star.classList.add('dv-star');
+    omni.appendChild(star);
+    bar.appendChild(omni);
+    var tools = el('div', 'dv-tools');
+    (o.tools || []).forEach(function (t) {
+      tools.appendChild(t);
+    });
+    tools.appendChild(round('puzzle', T[7], 'dv-puzzle', o.onExtensions));
+    var me = el('span', 'dv-me', o.me || 'S');
+    me.setAttribute('aria-label', T[8]);
+    me.setAttribute('role', 'img');
+    tools.appendChild(me);
+    bar.appendChild(tools);
+    win.appendChild(bar);
+
+    var page = el('div', 'dv-page');
+    page.setAttribute('data-scroll', o.k || 'dv-page');
+    if (o.page) page.appendChild(o.page);
+    win.appendChild(page);
+    (o.overlay || []).forEach(function (n) {
+      if (n) win.appendChild(n);
+    });
+    return win;
+  }
+
+  /* ---------------------------------------------------------------- styles */
+
+  var CSS = [
+    // --- the phone
+    '.dv-phone-stage { display: grid; place-items: center; min-block-size: var(--sc-view); padding: 20px 12px; background: radial-gradient(60% 55% at 50% 45%, color-mix(in srgb, var(--color-primary) 14%, transparent), transparent 70%), var(--color-surface); }',
+    '.dv-phone { zoom: 0.5; zoom: clamp(0.42, (var(--sc-view-n) - 40) / 880, 1); position: relative; flex: none; inline-size: 417px; block-size: 876px; padding: 12px; border-radius: 68px; background: linear-gradient(145deg, #4a4a4f, #1d1d20 35%, #2e2e32 70%, #4a4a4f); box-shadow: inset 0 0 0 1.5px #6a6a70, inset 0 0 0 4px #0b0b0d, 0 0 0 1px #111114, 0 40px 80px -30px rgb(0 0 0 / 0.55), 0 18px 30px -18px rgb(0 0 0 / 0.4); }',
+    '.dv-key { position: absolute; inline-size: 4px; border-radius: 2px; background: linear-gradient(90deg, #2a2a2e, #55555b); }',
+    '.dv-key--action { inset-inline-start: -3px; inset-block-start: 150px; block-size: 34px; }',
+    '.dv-key--up { inset-inline-start: -3px; inset-block-start: 210px; block-size: 62px; }',
+    '.dv-key--down { inset-inline-start: -3px; inset-block-start: 286px; block-size: 62px; }',
+    '.dv-key--power { inset-inline-end: -3px; inset-block-start: 236px; block-size: 98px; }',
+    '.dv-glass { --dv-top: 54px; --dv-bottom: 34px; position: relative; block-size: 100%; overflow: hidden; border-radius: 56px; background: var(--color-background); color: var(--color-on-surface); isolation: isolate; container: dv-screen / inline-size; font-size: 17px; line-height: 1.35; }',
+    '.dv-status { position: absolute; z-index: 90; inset-block-start: 0; inset-inline: 0; display: grid; grid-template-columns: minmax(0, 1fr) 126px minmax(0, 1fr); align-items: center; block-size: var(--dv-top); padding-block-start: 4px; pointer-events: none; color: var(--color-on-surface); font-family: var(--font-numerals); font-weight: 600; font-size: 17px; }',
+    '.dv-glass[data-bar="light"] .dv-status, .dv-glass[data-bar="light"] .dv-home { color: #fff; }',
+    '.dv-time { justify-self: center; letter-spacing: -0.01em; }',
+    '.dv-status-icons { justify-self: center; display: inline-flex; align-items: center; gap: 6px; }',
+    '.dv-status-icons .dv-glyph { inline-size: 18px; block-size: 18px; }',
+    '.dv-battery { position: relative; display: inline-block; inline-size: 26px; block-size: 13px; padding: 1.5px; border-radius: 4px; border: 1.2px solid color-mix(in srgb, currentColor 45%, transparent); }',
+    '.dv-battery::after { content: ""; position: absolute; inset-inline-end: -4px; inset-block-start: 3.5px; inline-size: 2px; block-size: 4px; border-radius: 0 1px 1px 0; background: color-mix(in srgb, currentColor 45%, transparent); }',
+    '.dv-battery-level { display: block; block-size: 100%; inline-size: 82%; border-radius: 2px; background: currentColor; }',
+    '.dv-island { position: absolute; z-index: 91; inset-block-start: 11px; inset-inline: 0; margin-inline: auto; inline-size: 126px; block-size: 37px; border-radius: 20px; background: #000; pointer-events: none; }',
+    '.dv-home { position: absolute; z-index: 91; inset-block-end: 8px; inset-inline: 0; margin-inline: auto; inline-size: 139px; block-size: 5px; border-radius: 3px; background: currentColor; color: var(--color-on-surface); opacity: 0.85; pointer-events: none; }',
+    // On a narrow preview (a phone's own browser) the frame goes: the screen fills the window.
+    '@container (max-width: 34rem) { .dv-phone-stage { padding: 0; min-block-size: 0; background: none; } .dv-phone { zoom: 1; inline-size: 100%; block-size: var(--sc-view); min-block-size: 360px; padding: 0; border-radius: 0; background: none; box-shadow: none; } .dv-key, .dv-island { display: none; } .dv-glass { border-radius: 0; --dv-top: 44px; --dv-bottom: 26px; } .dv-status { grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr); font-size: 15px; } }',
+
+    // --- iOS building blocks (the app's screen is an .ios-screen)
+    '.ios-screen { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--color-background); color: var(--color-on-surface); font-family: var(--font-body); }',
+    '.ios-screen button, .ios-screen input, .ios-screen select, .ios-screen textarea { font: inherit; color: inherit; }',
+    '.ios-screen button { cursor: pointer; }',
+    '.ios-screen :focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }',
+    '.ios-grouped { background: color-mix(in srgb, var(--color-surface) 70%, var(--color-background)); }',
+    '.scene[data-mode="dark"] .ios-grouped { background: var(--color-background); }',
+    '.ios-scroll { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding-block: calc(var(--dv-top) + 52px) calc(var(--dv-bottom) + 96px); }',
+    '.ios-scroll::-webkit-scrollbar { display: none; }',
+    '.ios-scroll--bare { padding-block-start: var(--dv-top); }',
+    '.ios-scroll--notabs { padding-block-end: calc(var(--dv-bottom) + 24px); }',
+    '.ios-nav { position: absolute; z-index: 30; inset-block-start: 0; inset-inline: 0; display: flex; align-items: center; gap: 10px; min-block-size: calc(var(--dv-top) + 52px); padding: var(--dv-top) 16px 6px; background: linear-gradient(to bottom, var(--color-background) 62%, color-mix(in srgb, var(--color-background) 0%, transparent)); }',
+    '.ios-grouped .ios-nav { background: linear-gradient(to bottom, color-mix(in srgb, var(--color-surface) 70%, var(--color-background)) 62%, transparent); }',
+    '.scene[data-mode="dark"] .ios-grouped .ios-nav { background: linear-gradient(to bottom, var(--color-background) 62%, transparent); }',
+    '.ios-nav-title { flex: 1; min-inline-size: 0; text-align: center; font-weight: 600; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
+    '.ios-nav-side { display: flex; gap: 8px; min-inline-size: 44px; }',
+    '.ios-nav-side:last-child { justify-content: flex-end; }',
+    '.ios-large { margin: 4px 16px 14px; font-family: var(--font-heading); font-weight: 700; font-size: 34px; line-height: 1.15; letter-spacing: -0.01em; overflow-wrap: anywhere; }',
+    '.ios-round { display: inline-grid; place-items: center; flex: none; inline-size: 44px; block-size: 44px; padding: 0; border-radius: 50%; border: 0.5px solid color-mix(in srgb, var(--color-on-surface) 10%, transparent); background: color-mix(in srgb, var(--color-background) 72%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.6); backdrop-filter: blur(16px) saturate(1.6); box-shadow: 0 2px 10px -2px color-mix(in srgb, var(--color-on-surface) 16%, transparent); color: var(--color-on-surface); transition: transform 0.15s; }',
+    '.ios-round:active { transform: scale(0.92); }',
+    '.ios-round .hw-icon, .ios-round .dv-glyph { inline-size: 22px; block-size: 22px; padding: 0; background: none; border: 0; border-radius: 0; }',
+    '.ios-pill { display: inline-flex; align-items: center; gap: 6px; min-block-size: 44px; padding-inline: 16px; border-radius: 999px; border: 0.5px solid color-mix(in srgb, var(--color-on-surface) 10%, transparent); background: color-mix(in srgb, var(--color-background) 72%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); font-weight: 600; }',
+    // The floating tab bar of today's iPhone: a glass capsule over the content.
+    '.ios-tabbar { position: absolute; z-index: 40; inset-inline: 20px; inset-block-end: calc(var(--dv-bottom) - 8px); display: flex; padding: 4px; border-radius: 999px; background: color-mix(in srgb, var(--color-background) 70%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8); border: 0.5px solid color-mix(in srgb, var(--color-on-surface) 12%, transparent); box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--color-on-surface) 35%, transparent); }',
+    '.ios-tab { flex: 1; min-inline-size: 0; display: grid; justify-items: center; gap: 1px; padding: 6px 2px 5px; border: 0; border-radius: 999px; background: none; font-size: 10px !important; font-weight: 600; line-height: 1.2; color: var(--color-on-surface); transition: background-color 0.2s, color 0.2s; }',
+    '.ios-tab[aria-selected="true"], .ios-tab[aria-current="page"] { color: var(--color-primary); background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); }',
+    '.ios-tab .hw-icon, .ios-tab .dv-glyph { inline-size: 26px; block-size: 26px; padding: 0; background: none; border: 0; border-radius: 0; }',
+    '.ios-tab > span:last-child { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
+    // Inset grouped lists
+    '.ios-caption { margin: 0 32px 7px; font-size: 13px; color: var(--color-muted-text); text-transform: none; }',
+    '.ios-foot { margin: -14px 32px 22px; font-size: 13px; color: var(--color-muted-text); }',
+    '.ios-list { margin: 0 16px 22px; padding: 0; list-style: none; border-radius: 22px; overflow: hidden; background: var(--color-background); }',
+    '.ios-grouped .ios-list { background: var(--color-background); }',
+    '.scene[data-mode="dark"] .ios-list { background: var(--color-surface); }',
+    '.ios-list > li { position: relative; }',
+    '.ios-list > li + li::before { content: ""; position: absolute; z-index: 1; inset-block-start: 0; inset-inline: 58px 0; border-block-start: 0.5px solid var(--color-border); pointer-events: none; }',
+    '.ios-list--plain > li + li::before { inset-inline-start: 16px; }',
+    '.ios-cell { display: flex; align-items: center; gap: 12px; inline-size: 100%; min-block-size: 52px; margin: 0; padding: 8px 16px; border: 0; background: none; text-align: start; font-size: 17px; color: inherit; }',
+    'button.ios-cell:active { background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); }',
+    '.ios-cell-icon { display: grid; place-items: center; flex: none; inline-size: 30px; block-size: 30px; border-radius: 8px; color: var(--color-on-primary); background: var(--color-primary); }',
+    '.ios-cell-icon .hw-icon, .ios-cell-icon .dv-glyph { inline-size: 18px; block-size: 18px; padding: 0; background: none; border: 0; border-radius: 0; }',
+    '.ios-cell-main { display: grid; flex: 1; min-inline-size: 0; }',
+    '.ios-cell-main > * { overflow-wrap: anywhere; }',
+    '.ios-cell-sub { font-size: 14px; color: var(--color-muted-text); }',
+    '.ios-cell-value { flex: none; color: var(--color-muted-text); }',
+    '.ios-chev { flex: none; inline-size: 14px; block-size: 14px; color: color-mix(in srgb, var(--color-muted-text) 70%, transparent); }',
+    '.ios-chev .hw-icon { inline-size: 14px; block-size: 14px; padding: 0; background: none; border: 0; }',
+    // Switch, segmented control, search field, buttons
+    '.ios-switch { position: relative; flex: none; inline-size: 51px; block-size: 31px; padding: 0; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--color-on-surface) 16%, transparent); transition: background-color 0.25s; }',
+    '.ios-switch::after { content: ""; position: absolute; inset-block-start: 2px; inset-inline-start: 2px; inline-size: 27px; block-size: 27px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgb(0 0 0 / 0.15), 0 1px 1px rgb(0 0 0 / 0.16); transition: translate 0.25s cubic-bezier(0.3, 0.7, 0.4, 1); }',
+    '.ios-switch[aria-checked="true"] { background: var(--color-success); }',
+    '.ios-switch[aria-checked="true"]::after { translate: 20px 0; }',
+    '.scene[dir="rtl"] .ios-switch[aria-checked="true"]::after { translate: -20px 0; }',
+    '.ios-seg { display: flex; margin: 0 16px 16px; padding: 3px; border-radius: 999px; background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); }',
+    '.ios-seg > button { flex: 1; min-inline-size: 0; min-block-size: 32px; padding: 4px 8px; border: 0; border-radius: 999px; background: none; font-size: 14px; font-weight: 600; transition: background-color 0.2s, box-shadow 0.2s; }',
+    '.ios-seg > button[aria-pressed="true"], .ios-seg > button[aria-selected="true"] { background: var(--color-background); box-shadow: 0 2px 8px -1px color-mix(in srgb, var(--color-on-surface) 22%, transparent); }',
+    '.scene[data-mode="dark"] .ios-seg > button[aria-pressed="true"], .scene[data-mode="dark"] .ios-seg > button[aria-selected="true"] { background: color-mix(in srgb, var(--color-on-surface) 22%, var(--color-background)); }',
+    '.ios-search { display: flex; align-items: center; gap: 8px; margin: 0 16px 14px; padding-inline: 14px; min-block-size: 44px; border-radius: 999px; background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); color: var(--color-muted-text); }',
+    '.ios-search input { flex: 1; min-inline-size: 0; border: 0; background: none; outline: none; font-size: 17px; color: var(--color-on-surface); }',
+    '.ios-search .hw-icon, .ios-search .dv-glyph { inline-size: 20px; block-size: 20px; padding: 0; background: none; border: 0; }',
+    '.ios-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-block-size: 52px; padding-inline: 22px; border: 0; border-radius: 999px; background: var(--color-primary); color: var(--color-on-primary) !important; font-size: 17px; font-weight: 600; transition: transform 0.15s, opacity 0.2s; }',
+    '.ios-btn:active { transform: scale(0.97); }',
+    '.ios-btn:disabled { opacity: 0.45; }',
+    '.ios-btn--wide { display: flex; inline-size: calc(100% - 32px); margin-inline: 16px; }',
+    '.ios-btn--tinted { background: color-mix(in srgb, var(--color-primary) 14%, transparent); color: var(--color-primary) !important; }',
+    '.ios-btn--plain { background: none; color: var(--color-primary) !important; }',
+    '.ios-btn--danger { background: color-mix(in srgb, var(--color-danger) 12%, transparent); color: var(--color-danger) !important; }',
+    // Sheets, alerts, banners
+    '.ios-dim { position: absolute; z-index: 60; inset: 0; background: rgb(0 0 0 / 0.32); animation: dv-fade 0.25s ease-out; }',
+    '.ios-sheet { position: absolute; z-index: 61; inset-inline: 8px; inset-block-end: 8px; display: flex; flex-direction: column; max-block-size: calc(100% - var(--dv-top) - 16px); overflow: hidden; border-radius: 42px; background: var(--color-background); box-shadow: 0 -10px 40px -10px rgb(0 0 0 / 0.3); animation: dv-up 0.42s cubic-bezier(0.32, 0.72, 0, 1); }',
+    '.scene[data-mode="dark"] .ios-sheet { background: var(--color-surface); }',
+    '.ios-sheet--full { inset-block-start: calc(var(--dv-top) + 8px); }',
+    '.ios-sheet-body { flex: 1; min-block-size: 0; overflow-y: auto; padding: 0 0 calc(var(--dv-bottom) + 8px); }',
+    '.ios-grabber { flex: none; inline-size: 36px; block-size: 5px; margin: 8px auto 6px; border-radius: 3px; background: color-mix(in srgb, var(--color-on-surface) 22%, transparent); }',
+    '.ios-sheet-head { display: flex; align-items: center; gap: 10px; padding: 4px 16px 10px; }',
+    '.ios-sheet-head h2, .ios-sheet-head h3 { flex: 1; margin: 0; text-align: center; font-size: 17px; font-weight: 600; }',
+    '.ios-alert { position: absolute; z-index: 62; inset-inline: 0; inset-block-start: 50%; translate: 0 -50%; margin-inline: auto; inline-size: min(300px, calc(100% - 48px)); padding: 22px 18px 16px; border-radius: 34px; text-align: center; background: color-mix(in srgb, var(--color-background) 86%, transparent); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); box-shadow: 0 20px 50px -10px rgb(0 0 0 / 0.35); animation: dv-pop 0.3s cubic-bezier(0.3, 0.8, 0.4, 1.1); }',
+    '.ios-alert h2, .ios-alert h3 { margin: 0 0 6px; font-size: 17px; font-weight: 600; }',
+    '.ios-alert p { margin: 0 0 16px; font-size: 14px; color: var(--color-muted-text); }',
+    '.ios-alert-actions { display: flex; gap: 8px; }',
+    '.ios-alert-actions > * { flex: 1; min-block-size: 46px; font-size: 16px; }',
+    '.ios-banner { position: absolute; z-index: 80; inset-inline: 10px; inset-block-start: calc(var(--dv-top) - 2px); display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 26px; background: color-mix(in srgb, var(--color-background) 80%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); box-shadow: 0 12px 36px -8px rgb(0 0 0 / 0.32); animation: dv-drop 0.45s cubic-bezier(0.3, 0.8, 0.3, 1.1); font-size: 15px; }',
+    '.ios-banner strong { display: block; font-size: 15px; }',
+    '@keyframes dv-fade { from { opacity: 0; } }',
+    '@keyframes dv-up { from { transform: translateY(105%); } }',
+    '@keyframes dv-drop { from { transform: translateY(-140%); opacity: 0.4; } }',
+    '@keyframes dv-pop { from { transform: scale(1.12); opacity: 0; } }',
+
+    // --- the computer
+    '.dv-mac { position: relative; display: flex; flex-direction: column; block-size: max(var(--sc-view), 300px); overflow: hidden; font-family: var(--font-body); font-size: 13px; line-height: 1.45; color: var(--color-on-surface); background: radial-gradient(120% 85% at 88% 0%, var(--color-primary-300), transparent 58%), radial-gradient(95% 80% at 0% 100%, var(--color-secondary-400), transparent 60%), radial-gradient(70% 60% at 40% 55%, var(--color-primary-200), transparent 70%), linear-gradient(160deg, var(--color-primary-600), var(--color-secondary-700)); }',
+    '.scene[data-mode="dark"] .dv-mac { background: radial-gradient(120% 85% at 88% 0%, var(--color-primary-700), transparent 58%), radial-gradient(95% 80% at 0% 100%, var(--color-secondary-800), transparent 60%), radial-gradient(70% 60% at 40% 55%, var(--color-primary-800), transparent 70%), linear-gradient(160deg, var(--color-primary-950), var(--color-secondary-950)); }',
+    '.dv-mac button, .dv-mac input, .dv-mac select, .dv-mac textarea { font: inherit; color: inherit; }',
+    '.dv-menubar { position: relative; z-index: 70; flex: none; display: flex; align-items: center; gap: 6px; block-size: 28px; padding-inline: 10px; background: color-mix(in srgb, var(--color-background) 58%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); box-shadow: 0 0.5px 0 color-mix(in srgb, var(--color-on-surface) 14%, transparent); font-size: 13px; }',
+    '.dv-mac[data-win="full"] .dv-menubar { display: none; }',
+    '.dv-menubar-lead { display: flex; align-items: center; min-inline-size: 0; }',
+    '.dv-menubar-cell { position: relative; flex: none; }',
+    '.dv-menubar-key { display: inline-flex; align-items: center; block-size: 22px; padding: 0 9px; border: 0; border-radius: 6px; background: none; cursor: default; white-space: nowrap; }',
+    '.dv-menubar-key[aria-expanded="true"] { background: color-mix(in srgb, var(--color-on-surface) 14%, transparent); }',
+    '.dv-app-name { font-weight: 700; }',
+    '.dv-logo .dv-glyph { inline-size: 15px; block-size: 15px; }',
+    '.dv-menubar-end { display: flex; align-items: center; gap: 12px; margin-inline-start: auto; flex: none; white-space: nowrap; }',
+    '.dv-menubar-end .dv-glyph { inline-size: 16px; block-size: 16px; }',
+    '.dv-menubar-end .dv-battery { inline-size: 24px; block-size: 12px; }',
+    '.dv-clock { font-family: var(--font-numerals); font-weight: 500; }',
+    '.dv-menu { position: absolute; z-index: 80; inset-block-start: calc(100% + 3px); inset-inline-start: 0; min-inline-size: 230px; padding: 5px; border-radius: 12px; background: color-mix(in srgb, var(--color-background) 84%, transparent); -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8); border: 0.5px solid color-mix(in srgb, var(--color-on-surface) 16%, transparent); box-shadow: 0 16px 40px -8px rgb(0 0 0 / 0.3); animation: dv-fade 0.12s ease-out; }',
+    '.dv-menu-item { display: flex; align-items: center; gap: 4px; inline-size: 100%; padding: 3px 8px 3px 4px; border: 0; border-radius: 6px; background: none; text-align: start; cursor: default; white-space: nowrap; }',
+    '.dv-menu-item:hover:not(:disabled), .dv-menu-item:focus-visible { outline: none; background: var(--color-primary); color: var(--color-on-primary); }',
+    '.dv-menu-item:hover:not(:disabled) kbd, .dv-menu-item:focus-visible kbd { color: inherit; }',
+    '.dv-menu-item:disabled { opacity: 0.4; }',
+    '.dv-menu-check { inline-size: 14px; text-align: center; flex: none; }',
+    '.dv-menu-label { flex: 1; }',
+    '.dv-menu kbd { margin-inline-start: 24px; font: inherit; color: var(--color-muted-text); }',
+    '.dv-menu hr { margin: 5px 8px; border: 0; border-block-start: 1px solid color-mix(in srgb, var(--color-on-surface) 12%, transparent); }',
+    '.dv-catch { position: absolute; z-index: 65; inset: 0; }',
+    '.dv-desk { position: relative; flex: 1; min-block-size: 0; display: grid; grid-template-columns: minmax(0, 1fr); padding: 12px 16px 12px; }',
+    '.dv-mac[data-room="tall"] .dv-desk { padding-block-end: 84px; }',
+    '.dv-mac[data-win="full"] .dv-desk { padding: 0; }',
+    '.dv-window { position: relative; display: flex; flex-direction: column; min-block-size: 0; min-inline-size: 0; overflow: hidden; border-radius: 14px; background: var(--color-background); color: var(--color-on-surface); box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--color-on-surface) 28%, transparent), 0 24px 60px -12px rgb(0 0 0 / 0.5), 0 8px 18px -8px rgb(0 0 0 / 0.3); animation: dv-open 0.3s cubic-bezier(0.2, 0.8, 0.3, 1); }',
+    '.dv-mac[data-win="full"] .dv-window { border-radius: 0; box-shadow: none; }',
+    '@keyframes dv-open { from { transform: scale(0.96); opacity: 0; } }',
+    '.dv-titlebar { flex: none; display: flex; align-items: center; gap: 14px; min-block-size: 44px; padding-inline: 14px; background: var(--color-surface); border-block-end: 1px solid color-mix(in srgb, var(--color-on-surface) 10%, transparent); user-select: none; }',
+    '.dv-title { flex: 1; min-inline-size: 0; text-align: center; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-inline-end: 52px; }',
+    '.dv-toolbar-slot { flex: 1; min-inline-size: 0; display: flex; align-items: center; gap: 8px; }',
+    '.dv-lights { display: flex; gap: 8px; flex: none; }',
+    '.dv-light { position: relative; display: grid; place-items: center; inline-size: 12px; block-size: 12px; padding: 0; border: 0; border-radius: 50%; background: #ff5f57; box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.22); cursor: default; }',
+    '.dv-light--min { background: #febc2e; }',
+    '.dv-light--zoom { background: #28c840; }',
+    '.dv-light:disabled { background: color-mix(in srgb, var(--color-on-surface) 22%, transparent); }',
+    // A larger target than the 12 px dot, for touch and for the pointer.
+    '.dv-light::before { content: ""; position: absolute; inset: -6px; }',
+    '.dv-light .dv-glyph { inline-size: 9px; block-size: 9px; color: rgb(0 0 0 / 0.6); opacity: 0; transition: opacity 0.12s; }',
+    '.dv-light .dv-glyph svg path { stroke-width: 3; }',
+    '.dv-lights:hover .dv-glyph, .dv-light:focus-visible .dv-glyph { opacity: 1; }',
+    '.dv-win-body { flex: 1; min-block-size: 0; display: flex; }',
+    '.dv-sidebar { flex: none; align-content: start; inline-size: 230px; overflow-y: auto; background: color-mix(in srgb, var(--color-surface) 80%, var(--color-background)); border-inline-end: 1px solid color-mix(in srgb, var(--color-on-surface) 10%, transparent); }',
+    '.dv-win-main { flex: 1; min-inline-size: 0; min-block-size: 0; overflow: auto; }',
+    '.dv-empty { align-self: center; justify-self: center; display: grid; justify-items: center; gap: 6px; max-inline-size: 22rem; padding: 18px 22px; border-radius: 18px; text-align: center; background: color-mix(in srgb, var(--color-background) 72%, transparent); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: var(--shadow-lg); }',
+    '.dv-empty strong { font-size: 15px; }',
+    '.dv-empty span { color: var(--color-muted-text); }',
+    '.dv-empty-key, .dv-about-ok { margin-block-start: 6px; min-block-size: 30px; padding: 4px 16px; border: 0; border-radius: 8px; background: var(--color-primary); color: var(--color-on-primary) !important; font-weight: 600; cursor: pointer; }',
+    '.dv-about-veil { position: absolute; z-index: 85; inset: 28px 0 0; display: grid; place-items: center; }',
+    '.dv-about { display: grid; justify-items: center; gap: 4px; inline-size: 260px; padding: 22px 18px 16px; border-radius: 16px; text-align: center; background: color-mix(in srgb, var(--color-background) 88%, transparent); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--color-on-surface) 22%, transparent), 0 24px 60px -12px rgb(0 0 0 / 0.5); animation: dv-open 0.2s ease-out; }',
+    '.dv-about strong { font-size: 15px; }',
+    '.dv-about span { color: var(--color-muted-text); }',
+    '.dv-about-tile { inline-size: 64px !important; block-size: 64px !important; border-radius: 16px !important; margin-block-end: 6px; }',
+    '.dv-about-tile .dv-glyph { inline-size: 34px; block-size: 34px; }',
+    // The dock
+    '.dv-dock { position: absolute; z-index: 60; inset-block-end: 8px; inset-inline: 0; display: flex; align-items: flex-end; gap: 6px; inline-size: max-content; max-inline-size: calc(100% - 24px); margin-inline: auto; padding: 6px 8px; border-radius: 24px; background: color-mix(in srgb, var(--color-background) 34%, transparent); -webkit-backdrop-filter: blur(26px) saturate(1.8); backdrop-filter: blur(26px) saturate(1.8); border: 0.5px solid color-mix(in srgb, var(--color-background) 45%, transparent); box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.35); }',
+    '.dv-mac[data-room="short"] .dv-dock, .dv-mac[data-win="full"] .dv-dock { display: none; }',
+    '.dv-dock-sep { align-self: stretch; inline-size: 1px; margin-block: 6px; margin-inline: 2px; background: color-mix(in srgb, var(--color-on-surface) 22%, transparent); }',
+    '.dv-tile { display: grid; place-items: center; flex: none; inline-size: 50px; block-size: 50px; padding: 0; border: 0; border-radius: 13px; color: #fff; --dv-tone: var(--color-primary); background: linear-gradient(180deg, color-mix(in srgb, var(--dv-tone) 62%, #fff), var(--dv-tone) 55%, color-mix(in srgb, var(--dv-tone) 82%, #000)); box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.25), 0 2px 6px -2px rgb(0 0 0 / 0.35); }',
+    '.dv-tile--secondary { --dv-tone: var(--color-secondary); }',
+    '.dv-tile--success { --dv-tone: var(--color-success); }',
+    '.dv-tile--warning { --dv-tone: var(--color-warning); }',
+    '.dv-tile--danger { --dv-tone: var(--color-danger); }',
+    '.dv-tile--info { --dv-tone: var(--color-info); }',
+    '.dv-tile--neutral { --dv-tone: var(--color-neutral-500); }',
+    '.dv-tile--glass { background: color-mix(in srgb, var(--color-background) 55%, transparent); color: var(--color-on-surface); }',
+    '.dv-tile .dv-glyph { inline-size: 28px; block-size: 28px; }',
+    '.dv-dock-item { position: relative; cursor: default; transition: transform 0.18s cubic-bezier(0.3, 0.7, 0.4, 1.4); transform-origin: 50% 100%; }',
+    '.dv-dock-item:hover { transform: translateY(-6px) scale(1.14); }',
+    '.dv-dock-item[data-open="true"]::after { content: ""; position: absolute; inset-block-end: -5px; inset-inline: 0; margin-inline: auto; inline-size: 4px; block-size: 4px; border-radius: 50%; background: var(--color-on-surface); }',
+    '.dv-dock-item[data-bounce="true"] { animation: dv-bounce 0.9s ease-out 2; }',
+    '@keyframes dv-bounce { 0%, 100% { transform: none; } 30% { transform: translateY(-14px); } 60% { transform: translateY(-3px); } }',
+    '.dv-tip { position: absolute; inset-block-end: calc(100% + 12px); inset-inline: -40px; margin-inline: auto; inline-size: max-content; max-inline-size: 180px; padding: 3px 10px; border-radius: 8px; font-size: 12px; white-space: nowrap; color: var(--color-on-surface); background: color-mix(in srgb, var(--color-background) 85%, transparent); box-shadow: var(--shadow-md); opacity: 0; pointer-events: none; transition: opacity 0.12s; }',
+    '.dv-dock-item:hover .dv-tip, .dv-dock-item:focus-visible .dv-tip { opacity: 1; }',
+    '.scene[dir="rtl"] .dv-glyph[data-mirror="true"] svg { transform: scaleX(-1); }',
+    '.dv-glyph { display: inline-flex; align-items: center; justify-content: center; flex: none; inline-size: 1.2em; block-size: 1.2em; }',
+    '.dv-glyph svg { inline-size: 100%; block-size: 100%; }',
+
+    // --- the browser
+    '.dv-browser { block-size: 100%; }',
+    '.dv-tabstrip { flex: none; display: flex; align-items: flex-end; gap: 14px; min-block-size: 42px; padding: 8px 12px 0; background: color-mix(in srgb, var(--color-on-surface) 7%, var(--color-surface)); user-select: none; }',
+    '.dv-tabstrip .dv-lights { align-self: center; margin-block-end: 6px; }',
+    '.dv-tabs { display: flex; align-items: flex-end; gap: 2px; flex: 1; min-inline-size: 0; overflow: hidden; }',
+    '.dv-tab { position: relative; display: flex; align-items: center; flex: 0 1 220px; min-inline-size: 44px; block-size: 34px; padding-inline: 10px 4px; border-radius: 10px 10px 0 0; color: var(--color-muted-text); }',
+    '.dv-tab:not(.is-on):hover { background: color-mix(in srgb, var(--color-on-surface) 6%, transparent); }',
+    '.dv-tab.is-on { color: var(--color-on-surface); background: var(--color-background); box-shadow: 0 -0.5px 0 color-mix(in srgb, var(--color-on-surface) 12%, transparent); }',
+    '.dv-tab-key { display: flex; align-items: center; gap: 8px; flex: 1; min-inline-size: 0; block-size: 100%; padding: 0; border: 0; background: none; text-align: start; cursor: default; }',
+    '.dv-tab-title { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }',
+    '.dv-fav { display: grid; place-items: center; flex: none; inline-size: 16px; block-size: 16px; border-radius: 4px; font-size: 10px; font-weight: 700; color: var(--color-on-primary); background: var(--color-primary); }',
+    '.dv-fav[data-tone="secondary"] { background: var(--color-secondary); color: var(--color-on-secondary); }',
+    '.dv-fav[data-tone="neutral"] { background: var(--color-neutral-500); color: #fff; }',
+    '.dv-tab-x { inline-size: 22px !important; block-size: 22px !important; }',
+    '.dv-tab-new { align-self: center; margin-block-end: 4px; }',
+    '.dv-toolbar { flex: none; display: flex; align-items: center; gap: 4px; padding: 6px 10px; background: var(--color-background); border-block-end: 1px solid color-mix(in srgb, var(--color-on-surface) 10%, transparent); }',
+    '.dv-tool { display: inline-grid; place-items: center; flex: none; inline-size: 32px; block-size: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--color-on-surface); cursor: default; transition: background-color 0.12s; }',
+    '.dv-tool:hover:not(:disabled) { background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); }',
+    '.dv-tool:disabled { opacity: 0.35; }',
+    '.dv-tool .dv-glyph { inline-size: 18px; block-size: 18px; }',
+    '.dv-omni { display: flex; align-items: center; gap: 8px; flex: 1; min-inline-size: 0; block-size: 36px; padding-inline: 12px 4px; border-radius: 999px; background: color-mix(in srgb, var(--color-on-surface) 6%, transparent); }',
+    '.dv-omni:focus-within { background: var(--color-background); box-shadow: 0 0 0 2px var(--color-focus-ring); }',
+    '.dv-lock { inline-size: 15px; block-size: 15px; color: var(--color-muted-text); }',
+    '.dv-url { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 0; background: none; outline: none; font-size: 14px; text-align: start; }',
+    '.dv-star { inline-size: 28px !important; block-size: 28px !important; }',
+    '.dv-tools { display: flex; align-items: center; gap: 2px; flex: none; }',
+    '.dv-me { display: grid; place-items: center; inline-size: 26px; block-size: 26px; margin-inline-start: 4px; border-radius: 50%; font-size: 12px; font-weight: 700; color: var(--color-on-secondary); background: var(--color-secondary); }',
+    '.dv-page { position: relative; flex: 1; min-block-size: 0; overflow-y: auto; background: var(--color-background); }',
+    '.dv-popup { position: absolute; z-index: 50; inset-block-start: 86px; inset-inline-end: 10px; display: flex; flex-direction: column; inline-size: min(370px, calc(100% - 20px)); max-block-size: calc(100% - 96px); overflow: hidden; border-radius: 14px; background: var(--color-background); border: 1px solid color-mix(in srgb, var(--color-on-surface) 14%, transparent); box-shadow: 0 18px 50px -12px rgb(0 0 0 / 0.4); animation: dv-pop-in 0.18s cubic-bezier(0.2, 0.8, 0.3, 1.2); transform-origin: 90% 0; }',
+    '.scene[dir="rtl"] .dv-popup { transform-origin: 10% 0; }',
+    '@keyframes dv-pop-in { from { opacity: 0; transform: scale(0.94) translateY(-6px); } }',
+
+    // A narrow preview: the window fills the screen; the menu bar keeps the app's name and the clock.
+    '@container (max-width: 34rem) { .dv-desk { padding: 0 !important; } .dv-window { border-radius: 0; } .dv-menubar-extra, .dv-menubar-end > :not(.dv-clock):not(.dv-battery) { display: none; } .dv-dock { display: none; } .dv-sidebar { display: none; } .dv-title { padding-inline-end: 0; } .dv-tab { flex-basis: 44px; } .dv-tab.is-on { flex: 1 1 140px; } .dv-tab:not(.is-on) .dv-tab-title, .dv-tab:not(.is-on) .dv-tab-x { display: none; } .dv-toolbar .dv-tool[data-k="dv-forward"], .dv-toolbar .dv-tool[data-k="dv-reload"], .dv-star { display: none; } .dv-popup { inset-inline: 8px; inline-size: auto; } }'
+  ].join('\n');
+
+  H.devices = { phone: phone, mac: mac, macWindow: macWindow, browser: browser, glyph: glyph, css: CSS, text: TEXT };
+})(typeof self !== 'undefined' ? self : this);

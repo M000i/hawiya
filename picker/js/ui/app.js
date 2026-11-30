@@ -20,6 +20,35 @@
 
   var els = {};
 
+  /* The full-screen key (owner, 2026-11-30: «an experience close to 100%»): the preview section, with its keys, covers
+     the screen, so a phone or a computer shows at a size that reads; the key again, or Esc outside the example, comes
+     back. The example is drawn again for the window's new height (preview.js). */
+  function wireFull() {
+    var key = document.getElementById('stage-full');
+    var wrap = document.getElementById('preview-wrap');
+    if (!key || !wrap) return;
+    function set(on) {
+      wrap.classList.toggle('is-full', on);
+      document.documentElement.classList.toggle('pk-full', on);
+      key.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (on) key.setAttribute('data-i18n', 'preview.fullExit');
+      else key.setAttribute('data-i18n', 'preview.full');
+      key.textContent = t(key.getAttribute('data-i18n'));
+    }
+    key.addEventListener('click', function () {
+      set(!wrap.classList.contains('is-full'));
+      key.focus();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || e.defaultPrevented || !wrap.classList.contains('is-full')) return;
+      // Esc inside the example is the example's (a dialog closing) or lets the keyboard out of it first.
+      var host = document.getElementById('preview');
+      if (e.composedPath && host && e.composedPath().indexOf(host) !== -1) return;
+      set(false);
+      key.focus();
+    });
+  }
+
   function isHex(v) {
     return /^#[0-9a-f]{6}$/i.test(v);
   }
@@ -237,14 +266,17 @@
         H.preview.setScene(b.getAttribute('data-preview-scene'));
       });
     });
+    wireFull();
     document.addEventListener('hawiya:preview', function (e) {
       Array.prototype.forEach.call(document.querySelectorAll('[data-preview-scene]'), function (b) {
         H.choice.mark(b, b.getAttribute('data-preview-scene') === e.detail.scene);
       });
-      // The mobile, desktop and extension scenes are layouts in a frame, not device simulations (R-034).
-      document.getElementById('approx-badge').hidden =
-        ['mobile', 'desktop', 'extension'].indexOf(e.detail.scene) === -1;
-      document.getElementById('mobile-notice').hidden = e.detail.scene !== 'mobile'; // said only where it applies
+      // The examples in a device (a phone, a computer, a browser) are layouts in a frame, not device simulations
+      // (R-034).
+      var scene = H.scenes && H.scenes[e.detail.scene];
+      var device = scene && scene.device;
+      document.getElementById('approx-badge').hidden = !device;
+      document.getElementById('mobile-notice').hidden = device !== 'phone'; // said only where it applies
       Array.prototype.forEach.call(document.querySelectorAll('[data-preview-lang]'), function (b) {
         H.choice.mark(b, b.getAttribute('data-preview-lang') === e.detail.lang);
       });
