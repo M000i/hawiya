@@ -198,8 +198,9 @@
     var card = template('cards', identity.extensions.components.card);
 
     var style = el('style');
-    // A scene in a device (scene.device: phone, mac or browser) gets the frames' styles too (scenes/devices.js).
-    var kit = scene.device && H.devices ? H.devices.css : '';
+    // A scene in a device (scene.device: phone, mac or browser) gets the frames' styles too (scenes/devices.js), and
+    // so does a page that shows a device in itself (scene.kit: a phone in an app's landing page).
+    var kit = (scene.device || scene.kit) && H.devices ? H.devices.css : '';
     style.textContent = [BASE, kit, recipeCss(button), recipeCss(card), scene.css].join('\n');
 
     var wrap = el('div', 'scene');
