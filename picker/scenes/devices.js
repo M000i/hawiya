@@ -28,7 +28,8 @@
  *                 canForward, tools, page, overlay, k })
  *       A browser window (tabs, the toolbar, the address field, the extensions' keys `tools`, the extensions menu,
  *       the profile), for ctx.mac({ window: ... }) or alone. `page` is the page; `overlay` nodes (an extension's
- *       popup: class dv-popup) stand over it under the toolbar.
+ *       popup: class dv-popup) stand over it under the toolbar. The popup starts closed (on a phone it would cover
+ *       the page); an extension's key that was never opened has data-hint="true" (a few soft rings).
  *
  * Sample text of the frames themselves (the day in the clock, the names of the dock's apps, key names) is below in
  * both preview languages. DOM by createElement and textContent only; logical properties only; the colors are the
@@ -963,6 +964,11 @@
     '.dv-tool:hover:not(:disabled) { background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); }',
     '.dv-tool:disabled { opacity: 0.35; }',
     '.dv-tool .dv-glyph { inline-size: 18px; block-size: 18px; }',
+    // An extension's key that was never opened calls for a look with a few soft rings (data-hint="true"); nothing
+    // covers the page when the example opens.
+    '.dv-tool { position: relative; }',
+    '.dv-tool[data-hint="true"]::after { content: ""; position: absolute; inset: 2px; border-radius: 50%; box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary) 55%, transparent); animation: dv-hint 1.6s ease-out 3; pointer-events: none; }',
+    '@keyframes dv-hint { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-primary) 55%, transparent); } 100% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--color-primary) 0%, transparent); } }',
     '.dv-omni { display: flex; align-items: center; gap: 8px; flex: 1; min-inline-size: 0; block-size: 36px; padding-inline: 12px 4px; border-radius: 999px; background: color-mix(in srgb, var(--color-on-surface) 6%, transparent); }',
     '.dv-omni:focus-within { background: var(--color-background); box-shadow: 0 0 0 2px var(--color-focus-ring); }',
     // The address box shows the ring when its field has the focus: the field itself needs none of its own.
