@@ -11,7 +11,9 @@
  *     logins for the site; choosing one fills both fields; signing in shows the accounts, and a login typed by hand
  *     is offered for saving or updating) and a shop's sign-up page (the password field offers a strong password;
  *     after «create account» Hisn asks to save it in a bar under the toolbar: save, never for this site, not now);
- *   - the popup: locked first (the sample master phrase is in a hint; the fingerprint key unlocks after a short
+ *   - the popup: closed at first (nothing covers the page on a phone; the key pulses with the kit's data-hint
+ *     until it has been opened once, and its count already shows), then locked (the sample master phrase is in a
+ *     hint; the fingerprint key unlocks after a short
  *     scan), then the vault (search, the site's logins first with a fill key, categories, an item's details: copy
  *     with a «copied» state and a clipboard countdown, reveal, open the site, two-step codes, edit with checks,
  *     delete with undo), the generator (length, letters, numbers, symbols, strength, again, copy, history), the
@@ -1117,6 +1119,8 @@
     '.pw-go { inline-size: 100%; min-block-size: 42px; border: 0; border-radius: var(--radius-md); font-size: 14px; font-weight: 700; color: var(--color-on-secondary); background: var(--color-secondary); transition: opacity 0.2s, transform 0.15s; }',
     '.pw-go:active:not(:disabled) { transform: scale(0.99); }',
     '.pw-go:disabled { opacity: 0.7; }',
+    '.pw-win .pw-wide { inline-size: 100%; justify-content: center; min-block-size: 42px; font-size: 14px; }',
+    '.pw-wide:disabled { opacity: 0.7; }',
     '.pw-shop .pw-go { color: var(--color-neutral-50); background: var(--color-neutral-900); }',
     '.scene[data-mode="dark"] .pw-shop .pw-go, .scene[data-mode="dark"] .pw-shop .pw-mark { color: var(--color-neutral-950); background: var(--color-neutral-100); }',
     '.pw-aside { display: grid; gap: 12px; padding: 6px 4px; }',
@@ -1522,7 +1526,8 @@
       closedTabs: [],
       visited: ['bank', 'shop'],
       loading: null,
-      pop: true,
+      pop: false,
+      popSeen: false,
       pinned: true,
       extMenu: false,
       locked: true,
@@ -2423,6 +2428,7 @@
         if (S.locked) {
           S.pendingSave = true;
           S.pop = true;
+          S.popSeen = true;
           S.view = 'list';
           S.item = null;
           want('pop-phrase');
@@ -2443,6 +2449,7 @@
 
     function openPop(view) {
       S.pop = true;
+      S.popSeen = true;
       S.extMenu = false;
       S.inline = false;
       S.suggest = false;
@@ -3433,12 +3440,16 @@
       b.setAttribute('aria-label', label);
       b.setAttribute('title', label);
       b.appendChild(glyph('shield'));
+      // Until it has been opened once, the key calls for a look (the kit's soft rings).
+      if (!S.popSeen) b.setAttribute('data-hint', 'true');
       if (S.locked) {
         b.setAttribute('data-locked', 'true');
         var dot = el('span', 'pw-lockdot');
         dot.appendChild(glyph('lock'));
         b.appendChild(dot);
-      } else if (n) {
+      }
+      // The site's count shows locked too: the extension is at work on the page from the start.
+      if (n) {
         var badge = el('span', 'pw-badge', ctx.num(n));
         badge.setAttribute('aria-hidden', 'true');
         if (entering('badge-' + host + '-' + n, true) && prev['badge-' + host + '-' + (n - 1)])
@@ -3728,9 +3739,11 @@
           redraw();
         })
       );
-      var go = btn('pw-go', 'bank-go', B.busy ? T.bank.going : T.bank.go, function () {
+      // The page's main key is drawn with the identity's own button recipe.
+      var go = primary(B.busy ? T.bank.going : T.bank.go, 'bank-go', function () {
         signIn();
       });
+      go.classList.add('pw-wide');
       if (B.busy) {
         go.disabled = true;
         go.setAttribute('aria-busy', 'true');

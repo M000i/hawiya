@@ -53,7 +53,9 @@ const focused = (page) =>
     const a = document.getElementById('preview').shadowRoot.activeElement;
     return a ? a.getAttribute('data-k') : null;
   });
+// The popup starts closed: the extension's key opens it.
 async function unlock(page, T = AR) {
+  if (!(await page.locator('#preview .dv-popup').count())) await k(page, 'ext').click();
   await k(page, 'pop-phrase').fill(T.lock.phrase);
   await k(page, 'pop-unlock').click();
   await expect(k(page, 'pop-q')).toBeVisible();
@@ -81,13 +83,23 @@ const fits = (page) =>
     };
   });
 
-test('the popup opens locked: a wrong phrase is refused, the sample phrase and the fingerprint unlock, lock now locks', async ({
+test('the popup starts closed, opens locked: a wrong phrase is refused, the sample phrase and the fingerprint unlock, lock now locks', async ({
   page
 }) => {
   const errors = watchErrors(page);
   await open(page);
-  await expect(k(page, 'ext')).toHaveAttribute('aria-expanded', 'true');
+  // Nothing covers the page at first: the key calls for a look and already counts the site's logins.
+  await expect(scene(page, '.dv-popup')).toHaveCount(0);
+  await expect(k(page, 'ext')).toHaveAttribute('aria-expanded', 'false');
+  await expect(k(page, 'ext')).toHaveAttribute('data-hint', 'true');
   await expect(k(page, 'ext')).toHaveAttribute('data-locked', 'true');
+  await expect(scene(page, '.pw-badge')).toHaveText('2');
+  await expect(k(page, 'bank-hisn')).toBeVisible();
+  await k(page, 'ext').click();
+  await expect(scene(page, '.dv-popup')).toHaveCount(1);
+  await expect(k(page, 'ext')).toHaveAttribute('aria-expanded', 'true');
+  await expect(k(page, 'ext')).not.toHaveAttribute('data-hint', 'true');
+  await expect(k(page, 'pop-phrase')).toBeFocused();
   await expect(scene(page, '.pw-pop[role="dialog"]')).toHaveAccessibleName(AR.app);
   await expect(scene(page, '.pw-lock h2')).toHaveText(AR.lock.title);
   await expect(scene(page, '.pw-lock .pw-phint')).toContainText(AR.lock.phrase);
@@ -126,7 +138,7 @@ test('the popup opens locked: a wrong phrase is refused, the sample phrase and t
   await expect(k(page, 'pop-tab-set')).toHaveAttribute('aria-selected', 'true');
   await k(page, 'set-locknow').click();
   await expect(k(page, 'pop-phrase')).toBeVisible();
-  await expect(scene(page, '.pw-badge')).toHaveCount(0);
+  await expect(k(page, 'ext')).toHaveAttribute('data-locked', 'true');
   await k(page, 'pop-touch').click();
   await expect(k(page, 'pop-touch')).toHaveAttribute('aria-busy', 'true');
   await expect(k(page, 'pop-q')).toBeVisible();
@@ -138,6 +150,7 @@ test('the popup opens locked: a wrong phrase is refused, the sample phrase and t
   await expect(k(page, 'ext')).toHaveAttribute('aria-expanded', 'false');
   await k(page, 'ext').click();
   await expect(k(page, 'pop-q')).toBeFocused();
+  await expect(k(page, 'ext')).not.toHaveAttribute('data-hint', 'true');
   expect(errors).toEqual([]);
 });
 
@@ -147,9 +160,6 @@ test('the sign-in page: the inline menu lists the site’s logins and fills both
   const errors = watchErrors(page);
   await open(page);
   // Locked, the inline menu offers to unlock.
-  await page.keyboard.press('Escape');
-  await k(page, 'ext').click();
-  await k(page, 'ext').click();
   await k(page, 'bank-hisn').click();
   await expect(scene(page, '.pw-inline')).toContainText(AR.bank.inlineLocked);
   await k(page, 'inl-unlock').click();
@@ -628,6 +638,7 @@ test('the browser: tabs, a new tab, the address field, back and forward, the men
 test('in English, and what the user did survives a new identity and a language switch', async ({ page }) => {
   const errors = watchErrors(page);
   await open(page, 1440, 900, 'en');
+  await k(page, 'ext').click();
   await expect(scene(page, '.pw-lock h2')).toHaveText(EN.lock.title);
   await expect(scene(page, '.pw-lock .pw-phint')).toContainText(EN.lock.phrase);
   await unlock(page, EN);
@@ -666,6 +677,8 @@ test('at 375 px every opened state fits, in both languages', async ({ page }) =>
     await page.evaluate(() => window.Hawiya.preview.reset('passwords'));
     const seen = [];
     const look = async (what) => seen.push([lang + ' ' + what, await fits(page)]);
+    await look('start');
+    await k(page, 'ext').click();
     await look('locked popup');
     await k(page, 'pop-unlock').click();
     await look('wrong phrase');
