@@ -1,0 +1,258 @@
+// The multi-page website example works like a real site (owner's request, 2026-11-30: «as if it were a real
+// experience»; picker/scenes/site.js): the header switches pages shown from their top, the gallery filters, the
+// service tabs and «request a quote», the blog's search, categories and pages, an article with sharing and comments,
+// the contact form, the site search, the newsletter, the language key and a drawer on a phone. What the user did
+// stays through a new identity; the opened states fit a phone in both languages.
+'use strict';
+const { test, expect } = require('./stage-test.js');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const { pathToFileURL } = require('url');
+
+const PAGE = pathToFileURL(path.join(__dirname, '../../picker/index.html')).href;
+const context = { self: {} };
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../picker/scenes/site.js'), 'utf8'), context);
+const T = context.self.Hawiya.scenes.site.text;
+const ar = T.ar;
+const en = T.en;
+
+function watchErrors(page) {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !/fonts\.googleapis|ERR_|net::|Failed to load resource/.test(m.text())) {
+      errors.push(m.text());
+    }
+  });
+  return errors;
+}
+async function open(page, width = 1440, height = 900) {
+  await page.setViewportSize({ width, height });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.route('https://fonts.googleapis.com/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/css', body: '' })
+  );
+  await page.goto(PAGE);
+  await page.locator('[data-preview-scene="site"]').click();
+}
+const k = (page, key) => page.locator(`#preview [data-k="${key}"]`);
+const shown = (page) => page.locator('#preview .sc-main').getAttribute('data-page');
+const h1 = (page) => page.locator('#preview .sc-main h1').first();
+const scrolled = (page) => page.locator('#stage-window').evaluate((w) => w.scrollTop);
+const fits = (page) =>
+  page.evaluate(() => {
+    const wrap = document.getElementById('preview').shadowRoot.querySelector('.scene');
+    const box = wrap.getBoundingClientRect();
+    let outside = 0;
+    wrap.querySelectorAll('*').forEach((n) => {
+      const r = n.getBoundingClientRect();
+      if (r.width) outside = Math.max(outside, box.left - r.left, r.right - box.right);
+    });
+    const d = document.documentElement;
+    return Math.round(Math.max(outside, wrap.scrollWidth - wrap.clientWidth, d.scrollWidth - d.clientWidth));
+  });
+
+test('the header switches real pages, each shown from its top, and marks the current one', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page);
+  expect(await shown(page)).toBe('home');
+  await expect(k(page, 'nav-home')).toHaveAttribute('aria-current', 'page');
+  await page.locator('#stage-window').evaluate((w) => (w.scrollTop = 600));
+  await k(page, 'nav-about').click();
+  expect(await shown(page)).toBe('about');
+  await expect(h1(page)).toHaveText(ar.about.title);
+  await expect(k(page, 'nav-about')).toHaveAttribute('aria-current', 'page');
+  await expect.poll(() => scrolled(page)).toBe(0);
+  await expect(page.locator('#preview .sc-person')).toHaveCount(ar.about.team.length);
+  await expect(page.locator('#preview .sc-timeline li')).toHaveCount(ar.about.timeline.length);
+  await k(page, 'brand').click();
+  expect(await shown(page)).toBe('home');
+  expect(errors).toEqual([]);
+});
+
+test('home: the gallery chips filter the projects; the service and news links open their pages', async ({ page }) => {
+  await open(page);
+  const tiles = page.locator('#preview .sc-work');
+  await expect(tiles).toHaveCount(6);
+  await k(page, 'work-2').click();
+  await expect(k(page, 'work-2')).toHaveAttribute('aria-pressed', 'true');
+  await expect(tiles).toHaveCount(2);
+  await k(page, 'work-0').click();
+  await expect(tiles).toHaveCount(6);
+  await k(page, 'home-services').click();
+  expect(await shown(page)).toBe('services');
+  await k(page, 'nav-home').click();
+  await k(page, 'home-post-1').click();
+  expect(await shown(page)).toBe('article');
+  await expect(h1(page)).toHaveText(ar.blog.posts[1][0]);
+});
+
+test('services: the tabs show each service (arrows too); «request a quote» opens Contact with it chosen', async ({
+  page
+}) => {
+  await open(page);
+  await k(page, 'nav-services').click();
+  const panel = page.locator('#preview [role="tabpanel"]');
+  await expect(panel.locator('h3')).toHaveText(ar.services.list[0][0]);
+  await k(page, 'svc-2').click();
+  await expect(k(page, 'svc-2')).toHaveAttribute('aria-selected', 'true');
+  await expect(panel.locator('h3')).toHaveText(ar.services.list[2][0]);
+  // Right to left: ArrowLeft is the next tab.
+  await k(page, 'svc-2').focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(k(page, 'svc-3')).toBeFocused();
+  await expect(panel.locator('h3')).toHaveText(ar.services.list[3][0]);
+  await k(page, 'svc-quote').click();
+  expect(await shown(page)).toBe('contact');
+  await expect(k(page, 'ct-subject')).toHaveValue('4');
+});
+
+test('blog: search, categories, pages and the empty state', async ({ page }) => {
+  await open(page);
+  await k(page, 'nav-blog').click();
+  const cards = page.locator('#preview .sc-main .sc-post');
+  await expect(cards).toHaveCount(3);
+  await expect(page.locator('#preview .sc-pager')).toContainText('1');
+  await k(page, 'blog-next').click();
+  await expect(cards).toHaveCount(3);
+  await expect(k(page, 'blog-next')).toBeDisabled();
+  await k(page, 'blog-prev').click();
+  await k(page, 'cat-3').click();
+  await expect(cards).toHaveCount(2);
+  await k(page, 'cat-0').click();
+  await k(page, 'blog-q').fill('العزل');
+  await expect(cards).toHaveCount(1);
+  await expect(cards.first()).toContainText(ar.blog.posts[1][0]);
+  await expect(k(page, 'blog-q')).toBeFocused();
+  await k(page, 'blog-q').fill('لا يوجد شيء كهذا');
+  await expect(page.locator('#preview .sc-empty')).toContainText(ar.blog.none);
+  await k(page, 'blog-reset').click();
+  await expect(cards).toHaveCount(3);
+});
+
+test('an article: the path back, sharing, and a comment that is checked and added', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await k(page, 'nav-blog').click();
+  await k(page, 'post-0').click();
+  expect(await shown(page)).toBe('article');
+  await expect(k(page, 'nav-blog')).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('#preview .sc-article blockquote')).toHaveText(ar.article.quote);
+  await k(page, 'share-copy').click();
+  await expect(page.locator('#preview .sc-toast')).toHaveText(ar.article.copied);
+  const comments = page.locator('#preview .sc-comments li');
+  await expect(comments).toHaveCount(2);
+  await k(page, 'c-send').click();
+  await expect(page.locator('#preview #sc-c-err')).toHaveText(ar.article.comments.error);
+  await k(page, 'c-name').fill('ريم');
+  await k(page, 'c-text').fill('فكرة رائعة، سأجربها.');
+  await k(page, 'c-send').click();
+  await expect(comments).toHaveCount(3);
+  await expect(comments.last()).toContainText('فكرة رائعة، سأجربها.');
+  await expect(k(page, 'c-name')).toHaveValue('');
+  // A related post, then the path back.
+  await page.locator('#preview .sc-block .sc-post').first().click();
+  await expect(comments).toHaveCount(2);
+  await k(page, 'crumb-blog').click();
+  expect(await shown(page)).toBe('blog');
+  expect(errors).toEqual([]);
+});
+
+test('contact: the form says what is missing, sends, and thanks by name', async ({ page }) => {
+  await open(page);
+  await k(page, 'nav-contact').click();
+  await k(page, 'ct-send').click();
+  await expect(page.locator('#preview .sc-form .sc-msg')).toHaveCount(3);
+  await expect(k(page, 'ct-name')).toBeFocused();
+  await k(page, 'ct-name').fill('خالد');
+  await k(page, 'ct-email').fill('khalid@example.com');
+  await k(page, 'ct-message').fill('أريد تصميم بيت بفناء داخلي.');
+  await k(page, 'ct-subject').selectOption('1');
+  await k(page, 'ct-send').click();
+  await expect(page.locator('#preview .sc-form')).toContainText(ar.contact.sending);
+  await expect(page.locator('#preview .sc-done h2')).toHaveText('وصلتنا رسالتك يا خالد');
+  await k(page, 'contact-again').click();
+  await expect(k(page, 'ct-name')).toHaveValue('');
+});
+
+test('the site search finds pages and posts and opens them; Esc closes it', async ({ page }) => {
+  await open(page);
+  await k(page, 'search').click();
+  await expect(page.locator('#preview [role="dialog"]')).toHaveAccessibleName(ar.search.label);
+  await expect(k(page, 'search-q')).toBeFocused();
+  await page.keyboard.type('الفناء');
+  await expect(k(page, 'hit-post-0')).toBeVisible();
+  await k(page, 'hit-post-0').click();
+  expect(await shown(page)).toBe('article');
+  await k(page, 'search').click();
+  await page.keyboard.type('نحن');
+  await k(page, 'hit-about').click();
+  expect(await shown(page)).toBe('about');
+  await k(page, 'search').click();
+  await page.keyboard.type('كلمة غريبة');
+  await expect(page.locator('#preview .sc-results p')).toContainText('كلمة غريبة');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#preview [role="dialog"]')).toHaveCount(0);
+  await expect(k(page, 'search')).toBeFocused();
+});
+
+test('footer: the newsletter checks the email, its links switch pages, and the language key switches the preview', async ({
+  page
+}) => {
+  await open(page);
+  await k(page, 'news-email').fill('x@');
+  await k(page, 'news-send').click();
+  await expect(page.locator('#preview #sc-news-msg')).toHaveText(ar.footer.newsErr);
+  await k(page, 'news-email').fill('x@example.com');
+  await k(page, 'news-email').press('Enter');
+  await expect(page.locator('#preview #sc-news-msg')).toHaveText(ar.footer.newsDone);
+  await k(page, 'foot-0-1').click();
+  expect(await shown(page)).toBe('services');
+  // The site's own language key: the preview turns to English, the page stays.
+  await k(page, 'lang').click();
+  await expect(page.locator('[data-preview-lang="en"]')).toHaveAttribute('aria-checked', 'true');
+  expect(await shown(page)).toBe('services');
+  await expect(h1(page)).toHaveText(en.services.title);
+  await expect(k(page, 'lang')).toHaveText(en.lang[0]);
+});
+
+test('what the user did stays through a new identity', async ({ page }) => {
+  await open(page);
+  await k(page, 'nav-blog').click();
+  await k(page, 'cat-2').click();
+  await page.locator('[data-identity="warm-friendly"]').click();
+  await page.locator('#radius-input').fill('20');
+  expect(await shown(page)).toBe('blog');
+  await expect(k(page, 'cat-2')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('a phone: a drawer holds the pages; pages, the search and the article fit, in both languages', async ({
+  page
+}) => {
+  await open(page, 375, 800);
+  for (const lang of ['ar', 'en']) {
+    await page.locator(`[data-preview-lang="${lang}"]`).click();
+    await expect(k(page, 'nav-home')).toBeHidden();
+    await k(page, 'menu').click();
+    await expect(k(page, 'drawer-home')).toBeFocused();
+    expect([lang, 'drawer', await fits(page)]).toEqual([lang, 'drawer', 0]);
+    await k(page, 'drawer-contact').click();
+    expect(await shown(page)).toBe('contact');
+    await expect(k(page, 'menu')).toBeFocused();
+    await k(page, 'ct-send').click();
+    expect([lang, 'contact', await fits(page)]).toEqual([lang, 'contact', 0]);
+    for (const p of ['home', 'about', 'services', 'blog']) {
+      await page.evaluate(() => window.Hawiya.preview.reset('site'));
+      await k(page, 'menu').click();
+      await k(page, 'drawer-' + p).click();
+      expect([lang, p, await fits(page)]).toEqual([lang, p, 0]);
+    }
+    await k(page, 'post-0').click();
+    expect([lang, 'article', await fits(page)]).toEqual([lang, 'article', 0]);
+    await k(page, 'search').click();
+    expect([lang, 'search', await fits(page)]).toEqual([lang, 'search', 0]);
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => window.Hawiya.preview.reset('site'));
+  }
+});

@@ -1,0 +1,241 @@
+// The landing page example works like a real page (owner's request, 2026-11-30: «as if it were a real
+// experience»; picker/scenes/landing.js): the header's links scroll the window to their sections, the price switch
+// changes the prices, questions open and close, the quotes slide, the sign-up and video dialogs work, the closing
+// email field checks the address, the cookie bar takes an answer, and a drawer holds the links on a phone. What
+// the user did stays through a new identity and the preview's language; the opened states fit a phone.
+'use strict';
+const { test, expect } = require('./stage-test.js');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const { pathToFileURL } = require('url');
+
+const PAGE = pathToFileURL(path.join(__dirname, '../../picker/index.html')).href;
+const context = { self: {} };
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../picker/scenes/landing.js'), 'utf8'), context);
+const T = context.self.Hawiya.scenes.landing.text;
+const ar = T.ar;
+const en = T.en;
+
+function watchErrors(page) {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !/fonts\.googleapis|ERR_|net::|Failed to load resource/.test(m.text())) {
+      errors.push(m.text());
+    }
+  });
+  return errors;
+}
+async function open(page, width = 1440, height = 900) {
+  await page.setViewportSize({ width, height });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.route('https://fonts.googleapis.com/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/css', body: '' })
+  );
+  await page.goto(PAGE);
+  await page.locator('[data-preview-scene="landing"]').click();
+}
+const k = (page, key) => page.locator(`#preview [data-k="${key}"]`);
+const inScene = (page, fn) =>
+  page.locator('#preview').evaluate((host, f) => new Function('root', f)(host.shadowRoot), fn);
+// Nothing of the example (dialogs and drawers included) stands out of its box, nor makes anything scroll sideways.
+const fits = (page) =>
+  page.evaluate(() => {
+    const wrap = document.getElementById('preview').shadowRoot.querySelector('.scene');
+    const box = wrap.getBoundingClientRect();
+    let outside = 0;
+    wrap.querySelectorAll('*').forEach((n) => {
+      const r = n.getBoundingClientRect();
+      if (r.width) outside = Math.max(outside, box.left - r.left, r.right - box.right);
+    });
+    const d = document.documentElement;
+    return Math.round(Math.max(outside, wrap.scrollWidth - wrap.clientWidth, d.scrollWidth - d.clientWidth));
+  });
+
+test('the header links scroll the window to their sections and mark the one chosen; the bar closes', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await k(page, 'nav-1').click();
+  await expect(k(page, 'nav-1')).toHaveAttribute('aria-current', 'true');
+  const where = await inScene(
+    page,
+    "const w = root.host.closest('.stage-window'); const s = root.querySelector('[data-section=\"pricing\"]').getBoundingClientRect(); return { scrolled: w.scrollTop, offset: Math.round(s.top - w.getBoundingClientRect().top) };"
+  );
+  expect(where.scrolled).toBeGreaterThan(300);
+  expect(where.offset).toBeGreaterThanOrEqual(0);
+  expect(where.offset).toBeLessThan(200);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  // The announcement goes away for good.
+  await k(page, 'announce-x').click();
+  await expect(page.locator('#preview .sc-announce')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('the price switch changes the prices; questions open and close; the quotes slide', async ({ page }) => {
+  await open(page);
+  const advanced = page.locator('#preview .sc-plan[data-plan="1"]');
+  await expect(advanced.locator('.sc-price strong')).toHaveText('39');
+  await expect(advanced).toContainText(ar.pricing.yearly);
+  await k(page, 'period-0').click();
+  await expect(k(page, 'period-0')).toHaveAttribute('aria-pressed', 'true');
+  await expect(advanced.locator('.sc-price strong')).toHaveText('49');
+  await expect(advanced).toContainText(ar.pricing.monthly);
+
+  await expect(k(page, 'faq-0')).toHaveAttribute('aria-expanded', 'true');
+  await k(page, 'faq-1').click();
+  await expect(k(page, 'faq-1')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#preview #sc-faq-1')).toHaveText(ar.faq[1][1]);
+  await k(page, 'faq-0').click();
+  await expect(k(page, 'faq-0')).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#preview #sc-faq-0')).toBeHidden();
+
+  const quote = page.locator('#preview .sc-quote blockquote');
+  await expect(quote).toHaveText(ar.quotes[0][0]);
+  await k(page, 'quote-next').click();
+  await expect(quote).toHaveText(ar.quotes[1][0]);
+  await k(page, 'quote-2').click();
+  await expect(quote).toHaveText(ar.quotes[2][0]);
+  await expect(k(page, 'quote-2')).toHaveAttribute('aria-current', 'true');
+  await k(page, 'quote-next').click(); // wraps
+  await expect(quote).toHaveText(ar.quotes[0][0]);
+  await k(page, 'quote-prev').click();
+  await expect(quote).toHaveText(ar.quotes[2][0]);
+});
+
+test('a plan key opens the sign-up with that plan: it checks the fields, creates, welcomes, and gives the focus back', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await k(page, 'plan-1').click();
+  const dialog = page.locator('#preview [role="dialog"]');
+  await expect(dialog).toHaveAccessibleName(ar.signup.title);
+  await expect(k(page, 'su-name')).toBeFocused();
+  await expect(k(page, 'su-plan-1')).toHaveAttribute('aria-pressed', 'true');
+  // Empty: three messages, the focus on the first field.
+  await k(page, 'su-send').click();
+  await expect(dialog.locator('.sc-msg')).toHaveCount(3);
+  await expect(k(page, 'su-name')).toBeFocused();
+  await expect(k(page, 'su-email')).toHaveAttribute('aria-invalid', 'true');
+  // Filled in: «creating», then the welcome with the name and the plan.
+  await k(page, 'su-name').fill('سارة');
+  await k(page, 'su-email').fill('sara@example.com');
+  await k(page, 'su-password').fill('salam-2026');
+  await k(page, 'su-plan-2').click();
+  await k(page, 'su-send').click();
+  await expect(dialog).toContainText(ar.signup.sending);
+  await expect(dialog.locator('.sc-done h3')).toHaveText('أهلًا بك يا سارة!');
+  await expect(dialog).toContainText(ar.pricing.plans[2][0]);
+  await expect(dialog).toContainText('sara@example.com');
+  await k(page, 'su-done').click();
+  await expect(dialog).toHaveCount(0);
+  await expect(k(page, 'plan-1')).toBeFocused();
+  // Esc closes it too.
+  await k(page, 'hero').click();
+  await expect(k(page, 'su-plan-0')).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(k(page, 'hero')).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
+test('«See how it works» plays a video in a dialog: play moves the progress, pause stops it, Esc closes', async ({
+  page
+}) => {
+  await open(page);
+  await k(page, 'watch').click();
+  const dialog = page.locator('#preview [role="dialog"]');
+  await expect(dialog).toHaveAccessibleName(ar.video.title);
+  await expect(k(page, 'video-big')).toBeFocused();
+  const now = () => page.locator('#preview [role="progressbar"]').getAttribute('aria-valuenow');
+  expect(await now()).toBe('0');
+  await k(page, 'video-play').click();
+  await expect(k(page, 'video-play')).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(async () => Number(await now()), { timeout: 5000 }).toBeGreaterThan(2);
+  await k(page, 'video-play').click();
+  const stopped = Number(await now());
+  await page.waitForTimeout(1000);
+  expect(Number(await now())).toBe(stopped);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(k(page, 'watch')).toBeFocused();
+});
+
+test('the closing email field says what is wrong, then that it worked', async ({ page }) => {
+  await open(page);
+  const msg = page.locator('#preview #sc-sub-msg');
+  await k(page, 'sub-send').click();
+  await expect(msg).toHaveText(ar.final.empty);
+  await k(page, 'sub-email').fill('sara@');
+  await k(page, 'sub-email').press('Enter');
+  await expect(msg).toHaveText(ar.final.invalid);
+  await expect(k(page, 'sub-email')).toHaveAttribute('aria-invalid', 'true');
+  await k(page, 'sub-email').fill('sara@example.com');
+  await k(page, 'sub-send').click();
+  await expect(msg).toHaveText(ar.final.done);
+});
+
+test('the cookie bar asks once: choosing opens switches, saving keeps the choice and says so', async ({ page }) => {
+  await open(page);
+  const bar = page.locator('#preview .sc-cookie');
+  await expect(bar).toBeVisible();
+  await k(page, 'cookie-custom').click();
+  await expect(k(page, 'kind-0')).toBeDisabled();
+  await expect(k(page, 'kind-1')).toHaveAttribute('aria-checked', 'false');
+  await k(page, 'kind-1').click();
+  await expect(k(page, 'kind-1')).toHaveAttribute('aria-checked', 'true');
+  await k(page, 'cookie-save').click();
+  await expect(bar).toHaveCount(0);
+  await expect(page.locator('#preview .sc-toast')).toHaveText(ar.cookie.saved);
+  // Gone for good, through a new identity too.
+  await page.locator('[data-identity="warm-friendly"]').click();
+  await expect(bar).toHaveCount(0);
+});
+
+test('what the user did stays through a new identity and the English preview, which has no Arabic left', async ({
+  page
+}) => {
+  await open(page);
+  await k(page, 'period-0').click();
+  await k(page, 'faq-2').click();
+  await k(page, 'quote-next').click();
+  await page.locator('[data-identity="warm-friendly"]').click();
+  await page.locator('[data-preview-lang="en"]').click();
+  await expect(k(page, 'period-0')).toHaveAttribute('aria-pressed', 'true');
+  await expect(k(page, 'faq-2')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#preview .sc-quote blockquote')).toHaveText(en.quotes[1][0]);
+  await expect(page.locator('#preview .sc-plan[data-plan="1"]')).toContainText(en.pricing.monthly);
+  const name = await page.evaluate(() => window.Hawiya.state.identity().name);
+  const text = (await inScene(page, "return root.querySelector('.scene').innerText;")).split(name).join('');
+  expect(text).not.toMatch(/[؀-ۿ]/);
+});
+
+test('a phone: the links fold into a drawer; the drawer and the dialogs fit, in both languages', async ({ page }) => {
+  await open(page, 375, 800);
+  for (const lang of ['ar', 'en']) {
+    await page.locator(`[data-preview-lang="${lang}"]`).click();
+    // The cookie bar first (it covers the bottom of the small window until it is answered).
+    await k(page, 'cookie-custom').click();
+    expect([lang, 'cookie', await fits(page)]).toEqual([lang, 'cookie', 0]);
+    await k(page, 'cookie-save').click();
+    await expect(k(page, 'nav-0')).toBeHidden();
+    await k(page, 'menu').click();
+    await expect(page.locator('#preview .sc-drawer')).toBeVisible();
+    await expect(k(page, 'drawer-0')).toBeFocused();
+    expect([lang, 'drawer', await fits(page)]).toEqual([lang, 'drawer', 0]);
+    await k(page, 'drawer-3').click();
+    await expect(page.locator('#preview .sc-drawer')).toHaveCount(0);
+    await expect(k(page, 'menu')).toBeFocused();
+    await k(page, 'plan-0').click();
+    await k(page, 'su-send').click();
+    expect([lang, 'signup', await fits(page)]).toEqual([lang, 'signup', 0]);
+    await page.keyboard.press('Escape');
+    await k(page, 'watch').click();
+    expect([lang, 'video', await fits(page)]).toEqual([lang, 'video', 0]);
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => window.Hawiya.preview.reset('landing'));
+  }
+});
