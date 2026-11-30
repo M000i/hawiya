@@ -1,7 +1,7 @@
 // Task 2.8 (R-020): the first screen shows the ready identities, each in Arabic and English; one click fills
 // every element with a complete identity that passes the checker, and the preview follows.
 'use strict';
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -41,13 +41,10 @@ test('the first thing shown is the ready identity cards, each with its Arabic an
     const ready = await library(page);
     const cards = page.locator('#identity-list [data-identity]');
     await expect(cards).toHaveCount(ready.length);
-    // First block of the choices after the one-line «project type» (owner's request, 2026-11-30), and visible
-    // without scrolling.
+    // The panel open at the start (the Stage design, 2026-11-30), with its first card in view without scrolling.
     const first = await page.evaluate(() => {
-      const groups = document.querySelectorAll('#controls > .group');
-      return (
-        groups[0].classList.contains('project-type') && groups[1].contains(document.getElementById('identity-list'))
-      );
+      const open = document.querySelector('#controls > .tray-panel:not([hidden])');
+      return open.id === 'panel-identities' && open.contains(document.getElementById('identity-list'));
     });
     expect(first).toBe(true);
     const top = await cards.first().boundingBox();
@@ -108,7 +105,12 @@ test('one click fills all elements with a complete, valid identity and the previ
     if (want) expect(scene.fill).toBe(rgb(want));
     else expect(scene.fill).toBe('rgba(0, 0, 0, 0)'); // transparent: the page shows through
     // The prototype controls follow too.
-    await expect(page.locator(`#fonts input[value="${r.templates.fonts}"]`)).toBeChecked();
+    // (Read from the page: the quick font list is in another panel, and opening it 45 times would only slow this.)
+    const fontChecked = await page.evaluate(
+      (value) => document.querySelector(`#fonts input[value="${value}"]`).checked,
+      r.templates.fonts
+    );
+    expect(fontChecked).toBe(true);
   }
   expect(errors).toEqual([]);
 });

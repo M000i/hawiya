@@ -7,7 +7,7 @@
 // a11y.spec.js: contrast skips #preview, .g-sample and .c-swatch, and heading order skips them too, because the card
 // templates the identities export bring their own heading level (h3) into the preview.
 'use strict';
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -46,8 +46,11 @@ for (const st of STATES) {
     await expect(page.locator('#export-actions')).toBeVisible();
     await expect(page.locator('[data-i18n="gallery.loading"]')).toHaveCount(0);
     if (st.sheet) {
-      await page.locator('#preview-open').click();
-      await expect(page.locator('#preview-wrap')).toHaveAttribute('role', 'dialog');
+      // The description sheet open over the page (the Stage design; the phone-only preview sheet is gone).
+      await page.evaluate(() => window.Hawiya.dock.sheet(true));
+      await expect(page.locator('#sheet')).toBeVisible();
+    } else {
+      await page.evaluate(() => window.Hawiya.dock.sheet(false, true));
     }
     await page.addScriptTag({ path: AXE });
     const problems = await page.evaluate(

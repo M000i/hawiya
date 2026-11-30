@@ -1,7 +1,7 @@
 // Task 2.22 (spec section 6): the tool works with the keyboard alone, every stop shows a focus ring, motion stops
 // with «reduce motion», the tool's own text reaches WCAG AA, and nothing scrolls sideways at 375 px.
 'use strict';
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -74,7 +74,10 @@ test('keyboard only: choose a ready identity, export, and download, with a visib
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-identity="warm-friendly"]')).toHaveAttribute('aria-checked', 'true');
   expect(await page.evaluate(() => window.Hawiya.state.identity().selections.buttons.template)).toBe('button-soft');
-  // On to «Export».
+  // On to «Export»: it is in the sheet that «Describe your choices» in the bar opens (the Stage design).
+  await tabTo(page, (f) => watch(f).id === 'sheet-open');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#sheet-close')).toBeFocused();
   await tabTo(page, (f) => watch(f).id === 'export-btn');
   await page.keyboard.press('Enter');
   await expect(page.locator('html')).toHaveAttribute('data-hawiya-export', 'ready');
@@ -92,17 +95,29 @@ test('every keyboard stop of the whole page shows a focus ring (galleries, guide
 }) => {
   await start(page);
   await openEverything(page);
-  await page.evaluate(() => document.activeElement && document.activeElement.blur());
+  // The Stage design shows one panel at a time: the walk goes round the page once for each panel of the dock, and
+  // once more with the description sheet open.
   const stops = [];
-  for (let i = 0; i < 400; i++) {
-    await page.keyboard.press('Tab');
-    const f = await focused(page);
-    if (!f) continue;
-    if (stops.length > 5 && f.key === stops[0].key) break; // back at the start
-    stops.push(f);
+  for (const where of ['identities', 'color', 'font', 'radius', 'advanced', 'guided', 'saved', 'sheet']) {
+    await page.evaluate((w) => {
+      window.Hawiya.dock.sheet(w === 'sheet', true);
+      if (w !== 'sheet') window.Hawiya.dock.show(w);
+      if (document.activeElement) document.activeElement.blur();
+      window.scrollTo(0, 0);
+    }, where);
+    const round = [];
+    for (let i = 0; i < 400; i++) {
+      await page.keyboard.press('Tab');
+      const f = await focused(page);
+      if (!f) continue;
+      if (round.length > 5 && f.key === round[0].key) break; // back at the start
+      round.push(f);
+    }
+    expect(round.length, where).toBeGreaterThan(5);
+    stops.push(...round);
   }
   // Every single-choice set is one stop (design system step 8: 45 identity cards, every gallery's cards and every
-  // switch each count once), so the walk is shorter than the 80+ stops before; it still crosses the whole page.
+  // switch each count once); the rounds together still cross every control of the page.
   expect(stops.length).toBeGreaterThan(45);
   expect(stops.filter((f) => !f.ring || !f.visible)).toEqual([]);
 });

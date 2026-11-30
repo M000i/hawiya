@@ -3,7 +3,7 @@
 // quiet fill instead of opacity, and in forced colours a pressed item keeps the system's highlight. Notices, alerts
 // and badges (step 7e) say their tone with a fill, an edge and an icon, never a coloured side stripe.
 'use strict';
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const path = require('path');
 const { pathToFileURL } = require('url');
 

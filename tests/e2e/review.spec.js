@@ -1,7 +1,7 @@
 // Task 3.4 (R-061, R-065): the review page shows every template of an element, drafts too, each in the four states
 // (Arabic and English, light and dark); «Approve» changes the library file and the «reviewed» counter rises by one.
 'use strict';
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -401,7 +401,7 @@ test('the review page uses the picker’s shared colours and fonts, light and da
     await page.goto(s.url);
     await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
     expect(await look()).toEqual({
-      page: 'rgb(246, 246, 246)',
+      page: 'rgb(236, 238, 240)',
       text: 'rgb(20, 20, 20)',
       card: 'rgb(255, 255, 255)',
       font: true,

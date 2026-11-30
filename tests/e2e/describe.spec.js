@@ -1,7 +1,7 @@
 // «Describe your choices» (owner's request, 2026-11-30): the last part of the page always shows a text that
 // describes the identity on screen, in the page's language, follows every choice, and copies with one press.
 'use strict';
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const path = require('path');
 const { pathToFileURL } = require('url');
 

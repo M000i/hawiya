@@ -5,6 +5,11 @@
 @layer tokens, reset, base, layout, components, utilities;
 
 @layer layout {
+  /* A control that takes the focus or is scrolled to stops between the pinned stage and the dock, never under them. */
+  :root {
+    scroll-padding-block: var(--pk-size-stage-pad) var(--pk-size-dock-room);
+  }
+
   /* «المنصّة» (owner's choice, 2026-11-30). The bar scrolls away; the stage with the live example stays at the top
      of the screen; the open panel follows in the page's own scroll; the dock floats at the bottom. */
   .top {
@@ -51,16 +56,20 @@
     overflow-y: auto;
   }
 
+  /* (No gap: the notices above the panel are empty most of the time and must then take no room at all.) */
   .layout {
     display: grid;
     justify-items: center;
-    gap: var(--pk-space-3);
     padding-block: var(--pk-space-2) var(--pk-space-4);
     padding-inline: var(--pk-space-5);
   }
 
   .layout > * {
     inline-size: min(var(--pk-size-stage-max), 100%);
+  }
+
+  .layout > .notice:not(:empty) {
+    margin-block-end: var(--pk-space-3);
   }
 
   .controls {
@@ -103,7 +112,7 @@
   .sheet {
     position: fixed;
     z-index: var(--pk-z-sheet);
-    inset-block: var(--pk-space-4);
+    inset-block: var(--pk-size-sheet-top) var(--pk-space-4);
     inset-inline-end: var(--pk-space-4);
     inline-size: min(var(--pk-size-sheet), calc(100% - 2 * var(--pk-space-4)));
     overflow-y: auto;
@@ -119,6 +128,14 @@
     }
     .stage-window {
       block-size: var(--pk-size-stage-narrow);
+    }
+    /* The bar: the name and the two keys on one line, the project type on the next. */
+    .type-row {
+      order: 3;
+      flex: 1 1 100%;
+    }
+    .type-select {
+      flex: 1;
     }
     .dock {
       inset-block-end: var(--pk-space-2);

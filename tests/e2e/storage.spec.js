@@ -1,7 +1,8 @@
 // Task 2.5 (R-031): choices survive closing the browser; saved identities open and update; storage problems
 // never lose work or block export.
 'use strict';
-const { test, expect, chromium } = require('@playwright/test');
+const { chromium } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');

@@ -2,7 +2,7 @@
 // System"): light and dark each take the design system's values (step 7a), and in dark the tool's own text
 // still reaches WCAG AA in both languages. The preview keeps its own light/dark switch.
 'use strict';
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -22,14 +22,14 @@ const grounds = (page) =>
     scheme: getComputedStyle(document.documentElement).colorScheme,
     page: getComputedStyle(document.body).backgroundColor,
     text: getComputedStyle(document.body).color,
-    group: getComputedStyle(document.querySelector('.group')).backgroundColor
+    group: getComputedStyle(document.querySelector('.tray-panel:not([hidden])')).backgroundColor
   }));
 
 test('the page follows the device: light stays light, dark turns dark', async ({ page }) => {
   await start(page, 'light');
   expect(await grounds(page)).toEqual({
     scheme: 'light dark',
-    page: 'rgb(246, 246, 246)',
+    page: 'rgb(236, 238, 240)',
     text: 'rgb(20, 20, 20)',
     group: 'rgb(255, 255, 255)'
   });

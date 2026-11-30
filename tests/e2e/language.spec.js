@@ -1,6 +1,6 @@
 // Task 2.3 (R-032, R-034): the language key flips every text and the direction, and the page says where fonts come from.
 'use strict';
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const fill = require('./fill');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -27,8 +27,11 @@ function watchErrors(page) {
 // names in the other language are left out too.
 async function visibleText(page) {
   return page.evaluate(() => {
+    // The identity's own name is the user's content, shown under the stage as it was written.
     const skip = [
       document.getElementById('lang-toggle'),
+      document.getElementById('stage-name'),
+      ...document.querySelectorAll('[data-dock-value]'), // the dock's values: a name, a hex code, a font, a size
       ...document.querySelectorAll('.identity-name, .identity-name-en')
     ];
     skip.forEach((n) => (n.hidden = true));
@@ -50,7 +53,7 @@ test('opens in Arabic, right to left, with the fonts notice visible', async ({ p
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page).toHaveTitle(ar['app.title']);
-  await expect(page.locator('header .top h1')).toHaveText(ar['app.name']);
+  await expect(page.locator('header.top h1')).toHaveText(ar['app.name']);
   const notice = page.locator('#fonts-notice');
   await expect(notice).toBeVisible();
   await expect(notice).toHaveText(ar['notice.fonts']);
@@ -63,11 +66,11 @@ test('opens in Arabic, right to left, with the fonts notice visible', async ({ p
 test('the language key flips every text and the direction, and back', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto(PAGE);
-  const controlsBox = () => page.locator('#controls').boundingBox();
-  const previewBox = () => page.locator('.preview-wrap').boundingBox();
+  // The dock reads in the page's direction: its first tab is on the right in Arabic, on the left in English.
+  const firstTabX = async () => (await page.locator('#tab-identities').boundingBox()).x;
+  const lastTabX = async () => (await page.locator('#tab-saved').boundingBox()).x;
 
-  // Arabic: the choices column is on the right of the preview.
-  expect((await controlsBox()).x).toBeGreaterThan((await previewBox()).x);
+  expect(await firstTabX()).toBeGreaterThan(await lastTabX());
   const toggle = page.locator('#lang-toggle');
   await expect(toggle).toHaveText('English');
   await expect(toggle).toHaveAttribute('lang', 'en');
@@ -93,8 +96,8 @@ test('the language key flips every text and the direction, and back', async ({ p
   await expect(toggle).toHaveText('العربية');
   await expect(toggle).toHaveAttribute('lang', 'ar');
   await expect(toggle).toHaveAccessibleName('العربية');
-  // English: the choices column moves to the left.
-  expect((await controlsBox()).x).toBeLessThan((await previewBox()).x);
+  // English: the dock runs left to right.
+  expect(await firstTabX()).toBeLessThan(await lastTabX());
 
   await toggle.click();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
@@ -127,7 +130,7 @@ test('the chosen language is remembered after a reload', async ({ page }) => {
   await page.locator('#lang-toggle').click();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.locator('header .top h1')).toHaveText(en['app.name']);
+  await expect(page.locator('header.top h1')).toHaveText(en['app.name']);
 });
 
 test('export messages and buttons follow the language, even after they are shown', async ({ page }) => {

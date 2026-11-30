@@ -2,7 +2,7 @@
 // the project language decides which fonts show; offline, the system font is used with a notice; cards show
 // the pair's size adjustment and the numerals font.
 'use strict';
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const fill = require('./fill');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -68,13 +68,19 @@ async function openFonts(page) {
 }
 
 test('a font is requested from Google Fonts only when its card comes on screen', async ({ page }) => {
-  await page.setViewportSize({ width: 1100, height: 600 });
+  // A short window: the stage is not pinned there (the Stage design), so the gallery starts below the first screen.
+  await page.setViewportSize({ width: 1100, height: 480 });
   const errors = watchErrors(page);
   const families = await recordFonts(page);
   await page.goto(PAGE);
   // At start: the chosen font (for the preview) and the quick list cards on screen; never the gallery's others.
   await expect.poll(() => families.includes('IBM Plex Sans Arabic')).toBe(true);
-  await openFonts(page);
+  // Opened from the page's own script, so the window does not scroll down to the gallery's key.
+  await page.evaluate(() => {
+    window.Hawiya.dock.show('advanced');
+    document.querySelector('[data-element="fonts"] > .g-toggle').click();
+  });
+  await expect(panel(page).locator('[data-project-lang]')).toHaveCount(3);
   const kufi = panel(page).locator('[data-template="font-noto-kufi-arabic"]');
   await expect(kufi).toBeAttached();
   const onScreen = await kufi.evaluate((n) => {

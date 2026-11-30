@@ -1,6 +1,6 @@
 // The ready identities are ordered for the project the agent read (picker/js/core/fit.js), with the reasons.
 'use strict';
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const path = require('path');
 const { pathToFileURL } = require('url');
 

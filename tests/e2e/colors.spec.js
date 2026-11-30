@@ -1,7 +1,7 @@
 // Task 2.10 (R-041, R-023): one typed color (or a ready palette) generates the ramps, neutrals and status colors;
 // the session's brand colors come first.
 'use strict';
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const path = require('path');
 const { pathToFileURL } = require('url');
 

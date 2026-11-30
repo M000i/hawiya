@@ -3,7 +3,7 @@
 // (on the Arabic page ArrowLeft is next), Home and End go to the ends, disabled options are skipped, and the ready
 // identities move only the focus, since choosing one replaces every choice.
 'use strict';
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const path = require('path');
 const { pathToFileURL } = require('url');
 

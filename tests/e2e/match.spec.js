@@ -1,7 +1,7 @@
 // Task 2.17 (R-025, R-033): «Suits your choices» marks the template that best matches the other choices (and
 // the session's tags when there is a session); it follows every change and the interface language.
 'use strict';
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const path = require('path');
 const { pathToFileURL } = require('url');
 

@@ -1,7 +1,7 @@
 // Task 2.18 (R-024, AC-16): «Fill the rest for me» shows after two choices, fills every other element within the
 // blocking rules, marks the filled ones, and gives the same result as the core module for the same choices.
 'use strict';
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const fill = require('./fill');
 const path = require('path');
 const { pathToFileURL } = require('url');

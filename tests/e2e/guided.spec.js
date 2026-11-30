@@ -2,7 +2,7 @@
 // the rest is derived; the result is a complete identity with motion, numerals and calendar; detailed choice is
 // reachable at any moment.
 'use strict';
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const fill = require('./fill');
 const path = require('path');
 const { pathToFileURL } = require('url');

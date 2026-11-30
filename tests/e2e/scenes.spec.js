@@ -1,7 +1,7 @@
 // Task 2.7 (R-028, R-034): the four scenes work in Arabic/English × light/dark, without errors or horizontal
 // scrolling, follow every choice, and the mobile scene carries the "approximate" label.
 'use strict';
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const path = require('path');
 const { pathToFileURL } = require('url');
 

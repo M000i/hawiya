@@ -13,6 +13,7 @@
  *
  *   dock.show(name)   opens that panel (other modules call it before moving the focus into a panel)
  *   dock.current()    the open panel's name
+ *   dock.sheet(on [, quiet])   opens or closes the description sheet; quiet leaves the focus where it is
  */
 (function () {
   'use strict';
@@ -74,17 +75,24 @@
     els.glow.style.backgroundColor = id.tokens.color.light.primary;
   }
 
+  /* The pinned stage's height, for the page's scroll padding (picker.css): 0 where the stage is not pinned. */
+  function syncPad() {
+    var pinned = getComputedStyle(els.wrap).position === 'sticky';
+    document.documentElement.style.setProperty('--pk-size-stage-pad', (pinned ? els.wrap.offsetHeight : 0) + 'px');
+  }
+
   /* ---------- the description sheet ---------- */
 
   function sheetOpen() {
     return !els.sheet.hidden;
   }
 
-  function setSheet(on) {
+  /* quiet: the focus stays where it is (a script opens or closes the sheet, not the user's own key). */
+  function setSheet(on, quiet) {
     if (on === sheetOpen()) return;
     els.sheet.hidden = !on;
     els.sheetOpen.setAttribute('aria-expanded', on ? 'true' : 'false');
-    document.body.classList.toggle('sheet-on', on);
+    if (quiet) return;
     if (on) els.sheetClose.focus();
     else els.sheetOpen.focus({ preventScroll: true });
   }
@@ -93,6 +101,7 @@
     els.dock = document.getElementById('dock');
     els.name = document.getElementById('stage-name');
     els.glow = document.getElementById('stage-glow');
+    els.wrap = document.getElementById('preview-wrap');
     els.sheet = document.getElementById('sheet');
     els.sheetOpen = document.getElementById('sheet-open');
     els.sheetClose = document.getElementById('sheet-close');
@@ -118,8 +127,11 @@
     });
     document.addEventListener('hawiya:state', sync);
     document.addEventListener('hawiya:lang', sync);
+    window.addEventListener('resize', syncPad);
+    if (window.ResizeObserver) new window.ResizeObserver(syncPad).observe(els.wrap);
     show(open);
     sync();
+    syncPad();
   }
 
   H.dock = {

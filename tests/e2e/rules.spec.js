@@ -1,7 +1,7 @@
 // Task 2.16 (R-026, R-027): a choice that breaks a blocking rule is not applied; the page says why and offers
 // the suggested color; a warning shows with «Ignore»; messages in both languages.
 'use strict';
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const fill = require('./fill');
 const path = require('path');
 const { pathToFileURL } = require('url');

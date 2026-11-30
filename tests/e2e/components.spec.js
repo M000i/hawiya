@@ -1,7 +1,7 @@
 // Task 2.13 (R-048, R-049, R-042, R-051, R-023): button and card cards draw their real recipe in the current
 // identity's colors; the chosen recipe reaches every scene; modes and direction are simple settings.
 'use strict';
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const path = require('path');
 const { pathToFileURL } = require('url');
 

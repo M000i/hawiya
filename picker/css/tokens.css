@@ -138,6 +138,9 @@
     --pk-size-dock-tab: 6.5rem;
     --pk-size-dock-tab-narrow: 5.25rem;
     --pk-size-sheet: 26rem;
+    --pk-size-sheet-top: 4.5rem;
+    /* The pinned stage's height, kept by dock.js: what scrolls into view stops under it, not behind it */
+    --pk-size-stage-pad: 0px;
     --pk-size-glow-blur: 80px;
     --pk-size-card-min: 15rem;
     /* Motion: quick state changes, the slower floor light; one ease-out curve */

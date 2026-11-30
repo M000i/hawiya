@@ -1,7 +1,7 @@
 // Task 3.11 (R-048): every button of the library, drafts too, drawn from its recipe in the colors of a real identity,
 // in its four states (hover, pressed, keyboard focus, disabled): each state shows, and nothing errors.
 'use strict';
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const fs = require('fs');
 const path = require('path');
 

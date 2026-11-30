@@ -2,7 +2,7 @@
 // type's examples. «Not decided yet» (the start) shows them all. The choice is the identity's project type, kept
 // in the draft and in saved identities, and said in the description text.
 'use strict';
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const path = require('path');
 const { pathToFileURL } = require('url');
 

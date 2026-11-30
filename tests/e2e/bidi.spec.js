@@ -2,7 +2,7 @@
 // value put into a sentence is isolated (FSI…PDI), so «#0045DA» or a Latin file name keeps its own direction in an
 // Arabic sentence; a list isolates each item, so it reads in order; counts take their plural form (Arabic has six).
 'use strict';
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const path = require('path');
 const { pathToFileURL } = require('url');
 

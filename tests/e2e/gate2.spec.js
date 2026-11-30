@@ -2,7 +2,7 @@
 // refusal never brings back old choices; an export says which elements the user did not decide; a refused quick
 // color shows the identity again; a library recipe outside the allow-list never runs in the page.
 'use strict';
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const path = require('path');
 const { pathToFileURL } = require('url');
 

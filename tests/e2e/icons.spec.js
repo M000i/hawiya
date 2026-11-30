@@ -1,7 +1,7 @@
 // Task 2.12 (R-047, R-093): icon sets, weights, fills and containers; 12–16 embedded sample icons per card with no
 // request to the internet; arrows mirror in Arabic, check and clock never do.
 'use strict';
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const path = require('path');
 const { pathToFileURL } = require('url');
 

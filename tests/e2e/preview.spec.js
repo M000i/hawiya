@@ -1,7 +1,7 @@
 // Task 2.6 (R-028, R-029): the landing scene follows every choice at once, in Arabic/English × light/dark,
 // and its styles never mix with the tool's.
 'use strict';
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -189,9 +189,10 @@ test('the preview frame is the tool’s: one edge for every identity, light and 
   );
   const frame = () =>
     page.evaluate(() => {
+      // The stage's window is the frame (the Stage design): it draws the edge and the corner, and clips the scene.
       const host = document.getElementById('preview');
       const wrap = host.shadowRoot.querySelector('.scene');
-      const h = getComputedStyle(host);
+      const h = getComputedStyle(document.getElementById('stage-window'));
       return {
         edge: h.borderTopColor,
         width: h.borderTopWidth,
@@ -215,7 +216,7 @@ test('the preview frame is the tool’s: one edge for every identity, light and 
           scheme,
           i,
           mode,
-          { edge, width: '1px', corner: '12px', clips: 'hidden', sceneEdge: '0px', sceneScheme: mode }
+          { edge, width: '1px', corner: '18px', clips: 'auto', sceneEdge: '0px', sceneScheme: mode }
         ]);
       }
     }

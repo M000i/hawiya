@@ -3,7 +3,7 @@
 // «Download» (hawiya-design.zip with the six). A failing server leaves the alternatives and the choices; a failing
 // clipboard shows the text for copying by hand.
 'use strict';
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');

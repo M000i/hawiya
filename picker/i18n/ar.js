@@ -38,6 +38,7 @@
   'dock.advanced': 'كل العناصر',
   'dock.guided': 'اختر معي',
   'dock.saved': 'هوياتي',
+  'sheet.label': 'الوصف والتصدير',
   'sheet.open': 'وصف اختياراتك',
   'sheet.close': 'إغلاق',
   'identity.title': 'الهويات الجاهزة',

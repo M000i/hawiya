@@ -2,7 +2,7 @@
 // is requested only when it is first opened (or when the identity needs it); numeric elements are chosen from
 // cards and adjusted with sliders that change the preview.
 'use strict';
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const fill = require('./fill');

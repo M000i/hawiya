@@ -1,11 +1,11 @@
 // A fingerprint of how the tool's own page looks: the computed style of every element outside the preview's shadow
-// roots, in five states (both languages, wide and narrow, the narrow preview sheet open), everything opened.
+// roots, in five states (both languages, wide and narrow, the description sheet open on a phone), everything opened.
 // A step that must not change the look keeps every fingerprint the same (design system "Hawiya Design System",
 // section Migration). A step that changes the look on purpose updates them, after the owner agreed:
 //   npx playwright test ui-style --update-snapshots
 // Each run also writes the full style text to test-results/, to compare two runs line by line.
 'use strict';
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
@@ -117,8 +117,11 @@ for (const st of STATES) {
     // Every opened gallery has finished loading its cards (gallery.js shows a loading note until then).
     await expect(page.locator('[data-i18n="gallery.loading"]')).toHaveCount(0);
     if (st.sheet) {
-      await page.locator('#preview-open').click();
-      await expect(page.locator('#preview-wrap')).toHaveAttribute('role', 'dialog');
+      // The description sheet open over the page (the Stage design; the phone-only preview sheet is gone).
+      await page.evaluate(() => window.Hawiya.dock.sheet(true));
+      await expect(page.locator('#sheet')).toBeVisible();
+    } else {
+      await page.evaluate(() => window.Hawiya.dock.sheet(false, true));
     }
     // body only: the font links fonts.js adds to head arrive in an order that depends on timing.
     const text = await page.evaluate((props) => {

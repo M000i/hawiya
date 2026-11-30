@@ -2,7 +2,7 @@
 // in the four states (Arabic and English, light and dark), at the narrowest width the landing scene gives a card:
 // nothing errors, nothing overflows, the colors are the identity's for that mode, and a side edge follows the direction.
 'use strict';
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const fs = require('fs');
 const path = require('path');
 

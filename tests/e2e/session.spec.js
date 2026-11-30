@@ -1,7 +1,7 @@
 // Task 2.20 (R-033, R-003): the session is read from the save server, else from the end of the link; it is checked
 // against the session schema; missing or damaged → defaults with a notice; nothing from it reaches the page as text.
 'use strict';
-const { test, expect } = require('@playwright/test');
+const { test, expect } = require('./stage-test.js');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
