@@ -2,8 +2,10 @@
  * «Project type» (owner's request, 2026-11-30): what the user builds (a website, a web app, a mobile app, a desktop
  * app, a browser extension, ...). The choice is the identity's project type (choices.project.type); «Not decided
  * yet» leaves it unset (the identity then names its default, web-app, but nothing says the user chose it).
- * The preview shows only the examples of the chosen type: the other scene keys are hidden, and the scene on screen
- * moves to the type's first example when it is not one of them. Not decided: every example, as before.
+ * The preview shows only the examples of the chosen type: the other scene keys are hidden. Opening the page and
+ * choosing a type (here or in the welcome question) show its first example; other changes (a ready identity) move the
+ * scene on screen to that first example only when the scene is not one of its examples. Not decided: every example,
+ * as before.
  * One compact list (a native select) at the top, so the ready identities stay on the first screen.
  * Browser only: loads after state.js, preview.js and app.js (the scene keys are wired there).
  */
@@ -49,6 +51,13 @@
       if (value) c.project.type = value;
       else delete c.project.type;
     }, 'auto');
+    openFirst(value);
+  }
+
+  // The type's own example first (owner, 2026-11-30: «Website» opened on the landing page, not on the site).
+  function openFirst(type) {
+    var list = scenesFor(type);
+    if (list && H.preview.scene() !== list[0]) H.preview.setScene(list[0]);
   }
 
   function scenesFor(type) {
@@ -85,6 +94,7 @@
     });
     document.addEventListener('hawiya:state', sync);
     sync();
+    openFirst(chosen());
   }
 
   // welcome.js asks the same question on the first visit, with these options and this choice.

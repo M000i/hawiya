@@ -1,7 +1,8 @@
 // The landing page example works like a real page (owner's request, 2026-11-30: «as if it were a real
 // experience»; picker/scenes/landing.js): the header's links scroll the window to their sections, the price switch
 // changes the prices, questions open and close, the quotes slide, the sign-up and video dialogs work, the closing
-// email field checks the address, the cookie bar takes an answer, and a drawer holds the links on a phone. What
+// email field checks the address, the cookie bar rises after a little scroll and takes an answer, and a drawer
+// holds the links on a phone. What
 // the user did stays through a new identity and the preview's language; the opened states fit a phone.
 'use strict';
 const { test, expect } = require('./stage-test.js');
@@ -37,6 +38,8 @@ async function open(page, width = 1440, height = 900) {
   await page.locator('[data-preview-scene="landing"]').click();
 }
 const k = (page, key) => page.locator(`#preview [data-k="${key}"]`);
+// The visitor scrolls the example's window a little (the cookie bar waits for it).
+const scrollALittle = (page) => page.locator('#stage-window').evaluate((w) => (w.scrollTop = 160));
 const inScene = (page, fn) =>
   page.locator('#preview').evaluate((host, f) => new Function('root', f)(host.shadowRoot), fn);
 // Nothing of the example (dialogs and drawers included) stands out of its box, nor makes anything scroll sideways.
@@ -178,9 +181,17 @@ test('the closing email field says what is wrong, then that it worked', async ({
   await expect(msg).toHaveText(ar.final.done);
 });
 
-test('the cookie bar asks once: choosing opens switches, saving keeps the choice and says so', async ({ page }) => {
+test('the cookie bar waits for a little scroll, then asks once: choosing opens switches, saving keeps the choice', async ({
+  page
+}) => {
   await open(page);
   const bar = page.locator('#preview .sc-cookie');
+  // The example opens with nothing over it; a new identity does not bring the bar either.
+  await expect(page.locator('#preview .sc-landing')).toBeVisible();
+  await expect(bar).toHaveCount(0);
+  await page.locator('[data-identity="warm-friendly"]').click();
+  await expect(bar).toHaveCount(0);
+  await scrollALittle(page);
   await expect(bar).toBeVisible();
   await k(page, 'cookie-custom').click();
   await expect(k(page, 'kind-0')).toBeDisabled();
@@ -191,7 +202,7 @@ test('the cookie bar asks once: choosing opens switches, saving keeps the choice
   await expect(bar).toHaveCount(0);
   await expect(page.locator('#preview .sc-toast')).toHaveText(ar.cookie.saved);
   // Gone for good, through a new identity too.
-  await page.locator('[data-identity="warm-friendly"]').click();
+  await page.locator('[data-identity="calm-corporate"]').click();
   await expect(bar).toHaveCount(0);
 });
 
@@ -217,7 +228,9 @@ test('a phone: the links fold into a drawer; the drawer and the dialogs fit, in 
   await open(page, 375, 800);
   for (const lang of ['ar', 'en']) {
     await page.locator(`[data-preview-lang="${lang}"]`).click();
-    // The cookie bar first (it covers the bottom of the small window until it is answered).
+    // Nothing covers the small window when the example opens; the cookie bar rises after a little scroll.
+    await expect(page.locator('#preview .sc-cookie')).toHaveCount(0);
+    await scrollALittle(page);
     await k(page, 'cookie-custom').click();
     expect([lang, 'cookie', await fits(page)]).toEqual([lang, 'cookie', 0]);
     await k(page, 'cookie-save').click();

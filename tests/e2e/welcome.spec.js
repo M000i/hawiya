@@ -105,6 +105,14 @@ test('the first visit asks the project type before anything else, in a dialog th
   expect(errors).toEqual([]);
 });
 
+test('a website opens on its first example, the multi-page site, not on the landing page', async ({ page }) => {
+  await open(page);
+  await option(page, 'website').click();
+  await expect(dialog(page)).toHaveCount(0);
+  expect(await shownScenes(page)).toEqual(['site', 'landing', 'form']);
+  expect(await page.evaluate(() => window.Hawiya.preview.scene())).toBe('site');
+});
+
 test('choosing a type opens the page on its examples, points at the bar list, and is not asked again', async ({
   page
 }) => {

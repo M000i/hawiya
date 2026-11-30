@@ -61,14 +61,15 @@ test('at the start nothing is decided: every example shows and the description n
   expect(errors).toEqual([]);
 });
 
-test('each type shows only its own examples, and the preview moves to one of them', async ({ page }) => {
+test('each type shows only its own examples, and the preview opens on its first one', async ({ page }) => {
   const errors = watchErrors(page);
   await open(page);
   for (const [value, scenes] of Object.entries(SCENES)) {
     await choose(page, value);
     await expect(list(page)).toHaveValue(value);
     expect(await shownScenes(page), value).toEqual(scenes);
-    expect(scenes, value).toContain(await scene(page));
+    if (value) expect(await scene(page), value).toBe(scenes[0]);
+    else expect(scenes, value).toContain(await scene(page));
     expect(await type(page), value).toBe(value || 'web-app');
   }
   // Within a type the user can still move between its examples.
@@ -76,6 +77,17 @@ test('each type shows only its own examples, and the preview moves to one of the
   await page.locator('[data-preview-scene="form"]').click();
   expect(await scene(page)).toBe('form');
   expect(errors).toEqual([]);
+});
+
+test('a website opens on the multi-page site, also when the page is opened again', async ({ page }) => {
+  await open(page);
+  await choose(page, 'website');
+  expect(await scene(page)).toBe('site');
+  await page.locator('[data-preview-scene="landing"]').click();
+  expect(await scene(page)).toBe('landing');
+  await page.reload();
+  await expect(list(page)).toHaveValue('website');
+  expect(await scene(page)).toBe('site');
 });
 
 test('the type is said in the description, survives a reload and a ready identity, and is saved', async ({ page }) => {

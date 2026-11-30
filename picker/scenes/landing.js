@@ -8,7 +8,9 @@
  * the header key, the hero key and the plan keys open a sign-up dialog (the plan chosen from the key pressed,
  * validation, a short «creating» state, then a welcome); customer logos, feature cards, numbers, steps; customer
  * quotes in a slider; prices whose monthly / yearly switch changes them; questions that open and close; the closing
- * email field that checks the address; the footer; and a cookie bar on the first visit (accept, decline, or choose).
+ * email field that checks the address; the footer; and a cookie bar (accept, decline, or choose) that rises once the
+ * visitor scrolls a little, so it never hides the page when the example opens (owner, 2026-11-30: on a phone's small
+ * window it covered almost all of it).
  *
  * The text below is sample content of the product being designed, in both preview languages; it is not the tool's
  * own interface text (that lives in picker/i18n/). The scene builds its DOM with createElement and textContent only;
@@ -387,7 +389,7 @@
       faq: [true, false, false, false],
       quote: 0,
       sub: { email: '', status: null },
-      cookie: 'ask', // 'ask' | 'custom' | 'done'
+      cookie: 'wait', // 'wait' (until the visitor scrolls a little) | 'ask' | 'custom' | 'done'
       cookieKinds: [true, false, false],
       toast: null,
       toastId: 0
@@ -403,7 +405,9 @@
     '@keyframes sc-in-rtl { from { transform: translateX(100%); } }',
     '@keyframes sc-in-ltr { from { transform: translateX(-100%); } }',
     '@keyframes sc-spin { to { transform: rotate(360deg); } }',
-    '.sc-landing { display: grid; grid-template-columns: minmax(0, 1fr); }',
+    '.sc-landing { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }',
+    // A mark a little more than one window down: when it comes into view the visitor has scrolled, and the cookie bar rises.
+    '.sc-watch { position: absolute; inset-inline-start: 0; inset-block-start: calc(var(--sc-view) + 4rem); inline-size: 1px; block-size: 1px; pointer-events: none; }',
     // The announcement bar.
     '.sc-announce { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-1) var(--space-2); padding-block: var(--space-2); padding-inline: var(--space-4) var(--space-7); color: var(--color-on-primary); background: var(--color-primary); font-size: var(--sc-small); text-align: center; }',
     '.sc-announce b { padding-inline: var(--space-2); border-radius: var(--radius-full); background: color-mix(in srgb, var(--color-on-primary) 20%, transparent); }',
@@ -626,6 +630,9 @@
     '  .sc-dialog-body { padding: var(--space-3); }',
     '}'
   ].join('\n');
+
+  // The watch for the first scroll of the example on screen (one at a time: each drawing starts a new one).
+  var watcher = null;
 
   function render(ctx) {
     var T = TEXT[ctx.lang] || TEXT.ar;
@@ -1384,9 +1391,33 @@
     }
 
     // The cookie bar (only where the example can be used: not on the library review page) and the toast.
+    // It waits until the visitor scrolls a little (a browser without IntersectionObserver shows it at once).
+    if (watcher) watcher.disconnect();
+    watcher = null;
+    var waiting = S.cookie === 'wait' && typeof IntersectionObserver === 'function';
+    if (ctx.live && waiting) {
+      var mark = el('span', 'sc-watch');
+      mark.setAttribute('aria-hidden', 'true');
+      root.appendChild(mark);
+      var seen = new IntersectionObserver(function (entries) {
+        if (
+          !mark.isConnected ||
+          !entries.some(function (e) {
+            return e.isIntersecting;
+          })
+        )
+          return;
+        seen.disconnect();
+        ctx.set(function (s) {
+          if (s.cookie === 'wait') s.cookie = 'ask';
+        });
+      });
+      seen.observe(mark);
+      watcher = seen;
+    }
     var bottom = el('div', 'sc-bottom');
     // It waits under an open dialog or drawer, as on a real site.
-    if (ctx.live && S.cookie !== 'done' && !S.dialog && !S.drawer) {
+    if (ctx.live && !waiting && S.cookie !== 'done' && !S.dialog && !S.drawer) {
       var C = T.cookie;
       var cb = el('div', 'sc-cookie');
       cb.setAttribute('role', 'region');
