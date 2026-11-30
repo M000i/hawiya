@@ -32,7 +32,8 @@ const UI = [
   'picker/js/ui/rules-ui.js',
   'picker/js/ui/autofill-ui.js',
   'picker/js/ui/session.js',
-  'picker/js/ui/guided.js'
+  'picker/js/ui/guided.js',
+  'picker/js/ui/describe-ui.js'
 ];
 
 test('Arabic and English have the same keys, non-empty texts and the same placeholders', () => {
@@ -91,6 +92,9 @@ test('every key the page uses exists, and every key is used', () => {
       for (const m of src.matchAll(/\[\['?([a-zA-Z]+)'|\['([a-zA-Z]+)'(?:,|\])/g)) used.add('export.' + (m[1] || m[2]));
   }
   used.add('app.title'); // set as the document title by i18n.js
+  // describe.js writes every key it reads in full, mostly in its tables of values.
+  for (const m of read('picker/js/core/describe.js').matchAll(/'((?:describe|element|export)\.[a-zA-Z.]*[a-zA-Z])'/g))
+    used.add(m[1]);
   const missing = [...used].filter((k) => !(k in ar));
   assert.deepEqual(missing, [], 'keys used but not defined');
   const unused = Object.keys(ar).filter((k) => !used.has(k));

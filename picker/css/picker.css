@@ -559,6 +559,23 @@
     text-align: start;
   }
 
+  /* «Describe your choices»: the text to copy, in the page's own font so it reads as prose. */
+  .describe-text {
+    display: block;
+    inline-size: 100%;
+    min-block-size: var(--pk-size-copy-min);
+    margin-block: var(--pk-space-3);
+    padding-block: var(--pk-space-2);
+    padding-inline: var(--pk-space-3);
+    font: inherit;
+    font-size: var(--pk-font-size-sm);
+    line-height: 1.7;
+    border: var(--pk-border-hairline) solid var(--pk-color-control-border);
+    border-radius: var(--pk-radius-md);
+    resize: vertical;
+    text-align: start;
+  }
+
   .preview-wrap h2 {
     margin: 0 0 var(--pk-space-2);
     font-size: var(--pk-font-size-base);

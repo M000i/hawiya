@@ -141,6 +141,21 @@
             ></textarea>
           </div>
         </section>
+
+        <!-- The text that describes the identity on screen, to copy into an AI builder (describe-ui.js). -->
+        <section class="group describe" aria-labelledby="describe-title">
+          <h2 id="describe-title" data-i18n="describe.title"></h2>
+          <p class="note" data-i18n="describe.lead"></p>
+          <textarea
+            id="describe-text"
+            class="describe-text"
+            readonly
+            rows="14"
+            data-i18n-attr="aria-label:describe.textLabel"
+          ></textarea>
+          <button type="button" id="describe-copy" class="export-btn" data-i18n="describe.copy"></button>
+          <p id="describe-status" class="note" role="status" aria-live="polite"></p>
+        </section>
       </form>
 
       <section class="preview-wrap" id="preview-wrap" aria-labelledby="preview-title">
@@ -256,6 +271,7 @@
     <script src="js/core/bundle.js"></script>
     <script src="js/core/zip.js"></script>
     <script src="js/core/export-format.js"></script>
+    <script src="js/core/describe.js"></script>
     <script src="scenes/landing.js"></script>
     <script src="scenes/dashboard.js"></script>
     <script src="scenes/form.js"></script>
@@ -277,5 +293,6 @@
     <script src="js/ui/guided.js"></script>
     <script src="js/ui/app.js"></script>
     <script src="js/ui/export.js"></script>
+    <script src="js/ui/describe-ui.js"></script>
   </body>
 </html>

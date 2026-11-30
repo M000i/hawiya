@@ -1,0 +1,297 @@
+/*
+ * The description of the chosen identity, as plain text to copy into an AI builder (owner's request, 2026-11-30).
+ * Browser: window.Hawiya.describe; Node: require.
+ *
+ *   text(identity, dict, templateName) -> the description, one line per fact, in the language of `dict`
+ *     identity      a resolved identity (identity.schema.json), e.g. Hawiya.state.identity()
+ *     dict          an interface dictionary (picker/i18n/ar.js or en.js); its 'describe.*' and 'element.*' texts
+ *     templateName  function (element, id) -> the template's name in that language, or null when unknown
+ *
+ * Every word comes from the dictionary; this file adds only punctuation that both languages share (": ", "- ",
+ * parentheses) and the values themselves (hex colors, px sizes, CSS shadows), which read the same in both.
+ * Placeholders are filled as written, with no direction marks, so the copied text pastes cleanly anywhere.
+ * Every key below is written out in full, so tests/i18n.test.js can see that each one exists and is used.
+ */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  } else {
+    root.Hawiya = root.Hawiya || {};
+    root.Hawiya.describe = api;
+  }
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var hasOwn = Function.prototype.call.bind(Object.prototype.hasOwnProperty);
+
+  var ELEMENT = {
+    colors: 'element.colors',
+    modes: 'element.modes',
+    fonts: 'element.fonts',
+    'type-scale': 'element.typeScale',
+    radius: 'element.radius',
+    shadows: 'element.shadows',
+    icons: 'element.icons',
+    buttons: 'element.buttons',
+    cards: 'element.cards',
+    spacing: 'element.spacing',
+    direction: 'element.direction'
+  };
+  var TYPE = {
+    landing: 'describe.type.landing',
+    website: 'describe.type.website',
+    'web-app': 'describe.type.webApp',
+    dashboard: 'describe.type.dashboard',
+    'html-page': 'describe.type.htmlPage'
+  };
+  var LANGUAGE = { ar: 'describe.language.ar', en: 'describe.language.en', 'ar+en': 'describe.language.both' };
+  var DIRECTION = { rtl: 'describe.direction.rtl', ltr: 'describe.direction.ltr', both: 'describe.direction.both' };
+  var ROLE = {
+    primary: 'describe.role.primary',
+    onPrimary: 'describe.role.onPrimary',
+    secondary: 'describe.role.secondary',
+    onSecondary: 'describe.role.onSecondary',
+    accentText: 'describe.role.accentText',
+    background: 'describe.role.background',
+    surface: 'describe.role.surface',
+    onSurface: 'describe.role.onSurface',
+    mutedText: 'describe.role.mutedText',
+    border: 'describe.role.border',
+    success: 'describe.role.success',
+    warning: 'describe.role.warning',
+    danger: 'describe.role.danger',
+    info: 'describe.role.info'
+  };
+  var FONT_ROLE = { heading: 'describe.font.heading', body: 'describe.font.body', numerals: 'describe.font.numerals' };
+  // 'describe.font.all' names the one line used when all three roles share their families.
+  var WEIGHT = {
+    thin: 'describe.weight.thin',
+    light: 'describe.weight.light',
+    regular: 'describe.weight.regular',
+    bold: 'describe.weight.bold'
+  };
+  var FILL = { outline: 'describe.fill.outline', filled: 'describe.fill.filled', duotone: 'describe.fill.duotone' };
+  var CONTAINER = {
+    none: 'describe.container.none',
+    circle: 'describe.container.circle',
+    square: 'describe.container.square',
+    rounded: 'describe.container.rounded'
+  };
+  var MOTION = {
+    none: 'describe.motion.none',
+    subtle: 'describe.motion.subtle',
+    medium: 'describe.motion.medium',
+    strong: 'describe.motion.strong'
+  };
+  var ICON = {
+    arrow: 'describe.icon.arrow',
+    chevron: 'describe.icon.chevron',
+    undo: 'describe.icon.undo',
+    redo: 'describe.icon.redo',
+    clock: 'describe.icon.clock',
+    play: 'describe.icon.play',
+    check: 'describe.icon.check',
+    media: 'describe.icon.media'
+  };
+  var DIGITS = { latn: 'describe.digits.latn', arab: 'describe.digits.arab' };
+  var CALENDAR = { gregory: 'describe.calendar.gregory', 'islamic-umalqura': 'describe.calendar.islamicUmalqura' };
+  var SHADOW = { light: 'describe.shadow.light', dark: 'describe.shadow.dark' };
+
+  function text(identity, dict, templateName) {
+    if (!identity || typeof identity !== 'object') throw new Error('Hawiya.describe: no identity');
+    if (!dict || typeof dict !== 'object') throw new Error('Hawiya.describe: no dictionary');
+    var nameOf =
+      typeof templateName === 'function'
+        ? templateName
+        : function () {
+            return null;
+          };
+
+    function t(key, params) {
+      if (!hasOwn(dict, key)) throw new Error('Hawiya.describe: missing text ' + key);
+      return dict[key].replace(/\{([a-zA-Z]+)\}/g, function (all, name) {
+        return params && hasOwn(params, name) ? String(params[name]) : all;
+      });
+    }
+    // A value from a fixed list in its words; a value the list does not know is shown as it is.
+    function word(table, value) {
+      return hasOwn(table, value) ? t(table[value]) : String(value);
+    }
+    var sep = t('export.listSeparator');
+    function list(items) {
+      return items.join(sep);
+    }
+    function px(n) {
+      return String(n) + 'px';
+    }
+
+    var tokens = identity.tokens;
+    var ext = identity.extensions;
+    var project = identity.project;
+    var out = [];
+    function line(s) {
+      out.push('- ' + s);
+    }
+    function pair(label, value) {
+      line(label + ': ' + value + '.');
+    }
+    function chosenName(element) {
+      var sel = identity.selections && identity.selections[element];
+      return sel ? nameOf(element, sel.template) : null;
+    }
+    // "Colors — Blue and violet:", with "adjusted" when a value was changed on top of the template.
+    function head(label, element) {
+      out.push('');
+      var name = element ? chosenName(element) : null;
+      if (!name) return out.push(label + ':');
+      var sel = identity.selections[element];
+      var adjusted = sel.overrides && Object.keys(sel.overrides).length > 0;
+      out.push(label + ' — ' + name + (adjusted ? sep + t('describe.adjusted') : '') + ':');
+    }
+
+    out.push(t('describe.intro', { name: identity.name }));
+
+    head(t('describe.project'));
+    line(t('describe.projectType', { type: word(TYPE, project.type) }));
+    line(
+      t('describe.projectLanguage', {
+        language: word(LANGUAGE, project.language),
+        direction: word(DIRECTION, project.direction)
+      })
+    );
+    line(t('describe.contrast', { level: project.contrast, ratio: project.contrast === 'AAA' ? '7' : '4.5' }));
+
+    var color = tokens.color;
+    head(t(ELEMENT.colors), 'colors');
+    Object.keys(ROLE).forEach(function (role) {
+      var light = color.light[role];
+      var dark = color.dark[role];
+      line(
+        light === dark
+          ? t('describe.colorSame', { role: t(ROLE[role]), value: light })
+          : t('describe.color', { role: t(ROLE[role]), light: light, dark: dark })
+      );
+    });
+    var modes = chosenName('modes');
+    if (modes) pair(t(ELEMENT.modes), modes);
+
+    var font = tokens.font;
+    head(t(ELEMENT.fonts), 'fonts');
+    var families = function (role) {
+      var f = font[role] || {};
+      return [f.arabic || '', f.latin || ''].join('|');
+    };
+    // One line when headings, body and numbers share the same families.
+    var roles =
+      families('heading') === families('body') && families('body') === families('numerals')
+        ? { heading: 'describe.font.all' }
+        : FONT_ROLE;
+    Object.keys(roles).forEach(function (role) {
+      var f = font[role] || {};
+      var label = t(roles[role]);
+      if (f.arabic && f.latin && f.arabic !== f.latin) {
+        line(t('describe.fontBoth', { role: label, arabic: f.arabic, latin: f.latin }));
+      } else if (f.arabic || f.latin) {
+        line(t('describe.fontOne', { role: label, family: f.arabic || f.latin }));
+      }
+    });
+    if (font.lineHeight) line(t('describe.lineHeight', { ar: font.lineHeight.ar, en: font.lineHeight.en }));
+
+    var scale = tokens.typeScale;
+    head(t(ELEMENT['type-scale']), 'type-scale');
+    line(t('describe.scaleBase', { base: scale.base, ratio: scale.ratio }));
+    line(t('describe.scaleSteps', { steps: list(scale.steps.map(px)) }));
+
+    var radius = tokens.radius;
+    head(t(ELEMENT.radius), 'radius');
+    line(t('describe.radius', { sm: px(radius.sm), md: px(radius.md), lg: px(radius.lg) }));
+
+    head(t(ELEMENT.shadows), 'shadows');
+    Object.keys(SHADOW).forEach(function (mode) {
+      var s = tokens.shadow[mode];
+      line(t(SHADOW[mode], { sm: shadowCss(s.sm), md: shadowCss(s.md), lg: shadowCss(s.lg) }));
+    });
+    function shadowCss(layers) {
+      if (!layers || layers.length === 0) return t('describe.noShadow');
+      return (
+        '`' +
+        layers
+          .map(function (l) {
+            return (
+              (l.inset ? 'inset ' : '') + [l.x, l.y, l.blur, l.spread].map(px).join(' ') + ' ' + rgb(l.color, l.alpha)
+            );
+          })
+          .join(', ') +
+        '`'
+      );
+    }
+
+    var spacing = tokens.spacing;
+    head(t(ELEMENT.spacing), 'spacing');
+    line(t('describe.spacing', { unit: px(spacing.unit), scale: list(spacing.scale.map(px)) }));
+
+    var icons = ext.icons;
+    head(t(ELEMENT.icons), 'icons');
+    line(
+      t('describe.icons', {
+        library: icons.library,
+        weight: word(WEIGHT, icons.weight),
+        fill: word(FILL, icons.fill),
+        container: word(CONTAINER, icons.container)
+      })
+    );
+
+    head(t('describe.components'));
+    ['buttons', 'cards'].forEach(function (element) {
+      var name = chosenName(element);
+      if (name) pair(t(ELEMENT[element]), name);
+    });
+    line(t('describe.motion', { motion: word(MOTION, ext.motion) }));
+
+    head(t(ELEMENT.direction), 'direction');
+    line(t('describe.logical'));
+    if (project.direction !== 'ltr' && ext.rtl) {
+      line(
+        t('describe.mirror', {
+          mirror: list(
+            ext.rtl.mirror.map(function (m) {
+              return word(ICON, m);
+            })
+          ),
+          never: list(
+            ext.rtl.neverMirror.map(function (m) {
+              return word(ICON, m);
+            })
+          )
+        })
+      );
+    }
+    line(t('describe.numerals', { digits: word(DIGITS, ext.numerals), calendar: word(CALENDAR, ext.calendar) }));
+
+    var auto = identity.autoFilled || [];
+    var leave = identity.leaveToAI || [];
+    var element = function (e) {
+      return word(ELEMENT, e);
+    };
+    head(t('describe.notes'));
+    if (auto.length) line(t('describe.autoFilled', { list: list(auto.map(element)) }));
+    if (leave.length) line(t('describe.leaveToAI', { list: list(leave.map(element)) }));
+    line(t('describe.outro'));
+
+    return out.join('\n') + '\n';
+  }
+
+  function rgb(hex, alpha) {
+    var m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(hex));
+    if (!m) return String(hex);
+    var parts = [m[1], m[2], m[3]]
+      .map(function (h) {
+        return parseInt(h, 16);
+      })
+      .join(' ');
+    return typeof alpha === 'number' && alpha < 1 ? 'rgb(' + parts + ' / ' + alpha + ')' : 'rgb(' + parts + ')';
+  }
+
+  return { text: text };
+});

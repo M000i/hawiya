@@ -1,0 +1,178 @@
+'use strict';
+// «Describe your choices» (owner's request, 2026-11-30): the text that describes the chosen identity, to copy into
+// an AI builder. It must state the real values, read as its own language and leave nothing unfilled.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('path');
+
+const describe = require('../picker/js/core/describe.js');
+const resolve = require('../picker/js/core/resolve.js');
+const build = require('../tools/build.js');
+const ar = require('../picker/i18n/ar.js');
+const en = require('../picker/i18n/en.js');
+
+const ROOT = path.join(__dirname, '..');
+const DATA = build.select(build.load(path.join(ROOT, 'library'))).data;
+const DICT = { ar, en };
+const ARABIC = /[؀-ۿ]/;
+const CONTROLS = /[؜‎‏‪-‮⁦-⁩]/;
+
+function nameOf(lang) {
+  return (element, id) => {
+    const t = (DATA.templates[element] || []).find((x) => x.id === id);
+    return t ? t.name[lang] : null;
+  };
+}
+function fromReady(ready, lang) {
+  const selections = {};
+  for (const e of resolve.ELEMENTS) selections[e] = { template: ready.templates[e] };
+  return resolve.resolve({ name: ready.name[lang], selections }, DATA);
+}
+const text = (identity, lang) => describe.text(identity, DICT[lang], nameOf(lang));
+const calm = (lang) =>
+  fromReady(
+    DATA.identities.find((i) => i.id === 'calm-corporate'),
+    lang
+  );
+
+test('every ready identity is described in both languages, with its real values and nothing left unfilled', () => {
+  assert.ok(DATA.identities.length >= 40);
+  for (const ready of DATA.identities) {
+    for (const lang of ['ar', 'en']) {
+      const id = fromReady(ready, lang);
+      const s = text(id, lang);
+      const where = `${ready.id} (${lang})`;
+      assert.doesNotMatch(s, /\{[a-zA-Z]+\}|undefined|null|NaN|\[object/, `${where}: unfilled or broken value`);
+      assert.doesNotMatch(s, CONTROLS, `${where}: direction marks would travel with the copied text`);
+      assert.ok(s.includes(id.name), `${where}: the name`);
+      for (const mode of ['light', 'dark'])
+        for (const role of ['primary', 'background', 'onSurface'])
+          assert.ok(s.includes(id.tokens.color[mode][role]), `${where}: ${mode} ${role}`);
+      assert.ok(s.includes(id.tokens.font.body.arabic || id.tokens.font.body.latin), `${where}: the body font`);
+      for (const r of ['sm', 'md', 'lg']) assert.ok(s.includes(id.tokens.radius[r] + 'px'), `${where}: radius ${r}`);
+      assert.ok(s.includes(id.tokens.typeScale.base + 'px'), `${where}: the base size`);
+      assert.ok(s.includes(id.extensions.icons.library), `${where}: the icon library`);
+      // The template chosen for each element is named in its words.
+      for (const e of ['colors', 'fonts', 'buttons', 'cards', 'icons'])
+        assert.ok(s.includes(nameOf(lang)(e, id.selections[e].template)), `${where}: the ${e} template name`);
+      if (lang === 'en') {
+        const rest = s.split(id.name).join('');
+        assert.doesNotMatch(rest, ARABIC, `${where}: Arabic in the English text`);
+      } else {
+        assert.match(s, ARABIC, `${where}: no Arabic in the Arabic text`);
+      }
+    }
+  }
+});
+
+test('the same identity always gives the same text, and the text ends with one line break', () => {
+  const a = text(calm('ar'), 'ar');
+  assert.equal(text(calm('ar'), 'ar'), a);
+  assert.ok(a.endsWith('.\n') && !a.endsWith('\n\n'));
+});
+
+test('a template changed on top of its values says so; one left as it is does not', () => {
+  const id = calm('en');
+  assert.doesNotMatch(text(id, 'en'), /adjusted/);
+  const label = `Corners — ${nameOf('en')('radius', id.selections.radius.template)}, adjusted:`;
+  id.selections.radius.overrides = { md: 10 };
+  id.tokens.radius.md = 10;
+  const s = text(id, 'en');
+  assert.ok(s.includes(label), s);
+  assert.ok(s.includes('medium 10px'));
+});
+
+test('every value from a fixed list is said in words, in both languages', () => {
+  const cases = [
+    [(id, v) => (id.project.type = v), ['landing', 'website', 'web-app', 'dashboard', 'html-page'], 'describe.type.'],
+    [(id, v) => (id.extensions.icons.fill = v), ['outline', 'filled', 'duotone'], 'describe.fill.'],
+    [(id, v) => (id.extensions.icons.container = v), ['none', 'circle', 'square', 'rounded'], 'describe.container.'],
+    [(id, v) => (id.extensions.icons.weight = v), ['thin', 'light', 'regular', 'bold'], 'describe.weight.'],
+    [(id, v) => (id.extensions.motion = v), ['none', 'subtle', 'medium', 'strong'], 'describe.motion.'],
+    [(id, v) => (id.extensions.numerals = v), ['latn', 'arab'], 'describe.digits.'],
+    [(id, v) => (id.extensions.calendar = v), ['gregory', 'islamic-umalqura'], 'describe.calendar.']
+  ];
+  const camel = (v) => v.replace(/-([a-z])/g, (m, c) => c.toUpperCase());
+  for (const lang of ['ar', 'en']) {
+    for (const [set, values, prefix] of cases) {
+      for (const v of values) {
+        const id = calm(lang);
+        set(id, v);
+        const words = DICT[lang][prefix + camel(v)];
+        assert.ok(words, prefix + v);
+        assert.ok(text(id, lang).includes(words), `${lang} ${prefix}${v}`);
+      }
+    }
+  }
+  // A value the lists do not know yet is shown as it is rather than dropped.
+  const id = calm('en');
+  id.extensions.icons.weight = 'duo';
+  assert.ok(text(id, 'en').includes('duo stroke'));
+});
+
+test('languages and directions: the mirroring line only where Arabic pages exist', () => {
+  const id = calm('en');
+  for (const [language, direction] of [
+    ['ar', 'rtl'],
+    ['en', 'ltr'],
+    ['ar+en', 'both']
+  ]) {
+    id.project.language = language;
+    id.project.direction = direction;
+    const s = text(id, 'en');
+    assert.ok(s.includes(en['describe.direction.' + direction]), direction);
+    assert.equal(s.includes('In the Arabic interface, mirror:'), direction !== 'ltr', direction);
+  }
+});
+
+test('one font line when all text shares the same fonts, one per role otherwise', () => {
+  const id = calm('en');
+  id.tokens.font.heading = { ...id.tokens.font.body };
+  id.tokens.font.numerals = { ...id.tokens.font.body };
+  let s = text(id, 'en');
+  assert.ok(s.includes(en['describe.font.all'] + ': '));
+  assert.ok(!s.includes(en['describe.font.heading'] + ': '));
+  id.tokens.font.heading = { arabic: 'Marhey', latin: null, fallback: ['sans-serif'] };
+  s = text(id, 'en');
+  assert.ok(s.includes('- Headings: "Marhey".'), s);
+  assert.ok(s.includes('- Body text: "'));
+});
+
+test('shadows are written as CSS: several layers, inset, full opacity, and none', () => {
+  const id = calm('en');
+  id.tokens.shadow.light.sm = [];
+  id.tokens.shadow.light.md = [{ x: 0, y: 2, blur: 4, spread: 0, color: '#112233', alpha: 1, inset: true }];
+  id.tokens.shadow.light.lg = [
+    { x: 0, y: 1, blur: 2, spread: 0, color: '#000000', alpha: 0.1 },
+    { x: 0, y: 8, blur: 16, spread: -2, color: '#000000', alpha: 0.2 }
+  ];
+  const s = text(id, 'en');
+  assert.ok(
+    s.includes(
+      '- Light mode: small none; medium `inset 0px 2px 4px 0px rgb(17 34 51)`; large `0px 1px 2px 0px rgb(0 0 0 / 0.1), 0px 8px 16px -2px rgb(0 0 0 / 0.2)`.'
+    ),
+    s
+  );
+});
+
+test('the notes name what the tool filled in and what was left to the AI, only when there is any', () => {
+  const id = calm('ar');
+  let s = text(id, 'ar');
+  assert.ok(!s.includes(ar['describe.autoFilled'].slice(0, 10)));
+  id.autoFilled = ['shadows', 'type-scale'];
+  id.leaveToAI = ['icons'];
+  s = text(id, 'ar');
+  assert.ok(s.includes(ar['element.shadows'] + '، ' + ar['element.typeScale']));
+  assert.ok(s.includes(ar['describe.leaveToAI'].replace('{list}', ar['element.icons'])));
+  assert.ok(s.trimEnd().endsWith(ar['describe.outro']));
+});
+
+test('a missing text or identity is refused, never written as a key', () => {
+  const dict = { ...en };
+  delete dict['describe.role.primary'];
+  assert.throws(() => describe.text(calm('en'), dict, nameOf('en')), /missing text describe\.role\.primary/);
+  assert.throws(() => describe.text(null, en), /no identity/);
+  assert.throws(() => describe.text(calm('en'), null), /no dictionary/);
+  // Without template names the headings are the element names alone.
+  assert.ok(describe.text(calm('en'), en).includes('\nColors:\n'));
+});
