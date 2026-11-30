@@ -10,7 +10,7 @@
  *       (a phone's own browser) the frame goes and the screen fills the window, as the phone itself would. `bar`: 'light' for white status text over a dark screen top.
  *       Inside the screen, var(--dv-top) is the status bar's height and var(--dv-bottom) the home indicator's.
  *
- *   ctx.mac({ app, menus, window, dock, k })
+ *   ctx.mac({ app, glyph, menus, window, dock, settings })
  *       A computer desktop: a wallpaper from the identity's colors, the menu bar (system menu, the app's name and
  *       menu, the scene's menus with their items, Wi-Fi, battery, search, the clock), the window, and the dock when
  *       the window is tall enough. The kit keeps its own state in ctx.state (keys starting with «dv»): which menu is
@@ -19,6 +19,9 @@
  *         menus: [{ label, items: [{ label, keys, run, disabled, checked } | '-'] }]
  *         dock:  ['files', 'browser', 'mail', ...] or { glyph, label, tone, open, run } (the scene's own app gets
  *                open: true; a click on it brings the window back).
+ *         settings: what the app menu's «Settings…» does (the item is dimmed without it); glyph: the app's icon.
+ *       A sheet, dialog, popup or window on screen already does not play its entrance again when the example is
+ *       drawn again (class dv-still).
  *   ctx.macWindow({ title, toolbar, sidebar, body, k })
  *       A window for ctx.mac: the three keys (close, minimize, full screen) work through the kit's state.
  *   ctx.browser({ tabs, active, onTab, onClose, onNew, url, secure, onBack, onForward, onReload, canBack,
@@ -238,6 +241,23 @@
     return ctx.num(9) + ':' + ctx.num(41);
   }
 
+  /* A redraw (anything the visitor does) builds the example again: a sheet, dialog, popup or window that was on
+     screen already must not play its entrance again. Each one is named by its class, its data-k and its place
+     among its like; the names of the last drawing are kept in ctx.state[slot]. */
+  function settle(ctx, root, selector, slot) {
+    var seen = ctx.state[slot] || [];
+    var now = [];
+    var count = {};
+    Array.prototype.forEach.call(root.querySelectorAll(selector), function (n) {
+      var base = n.className + '|' + (n.getAttribute('data-k') || '');
+      count[base] = (count[base] || 0) + 1;
+      var name = base + '|' + count[base];
+      now.push(name);
+      if (seen.indexOf(name) !== -1) n.classList.add('dv-still');
+    });
+    ctx.state[slot] = now; // kept without a redraw
+  }
+
   function battery() {
     var b = el('span', 'dv-battery');
     b.appendChild(el('span', 'dv-battery-level'));
@@ -281,6 +301,7 @@
 
     dev.appendChild(glass);
     stage.appendChild(dev);
+    settle(ctx, glass, '.ios-dim, .ios-sheet, .ios-alert, .ios-banner', 'dvSeenPhone');
     return stage;
   }
 
@@ -391,8 +412,9 @@
         if (next) next.focus();
       } else if (e.key === 'Escape') {
         e.preventDefault();
+        var root = menu.getRootNode(); // the drawing is replaced: find the menu's name in the new one
         ctx.set({ dvMenu: -1 });
-        var opener = menu.parentNode && menu.parentNode.querySelector('[data-k="dv-menu-' + mi + '"]');
+        var opener = root.querySelector && root.querySelector('[data-k="dv-menu-' + mi + '"]');
         if (opener) opener.focus();
       }
     });
@@ -431,7 +453,7 @@
         items: [
           { label: fill(T.appItems[0], { app: app }), run: about },
           '-',
-          { label: T.appItems[1], keys: '⌘,' },
+          { label: T.appItems[1], keys: '⌘,', run: o.settings, disabled: typeof o.settings !== 'function' },
           '-',
           {
             label: fill(T.appItems[2], { app: app }),
@@ -474,9 +496,10 @@
       b.addEventListener('click', function () {
         ctx.set({ dvMenu: open === i ? -1 : i });
       });
-      // While a menu is open, the pointer moving over another name opens that one (as on the real menu bar).
-      b.addEventListener('pointerenter', function () {
-        if (open !== -1 && open !== i) ctx.set({ dvMenu: i });
+      // While a menu is open, the pointer moving over another name opens that one (as on the real menu bar). Only a
+      // real move: a redraw puts a new name under a pointer that stands still, which must not open anything.
+      b.addEventListener('pointermove', function (e) {
+        if (open !== -1 && open !== i && (e.movementX || e.movementY)) ctx.set({ dvMenu: i });
       });
       b.addEventListener('keydown', function (e) {
         if (e.key === 'ArrowDown' && open !== i) {
@@ -574,6 +597,7 @@
     }
 
     if (o.dock && o.dock.length) desk.appendChild(dock(ctx, T, o.dock, state));
+    settle(ctx, desk, '.dv-window, .dv-popup, .dv-about, .ios-sheet, .ios-alert', 'dvSeenMac');
     return desk;
   }
 
@@ -829,6 +853,7 @@
     '.ios-alert-actions > * { flex: 1; min-block-size: 46px; font-size: 16px; }',
     '.ios-banner { position: absolute; z-index: 80; inset-inline: 10px; inset-block-start: calc(var(--dv-top) - 2px); display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 26px; background: color-mix(in srgb, var(--color-background) 80%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); box-shadow: 0 12px 36px -8px rgb(0 0 0 / 0.32); animation: dv-drop 0.45s cubic-bezier(0.3, 0.8, 0.3, 1.1); font-size: 15px; }',
     '.ios-banner strong { display: block; font-size: 15px; }',
+    '.dv-still { animation: none !important; }',
     '@keyframes dv-fade { from { opacity: 0; } }',
     '@keyframes dv-up { from { transform: translateY(105%); } }',
     '@keyframes dv-drop { from { transform: translateY(-140%); opacity: 0.4; } }',
@@ -838,7 +863,9 @@
     '.dv-mac { position: relative; display: flex; flex-direction: column; block-size: max(var(--sc-view), 300px); overflow: hidden; font-family: var(--font-body); font-size: 13px; line-height: 1.45; color: var(--color-on-surface); background: radial-gradient(120% 85% at 88% 0%, var(--color-primary-300), transparent 58%), radial-gradient(95% 80% at 0% 100%, var(--color-secondary-400), transparent 60%), radial-gradient(70% 60% at 40% 55%, var(--color-primary-200), transparent 70%), linear-gradient(160deg, var(--color-primary-600), var(--color-secondary-700)); }',
     '.scene[data-mode="dark"] .dv-mac { background: radial-gradient(120% 85% at 88% 0%, var(--color-primary-700), transparent 58%), radial-gradient(95% 80% at 0% 100%, var(--color-secondary-800), transparent 60%), radial-gradient(70% 60% at 40% 55%, var(--color-primary-800), transparent 70%), linear-gradient(160deg, var(--color-primary-950), var(--color-secondary-950)); }',
     '.dv-mac :where(button, input, select, textarea) { font: inherit; color: inherit; }',
-    '.dv-menubar { position: relative; z-index: 70; flex: none; display: flex; align-items: center; gap: 6px; block-size: 28px; padding-inline: 10px; background: color-mix(in srgb, var(--color-background) 58%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); box-shadow: 0 0.5px 0 color-mix(in srgb, var(--color-on-surface) 14%, transparent); font-size: 13px; }',
+    '.dv-menubar { position: relative; z-index: 70; flex: none; display: flex; align-items: center; gap: 6px; block-size: 28px; padding-inline: 10px; font-size: 13px; }',
+    // The bar's glass is drawn behind it, so its menus can blur what is under them too (a blurred box would stop that).
+    '.dv-menubar::before { content: ""; position: absolute; z-index: -1; inset: 0; background: color-mix(in srgb, var(--color-background) 58%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); box-shadow: 0 0.5px 0 color-mix(in srgb, var(--color-on-surface) 14%, transparent); }',
     '.dv-mac[data-win="full"] .dv-menubar { display: none; }',
     '.dv-menubar-lead { display: flex; align-items: center; min-inline-size: 0; }',
     '.dv-menubar-cell { position: relative; flex: none; }',
