@@ -26,6 +26,42 @@ function watchErrors(page) {
   });
   return errors;
 }
+// How far anything in the example stands out of its box, sideways. Content that a box inside the example clips (a row
+// that scrolls sideways, a pane with its own scroll) is measured where it can be seen: a card scrolled out of view in
+// a carousel stands nowhere (2026-12-01, the new examples' rails and boards). Each box's visible span is worked out
+// once, from its parent's.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__outside = (wrap) => {
+      const box = wrap.getBoundingClientRect();
+      const spans = new Map([[wrap, [-Infinity, Infinity]]]);
+      const span = (n) => {
+        if (spans.has(n)) return spans.get(n);
+        const up = n.parentElement || (n.parentNode && n.parentNode.host) || wrap;
+        let [l, r] = up === n ? [-Infinity, Infinity] : span(up);
+        if (up !== wrap && up !== n && getComputedStyle(up).overflowX !== 'visible') {
+          const b = up.getBoundingClientRect();
+          l = Math.max(l, b.left);
+          r = Math.min(r, b.right);
+        }
+        spans.set(n, [l, r]);
+        return [l, r];
+      };
+      let worst = 0;
+      wrap.querySelectorAll('*').forEach((n) => {
+        const r = n.getBoundingClientRect();
+        if (r.width === 0) return;
+        const [l, rt] = span(n);
+        const L = Math.max(r.left, l);
+        const R = Math.min(r.right, rt);
+        if (R <= L) return; // wholly hidden inside a box that clips it
+        worst = Math.max(worst, box.left - L, R - box.right);
+      });
+      return Math.round(worst);
+    };
+  });
+});
+
 const rgb = (hex) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`;
 
 async function show(page, scene, lang, mode) {
@@ -52,16 +88,7 @@ const state = (page) =>
       // No horizontal scrolling: neither the page nor anything inside the scene is wider than its box.
       pageOverflow: doc.scrollWidth - doc.clientWidth,
       sceneOverflow: wrap.scrollWidth - wrap.clientWidth,
-      outside: (() => {
-        const box = wrap.getBoundingClientRect();
-        let worst = 0;
-        wrap.querySelectorAll('*').forEach((n) => {
-          const r = n.getBoundingClientRect();
-          if (r.width === 0) return;
-          worst = Math.max(worst, box.left - r.left, r.right - box.right);
-        });
-        return Math.round(worst);
-      })()
+      outside: window.__outside(wrap)
     };
   });
 
@@ -183,13 +210,7 @@ for (const group of GROUPS)
             root.appendChild(nodes[0]);
             root.appendChild(nodes[1]);
             const wrap = nodes[1];
-            const box = wrap.getBoundingClientRect();
-            let outside = 0;
-            wrap.querySelectorAll('*').forEach((n) => {
-              const r = n.getBoundingClientRect();
-              if (r.width === 0) return;
-              outside = Math.max(outside, box.left - r.left, r.right - box.right);
-            });
+            const outside = window.__outside(wrap);
             const sideways = Math.max(wrap.scrollWidth - wrap.clientWidth, doc.scrollWidth - doc.clientWidth);
             if (outside > 0.5 || sideways > 1) bad.push([ready.id, scene, lang, Math.round(outside), sideways]);
             drawn++;
