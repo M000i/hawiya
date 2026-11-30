@@ -49,6 +49,9 @@ async function open(page) {
         root.appendChild(openKey);
         if (S.open) ctx.layer.appendChild(ctx.el('div', 'p-dialog', S.faded ? 'faded' : 'shown'));
         root.appendChild(ctx.el('div', 'p-tall'));
+        root.appendChild(ctx.el('div', 'p-target', 'here'));
+        root.appendChild(ctx.el('div', 'p-tall'));
+        window.__probeReveal = (sel) => ctx.reveal(sel);
         return root;
       }
     };
@@ -170,4 +173,26 @@ test('the keyboard: the example is one stop until Enter lets it in; Tab then goe
   expect(await out()).toBe('0,0,0');
   await page.keyboard.press('Tab');
   expect(await active()).toBe('p-field');
+});
+
+test('reveal() scrolls the stage window, never the page, to an element of the example or back to its top', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 1100, height: 700 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  await page.evaluate(() => window.__probeReveal('.p-target'));
+  const where = () =>
+    page.evaluate(() => {
+      const w = document.getElementById('stage-window');
+      const t = document.getElementById('preview').shadowRoot.querySelector('.p-target').getBoundingClientRect();
+      return { offset: Math.round(t.top - w.getBoundingClientRect().top), page: window.scrollY, scrolled: w.scrollTop };
+    });
+  let m = await where();
+  expect(m.page).toBe(0);
+  expect(m.offset).toBeGreaterThanOrEqual(0);
+  expect(m.offset).toBeLessThanOrEqual(12);
+  await page.evaluate(() => window.__probeReveal(0));
+  m = await where();
+  expect(m.scrolled).toBe(0);
 });

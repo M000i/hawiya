@@ -26,6 +26,8 @@
  *   ctx.layer         a box that stays at the top of the stage's window while the example scrolls: dialogs, side
  *                     panels and toasts go in it, sized by var(--sc-view), the height of the window
  *   ctx.live          false where nothing can be clicked (the library review page)
+ *   ctx.reveal(sel)   scrolls the stage's window (only it, never the page) to the scene's element that matches the
+ *                     selector, or to the top for 0: a menu link to a section, a new page shown from its start
  *
  * The keyboard (so the choices under the stage stay a few Tab presses away): the example's keys and fields are out of
  * the page's Tab order until the user enters the example: a click in it, or Enter on the stage's window (which is a
@@ -232,6 +234,18 @@
           if (current()) draw(true);
         },
         keep: merge,
+        reveal: function (sel) {
+          var box = live && host && host.closest ? host.closest('.stage-window') : null;
+          if (!box || !current()) return;
+          var top = 0;
+          if (sel) {
+            var n = shadow.querySelector(sel);
+            if (!n) return;
+            top = n.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientTop + box.scrollTop - 8;
+          }
+          var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          box.scrollTo({ top: Math.max(0, top), behavior: still ? 'auto' : 'smooth' });
+        },
         later: function (ms, fn) {
           if (!live) return;
           setTimeout(function () {
