@@ -1,58 +1,82 @@
 /*
- * Preview scene: a phone app that works (task 2.7, R-028/R-034; a working prototype on the owner's request,
- * 2026-11-30: «as if it were a real experience»). Browser: window.Hawiya.scenes.mobile.
+ * Preview scene: a phone app that works, in an iPhone (task 2.7, R-028/R-034; a working prototype on the owner's
+ * request, 2026-11-30: «as if it were a real experience», and «for the phone it matters to me that it looks close
+ * to an iPhone»). Browser: window.Hawiya.scenes.mobile.
  *
- * Two phones, side by side where they fit and one under the other on a narrow preview:
- *   1. the app: a tab bar (Home, Tasks, Alerts with its unread count, Account) that switches screens.
- *      Home: the greeting, a search that filters the tasks as it is typed, filter chips, the progress card, today's
- *      tasks (the tick marks one done and the progress follows; a tap opens its details, with a back key).
- *      Tasks: today / upcoming / done, and «⋯» on a task for an action sheet (edit, move, delete after a confirm).
- *      The add key opens a sheet with the new task's form; adding shows a snackbar with «Undo».
- *      Alerts: unread dots, a tap marks one read, «Mark all as read». Account: the profile, settings rows with
- *      values and switches that switch, the language in a sheet, and signing out after a confirm.
- *      Sheets rise inside the phone over a veil; Esc or the veil closes them.
- *   2. the first run: three onboarding slides (dots, next, skip), the phone number, a four-box code that moves on as
- *      it is typed (with a resend timer), then a welcome screen.
- * An approximate layout in fixed-width frames (plan.md: not a device simulation); the tool shows the "approximate"
- * label next to the scene keys. Sample content in both preview languages, text-only DOM, logical properties,
- * only the identity's CSS variables.
+ * One iPhone (ctx.phone, scenes/devices.js) holding a tasks app drawn as an iOS 26 app: large titles under glass
+ * round keys, inset grouped lists, the floating glass tab bar, sheets that rise with a grabber, iOS alerts,
+ * notification banners, switches, segmented controls, a search field, row actions revealed as by a swipe, and
+ * screens that push and pop with a back key. Every overlay lives in the phone's own screen.
+ *   Home     the greeting, a search that filters as it is typed, filter chips, the progress card (its key opens
+ *            the next task), today's tasks: a tick marks one done and the progress follows; a tap pushes its details.
+ *   Tasks    today / upcoming / done; «⋯» on a task (or a swipe across it) shows its row actions: More (the action
+ *            sheet: edit, move, delete), Move, Delete (after an alert). «+» opens the new-task sheet. Adding, moving,
+ *            deleting and saving say so in a banner, with «Undo» where it applies.
+ *   Alerts   all / unread, unread dots, a tap reads one, «Mark all as read», the count on the tab.
+ *   Account  the profile (pushed; the name typed there greets you on Home), switches that switch (one hides the
+ *            tab's count), the language (a pushed list), «Show the first run», signing out after an alert.
+ *   Details  (pushed) due date, list, priority, subtasks that tick, a note, done / open again, delete.
+ *   The first run plays in the same phone, after signing out or from Account: three onboarding slides (dots, a
+ *            swipe, next, skip), the phone number (checked), a four-box code that moves on as it is typed (with a
+ *            resend timer), a welcome whose «Start» opens the app's Home.
+ *
+ * The state, start(): the app on Home with nothing pushed or open.
+ *   tab    0 Home, 1 Tasks, 2 Alerts, 3 Account
+ *   stack  screens pushed over the tab, the last on top: { to: 'task', id } | { to: 'lang' } | { to: 'profile' },
+ *          each with `from`, the data-k of the key that pushed it (the focus goes back there)
+ *   sheet  null | { kind: 'add' } | { kind: 'actions', id };  alert  null | { kind: 'delete', id } | { kind: 'signout' }
+ *   swipe  the id of the task whose row actions show, or 0
+ *   flow   null while the app shows; the first run's step: 0 slides, 1 phone number, 2 code, 3 welcome
+ *   the rest is what the user did (q, chip, seg, aseg, tasks, sub, draft, read, prefs, name, the banner, the first
+ *   run's fields), and fx: what the next drawing animates once (a push, a sheet rising…), so a redraw for a key
+ *   press or a new identity does not play it again.
+ * The tool shows the "approximate" label next to the scene keys (device: 'phone'). Sample content in both preview
+ * languages, text-only DOM, logical properties, only the identity's CSS variables.
  */
 (function (root) {
   'use strict';
 
   var H = (root.Hawiya = root.Hawiya || {});
   H.scenes = H.scenes || {};
-  var live = { root: null }; // the example's root while it is on screen (see focusKey)
+  var scrolls = {}; // data-scroll → where the user left it, for a screen that comes back
+  var lastPct = null; // the progress drawn last (its bar grows from there)
+  var dragAt = 0; // when a swipe ended: the click that follows it is not a tap
 
   var TEXT = {
     ar: {
-      time: '9:41',
-      phones: ['تطبيق المهام', 'أول تشغيل'],
-      hello: ['صباح الخير', 'سارة', 'س'],
+      app: 'المهام',
+      date: 'الأحد {n} نوفمبر',
+      hello: ['صباح الخير، {name}', 'سارة'],
+      me: 'حسابك',
       alertsKey: 'التنبيهات',
+      add: 'أضف مهمة',
       search: 'ابحث في مهامك',
+      clear: 'امسح البحث',
+      filter: 'تصفية المهام',
       chips: ['الكل', 'عاجل', 'العمل', 'المنجزة'],
-      card: ['أنجزت {d} من {n}', 'استمر، بقي القليل.', 'أحسنت! أنجزت كل مهام اليوم.'],
+      card: [
+        'أنجزت {d} من {n}',
+        'استمر، بقي القليل.',
+        'أحسنت! أنجزت كل مهام اليوم.',
+        'افتح المهمة التالية',
+        'أضف مهمة'
+      ],
       today: 'مهام اليوم',
       all: 'عرض الكل',
       empty: ['لا توجد مهام هنا', 'غيّر البحث أو الفلتر، أو أضف مهمة جديدة.'],
       tasks: [
         ['مراجعة التصميم', 'قبل الظهر'],
-        ['اجتماع الفريق', 'الساعة 2 ظهرًا'],
+        ['اجتماع الفريق', 'الساعة {n} ظهرًا'],
         ['إرسال الفاتورة', 'اليوم'],
         ['تجهيز عرض العميل', 'غدًا'],
         ['تجديد اشتراك النادي', 'الأحد']
       ],
       cats: ['عاجل', 'عمل', 'مالية', 'شخصي'],
       tick: ['علّمها منجزة', 'أعد فتحها'],
-      tabs: [
-        ['home', 'الرئيسية'],
-        ['check', 'المهام'],
-        ['bell', 'التنبيهات'],
-        ['user', 'الحساب']
-      ],
-      add: 'أضف مهمة',
+      tabs: ['الرئيسية', 'المهام', 'التنبيهات', 'الحساب'],
       more: 'خيارات المهمة',
+      swipe: ['المزيد', 'نقل', 'حذف'],
+      hint: 'اسحب المهمة إلى الجانب أو اضغط ⋯ لترى ما يمكنك فعله بها.',
       detail: {
         title: 'تفاصيل المهمة',
         back: 'رجوع',
@@ -60,13 +84,14 @@
         lists: ['اليوم', 'القادمة'],
         sub: 'المهام الفرعية',
         subs: ['جهّز الملفات', 'راسل الفريق بالموعد'],
-        note: 'ملاحظة: أضف رابط الملف في المحادثة قبل الاجتماع.',
+        notes: 'ملاحظات',
+        note: 'أضف رابط الملف في المحادثة قبل الاجتماع.',
         delete: 'احذف المهمة'
       },
       tasksTitle: 'المهام',
       segs: ['اليوم', 'القادمة', 'المنجزة'],
-      actions: ['تعديل', 'انقلها إلى القادمة', 'انقلها إلى اليوم', 'احذف', 'إلغاء'],
-      confirm: ['حذف المهمة؟', 'لا يمكن التراجع عن هذا بعد دقائق، وستُحذف معها كل ملاحظاتها.', 'احذف', 'إلغاء'],
+      actions: ['تعديل المهمة', 'انقلها إلى القادمة', 'انقلها إلى اليوم', 'احذف المهمة', 'إلغاء'],
+      confirm: ['حذف المهمة؟', 'تستطيع التراجع خلال ثوانٍ، ثم تُحذف مع مهامها الفرعية وملاحظاتها.', 'احذف', 'إلغاء'],
       form: {
         title: ['مهمة جديدة', 'تعديل المهمة'],
         name: 'اسم المهمة',
@@ -77,39 +102,57 @@
         date: 'الموعد',
         dates: ['اليوم', 'غدًا', 'الأسبوع القادم'],
         remind: 'ذكّرني قبل ساعة',
+        remindSub: 'تنبيه على جوالك قبل الموعد',
         save: ['أضف المهمة', 'احفظ التغييرات'],
         cancel: 'إلغاء'
       },
-      snack: { added: 'أُضيفت المهمة', deleted: 'حُذفت المهمة', moved: 'نُقلت المهمة', saved: 'حُفظت التغييرات' },
+      banner: {
+        added: 'أُضيفت المهمة',
+        deleted: 'حُذفت المهمة',
+        moved: 'نُقلت المهمة',
+        saved: 'حُفظت التغييرات',
+        out: 'سجّلت خروجك، ومهامك محفوظة لعودتك.'
+      },
+      now: 'الآن',
       undo: 'تراجع',
       alertsTitle: 'التنبيهات',
       readAll: 'تحديد الكل كمقروء',
+      aseg: ['الكل', 'غير المقروءة'],
       alerts: [
-        ['خ', 'خالد العتيبي', 'علّق على «تجهيز عرض العميل»', 'قبل 5 دقائق'],
+        ['خ', 'خالد العتيبي', 'علّق على «تجهيز عرض العميل»', 'قبل {n} دقائق'],
         ['م', 'منى سالم', 'أسندت إليك مهمة جديدة', 'قبل ساعة'],
-        ['ت', 'التقويم', 'اجتماع الفريق بعد 30 دقيقة', 'قبل ساعتين'],
+        ['ت', 'التقويم', 'اجتماع الفريق بعد {n} دقيقة', 'قبل ساعتين'],
         ['ن', 'نورة القحطاني', 'أنجزت «تصميم الشعار»', 'أمس'],
         ['ف', 'فهد الدوسري', 'دعاك إلى مساحة «التسويق»', 'الأحد']
       ],
       unread: 'غير مقروء',
+      noUnread: ['لا تنبيهات جديدة', 'قرأت كل شيء.'],
       account: {
         title: 'الحساب',
-        profile: ['سارة أحمد', 'sara@example.com', 'س', 'تعديل الملف'],
+        profile: ['sara@example.com', 'الاسم والجوال والبريد'],
         group: 'الإعدادات',
-        rows: ['الإشعارات', 'المزامنة التلقائية', 'الوضع الليلي', 'اللغة'],
+        rows: ['الإشعارات', 'العدد على تبويب التنبيهات', 'المزامنة التلقائية', 'اللغة'],
+        synced: 'آخر مزامنة قبل {n} دقائق',
         langs: ['العربية', 'الإنجليزية'],
         langTitle: 'لغة التطبيق',
+        langFoot: 'تتغير لغة هذا التطبيق وحده، وتبقى لغة جوالك كما هي.',
+        intro: 'اعرض أول تشغيل',
         out: 'تسجيل الخروج',
-        outSheet: ['تسجيل الخروج؟', 'تقدر تدخل مرة أخرى برقم جوالك متى شئت.', 'سجّل خروجي', 'إلغاء'],
-        signedOut: ['سجّلت خروجك', 'مهامك محفوظة، وتنتظرك عند عودتك.', 'ادخل مرة أخرى']
+        outAlert: ['تسجيل الخروج؟', 'تستطيع الدخول مرة أخرى برقم جوالك متى شئت.', 'سجّل خروجي', 'إلغاء'],
+        version: 'الإصدار {n}'
       },
-      close: 'إغلاق',
+      profile: {
+        title: 'الملف الشخصي',
+        fields: ['الاسم', 'البريد', 'الجوال'],
+        phone: '+966 55 123 4567',
+        foot: 'يظهر اسمك في تحية الشاشة الرئيسية.'
+      },
       onboarding: {
         skip: 'تخطَّ',
         slides: [
-          ['check', 'كل مهامك في مكان واحد', 'رتّب يومك في دقائق، وابدأ بالأهم.'],
-          ['clock', 'تذكير في الوقت المناسب', 'تنبيه قبل كل موعد، فلا يفوتك شيء.'],
-          ['user', 'اعمل مع فريقك', 'شارك المهام وتابع التقدم معًا.']
+          ['كل مهامك في مكان واحد', 'رتّب يومك في دقائق، وابدأ بالأهم.'],
+          ['تذكير في الوقت المناسب', 'تنبيه قبل كل موعد، فلا يفوتك شيء.'],
+          ['اعمل مع فريقك', 'شارك المهام وتابع التقدم معًا.']
         ],
         slideLabel: 'الشريحة',
         next: 'التالي',
@@ -139,33 +182,39 @@
       }
     },
     en: {
-      time: '9:41',
-      phones: ['Tasks app', 'First run'],
-      hello: ['Good morning', 'Sara', 'S'],
+      app: 'Tasks',
+      date: 'Sunday {n} November',
+      hello: ['Good morning, {name}', 'Sara'],
+      me: 'Your account',
       alertsKey: 'Alerts',
+      add: 'Add a task',
       search: 'Search your tasks',
+      clear: 'Clear the search',
+      filter: 'Filter the tasks',
       chips: ['All', 'Urgent', 'Work', 'Done'],
-      card: ['{d} of {n} done', 'Keep going, almost there.', 'Well done! Every task of today is done.'],
+      card: [
+        '{d} of {n} done',
+        'Keep going, almost there.',
+        'Well done! Every task of today is done.',
+        'Open the next task',
+        'Add a task'
+      ],
       today: "Today's tasks",
       all: 'See all',
       empty: ['No tasks here', 'Change the search or the filter, or add a new task.'],
       tasks: [
         ['Review the design', 'Before noon'],
-        ['Team meeting', 'At 2 pm'],
+        ['Team meeting', 'At {n} pm'],
         ['Send the invoice', 'Today'],
         ['Prepare the client deck', 'Tomorrow'],
         ['Renew the gym plan', 'Sunday']
       ],
       cats: ['Urgent', 'Work', 'Finance', 'Personal'],
       tick: ['Mark as done', 'Open it again'],
-      tabs: [
-        ['home', 'Home'],
-        ['check', 'Tasks'],
-        ['bell', 'Alerts'],
-        ['user', 'Account']
-      ],
-      add: 'Add a task',
+      tabs: ['Home', 'Tasks', 'Alerts', 'Account'],
       more: 'Task options',
+      swipe: ['More', 'Move', 'Delete'],
+      hint: 'Swipe a task sideways, or press ⋯, to see what you can do with it.',
       detail: {
         title: 'Task details',
         back: 'Back',
@@ -173,15 +222,16 @@
         lists: ['Today', 'Upcoming'],
         sub: 'Subtasks',
         subs: ['Get the files ready', 'Tell the team the time'],
-        note: 'Note: put the file link in the chat before the meeting.',
+        notes: 'Notes',
+        note: 'Put the file link in the chat before the meeting.',
         delete: 'Delete the task'
       },
       tasksTitle: 'Tasks',
       segs: ['Today', 'Upcoming', 'Done'],
-      actions: ['Edit', 'Move to upcoming', 'Move to today', 'Delete', 'Cancel'],
+      actions: ['Edit the task', 'Move to upcoming', 'Move to today', 'Delete the task', 'Cancel'],
       confirm: [
         'Delete the task?',
-        'After a few minutes this cannot be undone, and its notes go with it.',
+        'You can undo it for a few seconds; then it goes for good, with its subtasks and notes.',
         'Delete',
         'Cancel'
       ],
@@ -195,39 +245,57 @@
         date: 'Due',
         dates: ['Today', 'Tomorrow', 'Next week'],
         remind: 'Remind me an hour before',
+        remindSub: 'An alert on your phone before it is due',
         save: ['Add the task', 'Save the changes'],
         cancel: 'Cancel'
       },
-      snack: { added: 'Task added', deleted: 'Task deleted', moved: 'Task moved', saved: 'Changes saved' },
+      banner: {
+        added: 'Task added',
+        deleted: 'Task deleted',
+        moved: 'Task moved',
+        saved: 'Changes saved',
+        out: 'You signed out. Your tasks are kept for when you come back.'
+      },
+      now: 'now',
       undo: 'Undo',
       alertsTitle: 'Alerts',
       readAll: 'Mark all as read',
+      aseg: ['All', 'Unread'],
       alerts: [
-        ['K', 'Khalid Alotaibi', 'commented on “Prepare the client deck”', '5 minutes ago'],
+        ['K', 'Khalid Alotaibi', 'commented on “Prepare the client deck”', '{n} minutes ago'],
         ['M', 'Mona Salem', 'gave you a new task', 'An hour ago'],
-        ['C', 'Calendar', 'Team meeting in 30 minutes', 'Two hours ago'],
+        ['C', 'Calendar', 'Team meeting in {n} minutes', 'Two hours ago'],
         ['N', 'Noura Alqahtani', 'finished “Logo design”', 'Yesterday'],
         ['F', 'Fahad Aldosari', 'invited you to the “Marketing” space', 'Sunday']
       ],
       unread: 'Unread',
+      noUnread: ['No new alerts', 'You have read everything.'],
       account: {
         title: 'Account',
-        profile: ['Sara Ahmed', 'sara@example.com', 'S', 'Edit the profile'],
+        profile: ['sara@example.com', 'Name, phone and email'],
         group: 'Settings',
-        rows: ['Notifications', 'Automatic sync', 'Dark mode', 'Language'],
+        rows: ['Notifications', 'Count on the Alerts tab', 'Automatic sync', 'Language'],
+        synced: 'Last synced {n} minutes ago',
         langs: ['Arabic', 'English'],
         langTitle: 'App language',
+        langFoot: 'Only this app changes its language; your phone keeps its own.',
+        intro: 'Show the first run',
         out: 'Sign out',
-        outSheet: ['Sign out?', 'You can sign in again with your phone number any time.', 'Sign me out', 'Cancel'],
-        signedOut: ['You signed out', 'Your tasks are kept for when you come back.', 'Sign in again']
+        outAlert: ['Sign out?', 'You can sign in again with your phone number any time.', 'Sign me out', 'Cancel'],
+        version: 'Version {n}'
       },
-      close: 'Close',
+      profile: {
+        title: 'Profile',
+        fields: ['Name', 'Email', 'Mobile'],
+        phone: '+966 55 123 4567',
+        foot: 'Your name greets you on the Home screen.'
+      },
       onboarding: {
         skip: 'Skip',
         slides: [
-          ['check', 'All your tasks in one place', 'Plan your day in minutes, and start with what matters.'],
-          ['clock', 'A reminder at the right time', 'An alert before every date, so nothing slips.'],
-          ['user', 'Work with your team', 'Share tasks and follow the progress together.']
+          ['All your tasks in one place', 'Plan your day in minutes, and start with what matters.'],
+          ['A reminder at the right time', 'An alert before every date, so nothing slips.'],
+          ['Work with your team', 'Share tasks and follow the progress together.']
         ],
         slideLabel: 'Slide',
         next: 'Next',
@@ -263,23 +331,49 @@
     }
   };
 
-  // The sample tasks: category (TEXT.cats), list (0 today, 1 upcoming) and priority; their words are in TEXT.tasks.
+  // The sample tasks: category (TEXT.cats), list (0 today, 1 upcoming), priority, and the number in their time
+  // (TEXT.tasks, «{n}»). The numbers in the alerts' words, the icons of the tabs and of the onboarding slides.
   var REF = [
-    { cat: 0, list: 0, pri: 2 },
-    { cat: 1, list: 0, pri: 1 },
-    { cat: 2, list: 0, pri: 1 },
-    { cat: 1, list: 1, pri: 1 },
-    { cat: 3, list: 1, pri: 0 }
+    { cat: 0, list: 0, pri: 2, n: 0 },
+    { cat: 1, list: 0, pri: 1, n: 2 },
+    { cat: 2, list: 0, pri: 1, n: 0 },
+    { cat: 1, list: 1, pri: 1, n: 0 },
+    { cat: 3, list: 1, pri: 0, n: 0 }
   ];
+  var ALERT_N = [5, 0, 30, 0, 0];
   var TONES = ['danger', 'info', 'success', 'warning'];
+  var FACES = ['primary', 'secondary', 'info', 'success', 'warning'];
+  var TAB_ICONS = ['home', 'check', 'bell', 'user'];
+  var SLIDE_ICONS = ['check', 'clock', 'user'];
+
+  function blankDraft() {
+    return { title: '', pri: 1, date: 0, remind: true, tried: false, edit: 0 };
+  }
+  // The first run from its first slide (a new waitId stops a resend timer that still runs).
+  function resetRun(s) {
+    s.flow = 0;
+    s.slide = 0;
+    s.phone = '';
+    s.phoneTried = false;
+    s.sending = false;
+    s.code = ['', '', '', ''];
+    s.wait = 0;
+    s.waitId = (s.waitId || 0) + 1;
+    s.checking = false;
+  }
 
   function start() {
     return {
       tab: 0,
-      detail: null,
+      stack: [],
+      sheet: null,
+      alert: null,
+      swipe: 0,
+      flow: null,
       q: '',
       chip: 0,
       seg: 0,
+      aseg: 0,
       tasks: [
         { id: 1, ref: 0, done: true },
         { id: 2, ref: 1, done: false },
@@ -289,16 +383,16 @@
       ],
       seq: 6,
       sub: {},
-      sheet: null,
+      draft: blankDraft(),
       ret: null,
-      draft: { title: '', pri: 1, date: 0, remind: true, tried: false, edit: 0 },
-      snack: 0,
-      snackKind: '',
+      banner: 0,
+      bannerSeq: 0,
+      bannerKind: '',
+      bannerOut: false,
       undo: null,
       read: [false, false, true, true, true],
-      prefs: { notif: true, sync: true, dark: false, lang: 0 },
-      out: false,
-      flow: 0,
+      prefs: { notif: true, badge: true, sync: true, lang: 0 },
+      name: null,
       slide: 0,
       phone: '',
       phoneTried: false,
@@ -306,166 +400,226 @@
       code: ['', '', '', ''],
       wait: 0,
       waitId: 0,
-      checking: false
+      checking: false,
+      fx: null
     };
   }
 
   var CSS = [
-    '.sc-phone-stage { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); justify-items: center; padding: var(--space-5) var(--space-3); background: var(--color-surface); }',
-    '.sc-phone { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; inline-size: min(20rem, 100%); block-size: 37rem; overflow: hidden; background: var(--color-background); border: 7px solid var(--color-on-surface); border-radius: 2rem; }',
-    // Plain keys take the screen's font and color; :where() keeps this below the identity's button recipe.
-    ':where(.sc-phone button) { font: inherit; color: inherit; }',
-    '.sc-phone :focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }',
-    '.sc-status { display: flex; align-items: center; justify-content: space-between; padding-block: var(--space-1); padding-inline: var(--space-5); font-size: var(--sc-small); font-weight: 700; font-variant-numeric: tabular-nums; }',
-    '.sc-signal { display: flex; align-items: end; gap: 2px; block-size: 0.7em; }',
-    '.sc-signal > span { inline-size: 3px; border-radius: 1px; background: currentColor; }',
-    '.sc-signal > span:nth-child(1) { block-size: 40%; } .sc-signal > span:nth-child(2) { block-size: 70%; } .sc-signal > span:nth-child(3) { block-size: 100%; }',
-    '.sc-signal > b { inline-size: 1.4em; block-size: 0.7em; margin-inline-start: var(--space-1); border: 1.5px solid currentColor; border-radius: 3px; padding: 1px; background: linear-gradient(90deg, currentColor 70%, transparent 70%); background-clip: content-box; }',
-    '.sc-screen { display: grid; grid-template-rows: auto minmax(0, 1fr); min-block-size: 0; animation: sc-in 0.22s ease-out; }',
-    '.sc-screen[data-push="true"] { animation-name: sc-push; }',
-    '@keyframes sc-in { from { opacity: 0; } }',
-    // A pushed screen rises into place (a sideways slide would stand outside the frame while it moves).
-    '@keyframes sc-push { from { opacity: 0; transform: translateY(10px) scale(0.98); } }',
-    '.sc-appbar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-block-size: 3.25rem; padding-block: var(--space-2); padding-inline: var(--space-4); }',
-    '.sc-appbar h2 { margin: 0; font-family: var(--font-heading); font-size: var(--sc-h3); overflow-wrap: anywhere; }',
-    '.sc-appbar > div { display: flex; align-items: center; gap: var(--space-2); min-inline-size: 0; }',
-    '.sc-hello > span:last-child { display: grid; line-height: 1.3; }',
-    '.sc-hello small { color: var(--color-muted-text); font-size: var(--sc-small); }',
-    '.sc-hello strong { font-family: var(--font-heading); font-size: var(--sc-h3); }',
-    '.sc-avatar { display: inline-grid; place-items: center; flex: none; inline-size: 2.2em; block-size: 2.2em; border-radius: var(--radius-full); font-size: var(--sc-small); font-weight: 700; color: var(--color-accent-text); background: color-mix(in srgb, var(--color-primary) 16%, var(--color-background)); }',
-    '.sc-round { position: relative; display: grid; place-items: center; flex: none; inline-size: 2.4rem; block-size: 2.4rem; padding: 0; background: var(--color-surface); border: 0; border-radius: var(--radius-full); cursor: pointer; transition: background-color 0.15s; }',
-    '.sc-round:hover { background: color-mix(in srgb, var(--color-on-surface) 10%, var(--color-surface)); }',
-    '.sc-round[data-back="true"] .hw-icon { transform: rotate(180deg); }',
-    '.sc-dot { position: absolute; inset-block-start: 4px; inset-inline-end: 4px; inline-size: 9px; block-size: 9px; border-radius: 50%; background: var(--color-danger); border: 2px solid var(--color-surface); }',
-    '.sc-body { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; align-content: start; gap: var(--space-3); padding-block: var(--space-1) 5.5rem; padding-inline: var(--space-4); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }',
-    '.sc-search { display: flex; align-items: center; gap: var(--space-2); padding-block: var(--space-1); padding-inline: var(--space-3); color: var(--color-muted-text); background: var(--color-surface); border-radius: var(--radius-full); }',
-    '.sc-search > input { flex: 1; min-inline-size: 0; padding-block: var(--space-1); font: inherit; font-size: var(--sc-small); color: var(--color-on-surface); background: none; border: 0; outline: none; }',
-    '.sc-search:focus-within { box-shadow: 0 0 0 2px var(--color-focus-ring); }',
-    '.sc-search > button { display: grid; place-items: center; padding: 0; background: none; border: 0; cursor: pointer; }',
-    '.sc-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }',
-    '.sc-chips > button { padding-block: 2px; padding-inline: var(--space-3); background: var(--color-background); border: 1px solid var(--color-control-border); border-radius: var(--radius-full); font-size: var(--sc-small); cursor: pointer; transition: background-color 0.15s, color 0.15s; }',
-    '.sc-chips > button[aria-pressed="true"] { color: var(--color-on-primary); background: var(--color-primary); border-color: var(--color-primary); font-weight: 700; }',
-    '.sc-progress { display: block; block-size: 0.45em; margin-block-start: calc(-1 * var(--space-1)); overflow: hidden; border-radius: var(--radius-full); background: color-mix(in srgb, var(--color-on-surface) 10%, transparent); }',
-    '.sc-progress > span { display: block; block-size: 100%; border-radius: inherit; background: var(--color-success); transition: inline-size 0.3s ease-out; }',
-    '.sc-section { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }',
-    '.sc-section strong { font-family: var(--font-heading); }',
-    '.sc-section > button { padding: 0; color: var(--color-accent-text); background: none; border: 0; font-size: var(--sc-small); font-weight: 700; cursor: pointer; }',
-    '.sc-list { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }',
-    '.sc-list > li { display: flex; align-items: center; gap: var(--space-2); padding-block: var(--space-2); padding-inline: var(--space-3) var(--space-1); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); transition: opacity 0.2s; }',
-    '.sc-list > li[data-done="true"] .sc-task strong { color: var(--color-muted-text); text-decoration: line-through; }',
-    '.sc-task { display: grid; flex: 1; gap: 2px; min-inline-size: 0; padding: 0; background: none; border: 0; text-align: start; cursor: pointer; }',
-    '.sc-task strong { overflow-wrap: anywhere; }',
-    '.sc-task small { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); color: var(--color-muted-text); font-size: var(--sc-small); }',
-    '.sc-tick { display: grid; place-items: center; flex: none; inline-size: 2rem; block-size: 2rem; padding: 0; background: none; border: 0; border-radius: 50%; cursor: pointer; }',
-    '.sc-box { display: inline-grid; place-items: center; flex: none; inline-size: 1.25em; block-size: 1.25em; border: 1.5px solid var(--color-control-border); border-radius: var(--radius-full); transition: background-color 0.15s, border-color 0.15s; }',
-    '[aria-checked="true"] > .sc-box { color: var(--color-on-primary); background: var(--color-success); border-color: var(--color-success); }',
-    '.sc-box .hw-icon { inline-size: 0.85em; block-size: 0.85em; padding: 0; background: none; border: 0; border-radius: 0; }',
-    '.sc-more { display: grid; place-items: center; flex: none; inline-size: 2rem; block-size: 2rem; padding: 0; color: var(--color-muted-text); background: none; border: 0; border-radius: 50%; font-weight: 700; letter-spacing: 1px; cursor: pointer; }',
-    '.sc-more:hover, .sc-tick:hover { background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); }',
-    '.sc-tag { padding-inline: var(--space-2); border-radius: var(--radius-full); font-size: var(--sc-small); font-weight: 700; }',
-    '.sc-tag[data-tone="danger"] { color: var(--color-danger); background: color-mix(in srgb, var(--color-danger) 12%, var(--color-background)); }',
-    '.sc-tag[data-tone="info"] { color: var(--color-info); background: color-mix(in srgb, var(--color-info) 12%, var(--color-background)); }',
-    '.sc-tag[data-tone="success"] { color: var(--color-success); background: color-mix(in srgb, var(--color-success) 12%, var(--color-background)); }',
-    '.sc-tag[data-tone="warning"] { color: var(--color-warning); background: color-mix(in srgb, var(--color-warning) 12%, var(--color-background)); }',
-    '.sc-empty { display: grid; justify-items: center; gap: var(--space-1); padding-block: var(--space-5); text-align: center; color: var(--color-muted-text); font-size: var(--sc-small); }',
-    '.sc-empty strong { color: var(--color-on-surface); }',
-    '.sc-fab { position: absolute; z-index: 3; inset-block-end: 4.9rem; inset-inline-end: var(--space-4); display: grid; place-items: center; inline-size: 3.2rem; block-size: 3.2rem; padding: 0; color: var(--color-on-primary); background: var(--color-primary); border: 0; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); cursor: pointer; transition: transform 0.15s; }',
-    '.sc-fab:hover { transform: scale(1.05); }',
-    '.sc-fab:active { transform: scale(0.95); }',
-    '.sc-tabs { display: flex; justify-content: space-around; padding-block: var(--space-2) var(--space-3); background: var(--color-background); border-block-start: 1px solid var(--color-border); font-size: var(--sc-small); }',
-    '.sc-tabs > button { position: relative; display: grid; justify-items: center; gap: 2px; min-inline-size: 3.5rem; padding: 0; color: var(--color-muted-text); background: none; border: 0; cursor: pointer; }',
-    '.sc-tabs > button[aria-current] { color: var(--color-accent-text); font-weight: 700; }',
-    '.sc-tabs > button > b { position: absolute; inset-block-start: -4px; inset-inline-start: 55%; min-inline-size: 1.3em; padding-inline: 3px; border-radius: var(--radius-full); color: var(--color-on-primary); background: var(--color-danger); font-size: 0.75em; line-height: 1.4; text-align: center; font-variant-numeric: tabular-nums; }',
-    // Details, lists, rows.
-    '.sc-detail h3 { margin: 0; font-family: var(--font-heading); font-size: var(--sc-h2); line-height: 1.3; overflow-wrap: anywhere; }',
-    '.sc-detail p { margin: 0; color: var(--color-muted-text); font-size: var(--sc-small); }',
-    '.sc-detail .hw-btn { inline-size: 100%; }',
-    '.sc-rows { display: grid; overflow: hidden; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); font-size: var(--sc-small); }',
-    '.sc-rows > * { display: flex; align-items: center; gap: var(--space-2); inline-size: 100%; padding-block: var(--space-2); padding-inline: var(--space-3); background: none; border: 0; text-align: start; }',
-    '.sc-rows > * + * { border-block-start: 1px solid var(--color-border); }',
-    'button.sc-row { cursor: pointer; }',
-    'button.sc-row:hover { background: color-mix(in srgb, var(--color-on-surface) 6%, transparent); }',
-    '.sc-rows > * > span:nth-child(2) { flex: 1; min-inline-size: 0; }',
-    '.sc-rows small { color: var(--color-muted-text); text-align: end; }',
-    '.sc-rows .hw-icon { color: var(--color-muted-text); }',
-    '.sc-rows > * > .hw-icon:first-child { color: var(--color-accent-text); }',
-    '.sc-rows > .sc-danger-row, .sc-rows > .sc-danger-row .hw-icon:first-child { color: var(--color-danger); font-weight: 700; }',
-    '.sc-switch { position: relative; flex: none; inline-size: 2.6em; block-size: 1.5em; border-radius: var(--radius-full); background: var(--color-control-border); transition: background-color 0.2s; }',
-    '.sc-switch::after { content: ""; position: absolute; inset-block-start: 0.2em; inset-inline-start: 0.2em; inline-size: 1.1em; block-size: 1.1em; border-radius: 50%; background: var(--color-background); box-shadow: var(--shadow-sm); transition: inset-inline-start 0.2s; }',
-    '[aria-checked="true"] > .sc-switch { background: var(--color-primary); }',
-    '[aria-checked="true"] > .sc-switch::after { inset-inline-start: calc(100% - 1.3em); }',
-    '.sc-seg { display: flex; gap: 2px; padding: 3px; background: var(--color-surface); border-radius: var(--radius-md); font-size: var(--sc-small); }',
-    '.sc-seg > button { flex: 1; min-inline-size: 0; padding-block: var(--space-1); background: none; border: 0; border-radius: var(--radius-sm); color: var(--color-muted-text); text-align: center; cursor: pointer; }',
-    '.sc-seg > button[aria-pressed="true"], .sc-seg > button[aria-checked="true"] { color: var(--color-on-surface); background: var(--color-background); font-weight: 700; box-shadow: var(--shadow-sm); }',
-    '.sc-alerts > li { padding: 0; }',
-    '.sc-alert { display: flex; align-items: start; gap: var(--space-2); inline-size: 100%; padding: var(--space-3); background: none; border: 0; text-align: start; cursor: pointer; }',
-    '.sc-alert > span:nth-child(2) { display: grid; flex: 1; min-inline-size: 0; font-size: var(--sc-small); }',
-    '.sc-alert small { color: var(--color-muted-text); }',
-    '.sc-alert i { flex: none; inline-size: 0.6rem; block-size: 0.6rem; margin-block-start: 0.4rem; border-radius: 50%; background: var(--color-primary); }',
-    '.sc-alerts > li[data-read="true"] { background: var(--color-background); }',
-    '.sc-alerts > li[data-read="true"] .sc-alert i { visibility: hidden; }',
-    '.sc-text-key { padding: 0; color: var(--color-accent-text); background: none; border: 0; font-size: var(--sc-small); font-weight: 700; cursor: pointer; }',
-    '.sc-text-key:disabled { color: var(--color-muted-text); cursor: default; }',
-    '.sc-profile { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); background: var(--color-surface); border-radius: var(--radius-md); font-size: var(--sc-small); }',
-    '.sc-profile .sc-avatar { inline-size: 3em; block-size: 3em; font-size: var(--sc-body); }',
-    '.sc-profile > span:nth-child(2) { display: grid; flex: 1; min-inline-size: 0; }',
-    '.sc-profile small { color: var(--color-muted-text); overflow-wrap: anywhere; }',
-    '.sc-group-title { color: var(--color-muted-text); font-size: var(--sc-small); font-weight: 700; }',
-    // The snackbar, the veil and the sheets.
-    '.sc-snack { position: absolute; z-index: 4; inset-block-end: 4.6rem; inset-inline: var(--space-3); display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding-block: var(--space-2); padding-inline: var(--space-3); color: var(--color-background); background: var(--color-on-surface); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); font-size: var(--sc-small); animation: sc-rise 0.2s ease-out; }',
-    '.sc-snack > button { padding: 0; color: inherit; background: none; border: 0; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }',
-    '.sc-veil { position: absolute; z-index: 5; inset: 0; background: color-mix(in srgb, var(--color-neutral-950) 45%, transparent); animation: sc-in 0.2s ease-out; }',
-    '.sc-sheet { position: absolute; z-index: 6; inset-inline: 0; inset-block-end: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); max-block-size: 85%; overflow-y: auto; padding: var(--space-3) var(--space-4) var(--space-5); background: var(--color-background); border-start-start-radius: 1.25rem; border-start-end-radius: 1.25rem; box-shadow: var(--shadow-lg); animation: sc-up 0.25s ease-out; }',
-    '@keyframes sc-up { from { transform: translateY(100%); } }',
-    '@keyframes sc-rise { from { opacity: 0; transform: translateY(8px); } }',
-    '.sc-handle { justify-self: center; inline-size: 2.5rem; block-size: 4px; border-radius: var(--radius-full); background: var(--color-border); }',
-    '.sc-sheet h3 { margin: 0; font-family: var(--font-heading); font-size: var(--sc-h3); text-align: center; overflow-wrap: anywhere; }',
-    '.sc-sheet p { margin: 0; color: var(--color-muted-text); font-size: var(--sc-small); text-align: center; }',
-    '.sc-sheet .hw-btn { inline-size: 100%; }',
-    '.sc-choice { display: flex; align-items: center; gap: var(--space-3); inline-size: 100%; padding-block: var(--space-3); padding-inline: var(--space-3); background: var(--color-surface); border: 0; border-radius: var(--radius-md); text-align: start; cursor: pointer; }',
-    '.sc-choice:hover { background: color-mix(in srgb, var(--color-on-surface) 8%, var(--color-surface)); }',
-    '.sc-choice[data-danger="true"] { color: var(--color-danger); font-weight: 700; }',
-    '.sc-choice[aria-checked="true"] { color: var(--color-accent-text); font-weight: 700; }',
-    '.sc-danger, .sc-cancel { inline-size: 100%; padding-block: var(--space-2); border-radius: var(--radius-md); font-weight: 700; cursor: pointer; }',
-    '.sc-danger { color: var(--color-background); background: var(--color-danger); border: 0; }',
-    '.sc-cancel { background: var(--color-background); border: 1px solid var(--color-control-border); }',
-    '.sc-field { display: grid; gap: var(--space-1); font-size: var(--sc-small); }',
-    '.sc-field > label, .sc-field > span:first-child { font-weight: 700; }',
-    '.sc-input { inline-size: 100%; min-inline-size: 0; padding-block: var(--space-2); padding-inline: var(--space-3); font: inherit; font-size: var(--sc-body); color: var(--color-on-surface); background: var(--color-background); border: 1px solid var(--color-control-border); border-radius: var(--radius-md); }',
-    '.sc-input:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus-ring) 30%, transparent); }',
-    '.sc-input[aria-invalid="true"] { border-color: var(--color-danger); }',
-    '.sc-error { color: var(--color-danger); }',
-    '.sc-muted { color: var(--color-muted-text); }',
-    '.sc-switch-line { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); inline-size: 100%; padding: 0; background: none; border: 0; text-align: start; font-size: var(--sc-small); cursor: pointer; }',
-    // The first run.
-    '.sc-flow { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--space-3); min-block-size: 0; padding: var(--space-2) var(--space-4) var(--space-5); animation: sc-in 0.25s ease-out; }',
-    '.sc-flow-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-block-size: 2.4rem; }',
-    '.sc-flow-body { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-3); min-block-size: 0; overflow-y: auto; }',
-    '.sc-flow-body h3 { margin: 0; font-family: var(--font-heading); font-size: var(--sc-h2); line-height: 1.3; }',
-    '.sc-flow-body p { margin: 0; color: var(--color-muted-text); }',
-    '.sc-flow-foot { display: grid; gap: var(--space-2); }',
-    '.sc-flow-foot .hw-btn { inline-size: 100%; }',
-    '.sc-art { display: grid; place-items: center; block-size: 11rem; margin-block-end: var(--space-2); border-radius: var(--radius-lg); background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--color-secondary) 30%, var(--color-background)), color-mix(in srgb, var(--color-primary) 22%, var(--color-background))); }',
-    '.sc-art > span { display: grid; place-items: center; inline-size: 5rem; block-size: 5rem; border-radius: 50%; color: var(--color-on-primary); background: var(--color-primary); box-shadow: var(--shadow-lg); }',
-    '.sc-art .hw-icon { inline-size: 2.4rem; block-size: 2.4rem; padding: 0; background: none; border: 0; }',
-    '.sc-dots { display: flex; justify-content: center; gap: var(--space-2); }',
-    '.sc-dots > button { inline-size: 0.6rem; block-size: 0.6rem; padding: 0; background: var(--color-border); border: 0; border-radius: var(--radius-full); cursor: pointer; transition: inline-size 0.2s, background-color 0.2s; }',
-    '.sc-dots > button[aria-current] { inline-size: 1.6rem; background: var(--color-primary); }',
-    '.sc-prefix { display: flex; }',
-    '.sc-prefix > span { display: grid; place-items: center; padding-inline: var(--space-3); color: var(--color-muted-text); background: var(--color-surface); border: 1px solid var(--color-control-border); border-inline-end: 0; border-start-start-radius: var(--radius-md); border-end-start-radius: var(--radius-md); font-variant-numeric: tabular-nums; }',
-    '.sc-prefix > .sc-input { border-start-start-radius: 0; border-end-start-radius: 0; font-variant-numeric: tabular-nums; }',
-    '.sc-code { display: flex; justify-content: center; gap: var(--space-2); }',
-    '.sc-code > input { inline-size: 3rem; block-size: 3.4rem; padding: 0; text-align: center; font: inherit; font-size: var(--sc-h2); font-weight: 700; color: var(--color-on-surface); background: var(--color-surface); border: 1.5px solid var(--color-control-border); border-radius: var(--radius-md); font-variant-numeric: tabular-nums; }',
-    '.sc-code > input:focus { outline: none; border-color: var(--color-primary); background: var(--color-background); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus-ring) 30%, transparent); }',
-    '.sc-code > input[data-filled="true"] { border-color: var(--color-primary); }',
-    '.sc-center { text-align: center; }',
-    '.sc-big-mark { justify-self: center; display: grid; place-items: center; inline-size: 5rem; block-size: 5rem; margin-block: var(--space-5) var(--space-2); border-radius: 50%; color: var(--color-success); background: color-mix(in srgb, var(--color-success) 14%, var(--color-background)); animation: sc-pop 0.35s ease-out; }',
-    '.sc-big-mark .hw-icon { inline-size: 2.4rem; block-size: 2.4rem; padding: 0; background: none; border: 0; }',
-    '@keyframes sc-pop { from { transform: scale(0.6); opacity: 0; } }',
-    '.sc-spinner { display: inline-block; inline-size: 1em; block-size: 1em; margin-inline-end: var(--space-2); vertical-align: -0.15em; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; animation: sc-spin 0.7s linear infinite; }',
-    '@keyframes sc-spin { to { transform: rotate(1turn); } }',
-    '.sc-out-screen { display: grid; align-content: center; justify-items: center; gap: var(--space-3); padding: var(--space-5); text-align: center; }',
-    '.sc-out-screen p { margin: 0; color: var(--color-muted-text); font-size: var(--sc-small); }'
+    // The kit's reset (.ios-screen button: font and color inherited) outranks one-class rules: the rules for keys
+    // here name the screen too, and the kit's own keys get their weight back.
+    '.mb-screen .ios-btn, .mb-screen .ios-pill, .mb-screen .ios-tab { font-weight: 600; }',
+    '.mb-screen .ios-btn { font-size: 17px; }',
+    '.mb-screen .ios-alert-actions > * { padding-inline: 10px; font-size: 16px; }',
+    '.mb-screen .ios-pill { color: var(--color-accent-text); }',
+    '.mb-screen .ios-pill:disabled { color: var(--color-muted-text); opacity: 0.6; cursor: default; }',
+    '.mb-screen .ios-btn--plain { min-block-size: 44px; }',
+    '.mb-screen .ios-round { position: relative; }',
+    // The recipe's own face (its color and font) on a key inside the phone: see recipe().
+    '.hw-btn > .mb-face { display: contents; }',
+    '.mb-screen .ios-list :focus-visible, .mb-screen .ios-seg :focus-visible { outline-offset: -3px; }',
+    '.mb-screen .ios-seg > button[aria-checked="true"] { background: var(--color-background); box-shadow: 0 2px 8px -1px color-mix(in srgb, var(--color-on-surface) 22%, transparent); }',
+    '.scene[data-mode="dark"] .mb-screen .ios-seg > button[aria-checked="true"] { background: color-mix(in srgb, var(--color-on-surface) 22%, var(--color-background)); }',
+    '.ios-cell-icon[data-tone] { color: var(--color-background); }',
+    '.ios-cell-icon[data-tone="danger"] { background: var(--color-danger); }',
+    '.ios-cell-icon[data-tone="info"] { background: var(--color-info); }',
+    '.ios-cell-icon[data-tone="success"] { background: var(--color-success); }',
+    '.ios-cell-icon[data-tone="warning"] { background: var(--color-warning); }',
+    '.ios-cell-icon[data-tone="secondary"] { background: var(--color-secondary); color: var(--color-on-secondary); }',
+    '.ios-cell-icon[data-tone="neutral"] { background: var(--color-neutral-500); }',
+
+    // Pages. A pushed one slides in over the one it leaves; a popped one slides away from its parent. Each
+    // entrance plays once (state.fx), and the page that leaves is gone after it.
+    '.mb-page { position: absolute; z-index: 0; inset: 0; display: flex; flex-direction: column; background: inherit; }',
+    '.mb-page[data-enter="push"], .mb-leave[data-leave="pop"] { box-shadow: 0 0 36px -6px color-mix(in srgb, var(--color-neutral-950) 30%, transparent); }',
+    '.mb-page[data-enter="push"] { animation: mb-in 0.45s cubic-bezier(0.32, 0.72, 0, 1); }',
+    '.mb-leave[data-leave="push"] { animation: mb-under-out 0.45s cubic-bezier(0.32, 0.72, 0, 1) forwards; }',
+    '.mb-page[data-enter="pop"] { animation: mb-under-in 0.4s cubic-bezier(0.32, 0.72, 0, 1); }',
+    '.mb-leave[data-leave="pop"] { animation: mb-out 0.4s cubic-bezier(0.32, 0.72, 0, 1) forwards; }',
+    '.scene[dir="rtl"] .mb-page[data-enter="push"] { animation-name: mb-in-rtl; }',
+    '.scene[dir="rtl"] .mb-leave[data-leave="push"] { animation-name: mb-under-out-rtl; }',
+    '.scene[dir="rtl"] .mb-page[data-enter="pop"] { animation-name: mb-under-in-rtl; }',
+    '.scene[dir="rtl"] .mb-leave[data-leave="pop"] { animation-name: mb-out-rtl; }',
+    '.mb-page[data-enter="tab"], .mb-page[data-enter="fade"] { animation: mb-fade 0.25s ease-out; }',
+    '.mb-leave { pointer-events: none; }',
+    '@media (prefers-reduced-motion: reduce) { .mb-leave { display: none; } }',
+    '@keyframes mb-in { from { transform: translateX(100%); } }',
+    '@keyframes mb-in-rtl { from { transform: translateX(-100%); } }',
+    '@keyframes mb-out { to { transform: translateX(100%); } }',
+    '@keyframes mb-out-rtl { to { transform: translateX(-100%); } }',
+    '@keyframes mb-under-out { to { transform: translateX(-30%); filter: brightness(0.9); } }',
+    '@keyframes mb-under-out-rtl { to { transform: translateX(30%); filter: brightness(0.9); } }',
+    '@keyframes mb-under-in { from { transform: translateX(-30%); filter: brightness(0.9); } }',
+    '@keyframes mb-under-in-rtl { from { transform: translateX(30%); filter: brightness(0.9); } }',
+    '@keyframes mb-fade { from { opacity: 0; } }',
+    '@keyframes mb-up { from { transform: translateY(110%); } }',
+    '@keyframes mb-pop { from { transform: scale(0.6); opacity: 0; } }',
+    // The kit's overlays play their entrance whenever they are drawn: here only when they open.
+    '.mb-screen > .ios-dim:not([data-enter]), .mb-screen > .ios-sheet:not([data-enter]), .mb-screen > .ios-alert:not([data-enter]), .mb-screen > .ios-banner:not([data-enter]) { animation: none; }',
+    '.mb-screen > .ios-banner[data-leave] { animation: mb-banner-out 0.4s ease-in forwards; }',
+    '@keyframes mb-banner-out { to { transform: translateY(-150%); opacity: 0; } }',
+
+    // The nav bar's keys
+    '.mb-screen .mb-me { background: color-mix(in srgb, var(--color-primary) 16%, var(--color-background)); color: var(--color-accent-text); font-size: 17px; font-weight: 600; }',
+    '.mb-ping { position: absolute; inset-block-start: 9px; inset-inline-end: 10px; inline-size: 9px; block-size: 9px; border-radius: 50%; background: var(--color-danger); box-shadow: 0 0 0 2px var(--color-background); }',
+    '.mb-back .hw-icon { transform: rotate(180deg); }',
+    '.mb-ell { font-size: 20px; font-weight: 700; line-height: 1; letter-spacing: 1px; }',
+    '.mb-screen .mb-confirm { background: var(--color-primary); border-color: transparent; color: var(--color-on-primary); }',
+
+    // Home
+    '.mb-kicker { margin: 0 16px; font-size: 13px; font-weight: 600; letter-spacing: 0.02em; color: var(--color-muted-text); }',
+    '.mb-search:focus-within { box-shadow: 0 0 0 2px var(--color-focus-ring); }',
+    '.mb-search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }',
+    '.mb-screen .mb-clear { display: grid; place-items: center; flex: none; inline-size: 26px; block-size: 26px; margin-inline-end: -6px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--color-on-surface) 14%, transparent); color: var(--color-muted-text); }',
+    '.mb-clear .hw-icon { inline-size: 13px; block-size: 13px; padding: 0; background: none; border: 0; border-radius: 0; }',
+    '.mb-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 16px 18px; }',
+    '.mb-screen .mb-chip { min-block-size: 34px; padding: 4px 14px; border: 0.5px solid color-mix(in srgb, var(--color-on-surface) 12%, transparent); border-radius: 999px; background: var(--color-background); font-size: 15px; font-weight: 500; transition: background-color 0.2s, color 0.2s, transform 0.15s; }',
+    '.scene[data-mode="dark"] .mb-screen .mb-chip:not([aria-pressed="true"]) { background: var(--color-surface); }',
+    '.mb-screen .mb-chip[aria-pressed="true"] { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); font-weight: 600; }',
+    '.mb-screen .mb-chip:active { transform: scale(0.95); }',
+    '.mb-card { margin: 0 16px 24px; }',
+    '.mb-card .hw-btn { inline-size: 100%; }',
+    '.mb-progress { display: block; block-size: 8px; margin-block: 12px 14px; overflow: hidden; border-radius: 999px; background: color-mix(in srgb, currentColor 14%, transparent); }',
+    '.mb-progress > span { display: block; block-size: 100%; border-radius: inherit; background: var(--color-success); }',
+    '.mb-section { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 16px 8px; padding-inline-start: 4px; }',
+    '.mb-section h3 { margin: 0; font-family: var(--font-heading); font-size: 20px; font-weight: 700; }',
+    '.mb-screen .mb-link { padding: 4px 0; border: 0; background: none; color: var(--color-accent-text); font-size: 15px; font-weight: 500; }',
+    '.mb-empty { display: grid; justify-items: center; gap: 4px; margin: 0 16px 22px; padding: 28px 16px; border-radius: 22px; background: var(--color-background); text-align: center; font-size: 15px; color: var(--color-muted-text); animation: mb-fade 0.3s ease-out; }',
+    '.scene[data-mode="dark"] .mb-empty { background: var(--color-surface); }',
+    '.mb-empty strong { font-size: 17px; color: var(--color-on-surface); }',
+
+    // Task rows: the tick, the task, and the row actions a swipe reveals at the end of the row
+    '.mb-tasks > li { display: flex; align-items: stretch; overflow: hidden; user-select: none; touch-action: pan-y; }',
+    '.mb-row { display: flex; flex: 1; align-items: center; min-inline-size: 0; padding-inline: 8px 4px; }',
+    '.mb-screen .mb-tick { display: grid; place-items: center; flex: none; inline-size: 42px; block-size: 42px; padding: 0; border: 0; border-radius: 50%; background: none; }',
+    '.mb-box { display: inline-grid; place-items: center; flex: none; inline-size: 24px; block-size: 24px; border: 1.5px solid var(--color-control-border); border-radius: 50%; transition: background-color 0.2s, border-color 0.2s; }',
+    '[aria-checked="true"] > .mb-box { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); }',
+    '.mb-box .hw-icon { inline-size: 0.85em; block-size: 0.85em; padding: 0; background: none; border: 0; border-radius: 0; }',
+    '.mb-box[data-pop] { animation: mb-tick 0.35s cubic-bezier(0.3, 0.8, 0.4, 1.4); }',
+    '@keyframes mb-tick { 45% { transform: scale(1.25); } }',
+    '.mb-screen .mb-open { display: flex; flex: 1; align-items: center; gap: 8px; min-inline-size: 0; min-block-size: 60px; padding: 8px 6px; border: 0; background: none; text-align: start; }',
+    '.mb-open-text { display: grid; flex: 1; gap: 2px; min-inline-size: 0; }',
+    '.mb-title { font-size: 17px; line-height: 1.3; overflow-wrap: anywhere; }',
+    '.mb-tasks > li[data-done="true"] .mb-title { color: var(--color-muted-text); text-decoration: line-through; }',
+    '.mb-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 14px; line-height: 1.35; color: var(--color-muted-text); }',
+    '.mb-tasks > li[data-swiped="true"] .mb-title, .mb-tasks > li[data-swiped="true"] .mb-meta { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }',
+    '.mb-tag { padding-inline: 8px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.6; }',
+    '.mb-tag[data-tone="danger"] { color: var(--color-danger); background: color-mix(in srgb, var(--color-danger) 13%, transparent); }',
+    '.mb-tag[data-tone="info"] { color: var(--color-info); background: color-mix(in srgb, var(--color-info) 13%, transparent); }',
+    '.mb-tag[data-tone="success"] { color: var(--color-success); background: color-mix(in srgb, var(--color-success) 13%, transparent); }',
+    '.mb-tag[data-tone="warning"] { color: var(--color-warning); background: color-mix(in srgb, var(--color-warning) 13%, transparent); }',
+    '.mb-screen .mb-more { display: grid; place-items: center; flex: none; inline-size: 40px; block-size: 40px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--color-muted-text); }',
+    '.mb-screen .mb-more[aria-expanded="true"] { background: color-mix(in srgb, var(--color-on-surface) 10%, transparent); color: var(--color-on-surface); }',
+    '.mb-swipe { display: flex; flex: none; max-inline-size: 240px; overflow: hidden; }',
+    '.mb-swipe[data-enter] { animation: mb-reveal 0.32s cubic-bezier(0.3, 0.7, 0.2, 1); }',
+    '@keyframes mb-reveal { from { max-inline-size: 0; } }',
+    '.mb-screen .mb-swipe-key { display: grid; align-content: center; justify-items: center; gap: 3px; flex: none; inline-size: 70px; padding: 6px 2px; border: 0; color: var(--color-background); font-size: 13px; font-weight: 600; white-space: nowrap; }',
+    '.mb-swipe-key[data-tone="neutral"] { background: var(--color-neutral-500); }',
+    '.mb-swipe-key[data-tone="info"] { background: var(--color-info); }',
+    '.mb-swipe-key[data-tone="danger"] { background: var(--color-danger); }',
+    '.mb-swipe-key .hw-icon, .mb-swipe-key .dv-glyph { inline-size: 20px; block-size: 20px; padding: 0; background: none; border: 0; border-radius: 0; }',
+
+    // The tab bar's count
+    '.mb-tab-icon { position: relative; display: inline-grid; place-items: center; }',
+    '.mb-badge { position: absolute; inset-block-start: -5px; inset-inline-start: 58%; min-inline-size: 18px; block-size: 18px; padding-inline: 5px; border-radius: 999px; background: var(--color-danger); color: var(--color-background); font-family: var(--font-numerals); font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }',
+
+    // Details, cells, the account
+    '.mb-detail-head { display: grid; justify-items: start; gap: 8px; margin: 0 20px 18px; }',
+    '.mb-detail-title { margin: 0; font-family: var(--font-heading); font-size: 28px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }',
+    '.mb-screen .ios-cell > .mb-box { margin-inline: 3px; }',
+    '.mb-subs > li[data-done="true"] .ios-cell-main { color: var(--color-muted-text); text-decoration: line-through; }',
+    '.mb-note { padding: 12px 16px; font-size: 16px; line-height: 1.45; }',
+    '.mb-screen .mb-wide { margin-block-end: 22px; }',
+    '.mb-screen .mb-danger { justify-content: center; color: var(--color-danger); }',
+    '.mb-avatar { display: inline-grid; place-items: center; flex: none; inline-size: 40px; block-size: 40px; border-radius: 50%; background: var(--color-primary); color: var(--color-on-primary); font-size: 16px; font-weight: 600; }',
+    '.mb-avatar[data-tone="secondary"] { background: var(--color-secondary); color: var(--color-on-secondary); }',
+    '.mb-avatar[data-tone="info"] { background: var(--color-info); color: var(--color-background); }',
+    '.mb-avatar[data-tone="success"] { background: var(--color-success); color: var(--color-background); }',
+    '.mb-avatar[data-tone="warning"] { background: var(--color-warning); color: var(--color-background); }',
+    '.mb-screen .mb-alert { align-items: flex-start; gap: 12px; padding-block: 12px; }',
+    '.mb-alerts > li + li::before { inset-inline-start: 68px; }',
+    '.mb-alert .ios-cell-main { font-size: 15px; line-height: 1.4; }',
+    '.mb-alert strong { font-weight: 600; }',
+    '.mb-unread { position: absolute; inset-inline-start: 4px; inset-block-start: 28px; inline-size: 9px; block-size: 9px; border-radius: 50%; background: var(--color-primary); }',
+    '.mb-alerts > li[data-read="true"] .ios-cell-main { color: var(--color-muted-text); }',
+    '.mb-alerts > li[data-read="true"] strong { color: var(--color-on-surface); }',
+    '.mb-screen .mb-profile { gap: 14px; min-block-size: 78px; }',
+    '.mb-profile .mb-avatar, .mb-hero .mb-avatar { inline-size: 58px; block-size: 58px; font-size: 24px; }',
+    '.mb-profile strong { font-size: 20px; font-weight: 600; }',
+    '.mb-version { margin: -8px 32px 24px; text-align: center; font-size: 13px; color: var(--color-muted-text); }',
+    '.mb-gap { margin-block-start: 6px; }',
+    '.mb-check { display: inline-grid; place-items: center; flex: none; color: var(--color-accent-text); }',
+    '.mb-check .hw-icon { inline-size: 20px; block-size: 20px; padding: 0; background: none; border: 0; border-radius: 0; }',
+    '.mb-hero { display: grid; justify-items: center; gap: 4px; margin: 8px 16px 22px; text-align: center; }',
+    '.mb-hero .mb-avatar { inline-size: 96px; block-size: 96px; font-size: 40px; margin-block-end: 6px; }',
+    '.mb-hero strong { font-size: 22px; font-weight: 700; overflow-wrap: anywhere; }',
+    '.mb-hero-sub { font-size: 15px; color: var(--color-muted-text); }',
+    '.mb-field-label { flex: none; min-inline-size: 72px; }',
+    '.mb-screen .mb-input { flex: 1; min-inline-size: 0; padding: 0; border: 0; background: none; outline: none; font-size: 17px; }',
+    '.mb-input::placeholder { color: var(--color-muted-text); opacity: 0.8; }',
+    '.mb-field:focus-within { box-shadow: inset 0 0 0 2px var(--color-focus-ring); }',
+    '.mb-field[data-bad="true"] { box-shadow: inset 0 0 0 2px var(--color-danger); }',
+    '.mb-error { color: var(--color-danger); }',
+    '.mb-foot-gap { margin-block-start: 8px; }',
+    '.mb-gap-top { margin-block-start: 12px; }',
+
+    // Sheets, the action sheet, alerts and the banner (inside the phone)
+    '.mb-screen .ios-sheet-head .ios-round { inline-size: 40px; block-size: 40px; }',
+    // A form sheet is grouped: its cells stand out from it.
+    '.mb-screen > .ios-sheet { background: color-mix(in srgb, var(--color-surface) 70%, var(--color-background)); }',
+    '.scene[data-mode="dark"] .mb-screen > .ios-sheet .ios-list { background: color-mix(in srgb, var(--color-on-surface) 9%, var(--color-surface)); }',
+    '.mb-actions { position: absolute; z-index: 61; inset-inline: 10px; inset-block-end: calc(var(--dv-bottom) + 2px); display: grid; gap: 8px; }',
+    '.mb-actions[data-enter] { animation: mb-up 0.38s cubic-bezier(0.32, 0.72, 0, 1); }',
+    '.mb-actions-group { display: grid; overflow: hidden; border-radius: 28px; background: color-mix(in srgb, var(--color-background) 90%, transparent); -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8); box-shadow: var(--shadow-lg); }',
+    '.scene[data-mode="dark"] .mb-actions-group { background: color-mix(in srgb, var(--color-surface) 92%, transparent); }',
+    '.mb-actions-title { margin: 0; padding: 14px 18px 12px; text-align: center; font-size: 13px; font-weight: 600; color: var(--color-muted-text); overflow-wrap: anywhere; }',
+    '.mb-screen .mb-action { min-block-size: 56px; padding: 8px 16px; border: 0; border-block-start: 0.5px solid var(--color-border); background: none; color: var(--color-accent-text); font-size: 18px; }',
+    '.mb-screen .mb-action:active { background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); }',
+    '.mb-screen .mb-action[data-danger="true"] { color: var(--color-danger); }',
+    '.mb-screen .mb-action--cancel { border: 0; font-weight: 600; }',
+    '.mb-screen .mb-gray { background: color-mix(in srgb, var(--color-on-surface) 10%, transparent); color: var(--color-on-surface) !important; }',
+    '.mb-banner-icon { display: grid; place-items: center; flex: none; inline-size: 38px; block-size: 38px; border-radius: 10px; background: var(--color-primary); color: var(--color-on-primary); }',
+    '.mb-banner-icon .hw-icon { inline-size: 22px; block-size: 22px; padding: 0; background: none; border: 0; border-radius: 0; }',
+    '.mb-banner-text { display: grid; flex: 1; min-inline-size: 0; line-height: 1.3; }',
+    '.mb-banner-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }',
+    '.mb-banner-head > span { flex: none; font-size: 13px; color: var(--color-muted-text); }',
+    '.mb-screen .mb-undo { flex: none; min-block-size: 34px; padding: 4px 14px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--color-primary) 14%, transparent); color: var(--color-accent-text); font-size: 15px; font-weight: 600; }',
+
+    // The first run
+    '.mb-run { padding-block: var(--dv-top) var(--dv-bottom); background: var(--color-background); }',
+    '.mb-run-top { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 8px; min-block-size: 56px; padding: 4px 16px; }',
+    '.mb-screen .mb-skip { min-block-size: 44px; padding: 0 6px; border: 0; background: none; color: var(--color-accent-text); font-size: 17px; }',
+    '.mb-run-body { display: flex; flex: 1; flex-direction: column; gap: 12px; min-block-size: 0; overflow-y: auto; scrollbar-width: none; padding: 4px 24px 12px; }',
+    '.mb-run-body > * { flex: none; }',
+    '.mb-run-body[data-swipe] { touch-action: pan-y; user-select: none; }',
+    '.mb-run-body[data-center] { justify-content: safe center; }',
+    '.mb-run-body[data-enter] > * { animation: mb-fade 0.3s ease-out; }',
+    '.mb-run-title { margin: 0; font-family: var(--font-heading); font-size: 30px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }',
+    '.mb-run-text { margin: 0; font-size: 17px; line-height: 1.45; color: var(--color-muted-text); }',
+    '.mb-run-body .ios-list { margin-inline: 0; margin-block-end: 6px; }',
+    '.mb-run-body .ios-caption, .mb-run-body .ios-foot { margin-inline: 16px; }',
+    '.mb-run-body .ios-foot { margin-block: 0; }',
+    '.mb-run-foot { display: grid; flex: none; gap: 10px; padding-block: 8px 12px; }',
+    '.mb-art { display: grid; flex: 0 1 230px; place-items: center; min-block-size: 96px; margin-block-end: 6px; border-radius: 32px; background: radial-gradient(circle at 28% 22%, color-mix(in srgb, var(--color-secondary) 34%, var(--color-background)), color-mix(in srgb, var(--color-primary) 22%, var(--color-background))); }',
+    '.mb-art > span { display: grid; place-items: center; inline-size: 96px; block-size: 96px; border-radius: 28px; background: var(--color-primary); color: var(--color-on-primary); box-shadow: var(--shadow-lg); }',
+    '.mb-art[data-enter] > span { animation: mb-pop 0.45s cubic-bezier(0.3, 0.8, 0.4, 1.25); }',
+    '.mb-art .hw-icon { inline-size: 48px; block-size: 48px; padding: 0; background: none; border: 0; border-radius: 0; }',
+    '.mb-dots { display: flex; justify-content: center; gap: 8px; padding-block: 4px; }',
+    '.mb-screen .mb-dots > button { position: relative; inline-size: 8px; block-size: 8px; padding: 0; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--color-on-surface) 22%, transparent); transition: inline-size 0.25s, background-color 0.25s; }',
+    '.mb-dots > button::before { content: ""; position: absolute; inset: -10px -6px; }',
+    '.mb-screen .mb-dots > button[aria-current="step"] { inline-size: 24px; background: var(--color-primary); }',
+    '.mb-prefix { flex: none; padding-inline-end: 10px; border-inline-end: 0.5px solid var(--color-border); color: var(--color-muted-text); font-family: var(--font-numerals); }',
+    '.mb-terms { margin: 0 24px; text-align: center; font-size: 13px; color: var(--color-muted-text); }',
+    '.mb-code { display: flex; justify-content: center; gap: 10px; margin-block: 8px; }',
+    '.mb-screen .mb-code > input { inline-size: 56px; block-size: 64px; padding: 0; border: 0; border-radius: 16px; background: color-mix(in srgb, var(--color-on-surface) 7%, transparent); text-align: center; font-family: var(--font-numerals); font-size: 28px; font-weight: 600; transition: box-shadow 0.15s, background-color 0.15s; }',
+    '.mb-screen .mb-code > input:focus { outline: none; box-shadow: 0 0 0 2px var(--color-primary); background: var(--color-background); }',
+    '.mb-screen .mb-code > input[data-filled="true"] { background: color-mix(in srgb, var(--color-primary) 10%, transparent); }',
+    '.mb-center { text-align: center; }',
+    '.mb-run-foot .mb-center { margin: 0; font-size: 15px; color: var(--color-muted-text); }',
+    '.mb-mark { align-self: center; display: grid; place-items: center; inline-size: 104px; block-size: 104px; margin-block: 0 6px; border-radius: 50%; background: color-mix(in srgb, var(--color-success) 15%, var(--color-background)); color: var(--color-success); animation: mb-pop 0.45s cubic-bezier(0.3, 0.8, 0.4, 1.25); }',
+    '.mb-mark .hw-icon { inline-size: 52px; block-size: 52px; padding: 0; background: none; border: 0; border-radius: 0; }',
+    '.mb-spin { display: inline-block; flex: none; inline-size: 18px; block-size: 18px; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; animation: mb-turn 0.7s linear infinite; }',
+    '@keyframes mb-turn { to { transform: rotate(1turn); } }'
   ].join('\n');
 
   function render(ctx) {
@@ -473,90 +627,151 @@
     var S = ctx.state;
     var el = ctx.el;
     var rtl = ctx.lang === 'ar';
-    var stage = el('div', 'sc-phone-stage');
-    ['pointerdown', 'keydown', 'click', 'input', 'focusin'].forEach(function (type) {
-      stage.addEventListener(
-        type,
-        function (e) {
-          live.root = e.currentTarget.getRootNode();
-        },
-        true
-      );
-    });
+    // What this drawing animates; a later redraw (a key press, a new identity) does not play it again.
+    var fx = S.fx || {};
+    S.fx = null;
+    var quiet = false; // true while the page that leaves is drawn: it keeps no memory of its own
+    var after = []; // work for when the drawing is on screen
+    var reduce = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
     /* ---------- helpers ---------- */
 
     function key(node, k) {
-      node.setAttribute('data-k', k);
+      if (k) node.setAttribute('data-k', k);
       return node;
     }
     function button(cls, text, k) {
       var b = el('button', cls, text);
       b.type = 'button';
-      if (k) key(b, k);
+      return key(b, k);
+    }
+    // The identity's button. The kit gives the phone's keys the text's color and font (.ios-screen button), which
+    // outranks the recipe's own rule; a label inside that carries the recipe's class and draws no box of its own
+    // brings the recipe's color and font back.
+    function recipe(label, k) {
+      var b = key(ctx.button(label), k);
+      if (b.classList && b.classList.contains('hw-btn')) {
+        var face = el('span', 'hw-btn mb-face');
+        while (b.firstChild) face.appendChild(b.firstChild);
+        b.appendChild(face);
+      }
       return b;
     }
-    function recipe(label, k) {
-      return key(ctx.button(label), k);
+    function glyph(name, fallback) {
+      return H.devices && H.devices.glyph ? H.devices.glyph(name) : ctx.icon(fallback);
     }
-    // Moves the focus to the element with that data-k in the example as it is now (a redraw replaces the
-    // element the event came from, so its own root is no longer the example's).
-    function focusKey(from, k) {
-      var r = from.isConnected ? from.getRootNode() : live.root;
-      var n = r && r.querySelector('[data-k="' + k + '"]');
-      if (n) n.focus();
+    function round(icon, label, k, onClick) {
+      var b = button('ios-round', null, k);
+      b.setAttribute('aria-label', label);
+      b.appendChild(icon);
+      if (onClick) b.addEventListener('click', onClick);
+      return b;
     }
-    function avatar(letter) {
-      return el('span', 'sc-avatar', letter);
+    function backKey(onClick, k) {
+      var b = round(ctx.icon('chevron'), T.detail.back, k || 'back', onClick);
+      b.classList.add('mb-back');
+      return b;
+    }
+    function ellipsis() {
+      var d = el('span', 'mb-ell', '⋯');
+      d.setAttribute('aria-hidden', 'true');
+      return d;
     }
     function fill(s, values) {
       return s.replace(/\{([a-z]+)\}/g, function (all, k) {
-        return values[k];
+        return Object.prototype.hasOwnProperty.call(values, k) ? values[k] : '';
       });
+    }
+    function say(s, n) {
+      return fill(s, { n: ctx.num(n) });
+    }
+    function list(cls) {
+      return el('ul', 'ios-list' + (cls ? ' ' + cls : ''));
+    }
+    function item(ul, node) {
+      var li = el('li');
+      li.appendChild(node);
+      ul.appendChild(li);
+      return li;
+    }
+    function tile(icon, tone) {
+      var t = el('span', 'ios-cell-icon');
+      if (tone) t.setAttribute('data-tone', tone);
+      t.setAttribute('aria-hidden', 'true');
+      t.appendChild(icon);
+      return t;
+    }
+    function chev() {
+      var c = el('span', 'ios-chev');
+      c.setAttribute('aria-hidden', 'true');
+      c.appendChild(ctx.icon('chevron'));
+      return c;
+    }
+    function cellMain(text, sub, id) {
+      var m = el('span', 'ios-cell-main');
+      var l = el('span', null, text);
+      if (id) l.id = id;
+      m.appendChild(l);
+      if (sub) m.appendChild(el('span', 'ios-cell-sub', sub));
+      return m;
+    }
+    function caption(text, id) {
+      var c = el('p', 'ios-caption', text);
+      if (id) c.id = id;
+      return c;
+    }
+    function avatar(letter, tone) {
+      var a = el('span', 'mb-avatar', letter);
+      a.setAttribute('aria-hidden', 'true');
+      if (tone && tone !== 'primary') a.setAttribute('data-tone', tone);
+      return a;
+    }
+    function switchCell(on, label, sub, k, icon, tone, onFlip) {
+      var c = el('div', 'ios-cell');
+      if (icon) c.appendChild(tile(icon, tone));
+      c.appendChild(cellMain(label, sub, 'mb-l-' + k));
+      var sw = button('ios-switch', null, k);
+      sw.setAttribute('role', 'switch');
+      sw.setAttribute('aria-checked', String(!!on));
+      sw.setAttribute('aria-labelledby', 'mb-l-' + k);
+      sw.addEventListener('click', onFlip);
+      c.appendChild(sw);
+      return c;
+    }
+    function empty(words) {
+      var e = el('div', 'mb-empty');
+      e.setAttribute('role', 'status');
+      e.appendChild(el('strong', null, words[0]));
+      e.appendChild(el('span', null, words[1]));
+      return e;
     }
     function busy(b, text) {
       b.disabled = true;
       b.setAttribute('aria-busy', 'true');
       b.textContent = '';
-      b.appendChild(el('span', 'sc-spinner'));
+      var s = el('span', 'mb-spin');
+      s.setAttribute('aria-hidden', 'true');
+      b.appendChild(s);
       b.appendChild(el('span', null, text));
     }
-    function round(meaning, label, k, onClick) {
-      var b = button('sc-round', null, k);
-      b.setAttribute('aria-label', label);
-      b.appendChild(ctx.icon(meaning));
-      if (onClick) b.addEventListener('click', onClick);
-      return b;
-    }
-    function toggle(on, label, k, onClick, meaning) {
-      var r = button('sc-row', null, k);
-      r.setAttribute('role', 'switch');
-      r.setAttribute('aria-checked', String(on));
-      if (meaning) r.appendChild(ctx.icon(meaning));
-      r.appendChild(el('span', null, label));
-      r.appendChild(el('span', 'sc-switch'));
-      r.addEventListener('click', onClick);
-      return r;
-    }
-    function frame(label) {
-      var p = el('div', 'sc-phone');
-      p.setAttribute('role', 'group');
-      p.setAttribute('aria-label', label);
-      var status = el('div', 'sc-status');
-      status.setAttribute('dir', 'ltr');
-      status.setAttribute('aria-hidden', 'true');
-      status.appendChild(el('span', null, T.time));
-      var signal = el('span', 'sc-signal');
-      signal.appendChild(el('span'));
-      signal.appendChild(el('span'));
-      signal.appendChild(el('span'));
-      signal.appendChild(el('b'));
-      status.appendChild(signal);
-      p.appendChild(status);
-      return p;
+    // Keys in a radio group: one tab stop, the arrows move the choice.
+    function radios(keys, current, onPick, vertical) {
+      keys.forEach(function (b, i) {
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-checked', String(current === i));
+        b.tabIndex = current === i ? 0 : -1;
+        b.addEventListener('keydown', function (e) {
+          var by = vertical
+            ? { ArrowDown: 1, ArrowUp: -1 }[e.key]
+            : { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[e.key];
+          if (!by) return;
+          e.preventDefault();
+          onPick((i + by + keys.length) % keys.length, true);
+        });
+      });
     }
 
-    /* ---------- the tasks ---------- */
+    /* ---------- the tasks and the state ---------- */
 
     function task(id) {
       for (var i = 0; i < S.tasks.length; i++) if (S.tasks[i].id === id) return S.tasks[i];
@@ -566,7 +781,7 @@
       return t.title !== undefined ? t.title : T.tasks[t.ref][0];
     }
     function whenOf(t) {
-      return t.date !== undefined ? T.form.dates[t.date] : T.tasks[t.ref][1];
+      return t.date !== undefined ? T.form.dates[t.date] : say(T.tasks[t.ref][1], REF[t.ref].n);
     }
     function listOf(t) {
       return t.list !== undefined ? t.list : REF[t.ref].list;
@@ -577,246 +792,392 @@
     function catOf(t) {
       return t.cat !== undefined ? t.cat : REF[t.ref].cat;
     }
-    function snack(kind, undo) {
-      var n = S.snack + 1;
+    function myName() {
+      return (S.name || '').trim() || T.hello[1];
+    }
+    function unreadCount() {
+      return S.read.filter(function (r) {
+        return !r;
+      }).length;
+    }
+    function tag(t) {
+      var g = el('span', 'mb-tag', T.cats[catOf(t)]);
+      g.setAttribute('data-tone', TONES[catOf(t)]);
+      return g;
+    }
+    // The page on screen: a step of the first run, the screen on top of the stack, or the tab.
+    function here() {
+      if (S.flow !== null) return { flow: S.flow };
+      if (S.stack.length) return S.stack[S.stack.length - 1];
+      return { tab: S.tab };
+    }
+    // One change and its effects in one drawing: { page: 'push' | 'pop' | 'tab' | 'fade', sheet, alert, swipe,
+    // slide, tick, focus: the data-k that gets the focus }.
+    function go(change, effects) {
+      var before = here();
       ctx.set(function (s) {
-        s.snack = n;
-        s.snackKind = kind;
-        s.undo = undo || null;
+        if (typeof change === 'function') change(s);
+        else if (change)
+          Object.keys(change).forEach(function (k) {
+            s[k] = change[k];
+          });
+        var f = (s.fx = s.fx || {});
+        Object.keys(effects || {}).forEach(function (k) {
+          f[k] = effects[k];
+        });
+        if (f.page === 'push' || f.page === 'pop') f.from = before;
       });
-      ctx.later(4000, function (s) {
-        if (s.snack === n) {
-          s.snack = 0;
-          s.undo = null;
+    }
+    function banner(s, kind, undo) {
+      s.bannerSeq = (s.bannerSeq || 0) + 1;
+      var n = s.bannerSeq;
+      s.banner = n;
+      s.bannerKind = kind;
+      s.bannerOut = false;
+      s.undo = undo || null;
+      s.fx = s.fx || {};
+      s.fx.banner = true;
+      ctx.later(3600, function (st) {
+        if (st.banner === n) st.bannerOut = true;
+      });
+      ctx.later(4000, function (st) {
+        if (st.banner === n) {
+          st.banner = 0;
+          st.undo = null;
+          st.bannerOut = false;
         }
       });
     }
-    function openSheet(sheet, from, first) {
-      var ret = from.getAttribute('data-k');
-      ctx.set(function (s) {
-        s.sheet = sheet;
-        s.ret = ret;
-      });
-      focusKey(from, first);
+    function push(route, from) {
+      route.from = from;
+      go(
+        function (s) {
+          s.stack.push(route);
+          s.swipe = 0;
+          s.sheet = null;
+        },
+        { page: 'push', focus: 'back' }
+      );
     }
-    function closeSheet(from) {
-      var ret = S.ret;
-      ctx.set(function (s) {
-        s.sheet = null;
-      });
-      if (ret) focusKey(from, ret);
+    function pop() {
+      var top = S.stack[S.stack.length - 1];
+      go(
+        function (s) {
+          s.stack.pop();
+        },
+        { page: 'pop', focus: top && top.from }
+      );
+    }
+    function switchTab(i, focus) {
+      if (i === S.tab) {
+        if (S.stack.length)
+          go(
+            function (s) {
+              s.stack = [];
+            },
+            { page: 'pop', focus: focus }
+          );
+        return;
+      }
+      go(
+        function (s) {
+          s.tab = i;
+          s.stack = [];
+          s.swipe = 0;
+          s.sheet = null;
+        },
+        { page: 'tab', focus: focus }
+      );
+    }
+    function openSheet(sheet, from, focus) {
+      go(
+        function (s) {
+          s.sheet = sheet;
+          s.alert = null;
+          s.swipe = 0;
+          s.ret = from;
+        },
+        { sheet: true, focus: focus }
+      );
+    }
+    function closeSheet() {
+      go({ sheet: null }, { focus: S.ret });
+    }
+    function openAlert(alert, from, focus) {
+      go(
+        function (s) {
+          s.alert = alert;
+          s.sheet = null;
+          s.swipe = 0;
+          if (from) s.ret = from;
+        },
+        { alert: true, focus: focus }
+      );
+    }
+    function closeAlert() {
+      go({ alert: null }, { focus: S.ret });
+    }
+    function openAdd(e) {
+      var from = e && e.currentTarget ? e.currentTarget.getAttribute('data-k') : null;
+      go(
+        function (s) {
+          s.draft = blankDraft();
+          s.sheet = { kind: 'add' };
+          s.alert = null;
+          s.swipe = 0;
+          s.ret = from;
+        },
+        { sheet: true, focus: 'draft-title' }
+      );
+    }
+    function moveTask(t) {
+      var was = listOf(t);
+      // From the details screen the focus goes back to its key; in the list, the row leaves this segment.
+      var focus = S.stack.length ? S.ret : 'seg-' + S.seg;
+      go(
+        function (s) {
+          t.list = was === 0 ? 1 : 0;
+          s.sheet = null;
+          s.swipe = 0;
+          banner(s, 'moved', { kind: 'list', id: t.id, list: was });
+        },
+        { focus: focus }
+      );
     }
     function removeTask(id) {
-      var at = -1;
-      for (var i = 0; i < S.tasks.length; i++) if (S.tasks[i].id === id) at = i;
-      if (at < 0) return;
-      var gone = S.tasks[at];
-      ctx.set(function (s) {
-        s.tasks.splice(at, 1);
-        s.sheet = null;
-        if (s.detail === id) s.detail = null;
+      var shown = S.stack.some(function (r) {
+        return r.to === 'task' && r.id === id;
       });
-      snack('deleted', { kind: 'restore', at: at, task: gone });
+      var focus = S.tab === 0 ? 'search' : 'seg-' + S.seg;
+      go(
+        function (s) {
+          s.alert = null;
+          s.sheet = null;
+          s.swipe = 0;
+          var at = -1;
+          for (var i = 0; i < s.tasks.length; i++) if (s.tasks[i].id === id) at = i;
+          if (at < 0) return;
+          var gone = s.tasks.splice(at, 1)[0];
+          s.stack = s.stack.filter(function (r) {
+            return !(r.to === 'task' && r.id === id);
+          });
+          banner(s, 'deleted', { kind: 'restore', at: at, task: gone });
+        },
+        shown ? { page: 'pop', focus: focus } : { focus: focus }
+      );
     }
-    function taskRow(t, withMore) {
+    function undo() {
+      var u = S.undo;
+      if (!u) return;
+      go(function (s) {
+        if (u.kind === 'restore') s.tasks.splice(u.at, 0, u.task);
+        else if (u.kind === 'remove')
+          s.tasks = s.tasks.filter(function (x) {
+            return x.id !== u.id;
+          });
+        else if (u.kind === 'list' && task(u.id)) task(u.id).list = u.list;
+        s.banner = 0;
+        s.undo = null;
+      });
+    }
+    function startRun(withBanner) {
+      go(
+        function (s) {
+          s.alert = null;
+          s.sheet = null;
+          s.swipe = 0;
+          s.stack = [];
+          s.tab = 0;
+          resetRun(s);
+          if (withBanner) banner(s, 'out');
+        },
+        { page: 'fade', focus: 'ob-next' }
+      );
+    }
+
+    /* ---------- the pages ---------- */
+
+    // A page: the nav bar (glass round keys over the content) and its scrolling content.
+    function page(name, o) {
+      o = o || {};
+      var p = el('div', 'mb-page');
+      var bar = el('div', 'ios-nav');
+      var lead = el('div', 'ios-nav-side');
+      (o.lead || []).forEach(function (n) {
+        lead.appendChild(n);
+      });
+      var title = el('div', 'ios-nav-title', o.title || '');
+      if (o.titleId) title.id = o.titleId;
+      var trail = el('div', 'ios-nav-side');
+      (o.trail || []).forEach(function (n) {
+        trail.appendChild(n);
+      });
+      bar.appendChild(lead);
+      bar.appendChild(title);
+      bar.appendChild(trail);
+      p.appendChild(bar);
+      var sc = el('div', 'ios-scroll');
+      sc.setAttribute('data-scroll', name);
+      if (!quiet && ctx.live)
+        sc.addEventListener(
+          'scroll',
+          function () {
+            scrolls[name] = sc.scrollTop;
+          },
+          { passive: true }
+        );
+      p.appendChild(sc);
+      return { node: p, scroll: sc };
+    }
+
+    function taskRow(t, actions) {
       var li = el('li');
       if (t.done) li.setAttribute('data-done', 'true');
-      var tk = button('sc-tick', null, 'tick-' + t.id);
+      var row = el('div', 'mb-row');
+      var tk = button('mb-tick', null, 'tick-' + t.id);
       tk.setAttribute('role', 'checkbox');
       tk.setAttribute('aria-checked', String(t.done));
       tk.setAttribute('aria-label', titleOf(t));
-      var box = el('span', 'sc-box');
+      var box = el('span', 'mb-box');
       if (t.done) box.appendChild(ctx.icon('check'));
+      if (fx.tick === t.id) box.setAttribute('data-pop', 'true');
       tk.appendChild(box);
       tk.addEventListener('click', function () {
-        ctx.set(function () {
-          t.done = !t.done;
-        });
+        if (Date.now() - dragAt < 400) return;
+        go(
+          function () {
+            t.done = !t.done;
+          },
+          { tick: t.id }
+        );
       });
-      li.appendChild(tk);
-      var open = button('sc-task', null, 'open-' + t.id);
-      open.appendChild(el('strong', null, titleOf(t)));
-      var meta = el('small');
+      row.appendChild(tk);
+      var open = button('mb-open', null, 'open-' + t.id);
+      var words = el('span', 'mb-open-text');
+      words.appendChild(el('span', 'mb-title', titleOf(t)));
+      var meta = el('span', 'mb-meta');
       meta.appendChild(el('span', null, whenOf(t)));
-      var tag = el('span', 'sc-tag', T.cats[catOf(t)]);
-      tag.setAttribute('data-tone', TONES[catOf(t)]);
-      meta.appendChild(tag);
-      open.appendChild(meta);
+      meta.appendChild(tag(t));
+      words.appendChild(meta);
+      open.appendChild(words);
+      if (!actions) open.appendChild(chev());
       open.addEventListener('click', function () {
-        ctx.set({ detail: t.id, sheet: null });
-        focusKey(open, 'detail-back');
+        if (Date.now() - dragAt < 400) return;
+        push({ to: 'task', id: t.id }, 'open-' + t.id);
       });
-      li.appendChild(open);
-      if (withMore) {
-        var more = button('sc-more', '⋯', 'more-' + t.id);
-        more.setAttribute('aria-label', T.more + ': ' + titleOf(t));
-        more.setAttribute('aria-haspopup', 'dialog');
-        more.addEventListener('click', function () {
-          openSheet({ kind: 'actions', id: t.id }, more, 'act-0');
+      row.appendChild(open);
+      li.appendChild(row);
+      if (!actions) return li;
+
+      var shown = S.swipe === t.id;
+      var more = button('mb-more', null, 'more-' + t.id);
+      more.setAttribute('aria-label', T.more + ': ' + titleOf(t));
+      more.setAttribute('aria-expanded', String(shown));
+      more.appendChild(ellipsis());
+      more.addEventListener('click', function () {
+        go({ swipe: shown ? 0 : t.id }, shown ? {} : { swipe: true });
+      });
+      row.appendChild(more);
+      if (shown) {
+        li.setAttribute('data-swiped', 'true');
+        var keys = el('div', 'mb-swipe');
+        if (fx.swipe) keys.setAttribute('data-enter', 'true');
+        var later = listOf(t) === 0;
+        [
+          ['more', T.swipe[0], 'neutral', ellipsis(), T.more],
+          ['move', T.swipe[1], 'info', ctx.icon('arrow'), T.actions[later ? 1 : 2]],
+          ['delete', T.swipe[2], 'danger', glyph('trash', 'close'), T.actions[3]]
+        ].forEach(function (a) {
+          var b = button('mb-swipe-key', null, 'swipe-' + a[0] + '-' + t.id);
+          b.setAttribute('data-tone', a[2]);
+          b.setAttribute('aria-label', a[4] + ': ' + titleOf(t));
+          if (a[0] !== 'move') b.setAttribute('aria-haspopup', 'dialog');
+          a[3].setAttribute('aria-hidden', 'true');
+          b.appendChild(a[3]);
+          b.appendChild(el('span', null, a[1]));
+          b.addEventListener('click', function () {
+            if (a[0] === 'more') openSheet({ kind: 'actions', id: t.id }, 'more-' + t.id, 'act-0');
+            else if (a[0] === 'move') moveTask(t);
+            else openAlert({ kind: 'delete', id: t.id }, 'more-' + t.id, 'confirm-cancel');
+          });
+          keys.appendChild(b);
         });
-        li.appendChild(more);
+        li.appendChild(keys);
       }
+      // A swipe across the row toward its start shows the actions, back toward its end hides them.
+      var from = null;
+      li.addEventListener('pointerdown', function (e) {
+        from = { x: e.clientX, y: e.clientY };
+      });
+      li.addEventListener('pointerup', function (e) {
+        if (!from) return;
+        var dx = e.clientX - from.x;
+        var dy = e.clientY - from.y;
+        from = null;
+        if (Math.abs(dx) < 30 || Math.abs(dx) < 2 * Math.abs(dy)) return;
+        dragAt = Date.now();
+        var show = rtl ? dx > 0 : dx < 0;
+        go({ swipe: show ? t.id : 0 }, show ? { swipe: true } : {});
+      });
       return li;
     }
-    function empty() {
-      var e = el('div', 'sc-empty');
-      e.appendChild(el('strong', null, T.empty[0]));
-      e.appendChild(el('span', null, T.empty[1]));
-      return e;
-    }
 
-    /* ---------- 1. the app ---------- */
-
-    var app = frame(T.phones[0]);
-    var unread = S.read.filter(function (r) {
-      return !r;
-    }).length;
-
-    function screen(push) {
-      var s = el('div', 'sc-screen');
-      if (push) s.setAttribute('data-push', 'true');
-      return s;
-    }
-    function body(name) {
-      var b = el('div', 'sc-body');
-      b.setAttribute('data-scroll', name);
-      return b;
-    }
-
-    var scr;
-    if (S.out) {
-      scr = el('div', 'sc-out-screen');
-      var mark = el('span', 'sc-big-mark');
-      mark.appendChild(ctx.icon('user'));
-      scr.appendChild(mark);
-      scr.appendChild(el('strong', null, T.account.signedOut[0]));
-      scr.appendChild(el('p', null, T.account.signedOut[1]));
-      var back = recipe(T.account.signedOut[2], 'sign-in-again');
-      back.addEventListener('click', function () {
-        ctx.set({ out: false, tab: 0 });
-        focusKey(back, 'tab-0');
+    function homePage() {
+      var unread = unreadCount();
+      var me = button('ios-round mb-me', myName().charAt(0), 'me');
+      me.setAttribute('aria-label', T.me);
+      me.addEventListener('click', function () {
+        switchTab(3, 'tab-3');
       });
-      scr.appendChild(back);
-      app.appendChild(scr);
-    } else if (S.detail !== null && task(S.detail)) {
-      app.appendChild(detailScreen(task(S.detail)));
-      app.appendChild(tabBar());
-    } else {
-      app.appendChild([homeScreen, tasksScreen, alertsScreen, accountScreen][S.tab]());
-      app.appendChild(tabBar());
-      if (S.tab < 2) {
-        var fab = button('sc-fab', null, 'fab');
-        fab.setAttribute('aria-label', T.add);
-        fab.setAttribute('aria-haspopup', 'dialog');
-        fab.appendChild(ctx.icon('plus'));
-        fab.addEventListener('click', function () {
-          ctx.set(function (s) {
-            s.draft = { title: '', pri: 1, date: 0, remind: true, tried: false, edit: 0 };
-          });
-          openSheet({ kind: 'add' }, fab, 'draft-title');
-        });
-        app.appendChild(fab);
-      }
-    }
-    if (S.snack && !S.out) {
-      var bar = el('div', 'sc-snack');
-      bar.setAttribute('role', 'status');
-      bar.appendChild(el('span', null, T.snack[S.snackKind] || ''));
-      if (S.undo) {
-        var undo = button('', T.undo, 'undo');
-        undo.addEventListener('click', function () {
-          var u = S.undo;
-          ctx.set(function (s) {
-            if (u.kind === 'restore') s.tasks.splice(u.at, 0, u.task);
-            else if (u.kind === 'remove')
-              s.tasks = s.tasks.filter(function (x) {
-                return x.id !== u.id;
-              });
-            else if (u.kind === 'list') task(u.id).list = u.list;
-            s.snack = 0;
-            s.undo = null;
-          });
-        });
-        bar.appendChild(undo);
-      }
-      app.appendChild(bar);
-    }
-    if (S.sheet) sheet(app);
-    app.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape' || !S.sheet) return;
-      e.preventDefault();
-      closeSheet(app);
-    });
-    stage.appendChild(app);
-
-    function tabBar() {
-      var tabs = el('nav', 'sc-tabs');
-      tabs.setAttribute('aria-label', T.phones[0]);
-      T.tabs.forEach(function (tab, i) {
-        var t = button('', null, 'tab-' + i);
-        t.appendChild(ctx.icon(tab[0]));
-        t.appendChild(el('span', null, tab[1]));
-        if (i === 2 && unread) t.appendChild(el('b', null, ctx.num(unread)));
-        if (i === S.tab && S.detail === null) t.setAttribute('aria-current', 'page');
-        t.addEventListener('click', function () {
-          ctx.set({ tab: i, detail: null, sheet: null });
-        });
-        tabs.appendChild(t);
+      var bell = round(ctx.icon('bell'), T.alertsKey, 'bell', function () {
+        switchTab(2, 'tab-2');
       });
-      return tabs;
-    }
+      if (unread) bell.appendChild(el('span', 'mb-ping'));
+      var add = round(ctx.icon('plus'), T.add, 'add', openAdd);
+      add.setAttribute('aria-haspopup', 'dialog');
+      var p = page('home', { lead: [me], trail: [bell, add] });
+      var sc = p.scroll;
+      sc.appendChild(el('p', 'mb-kicker', say(T.date, 30)));
+      sc.appendChild(el('h2', 'ios-large', fill(T.hello[0], { name: myName() })));
 
-    function homeScreen() {
-      var s = screen(false);
-      var head = el('header', 'sc-appbar');
-      var hello = el('div', 'sc-hello');
-      hello.appendChild(avatar(T.hello[2]));
-      var greet = el('span');
-      greet.appendChild(el('small', null, T.hello[0]));
-      greet.appendChild(el('strong', null, T.hello[1]));
-      hello.appendChild(greet);
-      head.appendChild(hello);
-      var bell = round('bell', T.alertsKey, 'bell', function () {
-        ctx.set({ tab: 2 });
-        focusKey(bell, 'tab-2');
-      });
-      if (unread) bell.appendChild(el('span', 'sc-dot'));
-      head.appendChild(bell);
-      s.appendChild(head);
-      var b = body('home');
-      var search = el('div', 'sc-search');
+      var search = el('label', 'ios-search mb-search');
       search.appendChild(ctx.icon('search'));
       var q = key(el('input'), 'search');
       q.type = 'search';
       q.value = S.q;
-      q.setAttribute('aria-label', T.search);
       q.placeholder = T.search;
+      q.setAttribute('aria-label', T.search);
+      q.setAttribute('enterkeyhint', 'search');
       q.addEventListener('input', function () {
         var v = q.value;
         ctx.set({ q: v });
       });
       search.appendChild(q);
       if (S.q) {
-        var clear = button('', null, 'search-clear');
-        clear.setAttribute('aria-label', T.close);
+        var clear = button('mb-clear', null, 'search-clear');
+        clear.setAttribute('aria-label', T.clear);
         clear.appendChild(ctx.icon('close'));
-        clear.addEventListener('click', function () {
-          ctx.set({ q: '' });
-          focusKey(clear, 'search');
+        clear.addEventListener('click', function (e) {
+          e.preventDefault();
+          go({ q: '' }, { focus: 'search' });
         });
         search.appendChild(clear);
       }
-      b.appendChild(search);
-      var chips = el('div', 'sc-chips');
+      sc.appendChild(search);
+
+      var chips = el('div', 'mb-chips');
+      chips.setAttribute('role', 'group');
+      chips.setAttribute('aria-label', T.filter);
       T.chips.forEach(function (c, i) {
-        var ch = button('', c, 'chip-' + i);
+        var ch = button('mb-chip', c, 'chip-' + i);
         ch.setAttribute('aria-pressed', String(S.chip === i));
         ch.addEventListener('click', function () {
           ctx.set({ chip: i });
         });
         chips.appendChild(ch);
       });
-      b.appendChild(chips);
+      sc.appendChild(chips);
+
       var today = S.tasks.filter(function (t) {
         return listOf(t) === 0;
       });
@@ -824,28 +1185,59 @@
         return t.done;
       }).length;
       var all = done === today.length && today.length > 0;
-      b.appendChild(
-        ctx.card(fill(T.card[0], { d: ctx.num(done), n: ctx.num(today.length) }), all ? T.card[2] : T.card[1])
-      );
-      var progress = el('span', 'sc-progress');
+      var card = ctx.card(fill(T.card[0], { d: ctx.num(done), n: ctx.num(today.length) }), all ? T.card[2] : T.card[1]);
+      card.classList.add('mb-card');
+      var pct = today.length ? Math.round((done / today.length) * 100) : 0;
+      var progress = el('span', 'mb-progress');
       progress.setAttribute('role', 'progressbar');
       progress.setAttribute('aria-valuemin', '0');
       progress.setAttribute('aria-valuemax', String(today.length));
       progress.setAttribute('aria-valuenow', String(done));
       progress.setAttribute('aria-label', T.today);
       var bar = el('span');
-      bar.style.inlineSize = (today.length ? Math.round((done / today.length) * 100) : 0) + '%';
+      bar.style.inlineSize = pct + '%';
       progress.appendChild(bar);
-      b.appendChild(progress);
-      var section = el('div', 'sc-section');
-      section.appendChild(el('strong', null, T.today));
-      var seeAll = button('', T.all, 'see-all');
+      card.appendChild(progress);
+      if (!quiet) {
+        var was = lastPct;
+        if (ctx.live && !reduce && was !== null && was !== pct && bar.animate)
+          after.push(function () {
+            bar.animate([{ inlineSize: was + '%' }, { inlineSize: pct + '%' }], {
+              duration: 450,
+              easing: 'cubic-bezier(0.3, 0.7, 0.2, 1)'
+            });
+          });
+        lastPct = pct;
+      }
+      var next = today.filter(function (t) {
+        return !t.done;
+      })[0];
+      var nextKey = recipe(next ? T.card[3] : T.card[4], 'card-next');
+      if (next)
+        nextKey.addEventListener('click', function () {
+          push({ to: 'task', id: next.id }, 'card-next');
+        });
+      else {
+        nextKey.setAttribute('aria-haspopup', 'dialog');
+        nextKey.addEventListener('click', openAdd);
+      }
+      card.appendChild(nextKey);
+      sc.appendChild(card);
+
+      var section = el('div', 'mb-section');
+      section.appendChild(el('h3', null, T.today));
+      var seeAll = button('mb-link', T.all, 'see-all');
       seeAll.addEventListener('click', function () {
-        ctx.set({ tab: 1, seg: 0 });
-        focusKey(seeAll, 'tab-1');
+        go(
+          function (s) {
+            s.tab = 1;
+            s.seg = 0;
+          },
+          { page: 'tab', focus: 'tab-1' }
+        );
       });
       section.appendChild(seeAll);
-      b.appendChild(section);
+      sc.appendChild(section);
       var query = S.q.trim().toLowerCase();
       var shown = today.filter(function (t) {
         if (query && titleOf(t).toLowerCase().indexOf(query) === -1) return false;
@@ -855,738 +1247,995 @@
         return true;
       });
       if (shown.length) {
-        var list = el('ul', 'sc-list');
+        var ul = list('mb-tasks');
         shown.forEach(function (t) {
-          list.appendChild(taskRow(t, false));
+          ul.appendChild(taskRow(t, false));
         });
-        b.appendChild(list);
-      } else b.appendChild(empty());
-      s.appendChild(b);
-      return s;
+        sc.appendChild(ul);
+      } else sc.appendChild(empty(T.empty));
+      return p.node;
     }
 
-    function tasksScreen() {
-      var s = screen(false);
-      var head = el('header', 'sc-appbar');
-      head.appendChild(el('h2', null, T.tasksTitle));
-      s.appendChild(head);
-      var b = body('tasks');
-      var seg = el('div', 'sc-seg');
+    function tasksPage() {
+      var add = round(ctx.icon('plus'), T.add, 'add', openAdd);
+      add.setAttribute('aria-haspopup', 'dialog');
+      var p = page('tasks', { trail: [add] });
+      var sc = p.scroll;
+      sc.appendChild(el('h2', 'ios-large', T.tasksTitle));
+      var seg = el('div', 'ios-seg');
       seg.setAttribute('role', 'group');
       seg.setAttribute('aria-label', T.tasksTitle);
       T.segs.forEach(function (label, i) {
-        var k = button('', label, 'seg-' + i);
-        k.setAttribute('aria-pressed', String(S.seg === i));
-        k.addEventListener('click', function () {
-          ctx.set({ seg: i });
+        var b = button(null, label, 'seg-' + i);
+        b.setAttribute('aria-pressed', String(S.seg === i));
+        b.addEventListener('click', function () {
+          ctx.set({ seg: i, swipe: 0 });
         });
-        seg.appendChild(k);
+        seg.appendChild(b);
       });
-      b.appendChild(seg);
+      sc.appendChild(seg);
       var shown = S.tasks.filter(function (t) {
         if (S.seg === 2) return t.done;
         return listOf(t) === S.seg && !t.done;
       });
       if (shown.length) {
-        var list = el('ul', 'sc-list');
+        var ul = list('mb-tasks');
         shown.forEach(function (t) {
-          list.appendChild(taskRow(t, true));
+          ul.appendChild(taskRow(t, true));
         });
-        b.appendChild(list);
-      } else b.appendChild(empty());
-      s.appendChild(b);
-      return s;
+        sc.appendChild(ul);
+        sc.appendChild(el('p', 'ios-foot', T.hint));
+      } else sc.appendChild(empty(T.empty));
+      return p.node;
     }
 
-    function detailScreen(t) {
+    function taskPage(t) {
       var D = T.detail;
-      var s = screen(true);
-      var head = el('header', 'sc-appbar');
-      var left = el('div');
-      var back = round('arrow', D.back, 'detail-back', function () {
-        var id = t.id;
-        ctx.set({ detail: null });
-        focusKey(back, 'open-' + id);
+      var more = round(ellipsis(), T.more, 'detail-more', function () {
+        openSheet({ kind: 'actions', id: t.id }, 'detail-more', 'act-0');
       });
-      back.setAttribute('data-back', 'true');
-      left.appendChild(back);
-      left.appendChild(el('h2', null, D.title));
-      head.appendChild(left);
-      var more = button('sc-more', '⋯', 'detail-more');
-      more.setAttribute('aria-label', T.more);
       more.setAttribute('aria-haspopup', 'dialog');
-      more.addEventListener('click', function () {
-        openSheet({ kind: 'actions', id: t.id }, more, 'act-0');
-      });
-      head.appendChild(more);
-      s.appendChild(head);
-      var b = body('detail-' + t.id);
-      b.classList.add('sc-detail');
-      var tag = el('span', 'sc-tag', T.cats[catOf(t)]);
-      tag.setAttribute('data-tone', TONES[catOf(t)]);
-      tag.style.justifySelf = 'start';
-      b.appendChild(tag);
-      b.appendChild(el('h3', null, titleOf(t)));
-      var rows = el('div', 'sc-rows');
+      var p = page('task-' + t.id, { lead: [backKey(pop)], title: D.title, trail: [more] });
+      var sc = p.scroll;
+      var head = el('div', 'mb-detail-head');
+      head.appendChild(tag(t));
+      head.appendChild(el('h2', 'mb-detail-title', titleOf(t)));
+      sc.appendChild(head);
+      var info = list();
       [
-        ['clock', D.rows[0], whenOf(t)],
-        ['home', D.rows[1], D.lists[listOf(t)]],
-        ['bell', D.rows[2], T.form.pris[priOf(t)]]
+        [ctx.icon('clock'), 'info', D.rows[0], whenOf(t)],
+        [glyph('calendar', 'home'), 'success', D.rows[1], D.lists[listOf(t)]],
+        [glyph('star', 'bell'), 'warning', D.rows[2], T.form.pris[priOf(t)]]
       ].forEach(function (r) {
-        var row = el('div');
-        row.appendChild(ctx.icon(r[0]));
-        row.appendChild(el('span', null, r[1]));
-        row.appendChild(el('small', null, r[2]));
-        rows.appendChild(row);
+        var c = el('div', 'ios-cell');
+        c.appendChild(tile(r[0], r[1]));
+        c.appendChild(cellMain(r[2]));
+        c.appendChild(el('span', 'ios-cell-value', r[3]));
+        item(info, c);
       });
-      b.appendChild(rows);
-      b.appendChild(el('strong', 'sc-group-title', D.sub));
+      sc.appendChild(info);
+      sc.appendChild(caption(D.sub));
       var subs = S.sub[t.id] || [true, false];
-      var sl = el('div', 'sc-rows');
+      var sl = list('mb-subs');
       D.subs.forEach(function (label, i) {
-        var r = button('sc-row', null, 'sub-' + i);
-        r.setAttribute('role', 'checkbox');
-        r.setAttribute('aria-checked', String(subs[i]));
-        var box = el('span', 'sc-box');
+        var c = button('ios-cell', null, 'sub-' + i);
+        c.setAttribute('role', 'checkbox');
+        c.setAttribute('aria-checked', String(subs[i]));
+        var box = el('span', 'mb-box');
         if (subs[i]) box.appendChild(ctx.icon('check'));
-        r.appendChild(box);
-        r.appendChild(el('span', null, label));
-        r.addEventListener('click', function () {
-          ctx.set(function (st) {
-            var list = (st.sub[t.id] = (st.sub[t.id] || [true, false]).slice());
-            list[i] = !list[i];
+        c.appendChild(box);
+        c.appendChild(cellMain(label));
+        c.addEventListener('click', function () {
+          go(function (st) {
+            var l = (st.sub[t.id] = (st.sub[t.id] || [true, false]).slice());
+            l[i] = !l[i];
           });
         });
-        sl.appendChild(r);
+        var li = item(sl, c);
+        if (subs[i]) li.setAttribute('data-done', 'true');
       });
-      b.appendChild(sl);
-      b.appendChild(el('p', null, D.note));
-      var doneKey = recipe(T.tick[t.done ? 1 : 0], 'detail-done');
-      doneKey.addEventListener('click', function () {
-        ctx.set(function () {
+      sc.appendChild(sl);
+      sc.appendChild(caption(D.notes));
+      var nl = list();
+      item(nl, el('div', 'mb-note', D.note));
+      sc.appendChild(nl);
+      var done = button(
+        'ios-btn ios-btn--wide mb-wide' + (t.done ? ' ios-btn--tinted' : ''),
+        T.tick[t.done ? 1 : 0],
+        'detail-done'
+      );
+      done.addEventListener('click', function () {
+        go(function () {
           t.done = !t.done;
         });
       });
-      b.appendChild(doneKey);
-      var del = button('sc-text-key', D.delete, 'detail-delete');
-      del.style.color = 'var(--color-danger)';
-      del.style.justifySelf = 'center';
+      sc.appendChild(done);
+      var dl = list();
+      var del = button('ios-cell mb-danger', D.delete, 'detail-delete');
+      del.setAttribute('aria-haspopup', 'dialog');
       del.addEventListener('click', function () {
-        openSheet({ kind: 'confirm', id: t.id }, del, 'confirm-cancel');
+        openAlert({ kind: 'delete', id: t.id }, 'detail-delete', 'confirm-cancel');
       });
-      b.appendChild(del);
-      s.appendChild(b);
-      return s;
+      item(dl, del);
+      sc.appendChild(dl);
+      return p.node;
     }
 
-    function alertsScreen() {
-      var s = screen(false);
-      var head = el('header', 'sc-appbar');
-      head.appendChild(el('h2', null, T.alertsTitle));
-      var all = button('sc-text-key', T.readAll, 'read-all');
+    function alertsPage() {
+      var unread = unreadCount();
+      var all = button('ios-pill', T.readAll, 'read-all');
       all.disabled = !unread;
       all.addEventListener('click', function () {
-        ctx.set(function (st) {
+        go(function (st) {
           st.read = st.read.map(function () {
             return true;
           });
         });
       });
-      head.appendChild(all);
-      s.appendChild(head);
-      var b = body('alerts');
-      var list = el('ul', 'sc-list sc-alerts');
+      var p = page('alerts', { trail: [all] });
+      var sc = p.scroll;
+      sc.appendChild(el('h2', 'ios-large', T.alertsTitle));
+      var seg = el('div', 'ios-seg');
+      seg.setAttribute('role', 'group');
+      seg.setAttribute('aria-label', T.alertsTitle);
+      T.aseg.forEach(function (label, i) {
+        var b = button(null, label, 'aseg-' + i);
+        b.setAttribute('aria-pressed', String(S.aseg === i));
+        b.addEventListener('click', function () {
+          ctx.set({ aseg: i });
+        });
+        seg.appendChild(b);
+      });
+      sc.appendChild(seg);
+      var ul = list('mb-alerts');
       T.alerts.forEach(function (a, i) {
-        var li = el('li');
-        if (S.read[i]) li.setAttribute('data-read', 'true');
-        var row = button('sc-alert', null, 'alert-' + i);
-        row.appendChild(avatar(a[0]));
-        var tx = el('span');
+        if (S.aseg === 1 && S.read[i]) return;
+        var c = button('ios-cell mb-alert', null, 'alert-' + i);
+        if (!S.read[i]) {
+          var dot = el('span', 'mb-unread');
+          dot.setAttribute('role', 'img');
+          dot.setAttribute('aria-label', T.unread);
+          c.appendChild(dot);
+        }
+        c.appendChild(avatar(a[0], FACES[i]));
+        var m = el('span', 'ios-cell-main');
         var line = el('span');
         line.appendChild(el('strong', null, a[1]));
-        line.appendChild(document.createTextNode(' ' + a[2]));
-        tx.appendChild(line);
-        tx.appendChild(el('small', null, a[3]));
-        row.appendChild(tx);
-        var dot = el('i');
-        if (!S.read[i]) dot.setAttribute('aria-label', T.unread);
-        dot.setAttribute('role', S.read[i] ? 'presentation' : 'img');
-        row.appendChild(dot);
-        row.addEventListener('click', function () {
-          ctx.set(function (st) {
+        line.appendChild(document.createTextNode(' ' + say(a[2], ALERT_N[i])));
+        m.appendChild(line);
+        m.appendChild(el('span', 'ios-cell-sub', say(a[3], ALERT_N[i])));
+        c.appendChild(m);
+        c.addEventListener('click', function () {
+          go(function (st) {
             st.read[i] = true;
           });
         });
-        li.appendChild(row);
-        list.appendChild(li);
+        var li = item(ul, c);
+        if (S.read[i]) li.setAttribute('data-read', 'true');
       });
-      b.appendChild(list);
-      s.appendChild(b);
-      return s;
+      if (ul.childNodes.length) sc.appendChild(ul);
+      else sc.appendChild(empty(T.noUnread));
+      return p.node;
     }
 
-    function accountScreen() {
+    function accountPage() {
       var A = T.account;
       var P = S.prefs;
-      var s = screen(false);
-      var head = el('header', 'sc-appbar');
-      head.appendChild(el('h2', null, A.title));
-      head.appendChild(round('settings', A.group, 'account-settings'));
-      s.appendChild(head);
-      var b = body('account');
-      var profile = el('div', 'sc-profile');
-      profile.appendChild(avatar(A.profile[2]));
-      var pt = el('span');
-      pt.appendChild(el('strong', null, A.profile[0]));
-      var mail = el('small');
-      mail.appendChild(el('bdi', null, A.profile[1]));
-      pt.appendChild(mail);
-      profile.appendChild(pt);
-      var edit = button('sc-text-key', A.profile[3], 'profile-edit');
-      profile.appendChild(edit);
-      b.appendChild(profile);
-      b.appendChild(el('span', 'sc-group-title', A.group));
-      var rows = el('div', 'sc-rows');
-      ['notif', 'sync', 'dark'].forEach(function (name, i) {
-        rows.appendChild(
-          toggle(
-            P[name],
-            A.rows[i],
-            'pref-' + name,
-            function () {
-              ctx.set(function (st) {
-                st.prefs[name] = !st.prefs[name];
-              });
-            },
-            ['bell', 'undo', 'clock'][i]
-          )
-        );
+      var p = page('account', {});
+      var sc = p.scroll;
+      sc.appendChild(el('h2', 'ios-large', A.title));
+      var pl = list();
+      var prof = button('ios-cell mb-profile', null, 'profile');
+      prof.appendChild(avatar(myName().charAt(0)));
+      var pm = el('span', 'ios-cell-main');
+      pm.appendChild(el('strong', null, myName()));
+      var mail = el('span', 'ios-cell-sub');
+      mail.appendChild(el('bdi', null, A.profile[0]));
+      pm.appendChild(mail);
+      pm.appendChild(el('span', 'ios-cell-sub', A.profile[1]));
+      prof.appendChild(pm);
+      prof.appendChild(chev());
+      prof.addEventListener('click', function () {
+        push({ to: 'profile' }, 'profile');
       });
-      var lang = button('sc-row', null, 'pref-lang');
-      lang.setAttribute('aria-haspopup', 'dialog');
-      lang.appendChild(ctx.icon('settings'));
-      lang.appendChild(el('span', null, A.rows[3]));
-      lang.appendChild(el('small', null, A.langs[P.lang]));
-      lang.appendChild(ctx.icon('chevron'));
+      item(pl, prof);
+      sc.appendChild(pl);
+      sc.appendChild(caption(A.group));
+      var sl = list();
+      function flip(name) {
+        return function () {
+          go(function (st) {
+            st.prefs[name] = !st.prefs[name];
+          });
+        };
+      }
+      item(sl, switchCell(P.notif, A.rows[0], null, 'pref-notif', ctx.icon('bell'), 'danger', flip('notif')));
+      item(sl, switchCell(P.badge, A.rows[1], null, 'pref-badge', glyph('notes', 'check'), 'info', flip('badge')));
+      item(sl, switchCell(P.sync, A.rows[2], say(A.synced, 3), 'pref-sync', ctx.icon('undo'), 'success', flip('sync')));
+      var lang = button('ios-cell', null, 'pref-lang');
+      lang.appendChild(tile(glyph('browser', 'settings')));
+      lang.appendChild(cellMain(A.rows[3]));
+      lang.appendChild(el('span', 'ios-cell-value', A.langs[P.lang]));
+      lang.appendChild(chev());
       lang.addEventListener('click', function () {
-        openSheet({ kind: 'lang' }, lang, 'lang-' + P.lang);
+        push({ to: 'lang' }, 'pref-lang');
       });
-      rows.appendChild(lang);
-      b.appendChild(rows);
-      var outRows = el('div', 'sc-rows');
-      var out = button('sc-row sc-danger-row', null, 'sign-out');
+      item(sl, lang);
+      sc.appendChild(sl);
+      var il = list();
+      var intro = button('ios-cell', null, 'pref-intro');
+      intro.appendChild(tile(ctx.icon('play'), 'secondary'));
+      intro.appendChild(cellMain(A.intro));
+      intro.appendChild(chev());
+      intro.addEventListener('click', function () {
+        startRun(false);
+      });
+      item(il, intro);
+      sc.appendChild(il);
+      var ol = list();
+      var out = button('ios-cell mb-danger', A.out, 'sign-out');
       out.setAttribute('aria-haspopup', 'dialog');
-      out.appendChild(ctx.icon('arrow'));
-      out.appendChild(el('span', null, A.out));
       out.addEventListener('click', function () {
-        openSheet({ kind: 'signout' }, out, 'out-cancel');
+        openAlert({ kind: 'signout' }, 'sign-out', 'out-cancel');
       });
-      outRows.appendChild(out);
-      b.appendChild(outRows);
-      s.appendChild(b);
-      return s;
+      item(ol, out);
+      sc.appendChild(ol);
+      sc.appendChild(el('p', 'mb-version', say(A.version, 2.4)));
+      return p.node;
     }
 
-    function sheet(phone) {
-      var veil = el('div', 'sc-veil');
-      veil.setAttribute('aria-hidden', 'true');
-      veil.addEventListener('click', function () {
-        closeSheet(phone);
+    function langPage() {
+      var A = T.account;
+      var p = page('lang', { lead: [backKey(pop)], title: A.langTitle, titleId: 'mb-lang-title' });
+      var sc = p.scroll;
+      var group = el('div', 'mb-gap-top');
+      group.setAttribute('role', 'radiogroup');
+      group.setAttribute('aria-labelledby', 'mb-lang-title');
+      var ul = list('ios-list--plain');
+      var keys = A.langs.map(function (l, i) {
+        var c = button('ios-cell', null, 'lang-' + i);
+        c.appendChild(cellMain(l));
+        if (S.prefs.lang === i) {
+          var tick = el('span', 'mb-check');
+          tick.setAttribute('aria-hidden', 'true');
+          tick.appendChild(ctx.icon('check'));
+          c.appendChild(tick);
+        }
+        c.addEventListener('click', function () {
+          pick(i);
+        });
+        item(ul, c);
+        return c;
       });
-      phone.appendChild(veil);
-      var box = el('div', 'sc-sheet');
+      function pick(i, moved) {
+        go(
+          function (st) {
+            st.prefs.lang = i;
+          },
+          moved ? { focus: 'lang-' + i } : {}
+        );
+      }
+      radios(keys, S.prefs.lang, pick, true);
+      group.appendChild(ul);
+      sc.appendChild(group);
+      sc.appendChild(el('p', 'ios-foot', A.langFoot));
+      return p.node;
+    }
+
+    function profilePage() {
+      var R = T.profile;
+      var p = page('profile', { lead: [backKey(pop)], title: R.title });
+      var sc = p.scroll;
+      var hero = el('div', 'mb-hero');
+      hero.appendChild(avatar(myName().charAt(0)));
+      hero.appendChild(el('strong', null, myName()));
+      var mail = el('span', 'mb-hero-sub');
+      mail.appendChild(el('bdi', null, T.account.profile[0]));
+      hero.appendChild(mail);
+      sc.appendChild(hero);
+      var ul = list('ios-list--plain');
+      var name = el('label', 'ios-cell mb-field');
+      name.appendChild(el('span', 'mb-field-label', R.fields[0]));
+      var input = key(el('input', 'mb-input'), 'me-name');
+      input.type = 'text';
+      input.autocomplete = 'name';
+      input.value = S.name === null ? T.hello[1] : S.name;
+      input.placeholder = T.hello[1];
+      input.addEventListener('input', function () {
+        var v = input.value;
+        ctx.set({ name: v });
+      });
+      name.appendChild(input);
+      item(ul, name);
+      [
+        [R.fields[1], T.account.profile[0]],
+        [R.fields[2], R.phone]
+      ].forEach(function (r) {
+        var c = el('div', 'ios-cell');
+        c.appendChild(el('span', 'mb-field-label', r[0]));
+        var v = el('span', 'ios-cell-value');
+        v.appendChild(el('bdi', null, r[1]));
+        v.setAttribute('dir', 'ltr');
+        c.appendChild(v);
+        item(ul, c);
+      });
+      sc.appendChild(ul);
+      sc.appendChild(el('p', 'ios-foot', R.foot));
+      return p.node;
+    }
+
+    /* ---------- the first run ---------- */
+
+    function runPage(step) {
+      var O = T.onboarding;
+      var p = el('div', 'mb-page mb-run');
+      var top = el('div', 'mb-run-top');
+      var body = el('div', 'mb-run-body');
+      body.setAttribute('data-scroll', 'run-' + step);
+      var foot = el('div', 'mb-run-foot');
+      if (step === 0) {
+        top.appendChild(el('span'));
+        var skip = button('mb-skip', O.skip, 'ob-skip');
+        skip.addEventListener('click', function () {
+          go({ flow: 1 }, { page: 'push', focus: 'ob-phone' });
+        });
+        top.appendChild(skip);
+        var slide = O.slides[S.slide];
+        var art = el('div', 'mb-art');
+        art.setAttribute('aria-hidden', 'true');
+        if (fx.slide || fx.page) art.setAttribute('data-enter', 'true');
+        var disc = el('span');
+        disc.appendChild(ctx.icon(SLIDE_ICONS[S.slide]));
+        art.appendChild(disc);
+        body.appendChild(art);
+        body.appendChild(el('h2', 'mb-run-title', slide[0]));
+        body.appendChild(el('p', 'mb-run-text', slide[1]));
+        if (fx.slide) body.setAttribute('data-enter', 'true');
+        // A swipe across the slide turns it.
+        body.setAttribute('data-swipe', 'true');
+        body.setAttribute('data-center', 'true');
+        var from = null;
+        body.addEventListener('pointerdown', function (e) {
+          from = e.clientX;
+        });
+        body.addEventListener('pointerup', function (e) {
+          if (from === null) return;
+          var dx = e.clientX - from;
+          from = null;
+          if (Math.abs(dx) < 40) return;
+          var to = S.slide + ((rtl ? dx > 0 : dx < 0) ? 1 : -1);
+          if (to >= 0 && to < O.slides.length) go({ slide: to }, { slide: true });
+        });
+        var dots = el('div', 'mb-dots');
+        O.slides.forEach(function (sl, i) {
+          var d = button(null, null, 'ob-dot-' + i);
+          d.setAttribute('aria-label', O.slideLabel + ' ' + ctx.num(i + 1));
+          if (i === S.slide) d.setAttribute('aria-current', 'step');
+          d.addEventListener('click', function () {
+            if (i !== S.slide) go({ slide: i }, { slide: true });
+          });
+          dots.appendChild(d);
+        });
+        foot.appendChild(dots);
+        var last = S.slide === O.slides.length - 1;
+        var next = button('ios-btn ios-btn--wide', last ? O.start : O.next, 'ob-next');
+        next.addEventListener('click', function () {
+          if (last) go({ flow: 1 }, { page: 'push', focus: 'ob-phone' });
+          else go({ slide: S.slide + 1 }, { slide: true });
+        });
+        foot.appendChild(next);
+      } else if (step === 1) {
+        var P = O.phone;
+        top.appendChild(
+          backKey(function () {
+            go({ flow: 0 }, { page: 'pop', focus: 'ob-next' });
+          }, 'ob-back')
+        );
+        body.appendChild(el('h2', 'mb-run-title', P[0]));
+        body.appendChild(el('p', 'mb-run-text', P[1]));
+        var lab = el('label', 'ios-caption mb-foot-gap', P[2]);
+        lab.setAttribute('for', 'mb-ob-phone');
+        body.appendChild(lab);
+        var ul = list();
+        var cell = el('div', 'ios-cell mb-field');
+        cell.setAttribute('dir', 'ltr');
+        cell.appendChild(el('span', 'mb-prefix', '+966'));
+        var num = key(el('input', 'mb-input'), 'ob-phone');
+        num.id = 'mb-ob-phone';
+        num.type = 'tel';
+        num.setAttribute('inputmode', 'numeric');
+        num.autocomplete = 'tel-national';
+        num.maxLength = 9;
+        num.placeholder = P[3];
+        num.value = S.phone;
+        var wrong = S.phoneTried && !/^5\d{8}$/.test(S.phone);
+        if (wrong) {
+          num.setAttribute('aria-invalid', 'true');
+          num.setAttribute('aria-describedby', 'mb-ob-err');
+          cell.setAttribute('data-bad', 'true');
+        }
+        num.addEventListener('input', function () {
+          var v = num.value.replace(/\D/g, '');
+          ctx.set({ phone: v });
+        });
+        num.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            sendCode();
+          }
+        });
+        cell.appendChild(num);
+        item(ul, cell);
+        body.appendChild(ul);
+        if (wrong) {
+          var err = el('p', 'ios-foot mb-error', P[4]);
+          err.id = 'mb-ob-err';
+          body.appendChild(err);
+        }
+        var send = button('ios-btn ios-btn--wide', P[5], 'ob-send');
+        if (S.sending) busy(send, P[6]);
+        send.addEventListener('click', sendCode);
+        foot.appendChild(send);
+        foot.appendChild(el('p', 'mb-terms', P[7]));
+      } else if (step === 2) {
+        var C = O.code;
+        top.appendChild(
+          backKey(function () {
+            go(
+              function (s) {
+                s.flow = 1;
+                s.code = ['', '', '', ''];
+                s.checking = false;
+                s.waitId++;
+                s.wait = 0;
+              },
+              { page: 'pop', focus: 'ob-phone' }
+            );
+          }, 'ob-back')
+        );
+        body.appendChild(el('h2', 'mb-run-title', C[0]));
+        var sent = el('p', 'mb-run-text', C[1] + ' ');
+        sent.appendChild(el('bdi', null, '+966 ' + S.phone));
+        body.appendChild(sent);
+        var boxes = el('div', 'mb-code');
+        boxes.setAttribute('dir', 'ltr');
+        S.code.forEach(function (d, i) {
+          var c = key(el('input'), 'code-' + i);
+          c.type = 'text';
+          c.setAttribute('inputmode', 'numeric');
+          c.maxLength = 1;
+          c.value = d;
+          c.autocomplete = 'one-time-code';
+          c.setAttribute('aria-label', C[2] + ' ' + ctx.num(i + 1) + ' ' + C[3] + ' ' + ctx.num(4));
+          if (d) c.setAttribute('data-filled', 'true');
+          c.disabled = S.checking;
+          c.addEventListener('input', function () {
+            var v = c.value.replace(/\D/g, '').slice(-1);
+            var full = false;
+            go(
+              function (s) {
+                s.code[i] = v;
+                full = s.code.every(Boolean) && !s.checking;
+                if (full) s.checking = true;
+              },
+              v && i < 3 ? { focus: 'code-' + (i + 1) } : {}
+            );
+            if (full)
+              ctx.later(800, function (s) {
+                if (!s.checking || s.flow !== 2) return;
+                s.checking = false;
+                s.flow = 3;
+                s.waitId++;
+                s.fx = { page: 'push', from: { flow: 2 }, focus: 'ob-start' };
+              });
+          });
+          c.addEventListener('keydown', function (e) {
+            if (e.key === 'Backspace' && !c.value && i > 0) {
+              e.preventDefault();
+              go(
+                function (s) {
+                  s.code[i - 1] = '';
+                },
+                { focus: 'code-' + (i - 1) }
+              );
+            }
+          });
+          boxes.appendChild(c);
+        });
+        body.appendChild(boxes);
+        body.appendChild(el('p', 'mb-run-text mb-center', S.checking ? C[7] : C[4]));
+        if (S.wait > 0) {
+          var w = el(
+            'p',
+            'mb-center',
+            C[5] + ' ' + ctx.num(0) + ':' + (S.wait < 10 ? ctx.num(0) : '') + ctx.num(S.wait)
+          );
+          w.setAttribute('aria-live', 'polite');
+          foot.appendChild(w);
+        } else {
+          var again = button('ios-btn ios-btn--plain', C[6], 'ob-resend');
+          again.addEventListener('click', countdown);
+          foot.appendChild(again);
+        }
+        var change = button('ios-btn ios-btn--plain', C[8], 'ob-change');
+        change.addEventListener('click', function () {
+          go(
+            function (s) {
+              s.flow = 1;
+              s.code = ['', '', '', ''];
+              s.checking = false;
+              s.waitId++;
+              s.wait = 0;
+            },
+            { page: 'pop', focus: 'ob-phone' }
+          );
+        });
+        foot.appendChild(change);
+      } else {
+        var W = O.welcome;
+        top.appendChild(el('span'));
+        body.setAttribute('data-center', 'true');
+        var mark = el('span', 'mb-mark');
+        mark.setAttribute('aria-hidden', 'true');
+        mark.appendChild(ctx.icon('check'));
+        body.appendChild(mark);
+        body.appendChild(el('h2', 'mb-run-title mb-center', W[0]));
+        body.appendChild(el('p', 'mb-run-text mb-center', W[1]));
+        var goKey = button('ios-btn ios-btn--wide', W[2], 'ob-start');
+        goKey.addEventListener('click', function () {
+          go(
+            function (s) {
+              s.flow = null;
+              s.tab = 0;
+              s.stack = [];
+              s.sheet = null;
+              s.alert = null;
+            },
+            { page: 'fade', focus: 'tab-0' }
+          );
+        });
+        foot.appendChild(goKey);
+        var restart = button('ios-btn ios-btn--plain', W[3], 'ob-restart');
+        restart.addEventListener('click', function () {
+          go(resetRun, { page: 'fade', focus: 'ob-next' });
+        });
+        foot.appendChild(restart);
+      }
+      p.appendChild(top);
+      p.appendChild(body);
+      p.appendChild(foot);
+      return p;
+    }
+    function countdown() {
+      var id = S.waitId + 1;
+      go({ wait: 30, waitId: id });
+      (function tick() {
+        ctx.later(1000, function (s) {
+          if (s.waitId !== id || s.wait <= 0) return;
+          s.wait--;
+          if (s.wait > 0) tick();
+        });
+      })();
+    }
+    function sendCode() {
+      if (S.sending) return;
+      if (!/^5\d{8}$/.test(S.phone)) {
+        go({ phoneTried: true }, { focus: 'ob-phone' });
+        return;
+      }
+      go({ sending: true });
+      ctx.later(700, function (s) {
+        if (!s.sending) return;
+        s.sending = false;
+        s.flow = 2;
+        s.code = ['', '', '', ''];
+        s.fx = { page: 'push', from: { flow: 1 }, focus: 'code-0' };
+      });
+      ctx.later(720, function (s) {
+        if (s.flow === 2) countdown();
+      });
+    }
+
+    /* ---------- the overlays ---------- */
+
+    function actionSheet() {
+      var t = task(S.sheet.id);
+      if (!t) return null;
+      var box = el('div', 'mb-actions');
       box.setAttribute('role', 'dialog');
       box.setAttribute('aria-modal', 'true');
-      box.setAttribute('aria-labelledby', 'sc-sheet-title');
-      box.appendChild(el('span', 'sc-handle'));
-      var kind = S.sheet.kind;
-      var t = S.sheet.id ? task(S.sheet.id) : null;
-      var title = el('h3');
-      title.id = 'sc-sheet-title';
-      box.appendChild(title);
-      if (kind === 'actions' && t) {
-        title.textContent = titleOf(t);
-        var moveTo = listOf(t) === 0 ? 1 : 0;
-        [
-          [T.actions[0], 'settings', false],
-          [T.actions[moveTo === 1 ? 1 : 2], 'arrow', false],
-          [T.actions[3], 'close', true]
-        ].forEach(function (a, i) {
-          var c = button('sc-choice', null, 'act-' + i);
-          if (a[2]) c.setAttribute('data-danger', 'true');
-          c.appendChild(ctx.icon(a[1]));
-          c.appendChild(el('span', null, a[0]));
-          c.addEventListener('click', function () {
-            if (i === 0) {
-              ctx.set(function (s) {
+      box.setAttribute('aria-labelledby', 'mb-sheet-title');
+      if (fx.sheet) box.setAttribute('data-enter', 'true');
+      var g = el('div', 'mb-actions-group');
+      var head = el('p', 'mb-actions-title', titleOf(t));
+      head.id = 'mb-sheet-title';
+      g.appendChild(head);
+      var later = listOf(t) === 0;
+      [T.actions[0], T.actions[later ? 1 : 2], T.actions[3]].forEach(function (label, i) {
+        var b = button('mb-action', label, 'act-' + i);
+        if (i === 2) b.setAttribute('data-danger', 'true');
+        b.addEventListener('click', function () {
+          if (i === 0)
+            go(
+              function (s) {
                 s.draft = {
                   title: titleOf(t),
                   pri: priOf(t),
-                  date: t.date || 0,
+                  date: t.date !== undefined ? t.date : listOf(t) === 0 ? 0 : 1,
                   remind: true,
                   tried: false,
                   edit: t.id
                 };
                 s.sheet = { kind: 'add' };
-              });
-              focusKey(c, 'draft-title');
-            } else if (i === 1) {
-              var was = listOf(t);
-              ctx.set(function (s) {
-                t.list = moveTo;
+              },
+              { sheet: true, focus: 'draft-title' }
+            );
+          else if (i === 1) moveTask(t);
+          else
+            go(
+              function (s) {
                 s.sheet = null;
-              });
-              snack('moved', { kind: 'list', id: t.id, list: was });
-            } else {
-              ctx.set(function (s) {
-                s.sheet = { kind: 'confirm', id: t.id };
-              });
-              focusKey(c, 'confirm-cancel');
-            }
-          });
-          box.appendChild(c);
+                s.alert = { kind: 'delete', id: t.id };
+              },
+              { alert: true, focus: 'confirm-cancel' }
+            );
         });
-        var cancel = button('sc-cancel', T.actions[4], 'act-cancel');
-        cancel.addEventListener('click', function () {
-          closeSheet(cancel);
-        });
-        box.appendChild(cancel);
-      } else if (kind === 'confirm' && t) {
-        title.textContent = T.confirm[0];
-        box.setAttribute('role', 'alertdialog');
-        box.appendChild(el('p', null, T.confirm[1]));
-        var del = button('sc-danger', T.confirm[2], 'confirm-delete');
-        del.addEventListener('click', function () {
-          removeTask(t.id);
-          focusKey(del, S.tab === 0 ? 'search' : 'seg-' + S.seg);
-        });
-        box.appendChild(del);
-        var keep = button('sc-cancel', T.confirm[3], 'confirm-cancel');
-        keep.addEventListener('click', function () {
-          closeSheet(keep);
-        });
-        box.appendChild(keep);
-      } else if (kind === 'add') {
-        addForm(box, title);
-      } else if (kind === 'lang') {
-        title.textContent = T.account.langTitle;
-        var group = el('div');
-        group.setAttribute('role', 'radiogroup');
-        group.setAttribute('aria-labelledby', 'sc-sheet-title');
-        group.style.display = 'grid';
-        group.style.gap = 'var(--space-2)';
-        T.account.langs.forEach(function (l, i) {
-          var c = button('sc-choice', null, 'lang-' + i);
-          c.setAttribute('role', 'radio');
-          c.setAttribute('aria-checked', String(S.prefs.lang === i));
-          c.appendChild(el('span', null, l));
-          if (S.prefs.lang === i) c.appendChild(ctx.icon('check'));
-          c.addEventListener('click', function () {
-            ctx.set(function (s) {
-              s.prefs.lang = i;
-              s.sheet = null;
-            });
-            focusKey(c, 'pref-lang');
-          });
-          group.appendChild(c);
-        });
-        box.appendChild(group);
-      } else if (kind === 'signout') {
-        title.textContent = T.account.outSheet[0];
-        box.setAttribute('role', 'alertdialog');
-        box.appendChild(el('p', null, T.account.outSheet[1]));
-        var go = button('sc-danger', T.account.outSheet[2], 'out-confirm');
-        go.addEventListener('click', function () {
-          ctx.set({ out: true, sheet: null });
-          focusKey(go, 'sign-in-again');
-        });
-        box.appendChild(go);
-        var stay = button('sc-cancel', T.account.outSheet[3], 'out-cancel');
-        stay.addEventListener('click', function () {
-          closeSheet(stay);
-        });
-        box.appendChild(stay);
-      }
-      phone.appendChild(box);
+        g.appendChild(b);
+      });
+      box.appendChild(g);
+      var cg = el('div', 'mb-actions-group');
+      var cancel = button('mb-action mb-action--cancel', T.actions[4], 'act-cancel');
+      cancel.addEventListener('click', closeSheet);
+      cg.appendChild(cancel);
+      box.appendChild(cg);
+      return box;
     }
 
-    function addForm(box, title) {
+    function addSheet() {
       var F = T.form;
       var D = S.draft;
       var editing = !!D.edit;
-      title.textContent = F.title[editing ? 1 : 0];
-      var nameField = el('div', 'sc-field');
-      var label = el('label', null, F.name);
-      label.setAttribute('for', 'sc-draft-title');
-      nameField.appendChild(label);
-      var input = key(el('input', 'sc-input'), 'draft-title');
-      input.id = 'sc-draft-title';
+      var box = el('div', 'ios-sheet');
+      box.setAttribute('role', 'dialog');
+      box.setAttribute('aria-modal', 'true');
+      box.setAttribute('aria-labelledby', 'mb-sheet-title');
+      if (fx.sheet) box.setAttribute('data-enter', 'true');
+      var grab = el('div', 'ios-grabber');
+      grab.setAttribute('aria-hidden', 'true');
+      box.appendChild(grab);
+      var head = el('div', 'ios-sheet-head');
+      head.appendChild(round(ctx.icon('close'), F.cancel, 'draft-cancel', closeSheet));
+      var h = el('h3', null, F.title[editing ? 1 : 0]);
+      h.id = 'mb-sheet-title';
+      head.appendChild(h);
+      var ok = round(ctx.icon('check'), F.save[editing ? 1 : 0], 'draft-save', save);
+      ok.classList.add('mb-confirm');
+      head.appendChild(ok);
+      box.appendChild(head);
+      var body = el('div', 'ios-sheet-body');
+      body.setAttribute('data-scroll', 'sheet');
+
+      var lab = el('label', 'ios-caption', F.name);
+      lab.setAttribute('for', 'mb-draft-title');
+      body.appendChild(lab);
+      var nl = list();
+      var cell = el('div', 'ios-cell mb-field');
+      var input = key(el('input', 'mb-input'), 'draft-title');
+      input.id = 'mb-draft-title';
+      input.type = 'text';
       input.value = D.title;
       input.placeholder = F.hint;
       input.autocomplete = 'off';
+      input.setAttribute('enterkeyhint', 'done');
       var bad = D.tried && !D.title.trim();
       if (bad) {
         input.setAttribute('aria-invalid', 'true');
-        input.setAttribute('aria-describedby', 'sc-draft-err');
+        input.setAttribute('aria-describedby', 'mb-draft-err');
+        cell.setAttribute('data-bad', 'true');
       }
       input.addEventListener('input', function () {
         var v = input.value;
-        ctx.set(function (s) {
-          s.draft.title = v;
-        });
+        if (bad && v.trim())
+          ctx.set(function (s) {
+            s.draft.title = v;
+            s.draft.tried = false;
+          });
+        else
+          ctx.keep(function (s) {
+            s.draft.title = v;
+          });
       });
       input.addEventListener('keydown', function (e) {
         if (e.key === 'Enter') {
           e.preventDefault();
-          save(input);
+          save();
         }
       });
-      nameField.appendChild(input);
+      cell.appendChild(input);
+      item(nl, cell);
+      body.appendChild(nl);
       if (bad) {
-        var err = el('span', 'sc-error', F.error);
-        err.id = 'sc-draft-err';
-        nameField.appendChild(err);
+        var err = el('p', 'ios-foot mb-error', F.error);
+        err.id = 'mb-draft-err';
+        body.appendChild(err);
       }
-      box.appendChild(nameField);
-      function choices(labelText, items, current, prefix, onPick) {
-        var f = el('div', 'sc-field');
-        var l = el('span', null, labelText);
-        l.id = 'sc-' + prefix + '-label';
-        f.appendChild(l);
-        var seg = el('div', 'sc-seg');
+      function choices(labelText, items, current, prefix, setTo) {
+        var l = caption(labelText, 'mb-' + prefix + '-label');
+        body.appendChild(l);
+        var seg = el('div', 'ios-seg');
         seg.setAttribute('role', 'radiogroup');
         seg.setAttribute('aria-labelledby', l.id);
-        items.forEach(function (it, i) {
-          var b = button('', it, prefix + '-' + i);
-          b.setAttribute('role', 'radio');
-          b.setAttribute('aria-checked', String(current === i));
-          b.tabIndex = current === i ? 0 : -1;
+        var keys = items.map(function (it, i) {
+          var b = button(null, it, prefix + '-' + i);
           b.addEventListener('click', function () {
-            ctx.set(function (s) {
-              onPick(s, i);
-            });
-          });
-          b.addEventListener('keydown', function (e) {
-            var by = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[e.key];
-            if (!by) return;
-            e.preventDefault();
-            var to = (i + by + items.length) % items.length;
-            ctx.set(function (s) {
-              onPick(s, to);
-            });
-            focusKey(b, prefix + '-' + to);
+            pick(i);
           });
           seg.appendChild(b);
+          return b;
         });
-        f.appendChild(seg);
-        return f;
+        function pick(i, moved) {
+          go(
+            function (s) {
+              setTo(s, i);
+            },
+            moved ? { focus: prefix + '-' + i } : {}
+          );
+        }
+        radios(keys, current, pick, false);
+        body.appendChild(seg);
       }
-      box.appendChild(
-        choices(F.pri, F.pris, D.pri, 'pri', function (s, i) {
-          s.draft.pri = i;
-        })
-      );
-      box.appendChild(
-        choices(F.date, F.dates, D.date, 'date', function (s, i) {
-          s.draft.date = i;
-        })
-      );
-      var remind = button('sc-switch-line', null, 'draft-remind');
-      remind.setAttribute('role', 'switch');
-      remind.setAttribute('aria-checked', String(D.remind));
-      remind.appendChild(el('span', null, F.remind));
-      remind.appendChild(el('span', 'sc-switch'));
-      remind.addEventListener('click', function () {
-        ctx.set(function (s) {
-          s.draft.remind = !s.draft.remind;
-        });
+      choices(F.pri, F.pris, D.pri, 'pri', function (s, i) {
+        s.draft.pri = i;
       });
-      box.appendChild(remind);
-      var ok = recipe(F.save[editing ? 1 : 0], 'draft-save');
-      ok.addEventListener('click', function () {
-        save(ok);
+      choices(F.date, F.dates, D.date, 'date', function (s, i) {
+        s.draft.date = i;
       });
-      box.appendChild(ok);
-      var cancel = button('sc-cancel', F.cancel, 'draft-cancel');
-      cancel.addEventListener('click', function () {
-        closeSheet(cancel);
-      });
-      box.appendChild(cancel);
-      function save(from) {
-        var name = S.draft.title.trim();
-        if (!name) {
-          ctx.set(function (s) {
-            s.draft.tried = true;
+      var rl = list();
+      item(
+        rl,
+        switchCell(D.remind, F.remind, F.remindSub, 'draft-remind', ctx.icon('clock'), 'warning', function () {
+          go(function (s) {
+            s.draft.remind = !s.draft.remind;
           });
-          focusKey(from, 'draft-title');
+        })
+      );
+      body.appendChild(rl);
+      box.appendChild(body);
+
+      function save() {
+        var name = (S.draft.title || '').trim();
+        if (!name) {
+          go(
+            function (s) {
+              s.draft.tried = true;
+            },
+            { focus: 'draft-title' }
+          );
           return;
         }
         var d = S.draft;
         if (d.edit) {
-          ctx.set(function (s) {
-            var t = task(d.edit);
-            if (t) {
-              t.title = name;
-              t.pri = d.pri;
-              t.date = d.date;
-              t.list = d.date === 0 ? 0 : 1;
-              t.cat = d.pri === 2 ? 0 : catOf(t) === 0 ? 1 : catOf(t);
-            }
-            s.sheet = null;
-          });
-          snack('saved');
+          go(
+            function (s) {
+              var t = task(d.edit);
+              if (t) {
+                t.title = name;
+                t.pri = d.pri;
+                t.date = d.date;
+                t.list = d.date === 0 ? 0 : 1;
+                t.cat = d.pri === 2 ? 0 : catOf(t) === 0 ? 1 : catOf(t);
+              }
+              s.sheet = null;
+              banner(s, 'saved');
+            },
+            { focus: S.ret }
+          );
           return;
         }
         var id = S.seq;
-        ctx.set(function (s) {
-          s.tasks.unshift({
-            id: id,
-            title: name,
-            pri: d.pri,
-            date: d.date,
-            list: d.date === 0 ? 0 : 1,
-            cat: d.pri === 2 ? 0 : 1,
-            done: false
-          });
-          s.seq++;
-          s.sheet = null;
-        });
-        snack('added', { kind: 'remove', id: id });
-        if (S.ret) focusKey(from, S.ret);
+        go(
+          function (s) {
+            s.tasks.unshift({
+              id: id,
+              title: name,
+              pri: d.pri,
+              date: d.date,
+              list: d.date === 0 ? 0 : 1,
+              cat: d.pri === 2 ? 0 : 1,
+              done: false
+            });
+            s.seq++;
+            s.sheet = null;
+            banner(s, 'added', { kind: 'remove', id: id });
+          },
+          { focus: S.ret }
+        );
       }
+      return box;
     }
 
-    /* ---------- 2. the first run ---------- */
-
-    var O = T.onboarding;
-    var first = frame(T.phones[1]);
-    var flow = el('div', 'sc-flow');
-    var top = el('div', 'sc-flow-top');
-    var main = el('div', 'sc-flow-body');
-    main.setAttribute('data-scroll', 'flow');
-    var foot = el('div', 'sc-flow-foot');
-    function backTo(step, k) {
-      var b = round('arrow', T.detail.back, k, function () {
-        ctx.set({ flow: step });
+    function alertBox() {
+      var a = S.alert;
+      var out = a.kind === 'signout';
+      if (!out && !task(a.id)) return null;
+      var words = out ? T.account.outAlert : T.confirm;
+      var box = el('div', 'ios-alert');
+      box.setAttribute('role', 'alertdialog');
+      box.setAttribute('aria-modal', 'true');
+      box.setAttribute('aria-labelledby', 'mb-alert-title');
+      box.setAttribute('aria-describedby', 'mb-alert-text');
+      if (fx.alert) box.setAttribute('data-enter', 'true');
+      var h = el('h3', null, words[0]);
+      h.id = 'mb-alert-title';
+      box.appendChild(h);
+      var p = el('p', null, words[1]);
+      p.id = 'mb-alert-text';
+      box.appendChild(p);
+      var keys = el('div', 'ios-alert-actions');
+      var cancel = button('ios-btn mb-gray', words[3], out ? 'out-cancel' : 'confirm-cancel');
+      cancel.addEventListener('click', closeAlert);
+      keys.appendChild(cancel);
+      var yes = button('ios-btn ios-btn--danger', words[2], out ? 'out-confirm' : 'confirm-delete');
+      yes.addEventListener('click', function () {
+        if (out) startRun(true);
+        else removeTask(a.id);
       });
-      b.setAttribute('data-back', 'true');
+      keys.appendChild(yes);
+      box.appendChild(keys);
+      return box;
+    }
+
+    function bannerNode() {
+      var b = el('div', 'ios-banner');
+      b.setAttribute('role', 'status');
+      if (fx.banner) b.setAttribute('data-enter', 'true');
+      else if (S.bannerOut) b.setAttribute('data-leave', 'true');
+      var icon = el('span', 'mb-banner-icon');
+      icon.setAttribute('aria-hidden', 'true');
+      icon.appendChild(ctx.icon('check'));
+      b.appendChild(icon);
+      var words = el('span', 'mb-banner-text');
+      var head = el('span', 'mb-banner-head');
+      head.appendChild(el('strong', null, T.app));
+      head.appendChild(el('span', null, T.now));
+      words.appendChild(head);
+      words.appendChild(el('span', null, T.banner[S.bannerKind] || ''));
+      b.appendChild(words);
+      if (S.undo) {
+        var u = button('mb-undo', T.undo, 'undo');
+        u.addEventListener('click', undo);
+        b.appendChild(u);
+      }
       return b;
     }
-    function countdown() {
-      var id = S.waitId + 1;
-      ctx.set({ wait: 30, waitId: id });
-      (function tickWait() {
-        ctx.later(1000, function (s) {
-          if (s.waitId !== id || s.wait <= 0) return;
-          s.wait--;
-          if (s.wait > 0) tickWait();
-        });
-      })();
-    }
-    if (S.flow === 0) {
-      var slide = O.slides[S.slide];
-      top.appendChild(el('span'));
-      var skip = button('sc-text-key', O.skip, 'ob-skip');
-      skip.addEventListener('click', function () {
-        ctx.set({ flow: 1 });
-        focusKey(skip, 'ob-phone');
-      });
-      top.appendChild(skip);
-      var art = el('div', 'sc-art');
-      art.setAttribute('aria-hidden', 'true');
-      var disc = el('span');
-      disc.appendChild(ctx.icon(slide[0]));
-      art.appendChild(disc);
-      main.appendChild(art);
-      main.appendChild(el('h3', null, slide[1]));
-      main.appendChild(el('p', null, slide[2]));
-      var dots = el('div', 'sc-dots');
-      O.slides.forEach(function (sl, i) {
-        var d = button('', null, 'ob-dot-' + i);
-        d.setAttribute('aria-label', O.slideLabel + ' ' + ctx.num(i + 1));
-        if (i === S.slide) d.setAttribute('aria-current', 'step');
-        d.addEventListener('click', function () {
-          ctx.set({ slide: i });
-        });
-        dots.appendChild(d);
-      });
-      foot.appendChild(dots);
-      var last = S.slide === O.slides.length - 1;
-      var nextKey = recipe(last ? O.start : O.next, 'ob-next');
-      nextKey.addEventListener('click', function () {
-        if (last) {
-          ctx.set({ flow: 1 });
-          focusKey(nextKey, 'ob-phone');
-        } else ctx.set({ slide: S.slide + 1 });
-      });
-      foot.appendChild(nextKey);
-    } else if (S.flow === 1) {
-      var P = O.phone;
-      top.appendChild(backTo(0, 'ob-back-1'));
-      main.appendChild(el('h3', null, P[0]));
-      main.appendChild(el('p', null, P[1]));
-      var f = el('div', 'sc-field');
-      var l = el('label', null, P[2]);
-      l.setAttribute('for', 'sc-ob-phone');
-      f.appendChild(l);
-      var wrap = el('div', 'sc-prefix');
-      wrap.setAttribute('dir', 'ltr');
-      wrap.appendChild(el('span', null, '+966'));
-      var num = key(el('input', 'sc-input'), 'ob-phone');
-      num.id = 'sc-ob-phone';
-      num.type = 'tel';
-      num.setAttribute('inputmode', 'numeric');
-      num.maxLength = 9;
-      num.placeholder = P[3];
-      num.value = S.phone;
-      var wrong = S.phoneTried && !/^5\d{8}$/.test(S.phone);
-      if (wrong) {
-        num.setAttribute('aria-invalid', 'true');
-        num.setAttribute('aria-describedby', 'sc-ob-err');
-      }
-      num.addEventListener('input', function () {
-        var v = num.value.replace(/\D/g, '');
-        ctx.set({ phone: v });
-      });
-      num.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          sendCode(num);
-        }
-      });
-      wrap.appendChild(num);
-      f.appendChild(wrap);
-      if (wrong) {
-        var err = el('span', 'sc-error', P[4]);
-        err.id = 'sc-ob-err';
-        f.appendChild(err);
-      }
-      main.appendChild(f);
-      var send = recipe(P[5], 'ob-send');
-      if (S.sending) busy(send, P[6]);
-      send.addEventListener('click', function () {
-        sendCode(send);
-      });
-      foot.appendChild(send);
-      foot.appendChild(el('small', 'sc-muted sc-center', P[7]));
-    } else if (S.flow === 2) {
-      var C = O.code;
-      top.appendChild(backTo(1, 'ob-back-2'));
-      main.appendChild(el('h3', null, C[0]));
-      var sent = el('p', null, C[1] + ' ');
-      sent.appendChild(el('bdi', null, '+966 ' + S.phone));
-      main.appendChild(sent);
-      var boxes = el('div', 'sc-code');
-      boxes.setAttribute('dir', 'ltr');
-      S.code.forEach(function (d, i) {
-        var c = key(el('input'), 'code-' + i);
-        c.type = 'text';
-        c.setAttribute('inputmode', 'numeric');
-        c.maxLength = 1;
-        c.value = d;
-        c.autocomplete = 'one-time-code';
-        c.setAttribute('aria-label', C[2] + ' ' + ctx.num(i + 1) + ' ' + C[3] + ' ' + ctx.num(4));
-        if (d) c.setAttribute('data-filled', 'true');
-        c.disabled = S.checking;
-        c.addEventListener('input', function () {
-          var v = c.value.replace(/\D/g, '').slice(-1);
-          ctx.set(function (s) {
-            s.code[i] = v;
-          });
-          if (v && i < 3) focusKey(c, 'code-' + (i + 1));
-          if (S.code.every(Boolean) && !S.checking) {
-            ctx.set({ checking: true });
-            ctx.later(800, function (s) {
-              s.checking = false;
-              s.flow = 3;
-            });
-          }
-        });
-        c.addEventListener('keydown', function (e) {
-          if (e.key === 'Backspace' && !c.value && i > 0) {
-            e.preventDefault();
-            ctx.set(function (s) {
-              s.code[i - 1] = '';
-            });
-            focusKey(c, 'code-' + (i - 1));
-          }
-        });
-        boxes.appendChild(c);
-      });
-      main.appendChild(boxes);
-      main.appendChild(el('p', 'sc-center', S.checking ? C[7] : C[4]));
-      if (S.wait > 0) {
-        var w = el('p', 'sc-center', C[5] + ' ' + ctx.num(0) + ':' + (S.wait < 10 ? ctx.num(0) : '') + ctx.num(S.wait));
-        w.setAttribute('aria-live', 'polite');
-        foot.appendChild(w);
-      } else {
-        var again = button('sc-text-key', C[6], 'ob-resend');
-        again.style.justifySelf = 'center';
-        again.addEventListener('click', countdown);
-        foot.appendChild(again);
-      }
-      var change = button('sc-text-key', C[8], 'ob-change');
-      change.style.justifySelf = 'center';
-      change.addEventListener('click', function () {
-        ctx.set({ flow: 1, code: ['', '', '', ''] });
-        focusKey(change, 'ob-phone');
-      });
-      foot.appendChild(change);
-    } else {
-      var W = O.welcome;
-      top.appendChild(el('span'));
-      var big = el('span', 'sc-big-mark');
-      big.appendChild(ctx.icon('check'));
-      main.appendChild(big);
-      var h = el('h3', 'sc-center', W[0]);
-      main.appendChild(h);
-      main.appendChild(el('p', 'sc-center', W[1]));
-      var go = recipe(W[2], 'ob-start');
-      go.addEventListener('click', function () {
-        ctx.set({ tab: 0, detail: null, out: false });
-        focusKey(go, 'tab-0');
-      });
-      foot.appendChild(go);
-      var restart = button('sc-text-key', W[3], 'ob-restart');
-      restart.style.justifySelf = 'center';
-      restart.addEventListener('click', function () {
-        ctx.set({
-          flow: 0,
-          slide: 0,
-          phone: '',
-          phoneTried: false,
-          code: ['', '', '', ''],
-          wait: 0,
-          waitId: S.waitId + 1
-        });
-        focusKey(restart, 'ob-next');
-      });
-      foot.appendChild(restart);
-    }
-    function sendCode(from) {
-      if (S.sending) return;
-      if (!/^5\d{8}$/.test(S.phone)) {
-        ctx.set({ phoneTried: true });
-        focusKey(from, 'ob-phone');
-        return;
-      }
-      ctx.set({ sending: true });
-      ctx.later(700, function (s) {
-        s.sending = false;
-        s.flow = 2;
-        s.code = ['', '', '', ''];
-      });
-      ctx.later(720, function () {
-        countdown();
-      });
-    }
-    flow.appendChild(top);
-    flow.appendChild(main);
-    flow.appendChild(foot);
-    first.appendChild(flow);
-    stage.appendChild(first);
 
-    return stage;
+    function tabBar() {
+      var unread = unreadCount();
+      var nav = el('nav', 'ios-tabbar sc-tabs');
+      nav.setAttribute('aria-label', T.app);
+      T.tabs.forEach(function (label, i) {
+        var b = button('ios-tab', null, 'tab-' + i);
+        var ic = el('span', 'mb-tab-icon');
+        ic.appendChild(ctx.icon(TAB_ICONS[i]));
+        if (i === 2 && unread && S.prefs.badge) ic.appendChild(el('b', 'mb-badge', ctx.num(unread)));
+        b.appendChild(ic);
+        b.appendChild(el('span', null, label));
+        if (i === S.tab) b.setAttribute('aria-current', 'page');
+        b.addEventListener('click', function () {
+          switchTab(i);
+        });
+        nav.appendChild(b);
+      });
+      return nav;
+    }
+
+    /* ---------- the screen ---------- */
+
+    function build(d) {
+      if (d.flow !== undefined && d.flow !== null) return runPage(d.flow);
+      if (d.to === 'task') {
+        var t = task(d.id);
+        return t ? taskPage(t) : null;
+      }
+      if (d.to === 'lang') return langPage();
+      if (d.to === 'profile') return profilePage();
+      return [homePage, tasksPage, alertsPage, accountPage][d.tab || 0]();
+    }
+    // The page that leaves keeps nothing that names it: no keys, ids or scroll names of its own.
+    function silence(node) {
+      [node].concat(Array.prototype.slice.call(node.querySelectorAll('*'))).forEach(function (n) {
+        ['data-k', 'id', 'for', 'aria-labelledby', 'aria-describedby', 'data-scroll', 'data-enter'].forEach(
+          function (a) {
+            n.removeAttribute(a);
+          }
+        );
+      });
+    }
+
+    var screen = el('div', 'ios-screen mb-screen' + (S.flow === null ? ' ios-grouped' : ''));
+    var cur = build(here());
+    if (!cur) {
+      S.stack = [];
+      cur = build(here());
+    }
+    if (fx.page) cur.setAttribute('data-enter', fx.page);
+    var curScroll = cur.querySelector('[data-scroll]');
+    var curName = curScroll && curScroll.getAttribute('data-scroll');
+    if (fx.page === 'push' && curName) scrolls[curName] = 0;
+    var leave = null;
+    var leaveScroll = null;
+    if (ctx.live && fx.from && (fx.page === 'push' || fx.page === 'pop')) {
+      quiet = true;
+      leave = build(fx.from);
+      quiet = false;
+      if (leave) {
+        var ls = leave.querySelector('[data-scroll]');
+        if (ls) leaveScroll = [ls, ls.getAttribute('data-scroll')];
+        silence(leave);
+        leave.classList.add('mb-leave');
+        leave.setAttribute('data-leave', fx.page);
+        leave.setAttribute('aria-hidden', 'true');
+        leave.setAttribute('inert', '');
+        ctx.later(480, function () {});
+      }
+    }
+    if (leave && fx.page === 'push') screen.appendChild(leave);
+    screen.appendChild(cur);
+    if (leave && fx.page === 'pop') screen.appendChild(leave);
+    if (S.flow === null) screen.appendChild(tabBar());
+
+    if (S.sheet && S.flow === null) {
+      var sheet = S.sheet.kind === 'actions' ? actionSheet() : addSheet();
+      if (sheet) {
+        var dim = el('div', 'ios-dim');
+        dim.setAttribute('aria-hidden', 'true');
+        if (fx.sheet) dim.setAttribute('data-enter', 'true');
+        dim.addEventListener('click', closeSheet);
+        screen.appendChild(dim);
+        screen.appendChild(sheet);
+      }
+    }
+    if (S.alert) {
+      var box = alertBox();
+      if (box) {
+        var veil = el('div', 'ios-dim');
+        veil.setAttribute('aria-hidden', 'true');
+        if (fx.alert) veil.setAttribute('data-enter', 'true');
+        screen.appendChild(veil);
+        screen.appendChild(box);
+      }
+    }
+    if (S.banner) screen.appendChild(bannerNode());
+
+    // Esc closes the top overlay (the alert, the sheet, a row's actions); the engine keeps it otherwise.
+    screen.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      if (S.alert) closeAlert();
+      else if (S.sheet) closeSheet();
+      else if (S.swipe) go({ swipe: 0 }, { focus: 'more-' + S.swipe });
+      else return;
+      e.preventDefault();
+    });
+
+    var out = ctx.phone({ screen: screen, label: T.app });
+
+    // Once the drawing is on screen: a page that comes back shows where it was left, the focus moves, the
+    // progress bar grows from where it was.
+    if (ctx.live)
+      Promise.resolve().then(function () {
+        if (!out.isConnected) return;
+        if ((fx.page === 'pop' || fx.page === 'tab') && curScroll && scrolls[curName])
+          curScroll.scrollTop = scrolls[curName];
+        if (leaveScroll) leaveScroll[0].scrollTop = scrolls[leaveScroll[1]] || 0;
+        if (fx.focus) {
+          var n = out.getRootNode().querySelector('[data-k="' + fx.focus + '"]');
+          if (n) n.focus({ preventScroll: true });
+        }
+        after.forEach(function (f) {
+          f();
+        });
+      });
+    return out;
   }
 
   H.scenes.mobile = { css: CSS, render: render, text: TEXT, start: start, device: 'phone' };

@@ -748,8 +748,8 @@
 
     // --- iOS building blocks (the app's screen is an .ios-screen)
     '.ios-screen { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--color-background); color: var(--color-on-surface); font-family: var(--font-body); }',
-    '.ios-screen button, .ios-screen input, .ios-screen select, .ios-screen textarea { font: inherit; color: inherit; }',
-    '.ios-screen button { cursor: pointer; }',
+    '.ios-screen :where(button, input, select, textarea) { font: inherit; color: inherit; }',
+    '.ios-screen :where(button) { cursor: pointer; }',
     '.ios-screen :focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }',
     '.ios-grouped { background: color-mix(in srgb, var(--color-surface) 70%, var(--color-background)); }',
     '.scene[data-mode="dark"] .ios-grouped { background: var(--color-background); }',
@@ -837,7 +837,7 @@
     // --- the computer
     '.dv-mac { position: relative; display: flex; flex-direction: column; block-size: max(var(--sc-view), 300px); overflow: hidden; font-family: var(--font-body); font-size: 13px; line-height: 1.45; color: var(--color-on-surface); background: radial-gradient(120% 85% at 88% 0%, var(--color-primary-300), transparent 58%), radial-gradient(95% 80% at 0% 100%, var(--color-secondary-400), transparent 60%), radial-gradient(70% 60% at 40% 55%, var(--color-primary-200), transparent 70%), linear-gradient(160deg, var(--color-primary-600), var(--color-secondary-700)); }',
     '.scene[data-mode="dark"] .dv-mac { background: radial-gradient(120% 85% at 88% 0%, var(--color-primary-700), transparent 58%), radial-gradient(95% 80% at 0% 100%, var(--color-secondary-800), transparent 60%), radial-gradient(70% 60% at 40% 55%, var(--color-primary-800), transparent 70%), linear-gradient(160deg, var(--color-primary-950), var(--color-secondary-950)); }',
-    '.dv-mac button, .dv-mac input, .dv-mac select, .dv-mac textarea { font: inherit; color: inherit; }',
+    '.dv-mac :where(button, input, select, textarea) { font: inherit; color: inherit; }',
     '.dv-menubar { position: relative; z-index: 70; flex: none; display: flex; align-items: center; gap: 6px; block-size: 28px; padding-inline: 10px; background: color-mix(in srgb, var(--color-background) 58%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); box-shadow: 0 0.5px 0 color-mix(in srgb, var(--color-on-surface) 14%, transparent); font-size: 13px; }',
     '.dv-mac[data-win="full"] .dv-menubar { display: none; }',
     '.dv-menubar-lead { display: flex; align-items: center; min-inline-size: 0; }',
