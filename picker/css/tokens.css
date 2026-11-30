@@ -68,6 +68,11 @@
     /* Callouts and badges: a tone is a soft fill, a 1px edge in the tone, text in on-<tone>-soft and an icon in
        the tone; a neutral fact keeps the surface and the hairline. No coloured side stripes. */
 
+    /* The welcome question (welcome.js): the veil over the page behind it, and the drawings' color (welcome.js
+       sets it to the identity's primary; this is the value before it does) */
+    --pk-color-scrim: light-dark(rgb(20 20 20 / 0.34), rgb(0 0 0 / 0.62));
+    --pk-color-welcome-accent: light-dark(#141414, #efefef);
+
     /* A 1px inner edge so pale ramp steps keep their shape */
     --pk-color-swatch-inset: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.16));
 
@@ -89,6 +94,7 @@
     --pk-font-size-base: 1rem;
     --pk-font-size-lg: 1.125rem;
     --pk-font-size-2xl: 1.75rem;
+    --pk-font-size-display: 2.5rem;
     --pk-font-weight-regular: 400;
     --pk-font-weight-medium: 500;
     --pk-font-weight-semibold: 600;
@@ -143,10 +149,15 @@
     --pk-size-stage-pad: 0px;
     --pk-size-glow-blur: 80px;
     --pk-size-card-min: 15rem;
+    /* The welcome question: its width, a drawing's width beside its name on a phone, the blur behind it */
+    --pk-size-welcome: 60rem;
+    --pk-size-welcome-thumb: 6.5rem;
+    --pk-size-backdrop-blur: 6px;
     /* Motion: quick state changes, the slower floor light; one ease-out curve */
     --pk-duration-fast: 0.2s;
     --pk-duration-enter: 0.45s;
     --pk-duration-light: 0.9s;
+    --pk-duration-note: 1.1s;
     --pk-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
     /* Control heights: small (switches, small buttons), default (buttons, fields, chips, rows), large */
     --pk-size-control-sm: 32px;

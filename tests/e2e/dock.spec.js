@@ -21,6 +21,8 @@ function watchErrors(page) {
   return errors;
 }
 async function open(page) {
+  // A returning visitor: the welcome question (welcome.spec.js) was answered before.
+  await page.addInitScript(() => localStorage.setItem('hawiya.welcome', 'answered'));
   await page.route('https://fonts.googleapis.com/**', (route) =>
     route.fulfill({ status: 200, contentType: 'text/css', body: '' })
   );

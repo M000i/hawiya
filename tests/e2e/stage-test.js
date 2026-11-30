@@ -1,3 +1,8 @@
+// The welcome question (welcome.js, 2026-11-30) asks the project type on the first visit, in a modal dialog over the
+// page. These tests are about the page behind it, so every page opened in a worker that loads this module starts as
+// a returning visitor's: the welcome is marked as answered before the page's scripts run. A page whose address asks
+// for it (…/index.html?welcome) is left alone: welcome.spec.js tests the question itself that way.
+//
 // The Stage design (2026-11-30) shows one panel of choices at a time, picked from the dock, and keeps the
 // description and the export in a sheet (picker/js/ui/dock.js). A user reaches a control by pressing its tab first.
 // These tests are about the controls themselves, so every locator action and assertion made through this module
@@ -31,6 +36,28 @@ const ACTIONS = [
   '_expect'
 ];
 let patched = false;
+
+function answered() {
+  try {
+    if (!/[?&]welcome(?:[=&]|$)/.test(location.search) && !localStorage.getItem('hawiya.welcome'))
+      localStorage.setItem('hawiya.welcome', 'answered');
+  } catch (e) {
+    /* a page without storage (about:blank) */
+  }
+}
+
+// Every page a context opens (the test's own page, browser.newPage(), persistent contexts) gets the mark.
+function patchContexts(proto) {
+  const { newPage, addInitScript } = proto;
+  const marked = new WeakSet();
+  proto.newPage = async function (...args) {
+    if (!marked.has(this)) {
+      marked.add(this);
+      await addInitScript.call(this, answered);
+    }
+    return newPage.apply(this, args);
+  };
+}
 
 function patch(proto) {
   const { evaluate, count, first } = proto;
@@ -69,6 +96,7 @@ const test = base.test.extend({
         const context = await browser.newContext();
         const page = await context.newPage();
         patch(Object.getPrototypeOf(page.locator('html')));
+        patchContexts(Object.getPrototypeOf(context));
         patched = true;
         await context.close();
       }

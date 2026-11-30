@@ -110,6 +110,10 @@ test('storage blocked: a notice appears, choosing and exporting still work', asy
   });
   const errors = watchErrors(page);
   await page.goto(PAGE);
+  // Without storage the welcome question (welcome.js) cannot remember an answer, so it asks on every visit.
+  await expect(page.locator('#welcome')).toBeVisible();
+  await page.locator('#welcome .welcome-option[data-type=""]').click();
+  await expect(page.locator('#welcome')).toHaveCount(0);
   await expect(page.locator('#storage-warning')).toBeVisible();
   await expect(page.locator('#storage-warning')).toHaveText(ar['storage.unavailable']);
   await tealSwatch(page).check();
