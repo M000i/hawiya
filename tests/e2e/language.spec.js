@@ -120,7 +120,8 @@ test('the language key flips every text and the direction, and back', async ({ p
       .filter(Boolean)
       .join(' ')
   );
-  const allowed = ['Google', 'Fonts', 'design', 'px'].concat(fontNames.match(LATIN_WORD) || []);
+  // «Enter» is a key's name (the line under the stage says how to enter the example from the keyboard).
+  const allowed = ['Google', 'Fonts', 'design', 'px', 'Enter'].concat(fontNames.match(LATIN_WORD) || []);
   for (const word of latin) expect(allowed).toContain(word);
   expect(errors).toEqual([]);
 });

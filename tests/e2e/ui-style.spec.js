@@ -123,6 +123,9 @@ for (const st of STATES) {
     } else {
       await page.evaluate(() => window.Hawiya.dock.sheet(false, true));
     }
+    // The pointer rests in an empty corner: where the last click left it, a control would show its «under the
+    // pointer» look or not, depending on when the browser rechecks it.
+    await page.mouse.move(0, 0);
     // body only: the font links fonts.js adds to head arrive in an order that depends on timing.
     const text = await page.evaluate((props) => {
       const lines = [];
