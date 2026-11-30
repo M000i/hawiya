@@ -12,7 +12,8 @@
  *     page, words a search); the star bookmarks the page; the zoom shows in the address field; the extensions menu
  *     (the puzzle key) opens the extension and pins or unpins its key;
  *   - the extension's key opens and closes its popup (under the key; across the window on a narrow preview); a click
- *     outside closes it, as in a real browser; its badge counts the saved pages;
+ *     outside closes it, as in a real browser; its badge counts the saved pages; the example opens with the popup
+ *     closed (it would cover half of a phone's window) and the key pulses (data-hint) until it has been opened once;
  *   - the popup: Save (the page, a title to edit, tags to toggle and new ones typed with Enter, a folder, a reminder
  *     switch; saving adds the page to the list, raises the badge, shows a toast on the page, and turns the key into
  *     «Saved» with «Remove»), List (search as typed, folders, open in a new tab, delete with undo, an empty state),
@@ -510,7 +511,8 @@
       marks: ['site:0', 'site:1'],
       pinned: true,
       extMenu: false,
-      popup: true,
+      popup: false,
+      opened: false,
       ptab: 0,
       items: [
         { id: 1, p: 'item:0', folder: 0, w: 1 },
@@ -1401,6 +1403,8 @@
       b.setAttribute('aria-label', T.name);
       b.setAttribute('aria-haspopup', 'dialog');
       b.setAttribute('aria-expanded', String(!!S.popup));
+      // Until its popup has been opened once, the key calls for a press (the kit's soft rings).
+      if (!S.opened) b.setAttribute('data-hint', 'true');
       b.appendChild(ctx.icon('check'));
       if (S.items.length) {
         var badge = el('span', 'sc-badge', ctx.num(S.items.length));
@@ -1408,7 +1412,11 @@
         b.appendChild(badge);
       }
       b.addEventListener('click', function () {
-        setThen({ popup: !S.popup, extMenu: false, menu: null }, S.popup ? 'ext' : 'ptab-' + S.ptab, 'dv-puzzle');
+        setThen(
+          { popup: !S.popup, opened: true, extMenu: false, menu: null },
+          S.popup ? 'ext' : 'ptab-' + S.ptab,
+          'dv-puzzle'
+        );
       });
       return b;
     }
@@ -1750,7 +1758,7 @@
       openKey.appendChild(tile);
       openKey.appendChild(el('span', null, T.name));
       openKey.addEventListener('click', function () {
-        setThen({ popup: true, extMenu: false }, 'ptab-' + S.ptab);
+        setThen({ popup: true, opened: true, extMenu: false }, 'ptab-' + S.ptab);
       });
       row.appendChild(openKey);
       var pin = key('sc-pin', null, 'em-pin');

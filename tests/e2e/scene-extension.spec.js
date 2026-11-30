@@ -92,7 +92,7 @@ const fits = (page) =>
     };
   });
 
-test('the first state: a browser on a Mac desktop, the menu bar with its menus, two tabs, the popup under its key', async ({
+test('the first state: a browser on a Mac desktop, the menu bar with its menus, two tabs, the popup closed; one press opens it under its key', async ({
   page
 }) => {
   const errors = watchErrors(page);
@@ -101,7 +101,7 @@ test('the first state: a browser on a Mac desktop, the menu bar with its menus, 
   expect([s.active, s.tabs.map((t) => t.h[t.at]), s.popup, s.ptab, s.items.length]).toEqual([
     1,
     ['article', 'newtab'],
-    true,
+    false,
     0,
     6
   ]);
@@ -116,10 +116,18 @@ test('the first state: a browser on a Mac desktop, the menu bar with its menus, 
   await expect(k(page, 'dv-back')).toBeDisabled();
   await expect(k(page, 'dv-forward')).toBeDisabled();
   await expect(scene(page, '.sc-article h2')).toHaveText(AR.article.title);
-  // The extension's key in the browser's toolbar, with its badge; its popup open under it.
+  // The extension at work on the page: its key with its badge, its toolbar over the highlighted sentence. The popup
+  // starts closed (it would cover half of a phone's window); the key calls for a press until it has been opened.
   await expect(scene(page, '.dv-tools [data-k="ext"]')).toHaveAccessibleName(AR.name);
-  await expect(k(page, 'ext')).toHaveAttribute('aria-expanded', 'true');
+  await expect(k(page, 'ext')).toHaveAttribute('aria-expanded', 'false');
+  await expect(k(page, 'ext')).toHaveAttribute('data-hint', 'true');
   await expect(badge(page)).toHaveText('6');
+  await expect(scene(page, '.sc-float')).toBeVisible();
+  await expect(scene(page, 'mark')).toHaveText(AR.article.mark);
+  await expect(scene(page, '.dv-popup')).toHaveCount(0);
+  await k(page, 'ext').click();
+  await expect(k(page, 'ext')).toHaveAttribute('aria-expanded', 'true');
+  expect(await focused(page)).toBe('ptab-0');
   const popup = scene(page, '.dv-popup.sc-popup');
   await expect(popup).toHaveAttribute('role', 'dialog');
   await expect(popup).toHaveAccessibleName(AR.name);
@@ -128,6 +136,11 @@ test('the first state: a browser on a Mac desktop, the menu bar with its menus, 
   expect(key.x + key.width / 2).toBeGreaterThan(box.x);
   expect(key.x + key.width / 2).toBeLessThan(box.x + box.width);
   expect(box.y).toBeGreaterThanOrEqual(key.y + key.height - 8);
+  // Opened once, the key no longer calls; closed again, it stays quiet.
+  await expect(k(page, 'ext')).not.toHaveAttribute('data-hint', 'true');
+  await k(page, 'ext').click();
+  await expect(scene(page, '.dv-popup')).toHaveCount(0);
+  await expect(k(page, 'ext')).not.toHaveAttribute('data-hint', 'true');
   // In the stage the desktop is short: no dock. Full screen (the tool's key) makes it tall: the dock shows.
   await expect(scene(page, '.dv-dock')).toBeHidden();
   await page.locator('#stage-full').click();
@@ -143,6 +156,8 @@ test('the extension key opens and closes the popup; saving the page counts it, s
 }) => {
   const errors = watchErrors(page);
   await open(page);
+  await k(page, 'ext').click();
+  await expect(scene(page, '.sc-popup')).toBeVisible();
   await k(page, 'ext').click();
   await expect(scene(page, '.sc-popup')).toHaveCount(0);
   await expect(k(page, 'ext')).toHaveAttribute('aria-expanded', 'false');
@@ -191,6 +206,7 @@ test('the list: search as typed, folders, delete with undo in the popup, an empt
   page
 }) => {
   await open(page);
+  await k(page, 'ext').click();
   await k(page, 'ptab-1').click();
   await expect(k(page, 'ptab-1')).toHaveAttribute('aria-selected', 'true');
   expect(await listTitles(page)).toHaveLength(6);
@@ -231,6 +247,8 @@ test('the toolbar over the sentence: another highlight, save, share; the browser
   await open(page);
   const hue = () => scene(page, 'mark').getAttribute('data-hue');
   expect(await hue()).toBe('0');
+  await k(page, 'ext').click();
+  await expect(scene(page, '.sc-popup')).toBeVisible();
   await k(page, 'f-mark').click();
   expect(await hue()).toBe('1');
   await expect(scene(page, '.sc-popup')).toHaveCount(0); // a click on the page closed it
@@ -339,6 +357,7 @@ test('the menu bar: File opens, closes and reopens tabs; View zooms; Bookmarks a
 }) => {
   const errors = watchErrors(page);
   await open(page);
+  await k(page, 'ext').click();
   await k(page, `dv-menu-${FILE}`).click();
   await expect(k(page, `dv-menu-${FILE}`)).toHaveAttribute('aria-expanded', 'true');
   await expect(scene(page, '.sc-popup')).toHaveCount(0); // a click outside closed the popup
@@ -445,6 +464,7 @@ test('the extensions menu: opens the extension, pins and unpins its key', async 
 
 test('the options page from the popup: sites to skip, export, delete everything', async ({ page }) => {
   await open(page);
+  await k(page, 'ext').click();
   await k(page, 'ptab-2').click();
   await k(page, 'options').click();
   await expect(scene(page, '.sc-popup')).toHaveCount(0);
@@ -482,6 +502,7 @@ test('the options page from the popup: sites to skip, export, delete everything'
 
 test('signing out and in again, from the popup', async ({ page }) => {
   await open(page);
+  await k(page, 'ext').click();
   await k(page, 'ptab-2').click();
   await k(page, 'signout-p').click();
   await expect(scene(page, '.sc-popup .sc-out')).toContainText(AR.account[2]);
@@ -493,6 +514,7 @@ test('signing out and in again, from the popup', async ({ page }) => {
 test('what the user did stays through a new identity and a language switch', async ({ page }) => {
   const errors = watchErrors(page);
   await open(page);
+  await k(page, 'ext').click();
   await k(page, 'p-title').fill('My saved article');
   await k(page, 'p-save').click();
   await k(page, 'ptab-1').click();
@@ -546,7 +568,10 @@ test('on a phone (375) every opened state fits, in both languages, and the page 
     await page.evaluate(() => window.Hawiya.preview.reset('extension'));
     const seen = [];
     const look = async (what) => seen.push([what, await fits(page)]);
-    // The popup spans the window, under the toolbar.
+    // The example opens on the page, the popup closed; opened, it spans the window under the toolbar.
+    await expect(scene(page, '.dv-popup')).toHaveCount(0);
+    await look('start');
+    await k(page, 'ext').click();
     const pop = await scene(page, '.sc-popup').boundingBox();
     const win = await scene(page, '.dv-browser').boundingBox();
     expect(pop.width).toBeGreaterThan(win.width - 24);
