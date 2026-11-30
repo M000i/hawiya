@@ -698,7 +698,10 @@
     return id.project.contrast === 'AAA' ? 7 : 4.5;
   }
 
-  var TYPE_LABEL = { landing: 'landing page', website: 'website', 'web-app': 'web application', dashboard: 'dashboard', 'html-page': 'single HTML page' };
+  var TYPE_LABEL = { landing: 'landing page', website: 'website', 'web-app': 'web application', dashboard: 'dashboard', 'html-page': 'single HTML page',
+    'mobile-app': 'mobile app', 'desktop-app': 'desktop app', 'browser-extension': 'browser extension' };
+  // Built outside the browser page: the values below are written for the web (CSS px) and carried over by hand.
+  var NATIVE = { 'mobile-app': true, 'desktop-app': true };
   var LANGUAGE_LABEL = { ar: 'Arabic', en: 'English', 'ar+en': 'Arabic and English' };
   var DIRECTION_LABEL = { rtl: 'right-to-left', ltr: 'left-to-right', both: 'both directions (Arabic pages right-to-left, English pages left-to-right)' };
   var ROLE_USE = {
@@ -890,7 +893,8 @@
         DIRECTION_LABEL[id.project.direction] + '. The tokens above are normative; `tokens.css`, `theme.css` (Tailwind v4) and `tokens.json` next to this file carry the same values for code. Where this file is silent, stay plain and consistent rather than decorative.'
     );
     b.push('');
-    b.push('- Platform: web. Contrast target: WCAG ' + id.project.contrast + ' (' + (id.project.contrast === 'AAA' ? '7:1' : '4.5:1') + ' for body text).');
+    if (NATIVE[id.project.type]) b.push('- Built as a ' + TYPE_LABEL[id.project.type] + ': the values here are written for the web (CSS, px); carry the same values into the app\'s own styling (1px = 1pt or 1dp).');
+    b.push('- ' + (NATIVE[id.project.type] ? '' : 'Platform: web. ') + 'Contrast target: WCAG ' + id.project.contrast + ' (' + (id.project.contrast === 'AAA' ? '7:1' : '4.5:1') + ' for body text).');
     b.push('- Button style: `' + ext.components.button + '`. Card style: `' + ext.components.card + '`.');
     if (id.autoFilled.length) b.push('- Filled in automatically (refine freely, keep the tokens): ' + list(id.autoFilled) + '.');
     if (id.leaveToAI.length) b.push('- Left to your judgment, within these tokens: ' + list(id.leaveToAI) + '.');

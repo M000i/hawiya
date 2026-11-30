@@ -33,6 +33,20 @@
       <form class="controls" id="controls" autocomplete="off">
         <div class="rules" id="rules" aria-live="polite" hidden></div>
         <p class="note session-note" id="session-note" role="status" hidden></p>
+        <!-- What the user builds; the preview shows that type's examples only (project-type.js). -->
+        <section class="group project-type" aria-labelledby="project-type-title">
+          <div class="type-row">
+            <h2 id="project-type-title" data-i18n="projectType.title"></h2>
+            <select
+              id="project-type"
+              name="project-type"
+              class="type-select"
+              aria-labelledby="project-type-title"
+              aria-describedby="project-type-lead"
+            ></select>
+          </div>
+          <p class="note" id="project-type-lead" data-i18n="projectType.lead"></p>
+        </section>
         <section class="group identities" aria-labelledby="identity-title">
           <h2 id="identity-title" data-i18n="identity.title"></h2>
           <p class="note identity-lead" data-i18n="identity.lead"></p>
@@ -228,6 +242,20 @@
               aria-checked="false"
               data-i18n="preview.scene.mobile"
             ></button>
+            <button
+              type="button"
+              data-preview-scene="desktop"
+              role="radio"
+              aria-checked="false"
+              data-i18n="preview.scene.desktop"
+            ></button>
+            <button
+              type="button"
+              data-preview-scene="extension"
+              role="radio"
+              aria-checked="false"
+              data-i18n="preview.scene.extension"
+            ></button>
           </div>
           <span class="approx-badge" id="approx-badge" data-i18n="preview.approximate" hidden></span>
         </div>
@@ -276,6 +304,8 @@
     <script src="scenes/dashboard.js"></script>
     <script src="scenes/form.js"></script>
     <script src="scenes/mobile.js"></script>
+    <script src="scenes/desktop.js"></script>
+    <script src="scenes/extension.js"></script>
     <script src="js/ui/preview.js"></script>
     <script src="js/ui/library.js"></script>
     <script src="js/ui/storage.js"></script>
@@ -292,6 +322,7 @@
     <script src="js/ui/autofill-ui.js"></script>
     <script src="js/ui/guided.js"></script>
     <script src="js/ui/app.js"></script>
+    <script src="js/ui/project-type.js"></script>
     <script src="js/ui/export.js"></script>
     <script src="js/ui/describe-ui.js"></script>
   </body>

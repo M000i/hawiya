@@ -41,10 +41,14 @@ test('the first thing shown is the ready identity cards, each with its Arabic an
     const ready = await library(page);
     const cards = page.locator('#identity-list [data-identity]');
     await expect(cards).toHaveCount(ready.length);
-    // First block of the choices, and visible without scrolling.
-    const first = await page.evaluate(() =>
-      document.querySelector('#controls > .group').contains(document.getElementById('identity-list'))
-    );
+    // First block of the choices after the one-line «project type» (owner's request, 2026-11-30), and visible
+    // without scrolling.
+    const first = await page.evaluate(() => {
+      const groups = document.querySelectorAll('#controls > .group');
+      return (
+        groups[0].classList.contains('project-type') && groups[1].contains(document.getElementById('identity-list'))
+      );
+    });
     expect(first).toBe(true);
     const top = await cards.first().boundingBox();
     expect(top.y + top.height).toBeLessThan(viewport.height);

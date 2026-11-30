@@ -14,13 +14,17 @@
  *
  *   s.available()            can we write right now?
  *   s.readDraft()            { status: 'none' | 'ok' | 'unreadable', choices? }
- *   s.writeDraft(identity)   { ok, reason? }      reason: 'unavailable' | 'full'
+ *   s.writeDraft(identity [, openedId, openedAt, typeChosen])   { ok, reason? }   reason: 'unavailable' | 'full'
  *   s.list()                 [{ id, name, updatedAt, schemaVersion, status: 'ok' | 'older' | 'newer' | 'damaged' }]
  *   s.save(identity, id?, since?)  { ok, id, created, updatedAt, conflict?, reason? }   updates entry `id` when it is
  *                            a current, readable one AND was last changed at `since` (its updatedAt when this page
  *                            opened or saved it); if it changed since (another project or tab, task 3.0b), or `since`
  *                            is unknown, the identity is saved as a new entry beside it instead (conflict: true)
  *   s.open(id)               { ok, choices, updatedAt } or { ok: false, reason: 'gone' | 'older' | 'newer' | 'damaged' | 'missing' }
+ *
+ * The project type (owner's request, 2026-11-30): an identity always names one (web-app when nobody chose), so the
+ * draft and each saved entry also say whether the user chose it (typeChosen: true). Without that mark, as in
+ * everything stored before, the choices come back with no type: the page shows it as not chosen yet.
  *
  * Nothing the user saved is ever deleted or overwritten by accident:
  * - Anything read back is checked (identity checker, then rebuilt from its choices with the current library)
@@ -73,6 +77,12 @@
     c.autoFilled = identity.autoFilled.slice();
     c.leaveToAI = identity.leaveToAI.slice();
     return c;
+  }
+
+  // The type stays only where the user chose it (see the note on the project type above).
+  function typeAsChosen(choices, chosen) {
+    if (chosen !== true && choices.project) delete choices.project.type;
+    return choices;
   }
 
   // Label of an entry that cannot be opened: no control or direction characters, at most 80 characters.
@@ -162,7 +172,7 @@
       var d = parse(raw);
       var u = isObj(d) && d.format === 1 ? usable(d.identity) : { reason: 'damaged' };
       if (!u.choices) return { status: 'unreadable', reason: u.reason };
-      var out = { status: 'ok', choices: u.choices };
+      var out = { status: 'ok', choices: typeAsChosen(u.choices, d.typeChosen) };
       // The saved entry the draft was opened from (and when that entry was last changed), so Save keeps updating
       // it after a reload, and never over a newer version saved elsewhere.
       if (typeof d.openedId === 'string' && ID.test(d.openedId)) {
@@ -176,7 +186,7 @@
       return typeof t === 'number' && isFinite(t);
     }
 
-    function writeDraft(identity, openedId, openedAt) {
+    function writeDraft(identity, openedId, openedAt, typeChosen) {
       var r = read(DRAFT_KEY);
       if (!r.ok) return { ok: false, reason: 'unavailable' };
       if (r.value !== null && readDraft().status !== 'ok') {
@@ -184,6 +194,7 @@
         if (kept) return { ok: false, reason: kept };
       }
       var d = { format: 1, savedAt: now(), identity: identity };
+      if (typeChosen === true) d.typeChosen = true;
       if (typeof openedId === 'string' && ID.test(openedId)) {
         d.openedId = openedId;
         if (isTime(openedAt)) d.openedAt = openedAt;
@@ -250,7 +261,7 @@
       return !L.readable && !L.failed;
     }
 
-    function save(identity, id, since) {
+    function save(identity, id, since, typeChosen) {
       var L = readList();
       if (L.failed) return { ok: false, reason: 'unavailable' };
       if (!L.readable) {
@@ -270,6 +281,7 @@
         updatedAt: now(),
         identity: identity
       };
+      if (typeChosen === true) entry.typeChosen = true;
       if (at === -1) items.push(entry);
       else items[at] = entry;
       var err = set(SAVED, JSON.stringify({ format: 1, items: items }));
@@ -305,7 +317,11 @@
       if (!item) return { ok: false, reason: 'gone' };
       var u = usable(item.identity);
       if (!u.choices) return { ok: false, reason: u.reason };
-      return { ok: true, choices: u.choices, updatedAt: isTime(item.updatedAt) ? item.updatedAt : null };
+      return {
+        ok: true,
+        choices: typeAsChosen(u.choices, item.typeChosen),
+        updatedAt: isTime(item.updatedAt) ? item.updatedAt : null
+      };
     }
 
     function available() {

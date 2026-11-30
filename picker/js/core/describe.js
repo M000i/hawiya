@@ -2,10 +2,11 @@
  * The description of the chosen identity, as plain text to copy into an AI builder (owner's request, 2026-11-30).
  * Browser: window.Hawiya.describe; Node: require.
  *
- *   text(identity, dict, templateName) -> the description, one line per fact, in the language of `dict`
+ *   text(identity, dict, templateName [, options]) -> the description, one line per fact, in the language of `dict`
  *     identity      a resolved identity (identity.schema.json), e.g. Hawiya.state.identity()
  *     dict          an interface dictionary (picker/i18n/ar.js or en.js); its 'describe.*' and 'element.*' texts
  *     templateName  function (element, id) -> the template's name in that language, or null when unknown
+ *     options       { typeChosen: false } leaves out the project type the user has not chosen (default: said)
  *
  * Every word comes from the dictionary; this file adds only punctuation that both languages share (": ", "- ",
  * parentheses) and the values themselves (hex colors, px sizes, CSS shadows), which read the same in both.
@@ -43,8 +44,13 @@
     website: 'describe.type.website',
     'web-app': 'describe.type.webApp',
     dashboard: 'describe.type.dashboard',
-    'html-page': 'describe.type.htmlPage'
+    'html-page': 'describe.type.htmlPage',
+    'mobile-app': 'describe.type.mobileApp',
+    'desktop-app': 'describe.type.desktopApp',
+    'browser-extension': 'describe.type.browserExtension'
   };
+  // Built outside the browser: the px values are carried into the app's own styling ('describe.native').
+  var NATIVE = { 'mobile-app': true, 'desktop-app': true };
   var LANGUAGE = { ar: 'describe.language.ar', en: 'describe.language.en', 'ar+en': 'describe.language.both' };
   var DIRECTION = { rtl: 'describe.direction.rtl', ltr: 'describe.direction.ltr', both: 'describe.direction.both' };
   var ROLE = {
@@ -98,7 +104,8 @@
   var CALENDAR = { gregory: 'describe.calendar.gregory', 'islamic-umalqura': 'describe.calendar.islamicUmalqura' };
   var SHADOW = { light: 'describe.shadow.light', dark: 'describe.shadow.dark' };
 
-  function text(identity, dict, templateName) {
+  function text(identity, dict, templateName, options) {
+    var typeChosen = !(options && options.typeChosen === false);
     if (!identity || typeof identity !== 'object') throw new Error('Hawiya.describe: no identity');
     if (!dict || typeof dict !== 'object') throw new Error('Hawiya.describe: no dictionary');
     var nameOf =
@@ -153,7 +160,10 @@
     out.push(t('describe.intro', { name: identity.name }));
 
     head(t('describe.project'));
-    line(t('describe.projectType', { type: word(TYPE, project.type) }));
+    if (typeChosen) {
+      line(t('describe.projectType', { type: word(TYPE, project.type) }));
+      if (NATIVE[project.type]) line(t('describe.native'));
+    }
     line(
       t('describe.projectLanguage', {
         language: word(LANGUAGE, project.language),

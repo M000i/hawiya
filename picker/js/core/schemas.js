@@ -79,7 +79,10 @@
               "website",
               "web-app",
               "dashboard",
-              "html-page"
+              "html-page",
+              "mobile-app",
+              "desktop-app",
+              "browser-extension"
             ]
           },
           "contrast": {

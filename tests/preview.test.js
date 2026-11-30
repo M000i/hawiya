@@ -37,7 +37,7 @@ test('cssVariables gives, for each mode, exactly the declarations tokens.css mak
   assert.throws(() => generate.cssVariables(ready('calm-corporate'), 'dim'), /mode must be light or dark/);
 });
 
-for (const name of ['landing', 'dashboard', 'form', 'mobile']) {
+for (const name of ['landing', 'dashboard', 'form', 'mobile', 'desktop', 'extension']) {
   test(`the ${name} scene has the same sample text structure in Arabic and English, text-only DOM, logical CSS`, () => {
     const file = path.join(__dirname, '..', `picker/scenes/${name}.js`);
     const ctx = { self: {} };

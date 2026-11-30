@@ -1169,3 +1169,28 @@ test('[6.8, 7.2] DESIGN.md says tokens.css and theme.css load the fonts and give
   for (const l of block[1].split('\n')) assert.ok(guide.includes(l), `the style guide has ${l}`);
   assert.ok(!md.includes('Load the fonts from Google Fonts.'), 'the old vague sentence is gone');
 });
+
+// Owner's request, 2026-11-30: the project types for apps built outside the browser.
+test('DESIGN.md names the new project types; computer and mobile apps are told how to carry the web values', () => {
+  const resolveMod = require('../picker/js/core/resolve.js');
+  const bundleMod = require('../picker/js/core/bundle.js');
+  const buildMod = require('../tools/build.js');
+  const data = buildMod.select(buildMod.load(require('path').join(__dirname, '..', 'library'))).data;
+  const ready = data.identities.find((i) => i.id === 'calm-corporate');
+  const selections = {};
+  for (const e of resolveMod.ELEMENTS) selections[e] = { template: ready.templates[e] };
+  const md = (type) =>
+    bundleMod.build(resolveMod.resolve({ name: 'T', selections, project: { type } }, data)).files['DESIGN.md'];
+  for (const [type, label, native] of [
+    ['mobile-app', 'mobile app', true],
+    ['desktop-app', 'desktop app', true],
+    ['browser-extension', 'browser extension', false],
+    ['web-app', 'web application', false]
+  ]) {
+    const text = md(type);
+    assert.ok(text.includes(`Design identity for a ${label} (`), type);
+    assert.equal(text.includes(`- Built as a ${label}: the values here are written for the web`), native, type);
+    assert.equal(text.includes('- Platform: web. Contrast target'), !native, type);
+    assert.doesNotMatch(text, /undefined/, type);
+  }
+});

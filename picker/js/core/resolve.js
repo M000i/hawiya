@@ -10,6 +10,7 @@
  *     name: string,                                    the identity's display name
  *     selections: { <element>: { template: id, overrides?: { key: value } } }   all 11 elements
  *     project?: { type?: 'web-app' | ..., contrast?: 'AA' | 'AAA' },            defaults web-app, AA
+ *                                                      (mobile-app, desktop-app, browser-extension: owner's request, 2026-11-30)
  *     motion?: 'none' | 'subtle' | 'medium' | 'strong',                        default subtle
  *     autoFilled?: [element], leaveToAI?: [id]
  *   }
@@ -60,7 +61,16 @@
   ];
   var GENERIC = ['system-ui', 'sans-serif', 'serif', 'monospace', 'ui-sans-serif', 'ui-serif', 'ui-monospace'];
   var FONT_KEYS = ['arabic', 'latin', 'numeralsFont', 'headingArabic', 'headingLatin']; // a fonts template's families
-  var PROJECT_TYPES = ['landing', 'website', 'web-app', 'dashboard', 'html-page'];
+  var PROJECT_TYPES = [
+    'landing',
+    'website',
+    'web-app',
+    'dashboard',
+    'html-page',
+    'mobile-app',
+    'desktop-app',
+    'browser-extension'
+  ];
   var CONTRAST = ['AA', 'AAA'];
   var MOTION = ['none', 'subtle', 'medium', 'strong'];
   var LANGUAGE = { rtl: 'ar', ltr: 'en', both: 'ar+en' };

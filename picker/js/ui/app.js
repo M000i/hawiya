@@ -302,8 +302,9 @@
       Array.prototype.forEach.call(document.querySelectorAll('[data-preview-scene]'), function (b) {
         H.choice.mark(b, b.getAttribute('data-preview-scene') === e.detail.scene);
       });
-      // The mobile scene is a layout in a fixed-width frame, not a device simulation (R-034).
-      document.getElementById('approx-badge').hidden = e.detail.scene !== 'mobile';
+      // The mobile, desktop and extension scenes are layouts in a frame, not device simulations (R-034).
+      document.getElementById('approx-badge').hidden =
+        ['mobile', 'desktop', 'extension'].indexOf(e.detail.scene) === -1;
       Array.prototype.forEach.call(document.querySelectorAll('[data-preview-lang]'), function (b) {
         H.choice.mark(b, b.getAttribute('data-preview-lang') === e.detail.lang);
       });

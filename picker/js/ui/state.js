@@ -112,12 +112,17 @@
 
   /* ---------- state ---------- */
 
+  // Did the user choose the project type (choices.project.type set), or is it the default nobody picked?
+  function typeChosen(choices) {
+    return !!(choices.project && choices.project.type !== undefined);
+  }
+
   /* Returns false when the change could not be saved as the draft (the page says so). */
   function apply(choices, identity, persist) {
     current = { choices: choices, identity: identity };
     var kept = true;
     if (persist) {
-      var r = store.writeDraft(identity, openedId, openedAt);
+      var r = store.writeDraft(identity, openedId, openedAt, typeChosen(choices));
       if (!r.ok) {
         failed(r.reason);
         kept = false;
@@ -263,7 +268,7 @@
   }
 
   function onSave(asNew) {
-    var r = store.save(current.identity, asNew ? null : openedId, openedAt);
+    var r = store.save(current.identity, asNew ? null : openedId, openedAt, typeChosen(current.choices));
     if (!r.ok) {
       failed(r.reason);
       if (r.reason !== 'full') note('saved.failed');
@@ -271,7 +276,7 @@
     }
     openedId = r.id;
     openedAt = r.updatedAt;
-    store.writeDraft(current.identity, openedId, openedAt); // so Save keeps updating this entry after a reload
+    store.writeDraft(current.identity, openedId, openedAt, typeChosen(current.choices)); // so Save keeps updating this entry after a reload
     // The entry changed elsewhere since it was opened here (another project or tab): kept, and this is a copy.
     if (r.conflict) note('saved.conflictCopy', { name: current.choices.name });
     else if (r.created) note('saved.created', { name: current.choices.name });

@@ -84,7 +84,11 @@ test('a template changed on top of its values says so; one left as it is does no
 
 test('every value from a fixed list is said in words, in both languages', () => {
   const cases = [
-    [(id, v) => (id.project.type = v), ['landing', 'website', 'web-app', 'dashboard', 'html-page'], 'describe.type.'],
+    [
+      (id, v) => (id.project.type = v),
+      ['landing', 'website', 'web-app', 'dashboard', 'html-page', 'mobile-app', 'desktop-app', 'browser-extension'],
+      'describe.type.'
+    ],
     [(id, v) => (id.extensions.icons.fill = v), ['outline', 'filled', 'duotone'], 'describe.fill.'],
     [(id, v) => (id.extensions.icons.container = v), ['none', 'circle', 'square', 'rounded'], 'describe.container.'],
     [(id, v) => (id.extensions.icons.weight = v), ['thin', 'light', 'regular', 'bold'], 'describe.weight.'],
@@ -175,4 +179,23 @@ test('a missing text or identity is refused, never written as a key', () => {
   assert.throws(() => describe.text(calm('en'), null), /no dictionary/);
   // Without template names the headings are the element names alone.
   assert.ok(describe.text(calm('en'), en).includes('\nColors:\n'));
+});
+
+test('a project type nobody chose is not said; computer and mobile apps get the note on px values', () => {
+  const id = calm('en');
+  assert.ok(text(id, 'en').includes('- Type: web app.'));
+  const unsaid = describe.text(id, en, nameOf('en'), { typeChosen: false });
+  assert.ok(!unsaid.includes('- Type:'));
+  for (const [type, words, native] of [
+    ['mobile-app', 'mobile app', true],
+    ['desktop-app', 'desktop app', true],
+    ['browser-extension', 'browser extension', false],
+    ['website', 'website', false]
+  ]) {
+    id.project.type = type;
+    const s = text(id, 'en');
+    assert.ok(s.includes(`- Type: ${words}.`), type);
+    assert.equal(s.includes(en['describe.native']), native, type);
+    assert.equal(text(id, 'ar').includes(ar['describe.native']), native, type);
+  }
 });

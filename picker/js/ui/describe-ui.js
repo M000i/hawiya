@@ -20,7 +20,10 @@
   function build() {
     var lang = H.i18n.lang();
     try {
-      return H.describe.text(H.state.identity(), H.i18nData[lang], templateName(lang));
+      var project = H.state.choices().project || {};
+      return H.describe.text(H.state.identity(), H.i18nData[lang], templateName(lang), {
+        typeChosen: typeof project.type === 'string' // «Not decided yet»: the default type is not said
+      });
     } catch (e) {
       return null;
     }

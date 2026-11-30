@@ -61,10 +61,42 @@ test('the draft round trip gives back the same choices, and the same identity wh
   c.motion = 'none';
   c.leaveToAI = ['illustrations'];
   const id = identity(c);
-  assert.deepEqual(s.writeDraft(id), { ok: true });
+  assert.deepEqual(s.writeDraft(id, undefined, undefined, true), { ok: true }); // the type was chosen
   const back = s.readDraft();
   assert.equal(back.status, 'ok');
   assert.deepEqual(identity(back.choices), id);
+});
+
+test('the project type is kept only where the user chose it; what was stored before reads as not chosen', () => {
+  const store = new FakeStore();
+  const clock = { t: 5000 };
+  const s = make(store, clock);
+  const c = { ...choices(), project: { type: 'mobile-app', contrast: 'AAA' } };
+  const id = identity(c);
+  // Draft: with the mark, the type comes back; without it (as every draft before), only the contrast.
+  s.writeDraft(id, undefined, undefined, true);
+  assert.equal(JSON.parse(store.map.get(KEYS.draft)).typeChosen, true);
+  assert.deepEqual(s.readDraft().choices.project, { type: 'mobile-app', contrast: 'AAA' });
+  s.writeDraft(id);
+  assert.equal('typeChosen' in JSON.parse(store.map.get(KEYS.draft)), false);
+  assert.deepEqual(s.readDraft().choices.project, { contrast: 'AAA' });
+  assert.equal(identity(s.readDraft().choices).project.type, 'web-app', 'not chosen: the default type');
+  // Saved entries: the same.
+  const chosen = s.save(id, null, undefined, true);
+  clock.t = 6000;
+  const plain = s.save(id, null);
+  assert.equal(s.open(chosen.id).choices.project.type, 'mobile-app');
+  assert.equal(s.open(plain.id).choices.project.type, undefined);
+  const raw = savedRaw(store).items;
+  assert.deepEqual(
+    raw.map((e) => e.typeChosen),
+    [true, undefined]
+  );
+  // A mark that is not exactly true counts as not chosen.
+  const d = JSON.parse(store.map.get(KEYS.draft));
+  d.typeChosen = 'yes';
+  store.setItem(KEYS.draft, JSON.stringify(d));
+  assert.equal(s.readDraft().choices.project.type, undefined);
 });
 
 test('stored values are never used directly: the identity is rebuilt from its choices', () => {

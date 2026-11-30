@@ -612,6 +612,30 @@
     border-color: var(--pk-color-danger);
   }
 
+  /* «Project type»: the title and one compact list on one line, so the ready identities stay on the first screen. */
+  .type-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--pk-space-2) var(--pk-space-3);
+  }
+
+  .group .type-row h2 {
+    margin: 0;
+  }
+
+  .type-select {
+    flex: 1 1 12rem;
+    min-inline-size: 0;
+    font: inherit;
+    padding-block: 0;
+    padding-inline: var(--pk-space-3);
+    border: var(--pk-border-hairline) solid var(--pk-color-control-border);
+    border-radius: var(--pk-radius-md);
+    line-height: 1.4;
+    min-block-size: var(--pk-size-control-md);
+  }
+
   .field input {
     font: inherit;
     padding-block: 0;
@@ -1531,6 +1555,7 @@
     .seg button,
     .gd-option,
     .field input,
+    .type-select,
     .c-text,
     .g-toggle {
       min-block-size: var(--pk-size-target-coarse);

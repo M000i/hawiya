@@ -32,10 +32,16 @@ const expected = (page) =>
   page.evaluate(() => {
     const H = window.Hawiya;
     const lang = H.i18n.lang();
-    return H.describe.text(H.state.identity(), H.i18nData[lang], (e, id) => {
-      const t = H.library.find(e, id);
-      return t ? t.name[lang] : null;
-    });
+    const project = H.state.choices().project || {};
+    return H.describe.text(
+      H.state.identity(),
+      H.i18nData[lang],
+      (e, id) => {
+        const t = H.library.find(e, id);
+        return t ? t.name[lang] : null;
+      },
+      { typeChosen: typeof project.type === 'string' }
+    );
   });
 
 test('the description is there from the start, in Arabic, and follows a choice and a language switch', async ({
