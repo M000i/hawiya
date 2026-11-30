@@ -742,8 +742,9 @@
     '.dv-battery-level { display: block; block-size: 100%; inline-size: 82%; border-radius: 2px; background: currentColor; }',
     '.dv-island { position: absolute; z-index: 91; inset-block-start: 11px; inset-inline: 0; margin-inline: auto; inline-size: 126px; block-size: 37px; border-radius: 20px; background: #000; pointer-events: none; }',
     '.dv-home { position: absolute; z-index: 91; inset-block-end: 8px; inset-inline: 0; margin-inline: auto; inline-size: 139px; block-size: 5px; border-radius: 3px; background: currentColor; color: var(--color-on-surface); opacity: 0.85; pointer-events: none; }',
-    // On a narrow preview (a phone's own browser) the frame goes: the screen fills the window.
-    '@container (max-width: 34rem) { .dv-phone-stage { padding: 0; min-block-size: 0; background: none; } .dv-phone { zoom: 1; inline-size: 100%; block-size: var(--sc-view); min-block-size: 360px; padding: 0; border-radius: 0; background: none; box-shadow: none; } .dv-key, .dv-island { display: none; } .dv-glass { border-radius: 0; --dv-top: 44px; --dv-bottom: 26px; } .dv-status { grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr); font-size: 15px; } }',
+    // On a narrow preview (a phone's own browser) the frame goes: the screen fills the window. The query names the
+    // scene's box: inside the phone, the screen itself is a box of its own (393 wide).
+    '@container scene (max-width: 34rem) { .dv-phone-stage { padding: 0; min-block-size: 0; background: none; } .dv-phone { zoom: 1; inline-size: 100%; block-size: var(--sc-view); min-block-size: 360px; padding: 0; border-radius: 0; background: none; box-shadow: none; } .dv-key, .dv-island { display: none; } .dv-glass { border-radius: 0; --dv-top: 44px; --dv-bottom: 26px; } .dv-status { grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr); font-size: 15px; } }',
 
     // --- iOS building blocks (the app's screen is an .ios-screen)
     '.ios-screen { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--color-background); color: var(--color-on-surface); font-family: var(--font-body); }',
@@ -948,7 +949,7 @@
     '@keyframes dv-pop-in { from { opacity: 0; transform: scale(0.94) translateY(-6px); } }',
 
     // A narrow preview: the window fills the screen; the menu bar keeps the app's name and the clock.
-    '@container (max-width: 34rem) { .dv-desk { padding: 0 !important; } .dv-window { border-radius: 0; } .dv-menubar-extra, .dv-menubar-end > :not(.dv-clock):not(.dv-battery) { display: none; } .dv-dock { display: none; } .dv-sidebar { display: none; } .dv-title { padding-inline-end: 0; } .dv-tab { flex-basis: 44px; } .dv-tab.is-on { flex: 1 1 140px; } .dv-tab:not(.is-on) .dv-tab-title, .dv-tab:not(.is-on) .dv-tab-x { display: none; } .dv-toolbar .dv-tool[data-k="dv-forward"], .dv-toolbar .dv-tool[data-k="dv-reload"], .dv-star { display: none; } .dv-popup { inset-inline: 8px; inline-size: auto; } }'
+    '@container scene (max-width: 34rem) { .dv-desk { padding: 0 !important; } .dv-window { border-radius: 0; } .dv-menubar-extra, .dv-menubar-end > :not(.dv-clock):not(.dv-battery) { display: none; } .dv-dock { display: none; } .dv-sidebar { display: none; } .dv-title { padding-inline-end: 0; } .dv-tab { flex-basis: 44px; } .dv-tab.is-on { flex: 1 1 140px; } .dv-tab:not(.is-on) .dv-tab-title, .dv-tab:not(.is-on) .dv-tab-x { display: none; } .dv-toolbar .dv-tool[data-k="dv-forward"], .dv-toolbar .dv-tool[data-k="dv-reload"], .dv-star { display: none; } .dv-popup { inset-inline: 8px; inline-size: auto; } }'
   ].join('\n');
 
   H.devices = { phone: phone, mac: mac, macWindow: macWindow, browser: browser, glyph: glyph, css: CSS, text: TEXT };

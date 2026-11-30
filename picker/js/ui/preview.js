@@ -48,7 +48,7 @@
 
   var BASE = [
     ':host { all: initial; display: block; }',
-    '.scene { box-sizing: border-box; min-block-size: 100%; container-type: inline-size; font-family: var(--font-body); font-size: var(--sc-body);',
+    '.scene { box-sizing: border-box; min-block-size: 100%; container: scene / inline-size; font-family: var(--font-body); font-size: var(--sc-body);',
     '  line-height: var(--line-height); color: var(--color-on-surface); background: var(--color-background);',
     // The frame (edge, corner, clipping) is the tool's, on the host element (picker.css .preview); nothing here
     // reads a --pk- name. Rules the tool puts on the host element itself win over :host, so the scene resets what
