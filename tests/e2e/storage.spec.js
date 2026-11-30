@@ -26,6 +26,9 @@ const store = (page) =>
   page.evaluate(() => Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])));
 
 test('choices survive closing the browser and opening the page again', async () => {
+  // It starts a whole browser twice: more time than a page test, so a busy machine (the full suite runs many
+  // workers) does not stop it halfway.
+  test.setTimeout(90000);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hawiya-profile-'));
   try {
     let ctx = await chromium.launchPersistentContext(dir, { channel: CHANNEL, headless: true });
