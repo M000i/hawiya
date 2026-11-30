@@ -169,9 +169,12 @@ test('the window scrolls by itself when the example is taller: a tab stop then, 
     .toBeLessThanOrEqual(1);
   // The page behind did not move.
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
-  // On a tall screen the phone example fits its window: no stop.
-  await page.setViewportSize({ width: 1440, height: 1400 });
-  await page.locator('[data-preview-scene="form"]').click();
+  // An example that fits its window: no stop. (Every scene is taller than the window since they were made complete,
+  // so a short one is drawn for this.)
+  await page.evaluate(() => {
+    window.Hawiya.scenes.short = { css: '', text: {}, render: (ctx) => ctx.el('p', null, ctx.brand) };
+    window.Hawiya.preview.setScene('short');
+  });
   await expect.poll(async () => (await state()).inner).toBeLessThanOrEqual(1);
   await expect(box).not.toHaveAttribute('tabindex');
 });

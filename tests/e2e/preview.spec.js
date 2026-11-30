@@ -21,7 +21,8 @@ const scene = (page) =>
   page.evaluate(() => {
     const root = document.getElementById('preview').shadowRoot;
     const wrap = root.querySelector('.scene');
-    const btn = root.querySelector('.hw-btn');
+    // The hero's key (the navigation has one before it since the scene was made complete).
+    const btn = root.querySelector('.sc-hero .hw-btn');
     const card = root.querySelector('.hw-card');
     const cs = (n) => getComputedStyle(n);
     return {
