@@ -1,5 +1,5 @@
 // «Project type» (owner's request, 2026-11-30): the user says what they build, and the preview shows only that
-// type's examples. «Not decided yet» (the start) shows them all. The choice is the identity's project type, kept
+// type's examples, five or more. «Not decided yet» (the start) shows one example of each kind. The choice is the identity's project type, kept
 // in the draft and in saved identities, and said in the description text.
 'use strict';
 const { test, expect } = require('./stage-test.js');
@@ -11,15 +11,16 @@ const PAGE = pathToFileURL(path.join(ROOT, 'picker/index.html')).href;
 const ar = require('../../picker/i18n/ar.js');
 
 const ALL = ['site', 'landing', 'app', 'dashboard', 'form', 'mobile', 'desktop', 'extension'];
+// Five examples or more for each type (owner, 2026-11-30: «every project type at least 5 examples»).
 const SCENES = {
   '': ALL,
-  website: ['site', 'landing', 'form'],
-  landing: ['landing'],
-  'web-app': ['app', 'dashboard', 'form'],
-  dashboard: ['dashboard'],
-  'mobile-app': ['mobile'],
-  'desktop-app': ['desktop'],
-  'browser-extension': ['extension']
+  website: ['site', 'store', 'blog', 'landing', 'form'],
+  landing: ['landing', 'promo', 'course', 'event', 'launch'],
+  'web-app': ['app', 'chat', 'mail', 'dashboard', 'form'],
+  dashboard: ['dashboard', 'analytics', 'finance', 'sales', 'servers'],
+  'mobile-app': ['mobile', 'wallet', 'delivery', 'fitness', 'travel'],
+  'desktop-app': ['desktop', 'calendar', 'music', 'files', 'photos'],
+  'browser-extension': ['extension', 'passwords', 'translate', 'blocker', 'tabs']
 };
 
 function watchErrors(page) {
@@ -48,7 +49,9 @@ const scene = (page) => page.evaluate(() => window.Hawiya.preview.scene());
 const type = (page) => page.evaluate(() => window.Hawiya.state.identity().project.type);
 const description = (page) => page.locator('#describe-text').inputValue();
 
-test('at the start nothing is decided: every example shows and the description names no type', async ({ page }) => {
+test('at the start nothing is decided: one example of each kind shows and the description names no type', async ({
+  page
+}) => {
   const errors = watchErrors(page);
   await open(page);
   await expect(list(page)).toHaveValue('');
@@ -79,6 +82,38 @@ test('each type shows only its own examples, and the preview opens on its first 
   expect(errors).toEqual([]);
 });
 
+// A type's own examples are named by what they are; a shared one keeps its general name; «Not decided» names the
+// kinds. The names follow the interface language.
+test('the example keys are named by what they show, in the tool language', async ({ page }) => {
+  const en = require('../../picker/i18n/en.js');
+  await open(page);
+  const names = () =>
+    page
+      .locator('[data-preview-scene]')
+      .evaluateAll((l) => l.filter((b) => !b.hidden).map((b) => b.textContent.trim()));
+  expect(await names()).toEqual(ALL.map((s) => ar['preview.scene.' + s]));
+  await choose(page, 'mobile-app');
+  expect(await names()).toEqual(SCENES['mobile-app'].map((s) => ar['preview.example.' + s]));
+  await choose(page, 'website');
+  expect(await names()).toEqual([
+    ar['preview.example.site'],
+    ar['preview.example.store'],
+    ar['preview.example.blog'],
+    ar['preview.scene.landing'],
+    ar['preview.scene.form']
+  ]);
+  await page.locator('#lang-toggle').click();
+  expect(await names()).toEqual([
+    en['preview.example.site'],
+    en['preview.example.store'],
+    en['preview.example.blog'],
+    en['preview.scene.landing'],
+    en['preview.scene.form']
+  ]);
+  await choose(page, '');
+  expect(await names()).toEqual(ALL.map((s) => en['preview.scene.' + s]));
+});
+
 test('a website opens on the multi-page site, also when the page is opened again', async ({ page }) => {
   await open(page);
   await choose(page, 'website');
@@ -99,7 +134,7 @@ test('the type is said in the description, survives a reload and a ready identit
 
   await page.reload();
   await expect(list(page)).toHaveValue('mobile-app');
-  expect(await shownScenes(page)).toEqual(['mobile']);
+  expect(await shownScenes(page)).toEqual(SCENES['mobile-app']);
   expect(await scene(page)).toBe('mobile');
 
   // A ready identity changes the look, not what is being built.
@@ -110,10 +145,10 @@ test('the type is said in the description, survives a reload and a ready identit
   // Saved with the type; opened again after choosing another, the type comes back with it.
   await page.locator('#save-new-btn').click();
   await choose(page, 'desktop-app');
-  expect(await shownScenes(page)).toEqual(['desktop']);
+  expect(await shownScenes(page)).toEqual(SCENES['desktop-app']);
   await page.locator('#saved-list button').first().click();
   await expect(list(page)).toHaveValue('mobile-app');
-  expect(await shownScenes(page)).toEqual(['mobile']);
+  expect(await shownScenes(page)).toEqual(SCENES['mobile-app']);
 
   // Back to «not decided»: every example again, and the description says no type.
   await choose(page, '');
