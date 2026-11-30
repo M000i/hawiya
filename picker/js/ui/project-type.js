@@ -25,9 +25,9 @@
   ];
   // The preview examples of each type (scene names, the first is shown when the type is chosen).
   var SCENES = {
-    website: ['landing', 'form'],
+    website: ['site', 'landing', 'form'],
     landing: ['landing'],
-    'web-app': ['dashboard', 'form'],
+    'web-app': ['app', 'dashboard', 'form'],
     dashboard: ['dashboard'],
     'html-page': ['landing'],
     'mobile-app': ['mobile'],

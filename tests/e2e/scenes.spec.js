@@ -8,7 +8,7 @@ const { pathToFileURL } = require('url');
 const PAGE = pathToFileURL(path.join(__dirname, '../../picker/index.html')).href;
 const ar = require('../../picker/i18n/ar.js');
 const en = require('../../picker/i18n/en.js');
-const SCENES = ['landing', 'dashboard', 'form', 'mobile'];
+const SCENES = ['landing', 'site', 'dashboard', 'app', 'form', 'mobile', 'desktop', 'extension'];
 
 function watchErrors(page) {
   const errors = [];
@@ -134,6 +134,9 @@ test('dashboard numbers use the identity digits in Arabic and Latin digits in En
 // Task 5.5 (R-028, R-065, B-076, B-084): at phone width every scene fits for every ready identity, the new ones of
 // CHG-3 too (drawn from a copy of the page that publishes the drafts they wait for), in both languages. Their
 // spacing, corners, fonts and buttons are what overflowed before (the default identity alone never did).
+// Since the examples were made complete and working (2026-11-30) there are eight of them: each identity is drawn
+// straight into the preview's window through the preview engine, the way a click on its card does, which keeps the
+// test quick. Nothing may stand out of the scene's box, and nothing may make the scene or the page scroll sideways.
 test('at phone width every scene fits for every ready identity, in both languages', async ({ page }) => {
   test.setTimeout(180000);
   const { fullPickerPage } = require('../helpers/full-library.js');
@@ -143,20 +146,40 @@ test('at phone width every scene fits for every ready identity, in both language
   );
   const errors = watchErrors(page);
   await page.goto(fullPickerPage());
-  const ids = await page.evaluate(() => window.Hawiya.data.identities.map((i) => i.id));
-  expect(ids.length).toBeGreaterThanOrEqual(14);
-  const seen = [];
-  for (const id of ids) {
-    await page.locator(`#identity-list [data-identity="${id}"]`).click();
-    for (const scene of SCENES) {
-      for (const lang of ['ar', 'en']) {
-        await show(page, scene, lang, 'light');
-        const s = await state(page);
-        seen.push([id, scene, lang, s.pageOverflow, s.outside <= 0]);
+  const result = await page.evaluate((scenes) => {
+    const H = window.Hawiya;
+    const root = document.getElementById('preview').shadowRoot;
+    const doc = document.documentElement;
+    const bad = [];
+    let drawn = 0;
+    for (const ready of H.data.identities) {
+      const selections = {};
+      for (const e of Object.keys(ready.templates)) selections[e] = { template: ready.templates[e] };
+      const identity = H.resolve.resolve({ name: ready.name.ar, selections }, H.library.view());
+      for (const scene of scenes) {
+        for (const lang of ['ar', 'en']) {
+          const nodes = H.preview.sceneNodes(identity, lang, 'light', scene);
+          root.textContent = '';
+          root.appendChild(nodes[0]);
+          root.appendChild(nodes[1]);
+          const wrap = nodes[1];
+          const box = wrap.getBoundingClientRect();
+          let outside = 0;
+          wrap.querySelectorAll('*').forEach((n) => {
+            const r = n.getBoundingClientRect();
+            if (r.width === 0) return;
+            outside = Math.max(outside, box.left - r.left, r.right - box.right);
+          });
+          const sideways = Math.max(wrap.scrollWidth - wrap.clientWidth, doc.scrollWidth - doc.clientWidth);
+          if (outside > 0.5 || sideways > 1) bad.push([ready.id, scene, lang, Math.round(outside), sideways]);
+          drawn++;
+        }
       }
     }
-  }
-  expect(seen.filter(([, , , pageOverflow, fits]) => pageOverflow !== 0 || !fits)).toEqual([]);
-  expect(seen.length).toBe(ids.length * SCENES.length * 2);
+    return { bad, drawn, ids: H.data.identities.length };
+  }, SCENES);
+  expect(result.ids).toBeGreaterThanOrEqual(14);
+  expect(result.bad).toEqual([]);
+  expect(result.drawn).toBe(result.ids * SCENES.length * 2);
   expect(errors).toEqual([]);
 });

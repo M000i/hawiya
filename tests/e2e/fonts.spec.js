@@ -453,7 +453,7 @@ test('the preview and the font cards use the exported @font-face rules; nothing 
   expect(rules(await declared())).toHaveLength(6); // declared once, however often the preview renders
 
   // The preview (in its shadow root) uses that family, then the plain one, then Arabic.
-  for (const scene of ['landing', 'dashboard', 'form', 'mobile']) {
+  for (const scene of ['landing', 'site', 'dashboard', 'app', 'form', 'mobile', 'desktop', 'extension']) {
     await page.locator(`[data-preview-scene="${scene}"]`).click();
     const family = await page.evaluate(() => {
       const sr = document.getElementById('preview').shadowRoot;

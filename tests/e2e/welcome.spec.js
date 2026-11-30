@@ -24,7 +24,7 @@ const NAME = {
   'browser-extension': 'projectType.browserExtension',
   '': 'projectType.any'
 };
-const ALL = ['landing', 'dashboard', 'form', 'mobile', 'desktop', 'extension'];
+const ALL = ['site', 'landing', 'app', 'dashboard', 'form', 'mobile', 'desktop', 'extension'];
 
 function watchErrors(page) {
   const errors = [];

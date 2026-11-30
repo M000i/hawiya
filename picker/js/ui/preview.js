@@ -13,6 +13,19 @@
  * recipe placeholders ({label}, {title}, {body}) are filled as text, never parsed as HTML.
  * Until the user picks a preview language or mode, they follow the identity: its project language, and the
  * default mode of its "modes" template (system = the device's setting).
+ *
+ * The examples work like the products they show (owner's request, 2026-11-30: «as if it were a real experience»):
+ * pages switch, menus and windows open, fields take typing, switches switch. A scene keeps what the user did in it
+ * (its state) while the page is open: a new identity, language or mode redraws it as it was. What a scene gets for
+ * that, besides the drawing helpers:
+ *   ctx.state         the scene's own object (scene.start() makes the first one); the review page gets a fresh one
+ *   ctx.set(patch)    merges into the state (or runs patch(state)) and redraws the scene; the element with the focus
+ *                     (found again by its data-k), the caret in a field and inner scrolls (data-scroll) are kept
+ *   ctx.keep(patch)   merges into the state without redrawing (what a field holds while it is typed into)
+ *   ctx.later(ms, fn) runs fn(state) after a while and redraws, if the scene is still on screen (a toast fading)
+ *   ctx.layer         a box that stays at the top of the stage's window while the example scrolls: dialogs, side
+ *                     panels and toasts go in it, sized by var(--sc-view), the height of the window
+ *   ctx.live          false where nothing can be clicked (the library review page)
  */
 (function () {
   'use strict';
@@ -38,6 +51,9 @@
     '[dir="rtl"] .hw-icon[data-mirror="true"] svg { transform: scaleX(-1); }',
     // Keyboard focus is always visible, in the identity's own focus-ring color (3:1 or more; task 2.22).
     '.scene :focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }',
+    // The layer for dialogs, side panels and toasts: it takes no room and stays at the top of the stage's window.
+    '.sc-layer { position: sticky; inset-block-start: 0; z-index: 30; block-size: 0; }',
+    '.sc-layer > * { position: absolute; inset-inline: 0; inset-block-start: 0; block-size: var(--sc-view); }',
     // The page's own «reduce motion» rule does not reach inside this shadow root: the scene repeats it.
     '@media (prefers-reduced-motion: reduce) { .scene *, .scene *::before, .scene *::after { transition: none !important; animation: none !important; } }'
   ].join('\n');
@@ -47,6 +63,7 @@
   var identity = null;
   var sceneName = 'landing';
   var chosen = { lang: null, mode: null }; // null = follow the identity
+  var memory = {}; // scene name → what the user did in it, kept while the page is open
 
   function template(element, id) {
     return H.library.find(element, id);
@@ -132,11 +149,34 @@
     return { '--sc-small': at(-1), '--sc-body': at(0), '--sc-h3': at(1), '--sc-h2': at(2), '--sc-h1': at(3) };
   }
 
+  function fresh(scene) {
+    return typeof scene.start === 'function' ? scene.start() : {};
+  }
+
+  // The height of the stage's window the scene is seen through (or of the host where there is no stage).
+  function viewHeight() {
+    var box = host && host.closest ? host.closest('.stage-window') : null;
+    var h = box ? box.clientHeight : host ? host.clientHeight : 0;
+    return h > 0 ? h : 480;
+  }
+
   /* The nodes of one scene for an identity, a language and a mode: [style, scene]. Shared with the library review
-     page (tools/review/), which draws every template in the four states (R-065). */
-  function sceneNodes(identity, L, M, name) {
+     page (tools/review/), which draws every template in the four states (R-065); there (live false) the scene starts
+     from its first state every time and nothing redraws it. */
+  function sceneNodes(identity, L, M, name, live) {
     var scene = H.scenes && H.scenes[name];
     if (!scene || !identity) return null;
+    var state = live ? memory[name] || (memory[name] = fresh(scene)) : fresh(scene);
+    function current() {
+      return live && sceneName === name && shadow;
+    }
+    function merge(patch) {
+      if (typeof patch === 'function') patch(state);
+      else if (patch)
+        Object.keys(patch).forEach(function (k) {
+          state[k] = patch[k];
+        });
+    }
     var button = template('buttons', identity.extensions.components.button);
     var card = template('cards', identity.extensions.components.card);
 
@@ -164,6 +204,9 @@
     Object.keys(sz).forEach(function (k) {
       wrap.style.setProperty(k, sz[k]);
     });
+    wrap.style.setProperty('--sc-view', (live ? viewHeight() : 600) + 'px');
+    var layer = el('div', 'sc-layer');
+    wrap.appendChild(layer);
 
     wrap.appendChild(
       scene.render({
@@ -171,6 +214,21 @@
         mode: M,
         el: el,
         brand: identity.name,
+        state: state,
+        live: !!live,
+        layer: layer,
+        set: function (patch) {
+          merge(patch);
+          if (current()) draw(true);
+        },
+        keep: merge,
+        later: function (ms, fn) {
+          if (!live) return;
+          setTimeout(function () {
+            fn(state);
+            if (current()) draw(true);
+          }, ms);
+        },
         // Numbers in the preview language; Arabic uses the identity's digits (latn or arab).
         num: function (n, opts) {
           var locale = L === 'ar' ? 'ar-u-nu-' + identity.extensions.numerals : 'en-u-nu-latn';
@@ -205,17 +263,55 @@
     return [style, wrap];
   }
 
-  function draw() {
+  /* What a redraw must keep: the focused element (by its data-k), the caret in a field, and the inner scrolls. */
+  function snapshot() {
+    var s = { k: null, sel: null, scroll: {} };
+    var a = shadow.activeElement;
+    if (a) {
+      s.k = a.getAttribute('data-k');
+      try {
+        if (typeof a.selectionStart === 'number') s.sel = [a.selectionStart, a.selectionEnd];
+      } catch (e) {
+        /* a field without a caret (a checkbox) */
+      }
+    }
+    Array.prototype.forEach.call(shadow.querySelectorAll('[data-scroll]'), function (n) {
+      s.scroll[n.getAttribute('data-scroll')] = n.scrollTop;
+    });
+    return s;
+  }
+
+  function restore(s) {
+    Object.keys(s.scroll).forEach(function (k) {
+      var n = shadow.querySelector('[data-scroll="' + k + '"]');
+      if (n) n.scrollTop = s.scroll[k];
+    });
+    if (!s.k) return;
+    var n = shadow.querySelector('[data-k="' + s.k + '"]');
+    if (!n) return;
+    n.focus({ preventScroll: true });
+    if (s.sel)
+      try {
+        n.setSelectionRange(s.sel[0], s.sel[1]);
+      } catch (e) {
+        /* not a text field any more */
+      }
+  }
+
+  /* quiet: a redraw after something the user did inside the example; the rest of the tool is not told. */
+  function draw(quiet) {
     if (!shadow || !identity) return;
     var L = lang();
     var M = mode();
-    var nodes = sceneNodes(identity, L, M, sceneName);
+    var keep = quiet ? snapshot() : null;
+    var nodes = sceneNodes(identity, L, M, sceneName, true);
     if (!nodes) return;
     shadow.textContent = '';
     shadow.appendChild(nodes[0]);
     shadow.appendChild(nodes[1]);
     host.setAttribute('data-lang', L);
     host.setAttribute('data-mode', M);
+    if (keep) return restore(keep);
     document.dispatchEvent(new CustomEvent('hawiya:preview', { detail: { lang: L, mode: M, scene: sceneName } }));
   }
 
@@ -223,6 +319,14 @@
     mount: function (elm) {
       host = elm;
       shadow = elm.attachShadow({ mode: 'open' });
+      // The layer for dialogs follows the window's height.
+      if (window.ResizeObserver) {
+        var box = elm.closest ? elm.closest('.stage-window') : null;
+        new window.ResizeObserver(function () {
+          var wrap = shadow.querySelector('.scene');
+          if (wrap) wrap.style.setProperty('--sc-view', viewHeight() + 'px');
+        }).observe(box || elm);
+      }
     },
     render: function (id) {
       identity = id;
@@ -246,6 +350,11 @@
     // The gallery's button and card samples draw recipes the same way (elements/components.js).
     fromRecipe: fromRecipe,
     sceneNodes: sceneNodes,
+    // Starts a scene again from its first state (and the next draw shows it so).
+    reset: function (name) {
+      delete memory[name || sceneName];
+      draw();
+    },
     lang: lang,
     mode: mode,
     scene: function () {

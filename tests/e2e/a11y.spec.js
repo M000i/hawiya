@@ -223,7 +223,7 @@ test('phone width 375: no sideways scroll in either language, with everything op
   await expect(page.locator('#rules [data-rules-block]')).toBeVisible();
   for (const lang of ['ar', 'en']) {
     if (lang === 'en') await page.locator('#lang-toggle').click();
-    for (const scene of ['landing', 'dashboard', 'form', 'mobile']) {
+    for (const scene of ['landing', 'site', 'dashboard', 'app', 'form', 'mobile', 'desktop', 'extension']) {
       await page.locator(`[data-preview-scene="${scene}"]`).click();
       const wide = await page.evaluate(() => {
         const d = document.documentElement;

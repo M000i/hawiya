@@ -13,7 +13,7 @@ const PUBLISHED = (() => {
   const b = require('../../tools/build.js');
   return b.select(b.load(path.join(__dirname, '../../library'))).data.templates;
 })();
-const SCENES = ['landing', 'dashboard', 'form', 'mobile'];
+const SCENES = ['landing', 'site', 'dashboard', 'app', 'form', 'mobile', 'desktop', 'extension'];
 
 function watchErrors(page) {
   const errors = [];

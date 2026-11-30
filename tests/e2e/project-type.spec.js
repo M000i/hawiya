@@ -10,12 +10,12 @@ const ROOT = path.join(__dirname, '../..');
 const PAGE = pathToFileURL(path.join(ROOT, 'picker/index.html')).href;
 const ar = require('../../picker/i18n/ar.js');
 
-const ALL = ['landing', 'dashboard', 'form', 'mobile', 'desktop', 'extension'];
+const ALL = ['site', 'landing', 'app', 'dashboard', 'form', 'mobile', 'desktop', 'extension'];
 const SCENES = {
   '': ALL,
-  website: ['landing', 'form'],
+  website: ['site', 'landing', 'form'],
   landing: ['landing'],
-  'web-app': ['dashboard', 'form'],
+  'web-app': ['app', 'dashboard', 'form'],
   dashboard: ['dashboard'],
   'mobile-app': ['mobile'],
   'desktop-app': ['desktop'],
