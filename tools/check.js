@@ -60,6 +60,8 @@
  *
  *   motion          (in schema) a motion template is a setting with an old level (extras.level) and values the
  *                   identity can hold; every "motion-<level>" exists, since older choices are built with it
+ *   locale          (in schema) a locale template is a setting whose five parts are values the identity can hold;
+ *                   one that shows the riyal sign names SAMA in extras.sources; the default template exists
  *   axes            (task 3.3, R-063) every two templates of one element differ in at least two of the element's
  *                   axes (library/axes.json); an axis may weigh 2 (the icon library: each library draws every
  *                   icon differently); an element whose axes weigh less than 2 in all (modes) needs every axis to
@@ -610,6 +612,22 @@ function motionProblems(t) {
   return out;
 }
 
+// A locale template: a setting whose five parts (tokens.locale) are values the identity can hold (resolve.js); one
+// that shows the riyal sign names SAMA, the sign's source, in extras.sources.
+function localeProblems(t) {
+  const out = [];
+  if (t.kind !== 'setting') out.push(`a locale template is a setting (kind is "${t.kind}")`);
+  const l = isObject(t.tokens) && isObject(t.tokens.locale) ? t.tokens.locale : {};
+  for (const [part, values] of Object.entries(resolve.LOCALE)) {
+    const v = isObject(l[part]) ? l[part].$value : undefined;
+    if (!values.includes(v)) out.push(`tokens.locale.${part} must be one of ${values.join(', ')}`);
+  }
+  const sources = isObject(t.extras) && Array.isArray(t.extras.sources) ? t.extras.sources : [];
+  if (isObject(l.currency) && l.currency.$value === 'symbol' && !sources.includes('sama'))
+    out.push('it shows the riyal sign, so extras.sources must name "sama" (the sign\'s source)');
+  return out;
+}
+
 function statusProblems(t, counts) {
   const c = isObject(t.tokens.color) ? t.tokens.color : {};
   const missing = STATUS_KEYS.filter((k) => !isObject(c[k]) || c[k].$type !== 'color');
@@ -748,6 +766,19 @@ function check({
         );
     }
 
+  // Choices made before the locale element are built with its default template (or another that holds their
+  // numerals and calendar: resolve.js, legacyLocale).
+  if (hasFile.has('locale')) {
+    const hit = byId.get(resolve.DEFAULTS.locale);
+    if (!hit || hit.element !== 'locale')
+      add(
+        'schema',
+        'locale.json',
+        null,
+        `"${resolve.DEFAULTS.locale}" is missing: older choices (numerals and calendar only) are built with it`
+      );
+  }
+
   function checkTemplate(t, i, file, element) {
     counts.templates++;
     const label = isObject(t) && typeof t.id === 'string' && t.id ? t.id : `[${i}]`;
@@ -789,6 +820,7 @@ function check({
         `${one(t.element)} template is a composite template with a recipe (kind is "${t.kind}"${t.recipe ? '' : ', no recipe'})`
       );
     if (t.element === 'motion') motionProblems(t).forEach((m) => say('schema', m));
+    if (t.element === 'locale') localeProblems(t).forEach((m) => say('schema', m));
 
     const tok = tokenProblems(t.tokens);
     tok.problems.forEach((m) => say('tokens', m));

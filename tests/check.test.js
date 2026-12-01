@@ -1973,3 +1973,42 @@ test('inputs and alerts: a dark toast (the page color on the main text color) is
     /\.hw-toast\{[^}]*color:var\(--color-background\);background:var\(--color-on-surface\)/
   );
 });
+
+/* ---------- numbers, dates and currency (add-ons batch 2) ---------- */
+
+test('locale: a setting whose five parts the identity can hold; the riyal sign names SAMA; the default exists', () => {
+  const c = copy();
+  try {
+    c.edit('elements/locale.json', (l) => {
+      c.find(l, 'locale-gulf').kind = 'curated';
+      c.find(l, 'locale-arab').tokens.locale.currency.$value = 'dinar';
+      delete c.find(l, 'locale-sa-official').extras; // shows the sign without naming its source
+      // A copy of the classic Saudi template with only its phone format changed: one axis apart.
+      const twin = JSON.parse(JSON.stringify(c.find(l, 'locale-sa-classic')));
+      twin.id = 'locale-twin';
+      twin.tokens.locale.phone.$value = 'intl';
+      l.push(twin);
+    });
+    const p = c.run().problems;
+    assert.ok(has(p, 'schema', 'locale-gulf', /a locale template is a setting/), show(p));
+    assert.ok(
+      has(p, 'schema', 'locale-arab', /tokens\.locale\.currency must be one of symbol, abbr, code, word/),
+      show(p)
+    );
+    assert.ok(has(p, 'schema', 'locale-sa-official', /extras\.sources must name "sama"/), show(p));
+    assert.ok(has(p, 'axes', 'locale-twin', /differs from "locale-sa-classic" .* only in Phone number/), show(p));
+  } finally {
+    clean(c);
+  }
+  // Older choices are built with the default: a missing one is named.
+  const d = copy();
+  try {
+    d.edit('elements/locale.json', (l) => l.filter((t) => t.id !== 'locale-sa-modern'));
+    for (const f of fs.readdirSync(path.join(d.lib, 'identities')))
+      d.edit(`identities/${f}`, (i) => ({ ...i, templates: { ...i.templates, locale: 'locale-gulf' } }));
+    const p = d.run().problems;
+    assert.ok(has(p, 'schema', null, /"locale-sa-modern" is missing: older choices/), show(p));
+  } finally {
+    clean(d);
+  }
+});

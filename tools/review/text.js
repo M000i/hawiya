@@ -36,6 +36,8 @@
       switchNone: 'مفتاح الفاتح والداكن: لا يوجد (وضع واحد)',
       directionInfo: 'الاتجاه: {dir} · الأرقام: {numerals} · التقويم: {calendar}',
       motionInfo: 'المستوى: {level} · المدة: {fast} / {base} / {slow} ملّي ثانية · الإزاحة: {distance} بكسل',
+      localeInfo:
+        'الأرقام: {numerals} · التقويم: {calendar} · العملة: {currency} · الجوال: {phone} · العنوان: {address}',
       // The sample a form fields or alerts template is drawn with, in each state's language.
       'sample.label': 'الاسم',
       'sample.value': 'سارة أحمد',
@@ -95,7 +97,8 @@
       'element.status': 'ألوان الحالات',
       'element.motion': 'الحركة',
       'element.inputs': 'حقول الإدخال',
-      'element.alerts': 'التنبيهات'
+      'element.alerts': 'التنبيهات',
+      'element.locale': 'الأرقام والتاريخ والعملة'
     },
     en: {
       title: 'Hawiya library review',
@@ -127,6 +130,8 @@
       switchNone: 'Light/dark switch: none (one mode only)',
       directionInfo: 'Direction: {dir} · Numerals: {numerals} · Calendar: {calendar}',
       motionInfo: 'Level: {level} · Duration: {fast} / {base} / {slow} ms · Movement: {distance} px',
+      localeInfo:
+        'Numerals: {numerals} · Calendar: {calendar} · Currency: {currency} · Phone: {phone} · Address: {address}',
       'sample.label': 'Name',
       'sample.value': 'Sara Ahmed',
       'sample.choose': 'City',
@@ -186,7 +191,8 @@
       'element.status': 'Status colors',
       'element.motion': 'Motion',
       'element.inputs': 'Form fields',
-      'element.alerts': 'Alerts'
+      'element.alerts': 'Alerts',
+      'element.locale': 'Numbers, dates and currency'
     }
   };
 })();

@@ -745,6 +745,25 @@
         "",
         "Creative Commons may be contacted at creativecommons.org."
       ]
+    },
+    {
+      "id": "LicenseRef-SAMA-Riyal-Symbol",
+      "name": "SAMA usage guideline for the Saudi riyal symbol",
+      "note": "Not an open-source license. The terms are those of the Saudi Central Bank's guideline page; the lines below record what Hawiya follows.",
+      "text": [
+        "The Saudi riyal symbol is the official symbol of the national currency of the Kingdom of Saudi Arabia.",
+        "It is published by the Saudi Central Bank (SAMA) as an SVG file, with a usage guideline:",
+        "https://www.sama.gov.sa/en-US/Currency/SRS/Pages/Guideline.aspx",
+        "",
+        "Hawiya uses the official file unchanged (only its fill is set to the text color) and follows the guideline:",
+        "- the symbol stands to the left of the number, separated by a space;",
+        "- clear space of one third of the symbol's height is kept around it;",
+        "- it is shown with enough contrast against its background;",
+        "- it is never redrawn, distorted or recolored in parts;",
+        "- it is never replaced with the older character U+FDFC.",
+        "",
+        "Any other use of the symbol follows SAMA's guideline and the laws of the Kingdom of Saudi Arabia."
+      ]
     }
   ],
   "forbiddenSources": [

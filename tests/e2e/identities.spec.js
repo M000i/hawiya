@@ -21,7 +21,8 @@ const ELEMENTS = [
   'status',
   'motion',
   'inputs',
-  'alerts'
+  'alerts',
+  'locale'
 ];
 
 function watchErrors(page) {

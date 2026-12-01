@@ -41,7 +41,8 @@
     status: 'element.status',
     motion: 'element.motion',
     inputs: 'element.inputs',
-    alerts: 'element.alerts'
+    alerts: 'element.alerts',
+    locale: 'element.locale'
   };
   var TYPE = {
     landing: 'describe.type.landing',

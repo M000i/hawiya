@@ -29,7 +29,8 @@
     'status',
     'motion',
     'inputs',
-    'alerts'
+    'alerts',
+    'locale'
   ];
   var STATES = [
     { lang: 'ar', mode: 'light', key: 'stateArLight' },
@@ -369,6 +370,24 @@
             base: ms('base'),
             slow: ms('slow'),
             distance: dist ? String(dist.value) : '?'
+          })
+        )
+      );
+    } else if (element === 'locale') {
+      var lc = (tpl.tokens && tpl.tokens.locale) || {};
+      var part = function (k) {
+        return lc[k] ? String(lc[k].$value) : '?';
+      };
+      box.appendChild(
+        el(
+          'span',
+          'r-meta',
+          t('localeInfo', {
+            numerals: part('numerals'),
+            calendar: part('calendar'),
+            currency: part('currency'),
+            phone: part('phone'),
+            address: part('address')
           })
         )
       );

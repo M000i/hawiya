@@ -148,7 +148,8 @@ test('adjustments are applied, normalized and recorded', () => {
   c.selections.radius.overrides = { md: 20 };
   c.selections.icons.overrides = { fill: 'duotone', container: 'circle' };
   c.selections.spacing.overrides = { unit: 6 };
-  c.selections.direction.overrides = { numerals: 'arab', calendar: 'islamic-umalqura' };
+  // The numerals and the calendar are the locale's adjustments now (add-ons batch 2).
+  c.selections.locale = { template: 'locale-sa-modern', overrides: { numerals: 'arab', calendar: 'islamic-umalqura' } };
   c.project = { type: 'dashboard', contrast: 'AAA' };
   c.selections.motion = { template: 'motion-none' };
   c.autoFilled = ['shadows'];
@@ -273,7 +274,17 @@ test('every template combination and adjustment either gives a valid identity or
       };
     if (rand() < 0.4) c.selections.spacing.overrides = { unit: 2 + Math.floor(rand() * 7) };
     if (rand() < 0.3) c.selections.shadows.overrides = { strength: num(0, 2, 2) };
-    if (rand() < 0.3) c.selections.direction.overrides = { numerals: pick(['latn', 'arab']) };
+    if (rand() < 0.3)
+      c.selections.locale.overrides = {
+        numerals: pick(['latn', 'arab']),
+        calendar: pick(['gregory', 'islamic-umalqura', 'both']),
+        currency: pick(['symbol', 'abbr', 'code', 'word'])
+      };
+    // Older choices (before the locale element) adjust the numerals in the direction, with no locale.
+    else if (rand() < 0.15) {
+      delete c.selections.locale;
+      c.selections.direction.overrides = { numerals: pick(['latn', 'arab']) };
+    }
     if (rand() < 0.3)
       c.project = {
         type: pick(['landing', 'website', 'web-app', 'dashboard', 'html-page']),
@@ -620,12 +631,13 @@ test('add-ons: the elements list ends with the add-ons, and each has a published
     'spacing',
     'direction'
   ]);
-  assert.deepEqual(E.slice(11), ['status', 'motion', 'inputs', 'alerts']);
+  assert.deepEqual(E.slice(11), ['status', 'motion', 'inputs', 'alerts', 'locale']);
   assert.deepEqual(resolve.DEFAULTS, {
     status: 'status-classic',
     motion: 'motion-subtle',
     inputs: 'input-outline',
-    alerts: 'alert-edge'
+    alerts: 'alert-edge',
+    locale: 'locale-sa-modern'
   });
   for (const [e, id] of Object.entries(resolve.DEFAULTS)) {
     assert.ok(E.includes(e), e);
@@ -865,4 +877,107 @@ test('motion: a template without a level or with values the identity cannot hold
   // Seconds are read as ms.
   const s = broken((t) => (t.tokens.motion.duration.slow.$value = { value: 0.18, unit: 's' }));
   assert.equal(resolve.resolve(choose(), lib(s)).extensions.motionSpec.duration.slow, 180);
+});
+
+/* ---------- numbers, dates and currency (add-ons batch 2) ---------- */
+
+const PARTS5 = ['numerals', 'calendar', 'currency', 'phone', 'address'];
+const partsOf = (id) => PARTS5.map((k) => id.extensions[k]);
+
+test('locale: each template gives its five parts, and each part can be adjusted on its own', () => {
+  const expected = {
+    'locale-sa-modern': ['latn', 'gregory', 'symbol', 'intl', 'short'],
+    'locale-sa-official': ['arab', 'both', 'symbol', 'local', 'full'],
+    'locale-sa-classic': ['arab', 'islamic-umalqura', 'abbr', 'local', 'full'],
+    'locale-gulf': ['latn', 'gregory', 'code', 'intl', 'full'],
+    'locale-arab': ['arab', 'gregory', 'word', 'local', 'full']
+  };
+  assert.deepEqual(
+    DATA.templates.locale.map((t) => t.id),
+    Object.keys(expected)
+  );
+  for (const [tpl, parts] of Object.entries(expected)) {
+    const c = fromIdentity('calm-corporate');
+    c.selections.locale = { template: tpl };
+    const id = resolve.resolve(c, FROZEN);
+    assert.deepEqual(partsOf(id), parts, tpl);
+    assert.equal(validate.check('identity', id).valid, true, tpl);
+    // The three new parts sit after the calendar, in the identity schema's order.
+    assert.deepEqual(Object.keys(id.extensions).slice(-6), [
+      'numerals',
+      'calendar',
+      'currency',
+      'phone',
+      'address',
+      'rtl'
+    ]);
+  }
+  const c = fromIdentity('calm-corporate');
+  c.selections.locale = { template: 'locale-sa-modern', overrides: { currency: 'word', calendar: 'both' } };
+  const id = resolve.resolve(c, FROZEN);
+  assert.deepEqual(partsOf(id), ['latn', 'both', 'word', 'intl', 'short']);
+  assert.deepEqual(id.selections.locale, {
+    template: 'locale-sa-modern',
+    overrides: { calendar: 'both', currency: 'word' }
+  });
+  for (const [k, v] of [
+    ['currency', 'euro'],
+    ['phone', 'mobile'],
+    ['address', 'long'],
+    ['calendar', 'persian'],
+    ['digits', 'arab']
+  ]) {
+    const bad = fromIdentity('calm-corporate');
+    bad.selections.locale = { template: 'locale-sa-modern', overrides: { [k]: v } };
+    assert.throws(() => resolve.resolve(bad, FROZEN), /locale/, `${k}: ${v}`);
+  }
+});
+
+test('locale: older choices keep the direction numerals and calendar, take the template that holds them, gain nothing', () => {
+  const cases = [
+    [{}, { template: 'locale-sa-modern' }],
+    [{ numerals: 'arab', calendar: 'islamic-umalqura' }, { template: 'locale-sa-classic' }],
+    [{ numerals: 'arab' }, { template: 'locale-arab' }],
+    [{ calendar: 'islamic-umalqura' }, { template: 'locale-sa-modern', overrides: { calendar: 'islamic-umalqura' } }]
+  ];
+  for (const [ov, locale] of cases) {
+    const c = fromIdentity('calm-corporate');
+    delete c.selections.locale;
+    if (Object.keys(ov).length) c.selections.direction.overrides = ov;
+    const id = resolve.resolve(c, FROZEN);
+    assert.deepEqual(
+      [id.extensions.numerals, id.extensions.calendar],
+      [ov.numerals || 'latn', ov.calendar || 'gregory'],
+      JSON.stringify(ov)
+    );
+    assert.deepEqual(id.selections.locale, locale, JSON.stringify(ov));
+    assert.deepEqual(id.autoFilled, ['locale']);
+    for (const k of ['currency', 'phone', 'address']) assert.equal(k in id.extensions, false, k);
+    // The same extensions, byte for byte, as an identity whose locale was never thought of.
+    const chosen = fromIdentity('calm-corporate');
+    chosen.selections.locale = locale;
+    const built = resolve.resolve(chosen, FROZEN);
+    assert.deepEqual(
+      [built.extensions.numerals, built.extensions.calendar],
+      [id.extensions.numerals, id.extensions.calendar]
+    );
+  }
+  assert.deepEqual(resolve.legacyLocale(DATA.templates.locale, 'latn', 'gregory'), { template: 'locale-sa-modern' });
+});
+
+test('locale: a direction adjustment of the numerals or calendar must agree with a chosen locale', () => {
+  const c = fromIdentity('calm-corporate');
+  c.selections.locale = { template: 'locale-sa-classic' };
+  c.selections.direction.overrides = { numerals: 'arab', calendar: 'islamic-umalqura' };
+  assert.deepEqual(partsOf(resolve.resolve(c, FROZEN)).slice(0, 2), ['arab', 'islamic-umalqura']);
+  c.selections.direction.overrides = { numerals: 'latn' };
+  assert.throws(
+    () => resolve.resolve(c, FROZEN),
+    (e) => e.name === 'ResolveError' && /direction\.numerals says "latn" but the locale says "arab"/.test(e.message)
+  );
+  // The direction adjustment itself still takes only its old values.
+  const d = fromIdentity('calm-corporate');
+  delete d.selections.locale;
+  d.selections.direction.overrides = { calendar: 'both' };
+  assert.throws(() => resolve.resolve(d, FROZEN), /direction\.calendar: expected gregory or islamic-umalqura/);
 });

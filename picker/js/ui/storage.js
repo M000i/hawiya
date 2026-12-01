@@ -34,6 +34,9 @@
  *   rebuilt identity does (resolve.js, DEFAULTS). Nothing is upgraded in storage until the user saves again.
  *   Motion: such an identity has only its level (extensions.motion); it reopens with "motion-<level>" (a saved
  *   "strong" as motion-strong, never the default), and the choices no longer carry the level separately.
+ *   Locale: such an identity's numbers and dates follow its direction (numerals and calendar, no currency, phone or
+ *   address); the locale stays out of its choices, so it reopens with the same numerals and calendar and gains
+ *   nothing, until the user chooses a locale (resolve.js, Locale).
  * - Entries in another format version, or damaged, stay in the list exactly as they were and cannot be opened.
  * - A list or draft that cannot be read at all is copied to a backup key before anything new is written there.
  */
@@ -80,16 +83,28 @@
     });
     // Made before the motion element: its level is all it has (rebuilt as "motion-<level>", resolve.js).
     if (!hasOwn(identity.selections, 'motion')) c.motion = identity.extensions.motion;
+    // Its numbers and dates still follow the direction (made before the locale element, or rebuilt from such an
+    // identity, which names the locale but has none of its new parts): the locale stays out of the choices, so the
+    // rebuild keeps them and adds nothing (resolve.js, Locale).
+    if (olderLocale(identity)) delete c.selections.locale;
     c.autoFilled = identity.autoFilled.slice();
     c.leaveToAI = identity.leaveToAI.slice();
     return c;
   }
 
+  // An identity whose numbers and dates follow the direction: no currency, phone or address of a chosen locale.
+  function olderLocale(identity) {
+    var ext = identity.extensions || {};
+    return !hasOwn(ext, 'currency') && !hasOwn(ext, 'phone') && !hasOwn(ext, 'address');
+  }
+
   /* The elements the rebuild filled with their default (stored before they existed): named in the choices too, and
-     the autoFilled list taken from the rebuilt identity, which lists them. */
+     the autoFilled list taken from the rebuilt identity, which lists them. The locale of an older identity is the
+     exception: it stays out of the choices (see choicesOf), listed as filled automatically all the same. */
   function withDefaults(choices, built) {
     if (!isObj(built) || !isObj(built.selections)) return choices;
     Object.keys(built.selections).forEach(function (e) {
+      if (e === 'locale' && olderLocale(built)) return;
       if (!hasOwn(choices.selections, e)) choices.selections[e] = { template: built.selections[e].template };
     });
     if (Array.isArray(built.autoFilled)) choices.autoFilled = built.autoFilled.slice();

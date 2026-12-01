@@ -451,7 +451,7 @@ test('3.0b review: from the save server without a valid project id, a draft of i
 // and library of commit 19a8b6a): no selections.status, nothing about status in autoFilled.
 const BEFORE = require('./fixtures/storage/before-status.json');
 // The add-on elements, in element order: what such old data is now filled with automatically.
-const ADDONS = ['status', 'motion', 'inputs', 'alerts'];
+const ADDONS = ['status', 'motion', 'inputs', 'alerts', 'locale'];
 // Extensions without the form fields and alerts styles (components.input and .alert), which only identities made
 // after those elements carry.
 function withoutAddonComponents(extensions) {
@@ -503,7 +503,8 @@ test('add-ons: an old draft still opens, with the default status, named in the c
     status: { template: 'status-classic' },
     motion: { template: 'motion-none' },
     inputs: { template: 'input-outline' },
-    alerts: { template: 'alert-edge' }
+    alerts: { template: 'alert-edge' },
+    locale: { template: 'locale-sa-modern' }
   });
   assert.deepEqual(rebuilt.autoFilled, [...old.autoFilled, ...ADDONS]);
   // Nothing in storage was changed by reading it.
@@ -638,7 +639,7 @@ test('inputs and alerts: an old draft and old saved identities open with the def
   for (const [choices, old] of entries) {
     assert.deepEqual(choices.selections.inputs, { template: resolve.DEFAULTS.inputs }, old.name);
     assert.deepEqual(choices.selections.alerts, { template: resolve.DEFAULTS.alerts }, old.name);
-    assert.deepEqual(choices.autoFilled, [...old.autoFilled, 'inputs', 'alerts'], old.name);
+    assert.deepEqual(choices.autoFilled, [...old.autoFilled, 'inputs', 'alerts', 'locale'], old.name);
     const rebuilt = identity(choices);
     // Every value as it was, byte for byte (its motion and status included); only the two styles are added.
     assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), old.name);
@@ -647,7 +648,8 @@ test('inputs and alerts: an old draft and old saved identities open with the def
     assert.deepEqual(rebuilt.selections, {
       ...old.selections,
       inputs: { template: 'input-outline' },
-      alerts: { template: 'alert-edge' }
+      alerts: { template: 'alert-edge' },
+      locale: { template: 'locale-sa-modern' }
     });
     // The exported CSS and style guide are the same files; DESIGN.md only gains the line naming the two styles.
     const now = bundle.build(rebuilt).files;
@@ -679,4 +681,137 @@ test('inputs and alerts: an opened old identity saved again keeps the defaults o
     assert.equal(back.choices.autoFilled.filter((e) => e === 'alerts').length, 1, 'listed once');
     assert.deepEqual(identity(back.choices), rebuilt);
   }
+});
+
+/* ---------- numbers, dates and currency: data saved before the locale element ---------- */
+
+// A draft and three saved identities written by the page of commit faf640f (before the locale element), whose
+// numerals and calendar are adjustments of the direction: the draft and the first entry Eastern Arabic digits with
+// the Hijri calendar (Umm al-Qura), the second Western digits with the Hijri calendar (no locale template holds that
+// pair), the third Eastern Arabic digits with the Gregorian calendar. No selections.locale, no currency, phone or
+// address.
+const BEFORE_LOCALE = require('./fixtures/storage/before-locale.json');
+const localeItems = () => JSON.parse(BEFORE_LOCALE[KEYS.saved]).items;
+const localeDraft = () => JSON.parse(BEFORE_LOCALE[KEYS.draft]).identity;
+// What each one is built with now: the locale template that holds its numerals and calendar (resolve.legacyLocale).
+const LEGACY_LOCALE = {
+  'arab islamic-umalqura': { template: 'locale-sa-classic' },
+  'latn islamic-umalqura': { template: 'locale-sa-modern', overrides: { calendar: 'islamic-umalqura' } },
+  'arab gregory': { template: 'locale-arab' }
+};
+const pairOf = (id) => `${id.extensions.numerals} ${id.extensions.calendar}`;
+
+test('locale: the fixture really is from before the locale element', () => {
+  const all = [localeDraft(), ...localeItems().map((i) => i.identity)];
+  assert.deepEqual(all.map(pairOf), [
+    'arab islamic-umalqura',
+    'arab islamic-umalqura',
+    'latn islamic-umalqura',
+    'arab gregory'
+  ]);
+  for (const id of all) {
+    assert.equal(validate.check('identity', id).valid, true, id.name);
+    assert.equal('locale' in id.selections, false, id.name);
+    assert.equal(id.autoFilled.includes('locale'), false, id.name);
+    for (const k of ['currency', 'phone', 'address']) assert.equal(k in id.extensions, false, `${id.name} ${k}`);
+    assert.ok(id.selections.direction.overrides, `${id.name}: its numbers are the direction's adjustments`);
+    assert.deepEqual(Object.keys(id.extensions.components), ['button', 'card', 'input', 'alert'], id.name);
+  }
+});
+
+test('locale: an old draft and old saved identities reopen with the same numerals and calendar, and the same files', () => {
+  const store = new FakeStore(BEFORE_LOCALE);
+  const s = make(store);
+  const d = s.readDraft();
+  assert.equal(d.status, 'ok');
+  const entries = [[d.choices, localeDraft()]];
+  for (const item of localeItems()) {
+    const r = s.open(item.id);
+    assert.equal(r.ok, true, item.id);
+    entries.push([r.choices, item.identity]);
+  }
+  for (const [choices, old] of entries) {
+    // The locale stays out of the choices; the direction keeps its adjustments.
+    assert.equal('locale' in choices.selections, false, old.name);
+    assert.deepEqual(choices.selections.direction, old.selections.direction, old.name);
+    assert.deepEqual(choices.autoFilled, [...old.autoFilled, 'locale'], old.name);
+    const rebuilt = identity(choices);
+    assert.equal(pairOf(rebuilt), pairOf(old), old.name);
+    // Every value as it was, byte for byte: no currency, phone or address is added.
+    assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), old.name);
+    assert.equal(JSON.stringify(rebuilt.project), JSON.stringify(old.project), old.name);
+    assert.equal(JSON.stringify(rebuilt.extensions), JSON.stringify(old.extensions), old.name);
+    // Only the locale it is built with is named (filled automatically), as batch 1 named its add-ons.
+    assert.deepEqual(rebuilt.selections, { ...old.selections, locale: LEGACY_LOCALE[pairOf(old)] }, old.name);
+    assert.deepEqual(rebuilt.autoFilled, [...old.autoFilled, 'locale'], old.name);
+    // The exported files: the CSS and the style guide byte for byte; DESIGN.md differs only in the line that lists
+    // what was filled automatically; identity.json and the copy of the identity in tokens.json only in the
+    // selections and that list.
+    const now = bundle.build(rebuilt).files;
+    const before = bundle.build(old).files;
+    for (const f of ['tokens.css', 'theme.css', 'style-guide.html'])
+      assert.equal(now[f], before[f], `${old.name} ${f}`);
+    const tokens = JSON.parse(now['tokens.json']);
+    Object.assign(tokens.$extensions.hawiya, { selections: old.selections, autoFilled: old.autoFilled });
+    assert.equal(JSON.stringify(tokens, null, 2) + '\n', before['tokens.json'], `${old.name} tokens.json`);
+    // (An identity that listed nothing gains that line; one that did has the locale at its end.)
+    const lines = (t) => t.split('\n');
+    const added = lines(now['DESIGN.md']).filter((l) => !lines(before['DESIGN.md']).includes(l));
+    const gone = lines(before['DESIGN.md']).filter((l) => !lines(now['DESIGN.md']).includes(l));
+    assert.deepEqual(
+      added,
+      [
+        `- Filled in automatically (refine freely, keep the tokens): ${[...old.autoFilled, 'locale'].map((e) => '`' + e + '`').join(', ')}.`
+      ],
+      old.name
+    );
+    assert.ok(
+      gone.every((l) => l.startsWith('- Filled in automatically')),
+      old.name
+    );
+    assert.doesNotMatch(now['DESIGN.md'], /## Locale|riyal/i, old.name);
+    const json = JSON.parse(now['identity.json']);
+    assert.deepEqual(
+      { ...json, selections: old.selections, autoFilled: old.autoFilled },
+      JSON.parse(before['identity.json'])
+    );
+  }
+  // Reading changed nothing in storage.
+  assert.equal(store.map.get(KEYS.draft), BEFORE_LOCALE[KEYS.draft]);
+  assert.equal(store.map.get(KEYS.saved), BEFORE_LOCALE[KEYS.saved]);
+});
+
+test('locale: an opened old identity saved again keeps its numbers and gains nothing; the next read is the same', () => {
+  const store = new FakeStore(BEFORE_LOCALE);
+  const s = make(store);
+  for (const item of localeItems()) {
+    const r = s.open(item.id);
+    const rebuilt = identity(r.choices);
+    const typeChosen = Boolean(r.choices.project && r.choices.project.type);
+    assert.equal(s.save(rebuilt, item.id, r.updatedAt, typeChosen).ok, true, item.id);
+    const back = s.open(item.id);
+    // Stored now with the locale named, but still without its new parts: it stays out of the choices.
+    assert.equal('locale' in back.choices.selections, false, item.id);
+    assert.equal(back.choices.autoFilled.filter((e) => e === 'locale').length, 1, 'listed once');
+    assert.deepEqual(identity(back.choices), rebuilt);
+  }
+});
+
+test('locale: once a locale is chosen it is kept, with its five parts, through save and open', () => {
+  const store = new FakeStore(BEFORE_LOCALE);
+  const s = make(store);
+  const r = s.open('lc1');
+  const c = r.choices;
+  // What the page does when a locale is chosen: the direction's older numerals and calendar go with it.
+  c.selections.locale = { template: 'locale-sa-official' };
+  delete c.selections.direction.overrides;
+  const chosen = identity(c);
+  assert.deepEqual(
+    ['numerals', 'calendar', 'currency', 'phone', 'address'].map((k) => chosen.extensions[k]),
+    ['arab', 'both', 'symbol', 'local', 'full']
+  );
+  assert.equal(s.save(chosen, 'lc1', r.updatedAt).ok, true);
+  const back = s.open('lc1');
+  assert.deepEqual(back.choices.selections.locale, { template: 'locale-sa-official' });
+  assert.deepEqual(identity(back.choices), chosen);
 });

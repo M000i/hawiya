@@ -4,9 +4,9 @@
  *
  * Modes: one card per template (follow the device / light first / dark first). Each card shows the identity's
  *   two modes side by side, the default one marked; every identity carries both modes in its files.
- * Direction: one card per template (Arabic RTL / English LTR / bilingual); changing it keeps the numerals and
- *   calendar chosen below. Numerals (Western or Eastern Arabic digits) and calendar (Gregorian / Hijri Umm al-Qura) are the
- *   template's adjustments; an example shows a number and a date as the identity writes them.
+ * Direction: one card per template (Arabic RTL / English LTR / bilingual): the text direction only. The numerals and
+ *   the calendar moved to the locale element («Numbers, dates and currency», elements/locale.js, add-ons batch 2); a
+ *   note says so. Older choices that still adjust them here keep those adjustments when the direction changes.
  */
 (function () {
   'use strict';
@@ -69,41 +69,9 @@
 
   /* ---------- direction ---------- */
 
-  var NUMERALS = [
-    { id: 'latn', key: 'direction.numerals.latn' },
-    { id: 'arab', key: 'direction.numerals.arab' }
-  ];
-  var CALENDARS = [
-    { id: 'gregory', key: 'direction.calendar.gregory' },
-    { id: 'islamic-umalqura', key: 'direction.calendar.islamic' }
-  ];
+  // Older choices may still adjust the numerals and calendar here (made before the locale element, which now holds
+  // them: elements/locale.js); a new direction keeps those adjustments, so such an identity's numbers stay as they were.
   var KEPT = ['numerals', 'calendar'];
-  // A fixed day, so the example does not change from one day to the next.
-  var DAY = new Date(Date.UTC(2026, 10, 16));
-
-  function setAdjust(ctx, name, value) {
-    return ctx.change(function (c) {
-      var s = c.selections.direction;
-      var tpl = ctx.template(s.template);
-      var own = tpl && tpl.extras ? tpl.extras[name] : null;
-      var ov = s.overrides || {};
-      if (value === own) delete ov[name];
-      else ov[name] = value;
-      if (Object.keys(ov).length) s.overrides = ov;
-      else delete s.overrides;
-    });
-  }
-
-  function example(ext) {
-    var locale = 'ar-u-nu-' + ext.numerals + '-ca-' + ext.calendar;
-    try {
-      var n = new Intl.NumberFormat(locale).format(1234.5);
-      var d = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(DAY);
-      return n + ' · ' + d;
-    } catch (e) {
-      return '';
-    }
-  }
 
   H.galleryParts.direction = {
     pick: function (c, tpl) {
@@ -115,46 +83,13 @@
       c.selections.direction = { template: tpl.id };
       if (Object.keys(keep).length) c.selections.direction.overrides = keep;
     },
+    // The numerals and the calendar moved to «Numbers, dates and currency»: say where they are now.
     after: function (ctx) {
-      var box = ctx.el('div', 'i-settings');
-      box.appendChild(
-        H.gallery.segment(ctx, {
-          key: 'direction.numerals.label',
-          items: NUMERALS,
-          attr: 'data-numerals',
-          pick: function (v) {
-            setAdjust(ctx, 'numerals', v);
-          }
-        })
-      );
-      box.appendChild(
-        H.gallery.segment(ctx, {
-          key: 'direction.calendar.label',
-          items: CALENDARS,
-          attr: 'data-calendar',
-          pick: function (v) {
-            setAdjust(ctx, 'calendar', v);
-          }
-        })
-      );
-      var ex = ctx.el('p', 'd-example');
-      ex.setAttribute('data-direction-example', 'true');
-      ex.setAttribute('lang', 'ar');
-      ex.setAttribute('dir', 'rtl');
-      box.appendChild(ex);
-      return box;
-    },
-    update: function (panel, ctx) {
-      var ext = ctx.identity.extensions;
-      Array.prototype.forEach.call(panel.querySelectorAll('[data-numerals]'), function (b) {
-        H.choice.mark(b, b.getAttribute('data-numerals') === ext.numerals);
-      });
-      Array.prototype.forEach.call(panel.querySelectorAll('[data-calendar]'), function (b) {
-        H.choice.mark(b, b.getAttribute('data-calendar') === ext.calendar);
-      });
-      var ex = panel.querySelector('[data-direction-example]');
-      var text = example(ext);
-      if (ex) ex.textContent = text;
+      var note = ctx.el('p', 'note');
+      note.setAttribute('data-direction-moved', '');
+      note.setAttribute('data-i18n', 'direction.moved');
+      note.textContent = ctx.t('direction.moved');
+      return note;
     }
   };
 })();

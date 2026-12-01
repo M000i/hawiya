@@ -179,7 +179,7 @@ test('modes: the default mode is a simple choice that the preview follows', asyn
   expect(errors).toEqual([]);
 });
 
-test('direction: language cards, numerals and calendar; numerals and calendar survive a language change', async ({
+test('direction: language cards only (numerals and calendar moved to the locale); older adjustments survive a language change', async ({
   page
 }) => {
   const errors = watchErrors(page);
@@ -187,26 +187,23 @@ test('direction: language cards, numerals and calendar; numerals and calendar su
   await page.goto(PAGE);
   await openPanel(page, 'direction', 3);
   const panel = page.locator('#g-panel-direction');
-  const ext = () => page.evaluate(() => window.Hawiya.state.identity().extensions);
-  const example = panel.locator('[data-direction-example]');
-  await expect(example).toContainText('1,234.5');
+  // The numerals and the calendar are no longer here: a note says where they went.
+  await expect(panel.locator('[data-numerals], [data-calendar], [data-direction-example]')).toHaveCount(0);
+  await expect(panel.locator('[data-direction-moved]')).toBeVisible();
 
-  await panel.locator('[data-numerals="arab"]').click();
-  await expect(panel.locator('[data-numerals="arab"]')).toHaveAttribute('aria-checked', 'true');
-  expect((await ext()).numerals).toBe('arab');
-  await expect(example).toContainText('١٬٢٣٤٫٥');
-  // The preview's Arabic numbers follow (the dashboard scene shows figures).
-  await page.locator('[data-preview-scene="dashboard"]').click();
-  expect(await page.evaluate(() => /[٠-٩]/.test(document.getElementById('preview').shadowRoot.textContent))).toBe(true);
-
-  const gregorian = await example.textContent();
-  await panel.locator('[data-calendar="islamic-umalqura"]').click();
-  expect((await ext()).calendar).toBe('islamic-umalqura');
-  await expect(example).not.toHaveText(gregorian);
-
+  // Older choices (made before the locale element) still adjust them in the direction: kept on a language change.
+  expect(
+    await page.evaluate(() =>
+      window.Hawiya.state.change((c) => {
+        delete c.selections.locale;
+        c.selections.direction.overrides = { numerals: 'arab', calendar: 'islamic-umalqura' };
+      })
+    )
+  ).toBe(true);
   await card(page, 'direction', 'direction-ltr').click();
   let id = await page.evaluate(() => window.Hawiya.state.identity());
   expect([id.project.language, id.project.direction]).toEqual(['en', 'ltr']);
+  expect([id.extensions.numerals, id.extensions.calendar]).toEqual(['arab', 'islamic-umalqura']);
   expect(await page.evaluate(() => window.Hawiya.state.choices().selections.direction)).toEqual({
     template: 'direction-ltr',
     overrides: { numerals: 'arab', calendar: 'islamic-umalqura' }
@@ -214,12 +211,8 @@ test('direction: language cards, numerals and calendar; numerals and calendar su
   await card(page, 'direction', 'direction-both').click();
   id = await page.evaluate(() => window.Hawiya.state.identity());
   expect([id.project.language, id.project.direction]).toEqual(['ar+en', 'both']);
-
-  // Back to the template's own values: the adjustments are dropped.
-  await panel.locator('[data-numerals="latn"]').click();
-  await panel.locator('[data-calendar="gregory"]').click();
-  expect(await page.evaluate(() => window.Hawiya.state.choices().selections.direction)).toEqual({
-    template: 'direction-both'
-  });
+  // The preview's Arabic numbers follow (the dashboard scene shows figures).
+  await page.locator('[data-preview-scene="dashboard"]').click();
+  expect(await page.evaluate(() => /[٠-٩]/.test(document.getElementById('preview').shadowRoot.textContent))).toBe(true);
   expect(errors).toEqual([]);
 });

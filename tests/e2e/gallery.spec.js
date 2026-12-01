@@ -68,7 +68,7 @@ async function setRange(locator, value) {
 test('detailed choice lists the ready identities and every element in the interface language', async ({ page }) => {
   await page.goto(PAGE);
   const labels = page.locator('#element-list .g-toggle-label');
-  await expect(labels).toHaveCount(16);
+  await expect(labels).toHaveCount(17);
   const keys = [
     'identities',
     'colors',
@@ -85,7 +85,8 @@ test('detailed choice lists the ready identities and every element in the interf
     'status',
     'motion',
     'inputs',
-    'alerts'
+    'alerts',
+    'locale'
   ];
   await expect(labels).toHaveText(keys.map((k) => ar[`element.${k}`]));
   await page.locator('#lang-toggle').click();

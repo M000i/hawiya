@@ -164,7 +164,7 @@ test('dashboard numbers use the identity digits in Arabic and Latin digits in En
   expect(await kpi()).toBe('48,250');
   await page.evaluate(() =>
     window.Hawiya.state.change((c) => {
-      c.selections.direction.overrides = { numerals: 'arab' };
+      c.selections.locale.overrides = { numerals: 'arab' }; // Eastern Arabic digits (the locale element)
     })
   );
   expect(await kpi()).toBe('٤٨٬٢٥٠');

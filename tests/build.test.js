@@ -61,7 +61,7 @@ test('drafts never reach the output; reviewed templates arrive unchanged', () =>
     for (const banned of ['radius-sharp', 'button-ghost', '"draft"', 'draft)'])
       assert.ok(!text.includes(banned), `${f} contains ${banned}`);
   }
-  assert.deepEqual(summary.totals, { published: 18, drafts: 2 });
+  assert.deepEqual(summary.totals, { published: 23, drafts: 2 });
   assert.deepEqual(summary.elements.radius, { published: 1, drafts: 1, file: true });
   assert.deepEqual(summary.elements.buttons, { published: 1, drafts: 1, file: true });
 });
@@ -83,8 +83,8 @@ test('one data file per element plus identities.js, starter.js and font-faces.js
     'font-faces.js'
   ].sort();
   assert.deepEqual(fs.readdirSync(out).sort(), expectedFiles);
-  // The first eleven elements, then the add-ons (status, motion, inputs, alerts), in the schema's order.
-  assert.deepEqual(builder.ELEMENTS.slice(11), ['status', 'motion', 'inputs', 'alerts']);
+  // The first eleven elements, then the add-ons (status, motion, inputs, alerts, locale), in the schema's order.
+  assert.deepEqual(builder.ELEMENTS.slice(11), ['status', 'motion', 'inputs', 'alerts', 'locale']);
   const data = loadData(out);
   assert.deepEqual(plain(data.templates.colors), []);
   assert.deepEqual(Object.keys(data.templates).sort(), builder.ELEMENTS.slice().sort());
@@ -103,8 +103,11 @@ test('starter.js holds exactly the templates the published identities use, per e
   const calm = readJson(path.join(FIXTURE, 'identities', 'calm.json'));
   const { MOTION } = require('../picker/js/core/resolve.js');
   for (const e of builder.ELEMENTS) {
-    // Motion: every level, since older choices name only their level (resolve.js, Motion).
-    const ids = e === 'motion' ? MOTION.map((l) => `motion-${l}`) : [calm.templates[e]];
+    // Motion: every level, since older choices name only their level (resolve.js, Motion). Locale: every template,
+    // since older choices take the one that holds their numerals and calendar (resolve.js, Locale).
+    const locales = readJson(path.join(FIXTURE, 'elements', 'locale.json')).map((t) => t.id);
+    const ids =
+      e === 'motion' ? MOTION.map((l) => `motion-${l}`) : e === 'locale' ? locales : [calm.templates[e]];
     assert.deepEqual(
       starter[e].map((t) => t.id),
       ids,
@@ -143,7 +146,7 @@ test('starter.js holds exactly the templates the published identities use, per e
 
 test('starter.js always holds each add-on default template (resolve.DEFAULTS), even when no ready identity uses it', () => {
   const { DEFAULTS } = require('../picker/js/core/resolve.js');
-  assert.deepEqual(Object.keys(DEFAULTS), ['status', 'motion', 'inputs', 'alerts']);
+  assert.deepEqual(Object.keys(DEFAULTS), ['status', 'motion', 'inputs', 'alerts', 'locale']);
   const lib = copyFixture();
   // A second reviewed status template that the ready identity uses instead of the default.
   const status = readJson(path.join(lib, 'elements', 'status.json'));
@@ -492,7 +495,7 @@ test('command line: counts printed, --dry-run writes nothing, problems exit 1, b
   let r = spawnSync(process.execPath, [TOOL, '--library', FIXTURE, '--out', out, '--dry-run'], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /radius\s+published\s+1\s+drafts left out\s+1/);
-  assert.match(r.stdout, /total: 18 templates published, 2 drafts left out; 1 identities published, 2 left out/);
+  assert.match(r.stdout, /total: 23 templates published, 2 drafts left out; 1 identities published, 2 left out/);
   assert.match(r.stdout, /left out uses-draft\.json: radius: "radius-sharp" is a draft/);
   assert.equal(fs.existsSync(out), false);
 

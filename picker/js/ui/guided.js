@@ -1,6 +1,6 @@
 /*
  * Guided mode (task 2.19, R-021 / R-022 / AC-15). Browser: loads after state.js, library.js, rules.js, match.js,
- * autofill.js and the element parts (settings.js).
+ * autofill.js and the element parts (settings.js, locale.js).
  *
  * Eight questions, one at a time and in this order: the overall character, the primary color, the font (only
  * those that support the project language), the corners, the density, the icons, the motion level, and the
@@ -176,19 +176,16 @@
     derive();
   }
 
-  function answerDirectionSetting(name, value) {
+  // The numerals and the calendar belong to the locale element now (elements/locale.js): the answer adjusts it, as its
+  // gallery does (an identity made before it takes the locale it was built with first).
+  function answerLocalePart(name, value) {
+    var part = H.galleryParts && H.galleryParts.locale;
+    if (!part || !H.library.find('locale', H.resolve.DEFAULTS.locale)) return;
     H.state.change(
       function (c) {
-        var s = c.selections.direction;
-        var tpl = H.library.find('direction', s.template);
-        var own = tpl && tpl.extras ? tpl.extras[name] : null;
-        var ov = s.overrides || {};
-        if (value === own) delete ov[name];
-        else ov[name] = value;
-        if (Object.keys(ov).length) s.overrides = ov;
-        else delete s.overrides;
+        part.setPart(c, name, value, H.state.identity());
       },
-      ['direction']
+      ['locale']
     );
   }
 
@@ -304,7 +301,7 @@
           { key: 'direction.numerals.label' },
           NUMERALS.map(function (n) {
             return option(t(n.key), 'data-guided-numerals', n.id, function (v) {
-              answerDirectionSetting('numerals', v);
+              answerLocalePart('numerals', v);
             });
           })
         )
@@ -314,7 +311,7 @@
           { key: 'direction.calendar.label' },
           CALENDARS.map(function (n) {
             return option(t(n.key), 'data-guided-calendar', n.id, function (v) {
-              answerDirectionSetting('calendar', v);
+              answerLocalePart('calendar', v);
             });
           })
         )

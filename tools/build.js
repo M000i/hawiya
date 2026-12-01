@@ -451,7 +451,8 @@ function renderFile(kind, key, list) {
 
 // The templates the published ready identities use, per element, in the element file's order (task 2.9), plus each
 // add-on's default template (resolve.DEFAULTS), which a draft or saved identity from before the add-on is built with,
-// and every "motion-<level>" (such an identity names its level: resolve.js, Motion).
+// and every "motion-<level>" (such an identity names its level: resolve.js, Motion), and every locale template (an
+// identity made before the locale element takes the one that holds its numerals and calendar: resolve.js, Locale).
 // The page starts with these only; an element's full file loads when its gallery is first opened.
 function starter(data) {
   const out = {};
@@ -459,6 +460,8 @@ function starter(data) {
     const used = new Set(data.identities.map((i) => i.templates[e]));
     if (Object.prototype.hasOwnProperty.call(DEFAULTS, e)) used.add(DEFAULTS[e]);
     if (e === 'motion') for (const level of MOTION) used.add(`motion-${level}`);
+    // Older choices are built with the locale template that holds their numerals and calendar (any of them).
+    if (e === 'locale') for (const t of data.templates[e]) used.add(t.id);
     out[e] = data.templates[e].filter((t) => used.has(t.id));
   }
   return out;

@@ -20266,5 +20266,307 @@
         "reviewedAt": "2026-12-01"
       }
     }
+  ],
+  "locale": [
+    {
+      "id": "locale-sa-modern",
+      "element": "locale",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0633\u0639\u0648\u062f\u064a \u062d\u062f\u064a\u062b",
+        "en": "Saudi modern"
+      },
+      "tags": [
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0,
+        "intensity": 0
+      },
+      "tokens": {
+        "locale": {
+          "numerals": {
+            "$value": "latn"
+          },
+          "calendar": {
+            "$value": "gregory"
+          },
+          "currency": {
+            "$value": "symbol"
+          },
+          "phone": {
+            "$value": "intl"
+          },
+          "address": {
+            "$value": "short"
+          }
+        }
+      },
+      "extras": {
+        "sources": [
+          "sama"
+        ]
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "locale-sa-official",
+      "element": "locale",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0633\u0639\u0648\u062f\u064a \u0631\u0633\u0645\u064a",
+        "en": "Saudi official"
+      },
+      "tags": [
+        "corporate"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0,
+        "intensity": 0
+      },
+      "tokens": {
+        "locale": {
+          "numerals": {
+            "$value": "arab"
+          },
+          "calendar": {
+            "$value": "both"
+          },
+          "currency": {
+            "$value": "symbol"
+          },
+          "phone": {
+            "$value": "local"
+          },
+          "address": {
+            "$value": "full"
+          }
+        }
+      },
+      "extras": {
+        "sources": [
+          "sama"
+        ]
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "locale-sa-classic",
+      "element": "locale",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0633\u0639\u0648\u062f\u064a \u062a\u0642\u0644\u064a\u062f\u064a",
+        "en": "Saudi classic"
+      },
+      "tags": [
+        "editorial"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0,
+        "intensity": 0
+      },
+      "tokens": {
+        "locale": {
+          "numerals": {
+            "$value": "arab"
+          },
+          "calendar": {
+            "$value": "islamic-umalqura"
+          },
+          "currency": {
+            "$value": "abbr"
+          },
+          "phone": {
+            "$value": "local"
+          },
+          "address": {
+            "$value": "full"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "locale-gulf",
+      "element": "locale",
+      "kind": "setting",
+      "name": {
+        "ar": "\u062e\u0644\u064a\u062c\u064a \u0639\u0627\u0645",
+        "en": "Gulf general"
+      },
+      "tags": [
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0,
+        "intensity": 0
+      },
+      "tokens": {
+        "locale": {
+          "numerals": {
+            "$value": "latn"
+          },
+          "calendar": {
+            "$value": "gregory"
+          },
+          "currency": {
+            "$value": "code"
+          },
+          "phone": {
+            "$value": "intl"
+          },
+          "address": {
+            "$value": "full"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "locale-arab",
+      "element": "locale",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0639\u0631\u0628\u064a \u0639\u0627\u0645",
+        "en": "Arab general"
+      },
+      "tags": [
+        "editorial"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0,
+        "intensity": 0
+      },
+      "tokens": {
+        "locale": {
+          "numerals": {
+            "$value": "arab"
+          },
+          "calendar": {
+            "$value": "gregory"
+          },
+          "currency": {
+            "$value": "word"
+          },
+          "phone": {
+            "$value": "local"
+          },
+          "address": {
+            "$value": "full"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    }
   ]
 });

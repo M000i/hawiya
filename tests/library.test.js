@@ -68,10 +68,11 @@ test('the published library: every template reviewed (about 250 or more), no dra
     'no ready identity left out of the page'
   );
   assert.equal(sel.data.identities.length, 45);
-  // The two first identities differ in most choices, so they show the range of the library.
+  // The two first identities differ in most choices, so they show the range of the library. (The locale, numbers,
+  // dates and currency, is not a style: every ready identity keeps the default's, the numbers it had before.)
   const a = sel.data.identities.find((i) => i.id === 'calm-corporate');
   const b = sel.data.identities.find((i) => i.id === 'warm-friendly');
-  const same = build.ELEMENTS.filter((e) => a.templates[e] === b.templates[e]);
+  const same = build.ELEMENTS.filter((e) => e !== 'locale' && a.templates[e] === b.templates[e]);
   assert.ok(same.length <= 2, `identities share ${same.join(', ')}`);
 });
 
@@ -84,9 +85,14 @@ test('every template names a recorded source with an allowed license', () => {
     assert.ok(!ids.has(s.id), `duplicate source ${s.id}`);
     ids.add(s.id);
     assert.ok(allowed.has(s.license), `${s.name}: ${s.license} is not allowed`);
-    // Its own repository, or its Figma Community page for a set published only there (Solar, Basil).
-    assert.match(s.url, /^https:\/\/(github\.com|www\.figma\.com\/community\/file)\/[^\s]+$/);
-    assert.match(s.licenseFile, /^https:\/\/(github\.com|www\.figma\.com\/community\/file)\/[^\s]+$/);
+    // Its own repository, or its Figma Community page for a set published only there (Solar, Basil); the riyal sign,
+    // the guideline page of the Saudi Central Bank, which publishes it (add-ons batch 2).
+    const home =
+      s.id === 'sama'
+        ? /^https:\/\/www\.sama\.gov\.sa\/[^\s]+$/
+        : /^https:\/\/(github\.com|www\.figma\.com\/community\/file)\/[^\s]+$/;
+    assert.match(s.url, home);
+    assert.match(s.licenseFile, home);
     assert.match(s.licenseReadAt, /^\d{4}-\d{2}-\d{2}$/);
     assert.ok(!forbidden.some((f) => s.name.toLowerCase().includes(f)), `${s.name} is forbidden`);
   }

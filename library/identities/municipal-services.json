@@ -35,6 +35,7 @@
     "status": "status-classic",
     "motion": "motion-subtle",
     "inputs": "input-filled",
-    "alerts": "alert-banner"
+    "alerts": "alert-banner",
+    "locale": "locale-sa-modern"
   }
 }

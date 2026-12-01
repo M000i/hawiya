@@ -132,9 +132,11 @@ test('the project language decides which fonts show, and sets the identity langu
   id = await page.evaluate(() => window.Hawiya.state.identity());
   expect([id.project.language, id.project.direction]).toEqual(['ar+en', 'both']);
 
-  // Numerals and calendar adjustments of the direction survive a change of project language.
+  // Numerals and calendar adjustments of the direction (older choices, made before the locale element held them)
+  // survive a change of project language.
   await page.evaluate(() =>
     window.Hawiya.state.change((c) => {
+      delete c.selections.locale;
       c.selections.direction.overrides = { numerals: 'arab' };
     })
   );

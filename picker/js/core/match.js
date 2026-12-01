@@ -6,7 +6,7 @@
  *     { roundness, density, intensity } (each a number or null) }
  *     What the other choices say about the identity: the tags of the templates chosen for every OTHER element
  *     (settings such as mode and direction excluded, and the add-on elements in ADDONS: status, motion, inputs,
- *     alerts, which do not vote for now, so the older elements' suggestions stay as they were; weight = how many
+ *     alerts, locale, which do not vote for now, so the older elements' suggestions stay as they were; weight = how many
  *     of them carry the tag) and the mean of
  *     their three values; plus the session's tags (what the user asked for, R-033). The element being scored is
  *     left out, so its own current choice does not vote for itself. A value of 0 means "not applicable" in the
@@ -33,7 +33,7 @@
 
   var METRICS = ['roundness', 'density', 'intensity'];
   // Elements added after the first eleven: they say nothing about the other elements' style (for now).
-  var ADDONS = ['status', 'motion', 'inputs', 'alerts'];
+  var ADDONS = ['status', 'motion', 'inputs', 'alerts', 'locale'];
   var TAGS_SHARE = 0.6;
 
   function applicable(v) {

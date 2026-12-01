@@ -409,9 +409,34 @@
           ]
         },
         "calendar": {
+          "description": "both = the Hijri (Umm al-Qura) date with the Gregorian one after it.",
           "enum": [
             "gregory",
-            "islamic-umalqura"
+            "islamic-umalqura",
+            "both"
+          ]
+        },
+        "currency": {
+          "description": "Optional (written by the picker from its locale template): how money is written. symbol = the Saudi riyal sign (SAMA's SVG), abbr = ر.س, code = SAR, word = ريال; English pages write SAR for abbr, code and word.",
+          "enum": [
+            "symbol",
+            "abbr",
+            "code",
+            "word"
+          ]
+        },
+        "phone": {
+          "description": "Optional (locale template): local = 050 123 4567, intl = +966 50 123 4567; always left to right.",
+          "enum": [
+            "local",
+            "intl"
+          ]
+        },
+        "address": {
+          "description": "Optional (locale template): the Saudi national address, short = the short code (4 letters + 4 digits), full = building number, street, district, city, postal code and additional number.",
+          "enum": [
+            "short",
+            "full"
           ]
         },
         "rtl": {
@@ -672,7 +697,8 @@
         "status",
         "motion",
         "inputs",
-        "alerts"
+        "alerts",
+        "locale"
       ]
     },
     "motionDuration": {

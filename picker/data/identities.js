@@ -49,7 +49,8 @@
       "status": "status-vivid",
       "motion": "motion-medium",
       "inputs": "input-raised",
-      "alerts": "alert-floating"
+      "alerts": "alert-floating",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -89,7 +90,8 @@
       "status": "status-earthy",
       "motion": "motion-subtle",
       "inputs": "input-underline",
-      "alerts": "alert-line"
+      "alerts": "alert-line",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -130,7 +132,8 @@
       "status": "status-earthy",
       "motion": "motion-subtle",
       "inputs": "input-outline",
-      "alerts": "alert-edge"
+      "alerts": "alert-edge",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -168,7 +171,8 @@
       "status": "status-vivid",
       "motion": "motion-medium",
       "inputs": "input-bold",
-      "alerts": "alert-bold"
+      "alerts": "alert-bold",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -208,7 +212,8 @@
       "status": "status-bright",
       "motion": "motion-strong",
       "inputs": "input-pill",
-      "alerts": "alert-pill"
+      "alerts": "alert-pill",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -248,7 +253,8 @@
       "status": "status-vivid",
       "motion": "motion-none",
       "inputs": "input-bold",
-      "alerts": "alert-bold"
+      "alerts": "alert-bold",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -287,7 +293,8 @@
       "status": "status-bright",
       "motion": "motion-medium",
       "inputs": "input-minimal",
-      "alerts": "alert-banner"
+      "alerts": "alert-banner",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -329,7 +336,8 @@
       "status": "status-classic",
       "motion": "motion-subtle",
       "inputs": "input-outline",
-      "alerts": "alert-edge"
+      "alerts": "alert-edge",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -368,7 +376,8 @@
       "status": "status-bright",
       "motion": "motion-strong",
       "inputs": "input-pill",
-      "alerts": "alert-pill"
+      "alerts": "alert-pill",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -410,7 +419,8 @@
       "status": "status-earthy",
       "motion": "motion-subtle",
       "inputs": "input-underline",
-      "alerts": "alert-line"
+      "alerts": "alert-line",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -449,7 +459,8 @@
       "status": "status-deep",
       "motion": "motion-subtle",
       "inputs": "input-outline",
-      "alerts": "alert-banner"
+      "alerts": "alert-banner",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -489,7 +500,8 @@
       "status": "status-soft",
       "motion": "motion-subtle",
       "inputs": "input-soft",
-      "alerts": "alert-outline"
+      "alerts": "alert-outline",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -529,7 +541,8 @@
       "status": "status-classic",
       "motion": "motion-subtle",
       "inputs": "input-outline",
-      "alerts": "alert-minimal"
+      "alerts": "alert-minimal",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -569,7 +582,8 @@
       "status": "status-earthy",
       "motion": "motion-subtle",
       "inputs": "input-soft",
-      "alerts": "alert-edge"
+      "alerts": "alert-edge",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -607,7 +621,8 @@
       "status": "status-classic",
       "motion": "motion-subtle",
       "inputs": "input-underline",
-      "alerts": "alert-banner"
+      "alerts": "alert-banner",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -646,7 +661,8 @@
       "status": "status-cool",
       "motion": "motion-medium",
       "inputs": "input-minimal",
-      "alerts": "alert-edge"
+      "alerts": "alert-edge",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -685,7 +701,8 @@
       "status": "status-earthy",
       "motion": "motion-subtle",
       "inputs": "input-roomy",
-      "alerts": "alert-floating"
+      "alerts": "alert-floating",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -725,7 +742,8 @@
       "status": "status-cool",
       "motion": "motion-subtle",
       "inputs": "input-minimal",
-      "alerts": "alert-minimal"
+      "alerts": "alert-minimal",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -766,7 +784,8 @@
       "status": "status-earthy",
       "motion": "motion-subtle",
       "inputs": "input-soft",
-      "alerts": "alert-edge"
+      "alerts": "alert-edge",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -806,7 +825,8 @@
       "status": "status-classic",
       "motion": "motion-subtle",
       "inputs": "input-underline",
-      "alerts": "alert-line"
+      "alerts": "alert-line",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -846,7 +866,8 @@
       "status": "status-vivid",
       "motion": "motion-medium",
       "inputs": "input-pill",
-      "alerts": "alert-pill"
+      "alerts": "alert-pill",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -886,7 +907,8 @@
       "status": "status-cool",
       "motion": "motion-subtle",
       "inputs": "input-filled",
-      "alerts": "alert-card"
+      "alerts": "alert-card",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -926,7 +948,8 @@
       "status": "status-soft",
       "motion": "motion-subtle",
       "inputs": "input-soft",
-      "alerts": "alert-outline"
+      "alerts": "alert-outline",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -965,7 +988,8 @@
       "status": "status-bright",
       "motion": "motion-medium",
       "inputs": "input-filled",
-      "alerts": "alert-card"
+      "alerts": "alert-card",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -1006,7 +1030,8 @@
       "status": "status-classic",
       "motion": "motion-subtle",
       "inputs": "input-outline",
-      "alerts": "alert-banner"
+      "alerts": "alert-banner",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -1046,7 +1071,8 @@
       "status": "status-earthy",
       "motion": "motion-subtle",
       "inputs": "input-soft",
-      "alerts": "alert-outline"
+      "alerts": "alert-outline",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -1086,7 +1112,8 @@
       "status": "status-deep",
       "motion": "motion-subtle",
       "inputs": "input-outline",
-      "alerts": "alert-edge"
+      "alerts": "alert-edge",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -1125,7 +1152,8 @@
       "status": "status-classic",
       "motion": "motion-subtle",
       "inputs": "input-underline",
-      "alerts": "alert-minimal"
+      "alerts": "alert-minimal",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -1163,7 +1191,8 @@
       "status": "status-deep",
       "motion": "motion-subtle",
       "inputs": "input-underline",
-      "alerts": "alert-edge"
+      "alerts": "alert-edge",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -1204,7 +1233,8 @@
       "status": "status-deep",
       "motion": "motion-subtle",
       "inputs": "input-roomy",
-      "alerts": "alert-line"
+      "alerts": "alert-line",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -1243,7 +1273,8 @@
       "status": "status-classic",
       "motion": "motion-subtle",
       "inputs": "input-outline",
-      "alerts": "alert-banner"
+      "alerts": "alert-banner",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -1283,7 +1314,8 @@
       "status": "status-classic",
       "motion": "motion-subtle",
       "inputs": "input-minimal",
-      "alerts": "alert-minimal"
+      "alerts": "alert-minimal",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -1323,7 +1355,8 @@
       "status": "status-classic",
       "motion": "motion-subtle",
       "inputs": "input-filled",
-      "alerts": "alert-banner"
+      "alerts": "alert-banner",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -1362,7 +1395,8 @@
       "status": "status-deep",
       "motion": "motion-subtle",
       "inputs": "input-roomy",
-      "alerts": "alert-floating"
+      "alerts": "alert-floating",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -1401,7 +1435,8 @@
       "status": "status-soft",
       "motion": "motion-medium",
       "inputs": "input-pill",
-      "alerts": "alert-pill"
+      "alerts": "alert-pill",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -1442,7 +1477,8 @@
       "status": "status-bright",
       "motion": "motion-strong",
       "inputs": "input-pill",
-      "alerts": "alert-pill"
+      "alerts": "alert-pill",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -1482,7 +1518,8 @@
       "status": "status-vivid",
       "motion": "motion-medium",
       "inputs": "input-raised",
-      "alerts": "alert-card"
+      "alerts": "alert-card",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -1521,7 +1558,8 @@
       "status": "status-deep",
       "motion": "motion-subtle",
       "inputs": "input-roomy",
-      "alerts": "alert-line"
+      "alerts": "alert-line",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -1561,7 +1599,8 @@
       "status": "status-soft",
       "motion": "motion-medium",
       "inputs": "input-raised",
-      "alerts": "alert-card"
+      "alerts": "alert-card",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -1603,7 +1642,8 @@
       "status": "status-classic",
       "motion": "motion-subtle",
       "inputs": "input-minimal",
-      "alerts": "alert-outline"
+      "alerts": "alert-outline",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -1643,7 +1683,8 @@
       "status": "status-classic",
       "motion": "motion-subtle",
       "inputs": "input-minimal",
-      "alerts": "alert-edge"
+      "alerts": "alert-edge",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -1683,7 +1724,8 @@
       "status": "status-classic",
       "motion": "motion-subtle",
       "inputs": "input-outline",
-      "alerts": "alert-card"
+      "alerts": "alert-card",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -1725,7 +1767,8 @@
       "status": "status-soft",
       "motion": "motion-subtle",
       "inputs": "input-soft",
-      "alerts": "alert-floating"
+      "alerts": "alert-floating",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -1764,7 +1807,8 @@
       "status": "status-soft",
       "motion": "motion-subtle",
       "inputs": "input-filled",
-      "alerts": "alert-floating"
+      "alerts": "alert-floating",
+      "locale": "locale-sa-modern"
     }
   },
   {
@@ -1804,7 +1848,8 @@
       "status": "status-soft",
       "motion": "motion-subtle",
       "inputs": "input-soft",
-      "alerts": "alert-floating"
+      "alerts": "alert-floating",
+      "locale": "locale-sa-modern"
     }
   }
 ]);

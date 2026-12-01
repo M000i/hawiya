@@ -33,6 +33,7 @@
     "status": "status-vivid",
     "motion": "motion-medium",
     "inputs": "input-bold",
-    "alerts": "alert-bold"
+    "alerts": "alert-bold",
+    "locale": "locale-sa-modern"
   }
 }

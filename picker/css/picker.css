@@ -1390,8 +1390,60 @@
     border-radius: var(--pk-radius-full);
   }
 
-  .d-example {
+  /* Numbers, dates and currency (elements/locale.js): each card a price, a date and a phone as Arabic text writes
+     them; each part's row ends with its live sample; the mirror pairs show an icon as each direction draws it. */
+  #g-panel-locale .g-cards {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+  }
+
+  .lc-sample {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--pk-space-0-5);
+    font-size: var(--pk-font-size-sm);
+    text-align: start;
+  }
+
+  .lc-line {
+    display: block;
+  }
+
+  .lc-live {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--pk-space-1);
     margin: 0;
+    font-size: var(--pk-font-size-base);
+  }
+
+  .lc-label {
+    color: var(--pk-color-muted-text);
+  }
+
+  .lc-group {
+    margin: 0;
+    font-size: var(--pk-font-size-sm);
+    color: var(--pk-color-muted-text);
+  }
+
+  .lc-pairs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--pk-space-2) var(--pk-space-3);
+  }
+
+  .lc-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--pk-space-1);
+    font-size: var(--pk-font-size-sm);
+  }
+
+  .lc-side {
+    display: inline-flex;
+    padding: var(--pk-space-0-5);
+    border: var(--pk-border-hairline) solid var(--pk-color-border);
+    border-radius: var(--pk-radius-sm);
     font-size: var(--pk-font-size-base);
   }
 

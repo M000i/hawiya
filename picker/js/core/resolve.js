@@ -9,7 +9,7 @@
  *   choices = {
  *     name: string,                                    the identity's display name
  *     selections: { <element>: { template: id, overrides?: { key: value } } }   every element; an add-on element
- *                                                      (DEFAULTS: status, motion, inputs, alerts) may be left out
+ *                                                      (DEFAULTS: status, motion, inputs, alerts, locale) may be left out
  *     project?: { type?: 'web-app' | ..., contrast?: 'AA' | 'AAA' },            defaults web-app, AA
  *                                                      (mobile-app, desktop-app, browser-extension: owner's request, 2026-11-30)
  *     motion?: 'none' | 'subtle' | 'medium' | 'strong',                        the level, as written before the
@@ -27,7 +27,9 @@
  *   shadows     strength                         0 .. 2: every layer's opacity × strength (capped at 1, 2 decimals, half up)
  *   icons       fill (outline|filled|duotone), container (none|circle|square|rounded)
  *   spacing     unit                             integer 2 .. 8 (the template's scale is resized to it)
- *   direction   numerals (latn|arab), calendar (gregory|islamic-umalqura)
+ *   direction   numerals (latn|arab), calendar (gregory|islamic-umalqura)    (older choices; now the locale's)
+ *   locale      numerals (latn|arab), calendar (gregory|islamic-umalqura|both), currency (symbol|abbr|code|word),
+ *               phone (local|intl), address (short|full)
  *
  * Add-on elements (added after the first eleven) have a default template (DEFAULTS). An add-on whose key is absent
  * from the selections gets it, is written into the identity's selections and is added to autoFilled, so choices and
@@ -48,6 +50,14 @@
  * Inputs and alerts (add-ons, composite like buttons and cards): their template ids go to
  * extensions.components.input and .alert, and the preview draws their recipes. Their defaults ("input-outline",
  * "alert-edge") hold the look the preview's form fields and toasts had before.
+ *
+ * Locale (add-on, a setting: numbers, dates and currency): the template's five parts (tokens.locale.numerals,
+ * calendar, currency, phone, address), each adjustable, become extensions.numerals and .calendar (as before) and the
+ * optional extensions.currency, .phone and .address. Choices made before the element have no selections.locale: they
+ * keep the numerals and calendar the direction gives (its template and adjustments), take the locale template that
+ * holds them (legacyLocale: the default when it does, else the first that does, else the default with adjustments),
+ * filled automatically, and gain none of the three new parts, so their exports stay byte for byte. With a chosen
+ * locale, an older adjustment of the direction's numerals or calendar must agree with it, or the choices are refused.
  *
  * The language and direction come from the direction template; colors are derived by modes.derive (both
  * modes, text at the project's contrast level); the type scale by scale.generate. The result is checked with the identity checker before it
@@ -83,15 +93,26 @@
     'status',
     'motion',
     'inputs',
-    'alerts'
+    'alerts',
+    'locale'
   ];
   // The default template of each add-on element, used when the choices do not name the element at all.
   var DEFAULTS = {
     status: 'status-classic',
     motion: 'motion-subtle',
     inputs: 'input-outline',
-    alerts: 'alert-edge'
+    alerts: 'alert-edge',
+    locale: 'locale-sa-modern'
   };
+  // The locale element's parts (add-ons batch 2) and their values; numerals and calendar were the direction's.
+  var LOCALE = {
+    numerals: ['latn', 'arab'],
+    calendar: ['gregory', 'islamic-umalqura', 'both'],
+    currency: ['symbol', 'abbr', 'code', 'word'],
+    phone: ['local', 'intl'],
+    address: ['short', 'full']
+  };
+  var LOCALE_PARTS = ['numerals', 'calendar', 'currency', 'phone', 'address'];
   var STATUS = ['success', 'warning', 'danger', 'info'];
   var GENERIC = ['system-ui', 'sans-serif', 'serif', 'monospace', 'ui-sans-serif', 'ui-serif', 'ui-monospace'];
   var FONT_KEYS = ['arabic', 'latin', 'numeralsFont', 'headingArabic', 'headingLatin']; // a fonts template's families
@@ -176,6 +197,13 @@
     direction: {
       numerals: [oneOf(['latn', 'arab']), 'latn or arab'],
       calendar: [oneOf(['gregory', 'islamic-umalqura']), 'gregory or islamic-umalqura']
+    },
+    locale: {
+      numerals: [oneOf(LOCALE.numerals), LOCALE.numerals.join(' or ')],
+      calendar: [oneOf(LOCALE.calendar), 'gregory, islamic-umalqura or both'],
+      currency: [oneOf(LOCALE.currency), 'symbol, abbr, code or word'],
+      phone: [oneOf(LOCALE.phone), 'local or intl'],
+      address: [oneOf(LOCALE.address), 'short or full']
     }
   };
 
@@ -374,6 +402,47 @@
     return out;
   }
 
+  // A locale template's own value for one part (tokens.locale.<part>.$value), or undefined.
+  function localeOwn(t, part) {
+    var l = t && t.tokens && t.tokens.locale;
+    return l && l[part] && typeof l[part] === 'object' ? l[part].$value : undefined;
+  }
+
+  // The locale choice of an identity made before the element, from its numerals and calendar (the direction's): the
+  // default template when it holds both, else the first template in the library's order that does, else the default
+  // with adjustments carrying them. Its other parts are never written for such an identity (see Locale above).
+  function legacyLocale(list, numerals, calendar) {
+    var ordered = (list || []).filter(function (t) {
+      return t.id === DEFAULTS.locale;
+    });
+    (list || []).forEach(function (t) {
+      if (t.id !== DEFAULTS.locale) ordered.push(t);
+    });
+    for (var i = 0; i < ordered.length; i++) {
+      if (localeOwn(ordered[i], 'numerals') === numerals && localeOwn(ordered[i], 'calendar') === calendar)
+        return { template: ordered[i].id };
+    }
+    var s = { template: DEFAULTS.locale };
+    var def = ordered[0] && ordered[0].id === DEFAULTS.locale ? ordered[0] : null;
+    var ov = {};
+    if (LOCALE.numerals.indexOf(numerals) !== -1 && localeOwn(def, 'numerals') !== numerals) ov.numerals = numerals;
+    if (LOCALE.calendar.indexOf(calendar) !== -1 && localeOwn(def, 'calendar') !== calendar) ov.calendar = calendar;
+    if (Object.keys(ov).length) s.overrides = ov;
+    return s;
+  }
+
+  // A chosen locale template's five parts, each adjusted or the template's own; a value it cannot hold is refused.
+  function localeParts(t, ov, problems) {
+    var out = {};
+    LOCALE_PARTS.forEach(function (p) {
+      var v = hasOwn(ov, p) ? ov[p] : localeOwn(t, p);
+      if (LOCALE[p].indexOf(v) === -1)
+        problems.push('locale: the template has no ' + p + ' (tokens.locale.' + p + ': ' + LOCALE[p].join(', ') + ')');
+      else out[p] = v;
+    });
+    return out;
+  }
+
   // The choices' list, plus the add-ons that took their default (each once, in element order).
   function autoFilled(given, defaulted) {
     if (given !== undefined && !Array.isArray(given)) return given; // the identity checker names it
@@ -465,6 +534,7 @@
     var O = {};
     var selections = {};
     var defaulted = [];
+    var localeLegacy = false;
     ELEMENTS.forEach(function (element) {
       var s = sel[element];
       // An add-on the choices do not name at all (made before it existed): its default, filled automatically.
@@ -472,6 +542,16 @@
         // Motion: the level the choices name (written before the element existed), else the default.
         var legacy = element === 'motion' && MOTION.indexOf(motion) !== -1 ? 'motion-' + motion : null;
         s = { template: legacy || DEFAULTS[element] };
+        // Locale: the template that holds the numerals and calendar the direction gives (as before the element).
+        if (element === 'locale' && T.direction) {
+          var dx0 = T.direction.extras || {};
+          s = legacyLocale(
+            lib.templates.locale,
+            O.direction.numerals || dx0.numerals,
+            O.direction.calendar || dx0.calendar
+          );
+          localeLegacy = true;
+        }
         defaulted.push(element);
       }
       if (!s || typeof s !== 'object' || typeof s.template !== 'string') {
@@ -560,6 +640,30 @@
       );
     var motionValues = motionSpec(T.motion, problems);
 
+    // Numbers, dates and currency: an identity made before the locale element keeps the direction's numerals and
+    // calendar, and gains none of the new parts (its files stay as they were); a chosen locale gives all five. An
+    // older adjustment of the direction's numerals or calendar must then agree with it.
+    var numerals = O.direction.numerals || dx.numerals;
+    var calendar = O.direction.calendar || dx.calendar;
+    var loc = null;
+    if (!localeLegacy) {
+      loc = localeParts(T.locale, O.locale, problems);
+      ['numerals', 'calendar'].forEach(function (p) {
+        if (hasOwn(O.direction, p) && hasOwn(loc, p) && O.direction[p] !== loc[p])
+          problems.push(
+            'direction.' +
+              p +
+              ' says "' +
+              O.direction[p] +
+              '" but the locale says "' +
+              loc[p] +
+              '" (choose it in the locale)'
+          );
+      });
+      numerals = loc.numerals;
+      calendar = loc.calendar;
+    }
+
     var identity = {
       schemaVersion: 1,
       name: choices.name,
@@ -582,8 +686,8 @@
         components: { button: T.buttons.id, card: T.cards.id, input: T.inputs.id, alert: T.alerts.id },
         motion: motionLevel,
         motionSpec: motionValues,
-        numerals: O.direction.numerals || dx.numerals,
-        calendar: O.direction.calendar || dx.calendar,
+        numerals: numerals,
+        calendar: calendar,
         rtl: {
           logicalProperties: true,
           mirror: Array.isArray(dx.mirror) ? dx.mirror.slice() : dx.mirror,
@@ -599,6 +703,16 @@
           : choices.leaveToAI
     };
     if (problems.length) throw ResolveError(problems);
+    // The three new parts sit after the calendar (the identity schema's order), only for a chosen locale.
+    if (loc) {
+      var ext = identity.extensions;
+      var rtl = ext.rtl;
+      delete ext.rtl;
+      ext.currency = loc.currency;
+      ext.phone = loc.phone;
+      ext.address = loc.address;
+      ext.rtl = rtl;
+    }
 
     // The returned identity always passes the identity checker (what the save servers also run).
     var verdict = validate.check('identity', identity);
@@ -624,6 +738,9 @@
       var spec = motionSpec(template || {}, problems);
       return { spec: spec, problems: problems };
     },
-    OVERRIDES: Object.keys(OVERRIDES)
+    OVERRIDES: Object.keys(OVERRIDES),
+    LOCALE: JSON.parse(JSON.stringify(LOCALE)),
+    // The locale choice an identity made before the element is built with (its numerals and calendar).
+    legacyLocale: legacyLocale
   };
 });

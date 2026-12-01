@@ -35,6 +35,7 @@
     "status": "status-vivid",
     "motion": "motion-medium",
     "inputs": "input-pill",
-    "alerts": "alert-pill"
+    "alerts": "alert-pill",
+    "locale": "locale-sa-modern"
   }
 }

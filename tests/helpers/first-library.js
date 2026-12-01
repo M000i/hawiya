@@ -32,7 +32,9 @@ const FIRST = {
   status: ['status-classic', 'status-soft'],
   motion: ['motion-none', 'motion-subtle', 'motion-medium', 'motion-strong'],
   inputs: ['input-outline', 'input-soft'],
-  alerts: ['alert-edge', 'alert-floating']
+  alerts: ['alert-edge', 'alert-floating'],
+  // Every locale template: older choices take the one that holds their numerals and calendar (resolve.js, Locale).
+  locale: ['locale-sa-modern', 'locale-sa-official', 'locale-sa-classic', 'locale-gulf', 'locale-arab']
 };
 const FIRST_IDENTITIES = ['calm-corporate', 'warm-friendly'];
 

@@ -1039,5 +1039,18 @@
     "fonts": [
       "Space Mono"
     ]
+  },
+  {
+    "id": "sama",
+    "name": "Saudi Riyal Symbol (SAMA)",
+    "url": "https://www.sama.gov.sa/en-US/Currency/SRS/Pages/Guideline.aspx",
+    "license": "LicenseRef-SAMA-Riyal-Symbol",
+    "licenseFile": "https://www.sama.gov.sa/en-US/Currency/SRS/Pages/Guideline.aspx",
+    "licenseReadAt": "2026-12-02",
+    "copyright": [
+      "The Saudi riyal symbol, published by the Saudi Central Bank (SAMA)"
+    ],
+    "use": "The official Saudi riyal symbol (SAMA's SVG, unchanged: references/sama/Saudi_Riyal_Symbol.svg), drawn in the locale gallery, the preview and the exported DESIGN.md when the currency is the symbol.",
+    "note": "The file came from https://www.sama.gov.sa/ar-sa/Currency/Documents/Saudi_Riyal_Symbol-2.svg, linked from the guideline page. It has no open-source license; the license id here stands for SAMA's own usage guideline."
   }
 ]

@@ -142,7 +142,9 @@ test('eight questions in order build a complete identity with motion, numerals a
     spacing: 'spacing-airy',
     icons: 'icons-phosphor-bold',
     motion: 'motion-strong', // the motion answer is the motion element's choice (add-ons batch 1)
-    direction: 'direction-both'
+    direction: 'direction-both',
+    // The numerals and calendar answers adjust the locale element (add-ons batch 2).
+    locale: 'locale-sa-modern'
   };
   for (const [e, id] of Object.entries(answered)) expect(s.id.selections[e].template).toBe(id);
   // The rest was derived, and says so.

@@ -339,7 +339,7 @@ test('what was picked survives a new identity and the language; numbers use the 
   await expect(k(page, 'kpi-1')).toHaveAttribute('aria-pressed', 'true');
   await page.evaluate(() =>
     window.Hawiya.state.change((c) => {
-      c.selections.direction.overrides = { numerals: 'arab' };
+      c.selections.locale.overrides = { numerals: 'arab' }; // Eastern Arabic digits (the locale element)
     })
   );
   await expect(kpi(page, 1)).toHaveText(/[٠-٩]/);
