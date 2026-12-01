@@ -17,6 +17,9 @@
  *   - Sign in: email, password with show/hide, «remember me», «forgot your password?» (a reset view, then «link
  *     sent»), messages for empty or wrong fields, a wait, then success.
  *
+ * The text fields, the lists' keys and the date key are drawn by the identity's form fields template (ctx.input and
+ * the recipe's .hw-input class, picker/js/ui/preview.js); the toast by its alerts template (ctx.alert).
+ *
  * Sample content in both preview languages (not the tool's interface text). Text-only DOM, logical properties,
  * only the identity's CSS variables. What the user types stays in the scene's state (picker/js/ui/preview.js).
  */
@@ -298,7 +301,8 @@
     '.sc-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); padding: var(--space-5); background: var(--color-background); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); }',
     // Plain keys take the form's font; :where() keeps this below the identity's button recipe.
     ':where(.sc-card button) { font: inherit; }',
-    '.sc-card :focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }',
+    // A field's focus is its form fields template's own (the .hw-input recipe).
+    '.sc-card :focus-visible:not(.hw-input) { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }',
     // The two tabs.
     '.sc-tabs { display: flex; gap: 2px; padding: 3px; background: var(--color-surface); border-radius: var(--radius-md); }',
     '.sc-tabs > button { flex: 1; padding-block: var(--space-2); padding-inline: var(--space-3); color: var(--color-muted-text); background: none; border: 0; border-radius: var(--radius-sm); cursor: pointer; transition: background-color 0.15s, color 0.15s; }',
@@ -333,12 +337,8 @@
     '.sc-label-row { position: relative; display: flex; align-items: center; gap: var(--space-2); }',
     '.sc-field label, .sc-legend { font-weight: 700; font-size: var(--sc-small); }',
     '.sc-hint { color: var(--color-muted-text); font-size: var(--sc-small); }',
-    '.sc-input { inline-size: 100%; min-inline-size: 0; padding-block: var(--space-2); padding-inline: var(--space-3); font: inherit; color: var(--color-on-surface); background: var(--color-background); border: 1px solid var(--color-control-border); border-radius: var(--radius-md); transition: border-color 0.15s, box-shadow 0.15s; }',
-    '.sc-input:hover { border-color: var(--color-on-surface); }',
-    '.sc-input:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus-ring) 30%, transparent); }',
-    '.sc-input[aria-invalid="true"] { border-color: var(--color-danger); }',
-    '.sc-input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 22%, transparent); }',
-    '.sc-input:disabled { color: var(--color-muted-text); background: var(--color-surface); border-style: dashed; cursor: not-allowed; }',
+    // The look of a field (border, fill, corners, focus, a wrong or locked value) is the form fields template's.
+    '.sc-input { inline-size: 100%; min-inline-size: 0; }',
     'textarea.sc-input { resize: vertical; min-block-size: 5.5em; }',
     '.sc-error { display: inline-flex; align-items: start; gap: var(--space-1); color: var(--color-danger); font-size: var(--sc-small); }',
     '.sc-ok { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-success); font-size: var(--sc-small); font-weight: 700; }',
@@ -460,7 +460,8 @@
     '.sc-panel > .sc-link { justify-self: start; }',
     // The toast, in the layer at the bottom of the stage's window.
     '.sc-toasts { display: grid; align-items: end; justify-items: center; padding: var(--space-4); pointer-events: none; }',
-    '.sc-toast { display: flex; align-items: center; gap: var(--space-3); max-inline-size: 100%; padding-block: var(--space-2); padding-inline: var(--space-4) var(--space-2); color: var(--color-background); background: var(--color-on-surface); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); font-size: var(--sc-small); pointer-events: auto; animation: sc-rise 0.2s ease-out; }',
+    // Its look is the alerts template's toast (.hw-toast); the close key at its end needs less room after it.
+    '.sc-toast { max-inline-size: 100%; padding-inline-end: var(--space-2); pointer-events: auto; animation: sc-rise 0.2s ease-out; }',
     '.sc-toast > button { display: grid; place-items: center; flex: none; inline-size: 1.8rem; block-size: 1.8rem; padding: 0; color: inherit; background: none; border: 0; border-radius: var(--radius-sm); cursor: pointer; }',
     // Phone width (task 5.5, B-076): a large spacing of the identity does not squeeze the form below its keys.
     '@container (max-width: 34rem) {',
@@ -617,7 +618,8 @@
       return f;
     }
     function textInput(k, type, ltr) {
-      var i = key(el('input', 'sc-input'), 'f-' + k);
+      var i = key(ctx.input('text', { bare: true }), 'f-' + k);
+      i.classList.add('sc-input');
       i.id = 'sc-' + k;
       i.type = type;
       i.value = value(k);
@@ -656,7 +658,7 @@
     // A list that opens (the team size, the country code): a key, then options moved through with the arrows.
     function dropdown(k, options, chosen, placeholder, choose, cls, labelId) {
       var open = S.open === k;
-      var trigger = button('sc-input sc-select' + (cls ? ' ' + cls : ''), null, 'f-' + k);
+      var trigger = button('sc-input hw-input sc-select' + (cls ? ' ' + cls : ''), null, 'f-' + k);
       trigger.id = 'sc-' + k;
       trigger.setAttribute('aria-haspopup', 'listbox');
       trigger.setAttribute('aria-expanded', String(open));
@@ -729,7 +731,7 @@
     function datePicker() {
       var box = el('div', 'sc-dates');
       var open = S.open === 'date';
-      var trigger = button('sc-input sc-date', null, 'f-date');
+      var trigger = button('sc-input hw-input sc-date', null, 'f-date');
       trigger.id = 'sc-date';
       trigger.setAttribute('aria-haspopup', 'dialog');
       trigger.setAttribute('aria-expanded', String(open));
@@ -957,10 +959,8 @@
 
     if (S.toast) {
       var layer = el('div', 'sc-toasts');
-      var t = el('div', 'sc-toast');
-      t.setAttribute('role', 'status');
-      t.appendChild(ctx.icon('check'));
-      t.appendChild(el('span', null, T.toast));
+      var t = ctx.alert('toast', T.toast);
+      t.classList.add('sc-toast');
       var x = button('', null, 'toast-close');
       x.setAttribute('aria-label', T.close);
       x.appendChild(ctx.icon('close'));
@@ -1153,7 +1153,8 @@
       row2.appendChild(field('date', T.fields.date[0], date.control, '', 1, null, date.box));
       box.appendChild(row2);
 
-      var about = key(el('textarea', 'sc-input'), 'f-about');
+      var about = key(ctx.input('textarea', { bare: true }), 'f-about');
+      about.classList.add('sc-input');
       about.id = 'sc-about';
       about.maxLength = LIMIT;
       about.value = F.about;
@@ -1294,7 +1295,8 @@
       }
       box.appendChild(up);
 
-      var locked = el('input', 'sc-input');
+      var locked = ctx.input('text', { bare: true });
+      locked.classList.add('sc-input');
       locked.id = 'sc-locked';
       locked.value = T.fields.locked[1];
       locked.disabled = true;
@@ -1458,7 +1460,8 @@
         var l = el('label', null, label);
         l.setAttribute('for', 'sc-' + k);
         f.appendChild(l);
-        var i = key(el('input', 'sc-input'), k);
+        var i = key(ctx.input('text', { bare: true }), k);
+        i.classList.add('sc-input');
         i.id = 'sc-' + k;
         i.type = type === 'password' && L.show ? 'text' : type;
         i.value = obj[prop];

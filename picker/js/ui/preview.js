@@ -10,7 +10,11 @@
  *
  * The identity reaches the scene only as the CSS variables tokens.css would hold (generate.cssVariables), so
  * the preview shows what the exported files say. Button and card come from the chosen library recipes by id;
- * recipe placeholders ({label}, {title}, {body}) are filled as text, never parsed as HTML.
+ * recipe placeholders ({label}, {title}, {body}) are filled as text, never parsed as HTML (in a value, placeholder
+ * or aria-label attribute too, as plain attribute text).
+ * Form fields and alerts (add-ons batch 1) follow the chosen inputs and alerts templates: their recipe CSS is in every
+ * scene, and a scene builds the controls with ctx.input and the messages with ctx.alert (below), whose class names
+ * the recipes style (.hw-field, .hw-input, .hw-select, .hw-check, .hw-radio, .hw-switch; .hw-alert, .hw-toast).
  * Until the user picks a preview language or mode, they follow the identity: its project language, and the
  * default mode of its "modes" template (system = the device's setting).
  *
@@ -29,6 +33,19 @@
  *   ctx.reveal(sel)   scrolls the stage's window (only it, never the page) to the scene's element that matches the
  *                     selector, or to the top for 0: a menu link to a section, a new page shown from its start
  *   ctx.view          the window's height in pixels (also var(--sc-view), and var(--sc-view-n) as a plain number)
+ *   ctx.input(kind, o) a form control in the identity's inputs template. kind: 'text' | 'textarea' | 'select' give
+ *                     <label class="hw-field"><span>o.label</span><control></label> (o.bare: the control alone, for
+ *                     a scene with its own label), the control an <input class="hw-input" type="o.type">, a
+ *                     <textarea class="hw-input"> or a <select class="hw-select"> of o.options (texts; o.selected:
+ *                     the chosen index); o.value, o.placeholder. 'check' | 'radio' | 'switch' give
+ *                     <label class="hw-check"><input type="checkbox"><span>o.label</span></label> (a radio with
+ *                     o.name, a switch with role="switch"), ticked with o.checked. The scene finds the control in it.
+ *   ctx.alert(kind, title, body [, o])
+ *                     a message in the identity's alerts template. kind 'success' | 'warning' | 'danger' | 'info':
+ *                     <div class="hw-alert hw-alert--kind" role="status|alert"> with the identity's icon for it, the
+ *                     title (strong) and the body (p), each left out when empty; 'toast': <div class="hw-toast"
+ *                     role="status"> with an icon (o.icon, a check by default) and the title as its text: the scene
+ *                     adds its keys (class hw-toast-action). o.role overrides the role.
  *   ctx.phone(o), ctx.mac(o), ctx.macWindow(o), ctx.browser(o)
  *                     device frames (scenes/devices.js: an iPhone, a computer's desktop and window, a browser) for a
  *                     scene that says scene.device ('phone', 'mac' or 'browser'): it then gets their styles, and is
@@ -118,6 +135,12 @@
   /* A library recipe as DOM, rebuilt node by node from the allow-list (recipe.js): the recipe's markup is never
      inserted as such (parsed in an inert document, so nothing in it can load or run). Values go in as text only.
      A recipe outside the allow-list is not drawn: a plain element with the label stands in. */
+  var FILLED = ['value', 'placeholder', 'aria-label']; // attributes whose {placeholders} are filled (as text)
+  function fill(text, values) {
+    return text.replace(/\{([a-z]+)\}/gi, function (all, k) {
+      return Object.prototype.hasOwnProperty.call(values, k) ? values[k] : '';
+    });
+  }
   function fromRecipe(recipe, values) {
     var plain = el('span', null, values.label || values.title || '');
     if (!H.recipe || !recipe || H.recipe.check(recipe).length) return plain;
@@ -125,19 +148,14 @@
     var box = doc.createElement('div');
     box.innerHTML = recipe.html; // an inert document: no image loads, no handler runs
     function copy(src) {
-      if (src.nodeType === 3) {
-        return document.createTextNode(
-          src.nodeValue.replace(/\{([a-z]+)\}/g, function (all, k) {
-            return Object.prototype.hasOwnProperty.call(values, k) ? values[k] : '';
-          })
-        );
-      }
+      if (src.nodeType === 3) return document.createTextNode(fill(src.nodeValue, values));
       if (src.nodeType !== 1 || src.namespaceURI !== 'http://www.w3.org/1999/xhtml') return null;
       var name = src.localName;
       if (!H.recipe.isTag(name)) return null;
       var n = document.createElement(name);
       Array.prototype.forEach.call(src.attributes, function (a) {
-        if (H.recipe.isAttribute(a.name)) n.setAttribute(a.name, a.value);
+        if (H.recipe.isAttribute(a.name))
+          n.setAttribute(a.name, FILLED.indexOf(a.name) !== -1 ? fill(a.value, values) : a.value);
       });
       Array.prototype.forEach.call(src.childNodes, function (c) {
         var k = copy(c);
@@ -147,6 +165,104 @@
     }
     var first = box.firstElementChild ? copy(box.firstElementChild) : null;
     return first || plain;
+  }
+
+  /* The icon of each message in an alerts recipe (or ctx.alert): the identity's icon library, without its container
+     (the alerts template frames its icons itself). A meaning for each status; a toast shows a check. */
+  var ALERT_ICON = { success: 'check', warning: 'bell', danger: 'close', info: 'bell', toast: 'check' };
+  function alertIcon(id, meaning) {
+    var tpl = id && template('icons', id.selections.icons && id.selections.icons.template);
+    var ext = id && id.extensions;
+    var node =
+      tpl && H.icons
+        ? H.icons.render(tpl, meaning, { fill: ext.icons.fill, container: 'none', mirror: ext.rtl.mirror })
+        : null;
+    return node || el('span', 'hw-icon');
+  }
+  function alertIcons(node, id) {
+    if (!node || !node.querySelectorAll) return node;
+    Array.prototype.forEach.call(node.querySelectorAll('.hw-alert'), function (a) {
+      var box = a.querySelector('.hw-alert-icon');
+      var kind = (/(?:^|\s)hw-alert--([a-z]+)/.exec(a.className) || [])[1];
+      if (box && !box.firstChild && ALERT_ICON[kind]) box.appendChild(alertIcon(id, ALERT_ICON[kind]));
+    });
+    Array.prototype.forEach.call(node.querySelectorAll('.hw-toast-icon'), function (box) {
+      if (!box.firstChild) box.appendChild(alertIcon(id, ALERT_ICON.toast));
+    });
+    return node;
+  }
+
+  // The identity's inputs or alerts template (or the default one, for an identity made before the element).
+  function addon(id, element, key) {
+    var ext = id.extensions.components || {};
+    var chosen = ext[key] || (id.selections[element] && id.selections[element].template);
+    var t = chosen ? template(element, chosen) : null;
+    if (!t && H.resolve && H.resolve.DEFAULTS) t = template(element, H.resolve.DEFAULTS[element]);
+    return t;
+  }
+
+  // A form control (ctx.input): built from the class contract the inputs recipes style, as DOM, text as text.
+  function inputNode(kind, o) {
+    o = o || {};
+    var control;
+    if (kind === 'check' || kind === 'radio' || kind === 'switch') {
+      var box = el('label', 'hw-' + kind);
+      control = el('input');
+      control.type = kind === 'radio' ? 'radio' : 'checkbox';
+      if (kind === 'switch') control.setAttribute('role', 'switch');
+      if (o.name) control.name = o.name;
+      control.checked = !!o.checked;
+      if (o.checked) control.setAttribute('checked', '');
+      box.appendChild(control);
+      if (o.label != null) box.appendChild(el('span', null, o.label));
+      return box;
+    }
+    if (kind === 'select') {
+      control = el('select', 'hw-select');
+      (o.options || []).forEach(function (text, i) {
+        var opt = el('option', null, text);
+        opt.value = String(i);
+        if (i === o.selected) opt.selected = true;
+        control.appendChild(opt);
+      });
+    } else if (kind === 'textarea') {
+      control = el('textarea', 'hw-input');
+    } else {
+      control = el('input', 'hw-input');
+      control.type = o.type || 'text';
+    }
+    if (o.value != null && kind !== 'select') control.value = o.value;
+    if (o.placeholder != null) control.placeholder = o.placeholder;
+    if (o.bare) return control;
+    var field = el('label', 'hw-field');
+    field.appendChild(el('span', null, o.label == null ? '' : o.label));
+    field.appendChild(control);
+    return field;
+  }
+
+  // A message (ctx.alert): the class contract the alerts recipes style.
+  function alertNode(id, kind, title, body, o) {
+    o = o || {};
+    if (kind === 'toast') {
+      var toast = el('div', 'hw-toast');
+      toast.setAttribute('role', o.role || 'status');
+      var ti = el('span', 'hw-toast-icon');
+      ti.appendChild(alertIcon(id, o.icon || ALERT_ICON.toast));
+      toast.appendChild(ti);
+      toast.appendChild(el('span', 'hw-toast-text', title == null ? '' : title));
+      return toast;
+    }
+    var k = ALERT_ICON[kind] && kind !== 'toast' ? kind : 'info';
+    var a = el('div', 'hw-alert hw-alert--' + k);
+    a.setAttribute('role', o.role || (k === 'danger' ? 'alert' : 'status'));
+    var icon = el('span', 'hw-alert-icon');
+    icon.appendChild(alertIcon(id, o.icon || ALERT_ICON[k]));
+    a.appendChild(icon);
+    var text = el('div', 'hw-alert-text');
+    if (title) text.appendChild(el('strong', 'hw-alert-title', title));
+    if (body) text.appendChild(el('p', 'hw-alert-body', body));
+    a.appendChild(text);
+    return a;
   }
 
   // A recipe's CSS, only when the recipe passes the allow-list.
@@ -196,12 +312,22 @@
     }
     var button = template('buttons', identity.extensions.components.button);
     var card = template('cards', identity.extensions.components.card);
+    var inputs = addon(identity, 'inputs', 'input');
+    var alerts = addon(identity, 'alerts', 'alert');
 
     var style = el('style');
     // A scene in a device (scene.device: phone, mac or browser) gets the frames' styles too (scenes/devices.js), and
     // so does a page that shows a device in itself (scene.kit: a phone in an app's landing page).
     var kit = (scene.device || scene.kit) && H.devices ? H.devices.css : '';
-    style.textContent = [BASE, kit, recipeCss(button), recipeCss(card), scene.css].join('\n');
+    style.textContent = [
+      BASE,
+      kit,
+      recipeCss(button),
+      recipeCss(card),
+      recipeCss(inputs),
+      recipeCss(alerts),
+      scene.css
+    ].join('\n');
 
     var wrap = el('div', 'scene');
     wrap.setAttribute('dir', L === 'ar' ? 'rtl' : 'ltr');
@@ -289,6 +415,10 @@
       },
       card: function (title, body) {
         return card ? fromRecipe(card.recipe, { title: title, body: body }) : el('div', null, title);
+      },
+      input: inputNode,
+      alert: function (kind, title, body, o) {
+        return alertNode(identity, kind, title, body, o);
       },
       view: view
     };
@@ -452,6 +582,8 @@
     },
     // The gallery's button and card samples draw recipes the same way (elements/components.js).
     fromRecipe: fromRecipe,
+    // The identity's icons in an alerts recipe drawn with fromRecipe (the gallery's samples, the review page).
+    alertIcons: alertIcons,
     sceneNodes: sceneNodes,
     hasControls: function () {
       return !!(shadow && shadow.querySelector(FOCUSABLE));

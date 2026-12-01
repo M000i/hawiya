@@ -1,0 +1,71 @@
+[
+  {
+    "id": "input-outline",
+    "element": "inputs",
+    "kind": "composite",
+    "name": {
+      "ar": "حقول محدَّدة",
+      "en": "Outlined fields"
+    },
+    "tags": [
+      "corporate",
+      "minimal"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension"
+    ],
+    "metrics": {
+      "roundness": 0.4,
+      "density": 0.5,
+      "intensity": 0.4
+    },
+    "tokens": {
+      "input": {
+        "paddingBlock": {
+          "$type": "dimension",
+          "$value": {
+            "value": 8,
+            "unit": "px"
+          }
+        },
+        "paddingInline": {
+          "$type": "dimension",
+          "$value": {
+            "value": 12,
+            "unit": "px"
+          }
+        },
+        "borderWidth": {
+          "$type": "dimension",
+          "$value": {
+            "value": 1,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "recipe": {
+      "html": "<div class=\"hw-inputs\"><label class=\"hw-field\"><span>{label}</span><input class=\"hw-input\" type=\"text\" value=\"{value}\"></label><label class=\"hw-field\"><span>{choose}</span><select class=\"hw-select\"><option selected>{option}</option><option>{other}</option></select></label><div class=\"hw-choices\"><label class=\"hw-check\"><input type=\"checkbox\" checked><span>{check}</span></label><label class=\"hw-radio\"><input type=\"radio\" name=\"hw-sample\" checked><span>{radio}</span></label><label class=\"hw-switch\"><input type=\"checkbox\" role=\"switch\" checked><span>{switch}</span></label></div></div>",
+      "css": ".hw-inputs{display:grid;gap:var(--space-3);inline-size:100%}.hw-field{display:grid;gap:var(--space-1);min-inline-size:0}.hw-field>span{font-size:var(--font-size-sm);font-weight:700;color:var(--color-on-surface)}.hw-input,.hw-select{box-sizing:border-box;inline-size:100%;min-inline-size:0;margin:0;font:inherit;color:var(--color-on-surface);background:var(--color-background);border:1px solid var(--color-control-border);border-radius:var(--radius-md);padding-block:var(--space-2);padding-inline:var(--space-3);transition:border-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),box-shadow var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),background-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-input::placeholder{color:var(--color-muted-text);opacity:1}.hw-input:hover,.hw-select:hover{border-color:var(--color-on-surface)}.hw-input:focus,.hw-select:focus{outline:none;border-color:var(--color-primary);box-shadow:0 0 0 3px color-mix(in srgb, var(--color-focus-ring) 30%, transparent)}.hw-input[aria-invalid=\"true\"],.hw-select[aria-invalid=\"true\"]{border-color:var(--color-danger)}.hw-input[aria-invalid=\"true\"]:focus,.hw-select[aria-invalid=\"true\"]:focus{box-shadow:0 0 0 3px color-mix(in srgb, var(--color-danger) 22%, transparent)}.hw-input:disabled,.hw-select:disabled{color:var(--color-muted-text);background:var(--color-surface);border-style:dashed;box-shadow:none;cursor:not-allowed}textarea.hw-input{resize:vertical;min-block-size:5.5em}.hw-choices{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3) var(--space-4)}.hw-check,.hw-radio,.hw-switch{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--color-on-surface);cursor:pointer}.hw-check>input,.hw-radio>input,.hw-switch>input{appearance:none;-webkit-appearance:none;position:relative;box-sizing:border-box;flex:none;margin:0;font:inherit;cursor:inherit;transition:background-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),border-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),border-width var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),box-shadow var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-check>input:focus-visible,.hw-radio>input:focus-visible,.hw-switch>input:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-check>input:disabled,.hw-radio>input:disabled,.hw-switch>input:disabled{opacity:.5;cursor:not-allowed}.hw-check>input{inline-size:1.15em;block-size:1.15em;border:1.5px solid var(--color-control-border);border-radius:var(--radius-sm);background:var(--color-background)}.hw-check>input::before{content:\"\";position:absolute;inset:0;margin:auto;inline-size:.299em;block-size:.575em;border:solid currentColor;border-width:0 .14em .14em 0;transform:translateY(-.069em) rotate(45deg);opacity:0}.hw-check>input:checked{color:var(--color-on-primary);background:var(--color-primary);border-color:var(--color-primary)}.hw-check>input:checked::before{opacity:1}.hw-radio>input{inline-size:1.1em;block-size:1.1em;border:1.5px solid var(--color-control-border);border-radius:50%;background:var(--color-background)}.hw-radio>input:checked{border:.352em solid var(--color-primary)}.hw-switch>input{inline-size:2.6em;block-size:1.5em;border:.75em solid var(--color-control-border);border-radius:var(--radius-full);background:transparent}.hw-switch>input::before{content:\"\";position:absolute;box-sizing:border-box;inset-block-start:-.55em;inset-inline-start:-.55em;inline-size:1.1em;block-size:1.1em;border-radius:50%;background:var(--color-background);box-shadow:var(--shadow-sm);transition:inset-inline-start var(--motion-duration-base,.2s) var(--motion-ease-standard,ease),border-color var(--motion-duration-base,.2s) var(--motion-ease-standard,ease)}.hw-switch>input:checked{border-color:var(--color-primary)}.hw-switch>input:checked::before{inset-inline-start:.55em}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": ".hw-input,.hw-select{transition:none}.hw-check>input,.hw-radio>input,.hw-switch>input{transition:none}.hw-switch>input::before{transition:none}"
+    },
+    "rtl": {
+      "supported": true,
+      "notes": "Logical padding only; the switch knob slides toward the end of the line in either direction."
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  }
+]

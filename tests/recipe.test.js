@@ -117,3 +117,14 @@ test('every text color a recipe puts on a fill, in every state, is a pair the co
   const solid = COMPOSITE.find((t) => t.id === 'button-solid');
   assert.doesNotMatch(solid.recipe.css, /primary-[0-9]{2,3}/);
 });
+
+test('form fields recipes: select, option and textarea, and the checked and selected attributes, are allowed', () => {
+  const html =
+    '<label class="hw-field"><span>x</span><select class="hw-select"><option selected>a</option></select></label>' +
+    '<label class="hw-check"><input type="checkbox" checked><span>y</span></label><textarea class="hw-input"></textarea>';
+  assert.deepEqual(recipe.check({ html, css: '.hw-select{color:red}' }), []);
+  assert.deepEqual(
+    recipe.check({ html: '<select onchange="x()"><option>a</option></select>', css: '' }).map((p) => p.what),
+    ['attribute onchange']
+  );
+});

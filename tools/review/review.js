@@ -27,7 +27,9 @@
     'spacing',
     'direction',
     'status',
-    'motion'
+    'motion',
+    'inputs',
+    'alerts'
   ];
   var STATES = [
     { lang: 'ar', mode: 'light', key: 'stateArLight' },
@@ -210,9 +212,55 @@
 
   /* ---------- one template ---------- */
 
-  function drawState(host, identity, s) {
+  // Form fields and alerts do not show in the landing scene: their recipe's own sample is drawn instead, in the
+  // state's language and mode, with the identity's variables (as the page's gallery draws it, elements/components.js).
+  var SAMPLED = ['inputs', 'alerts'];
+  var SAMPLE_CSS =
+    ':host{all:initial;display:block}' +
+    '.r-sample{box-sizing:border-box;display:grid;padding:16px;font-family:var(--font-body);font-size:16px;' +
+    'line-height:var(--line-height);color:var(--color-on-surface);background:var(--color-background)}' +
+    '.r-sample *{box-sizing:border-box}' +
+    '.hw-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;inline-size:1.25em;' +
+    'block-size:1.25em}.hw-icon svg{inline-size:100%;block-size:100%}';
+  function sampleValues(lang) {
+    var table = R.text[lang] || R.text.ar;
+    var out = {};
+    Object.keys(table).forEach(function (k) {
+      if (k.indexOf('sample.') === 0) out[k.slice(7)] = table[k];
+    });
+    return out;
+  }
+  function drawSample(root, identity, s, element) {
+    var c = identity.extensions.components;
+    var tpl = H.library.find(element, element === 'inputs' ? c.input : c.alert);
+    if (!tpl || !tpl.recipe || H.recipe.check(tpl.recipe).length) return false;
+    var style = el('style');
+    style.textContent = SAMPLE_CSS + '\n' + tpl.recipe.css;
+    var wrap = el('div', 'r-sample');
+    wrap.setAttribute('dir', s.lang === 'ar' ? 'rtl' : 'ltr');
+    wrap.setAttribute('lang', s.lang);
+    wrap.setAttribute('data-mode', s.mode);
+    wrap.setAttribute('inert', '');
+    wrap.style.colorScheme = s.mode;
+    H.generate.cssVariables(identity, s.mode).forEach(function (p) {
+      wrap.style.setProperty(p[0], p[1]);
+    });
+    wrap.style.setProperty('--line-height', String(identity.tokens.font.lineHeight[s.lang]));
+    var node = H.preview.fromRecipe(tpl.recipe, sampleValues(s.lang));
+    if (element === 'alerts') H.preview.alertIcons(node, identity);
+    wrap.appendChild(node);
+    root.appendChild(style);
+    root.appendChild(wrap);
+    return true;
+  }
+
+  function drawState(host, identity, s, element) {
     var root = host.shadowRoot || host.attachShadow({ mode: 'open' });
     root.textContent = '';
+    if (SAMPLED.indexOf(element) !== -1) {
+      if (drawSample(root, identity, s, element)) host.setAttribute('data-drawn', 'true');
+      return;
+    }
     var nodes = H.preview.sceneNodes(identity, s.lang, s.mode, 'landing');
     if (!nodes) return;
     root.appendChild(nodes[0]);
@@ -426,7 +474,7 @@
         host.setAttribute('data-mode', s.mode);
         host.reviewDraw = function () {
           if (H.fonts) H.fonts.load(fontFamilies(identity));
-          drawState(host, identity, s);
+          drawState(host, identity, s, element);
         };
         fig.appendChild(host);
         grid.appendChild(fig);

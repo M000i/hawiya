@@ -41,7 +41,7 @@
   },
   "$defs": {
     "element": {
-      "enum": ["colors", "modes", "fonts", "type-scale", "radius", "shadows", "icons", "buttons", "cards", "spacing", "direction", "status", "motion"]
+      "enum": ["colors", "modes", "fonts", "type-scale", "radius", "shadows", "icons", "buttons", "cards", "spacing", "direction", "status", "motion", "inputs", "alerts"]
     },
     "sector": {
       "enum": ["finance", "health", "government", "education", "technology", "commerce", "food", "culture", "media", "creative", "kids", "nature", "hospitality", "fashion", "realestate", "nonprofit", "professional"]

@@ -1,5 +1,5 @@
 /*
- * What a button or card recipe may contain (gate 2, after review). Browser: window.Hawiya.recipe; Node: require.
+ * What a button, card, inputs or alerts recipe may contain (gate 2, after review). Browser: window.Hawiya.recipe; Node: require.
  * Used by tools/build.js (a recipe that breaks it is never published), rules.js (blocked like any rule) and the
  * page (preview.js rebuilds the HTML from the same allow-list, so a recipe is never inserted as markup).
  *
@@ -39,14 +39,32 @@
     'li',
     'nav',
     'ol',
+    'option',
     'p',
     'section',
+    'select',
     'small',
     'span',
     'strong',
+    'textarea',
     'ul'
   ];
-  var ATTRS = ['class', 'type', 'role', 'dir', 'lang', 'placeholder', 'disabled', 'value', 'name', 'for'];
+  // checked and selected: an inputs recipe shows a ticked box and a chosen option (labels wrap their control, so a
+  // recipe needs no id).
+  var ATTRS = [
+    'class',
+    'type',
+    'role',
+    'dir',
+    'lang',
+    'placeholder',
+    'disabled',
+    'value',
+    'name',
+    'for',
+    'checked',
+    'selected'
+  ];
   var MAX_HTML = 20000;
 
   function isTag(name) {

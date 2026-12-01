@@ -1,12 +1,14 @@
 /*
- * Buttons and cards galleries (task 2.13, R-048/R-049).
- * Browser: window.Hawiya.galleryParts.buttons and window.Hawiya.galleryParts.cards.
+ * Buttons and cards galleries (task 2.13, R-048/R-049), and the form fields and alerts galleries (add-ons batch 1).
+ * Browser: window.Hawiya.galleryParts.buttons, .cards, .inputs and .alerts.
  *
  * Every card draws the template's real recipe (its HTML and CSS from the library, looked up by id each time)
  * in the current identity's colors, fonts, radii and shadows, in the mode the preview shows. Each sample has its
  * own shadow root, because all button recipes share the class .hw-btn and all card recipes .hw-card. The sample
  * is a picture only: it cannot be focused or clicked, so a click chooses the card around it. Choosing a card
  * changes every button (or card) in the preview scenes, which read the same recipe by id (preview.js).
+ * A form fields sample shows a text field, a list, a checkbox, a radio button and a switch; an alerts sample the four
+ * status messages, each with the identity's own icon (preview.alertIcon), and a toast.
  */
 (function () {
   'use strict';
@@ -20,11 +22,38 @@
     'min-block-size:64px;padding:12px;border-radius:inherit;pointer-events:none;' +
     'background:var(--color-background);color:var(--color-on-surface);font-family:var(--font-body)}' +
     '.c-stage>*{max-inline-size:100%;box-sizing:border-box;text-align:start}' +
+    // Icons in an alert sample, sized to the text (as in the preview, preview.js).
+    '.hw-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;inline-size:1.25em;' +
+    'block-size:1.25em}.hw-icon svg{inline-size:100%;block-size:100%}' +
     // The page's «reduce motion» rule does not reach inside this shadow root (task 2.22).
     '@media (prefers-reduced-motion: reduce){.c-stage *{transition:none!important;animation:none!important}}';
 
   function values(element, t) {
     if (element === 'buttons') return { label: t('components.sample.button') };
+    if (element === 'inputs')
+      return {
+        label: t('components.sample.inputLabel'),
+        value: t('components.sample.inputValue'),
+        choose: t('components.sample.selectLabel'),
+        option: t('components.sample.option'),
+        other: t('components.sample.otherOption'),
+        check: t('components.sample.check'),
+        radio: t('components.sample.radio'),
+        switch: t('components.sample.switch')
+      };
+    if (element === 'alerts')
+      return {
+        successTitle: t('components.sample.successTitle'),
+        successBody: t('components.sample.successBody'),
+        warningTitle: t('components.sample.warningTitle'),
+        warningBody: t('components.sample.warningBody'),
+        dangerTitle: t('components.sample.dangerTitle'),
+        dangerBody: t('components.sample.dangerBody'),
+        infoTitle: t('components.sample.infoTitle'),
+        infoBody: t('components.sample.infoBody'),
+        toast: t('components.sample.toast'),
+        action: t('components.sample.toastAction')
+      };
     return { title: t('components.sample.cardTitle'), body: t('components.sample.cardBody') };
   }
 
@@ -47,7 +76,9 @@
       stage.style.setProperty(p[0], p[1]);
     });
     stage.style.setProperty('--line-height', String(identity.tokens.font.lineHeight.ar));
-    stage.appendChild(H.preview.fromRecipe(tpl.recipe, values(element, t)));
+    var node = H.preview.fromRecipe(tpl.recipe, values(element, t));
+    if (element === 'alerts' && H.preview.alertIcons) H.preview.alertIcons(node, identity);
+    stage.appendChild(node);
     root.appendChild(style);
     root.appendChild(stage);
   }
@@ -79,4 +110,6 @@
 
   H.galleryParts.buttons = part('buttons');
   H.galleryParts.cards = part('cards');
+  H.galleryParts.inputs = part('inputs');
+  H.galleryParts.alerts = part('alerts');
 })();

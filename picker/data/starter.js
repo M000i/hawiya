@@ -19020,5 +19020,1251 @@
         "reviewedAt": "2026-12-01"
       }
     }
+  ],
+  "inputs": [
+    {
+      "id": "input-outline",
+      "element": "inputs",
+      "kind": "composite",
+      "name": {
+        "ar": "\u062d\u0642\u0648\u0644 \u0645\u062d\u062f\u064e\u0651\u062f\u0629",
+        "en": "Outlined fields"
+      },
+      "tags": [
+        "corporate",
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension"
+      ],
+      "metrics": {
+        "roundness": 0.4,
+        "density": 0.5,
+        "intensity": 0.4
+      },
+      "tokens": {
+        "input": {
+          "paddingBlock": {
+            "$type": "dimension",
+            "$value": {
+              "value": 8,
+              "unit": "px"
+            }
+          },
+          "paddingInline": {
+            "$type": "dimension",
+            "$value": {
+              "value": 12,
+              "unit": "px"
+            }
+          },
+          "borderWidth": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cdiv class=\"hw-inputs\">\u003clabel class=\"hw-field\">\u003cspan>{label}\u003c/span>\u003cinput class=\"hw-input\" type=\"text\" value=\"{value}\">\u003c/label>\u003clabel class=\"hw-field\">\u003cspan>{choose}\u003c/span>\u003cselect class=\"hw-select\">\u003coption selected>{option}\u003c/option>\u003coption>{other}\u003c/option>\u003c/select>\u003c/label>\u003cdiv class=\"hw-choices\">\u003clabel class=\"hw-check\">\u003cinput type=\"checkbox\" checked>\u003cspan>{check}\u003c/span>\u003c/label>\u003clabel class=\"hw-radio\">\u003cinput type=\"radio\" name=\"hw-sample\" checked>\u003cspan>{radio}\u003c/span>\u003c/label>\u003clabel class=\"hw-switch\">\u003cinput type=\"checkbox\" role=\"switch\" checked>\u003cspan>{switch}\u003c/span>\u003c/label>\u003c/div>\u003c/div>",
+        "css": ".hw-inputs{display:grid;gap:var(--space-3);inline-size:100%}.hw-field{display:grid;gap:var(--space-1);min-inline-size:0}.hw-field>span{font-size:var(--font-size-sm);font-weight:700;color:var(--color-on-surface)}.hw-input,.hw-select{box-sizing:border-box;inline-size:100%;min-inline-size:0;margin:0;font:inherit;color:var(--color-on-surface);background:var(--color-background);border:1px solid var(--color-control-border);border-radius:var(--radius-md);padding-block:var(--space-2);padding-inline:var(--space-3);transition:border-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),box-shadow var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),background-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-input::placeholder{color:var(--color-muted-text);opacity:1}.hw-input:hover,.hw-select:hover{border-color:var(--color-on-surface)}.hw-input:focus,.hw-select:focus{outline:none;border-color:var(--color-primary);box-shadow:0 0 0 3px color-mix(in srgb, var(--color-focus-ring) 30%, transparent)}.hw-input[aria-invalid=\"true\"],.hw-select[aria-invalid=\"true\"]{border-color:var(--color-danger)}.hw-input[aria-invalid=\"true\"]:focus,.hw-select[aria-invalid=\"true\"]:focus{box-shadow:0 0 0 3px color-mix(in srgb, var(--color-danger) 22%, transparent)}.hw-input:disabled,.hw-select:disabled{color:var(--color-muted-text);background:var(--color-surface);border-style:dashed;box-shadow:none;cursor:not-allowed}textarea.hw-input{resize:vertical;min-block-size:5.5em}.hw-choices{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3) var(--space-4)}.hw-check,.hw-radio,.hw-switch{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--color-on-surface);cursor:pointer}.hw-check>input,.hw-radio>input,.hw-switch>input{appearance:none;-webkit-appearance:none;position:relative;box-sizing:border-box;flex:none;margin:0;font:inherit;cursor:inherit;transition:background-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),border-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),border-width var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),box-shadow var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-check>input:focus-visible,.hw-radio>input:focus-visible,.hw-switch>input:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-check>input:disabled,.hw-radio>input:disabled,.hw-switch>input:disabled{opacity:.5;cursor:not-allowed}.hw-check>input{inline-size:1.15em;block-size:1.15em;border:1.5px solid var(--color-control-border);border-radius:var(--radius-sm);background:var(--color-background)}.hw-check>input::before{content:\"\";position:absolute;inset:0;margin:auto;inline-size:.299em;block-size:.575em;border:solid currentColor;border-width:0 .14em .14em 0;transform:translateY(-.069em) rotate(45deg);opacity:0}.hw-check>input:checked{color:var(--color-on-primary);background:var(--color-primary);border-color:var(--color-primary)}.hw-check>input:checked::before{opacity:1}.hw-radio>input{inline-size:1.1em;block-size:1.1em;border:1.5px solid var(--color-control-border);border-radius:50%;background:var(--color-background)}.hw-radio>input:checked{border:.352em solid var(--color-primary)}.hw-switch>input{inline-size:42px;block-size:24px;border:12px solid var(--color-control-border);border-radius:var(--radius-full);background:transparent}.hw-switch>input::before{content:\"\";position:absolute;box-sizing:border-box;inset-block-start:-9px;inset-inline-start:-9px;inline-size:18px;block-size:18px;border-radius:50%;background:var(--color-background);box-shadow:var(--shadow-sm);transition:inset-inline-start var(--motion-duration-base,.2s) var(--motion-ease-standard,ease),border-color var(--motion-duration-base,.2s) var(--motion-ease-standard,ease)}.hw-switch>input:checked{border-color:var(--color-primary)}.hw-switch>input:checked::before{inset-inline-start:9px}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": ".hw-input,.hw-select{transition:none}.hw-check>input,.hw-radio>input,.hw-switch>input{transition:none}.hw-switch>input::before{transition:none}"
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Logical padding only; the switch knob slides toward the end of the line in either direction."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "input-filled",
+      "element": "inputs",
+      "kind": "composite",
+      "name": {
+        "ar": "\u062d\u0642\u0648\u0644 \u0645\u0645\u062a\u0644\u0626\u0629",
+        "en": "Filled fields"
+      },
+      "tags": [
+        "material",
+        "soft"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension"
+      ],
+      "metrics": {
+        "roundness": 0.3,
+        "density": 0.45,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "input": {
+          "paddingBlock": {
+            "$type": "dimension",
+            "$value": {
+              "value": 12,
+              "unit": "px"
+            }
+          },
+          "paddingInline": {
+            "$type": "dimension",
+            "$value": {
+              "value": 12,
+              "unit": "px"
+            }
+          },
+          "borderWidth": {
+            "$type": "dimension",
+            "$value": {
+              "value": 2,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cdiv class=\"hw-inputs\">\u003clabel class=\"hw-field\">\u003cspan>{label}\u003c/span>\u003cinput class=\"hw-input\" type=\"text\" value=\"{value}\">\u003c/label>\u003clabel class=\"hw-field\">\u003cspan>{choose}\u003c/span>\u003cselect class=\"hw-select\">\u003coption selected>{option}\u003c/option>\u003coption>{other}\u003c/option>\u003c/select>\u003c/label>\u003cdiv class=\"hw-choices\">\u003clabel class=\"hw-check\">\u003cinput type=\"checkbox\" checked>\u003cspan>{check}\u003c/span>\u003c/label>\u003clabel class=\"hw-radio\">\u003cinput type=\"radio\" name=\"hw-sample\" checked>\u003cspan>{radio}\u003c/span>\u003c/label>\u003clabel class=\"hw-switch\">\u003cinput type=\"checkbox\" role=\"switch\" checked>\u003cspan>{switch}\u003c/span>\u003c/label>\u003c/div>\u003c/div>",
+        "css": ".hw-inputs{display:grid;gap:var(--space-3);inline-size:100%}.hw-field{display:grid;gap:var(--space-1);min-inline-size:0}.hw-field>span{font-size:var(--font-size-sm);font-weight:700;color:var(--color-on-surface)}.hw-input,.hw-select{box-sizing:border-box;inline-size:100%;min-inline-size:0;margin:0;font:inherit;color:var(--color-on-surface);background:var(--color-surface);border:0;border-block-end:2px solid var(--color-control-border);border-radius:var(--radius-md) var(--radius-md) 0 0;padding-block:var(--space-3);padding-inline:var(--space-3);transition:border-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),box-shadow var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),background-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-input::placeholder{color:var(--color-muted-text);opacity:1}.hw-input:hover,.hw-select:hover{border-block-end-color:var(--color-on-surface)}.hw-input:focus,.hw-select:focus{outline:none;border-block-end-color:var(--color-primary);box-shadow:0 2px 0 0 var(--color-primary)}.hw-input[aria-invalid=\"true\"],.hw-select[aria-invalid=\"true\"]{border-block-end-color:var(--color-danger)}.hw-input[aria-invalid=\"true\"]:focus,.hw-select[aria-invalid=\"true\"]:focus{box-shadow:0 2px 0 0 var(--color-danger)}.hw-input:disabled,.hw-select:disabled{color:var(--color-muted-text);background:var(--color-background);border-block-end-style:dotted;box-shadow:none;cursor:not-allowed}textarea.hw-input{resize:vertical;min-block-size:5.5em}.hw-choices{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3) var(--space-4)}.hw-check,.hw-radio,.hw-switch{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--color-on-surface);cursor:pointer}.hw-check>input,.hw-radio>input,.hw-switch>input{appearance:none;-webkit-appearance:none;position:relative;box-sizing:border-box;flex:none;margin:0;font:inherit;cursor:inherit;transition:background-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),border-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),border-width var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),box-shadow var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-check>input:focus-visible,.hw-radio>input:focus-visible,.hw-switch>input:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-check>input:disabled,.hw-radio>input:disabled,.hw-switch>input:disabled{opacity:.5;cursor:not-allowed}.hw-check>input{inline-size:1.2em;block-size:1.2em;border:2px solid var(--color-control-border);border-radius:3px;background:var(--color-surface)}.hw-check>input::before{content:\"\";position:absolute;inset:0;margin:auto;inline-size:.312em;block-size:.6em;border:solid currentColor;border-width:0 .15em .15em 0;transform:translateY(-.072em) rotate(45deg);opacity:0}.hw-check>input:checked{color:var(--color-on-primary);background:var(--color-primary);border-color:var(--color-primary)}.hw-check>input:checked::before{opacity:1}.hw-radio>input{inline-size:1.2em;block-size:1.2em;border:2px solid var(--color-control-border);border-radius:50%;background:var(--color-surface)}.hw-radio>input::before{content:\"\";position:absolute;inset:0;margin:auto;inline-size:0;block-size:0;border:.3em solid var(--color-primary);border-radius:50%;opacity:0}.hw-radio>input:checked{border-color:var(--color-primary)}.hw-radio>input:checked::before{opacity:1}.hw-switch>input{inline-size:2.9em;block-size:1.65em;border:.125em solid var(--color-control-border);border-radius:var(--radius-full);background:var(--color-surface)}.hw-switch>input::before{content:\"\";position:absolute;box-sizing:border-box;inset-block-start:.25em;inset-inline-start:.195em;inline-size:.9em;block-size:.9em;border-radius:50%;border:.45em solid var(--color-control-border);transition:inset-inline-start var(--motion-duration-base,.2s) var(--motion-ease-standard,ease),border-color var(--motion-duration-base,.2s) var(--motion-ease-standard,ease)}.hw-switch>input:checked{color:var(--color-on-primary);background:var(--color-primary);border-color:var(--color-primary)}.hw-switch>input:checked::before{inset-inline-start:1.555em;border-color:var(--color-on-primary)}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": ".hw-input,.hw-select{transition:none}.hw-check>input,.hw-radio>input,.hw-switch>input{transition:none}.hw-switch>input::before{transition:none}"
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "A line under each field marks it; logical padding only, and the switch knob slides toward the end of the line."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "input-underline",
+      "element": "inputs",
+      "kind": "composite",
+      "name": {
+        "ar": "\u062e\u0637 \u0633\u0641\u0644\u064a",
+        "en": "Underline"
+      },
+      "tags": [
+        "minimal",
+        "editorial"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0.5,
+        "intensity": 0.25
+      },
+      "tokens": {
+        "input": {
+          "paddingBlock": {
+            "$type": "dimension",
+            "$value": {
+              "value": 8,
+              "unit": "px"
+            }
+          },
+          "paddingInline": {
+            "$type": "dimension",
+            "$value": {
+              "value": 0,
+              "unit": "px"
+            }
+          },
+          "borderWidth": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cdiv class=\"hw-inputs\">\u003clabel class=\"hw-field\">\u003cspan>{label}\u003c/span>\u003cinput class=\"hw-input\" type=\"text\" value=\"{value}\">\u003c/label>\u003clabel class=\"hw-field\">\u003cspan>{choose}\u003c/span>\u003cselect class=\"hw-select\">\u003coption selected>{option}\u003c/option>\u003coption>{other}\u003c/option>\u003c/select>\u003c/label>\u003cdiv class=\"hw-choices\">\u003clabel class=\"hw-check\">\u003cinput type=\"checkbox\" checked>\u003cspan>{check}\u003c/span>\u003c/label>\u003clabel class=\"hw-radio\">\u003cinput type=\"radio\" name=\"hw-sample\" checked>\u003cspan>{radio}\u003c/span>\u003c/label>\u003clabel class=\"hw-switch\">\u003cinput type=\"checkbox\" role=\"switch\" checked>\u003cspan>{switch}\u003c/span>\u003c/label>\u003c/div>\u003c/div>",
+        "css": ".hw-inputs{display:grid;gap:var(--space-3);inline-size:100%}.hw-field{display:grid;gap:var(--space-1);min-inline-size:0}.hw-field>span{font-size:var(--font-size-sm);font-weight:700;color:var(--color-on-surface)}.hw-input,.hw-select{box-sizing:border-box;inline-size:100%;min-inline-size:0;margin:0;font:inherit;color:var(--color-on-surface);background:transparent;border:0;border-block-end:1px solid var(--color-control-border);border-radius:0;padding-block:var(--space-2);padding-inline:0;transition:border-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),box-shadow var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),background-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-input::placeholder{color:var(--color-muted-text);opacity:1}.hw-input:hover,.hw-select:hover{border-block-end-color:var(--color-on-surface)}.hw-input:focus,.hw-select:focus{outline:none;border-block-end-color:var(--color-primary);box-shadow:0 1px 0 0 var(--color-primary)}.hw-input[aria-invalid=\"true\"],.hw-select[aria-invalid=\"true\"]{border-block-end-color:var(--color-danger)}.hw-input[aria-invalid=\"true\"]:focus,.hw-select[aria-invalid=\"true\"]:focus{box-shadow:0 1px 0 0 var(--color-danger)}.hw-input:disabled,.hw-select:disabled{color:var(--color-muted-text);background:transparent;border-block-end-style:dashed;box-shadow:none;cursor:not-allowed}textarea.hw-input{resize:vertical;min-block-size:5.5em;padding-inline:var(--space-2);border:1px solid var(--color-control-border)}.hw-choices{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3) var(--space-4)}.hw-check,.hw-radio,.hw-switch{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--color-on-surface);cursor:pointer}.hw-check>input,.hw-radio>input,.hw-switch>input{appearance:none;-webkit-appearance:none;position:relative;box-sizing:border-box;flex:none;margin:0;font:inherit;cursor:inherit;transition:background-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),border-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),border-width var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),box-shadow var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-check>input:focus-visible,.hw-radio>input:focus-visible,.hw-switch>input:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-check>input:disabled,.hw-radio>input:disabled,.hw-switch>input:disabled{opacity:.5;cursor:not-allowed}.hw-check>input{inline-size:1em;block-size:1em;border:1px solid var(--color-control-border);border-radius:0;background:transparent}.hw-check>input::before{content:\"\";position:absolute;inset:0;margin:auto;inline-size:.26em;block-size:.5em;border:solid currentColor;border-width:0 .12em .12em 0;transform:translateY(-.06em) rotate(45deg);opacity:0}.hw-check>input:checked{color:var(--color-on-primary);background:var(--color-primary);border-color:var(--color-primary)}.hw-check>input:checked::before{opacity:1}.hw-radio>input{inline-size:1em;block-size:1em;border:1px solid var(--color-control-border);border-radius:50%;background:transparent}.hw-radio>input::before{content:\"\";position:absolute;inset:0;margin:auto;inline-size:0;block-size:0;border:.25em solid var(--color-primary);border-radius:50%;opacity:0}.hw-radio>input:checked{border-color:var(--color-primary)}.hw-radio>input:checked::before{opacity:1}.hw-switch>input{inline-size:37px;block-size:14px;border:7px solid var(--color-control-border);border-radius:var(--radius-full);background:transparent}.hw-switch>input::before{content:\"\";position:absolute;box-sizing:border-box;inset-block-start:-9.5px;inset-inline-start:-7px;inline-size:19px;block-size:19px;border-radius:50%;background:var(--color-background);border:1px solid var(--color-control-border);box-shadow:var(--shadow-sm);transition:inset-inline-start var(--motion-duration-base,.2s) var(--motion-ease-standard,ease),border-color var(--motion-duration-base,.2s) var(--motion-ease-standard,ease)}.hw-switch>input:checked{border-color:var(--color-primary)}.hw-switch>input:checked::before{inset-inline-start:11px;border-color:var(--color-primary)}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": ".hw-input,.hw-select{transition:none}.hw-check>input,.hw-radio>input,.hw-switch>input{transition:none}.hw-switch>input::before{transition:none}"
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Only a line under each field, no side padding; the knob slides toward the end of the line in either direction."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "input-pill",
+      "element": "inputs",
+      "kind": "composite",
+      "name": {
+        "ar": "\u062d\u0642\u0648\u0644 \u0643\u0628\u0633\u0648\u0644\u064a\u0629",
+        "en": "Pill fields"
+      },
+      "tags": [
+        "playful",
+        "soft"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension"
+      ],
+      "metrics": {
+        "roundness": 1,
+        "density": 0.5,
+        "intensity": 0.45
+      },
+      "tokens": {
+        "input": {
+          "paddingBlock": {
+            "$type": "dimension",
+            "$value": {
+              "value": 8,
+              "unit": "px"
+            }
+          },
+          "paddingInline": {
+            "$type": "dimension",
+            "$value": {
+              "value": 16,
+              "unit": "px"
+            }
+          },
+          "borderWidth": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cdiv class=\"hw-inputs\">\u003clabel class=\"hw-field\">\u003cspan>{label}\u003c/span>\u003cinput class=\"hw-input\" type=\"text\" value=\"{value}\">\u003c/label>\u003clabel class=\"hw-field\">\u003cspan>{choose}\u003c/span>\u003cselect class=\"hw-select\">\u003coption selected>{option}\u003c/option>\u003coption>{other}\u003c/option>\u003c/select>\u003c/label>\u003cdiv class=\"hw-choices\">\u003clabel class=\"hw-check\">\u003cinput type=\"checkbox\" checked>\u003cspan>{check}\u003c/span>\u003c/label>\u003clabel class=\"hw-radio\">\u003cinput type=\"radio\" name=\"hw-sample\" checked>\u003cspan>{radio}\u003c/span>\u003c/label>\u003clabel class=\"hw-switch\">\u003cinput type=\"checkbox\" role=\"switch\" checked>\u003cspan>{switch}\u003c/span>\u003c/label>\u003c/div>\u003c/div>",
+        "css": ".hw-inputs{display:grid;gap:var(--space-3);inline-size:100%}.hw-field{display:grid;gap:var(--space-1);min-inline-size:0}.hw-field>span{font-size:var(--font-size-sm);font-weight:700;color:var(--color-on-surface)}.hw-input,.hw-select{box-sizing:border-box;inline-size:100%;min-inline-size:0;margin:0;font:inherit;color:var(--color-on-surface);background:var(--color-background);border:1px solid var(--color-control-border);border-radius:var(--radius-full);padding-block:var(--space-2);padding-inline:var(--space-4);transition:border-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),box-shadow var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),background-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-input::placeholder{color:var(--color-muted-text);opacity:1}.hw-input:hover,.hw-select:hover{border-color:var(--color-primary)}.hw-input:focus,.hw-select:focus{outline:2px solid var(--color-focus-ring);outline-offset:2px;border-color:var(--color-primary)}.hw-input[aria-invalid=\"true\"],.hw-select[aria-invalid=\"true\"]{border-color:var(--color-danger)}.hw-input[aria-invalid=\"true\"]:focus,.hw-select[aria-invalid=\"true\"]:focus{outline-color:var(--color-danger)}.hw-input:disabled,.hw-select:disabled{color:var(--color-muted-text);background:var(--color-surface);border-style:dashed;box-shadow:none;cursor:not-allowed}textarea.hw-input{resize:vertical;min-block-size:5.5em;border-radius:var(--radius-lg)}.hw-choices{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3) var(--space-4)}.hw-check,.hw-radio,.hw-switch{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--color-on-surface);cursor:pointer}.hw-check>input,.hw-radio>input,.hw-switch>input{appearance:none;-webkit-appearance:none;position:relative;box-sizing:border-box;flex:none;margin:0;font:inherit;cursor:inherit;transition:background-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),border-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),border-width var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),box-shadow var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-check>input:focus-visible,.hw-radio>input:focus-visible,.hw-switch>input:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-check>input:disabled,.hw-radio>input:disabled,.hw-switch>input:disabled{opacity:.5;cursor:not-allowed}.hw-check>input{inline-size:1.2em;block-size:1.2em;border:1.5px solid var(--color-control-border);border-radius:50%;background:var(--color-background)}.hw-check>input::before{content:\"\";position:absolute;inset:0;margin:auto;inline-size:.312em;block-size:.6em;border:solid currentColor;border-width:0 .14em .14em 0;transform:translateY(-.072em) rotate(45deg);opacity:0}.hw-check>input:checked{color:var(--color-on-primary);background:var(--color-primary);border-color:var(--color-primary)}.hw-check>input:checked::before{opacity:1}.hw-radio>input{inline-size:1.2em;block-size:1.2em;border:1.5px solid var(--color-control-border);border-radius:50%;background:var(--color-background)}.hw-radio>input:checked{border:.384em solid var(--color-primary)}.hw-switch>input{inline-size:46px;block-size:26px;border:13px solid var(--color-control-border);border-radius:var(--radius-full);background:transparent}.hw-switch>input::before{content:\"\";position:absolute;box-sizing:border-box;inset-block-start:-10px;inset-inline-start:-10px;inline-size:20px;block-size:20px;border-radius:50%;background:var(--color-background);box-shadow:var(--shadow-md);transition:inset-inline-start var(--motion-duration-base,.2s) var(--motion-ease-standard,ease),border-color var(--motion-duration-base,.2s) var(--motion-ease-standard,ease)}.hw-switch>input:checked{border-color:var(--color-primary)}.hw-switch>input:checked::before{inset-inline-start:10px}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": ".hw-input,.hw-select{transition:none}.hw-check>input,.hw-radio>input,.hw-switch>input{transition:none}.hw-switch>input::before{transition:none}"
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Fully round ends, logical padding; the knob slides toward the end of the line in either direction."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "input-soft",
+      "element": "inputs",
+      "kind": "composite",
+      "name": {
+        "ar": "\u062d\u0642\u0648\u0644 \u0646\u0627\u0639\u0645\u0629",
+        "en": "Soft fields"
+      },
+      "tags": [
+        "soft",
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension"
+      ],
+      "metrics": {
+        "roundness": 0.7,
+        "density": 0.4,
+        "intensity": 0.3
+      },
+      "tokens": {
+        "input": {
+          "paddingBlock": {
+            "$type": "dimension",
+            "$value": {
+              "value": 12,
+              "unit": "px"
+            }
+          },
+          "paddingInline": {
+            "$type": "dimension",
+            "$value": {
+              "value": 16,
+              "unit": "px"
+            }
+          },
+          "borderWidth": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cdiv class=\"hw-inputs\">\u003clabel class=\"hw-field\">\u003cspan>{label}\u003c/span>\u003cinput class=\"hw-input\" type=\"text\" value=\"{value}\">\u003c/label>\u003clabel class=\"hw-field\">\u003cspan>{choose}\u003c/span>\u003cselect class=\"hw-select\">\u003coption selected>{option}\u003c/option>\u003coption>{other}\u003c/option>\u003c/select>\u003c/label>\u003cdiv class=\"hw-choices\">\u003clabel class=\"hw-check\">\u003cinput type=\"checkbox\" checked>\u003cspan>{check}\u003c/span>\u003c/label>\u003clabel class=\"hw-radio\">\u003cinput type=\"radio\" name=\"hw-sample\" checked>\u003cspan>{radio}\u003c/span>\u003c/label>\u003clabel class=\"hw-switch\">\u003cinput type=\"checkbox\" role=\"switch\" checked>\u003cspan>{switch}\u003c/span>\u003c/label>\u003c/div>\u003c/div>",
+        "css": ".hw-inputs{display:grid;gap:var(--space-3);inline-size:100%}.hw-field{display:grid;gap:var(--space-1);min-inline-size:0}.hw-field>span{font-size:var(--font-size-sm);font-weight:700;color:var(--color-on-surface)}.hw-input,.hw-select{box-sizing:border-box;inline-size:100%;min-inline-size:0;margin:0;font:inherit;color:var(--color-on-surface);background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding-block:var(--space-3);padding-inline:var(--space-4);transition:border-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),box-shadow var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),background-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-input::placeholder{color:var(--color-muted-text);opacity:1}.hw-input:hover,.hw-select:hover{border-color:var(--color-control-border)}.hw-input:focus,.hw-select:focus{outline:none;background:var(--color-background);border-color:var(--color-primary);box-shadow:0 0 0 4px color-mix(in srgb, var(--color-primary) 18%, transparent)}.hw-input[aria-invalid=\"true\"],.hw-select[aria-invalid=\"true\"]{border-color:var(--color-danger)}.hw-input[aria-invalid=\"true\"]:focus,.hw-select[aria-invalid=\"true\"]:focus{box-shadow:0 0 0 4px color-mix(in srgb, var(--color-danger) 18%, transparent)}.hw-input:disabled,.hw-select:disabled{color:var(--color-muted-text);background:var(--color-background);border-style:dashed;box-shadow:none;cursor:not-allowed}textarea.hw-input{resize:vertical;min-block-size:5.5em}.hw-choices{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3) var(--space-4)}.hw-check,.hw-radio,.hw-switch{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--color-on-surface);cursor:pointer}.hw-check>input,.hw-radio>input,.hw-switch>input{appearance:none;-webkit-appearance:none;position:relative;box-sizing:border-box;flex:none;margin:0;font:inherit;cursor:inherit;transition:background-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),border-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),border-width var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),box-shadow var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-check>input:focus-visible,.hw-radio>input:focus-visible,.hw-switch>input:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-check>input:disabled,.hw-radio>input:disabled,.hw-switch>input:disabled{opacity:.5;cursor:not-allowed}.hw-check>input{inline-size:1.25em;block-size:1.25em;border:1.5px solid var(--color-control-border);border-radius:var(--radius-md);background:var(--color-surface)}.hw-check>input::before{content:\"\";position:absolute;inset:0;margin:auto;inline-size:.325em;block-size:.625em;border:solid currentColor;border-width:0 .14em .14em 0;transform:translateY(-.075em) rotate(45deg);opacity:0}.hw-check>input:checked{color:var(--color-on-primary);background:var(--color-primary);border-color:var(--color-primary)}.hw-check>input:checked::before{opacity:1}.hw-radio>input{inline-size:1.25em;block-size:1.25em;border:1.5px solid var(--color-control-border);border-radius:50%;background:var(--color-surface)}.hw-radio>input::before{content:\"\";position:absolute;inset:0;margin:auto;inline-size:0;block-size:0;border:.313em solid var(--color-primary);border-radius:50%;opacity:0}.hw-radio>input:checked{border-color:var(--color-primary)}.hw-radio>input:checked::before{opacity:1}.hw-switch>input{inline-size:43px;block-size:24px;border:12px solid var(--color-control-border);border-radius:var(--radius-full);background:transparent}.hw-switch>input::before{content:\"\";position:absolute;box-sizing:border-box;inset-block-start:-9px;inset-inline-start:-9px;inline-size:18px;block-size:18px;border-radius:50%;background:var(--color-background);box-shadow:var(--shadow-sm);transition:inset-inline-start var(--motion-duration-base,.2s) var(--motion-ease-standard,ease),border-color var(--motion-duration-base,.2s) var(--motion-ease-standard,ease)}.hw-switch>input:checked{border-color:var(--color-primary)}.hw-switch>input:checked::before{inset-inline-start:10px}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": ".hw-input,.hw-select{transition:none}.hw-check>input,.hw-radio>input,.hw-switch>input{transition:none}.hw-switch>input::before{transition:none}"
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "A tinted field that turns white with a wide glow when focused; logical padding only."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "input-bold",
+      "element": "inputs",
+      "kind": "composite",
+      "name": {
+        "ar": "\u062d\u062f\u0648\u062f \u0639\u0631\u064a\u0636\u0629",
+        "en": "Bold borders"
+      },
+      "tags": [
+        "brutalist",
+        "playful"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension"
+      ],
+      "metrics": {
+        "roundness": 0.15,
+        "density": 0.5,
+        "intensity": 0.9
+      },
+      "tokens": {
+        "input": {
+          "paddingBlock": {
+            "$type": "dimension",
+            "$value": {
+              "value": 8,
+              "unit": "px"
+            }
+          },
+          "paddingInline": {
+            "$type": "dimension",
+            "$value": {
+              "value": 12,
+              "unit": "px"
+            }
+          },
+          "borderWidth": {
+            "$type": "dimension",
+            "$value": {
+              "value": 2,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cdiv class=\"hw-inputs\">\u003clabel class=\"hw-field\">\u003cspan>{label}\u003c/span>\u003cinput class=\"hw-input\" type=\"text\" value=\"{value}\">\u003c/label>\u003clabel class=\"hw-field\">\u003cspan>{choose}\u003c/span>\u003cselect class=\"hw-select\">\u003coption selected>{option}\u003c/option>\u003coption>{other}\u003c/option>\u003c/select>\u003c/label>\u003cdiv class=\"hw-choices\">\u003clabel class=\"hw-check\">\u003cinput type=\"checkbox\" checked>\u003cspan>{check}\u003c/span>\u003c/label>\u003clabel class=\"hw-radio\">\u003cinput type=\"radio\" name=\"hw-sample\" checked>\u003cspan>{radio}\u003c/span>\u003c/label>\u003clabel class=\"hw-switch\">\u003cinput type=\"checkbox\" role=\"switch\" checked>\u003cspan>{switch}\u003c/span>\u003c/label>\u003c/div>\u003c/div>",
+        "css": ".hw-inputs{display:grid;gap:var(--space-3);inline-size:100%}.hw-field{display:grid;gap:var(--space-1);min-inline-size:0}.hw-field>span{font-size:var(--font-size-sm);font-weight:700;color:var(--color-on-surface)}.hw-input,.hw-select{box-sizing:border-box;inline-size:100%;min-inline-size:0;margin:0;font:inherit;color:var(--color-on-surface);background:var(--color-background);border:2px solid var(--color-on-surface);border-radius:var(--radius-sm);padding-block:var(--space-2);padding-inline:var(--space-3);box-shadow:0 3px 0 0 var(--color-on-surface);transition:border-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),box-shadow var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),background-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-input::placeholder{color:var(--color-muted-text);opacity:1}.hw-input:hover,.hw-select:hover{box-shadow:0 4px 0 0 var(--color-on-surface)}.hw-input:focus,.hw-select:focus{outline:3px solid var(--color-focus-ring);outline-offset:3px}.hw-input[aria-invalid=\"true\"],.hw-select[aria-invalid=\"true\"]{border-color:var(--color-danger);box-shadow:0 3px 0 0 var(--color-danger)}.hw-input:disabled,.hw-select:disabled{color:var(--color-muted-text);background:var(--color-surface);border-style:dashed;box-shadow:none;cursor:not-allowed}textarea.hw-input{resize:vertical;min-block-size:5.5em}.hw-choices{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3) var(--space-4)}.hw-check,.hw-radio,.hw-switch{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--color-on-surface);cursor:pointer}.hw-check>input,.hw-radio>input,.hw-switch>input{appearance:none;-webkit-appearance:none;position:relative;box-sizing:border-box;flex:none;margin:0;font:inherit;cursor:inherit;transition:background-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),border-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),border-width var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),box-shadow var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-check>input:focus-visible,.hw-radio>input:focus-visible,.hw-switch>input:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-check>input:disabled,.hw-radio>input:disabled,.hw-switch>input:disabled{opacity:.5;cursor:not-allowed}.hw-check>input{inline-size:1.2em;block-size:1.2em;border:2px solid var(--color-on-surface);border-radius:0;background:var(--color-background);box-shadow:0 2px 0 0 var(--color-on-surface)}.hw-check>input::before{content:\"\";position:absolute;inset:0;margin:auto;inline-size:.312em;block-size:.6em;border:solid currentColor;border-width:0 .16em .16em 0;transform:translateY(-.072em) rotate(45deg);opacity:0}.hw-check>input:checked{color:var(--color-on-primary);background:var(--color-primary);border-color:var(--color-primary)}.hw-check>input:checked::before{opacity:1}.hw-radio>input{inline-size:1.2em;block-size:1.2em;border:2px solid var(--color-on-surface);border-radius:50%;background:var(--color-background);box-shadow:0 2px 0 0 var(--color-on-surface)}.hw-radio>input:checked{border:.384em solid var(--color-primary)}.hw-switch>input{inline-size:2.8em;block-size:1.5em;border:.125em solid var(--color-on-surface);border-radius:var(--radius-sm);background:var(--color-background);box-shadow:0 2px 0 0 var(--color-on-surface)}.hw-switch>input::before{content:\"\";position:absolute;box-sizing:border-box;inset-block-start:.175em;inset-inline-start:.175em;inline-size:.9em;block-size:.9em;border-radius:0;border:.45em solid var(--color-on-surface);transition:inset-inline-start var(--motion-duration-base,.2s) var(--motion-ease-standard,ease),border-color var(--motion-duration-base,.2s) var(--motion-ease-standard,ease)}.hw-switch>input:checked{color:var(--color-on-primary);background:var(--color-primary)}.hw-switch>input:checked::before{inset-inline-start:1.475em;border-color:var(--color-on-primary)}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": ".hw-input,.hw-select{transition:none}.hw-check>input,.hw-radio>input,.hw-switch>input{transition:none}.hw-switch>input::before{transition:none}"
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Thick borders in the text color with a hard shadow under each field (block direction only, so it reads the same in either direction)."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "input-minimal",
+      "element": "inputs",
+      "kind": "composite",
+      "name": {
+        "ar": "\u062d\u0642\u0648\u0644 \u0628\u0633\u064a\u0637\u0629",
+        "en": "Minimal fields"
+      },
+      "tags": [
+        "minimal",
+        "data-dense"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension"
+      ],
+      "metrics": {
+        "roundness": 0.25,
+        "density": 0.85,
+        "intensity": 0.2
+      },
+      "tokens": {
+        "input": {
+          "paddingBlock": {
+            "$type": "dimension",
+            "$value": {
+              "value": 4,
+              "unit": "px"
+            }
+          },
+          "paddingInline": {
+            "$type": "dimension",
+            "$value": {
+              "value": 8,
+              "unit": "px"
+            }
+          },
+          "borderWidth": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cdiv class=\"hw-inputs\">\u003clabel class=\"hw-field\">\u003cspan>{label}\u003c/span>\u003cinput class=\"hw-input\" type=\"text\" value=\"{value}\">\u003c/label>\u003clabel class=\"hw-field\">\u003cspan>{choose}\u003c/span>\u003cselect class=\"hw-select\">\u003coption selected>{option}\u003c/option>\u003coption>{other}\u003c/option>\u003c/select>\u003c/label>\u003cdiv class=\"hw-choices\">\u003clabel class=\"hw-check\">\u003cinput type=\"checkbox\" checked>\u003cspan>{check}\u003c/span>\u003c/label>\u003clabel class=\"hw-radio\">\u003cinput type=\"radio\" name=\"hw-sample\" checked>\u003cspan>{radio}\u003c/span>\u003c/label>\u003clabel class=\"hw-switch\">\u003cinput type=\"checkbox\" role=\"switch\" checked>\u003cspan>{switch}\u003c/span>\u003c/label>\u003c/div>\u003c/div>",
+        "css": ".hw-inputs{display:grid;gap:var(--space-3);inline-size:100%}.hw-field{display:grid;gap:var(--space-1);min-inline-size:0}.hw-field>span{font-size:var(--font-size-sm);font-weight:700;color:var(--color-on-surface)}.hw-input,.hw-select{box-sizing:border-box;inline-size:100%;min-inline-size:0;margin:0;font:inherit;color:var(--color-on-surface);background:transparent;border:1px solid var(--color-border);border-radius:var(--radius-sm);padding-block:var(--space-1);padding-inline:var(--space-2);transition:border-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),box-shadow var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),background-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-input::placeholder{color:var(--color-muted-text);opacity:1}.hw-input:hover,.hw-select:hover{border-color:var(--color-control-border)}.hw-input:focus,.hw-select:focus{outline:none;border-color:var(--color-focus-ring);box-shadow:0 0 0 1px var(--color-focus-ring)}.hw-input[aria-invalid=\"true\"],.hw-select[aria-invalid=\"true\"]{border-color:var(--color-danger)}.hw-input[aria-invalid=\"true\"]:focus,.hw-select[aria-invalid=\"true\"]:focus{box-shadow:0 0 0 1px var(--color-danger)}.hw-input:disabled,.hw-select:disabled{color:var(--color-muted-text);background:transparent;border-style:dotted;box-shadow:none;cursor:not-allowed}textarea.hw-input{resize:vertical;min-block-size:5.5em}.hw-choices{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3) var(--space-4)}.hw-check,.hw-radio,.hw-switch{display:inline-flex;align-items:center;gap:var(--space-1);color:var(--color-on-surface);cursor:pointer}.hw-check>input,.hw-radio>input,.hw-switch>input{appearance:none;-webkit-appearance:none;position:relative;box-sizing:border-box;flex:none;margin:0;font:inherit;cursor:inherit;transition:background-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),border-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),border-width var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),box-shadow var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-check>input:focus-visible,.hw-radio>input:focus-visible,.hw-switch>input:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-check>input:disabled,.hw-radio>input:disabled,.hw-switch>input:disabled{opacity:.5;cursor:not-allowed}.hw-check>input{inline-size:.95em;block-size:.95em;border:1px solid var(--color-control-border);border-radius:2px;background:transparent}.hw-check>input::before{content:\"\";position:absolute;inset:0;margin:auto;inline-size:.247em;block-size:.475em;border:solid currentColor;border-width:0 .12em .12em 0;transform:translateY(-.057em) rotate(45deg);opacity:0}.hw-check>input:checked{color:var(--color-on-primary);background:var(--color-primary);border-color:var(--color-primary)}.hw-check>input:checked::before{opacity:1}.hw-radio>input{inline-size:.95em;block-size:.95em;border:1px solid var(--color-control-border);border-radius:50%;background:transparent}.hw-radio>input::before{content:\"\";position:absolute;inset:0;margin:auto;inline-size:0;block-size:0;border:.238em solid var(--color-primary);border-radius:50%;opacity:0}.hw-radio>input:checked{border-color:var(--color-primary)}.hw-radio>input:checked::before{opacity:1}.hw-switch>input{inline-size:32px;block-size:18px;border:9px solid var(--color-control-border);border-radius:var(--radius-full);background:transparent}.hw-switch>input::before{content:\"\";position:absolute;box-sizing:border-box;inset-block-start:-7px;inset-inline-start:-7px;inline-size:14px;block-size:14px;border-radius:50%;background:var(--color-background);transition:inset-inline-start var(--motion-duration-base,.2s) var(--motion-ease-standard,ease),border-color var(--motion-duration-base,.2s) var(--motion-ease-standard,ease)}.hw-switch>input:checked{border-color:var(--color-primary)}.hw-switch>input:checked::before{inset-inline-start:7px}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": ".hw-input,.hw-select{transition:none}.hw-check>input,.hw-radio>input,.hw-switch>input{transition:none}.hw-switch>input::before{transition:none}"
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Compact fields with a hairline border; logical padding only."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "input-raised",
+      "element": "inputs",
+      "kind": "composite",
+      "name": {
+        "ar": "\u062d\u0642\u0648\u0644 \u0645\u0631\u062a\u0641\u0639\u0629",
+        "en": "Raised fields"
+      },
+      "tags": [
+        "material",
+        "glass"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension"
+      ],
+      "metrics": {
+        "roundness": 0.45,
+        "density": 0.5,
+        "intensity": 0.6
+      },
+      "tokens": {
+        "input": {
+          "paddingBlock": {
+            "$type": "dimension",
+            "$value": {
+              "value": 8,
+              "unit": "px"
+            }
+          },
+          "paddingInline": {
+            "$type": "dimension",
+            "$value": {
+              "value": 12,
+              "unit": "px"
+            }
+          },
+          "borderWidth": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cdiv class=\"hw-inputs\">\u003clabel class=\"hw-field\">\u003cspan>{label}\u003c/span>\u003cinput class=\"hw-input\" type=\"text\" value=\"{value}\">\u003c/label>\u003clabel class=\"hw-field\">\u003cspan>{choose}\u003c/span>\u003cselect class=\"hw-select\">\u003coption selected>{option}\u003c/option>\u003coption>{other}\u003c/option>\u003c/select>\u003c/label>\u003cdiv class=\"hw-choices\">\u003clabel class=\"hw-check\">\u003cinput type=\"checkbox\" checked>\u003cspan>{check}\u003c/span>\u003c/label>\u003clabel class=\"hw-radio\">\u003cinput type=\"radio\" name=\"hw-sample\" checked>\u003cspan>{radio}\u003c/span>\u003c/label>\u003clabel class=\"hw-switch\">\u003cinput type=\"checkbox\" role=\"switch\" checked>\u003cspan>{switch}\u003c/span>\u003c/label>\u003c/div>\u003c/div>",
+        "css": ".hw-inputs{display:grid;gap:var(--space-3);inline-size:100%}.hw-field{display:grid;gap:var(--space-1);min-inline-size:0}.hw-field>span{font-size:var(--font-size-sm);font-weight:700;color:var(--color-on-surface)}.hw-input,.hw-select{box-sizing:border-box;inline-size:100%;min-inline-size:0;margin:0;font:inherit;color:var(--color-on-surface);background:var(--color-background);border:1px solid var(--color-border);border-radius:var(--radius-md);padding-block:var(--space-2);padding-inline:var(--space-3);box-shadow:var(--shadow-sm);transition:border-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),box-shadow var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),background-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-input::placeholder{color:var(--color-muted-text);opacity:1}.hw-input:hover,.hw-select:hover{box-shadow:var(--shadow-md)}.hw-input:focus,.hw-select:focus{outline:none;border-color:var(--color-primary);box-shadow:var(--shadow-md),0 0 0 3px color-mix(in srgb, var(--color-primary) 25%, transparent)}.hw-input[aria-invalid=\"true\"],.hw-select[aria-invalid=\"true\"]{border-color:var(--color-danger)}.hw-input[aria-invalid=\"true\"]:focus,.hw-select[aria-invalid=\"true\"]:focus{box-shadow:var(--shadow-md),0 0 0 3px color-mix(in srgb, var(--color-danger) 22%, transparent)}.hw-input:disabled,.hw-select:disabled{color:var(--color-muted-text);background:var(--color-surface);border-style:dashed;box-shadow:none;cursor:not-allowed}textarea.hw-input{resize:vertical;min-block-size:5.5em}.hw-choices{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3) var(--space-4)}.hw-check,.hw-radio,.hw-switch{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--color-on-surface);cursor:pointer}.hw-check>input,.hw-radio>input,.hw-switch>input{appearance:none;-webkit-appearance:none;position:relative;box-sizing:border-box;flex:none;margin:0;font:inherit;cursor:inherit;transition:background-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),border-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),border-width var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),box-shadow var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-check>input:focus-visible,.hw-radio>input:focus-visible,.hw-switch>input:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-check>input:disabled,.hw-radio>input:disabled,.hw-switch>input:disabled{opacity:.5;cursor:not-allowed}.hw-check>input{inline-size:1.15em;block-size:1.15em;border:1px solid var(--color-control-border);border-radius:var(--radius-sm);background:var(--color-background);box-shadow:var(--shadow-sm)}.hw-check>input::before{content:\"\";position:absolute;inset:0;margin:auto;inline-size:.299em;block-size:.575em;border:solid currentColor;border-width:0 .14em .14em 0;transform:translateY(-.069em) rotate(45deg);opacity:0}.hw-check>input:checked{color:var(--color-on-primary);background:var(--color-primary);border-color:var(--color-primary)}.hw-check>input:checked::before{opacity:1}.hw-radio>input{inline-size:1.15em;block-size:1.15em;border:1px solid var(--color-control-border);border-radius:50%;background:var(--color-background);box-shadow:var(--shadow-sm)}.hw-radio>input::before{content:\"\";position:absolute;inset:0;margin:auto;inline-size:0;block-size:0;border:.288em solid var(--color-primary);border-radius:50%;opacity:0}.hw-radio>input:checked{border-color:var(--color-primary)}.hw-radio>input:checked::before{opacity:1}.hw-switch>input{inline-size:2.7em;block-size:1.5em;border:1px solid var(--color-control-border);border-radius:var(--radius-full);background:var(--color-surface)}.hw-switch>input::before{content:\"\";position:absolute;box-sizing:border-box;inset-block-start:.137em;inset-inline-start:.088em;inline-size:1.1em;block-size:1.1em;border-radius:50%;background:var(--color-background);box-shadow:var(--shadow-md);transition:inset-inline-start var(--motion-duration-base,.2s) var(--motion-ease-standard,ease),border-color var(--motion-duration-base,.2s) var(--motion-ease-standard,ease)}.hw-switch>input:checked{color:var(--color-on-primary);background:var(--color-primary);border-color:var(--color-primary)}.hw-switch>input:checked::before{inset-inline-start:1.388em}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": ".hw-input,.hw-select{transition:none}.hw-check>input,.hw-radio>input,.hw-switch>input{transition:none}.hw-switch>input::before{transition:none}"
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Fields lifted by the identity's small shadow, which grows on hover and focus; logical padding only."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "input-roomy",
+      "element": "inputs",
+      "kind": "composite",
+      "name": {
+        "ar": "\u062d\u0642\u0648\u0644 \u0648\u0627\u0633\u0639\u0629",
+        "en": "Roomy fields"
+      },
+      "tags": [
+        "luxury",
+        "editorial"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension"
+      ],
+      "metrics": {
+        "roundness": 0.6,
+        "density": 0.2,
+        "intensity": 0.45
+      },
+      "tokens": {
+        "input": {
+          "paddingBlock": {
+            "$type": "dimension",
+            "$value": {
+              "value": 12,
+              "unit": "px"
+            }
+          },
+          "paddingInline": {
+            "$type": "dimension",
+            "$value": {
+              "value": 16,
+              "unit": "px"
+            }
+          },
+          "borderWidth": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1.5,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cdiv class=\"hw-inputs\">\u003clabel class=\"hw-field\">\u003cspan>{label}\u003c/span>\u003cinput class=\"hw-input\" type=\"text\" value=\"{value}\">\u003c/label>\u003clabel class=\"hw-field\">\u003cspan>{choose}\u003c/span>\u003cselect class=\"hw-select\">\u003coption selected>{option}\u003c/option>\u003coption>{other}\u003c/option>\u003c/select>\u003c/label>\u003cdiv class=\"hw-choices\">\u003clabel class=\"hw-check\">\u003cinput type=\"checkbox\" checked>\u003cspan>{check}\u003c/span>\u003c/label>\u003clabel class=\"hw-radio\">\u003cinput type=\"radio\" name=\"hw-sample\" checked>\u003cspan>{radio}\u003c/span>\u003c/label>\u003clabel class=\"hw-switch\">\u003cinput type=\"checkbox\" role=\"switch\" checked>\u003cspan>{switch}\u003c/span>\u003c/label>\u003c/div>\u003c/div>",
+        "css": ".hw-inputs{display:grid;gap:var(--space-3);inline-size:100%}.hw-field{display:grid;gap:var(--space-1);min-inline-size:0}.hw-field>span{font-size:var(--font-size-sm);font-weight:700;color:var(--color-on-surface);font-weight:400;color:var(--color-muted-text)}.hw-input,.hw-select{box-sizing:border-box;inline-size:100%;min-inline-size:0;margin:0;font:inherit;color:var(--color-on-surface);background:var(--color-background);border:1.5px solid var(--color-control-border);border-radius:var(--radius-lg);padding-block:var(--space-3);padding-inline:var(--space-4);min-block-size:3.25em;transition:border-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),box-shadow var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),background-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-input::placeholder{color:var(--color-muted-text);opacity:1}.hw-input:hover,.hw-select:hover{border-color:var(--color-on-surface)}.hw-input:focus,.hw-select:focus{outline:2px solid var(--color-focus-ring);outline-offset:3px;border-color:var(--color-on-surface)}.hw-input[aria-invalid=\"true\"],.hw-select[aria-invalid=\"true\"]{border-color:var(--color-danger)}.hw-input[aria-invalid=\"true\"]:focus,.hw-select[aria-invalid=\"true\"]:focus{outline-color:var(--color-danger)}.hw-input:disabled,.hw-select:disabled{color:var(--color-muted-text);background:var(--color-surface);border-style:dashed;box-shadow:none;cursor:not-allowed}textarea.hw-input{resize:vertical;min-block-size:5.5em}.hw-choices{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3) var(--space-4)}.hw-check,.hw-radio,.hw-switch{display:inline-flex;align-items:center;gap:var(--space-3);color:var(--color-on-surface);cursor:pointer}.hw-check>input,.hw-radio>input,.hw-switch>input{appearance:none;-webkit-appearance:none;position:relative;box-sizing:border-box;flex:none;margin:0;font:inherit;cursor:inherit;transition:background-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),border-color var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),border-width var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease),box-shadow var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-check>input:focus-visible,.hw-radio>input:focus-visible,.hw-switch>input:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-check>input:disabled,.hw-radio>input:disabled,.hw-switch>input:disabled{opacity:.5;cursor:not-allowed}.hw-check>input{inline-size:1.4em;block-size:1.4em;border:1.5px solid var(--color-control-border);border-radius:var(--radius-md);background:var(--color-background)}.hw-check>input::before{content:\"\";position:absolute;inset:0;margin:auto;inline-size:.364em;block-size:.7em;border:solid currentColor;border-width:0 .16em .16em 0;transform:translateY(-.084em) rotate(45deg);opacity:0}.hw-check>input:checked{color:var(--color-on-primary);background:var(--color-primary);border-color:var(--color-primary)}.hw-check>input:checked::before{opacity:1}.hw-radio>input{inline-size:1.4em;block-size:1.4em;border:1.5px solid var(--color-control-border);border-radius:50%;background:var(--color-background)}.hw-radio>input:checked{border:.448em solid var(--color-primary)}.hw-switch>input{inline-size:51px;block-size:28px;border:14px solid var(--color-control-border);border-radius:var(--radius-full);background:transparent}.hw-switch>input::before{content:\"\";position:absolute;box-sizing:border-box;inset-block-start:-11px;inset-inline-start:-11px;inline-size:22px;block-size:22px;border-radius:50%;background:var(--color-background);box-shadow:var(--shadow-sm);transition:inset-inline-start var(--motion-duration-base,.2s) var(--motion-ease-standard,ease),border-color var(--motion-duration-base,.2s) var(--motion-ease-standard,ease)}.hw-switch>input:checked{border-color:var(--color-primary)}.hw-switch>input:checked::before{inset-inline-start:12px}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": ".hw-input,.hw-select{transition:none}.hw-check>input,.hw-radio>input,.hw-switch>input{transition:none}.hw-switch>input::before{transition:none}"
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Large fields with generous padding and a wide gap from their labels; logical padding only."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    }
+  ],
+  "alerts": [
+    {
+      "id": "alert-edge",
+      "element": "alerts",
+      "kind": "composite",
+      "name": {
+        "ar": "\u062d\u0627\u0641\u0629 \u0645\u0644\u0648\u0651\u0646\u0629",
+        "en": "Colored edge"
+      },
+      "tags": [
+        "corporate",
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension"
+      ],
+      "metrics": {
+        "roundness": 0.4,
+        "density": 0.5,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "alert": {
+          "paddingBlock": {
+            "$type": "dimension",
+            "$value": {
+              "value": 12,
+              "unit": "px"
+            }
+          },
+          "paddingInline": {
+            "$type": "dimension",
+            "$value": {
+              "value": 16,
+              "unit": "px"
+            }
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": {
+              "value": 4,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cdiv class=\"hw-alerts\">\u003cdiv class=\"hw-alert hw-alert--success\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{successTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{successBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-alert hw-alert--warning\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{warningTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{warningBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-alert hw-alert--danger\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{dangerTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{dangerBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-alert hw-alert--info\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{infoTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{infoBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-toast\" role=\"status\">\u003cspan class=\"hw-toast-icon\">\u003c/span>\u003cspan class=\"hw-toast-text\">{toast}\u003c/span>\u003cbutton class=\"hw-toast-action\" type=\"button\">{action}\u003c/button>\u003c/div>\u003c/div>",
+        "css": ".hw-alerts{display:grid;gap:var(--space-2);inline-size:100%}.hw-alert{display:flex;align-items:start;gap:var(--space-3);box-sizing:border-box;min-inline-size:0;color:var(--color-on-surface);background:var(--color-surface);border:1px solid var(--color-border);border-inline-start-width:4px;border-radius:var(--radius-md);padding-block:var(--space-3);padding-inline:var(--space-4);text-align:start}.hw-alert-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:1}.hw-alert-text{display:grid;gap:2px;min-inline-size:0}.hw-alert-title{font-weight:700;color:var(--color-on-surface)}.hw-alert-body{margin:0;color:var(--color-muted-text);font-size:var(--font-size-sm)}.hw-alert--success{border-inline-start-color:var(--color-success)}.hw-alert--success .hw-alert-icon{color:var(--color-success)}.hw-alert--warning{border-inline-start-color:var(--color-warning)}.hw-alert--warning .hw-alert-icon{color:var(--color-warning)}.hw-alert--danger{border-inline-start-color:var(--color-danger)}.hw-alert--danger .hw-alert-icon{color:var(--color-danger)}.hw-alert--info{border-inline-start-color:var(--color-info)}.hw-alert--info .hw-alert-icon{color:var(--color-info)}.hw-toast{display:flex;align-items:center;gap:var(--space-3);box-sizing:border-box;max-inline-size:100%;color:var(--color-background);background:var(--color-on-surface);border-radius:var(--radius-md);padding-block:var(--space-2);padding-inline:var(--space-3);box-shadow:var(--shadow-lg);font-size:var(--font-size-sm)}.hw-toast-icon{display:inline-flex;flex:none}.hw-toast-text{min-inline-size:0}.hw-toast-action{margin:0;padding:0;font:inherit;font-weight:700;color:inherit;background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;transition:opacity var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-toast-action:hover{opacity:.8}.hw-toast-action:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": ".hw-toast-action{transition:none}"
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "The colored edge is on the inline-start side: on the right in Arabic, on the left in English."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "alert-outline",
+      "element": "alerts",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0625\u0637\u0627\u0631 \u0645\u0644\u0648\u0651\u0646",
+        "en": "Colored outline"
+      },
+      "tags": [
+        "minimal",
+        "soft"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension"
+      ],
+      "metrics": {
+        "roundness": 0.6,
+        "density": 0.5,
+        "intensity": 0.45
+      },
+      "tokens": {
+        "alert": {
+          "paddingBlock": {
+            "$type": "dimension",
+            "$value": {
+              "value": 12,
+              "unit": "px"
+            }
+          },
+          "paddingInline": {
+            "$type": "dimension",
+            "$value": {
+              "value": 12,
+              "unit": "px"
+            }
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cdiv class=\"hw-alerts\">\u003cdiv class=\"hw-alert hw-alert--success\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{successTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{successBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-alert hw-alert--warning\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{warningTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{warningBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-alert hw-alert--danger\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{dangerTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{dangerBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-alert hw-alert--info\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{infoTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{infoBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-toast\" role=\"status\">\u003cspan class=\"hw-toast-icon\">\u003c/span>\u003cspan class=\"hw-toast-text\">{toast}\u003c/span>\u003cbutton class=\"hw-toast-action\" type=\"button\">{action}\u003c/button>\u003c/div>\u003c/div>",
+        "css": ".hw-alerts{display:grid;gap:var(--space-2);inline-size:100%}.hw-alert{display:flex;align-items:start;gap:var(--space-3);box-sizing:border-box;min-inline-size:0;color:var(--color-on-surface);background:var(--color-background);border:1px solid;border-radius:var(--radius-lg);padding-block:var(--space-3);padding-inline:var(--space-3);text-align:start}.hw-alert-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:1}.hw-alert-text{display:grid;gap:2px;min-inline-size:0}.hw-alert-title{font-weight:700}.hw-alert-body{margin:0;color:var(--color-muted-text);font-size:var(--font-size-sm)}.hw-alert--success{border-color:var(--color-success)}.hw-alert--success .hw-alert-icon{color:var(--color-success)}.hw-alert--success .hw-alert-title{color:var(--color-success)}.hw-alert--warning{border-color:var(--color-warning)}.hw-alert--warning .hw-alert-icon{color:var(--color-warning)}.hw-alert--warning .hw-alert-title{color:var(--color-warning)}.hw-alert--danger{border-color:var(--color-danger)}.hw-alert--danger .hw-alert-icon{color:var(--color-danger)}.hw-alert--danger .hw-alert-title{color:var(--color-danger)}.hw-alert--info{border-color:var(--color-info)}.hw-alert--info .hw-alert-icon{color:var(--color-info)}.hw-alert--info .hw-alert-title{color:var(--color-info)}.hw-toast{display:flex;align-items:center;gap:var(--space-3);box-sizing:border-box;max-inline-size:100%;color:var(--color-on-surface);background:var(--color-background);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding-block:var(--space-2);padding-inline:var(--space-3);box-shadow:var(--shadow-md);font-size:var(--font-size-sm)}.hw-toast-icon{display:inline-flex;flex:none;color:var(--color-success)}.hw-toast-text{min-inline-size:0}.hw-toast-action{margin:0;padding:0;font:inherit;font-weight:700;color:var(--color-accent-text);background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;transition:opacity var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-toast-action:hover{opacity:.8}.hw-toast-action:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": ".hw-toast-action{transition:none}"
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "A frame in the status color all around; the title takes the same color."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "alert-floating",
+      "element": "alerts",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0639\u0627\u0626\u0645\u0629 \u0628\u0638\u0644",
+        "en": "Floating with shadow"
+      },
+      "tags": [
+        "material",
+        "glass"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension"
+      ],
+      "metrics": {
+        "roundness": 0.7,
+        "density": 0.4,
+        "intensity": 0.6
+      },
+      "tokens": {
+        "alert": {
+          "paddingBlock": {
+            "$type": "dimension",
+            "$value": {
+              "value": 16,
+              "unit": "px"
+            }
+          },
+          "paddingInline": {
+            "$type": "dimension",
+            "$value": {
+              "value": 16,
+              "unit": "px"
+            }
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": {
+              "value": 0,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cdiv class=\"hw-alerts\">\u003cdiv class=\"hw-alert hw-alert--success\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{successTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{successBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-alert hw-alert--warning\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{warningTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{warningBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-alert hw-alert--danger\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{dangerTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{dangerBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-alert hw-alert--info\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{infoTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{infoBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-toast\" role=\"status\">\u003cspan class=\"hw-toast-icon\">\u003c/span>\u003cspan class=\"hw-toast-text\">{toast}\u003c/span>\u003cbutton class=\"hw-toast-action\" type=\"button\">{action}\u003c/button>\u003c/div>\u003c/div>",
+        "css": ".hw-alerts{display:grid;gap:var(--space-2);inline-size:100%}.hw-alert{display:flex;align-items:start;gap:var(--space-3);box-sizing:border-box;min-inline-size:0;color:var(--color-on-surface);background:var(--color-background);border:0;border-radius:var(--radius-lg);padding-block:var(--space-4);padding-inline:var(--space-4);box-shadow:var(--shadow-lg);text-align:start}.hw-alert-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:1;padding:var(--space-1);border:1.5px solid currentColor;border-radius:50%}.hw-alert-text{display:grid;gap:2px;min-inline-size:0}.hw-alert-title{font-weight:700;color:var(--color-on-surface)}.hw-alert-body{margin:0;color:var(--color-muted-text);font-size:var(--font-size-sm)}.hw-alert--success{}.hw-alert--success .hw-alert-icon{color:var(--color-success)}.hw-alert--warning{}.hw-alert--warning .hw-alert-icon{color:var(--color-warning)}.hw-alert--danger{}.hw-alert--danger .hw-alert-icon{color:var(--color-danger)}.hw-alert--info{}.hw-alert--info .hw-alert-icon{color:var(--color-info)}.hw-toast{display:flex;align-items:center;gap:var(--space-3);box-sizing:border-box;max-inline-size:100%;color:var(--color-on-surface);background:var(--color-background);border-radius:var(--radius-full);padding-block:var(--space-2);padding-inline:var(--space-4);box-shadow:var(--shadow-lg);font-size:var(--font-size-sm)}.hw-toast-icon{display:inline-flex;flex:none;color:var(--color-success)}.hw-toast-text{min-inline-size:0}.hw-toast-action{margin:0;padding:0;font:inherit;font-weight:700;color:var(--color-accent-text);background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;transition:opacity var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-toast-action:hover{opacity:.8}.hw-toast-action:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": ".hw-toast-action{transition:none}"
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "No border: a large shadow lifts each message; the icon sits in a ring of its color."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "alert-banner",
+      "element": "alerts",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0634\u0631\u064a\u0637 \u0639\u0631\u064a\u0636",
+        "en": "Banner"
+      },
+      "tags": [
+        "corporate",
+        "data-dense"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0.6,
+        "intensity": 0.55
+      },
+      "tokens": {
+        "alert": {
+          "paddingBlock": {
+            "$type": "dimension",
+            "$value": {
+              "value": 12,
+              "unit": "px"
+            }
+          },
+          "paddingInline": {
+            "$type": "dimension",
+            "$value": {
+              "value": 16,
+              "unit": "px"
+            }
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": {
+              "value": 3,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cdiv class=\"hw-alerts\">\u003cdiv class=\"hw-alert hw-alert--success\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{successTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{successBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-alert hw-alert--warning\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{warningTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{warningBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-alert hw-alert--danger\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{dangerTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{dangerBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-alert hw-alert--info\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{infoTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{infoBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-toast\" role=\"status\">\u003cspan class=\"hw-toast-icon\">\u003c/span>\u003cspan class=\"hw-toast-text\">{toast}\u003c/span>\u003cbutton class=\"hw-toast-action\" type=\"button\">{action}\u003c/button>\u003c/div>\u003c/div>",
+        "css": ".hw-alerts{display:grid;gap:var(--space-2);inline-size:100%}.hw-alert{display:flex;align-items:start;gap:var(--space-3);box-sizing:border-box;min-inline-size:0;color:var(--color-on-surface);background:var(--color-surface);border:0;border-block-start:3px solid;border-radius:0;padding-block:var(--space-3);padding-inline:var(--space-4);text-align:start}.hw-alert-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:1}.hw-alert-text{display:grid;gap:2px;min-inline-size:0}.hw-alert-title{font-weight:700;color:var(--color-on-surface)}.hw-alert-body{margin:0;color:var(--color-muted-text);font-size:var(--font-size-sm)}.hw-alert--success{border-block-start-color:var(--color-success)}.hw-alert--success .hw-alert-icon{color:var(--color-success)}.hw-alert--warning{border-block-start-color:var(--color-warning)}.hw-alert--warning .hw-alert-icon{color:var(--color-warning)}.hw-alert--danger{border-block-start-color:var(--color-danger)}.hw-alert--danger .hw-alert-icon{color:var(--color-danger)}.hw-alert--info{border-block-start-color:var(--color-info)}.hw-alert--info .hw-alert-icon{color:var(--color-info)}.hw-toast{display:flex;align-items:center;gap:var(--space-3);box-sizing:border-box;max-inline-size:100%;color:var(--color-on-primary);background:var(--color-primary);border-radius:0;padding-block:var(--space-2);padding-inline:var(--space-4);box-shadow:var(--shadow-md);font-size:var(--font-size-sm);inline-size:100%;justify-content:center}.hw-toast-icon{display:inline-flex;flex:none}.hw-toast-text{min-inline-size:0}.hw-toast-action{margin:0;padding:0;font:inherit;font-weight:700;color:inherit;background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;transition:opacity var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-toast-action:hover{opacity:.8}.hw-toast-action:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": ".hw-toast-action{transition:none}"
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Square banners across the width, the status color on their top edge; the toast fills the width in the primary color."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "alert-minimal",
+      "element": "alerts",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0623\u064a\u0642\u0648\u0646\u0629 \u0641\u0642\u0637",
+        "en": "Icon only"
+      },
+      "tags": [
+        "minimal",
+        "editorial"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0.7,
+        "intensity": 0.2
+      },
+      "tokens": {
+        "alert": {
+          "paddingBlock": {
+            "$type": "dimension",
+            "$value": {
+              "value": 4,
+              "unit": "px"
+            }
+          },
+          "paddingInline": {
+            "$type": "dimension",
+            "$value": {
+              "value": 0,
+              "unit": "px"
+            }
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": {
+              "value": 0,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cdiv class=\"hw-alerts\">\u003cdiv class=\"hw-alert hw-alert--success\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{successTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{successBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-alert hw-alert--warning\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{warningTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{warningBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-alert hw-alert--danger\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{dangerTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{dangerBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-alert hw-alert--info\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{infoTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{infoBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-toast\" role=\"status\">\u003cspan class=\"hw-toast-icon\">\u003c/span>\u003cspan class=\"hw-toast-text\">{toast}\u003c/span>\u003cbutton class=\"hw-toast-action\" type=\"button\">{action}\u003c/button>\u003c/div>\u003c/div>",
+        "css": ".hw-alerts{display:grid;gap:var(--space-2);inline-size:100%}.hw-alert{display:flex;align-items:start;gap:var(--space-2);box-sizing:border-box;min-inline-size:0;color:var(--color-on-surface);background:transparent;border:0;border-radius:0;padding-block:var(--space-1);padding-inline:0;text-align:start}.hw-alert-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:1}.hw-alert-text{display:grid;gap:2px;min-inline-size:0}.hw-alert-title{font-weight:700;color:var(--color-on-surface)}.hw-alert-body{margin:0;color:var(--color-muted-text);font-size:var(--font-size-sm)}.hw-alert--success{}.hw-alert--success .hw-alert-icon{color:var(--color-success)}.hw-alert--warning{}.hw-alert--warning .hw-alert-icon{color:var(--color-warning)}.hw-alert--danger{}.hw-alert--danger .hw-alert-icon{color:var(--color-danger)}.hw-alert--info{}.hw-alert--info .hw-alert-icon{color:var(--color-info)}.hw-toast{display:flex;align-items:center;gap:var(--space-3);box-sizing:border-box;max-inline-size:100%;color:var(--color-on-surface);background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-sm);padding-block:var(--space-2);padding-inline:var(--space-3);box-shadow:var(--shadow-sm);font-size:var(--font-size-sm)}.hw-toast-icon{display:inline-flex;flex:none;color:var(--color-success)}.hw-toast-text{min-inline-size:0}.hw-toast-action{margin:0;padding:0;font:inherit;font-weight:700;color:var(--color-accent-text);background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;transition:opacity var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-toast-action:hover{opacity:.8}.hw-toast-action:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": ".hw-toast-action{transition:none}"
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "No box at all: the colored icon and the text, in the page flow."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "alert-pill",
+      "element": "alerts",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0643\u0628\u0633\u0648\u0644\u0627\u062a",
+        "en": "Pills"
+      },
+      "tags": [
+        "playful",
+        "soft"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension"
+      ],
+      "metrics": {
+        "roundness": 1,
+        "density": 0.6,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "alert": {
+          "paddingBlock": {
+            "$type": "dimension",
+            "$value": {
+              "value": 8,
+              "unit": "px"
+            }
+          },
+          "paddingInline": {
+            "$type": "dimension",
+            "$value": {
+              "value": 16,
+              "unit": "px"
+            }
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cdiv class=\"hw-alerts\">\u003cdiv class=\"hw-alert hw-alert--success\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{successTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{successBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-alert hw-alert--warning\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{warningTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{warningBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-alert hw-alert--danger\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{dangerTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{dangerBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-alert hw-alert--info\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{infoTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{infoBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-toast\" role=\"status\">\u003cspan class=\"hw-toast-icon\">\u003c/span>\u003cspan class=\"hw-toast-text\">{toast}\u003c/span>\u003cbutton class=\"hw-toast-action\" type=\"button\">{action}\u003c/button>\u003c/div>\u003c/div>",
+        "css": ".hw-alerts{display:grid;gap:var(--space-2);inline-size:100%}.hw-alert{display:flex;align-items:center;gap:var(--space-2);box-sizing:border-box;min-inline-size:0;color:var(--color-on-surface);background:var(--color-surface);border:1px solid;border-radius:var(--radius-full);padding-block:var(--space-2);padding-inline:var(--space-4);text-align:start}.hw-alert-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:1}.hw-alert-text{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--space-2);min-inline-size:0}.hw-alert-title{font-weight:700;color:var(--color-on-surface)}.hw-alert-body{margin:0;color:var(--color-muted-text);font-size:var(--font-size-sm)}.hw-alert--success{border-color:var(--color-success)}.hw-alert--success .hw-alert-icon{color:var(--color-success)}.hw-alert--warning{border-color:var(--color-warning)}.hw-alert--warning .hw-alert-icon{color:var(--color-warning)}.hw-alert--danger{border-color:var(--color-danger)}.hw-alert--danger .hw-alert-icon{color:var(--color-danger)}.hw-alert--info{border-color:var(--color-info)}.hw-alert--info .hw-alert-icon{color:var(--color-info)}.hw-toast{display:flex;align-items:center;gap:var(--space-3);box-sizing:border-box;max-inline-size:100%;color:var(--color-on-secondary);background:var(--color-secondary);border-radius:var(--radius-full);padding-block:var(--space-2);padding-inline:var(--space-4);box-shadow:var(--shadow-md);font-size:var(--font-size-sm)}.hw-toast-icon{display:inline-flex;flex:none}.hw-toast-text{min-inline-size:0}.hw-toast-action{margin:0;padding:0;font:inherit;font-weight:700;color:inherit;background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;transition:opacity var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-toast-action:hover{opacity:.8}.hw-toast-action:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": ".hw-toast-action{transition:none}"
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Round-ended messages on one line, title and text side by side; the toast takes the secondary color."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "alert-card",
+      "element": "alerts",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0643\u0631\u0648\u062a \u0628\u0623\u064a\u0642\u0648\u0646\u0629",
+        "en": "Icon cards"
+      },
+      "tags": [
+        "material",
+        "corporate"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension"
+      ],
+      "metrics": {
+        "roundness": 0.6,
+        "density": 0.35,
+        "intensity": 0.55
+      },
+      "tokens": {
+        "alert": {
+          "paddingBlock": {
+            "$type": "dimension",
+            "$value": {
+              "value": 16,
+              "unit": "px"
+            }
+          },
+          "paddingInline": {
+            "$type": "dimension",
+            "$value": {
+              "value": 16,
+              "unit": "px"
+            }
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cdiv class=\"hw-alerts\">\u003cdiv class=\"hw-alert hw-alert--success\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{successTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{successBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-alert hw-alert--warning\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{warningTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{warningBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-alert hw-alert--danger\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{dangerTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{dangerBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-alert hw-alert--info\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{infoTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{infoBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-toast\" role=\"status\">\u003cspan class=\"hw-toast-icon\">\u003c/span>\u003cspan class=\"hw-toast-text\">{toast}\u003c/span>\u003cbutton class=\"hw-toast-action\" type=\"button\">{action}\u003c/button>\u003c/div>\u003c/div>",
+        "css": ".hw-alerts{display:grid;gap:var(--space-2);inline-size:100%}.hw-alert{display:flex;align-items:start;gap:var(--space-3);box-sizing:border-box;min-inline-size:0;color:var(--color-on-surface);background:var(--color-background);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding-block:var(--space-4);padding-inline:var(--space-4);box-shadow:var(--shadow-md);text-align:start}.hw-alert-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:1;padding:var(--space-2);border:1px solid currentColor;border-radius:var(--radius-md)}.hw-alert-text{display:grid;gap:2px;min-inline-size:0}.hw-alert-title{font-weight:700;color:var(--color-on-surface)}.hw-alert-body{margin:0;color:var(--color-muted-text);font-size:var(--font-size-sm)}.hw-alert--success{}.hw-alert--success .hw-alert-icon{color:var(--color-success)}.hw-alert--warning{}.hw-alert--warning .hw-alert-icon{color:var(--color-warning)}.hw-alert--danger{}.hw-alert--danger .hw-alert-icon{color:var(--color-danger)}.hw-alert--info{}.hw-alert--info .hw-alert-icon{color:var(--color-info)}.hw-toast{display:flex;align-items:center;gap:var(--space-3);box-sizing:border-box;max-inline-size:100%;color:var(--color-on-surface);background:var(--color-background);border:1px solid var(--color-border);border-inline-start:4px solid var(--color-primary);border-radius:var(--radius-lg);padding-block:var(--space-2);padding-inline:var(--space-3);box-shadow:var(--shadow-lg);font-size:var(--font-size-sm)}.hw-toast-icon{display:inline-flex;flex:none;color:var(--color-accent-text)}.hw-toast-text{min-inline-size:0}.hw-toast-action{margin:0;padding:0;font:inherit;font-weight:700;color:var(--color-accent-text);background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;transition:opacity var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-toast-action:hover{opacity:.8}.hw-toast-action:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": ".hw-toast-action{transition:none}"
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Card-like messages with the icon in a colored square at the inline start."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "alert-bold",
+      "element": "alerts",
+      "kind": "composite",
+      "name": {
+        "ar": "\u062d\u062f\u0648\u062f \u0639\u0631\u064a\u0636\u0629",
+        "en": "Bold borders"
+      },
+      "tags": [
+        "brutalist",
+        "vivid"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension"
+      ],
+      "metrics": {
+        "roundness": 0.1,
+        "density": 0.5,
+        "intensity": 0.95
+      },
+      "tokens": {
+        "alert": {
+          "paddingBlock": {
+            "$type": "dimension",
+            "$value": {
+              "value": 12,
+              "unit": "px"
+            }
+          },
+          "paddingInline": {
+            "$type": "dimension",
+            "$value": {
+              "value": 16,
+              "unit": "px"
+            }
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": {
+              "value": 8,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cdiv class=\"hw-alerts\">\u003cdiv class=\"hw-alert hw-alert--success\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{successTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{successBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-alert hw-alert--warning\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{warningTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{warningBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-alert hw-alert--danger\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{dangerTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{dangerBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-alert hw-alert--info\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{infoTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{infoBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-toast\" role=\"status\">\u003cspan class=\"hw-toast-icon\">\u003c/span>\u003cspan class=\"hw-toast-text\">{toast}\u003c/span>\u003cbutton class=\"hw-toast-action\" type=\"button\">{action}\u003c/button>\u003c/div>\u003c/div>",
+        "css": ".hw-alerts{display:grid;gap:var(--space-2);inline-size:100%}.hw-alert{display:flex;align-items:start;gap:var(--space-3);box-sizing:border-box;min-inline-size:0;color:var(--color-on-surface);background:var(--color-background);border:2px solid var(--color-on-surface);border-inline-start-width:8px;border-radius:var(--radius-sm);padding-block:var(--space-3);padding-inline:var(--space-4);box-shadow:0 4px 0 0 var(--color-on-surface);text-align:start}.hw-alert-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:1}.hw-alert-text{display:grid;gap:2px;min-inline-size:0}.hw-alert-title{font-weight:800;color:var(--color-on-surface)}.hw-alert-body{margin:0;color:var(--color-muted-text);font-size:var(--font-size-sm)}.hw-alert--success{border-inline-start-color:var(--color-success)}.hw-alert--success .hw-alert-icon{color:var(--color-success)}.hw-alert--warning{border-inline-start-color:var(--color-warning)}.hw-alert--warning .hw-alert-icon{color:var(--color-warning)}.hw-alert--danger{border-inline-start-color:var(--color-danger)}.hw-alert--danger .hw-alert-icon{color:var(--color-danger)}.hw-alert--info{border-inline-start-color:var(--color-info)}.hw-alert--info .hw-alert-icon{color:var(--color-info)}.hw-toast{display:flex;align-items:center;gap:var(--space-3);box-sizing:border-box;max-inline-size:100%;color:var(--color-on-surface);background:var(--color-background);border:2px solid var(--color-on-surface);border-radius:var(--radius-sm);padding-block:var(--space-2);padding-inline:var(--space-3);box-shadow:0 4px 0 0 var(--color-on-surface);font-size:var(--font-size-sm)}.hw-toast-icon{display:inline-flex;flex:none}.hw-toast-text{min-inline-size:0}.hw-toast-action{margin:0;padding:0;font:inherit;font-weight:800;color:inherit;background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;transition:opacity var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-toast-action:hover{opacity:.8}.hw-toast-action:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": ".hw-toast-action{transition:none}"
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Thick borders in the text color, a wide status edge at the inline start and a hard shadow below."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "alert-line",
+      "element": "alerts",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0633\u0637\u0631 \u0645\u0644\u0648\u0651\u0646",
+        "en": "Underlined"
+      },
+      "tags": [
+        "editorial",
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0.6,
+        "intensity": 0.35
+      },
+      "tokens": {
+        "alert": {
+          "paddingBlock": {
+            "$type": "dimension",
+            "$value": {
+              "value": 8,
+              "unit": "px"
+            }
+          },
+          "paddingInline": {
+            "$type": "dimension",
+            "$value": {
+              "value": 0,
+              "unit": "px"
+            }
+          },
+          "edgeWidth": {
+            "$type": "dimension",
+            "$value": {
+              "value": 2,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cdiv class=\"hw-alerts\">\u003cdiv class=\"hw-alert hw-alert--success\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{successTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{successBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-alert hw-alert--warning\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{warningTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{warningBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-alert hw-alert--danger\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{dangerTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{dangerBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-alert hw-alert--info\" role=\"status\">\u003cspan class=\"hw-alert-icon\">\u003c/span>\u003cdiv class=\"hw-alert-text\">\u003cstrong class=\"hw-alert-title\">{infoTitle}\u003c/strong>\u003cp class=\"hw-alert-body\">{infoBody}\u003c/p>\u003c/div>\u003c/div>\u003cdiv class=\"hw-toast\" role=\"status\">\u003cspan class=\"hw-toast-icon\">\u003c/span>\u003cspan class=\"hw-toast-text\">{toast}\u003c/span>\u003cbutton class=\"hw-toast-action\" type=\"button\">{action}\u003c/button>\u003c/div>\u003c/div>",
+        "css": ".hw-alerts{display:grid;gap:var(--space-2);inline-size:100%}.hw-alert{display:flex;align-items:start;gap:var(--space-3);box-sizing:border-box;min-inline-size:0;color:var(--color-on-surface);background:transparent;border:0;border-block-end:2px solid;border-radius:0;padding-block:var(--space-2);padding-inline:0;text-align:start}.hw-alert-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:1}.hw-alert-text{display:grid;gap:2px;min-inline-size:0}.hw-alert-title{font-weight:700}.hw-alert-body{margin:0;color:var(--color-muted-text);font-size:var(--font-size-sm)}.hw-alert--success{border-block-end-color:var(--color-success)}.hw-alert--success .hw-alert-icon{color:var(--color-success)}.hw-alert--success .hw-alert-title{color:var(--color-success)}.hw-alert--warning{border-block-end-color:var(--color-warning)}.hw-alert--warning .hw-alert-icon{color:var(--color-warning)}.hw-alert--warning .hw-alert-title{color:var(--color-warning)}.hw-alert--danger{border-block-end-color:var(--color-danger)}.hw-alert--danger .hw-alert-icon{color:var(--color-danger)}.hw-alert--danger .hw-alert-title{color:var(--color-danger)}.hw-alert--info{border-block-end-color:var(--color-info)}.hw-alert--info .hw-alert-icon{color:var(--color-info)}.hw-alert--info .hw-alert-title{color:var(--color-info)}.hw-toast{display:flex;align-items:center;gap:var(--space-3);box-sizing:border-box;max-inline-size:100%;color:var(--color-on-surface);background:var(--color-surface);border:0;border-block-end:3px solid var(--color-primary);border-radius:var(--radius-sm);padding-block:var(--space-2);padding-inline:var(--space-3);box-shadow:var(--shadow-md);font-size:var(--font-size-sm)}.hw-toast-icon{display:inline-flex;flex:none;color:var(--color-accent-text)}.hw-toast-text{min-inline-size:0}.hw-toast-action{margin:0;padding:0;font:inherit;font-weight:700;color:var(--color-accent-text);background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;transition:opacity var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-toast-action:hover{opacity:.8}.hw-toast-action:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": ".hw-toast-action{transition:none}"
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "A line in the status color under each message, which takes its color in the title too."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    }
   ]
 });

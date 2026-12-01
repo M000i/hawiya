@@ -19,7 +19,9 @@ const ELEMENTS = [
   'spacing',
   'direction',
   'status',
-  'motion'
+  'motion',
+  'inputs',
+  'alerts'
 ];
 
 function watchErrors(page) {

@@ -30,7 +30,11 @@
  *                   turns the motion off for each selector that moves, inside the recipe allow-list
  *   logical         no "left" / "right" in recipes (CSS, HTML attribute values, the reduced-motion CSS) or in
  *                   token names and values: logical properties (start / end) only (R-092)
- *   recipe          the recipe allow-list (picker/js/core/recipe.js): no script, no outside request
+ *   recipe          the recipe allow-list (picker/js/core/recipe.js): no script, no outside request; a form fields or
+ *                   alerts recipe (add-ons batch 1) has and styles every class of its contract (CONTRACT below), which
+ *                   the preview's scenes build their controls and messages with; and keyboard focus stays visible:
+ *                   a rule that removes the outline is a focus state that draws something else instead (a border or
+ *                   a box-shadow)
  *   identity        a ready identity names a template of the right element for every element (one that is a
  *                   draft is allowed but named: the page leaves the identity out; --publish refuses it); and (task 3.13,
  *                   R-040) once the library has no other problem, each ready identity is built (resolve.js) in
@@ -335,13 +339,15 @@ function stills(alt, selector, family) {
 }
 
 // The pairs the contrast rule (rules.js) checks in both modes, as CSS variable roles: text roles on the page colors,
-// button text on its own fill. A transparent fill shows the page (background or surface), both checked.
+// button text on its own fill. A transparent fill shows the page (background or surface), both checked. The page
+// color on the main text color (a dark toast in a light page) is the main text pair turned around: the same ratio.
 const TEXT_ROLES = ['on-surface', 'muted-text', 'accent-text', 'success', 'warning', 'danger', 'info'];
 const PAGE_FILLS = ['background', 'surface', 'transparent'];
 const CHECKED = new Set(
   TEXT_ROLES.flatMap((t) => PAGE_FILLS.map((b) => `${t} on ${b}`)).concat([
     'on-primary on primary',
-    'on-secondary on secondary'
+    'on-secondary on secondary',
+    'background on on-surface'
   ])
 );
 const role = (v) =>
@@ -510,6 +516,69 @@ function recipePairs(html, css) {
     }
   }
   return { problems: out, pairs };
+}
+
+/* ---------- form fields and alerts: the class contract, visible focus ---------- */
+
+// The classes a recipe of these elements must hold and style: the preview builds its fields and messages with them
+// (preview.js, ctx.input and ctx.alert), so a template that leaves one out would leave that control unstyled.
+const CONTRACT = {
+  inputs: ['hw-field', 'hw-input', 'hw-select', 'hw-check', 'hw-radio', 'hw-switch'],
+  alerts: [
+    'hw-alert',
+    'hw-alert--success',
+    'hw-alert--warning',
+    'hw-alert--danger',
+    'hw-alert--info',
+    'hw-alert-icon',
+    'hw-alert-title',
+    'hw-alert-body',
+    'hw-toast',
+    'hw-toast-icon',
+    'hw-toast-text',
+    'hw-toast-action'
+  ]
+};
+const COMPOSITE = ['buttons', 'cards', 'inputs', 'alerts'];
+// "a button", "an input", ... (the element's name, singular).
+const one = (element) => {
+  const name = element.replace(/s$/, '');
+  return `${/^[aeiou]/.test(name) ? 'an' : 'a'} ${name}`;
+};
+
+function contractProblems(element, r) {
+  const out = [];
+  const inHtml = new Set(elementsOf(r.html).flatMap((e) => e.classes));
+  const styled = new Set();
+  for (const b of blocks(r.css)) for (const m of b.selector.matchAll(/\.([A-Za-z0-9_-]+)/g)) styled.add(m[1]);
+  for (const c of CONTRACT[element]) {
+    if (!inHtml.has(c)) out.push(`the recipe HTML has no element with the class "${c}" (the class contract)`);
+    if (!styled.has(c)) out.push(`the recipe CSS does not style ".${c}" (the class contract)`);
+  }
+  return out;
+}
+
+// Keyboard focus stays visible: "outline: none" (or 0) only in a focus state that draws a border or a box-shadow.
+const NO_OUTLINE = /^(none|0|0px)$/i;
+const FOCUS = /:focus(-visible|-within)?\b/;
+function focusProblems(css) {
+  const out = [];
+  for (const r of cssRules(css)) {
+    const d = r.decls;
+    const gone =
+      (d.outline !== undefined && NO_OUTLINE.test(plainValue(d.outline))) ||
+      (d['outline-style'] !== undefined && /^none$/i.test(plainValue(d['outline-style']))) ||
+      (d['outline-width'] !== undefined && NO_OUTLINE.test(plainValue(d['outline-width'])));
+    if (!gone) continue;
+    const instead = Object.keys(d).some(
+      (p) => (p === 'box-shadow' && !/^none$/i.test(plainValue(d[p]))) || /^border(-|$)/.test(p)
+    );
+    if (!FOCUS.test(r.selector))
+      out.push(`${r.selector} removes the outline outside a focus state: keyboard focus would not show`);
+    else if (!instead)
+      out.push(`${r.selector} removes the outline and draws no border or box-shadow instead: focus would not show`);
+  }
+  return out;
 }
 
 /* ---------- status colors ---------- */
@@ -714,8 +783,11 @@ function check({
             `extras.${k}: the font "${v}" cannot go into an identity (a font name of letters, digits, spaces and hyphens, starting and ending with a letter or digit)`
           );
       }
-    if ((t.element === 'buttons' || t.element === 'cards') && t.kind !== 'composite')
-      say('schema', `a ${t.element.slice(0, -1)} is a composite template with a recipe (kind is "${t.kind}")`);
+    if (COMPOSITE.includes(t.element) && (t.kind !== 'composite' || !t.recipe))
+      say(
+        'schema',
+        `${one(t.element)} template is a composite template with a recipe (kind is "${t.kind}"${t.recipe ? '' : ', no recipe'})`
+      );
     if (t.element === 'motion') motionProblems(t).forEach((m) => say('schema', m));
 
     const tok = tokenProblems(t.tokens);
@@ -729,6 +801,10 @@ function check({
         say('logical', `recipe CSS "${d}" names left or right; use logical properties (start / end)`)
       );
       physicalHtml(t.recipe.html).forEach((a) => say('logical', `recipe HTML ${a} names left or right`));
+      if (typeof t.recipe.html === 'string' && typeof t.recipe.css === 'string') {
+        if (CONTRACT[t.element]) contractProblems(t.element, t.recipe).forEach((m) => say('recipe', m));
+        focusProblems(t.recipe.css).forEach((m) => say('recipe', m));
+      }
     }
     if (alt !== null) {
       recipe
@@ -788,7 +864,7 @@ function check({
       if (tok.problems.length) return; // a color that cannot be read is already a tokens problem
       statusProblems(t, counts).forEach((m) => say('contrast', m));
     } else if (t.recipe) {
-      if (declared === 'n/a') say('contrast', 'a button or card shows text: declare "AA" or "AAA"');
+      if (declared === 'n/a') say('contrast', `${one(t.element)} recipe shows text: declare "AA" or "AAA"`);
       const pairs = recipePairs(t.recipe.html, t.recipe.css);
       counts.pairs += pairs.pairs;
       pairs.problems.forEach((m) => say('contrast', m));
@@ -993,7 +1069,8 @@ const checkAxes = validate.compile({
               additionalProperties: false,
               required: ['selector', 'properties', 'states'],
               properties: {
-                selector: { type: 'string', pattern: '^\\.[a-z][a-z0-9-]*$' },
+                // A class, or a class and the element it holds (.hw-check>input: the checkbox of a form fields recipe).
+                selector: { type: 'string', pattern: '^\\.[a-z][a-z0-9-]*(>[a-z]+)?$' },
                 properties: { type: 'array', minItems: 1, items: { type: 'string', pattern: '^[a-z-]+$' } },
                 states: { type: 'boolean' }
               }

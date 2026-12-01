@@ -940,6 +940,13 @@
     if (NATIVE[id.project.type]) b.push('- Built as a ' + TYPE_LABEL[id.project.type] + ': the values here are written for the web (CSS, px); carry the same values into the app\'s own styling (1px = 1pt or 1dp).');
     b.push('- ' + (NATIVE[id.project.type] ? '' : 'Platform: web. ') + 'Contrast target: WCAG ' + id.project.contrast + ' (' + (id.project.contrast === 'AAA' ? '7:1' : '4.5:1') + ' for body text).');
     b.push('- Button style: `' + ext.components.button + '`. Card style: `' + ext.components.card + '`.');
+    // Form fields and alerts (add-ons batch 1): only for an identity that names them (older ones keep their bytes).
+    if (ext.components.input || ext.components.alert)
+      b.push(
+        '-' +
+          (ext.components.input ? ' Form field style: `' + ext.components.input + '`.' : '') +
+          (ext.components.alert ? ' Alert and toast style: `' + ext.components.alert + '`.' : '')
+      );
     if (id.autoFilled.length) b.push('- Filled in automatically (refine freely, keep the tokens): ' + list(id.autoFilled) + '.');
     if (id.leaveToAI.length) b.push('- Left to your judgment, within these tokens: ' + list(id.leaveToAI) + '.');
     b.push('');

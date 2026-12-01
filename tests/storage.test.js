@@ -450,6 +450,16 @@ test('3.0b review: from the save server without a valid project id, a draft of i
 // A draft and two saved identities written by the page before the status element was added (made with the code
 // and library of commit 19a8b6a): no selections.status, nothing about status in autoFilled.
 const BEFORE = require('./fixtures/storage/before-status.json');
+// The add-on elements, in element order: what such old data is now filled with automatically.
+const ADDONS = ['status', 'motion', 'inputs', 'alerts'];
+// Extensions without the form fields and alerts styles (components.input and .alert), which only identities made
+// after those elements carry.
+function withoutAddonComponents(extensions) {
+  const components = { ...extensions.components };
+  delete components.input;
+  delete components.alert;
+  return { ...extensions, components };
+}
 const bundle = require('../picker/js/core/bundle.js');
 const oldIdentities = () => [
   JSON.parse(BEFORE[KEYS.draft]).identity,
@@ -475,20 +485,27 @@ test('add-ons: an old draft still opens, with the default status, named in the c
   assert.deepEqual(d.choices.selections.motion, { template: 'motion-none' });
   assert.equal('motion' in d.choices, false);
   // What it listed before, then the add-ons.
-  assert.deepEqual(d.choices.autoFilled, [...old.autoFilled, 'status', 'motion']);
+  assert.deepEqual(d.choices.autoFilled, [...old.autoFilled, ...ADDONS]);
   const rebuilt = identity(d.choices);
-  // The same colors, and every other value, byte for byte; only the new choices and the motion values are added.
+  // The same colors, and every other value, byte for byte; only the new choices, the motion values and the form
+  // fields and alerts styles (their defaults) are added.
   assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens));
   const { motionSpec, ...extensions } = rebuilt.extensions;
-  assert.equal(JSON.stringify(extensions), JSON.stringify(old.extensions));
+  assert.equal(JSON.stringify(withoutAddonComponents(extensions)), JSON.stringify(old.extensions));
+  assert.deepEqual(
+    [extensions.components.input, extensions.components.alert],
+    [resolve.DEFAULTS.inputs, resolve.DEFAULTS.alerts]
+  );
   assert.deepEqual(motionSpec.duration, { fast: 0, base: 0, slow: 0 });
   assert.equal(JSON.stringify(rebuilt.project), JSON.stringify(old.project));
   assert.deepEqual(rebuilt.selections, {
     ...old.selections,
     status: { template: 'status-classic' },
-    motion: { template: 'motion-none' }
+    motion: { template: 'motion-none' },
+    inputs: { template: 'input-outline' },
+    alerts: { template: 'alert-edge' }
   });
-  assert.deepEqual(rebuilt.autoFilled, [...old.autoFilled, 'status', 'motion']);
+  assert.deepEqual(rebuilt.autoFilled, [...old.autoFilled, ...ADDONS]);
   // Nothing in storage was changed by reading it.
   assert.equal(store.map.get(KEYS.draft), BEFORE[KEYS.draft]);
 });
@@ -515,7 +532,7 @@ test('add-ons: old saved identities are listed and open; their rebuilt files kee
     assert.equal(rebuilt.extensions.motion, old.extensions.motion, item.id);
     const { motionSpec, ...extensions } = rebuilt.extensions;
     assert.ok(motionSpec, item.id);
-    const now = bundle.build({ ...rebuilt, extensions }).files;
+    const now = bundle.build({ ...rebuilt, extensions: withoutAddonComponents(extensions) }).files;
     const before = bundle.build(old).files;
     for (const f of ['tokens.css', 'theme.css', 'style-guide.html']) assert.equal(now[f], before[f], `${item.id} ${f}`);
     assert.match(bundle.build(rebuilt).files['tokens.css'], /--motion-duration-base: \d+ms;/);
@@ -573,7 +590,7 @@ test('motion: a saved "strong" reopens as motion-strong (never the default), and
     // Everything else as it was: colors and the other settings.
     assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(item.identity.tokens));
     const { motionSpec, ...extensions } = rebuilt.extensions;
-    assert.equal(JSON.stringify(extensions), JSON.stringify(item.identity.extensions));
+    assert.equal(JSON.stringify(withoutAddonComponents(extensions)), JSON.stringify(item.identity.extensions));
     assert.ok(motionSpec.duration.base > 0);
     // Saved again, it keeps its motion template, and the next read gives the same identity.
     assert.equal(s.save(rebuilt, item.id, r.updatedAt).ok, true);
@@ -584,4 +601,82 @@ test('motion: a saved "strong" reopens as motion-strong (never the default), and
   }
   // Reading never changed the draft.
   assert.equal(store.map.get(KEYS.draft), BEFORE_MOTION[KEYS.draft]);
+});
+
+/* ---------- form fields and alerts: data saved before those elements ---------- */
+
+// A draft and two saved identities written by the page of commit 8391d87 (before the inputs and alerts elements):
+// no selections.inputs or .alerts, no components.input or .alert. The draft has its own primary color, AAA and
+// motion-strong; the first saved entry an adjusted radius, the second its own status style and a project type.
+const BEFORE_INPUTS = require('./fixtures/storage/before-inputs.json');
+const inputsItems = () => JSON.parse(BEFORE_INPUTS[KEYS.saved]).items;
+const inputsDraft = () => JSON.parse(BEFORE_INPUTS[KEYS.draft]).identity;
+
+test('inputs and alerts: the fixture really is from before those elements', () => {
+  for (const id of [inputsDraft(), ...inputsItems().map((i) => i.identity)]) {
+    assert.equal(validate.check('identity', id).valid, true, id.name);
+    for (const e of ['inputs', 'alerts']) {
+      assert.equal(e in id.selections, false, `${id.name} ${e}`);
+      assert.equal(id.autoFilled.includes(e), false, `${id.name} ${e}`);
+    }
+    assert.deepEqual(Object.keys(id.extensions.components), ['button', 'card'], id.name);
+    assert.ok(id.extensions.motionSpec, `${id.name}: made after the motion element`);
+  }
+});
+
+test('inputs and alerts: an old draft and old saved identities open with the defaults, filled automatically, and keep their files', () => {
+  const store = new FakeStore(BEFORE_INPUTS);
+  const s = make(store);
+  const d = s.readDraft();
+  assert.equal(d.status, 'ok');
+  const entries = [[d.choices, inputsDraft()]];
+  for (const item of inputsItems()) {
+    const r = s.open(item.id);
+    assert.equal(r.ok, true, item.id);
+    entries.push([r.choices, item.identity]);
+  }
+  for (const [choices, old] of entries) {
+    assert.deepEqual(choices.selections.inputs, { template: resolve.DEFAULTS.inputs }, old.name);
+    assert.deepEqual(choices.selections.alerts, { template: resolve.DEFAULTS.alerts }, old.name);
+    assert.deepEqual(choices.autoFilled, [...old.autoFilled, 'inputs', 'alerts'], old.name);
+    const rebuilt = identity(choices);
+    // Every value as it was, byte for byte (its motion and status included); only the two styles are added.
+    assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), old.name);
+    assert.equal(JSON.stringify(rebuilt.project), JSON.stringify(old.project), old.name);
+    assert.equal(JSON.stringify(withoutAddonComponents(rebuilt.extensions)), JSON.stringify(old.extensions), old.name);
+    assert.deepEqual(rebuilt.selections, {
+      ...old.selections,
+      inputs: { template: 'input-outline' },
+      alerts: { template: 'alert-edge' }
+    });
+    // The exported CSS and style guide are the same files; DESIGN.md only gains the line naming the two styles.
+    const now = bundle.build(rebuilt).files;
+    const before = bundle.build(old).files;
+    for (const f of ['tokens.css', 'theme.css', 'style-guide.html'])
+      assert.equal(now[f], before[f], `${old.name} ${f}`);
+    const added = now['DESIGN.md'].split('\n').filter((l) => !before['DESIGN.md'].split('\n').includes(l));
+    assert.deepEqual(
+      added.filter((l) => /style: `/.test(l)),
+      ['- Form field style: `input-outline`. Alert and toast style: `alert-edge`.']
+    );
+  }
+  // Reading changed nothing in storage.
+  assert.equal(store.map.get(KEYS.draft), BEFORE_INPUTS[KEYS.draft]);
+  assert.equal(store.map.get(KEYS.saved), BEFORE_INPUTS[KEYS.saved]);
+});
+
+test('inputs and alerts: an opened old identity saved again keeps the defaults once; the next read gives the same identity', () => {
+  const store = new FakeStore(BEFORE_INPUTS);
+  const s = make(store);
+  for (const item of inputsItems()) {
+    const r = s.open(item.id);
+    const rebuilt = identity(r.choices);
+    // (The second entry's project type was chosen: it is saved as chosen again.)
+    const typeChosen = Boolean(r.choices.project && r.choices.project.type);
+    assert.equal(s.save(rebuilt, item.id, r.updatedAt, typeChosen).ok, true, item.id);
+    const back = s.open(item.id);
+    assert.deepEqual(back.choices.selections.inputs, { template: 'input-outline' });
+    assert.equal(back.choices.autoFilled.filter((e) => e === 'alerts').length, 1, 'listed once');
+    assert.deepEqual(identity(back.choices), rebuilt);
+  }
 });

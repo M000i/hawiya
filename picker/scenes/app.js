@@ -678,7 +678,8 @@
     '.sc-option[aria-selected="true"] .sc-label { color: var(--color-on-primary); background: color-mix(in srgb, var(--color-on-primary) 18%, transparent); }',
     '.sc-palette-foot { padding: var(--space-2) var(--space-4); border-block-start: 1px solid var(--color-border); color: var(--color-muted-text); font-size: var(--sc-small); }',
     '.sc-toasts { pointer-events: none; display: flex; align-items: end; justify-content: center; padding: var(--space-4); }',
-    '.sc-toast { pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); max-inline-size: 100%; padding-block: var(--space-2); padding-inline: var(--space-3); color: var(--color-background); background: var(--color-on-surface); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); font-size: var(--sc-small); animation: sc-rise 0.22s ease-out; }',
+    // The toast's look is the identity's alerts template (.hw-toast, ctx.alert); here only its place and entrance.
+    '.sc-toast { pointer-events: auto; flex-wrap: wrap; gap: var(--space-2) var(--space-3); max-inline-size: 100%; animation: sc-rise 0.22s ease-out; }',
     '@keyframes sc-rise { from { opacity: 0; transform: translateY(8px); } }',
     '.sc-toast button { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }',
     '.sc-drawer { position: absolute; inset-block: 0; inset-inline-start: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-4); inline-size: min(17rem, 85%); padding: var(--space-3); background: var(--color-surface); box-shadow: var(--shadow-lg); overflow-y: auto; animation: sc-in-minus 0.22s ease-out; }',
@@ -2776,11 +2777,9 @@
 
     if (S.toast) {
       var tw = el('div', 'sc-toasts');
-      var to = el('div', 'sc-toast');
-      to.setAttribute('role', 'status');
-      to.appendChild(ctx.icon('check'));
-      to.appendChild(el('span', null, fill(T.toasts[S.toast.k], { col: S.toast.v ? T.columns[S.toast.v] : '' })));
-      if (S.undo) to.appendChild(b(null, 'toast-undo', U.undo, undo));
+      var to = ctx.alert('toast', fill(T.toasts[S.toast.k], { col: S.toast.v ? T.columns[S.toast.v] : '' }));
+      to.classList.add('sc-toast');
+      if (S.undo) to.appendChild(b('hw-toast-action', 'toast-undo', U.undo, undo));
       tw.appendChild(to);
       ctx.layer.appendChild(tw);
     }

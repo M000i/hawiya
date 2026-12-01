@@ -1255,3 +1255,24 @@ test('motion: without motionSpec nothing about it is written; with it, --motion-
   still.extensions.motionSpec = { ...structuredClone(SPEC), duration: { fast: 0, base: 0, slow: 0 }, distance: 0 };
   assert.match(sectionText(generate.designMd(still), 'Motion'), /every `--motion-duration-\*` is 0ms/);
 });
+
+/* ---------- form fields and alerts (add-ons batch 1): named only for an identity that has them ---------- */
+
+test('inputs and alerts: DESIGN.md names the two styles only for an identity that has them; nothing else changes', () => {
+  for (const [f, base] of IDENTITIES) {
+    assert.deepEqual(Object.keys(base.extensions.components), ['button', 'card'], `${f}: from before the elements`);
+    const before = generate.designMd(base);
+    assert.doesNotMatch(before, /Form field style|Alert and toast style/, f);
+    const id = structuredClone(base);
+    id.extensions.components.input = 'input-pill';
+    id.extensions.components.alert = 'alert-banner';
+    const after = generate.designMd(id);
+    const line = '- Form field style: `input-pill`. Alert and toast style: `alert-banner`.';
+    assert.equal(after.replace(line + '\n', ''), before, `${f}: only the new line`);
+    assert.ok(after.includes('`. Card style: `' + base.extensions.components.card + '`.\n' + line + '\n'), f);
+    // The CSS files do not depend on them.
+    const a = generate.valueFiles(base);
+    const b = generate.valueFiles(id);
+    for (const name of ['tokens.css', 'theme.css']) assert.equal(b[name], a[name], `${f} ${name}`);
+  }
+});

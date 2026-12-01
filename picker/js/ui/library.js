@@ -30,7 +30,9 @@
     'spacing',
     'direction',
     'status',
-    'motion'
+    'motion',
+    'inputs',
+    'alerts'
   ];
   var ID = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
   var pending = {};

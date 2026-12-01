@@ -1,0 +1,71 @@
+[
+  {
+    "id": "alert-edge",
+    "element": "alerts",
+    "kind": "composite",
+    "name": {
+      "ar": "حافة ملوّنة",
+      "en": "Colored edge"
+    },
+    "tags": [
+      "corporate",
+      "minimal"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension"
+    ],
+    "metrics": {
+      "roundness": 0.4,
+      "density": 0.5,
+      "intensity": 0.5
+    },
+    "tokens": {
+      "alert": {
+        "paddingBlock": {
+          "$type": "dimension",
+          "$value": {
+            "value": 12,
+            "unit": "px"
+          }
+        },
+        "paddingInline": {
+          "$type": "dimension",
+          "$value": {
+            "value": 16,
+            "unit": "px"
+          }
+        },
+        "edgeWidth": {
+          "$type": "dimension",
+          "$value": {
+            "value": 4,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "recipe": {
+      "html": "<div class=\"hw-alerts\"><div class=\"hw-alert hw-alert--success\" role=\"status\"><span class=\"hw-alert-icon\"></span><div class=\"hw-alert-text\"><strong class=\"hw-alert-title\">{successTitle}</strong><p class=\"hw-alert-body\">{successBody}</p></div></div><div class=\"hw-alert hw-alert--warning\" role=\"status\"><span class=\"hw-alert-icon\"></span><div class=\"hw-alert-text\"><strong class=\"hw-alert-title\">{warningTitle}</strong><p class=\"hw-alert-body\">{warningBody}</p></div></div><div class=\"hw-alert hw-alert--danger\" role=\"status\"><span class=\"hw-alert-icon\"></span><div class=\"hw-alert-text\"><strong class=\"hw-alert-title\">{dangerTitle}</strong><p class=\"hw-alert-body\">{dangerBody}</p></div></div><div class=\"hw-alert hw-alert--info\" role=\"status\"><span class=\"hw-alert-icon\"></span><div class=\"hw-alert-text\"><strong class=\"hw-alert-title\">{infoTitle}</strong><p class=\"hw-alert-body\">{infoBody}</p></div></div><div class=\"hw-toast\" role=\"status\"><span class=\"hw-toast-icon\"></span><span class=\"hw-toast-text\">{toast}</span><button class=\"hw-toast-action\" type=\"button\">{action}</button></div></div>",
+      "css": ".hw-alerts{display:grid;gap:var(--space-2);inline-size:100%}.hw-alert{display:flex;align-items:start;gap:var(--space-3);box-sizing:border-box;min-inline-size:0;color:var(--color-on-surface);background:var(--color-surface);border:1px solid var(--color-border);border-inline-start-width:4px;border-radius:var(--radius-md);padding-block:var(--space-3);padding-inline:var(--space-4);text-align:start}.hw-alert-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;line-height:1}.hw-alert-text{display:grid;gap:2px;min-inline-size:0}.hw-alert-title{font-weight:700;color:var(--color-on-surface)}.hw-alert-body{margin:0;color:var(--color-muted-text);font-size:var(--font-size-sm)}.hw-alert--success{border-inline-start-color:var(--color-success)}.hw-alert--success .hw-alert-icon{color:var(--color-success)}.hw-alert--warning{border-inline-start-color:var(--color-warning)}.hw-alert--warning .hw-alert-icon{color:var(--color-warning)}.hw-alert--danger{border-inline-start-color:var(--color-danger)}.hw-alert--danger .hw-alert-icon{color:var(--color-danger)}.hw-alert--info{border-inline-start-color:var(--color-info)}.hw-alert--info .hw-alert-icon{color:var(--color-info)}.hw-toast{display:flex;align-items:center;gap:var(--space-3);box-sizing:border-box;max-inline-size:100%;color:var(--color-background);background:var(--color-on-surface);border-radius:var(--radius-md);padding-block:var(--space-2);padding-inline:var(--space-3);box-shadow:var(--shadow-lg);font-size:var(--font-size-sm)}.hw-toast-icon{display:inline-flex;flex:none}.hw-toast-text{min-inline-size:0}.hw-toast-action{margin:0;padding:0;font:inherit;font-weight:700;color:inherit;background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;transition:opacity var(--motion-duration-fast,.15s) var(--motion-ease-standard,ease)}.hw-toast-action:hover{opacity:.8}.hw-toast-action:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": ".hw-toast-action{transition:none}"
+    },
+    "rtl": {
+      "supported": true,
+      "notes": "The colored edge is on the inline-start side: on the right in Arabic, on the left in English."
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  }
+]

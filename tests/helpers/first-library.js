@@ -30,7 +30,9 @@ const FIRST = {
   // guided question offers each). They do not vote in the matching (match.js ADDONS), so the hand computations stay
   // true.
   status: ['status-classic', 'status-soft'],
-  motion: ['motion-none', 'motion-subtle', 'motion-medium', 'motion-strong']
+  motion: ['motion-none', 'motion-subtle', 'motion-medium', 'motion-strong'],
+  inputs: ['input-outline', 'input-soft'],
+  alerts: ['alert-edge', 'alert-floating']
 };
 const FIRST_IDENTITIES = ['calm-corporate', 'warm-friendly'];
 
@@ -45,7 +47,8 @@ function firstLibrary(data) {
   // Each of the two identities must still be complete in the cut library (an element added later included).
   for (const i of identities)
     for (const [e, id] of Object.entries(i.templates))
-      if (!(templates[e] || []).some((t) => t.id === id)) throw new Error(`${i.id}: ${e} "${id}" is not in the first library`);
+      if (!(templates[e] || []).some((t) => t.id === id))
+        throw new Error(`${i.id}: ${e} "${id}" is not in the first library`);
   return { ...data, templates, identities };
 }
 

@@ -31,6 +31,8 @@
     "spacing": "spacing-airy",
     "direction": "direction-both",
     "status": "status-vivid",
-    "motion": "motion-medium"
+    "motion": "motion-medium",
+    "inputs": "input-bold",
+    "alerts": "alert-bold"
   }
 }

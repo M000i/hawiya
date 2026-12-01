@@ -340,6 +340,14 @@
               },
               "card": {
                 "$ref": "#/$defs/id"
+              },
+              "input": {
+                "description": "The inputs template (add-ons batch 1). Optional: identities made before it have none.",
+                "$ref": "#/$defs/id"
+              },
+              "alert": {
+                "description": "The alerts template (add-ons batch 1). Optional: identities made before it have none.",
+                "$ref": "#/$defs/id"
               }
             }
           },
@@ -678,7 +686,9 @@
           "spacing",
           "direction",
           "status",
-          "motion"
+          "motion",
+          "inputs",
+          "alerts"
         ]
       },
       "motionDuration": {
@@ -1062,7 +1072,9 @@
           "spacing",
           "direction",
           "status",
-          "motion"
+          "motion",
+          "inputs",
+          "alerts"
         ]
       },
       "tag": {
@@ -1175,7 +1187,9 @@
           "spacing",
           "direction",
           "status",
-          "motion"
+          "motion",
+          "inputs",
+          "alerts"
         ]
       },
       "sector": {

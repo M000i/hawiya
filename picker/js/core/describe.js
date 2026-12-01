@@ -39,7 +39,9 @@
     spacing: 'element.spacing',
     direction: 'element.direction',
     status: 'element.status',
-    motion: 'element.motion'
+    motion: 'element.motion',
+    inputs: 'element.inputs',
+    alerts: 'element.alerts'
   };
   var TYPE = {
     landing: 'describe.type.landing',
@@ -257,7 +259,7 @@
     );
 
     head(t('describe.components'));
-    ['buttons', 'cards'].forEach(function (element) {
+    ['buttons', 'cards', 'inputs', 'alerts'].forEach(function (element) {
       var name = chosenName(element);
       if (name) pair(t(ELEMENT[element]), name);
     });

@@ -66,7 +66,9 @@ test('both starter identities resolve to identities that pass the checker', () =
     for (const e of E) assert.deepEqual(identity.selections[e], { template: choices.selections[e].template });
     assert.deepEqual(identity.extensions.components, {
       button: choices.selections.buttons.template,
-      card: choices.selections.cards.template
+      card: choices.selections.cards.template,
+      input: choices.selections.inputs.template,
+      alert: choices.selections.alerts.template
     });
     assert.deepEqual(identity.autoFilled, []);
     assert.deepEqual(identity.leaveToAI, []);
@@ -357,9 +359,9 @@ test('broken choices are refused with a reason, never turned into an identity', 
   }, /motion: "x" is not a published template/);
   refused(() => {
     const c = base();
-    c.selections.inputs = { template: 'x' };
+    c.selections.tooltips = { template: 'x' };
     return resolve.resolve(c, FROZEN);
-  }, /"inputs" is not an element/);
+  }, /"tooltips" is not an element/);
   refused(() => resolve.resolve({ ...base(), colour: 1 }, FROZEN), /unknown choice "colour"/);
   refused(() => resolve.resolve({ ...base(), project: { type: 'game' } }, FROZEN), /project\.type/);
   refused(() => resolve.resolve({ ...base(), project: { platform: 'mobile' } }, FROZEN), /unknown setting "platform"/);
@@ -618,8 +620,13 @@ test('add-ons: the elements list ends with the add-ons, and each has a published
     'spacing',
     'direction'
   ]);
-  assert.deepEqual(E.slice(11), ['status', 'motion']);
-  assert.deepEqual(resolve.DEFAULTS, { status: 'status-classic', motion: 'motion-subtle' });
+  assert.deepEqual(E.slice(11), ['status', 'motion', 'inputs', 'alerts']);
+  assert.deepEqual(resolve.DEFAULTS, {
+    status: 'status-classic',
+    motion: 'motion-subtle',
+    inputs: 'input-outline',
+    alerts: 'alert-edge'
+  });
   for (const [e, id] of Object.entries(resolve.DEFAULTS)) {
     assert.ok(E.includes(e), e);
     assert.ok(

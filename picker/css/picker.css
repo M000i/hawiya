@@ -1352,6 +1352,12 @@
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
   }
 
+  /* Form fields and alerts: a sample holds several controls or messages, so each card is wider. */
+  #g-panel-inputs .g-cards,
+  #g-panel-alerts .g-cards {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  }
+
   /* The sample's corner is the tool's; the stage inside its shadow root takes it (border-radius: inherit). */
   .c-sample {
     display: block;

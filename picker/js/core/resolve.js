@@ -9,7 +9,7 @@
  *   choices = {
  *     name: string,                                    the identity's display name
  *     selections: { <element>: { template: id, overrides?: { key: value } } }   every element; an add-on element
- *                                                      (DEFAULTS: status, motion) may be left out
+ *                                                      (DEFAULTS: status, motion, inputs, alerts) may be left out
  *     project?: { type?: 'web-app' | ..., contrast?: 'AA' | 'AAA' },            defaults web-app, AA
  *                                                      (mobile-app, desktop-app, browser-extension: owner's request, 2026-11-30)
  *     motion?: 'none' | 'subtle' | 'medium' | 'strong',                        the level, as written before the
@@ -45,6 +45,10 @@
  * filled automatically like any add-on, so a saved "strong" reopens as motion-strong. When both are given they must
  * agree, or the choices are refused.
  *
+ * Inputs and alerts (add-ons, composite like buttons and cards): their template ids go to
+ * extensions.components.input and .alert, and the preview draws their recipes. Their defaults ("input-outline",
+ * "alert-edge") hold the look the preview's form fields and toasts had before.
+ *
  * The language and direction come from the direction template; colors are derived by modes.derive (both
  * modes, text at the project's contrast level); the type scale by scale.generate. The result is checked with the identity checker before it
  * is returned, so a returned identity always passes it. Same choices (in any key order) give the same identity.
@@ -77,10 +81,17 @@
     'spacing',
     'direction',
     'status',
-    'motion'
+    'motion',
+    'inputs',
+    'alerts'
   ];
   // The default template of each add-on element, used when the choices do not name the element at all.
-  var DEFAULTS = { status: 'status-classic', motion: 'motion-subtle' };
+  var DEFAULTS = {
+    status: 'status-classic',
+    motion: 'motion-subtle',
+    inputs: 'input-outline',
+    alerts: 'alert-edge'
+  };
   var STATUS = ['success', 'warning', 'danger', 'info'];
   var GENERIC = ['system-ui', 'sans-serif', 'serif', 'monospace', 'ui-sans-serif', 'ui-serif', 'ui-monospace'];
   var FONT_KEYS = ['arabic', 'latin', 'numeralsFont', 'headingArabic', 'headingLatin']; // a fonts template's families
@@ -568,7 +579,7 @@
           fill: O.icons.fill || ix.fill,
           container: O.icons.container || ix.container
         },
-        components: { button: T.buttons.id, card: T.cards.id },
+        components: { button: T.buttons.id, card: T.cards.id, input: T.inputs.id, alert: T.alerts.id },
         motion: motionLevel,
         motionSpec: motionValues,
         numerals: O.direction.numerals || dx.numerals,

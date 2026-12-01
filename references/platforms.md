@@ -18,6 +18,8 @@ Every element in the page suits the web, so a web project gets all of them.
 | Direction (RTL, LTR or both) | `direction` | yes |
 | Status colors (success, warning, danger, info) | `status` | yes |
 | Motion (none, subtle, medium, strong) | `motion` | yes |
+| Form fields (text, list, checkbox, radio, switch) | `inputs` | yes |
+| Alerts and toasts | `alerts` | yes |
 
 In the session file write `"platform": "web"` and `"elements"` with every name above, in this order.
 

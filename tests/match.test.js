@@ -94,12 +94,14 @@ test('ready identities: the marked template is the expected one for each element
         .map((e) => [e, bestOf(calm, e)])
     ),
     {
+      alerts: 'alert-edge',
       buttons: 'button-solid',
       cards: 'card-bordered',
       colors: 'palette-blue',
       direction: null,
       fonts: 'pair-plex-arabic-plex-sans',
       icons: 'icons-lucide-outline',
+      inputs: 'input-outline',
       modes: null,
       motion: null, // a setting, like modes and direction: nothing is marked
       radius: 'radius-medium',

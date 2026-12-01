@@ -194,6 +194,20 @@ test('the chosen status style is named with the colors, in both languages; one f
   }
 });
 
+test('the form fields and alerts styles are named with the buttons and cards, in both languages', () => {
+  for (const lang of ['ar', 'en']) {
+    const dict = DICT[lang];
+    for (const ready of DATA.identities) {
+      const s = text(fromReady(ready, lang), lang);
+      const part = s.split('\n\n').find((p) => p.startsWith(dict['describe.components']));
+      for (const e of ['inputs', 'alerts']) {
+        const tpl = DATA.templates[e].find((t) => t.id === ready.templates[e]);
+        assert.ok(part.includes('- ' + dict['element.' + e] + ': ' + tpl.name[lang] + '.'), `${ready.id} ${lang} ${e}`);
+      }
+    }
+  }
+});
+
 test('a missing text or identity is refused, never written as a key', () => {
   const dict = { ...en };
   delete dict['describe.role.primary'];

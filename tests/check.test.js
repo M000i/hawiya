@@ -1891,3 +1891,85 @@ test('motion: a setting with an old level and values the identity can hold; ever
     clean(d);
   }
 });
+
+/* ---------- form fields and alerts (add-ons batch 1) ---------- */
+
+test('inputs and alerts: composite, the whole class contract, visible focus, contrast and two axes apart', () => {
+  const c = copy();
+  try {
+    c.edit('elements/inputs.json', (l) => {
+      c.find(l, 'input-pill').kind = 'curated';
+      delete c.find(l, 'input-pill').recipe;
+      // No switch at all: neither in the HTML nor in the CSS.
+      const soft = c.find(l, 'input-soft');
+      soft.recipe.html = soft.recipe.html.replace(/<label class="hw-switch">.*?<\/label>/, '');
+      soft.recipe.css = soft.recipe.css.replace(/[^{}]*hw-switch[^{}]*\{[^{}]*\}/g, '');
+      // Focus taken away: the outline removed with nothing instead, and outside a focus state.
+      const minimal = c.find(l, 'input-minimal');
+      minimal.recipe.css = minimal.recipe.css
+        .replace('box-shadow:0 0 0 1px var(--color-focus-ring)', 'color:var(--color-on-surface)')
+        .replace('border-color:var(--color-focus-ring);', '');
+      c.find(l, 'input-roomy').recipe.css += '.hw-field{outline:0}';
+      // A checked box filled with the primary color whose tick keeps the page's text color.
+      const underline = c.find(l, 'input-underline');
+      underline.recipe.css = underline.recipe.css.replace(
+        '.hw-check>input:checked{color:var(--color-on-primary);',
+        '.hw-check>input:checked{'
+      );
+      // A copy of the default with only its corners changed: one axis apart.
+      const twin = JSON.parse(JSON.stringify(c.find(l, 'input-outline')));
+      twin.id = 'input-twin';
+      twin.recipe.css = twin.recipe.css.replace('border-radius:var(--radius-md);padding', 'border-radius:0;padding');
+      l.push(twin);
+    });
+    c.edit('elements/alerts.json', (l) => {
+      const pill = c.find(l, 'alert-pill');
+      pill.recipe.css = pill.recipe.css.replace(/[^{}]*hw-alert--info[^{}]*\{[^{}]*\}/g, '');
+    });
+    const p = c.run().problems;
+    assert.ok(
+      has(
+        p,
+        'schema',
+        'input-pill',
+        /an input template is a composite template with a recipe \(kind is "curated", no recipe\)/
+      ),
+      show(p)
+    );
+    assert.ok(has(p, 'recipe', 'input-soft', /recipe HTML has no element with the class "hw-switch"/), show(p));
+    assert.ok(has(p, 'recipe', 'input-soft', /recipe CSS does not style "\.hw-switch"/), show(p));
+    assert.ok(has(p, 'recipe', 'input-minimal', /removes the outline and draws no border or box-shadow/), show(p));
+    assert.ok(has(p, 'recipe', 'input-roomy', /\.hw-field removes the outline outside a focus state/), show(p));
+    assert.ok(
+      has(p, 'contrast', 'input-underline', /on-surface on primary is not a pair the contrast rule checks/),
+      show(p)
+    );
+    assert.ok(has(p, 'axes', 'input-twin', /differs from "input-outline" .* only in Field corners/), show(p));
+    assert.ok(has(p, 'recipe', 'alert-pill', /recipe CSS does not style "\.hw-alert--info"/), show(p));
+  } finally {
+    clean(c);
+  }
+});
+
+test('inputs and alerts: a dark toast (the page color on the main text color) is a pair the contrast rule checks', () => {
+  const contrast = require('../picker/js/core/contrast.js');
+  const resolve = require('../picker/js/core/resolve.js');
+  const build = require('../tools/build.js');
+  const data = build.select(build.load(LIB)).data;
+  // The same two colors as the main text on the page: the same ratio, so the same check.
+  for (const ready of data.identities) {
+    const selections = {};
+    for (const e of resolve.ELEMENTS) selections[e] = { template: ready.templates[e] };
+    const id = resolve.resolve({ name: 'x', selections }, data);
+    for (const mode of ['light', 'dark']) {
+      const s = id.tokens.color[mode];
+      assert.equal(contrast.ratio(s.background, s.onSurface), contrast.ratio(s.onSurface, s.background), ready.id);
+    }
+  }
+  const alerts = JSON.parse(fs.readFileSync(path.join(LIB, 'elements', 'alerts.json'), 'utf8'));
+  const edge = alerts.find((t) => t.id === 'alert-edge');
+  assert.match(
+    edge.recipe.css,
+    /\.hw-toast\{[^}]*color:var\(--color-background\);background:var\(--color-on-surface\)/
+  );
+});

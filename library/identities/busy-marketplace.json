@@ -32,6 +32,8 @@
     "spacing": "spacing-compact",
     "direction": "direction-both",
     "status": "status-bright",
-    "motion": "motion-medium"
+    "motion": "motion-medium",
+    "inputs": "input-minimal",
+    "alerts": "alert-banner"
   }
 }
