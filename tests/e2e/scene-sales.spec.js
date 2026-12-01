@@ -259,6 +259,35 @@ test('the deal panel: a note, a next step with its date, lost with a reason, reo
   expect(errors).toEqual([]);
 });
 
+// Amounts, days and phone numbers follow the identity's locale (core/locale.js): the modern one (the starting
+// identity) writes the riyal sign, the Gregorian calendar and +966; the classic one «ر.س», Eastern Arabic digits,
+// the Hijri calendar and a local number.
+test('money, dates and phone numbers follow the identity locale', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page);
+  // The overview's three amounts count up in their number, with the sign beside it.
+  await expect(scene(page).locator('.sl-kpi-value .hw-money svg.hw-riyal')).toHaveCount(3);
+  await k(page, 'nav-pipeline').click();
+  await expect(total(page, 'proposal').locator('.hw-money svg.hw-riyal')).toHaveCount(1);
+  const when = cards(page, 'proposal').first().locator('.sl-when');
+  const day = await when.textContent();
+  expect(day).toMatch(/\d+ /);
+  await k(page, 'nav-contacts').click();
+  const phone = scene(page).locator('.sl-table tbody tr').first().locator('td[data-col="phone"]');
+  await expect(phone).toHaveText('+966 55 214 3380');
+  await page.evaluate(() =>
+    window.Hawiya.state.change((c) => {
+      c.selections.locale = { template: 'locale-sa-classic' };
+    })
+  );
+  await expect(phone).toHaveText('٠٥٥ ٢١٤ ٣٣٨٠');
+  await k(page, 'nav-pipeline').click();
+  await expect(total(page, 'proposal')).toHaveText('٢٧٨٬٠٠٠ ر.س');
+  await expect(when).not.toHaveText(day);
+  await expect(when).toHaveText(/[٠-٩]+ /);
+  expect(errors).toEqual([]);
+});
+
 test('a new deal: the dialog checks its fields, then the deal tops its stage', async ({ page }) => {
   const errors = watchErrors(page);
   await open(page);

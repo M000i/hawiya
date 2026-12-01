@@ -233,8 +233,8 @@
         doneText: 'نرد عليك خلال يوم عمل على {email}.',
         again: 'أرسل رسالة أخرى',
         info: [
-          ['home', 'العنوان', 'طريق الملك فهد، حي العليا، الرياض'],
-          ['bell', 'الهاتف', '+966 11 234 5678'],
+          ['home', 'العنوان', '{address}'],
+          ['bell', 'الهاتف', '{phone}'],
           ['user', 'البريد', 'hello@example.com'],
           ['clock', 'ساعات العمل', 'الأحد إلى الخميس، 8 ص إلى 5 م']
         ],
@@ -512,8 +512,8 @@
         doneText: 'We will reply within one working day at {email}.',
         again: 'Send another message',
         info: [
-          ['home', 'Address', 'King Fahd Road, Alolaya, Riyadh'],
-          ['bell', 'Phone', '+966 11 234 5678'],
+          ['home', 'Address', '{address}'],
+          ['bell', 'Phone', '{phone}'],
           ['user', 'Email', 'hello@example.com'],
           ['clock', 'Opening hours', 'Sunday to Thursday, 8 am to 5 pm']
         ],
@@ -560,6 +560,17 @@
   };
 
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  // The office's phone and national address (the contact page), written as the identity's locale wants.
+  var PHONE = '+966112345678';
+  var ADDRESS = {
+    short: 'RRRD2929',
+    building: '2929',
+    street: { ar: 'طريق الملك فهد', en: 'King Fahd Road' },
+    district: { ar: 'حي العليا', en: 'Al Olaya' },
+    city: { ar: 'الرياض', en: 'Riyadh' },
+    postal: '12214',
+    extra: '7788'
+  };
   var PER_PAGE = 3;
 
   function freshContact(subject) {
@@ -1670,7 +1681,7 @@
           });
         });
         ph.dir = 'ltr';
-        ph.placeholder = '+966 5x xxx xxxx';
+        ph.placeholder = ctx.telText('0501234567');
         ph.disabled = busy;
         pf.appendChild(ph);
         row2.appendChild(pf);
@@ -1764,7 +1775,9 @@
         var tx = el('span');
         tx.appendChild(el('small', null, x[1]));
         var v = el('strong');
-        v.appendChild(el('bdi', null, x[2]));
+        var vb = el('bdi');
+        vb.appendChild(ctx.rich(x[2], { address: ctx.address(ADDRESS), phone: ctx.tel(PHONE) }));
+        v.appendChild(vb);
         tx.appendChild(v);
         card.appendChild(tx);
         side.appendChild(card);

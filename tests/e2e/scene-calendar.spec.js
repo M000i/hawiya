@@ -19,6 +19,7 @@ const AR = box.self.Hawiya.scenes.calendar.text.ar;
 const EN = box.self.Hawiya.scenes.calendar.text.en;
 const TODAY = Math.round(Date.UTC(2026, 11, 6) / 864e5); // Sunday 6 December 2026, the scene's today
 const HOUR = 44; // px of an hour in the grid
+const L = require('../../picker/js/core/locale.js');
 
 function watchErrors(page) {
   const errors = [];
@@ -218,7 +219,10 @@ test('keyboard: a selected event moves with the arrows and changes its length wi
   await page.keyboard.press('ArrowLeft');
   const monday = k(page, 'ev-3-' + (TODAY + 1));
   await expect(monday).toBeFocused();
-  await expect(scene(page, '.cal-main > .cal-sr')).toContainText(AR.days[1]);
+  // The day is written as the identity's locale writes it (core/locale.js).
+  await expect(scene(page, '.cal-main > .cal-sr')).toContainText(
+    L.date(new Date(2026, 11, 7), 'ar', 'latn', 'gregory', { weekday: 'long' })
+  );
   await page.keyboard.press('Shift+ArrowDown');
   await expect(monday).toHaveAttribute('aria-label', /8:15 – 9:15 ص/);
   await page.keyboard.press('Enter');
@@ -511,5 +515,45 @@ test('at 375 px the window fills the screen, a day at a time, the calendars from
     await check(lang + ' day');
   }
   expect(seen.filter((s) => s[1] > 0)).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test("the locale: the day view title and the days in the labels follow the identity's calendar and digits", async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await k(page, 'view-0').click();
+  const day = new Date(2026, 11, 6);
+  const long = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+  const title = scene(page, '.cal-title');
+  // Modern Saudi: Gregorian, Western digits (as before).
+  await expect(title.locator('strong')).toHaveText('6 ' + AR.months[11]);
+  await expect(title).toContainText('2026');
+  await expect(k(page, 'ev-3-' + TODAY)).toHaveAttribute(
+    'aria-label',
+    new RegExp(L.date(day, 'ar', 'latn', 'gregory', long))
+  );
+  // Classic Saudi: the Hijri calendar (Umm al-Qura) in Eastern Arabic digits.
+  const pick = (template) =>
+    page.evaluate((t) => {
+      window.Hawiya.state.change((c) => {
+        c.selections.locale = { template: t };
+      });
+    }, template);
+  await pick('locale-sa-classic');
+  await expect(title.locator('strong')).toHaveText(
+    L.date(day, 'ar', 'arab', 'islamic-umalqura', { day: 'numeric', month: 'long' })
+  );
+  await expect(title).toContainText(L.date(day, 'ar', 'arab', 'islamic-umalqura', { year: 'numeric' }));
+  await expect(k(page, 'ev-3-' + TODAY)).toHaveAttribute(
+    'aria-label',
+    new RegExp(L.date(day, 'ar', 'arab', 'islamic-umalqura', long))
+  );
+  // Official: both calendars, each whole with its year.
+  await pick('locale-sa-official');
+  await expect(title.locator('strong')).toHaveText(
+    L.date(day, 'ar', 'arab', 'both', { day: 'numeric', month: 'long', year: 'numeric' })
+  );
   expect(errors).toEqual([]);
 });

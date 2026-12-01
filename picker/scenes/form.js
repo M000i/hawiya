@@ -93,7 +93,7 @@
       interests: ['المهام', 'التقارير', 'الفواتير', 'المحادثات'],
       plans: [
         ['الأساسية', 'مجانًا للأفراد'],
-        ['المتقدمة', '49 ريال شهريًا'],
+        ['المتقدمة', '{money} شهريًا'],
         ['المؤسسات', 'حسب الطلب']
       ],
       switches: [
@@ -193,7 +193,7 @@
       interests: ['Tasks', 'Reports', 'Invoices', 'Chat'],
       plans: [
         ['Basic', 'Free for one person'],
-        ['Advanced', '49 SAR a month'],
+        ['Advanced', '{money} a month'],
         ['Enterprise', 'On request']
       ],
       switches: [
@@ -1147,6 +1147,8 @@
       });
       var num = textInput('phone', 'tel', true);
       num.setAttribute('inputmode', 'tel');
+      // A Saudi sample as the identity writes it, without the country code (the list beside it holds that).
+      if (F.code === 0) num.placeholder = ctx.telText('0501234567').replace(/^\+\S+\s/, '');
       phone.appendChild(num);
       row2.appendChild(field('phone', T.fields.phone[0], num, '', 1, null, phone));
       var date = datePicker();
@@ -1211,7 +1213,9 @@
         c.tabIndex = F.plan === n ? 0 : -1;
         c.appendChild(el('span', 'sc-radio'));
         c.appendChild(el('strong', null, p[0]));
-        c.appendChild(el('small', null, p[1]));
+        var price = el('small');
+        price.appendChild(ctx.rich(p[1], { money: ctx.money(49) }));
+        c.appendChild(price);
         c.addEventListener('click', function () {
           ctx.set(function (s) {
             s.f.plan = n;
@@ -1312,6 +1316,13 @@
       var picked = T.interests.filter(function (x, i) {
         return F.interests[i];
       });
+      // A Saudi number as the identity writes it; any other is shown as typed, after its country code.
+      function phoneShown() {
+        if (!F.phone) return none;
+        var bare = F.phone.replace(/[\s\-().]/g, '');
+        if (F.code === 0 && /^(0\d{9}|\d{9})$/.test(bare)) return ctx.tel(bare);
+        return T.codes[F.code][0] + ' ' + F.phone;
+      }
       var groups = [
         [
           [T.fields.name[0], value('name') || none],
@@ -1320,7 +1331,7 @@
         [
           [T.fields.company[0], value('company') || none],
           [T.fields.size[0], F.size < 0 ? none : T.sizes[F.size]],
-          [T.fields.phone[0], F.phone ? T.codes[F.code][0] + ' ' + F.phone : none, !!F.phone],
+          [T.fields.phone[0], phoneShown(), !!F.phone],
           [T.fields.date[0], date]
         ],
         [
@@ -1348,7 +1359,8 @@
         g.forEach(function (row) {
           dl.appendChild(el('dt', null, row[0]));
           var dd = el('dd');
-          if (row[2]) dd.appendChild(el('bdi', null, row[1]));
+          if (row[1] && row[1].nodeType) dd.appendChild(row[1]);
+          else if (row[2]) dd.appendChild(el('bdi', null, row[1]));
           else dd.textContent = row[1];
           dl.appendChild(dd);
         });

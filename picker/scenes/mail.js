@@ -234,20 +234,6 @@
       me: 'أنا',
       am: 'ص',
       pm: 'م',
-      months: [
-        'يناير',
-        'فبراير',
-        'مارس',
-        'أبريل',
-        'مايو',
-        'يونيو',
-        'يوليو',
-        'أغسطس',
-        'سبتمبر',
-        'أكتوبر',
-        'نوفمبر',
-        'ديسمبر'
-      ],
       mon: [
         'يناير',
         'فبراير',
@@ -262,16 +248,12 @@
         'نوفمبر',
         'ديسمبر'
       ],
-      days: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
       fmt: {
-        short: '{d} {mon}',
-        long: '{wd} {d} {mon}',
         at: '{date}، {time}',
         span: '{a} – {b}',
         kb: '{n} ك.ب',
         mb: '{n} م.ب',
         gb: '{n} غ.ب',
-        money: '{n} ر.س',
         sep: '، '
       },
       // [name, initial, short name]
@@ -420,7 +402,7 @@
           s: 'فاتورة نوفمبر جاهزة',
           m: [
             [
-              'فاتورة شهر نوفمبر لحساب رواسي للتقنية جاهزة، والمبلغ {$1250} ر.س شاملًا الضريبة.',
+              'فاتورة شهر نوفمبر لحساب رواسي للتقنية جاهزة، والمبلغ {$1250.00} شاملًا الضريبة.',
               'سيُخصم المبلغ تلقائيًا في {#5} ديسمبر. الفاتورة مرفقة بهذه الرسالة.'
             ]
           ],
@@ -478,7 +460,7 @@
           smart: []
         },
         {
-          s: 'مبروك! ربحت قسيمة بقيمة {#5000} ريال',
+          s: 'مبروك! ربحت قسيمة بقيمة {$5000}',
           m: [['اضغط على الرابط خلال {#24} ساعة لاستلام جائزتك، وأدخل بيانات بطاقتك لتأكيد هويتك.']],
           smart: []
         },
@@ -834,31 +816,13 @@
       me: 'me',
       am: 'AM',
       pm: 'PM',
-      months: [
-        'January',
-        'February',
-        'March',
-        'April',
-        'May',
-        'June',
-        'July',
-        'August',
-        'September',
-        'October',
-        'November',
-        'December'
-      ],
       mon: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-      days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
       fmt: {
-        short: '{mon} {d}',
-        long: '{wd}, {mon} {d}',
         at: '{date}, {time}',
         span: '{a} – {b}',
         kb: '{n} KB',
         mb: '{n} MB',
         gb: '{n} GB',
-        money: '{n} SAR',
         sep: ', '
       },
       people: [
@@ -1017,7 +981,7 @@
           s: 'Your November invoice is ready',
           m: [
             [
-              'The November invoice for the Rawasi Tech account is ready: {$1250} SAR including VAT.',
+              'The November invoice for the Rawasi Tech account is ready: {$1250.00} including VAT.',
               'It will be charged automatically on December {#5}. The invoice is attached to this email.'
             ]
           ],
@@ -1087,7 +1051,7 @@
           smart: []
         },
         {
-          s: 'Congratulations! You won a {#5000} SAR voucher',
+          s: 'Congratulations! You won a {$5000} voucher',
           m: [
             [
               'Click the link within {#24} hours to claim your prize, and enter your card details to confirm who you are.'
@@ -2283,15 +2247,32 @@
 
     /* ---------- words and numbers ---------- */
 
-    // Numbers inside the sample text, in the preview's digits: {#n} grouped, {=n} plain, {$n} money, {%n} percent.
+    // Numbers inside the sample text, in the preview's digits: {#n} grouped, {=n} plain, {$n} money (with the
+    // identity's unit, as many decimals as written), {%n} percent.
+    function cash(n) {
+      var places = (String(n).split('.')[1] || '').length;
+      return { minimumFractionDigits: places, maximumFractionDigits: places };
+    }
     function say(str) {
       return String(str).replace(/\{([#=$%])(\d+(?:\.\d+)?)\}/g, function (all, kind, n) {
         var v = Number(n);
         if (kind === '=') return ctx.num(v, { useGrouping: false });
-        if (kind === '$') return ctx.num(v, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        if (kind === '$') return ctx.moneyText(v, cash(n));
         if (kind === '%') return ctx.num(v / 100, { style: 'percent' });
         return ctx.num(v);
       });
+    }
+    // The same as nodes, where the text goes on the page: the money with the riyal sign (ctx.money).
+    function sayNodes(str) {
+      var frag = document.createDocumentFragment();
+      String(str)
+        .split(/(\{\$\d+(?:\.\d+)?\})/)
+        .forEach(function (piece) {
+          var m = /^\{\$(\d+(?:\.\d+)?)\}$/.exec(piece);
+          if (m) frag.appendChild(ctx.money(Number(m[1]), cash(m[1])));
+          else if (piece) frag.appendChild(document.createTextNode(say(piece)));
+        });
+      return frag;
     }
     function f2(str, map) {
       return fill(say(str), map || {});
@@ -2305,13 +2286,12 @@
     function clock(h, m) {
       return ctx.num(h % 12 || 12) + ':' + ctx.num(m, { minimumIntegerDigits: 2 }) + ' ' + (h >= 12 ? T.pm : T.am);
     }
+    // The days in the identity's calendar and digits (ctx.date).
     function shortDate(ago) {
-      var d = dateAt(ago);
-      return fill(T.fmt.short, { d: n(d.getDate()), mon: T.mon[d.getMonth()] });
+      return ctx.date(dateAt(ago), { day: 'numeric', month: 'short' });
     }
     function longDate(ago) {
-      var d = dateAt(ago);
-      return fill(T.fmt.long, { wd: T.days[d.getDay()], d: n(d.getDate()), mon: T.months[d.getMonth()] });
+      return ctx.date(dateAt(ago), { weekday: 'long', day: 'numeric', month: 'long' });
     }
     function rowTime(ago, h, m) {
       return ago === 0 ? clock(h, m) : shortDate(ago);
@@ -2328,8 +2308,11 @@
         ? fill(T.fmt.kb, { n: n(kb) })
         : fill(T.fmt.mb, { n: ctx.num(kb / 1024, { maximumFractionDigits: 1 }) });
     }
-    function money(v) {
-      return fill(T.fmt.money, { n: ctx.num(v, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) });
+    // A table cell with an amount in the identity's currency (ctx.money: the riyal sign as a node).
+    function moneyCell(v) {
+      var td = el('td');
+      td.appendChild(ctx.money(v, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+      return td;
     }
     function gb(v) {
       return fill(T.fmt.gb, { n: ctx.num(v, { maximumFractionDigits: 1 }) });
@@ -4603,7 +4586,7 @@
         var tr = el('tr');
         tr.appendChild(el('td', null, say(R.items[i])));
         tr.appendChild(el('td', null, n(it[0])));
-        tr.appendChild(el('td', null, money(it[0] * it[1])));
+        tr.appendChild(moneyCell(it[0] * it[1]));
         sub += it[0] * it[1];
         tbody.appendChild(tr);
       });
@@ -4611,17 +4594,17 @@
       var tfoot = el('tfoot');
       var total = sub + RECEIPT.ship;
       [
-        [R.sub, money(sub)],
-        [R.ship, money(RECEIPT.ship)],
-        [R.total, money(total), true],
-        [R.vat, money(Math.round(((total * 15) / 115) * 100) / 100)]
+        [R.sub, sub],
+        [R.ship, RECEIPT.ship],
+        [R.total, total, true],
+        [R.vat, Math.round(((total * 15) / 115) * 100) / 100]
       ].forEach(function (r) {
         var tr = el('tr');
         if (r[2]) tr.setAttribute('data-total', '');
         var a = el('td', null, r[0]);
         a.setAttribute('colspan', '2');
         tr.appendChild(a);
-        tr.appendChild(el('td', null, r[1]));
+        tr.appendChild(moneyCell(r[1]));
         tfoot.appendChild(tr);
       });
       tbl.appendChild(tfoot);
@@ -4700,7 +4683,9 @@
         else if (kind === 'promo' && m.i === 0) body.appendChild(promoCard(t, X));
         else
           m.paras.forEach(function (p) {
-            body.appendChild(el('p', null, say(p)));
+            var para = el('p');
+            para.appendChild(sayNodes(p));
+            body.appendChild(para);
           });
         if (kind === 'invite' && m.i === 0) body.appendChild(inviteCard(t));
         if (kind === 'flight' && m.i === 0) body.appendChild(flightCard(t));

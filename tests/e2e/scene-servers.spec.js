@@ -17,6 +17,7 @@ vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../picker/scenes/ser
 const TEXT = box.self.Hawiya.scenes.servers.text;
 const AR = TEXT.ar;
 const EN = TEXT.en;
+const locale = require('../../picker/js/core/locale.js');
 
 function watchErrors(page) {
   const errors = [];
@@ -123,7 +124,19 @@ test('overview: the live charts move in place on every refresh and the pause key
   await expect(bar).toHaveAttribute('aria-valuenow', '89');
   await page.keyboard.press('End');
   await expect(bar).toHaveAttribute('aria-valuenow', '90');
-  await expect(bar).toHaveAttribute('aria-valuetext', new RegExp(AR.months[10]));
+  // The last day, 30 November 2026, as the identity's calendar writes it: Gregorian, then Hijri with the classic locale.
+  const last = (numerals, calendar) =>
+    locale.date(new Date(2026, 10, 30), 'ar', numerals, calendar, { day: 'numeric', month: 'short' });
+  await expect(bar).toHaveAttribute('aria-valuetext', new RegExp('^' + last('latn', 'gregory') + ' · '));
+  await page.evaluate(() =>
+    window.Hawiya.state.change((c) => {
+      c.selections.locale = { template: 'locale-sa-classic' };
+    })
+  );
+  await expect(k(page, 'up-2')).toHaveAttribute(
+    'aria-valuetext',
+    new RegExp('^' + last('arab', 'islamic-umalqura') + ' · ')
+  );
   expect(errors).toEqual([]);
 });
 
@@ -332,6 +345,8 @@ test('alerts: a threshold is edited in place and checked, the chart draws it; sw
   const errors = watchErrors(page);
   await open(page);
   await k(page, 'nav-alerts').click();
+  // The on-call texts' number is written as the identity's locale says.
+  await expect(scene(page).locator('.sv-channel .hw-tel')).toHaveText(locale.phone('0550102030', 'ar', 'latn', 'intl'));
   await k(page, 'limit-0').click();
   await expect(k(page, 'limit-in')).toBeFocused();
   await k(page, 'limit-in').fill('150');

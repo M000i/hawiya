@@ -17,6 +17,7 @@ vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../picker/scenes/fin
 const TEXT = box.self.Hawiya.scenes.finance.text;
 const AR = TEXT.ar;
 const EN = TEXT.en;
+const LOCALE = require('../../picker/js/core/locale.js');
 
 function watchErrors(page) {
   const errors = [];
@@ -44,7 +45,9 @@ const rows = (page) => scene(page).locator('.fn-table:not(.fn-itable) tbody tr[d
 const irows = (page) => scene(page).locator('.fn-itable tbody tr[data-row]');
 const toast = (page) => scene(page).locator('.fn-toast');
 const pager = (page) => scene(page).locator('.fn-pager > span');
-const money = (n, L = AR) => (L === AR ? `${n} ${AR.cur[0]}` : `${EN.cur[0]} ${n}`);
+// An amount in riyals as the starting identity's locale writes it (core/locale.js): the riyal sign, an image
+// without text, beside the number, so the text is the number alone.
+const money = (n) => n;
 // Nothing stands out of the scene's box, nor makes the scene or the page scroll sideways.
 const sideways = (page) =>
   page.evaluate(() => {
@@ -275,7 +278,10 @@ test('a new transaction: the dialog checks its fields, then the transaction is f
   await k(page, 'add-payee').fill('قهوة للمكتب');
   await k(page, 'add-date').fill('2026-05-01');
   await k(page, 'add-go').click();
-  await expect(dialog.locator('.fn-error')).toHaveText([AR.ui.badDate]);
+  const day = (m, d) => LOCALE.date(new Date(2026, m, d), 'ar', 'latn', 'gregory');
+  await expect(dialog.locator('.fn-error')).toHaveText([
+    AR.ui.badDate.replace('{a}', day(5, 1)).replace('{b}', day(10, 30))
+  ]);
   await k(page, 'add-date').fill('2026-11-30');
   await k(page, 'add-recurring').click();
   await expect(k(page, 'add-recurring')).toHaveAttribute('aria-checked', 'true');
@@ -294,6 +300,35 @@ test('a new transaction: the dialog checks its fields, then the transaction is f
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
   await expect(k(page, 'add-tx')).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
+// Amounts in riyals and the days follow the identity's locale (core/locale.js): the modern one (the starting identity)
+// writes the riyal sign and the Gregorian calendar; the classic one «ر.س», Eastern Arabic digits and the Hijri
+// calendar. Dollars and dirhams keep the scene's own words.
+test('money and dates follow the identity locale', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await expect(k(page, 'balance').locator('.hw-money svg.hw-riyal')).toHaveCount(1);
+  await k(page, 'nav-transactions').click();
+  const date = rows(page).first().locator('td[data-col="date"]');
+  const day = await date.textContent();
+  expect(day).toMatch(/^\d+ /);
+  await page.evaluate(() =>
+    window.Hawiya.state.change((c) => {
+      c.selections.locale = { template: 'locale-sa-classic' };
+    })
+  );
+  await expect(date).not.toHaveText(day);
+  await expect(date).toHaveText(/^[٠-٩]+ /);
+  await k(page, 'nav-overview').click();
+  await expect(k(page, 'balance')).toHaveText('٤١٢٬٤٥٠ ر.س');
+  await k(page, 'nav-settings').click();
+  await k(page, 'set-currency').selectOption('1');
+  await k(page, 'set-save').click();
+  await k(page, 'nav-overview').click();
+  await expect(k(page, 'balance')).toContainText(AR.cur[1]);
+  await expect(k(page, 'balance').locator('.hw-money')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -432,7 +467,7 @@ test('reports, settings and the header; what was done survives a new identity an
   await expect(scene(page).locator('.fn-top h2')).toHaveText(EN.pages.settings);
   await expect(scene(page).locator('.fn-fy')).toContainText('October');
   await k(page, 'nav-overview').click();
-  await expect(k(page, 'balance')).toHaveText(money('412,450', EN));
+  await expect(k(page, 'balance')).toHaveText(money('412,450'));
   // Folding the side menu leaves its icons, named.
   await k(page, 'fold').click();
   await expect(scene(page).locator('.fn-app')).toHaveAttribute('data-folded', 'true');

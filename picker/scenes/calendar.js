@@ -121,9 +121,6 @@
       midnight: 'منتصف الليل',
       sep: '، ',
       fmt: {
-        long: '{w}، {d} {m} {y}',
-        short: '{ws}، {d} {m}',
-        opt: '{ws} {d} {m} {y}',
         month: '{m} {y}',
         dayMonth: '{d} {m}',
         range: '{a} – {b}',
@@ -304,9 +301,6 @@
       midnight: 'Midnight',
       sep: ', ',
       fmt: {
-        long: '{w}, {m} {d}, {y}',
-        short: '{ws}, {m} {d}',
-        opt: '{ws}, {m} {d}, {y}',
         month: '{m} {y}',
         dayMonth: '{m} {d}',
         range: '{a} – {b}',
@@ -1095,9 +1089,21 @@
       if (h === 12) return T.noon;
       return num(h % 12 || 12) + ' ' + (h < 12 ? T.am : T.pm);
     }
-    function dateText(d, f) {
+    // A day as the identity's locale writes it (its calendar and digits); one formatting per day and form a drawing.
+    var DATE_FORMS = {
+      long: { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' },
+      short: { weekday: 'short', day: 'numeric', month: 'long' },
+      opt: { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }
+    };
+    var dateMemo = {};
+    function localDate(d) {
       var p = parts(d);
-      return fill(T.fmt[f], { w: T.days[p.w], ws: T.daysShort[p.w], d: num(p.d), m: T.months[p.m], y: num(p.y) });
+      return new Date(p.y, p.m, p.d);
+    }
+    function dateText(d, f) {
+      var key = f + d;
+      if (!dateMemo[key]) dateMemo[key] = ctx.date(localDate(d), DATE_FORMS[f]);
+      return dateMemo[key];
     }
     function relDay(d) {
       if (d === TODAY) return T.ui.today;
@@ -2018,8 +2024,16 @@
       var h = el('h2', 'cal-title');
       var p = parts(S.cur);
       if (S.view === 0) {
-        h.appendChild(el('strong', null, fill(T.fmt.dayMonth, { d: num(p.d), m: T.months[p.m] })));
-        h.appendChild(document.createTextNode(' ' + num(p.y)));
+        // The day in the identity's calendar: day and month in bold, then the year; both calendars («Hijri ·
+        // Gregorian») stay whole in bold, each with its own year.
+        var dm = ctx.date(localDate(S.cur), { day: 'numeric', month: 'long' });
+        if (dm.indexOf(' · ') === -1) {
+          h.appendChild(el('strong', null, dm));
+          h.appendChild(document.createTextNode(' ' + ctx.date(localDate(S.cur), { year: 'numeric' })));
+        } else
+          h.appendChild(
+            el('strong', null, ctx.date(localDate(S.cur), { day: 'numeric', month: 'long', year: 'numeric' }))
+          );
         h.appendChild(el('small', null, T.days[p.w]));
       } else if (S.view === 3) h.appendChild(el('strong', null, num(p.y)));
       else {

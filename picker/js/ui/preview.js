@@ -46,6 +46,18 @@
  *                     title (strong) and the body (p), each left out when empty; 'toast': <div class="hw-toast"
  *                     role="status"> with an icon (o.icon, a check by default) and the title as its text: the scene
  *                     adds its keys (class hw-toast-action). o.role overrides the role.
+ *   ctx.money(n [, opts]) an amount in the identity's currency (add-ons batch 2): <bdi class="hw-money"> with the
+ *                     number in the identity's digits and the unit on its left (the riyal sign as SAMA's SVG with a
+ *                     name, ر.س, SAR or ريال; SAR on English pages); opts go to Intl.NumberFormat
+ *   ctx.moneyText(n [, opts]) the same as plain text (an aria-label, a placeholder: the sign is written ر.س / SAR)
+ *   ctx.date(d [, opts])  a Date in the identity's calendar and digits (dateStyle long unless opts names fields);
+ *                     the calendar "both" gives the Hijri date, « · », then the Gregorian one
+ *   ctx.tel(sample)   a Saudi phone number (0501234567, +966…) as the identity writes it (050 123 4567 or
+ *                     +966 50 123 4567) in <bdi dir="ltr">, so it stays left to right in Arabic text; ctx.telText(sample)
+ *                     the same as text. (ctx.phone is the iPhone frame, below.)
+ *   ctx.address(sample) a national address ({ short, building, street, district, city, postal, extra }, names as
+ *                     { ar, en }): the short code in <bdi dir="ltr">, or the full address, as the identity chooses
+ *   ctx.rich(text, values) a sentence with {placeholders} whose values may be nodes (ctx.money...), as a fragment
  *   ctx.phone(o), ctx.mac(o), ctx.macWindow(o), ctx.browser(o)
  *                     device frames (scenes/devices.js: an iPhone, a computer's desktop and window, a browser) for a
  *                     scene that says scene.device ('phone', 'mac' or 'browser'): it then gets their styles, and is
@@ -265,6 +277,31 @@
     return a;
   }
 
+  // The identity's numbers, dates and currency (core/locale.js): its own parts, or for an identity made before the
+  // locale element the ones its locale template would give (elements/locale.js), as the gallery shows them.
+  function localeParts(id) {
+    var part = H.galleryParts && H.galleryParts.locale;
+    if (part && part.current) return part.current(id);
+    return H.locale
+      ? H.locale.of(id.extensions)
+      : { numerals: id.extensions.numerals, calendar: id.extensions.calendar };
+  }
+
+  // A sentence with {placeholders} whose values may be nodes (ctx.money, ctx.tel...): text stays text.
+  function rich(text, values) {
+    var frag = document.createDocumentFragment();
+    String(text)
+      .split(/(\{[a-zA-Z]+\})/)
+      .forEach(function (piece) {
+        var m = /^\{([a-zA-Z]+)\}$/.exec(piece);
+        var v = m && values && Object.prototype.hasOwnProperty.call(values, m[1]) ? values[m[1]] : null;
+        if (v && typeof v === 'object' && v.nodeType) frag.appendChild(v);
+        else if (m && v != null) frag.appendChild(document.createTextNode(String(v)));
+        else if (piece) frag.appendChild(document.createTextNode(piece));
+      });
+    return frag;
+  }
+
   // A recipe's CSS, only when the recipe passes the allow-list.
   function recipeCss(tpl) {
     return tpl && tpl.recipe && H.recipe && !H.recipe.check(tpl.recipe).length ? tpl.recipe.css : '';
@@ -310,6 +347,7 @@
           state[k] = patch[k];
         });
     }
+    var parts = localeParts(identity);
     var button = template('buttons', identity.extensions.components.button);
     var card = template('cards', identity.extensions.components.card);
     var inputs = addon(identity, 'inputs', 'input');
@@ -388,6 +426,31 @@
           if (current()) draw(true);
         }, ms);
       },
+      // Money, dates, phone numbers and addresses as the identity's locale writes them (core/locale.js), in the
+      // preview language (see the head of this file).
+      money: function (n, opts) {
+        return H.locale
+          ? H.locale.moneyNode(document, n, L, parts.numerals, parts.currency, opts)
+          : el('span', null, String(n));
+      },
+      moneyText: function (n, opts) {
+        return H.locale ? H.locale.money(n, L, parts.numerals, parts.currency, opts).text : String(n);
+      },
+      date: function (d, opts) {
+        return H.locale ? H.locale.date(d, L, parts.numerals, parts.calendar, opts) : '';
+      },
+      tel: function (sample) {
+        var text = H.locale ? H.locale.phone(sample, L, parts.numerals, parts.phone) : String(sample);
+        return H.locale ? H.locale.phoneNode(document, text) : el('span', null, text);
+      },
+      telText: function (sample) {
+        return H.locale ? H.locale.phone(sample, L, parts.numerals, parts.phone) : String(sample);
+      },
+      address: function (sample) {
+        if (!H.locale) return el('span', null, sample && sample.short ? sample.short : '');
+        return H.locale.addressNode(document, H.locale.address(sample, L, parts.numerals, parts.address));
+      },
+      rich: rich,
       // Numbers in the preview language; Arabic uses the identity's digits (latn or arab).
       num: function (n, opts) {
         var locale = L === 'ar' ? 'ar-u-nu-' + identity.extensions.numerals : 'en-u-nu-latn';

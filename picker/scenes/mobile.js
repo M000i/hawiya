@@ -45,7 +45,6 @@
   var TEXT = {
     ar: {
       app: 'المهام',
-      date: 'الأحد {n} نوفمبر',
       hello: ['صباح الخير، {name}', 'سارة'],
       me: 'حسابك',
       alertsKey: 'التنبيهات',
@@ -144,7 +143,6 @@
       profile: {
         title: 'الملف الشخصي',
         fields: ['الاسم', 'البريد', 'الجوال'],
-        phone: '+966 55 123 4567',
         foot: 'يظهر اسمك في تحية الشاشة الرئيسية.'
       },
       onboarding: {
@@ -183,7 +181,6 @@
     },
     en: {
       app: 'Tasks',
-      date: 'Sunday {n} November',
       hello: ['Good morning, {name}', 'Sara'],
       me: 'Your account',
       alertsKey: 'Alerts',
@@ -287,7 +284,6 @@
       profile: {
         title: 'Profile',
         fields: ['Name', 'Email', 'Mobile'],
-        phone: '+966 55 123 4567',
         foot: 'Your name greets you on the Home screen.'
       },
       onboarding: {
@@ -1137,7 +1133,10 @@
       add.setAttribute('aria-haspopup', 'dialog');
       var p = page('home', { lead: [me], trail: [bell, add] });
       var sc = p.scroll;
-      sc.appendChild(el('p', 'mb-kicker', say(T.date, 30)));
+      // Today in the app: 30 November 2026, in the identity's calendar and digits.
+      sc.appendChild(
+        el('p', 'mb-kicker', ctx.date(new Date(2026, 10, 30), { weekday: 'long', day: 'numeric', month: 'long' }))
+      );
       sc.appendChild(el('h2', 'ios-large', fill(T.hello[0], { name: myName() })));
 
       var search = el('label', 'ios-search mb-search');
@@ -1549,12 +1548,12 @@
       item(ul, name);
       [
         [R.fields[1], T.account.profile[0]],
-        [R.fields[2], R.phone]
+        [R.fields[2], ctx.tel('0551234567')]
       ].forEach(function (r) {
         var c = el('div', 'ios-cell');
         c.appendChild(el('span', 'mb-field-label', r[0]));
         var v = el('span', 'ios-cell-value');
-        v.appendChild(el('bdi', null, r[1]));
+        v.appendChild(typeof r[1] === 'string' ? el('bdi', null, r[1]) : r[1]);
         v.setAttribute('dir', 'ltr');
         c.appendChild(v);
         item(ul, c);
@@ -1695,7 +1694,7 @@
         );
         body.appendChild(el('h2', 'mb-run-title', C[0]));
         var sent = el('p', 'mb-run-text', C[1] + ' ');
-        sent.appendChild(el('bdi', null, '+966 ' + S.phone));
+        sent.appendChild(ctx.tel(S.phone));
         body.appendChild(sent);
         var boxes = el('div', 'mb-code');
         boxes.setAttribute('dir', 'ltr');

@@ -18,6 +18,15 @@ vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../picker/scenes/pro
 const T = context.self.Hawiya.scenes.promo.text;
 const ar = T.ar;
 const en = T.en;
+// Phone numbers as the scene writes them (ctx.tel, core/locale.js).
+const LOCALE = require('../../picker/js/core/locale.js');
+const tel = (sample, numerals = 'latn', kind = 'intl') => LOCALE.phone(sample, 'ar', numerals, kind);
+const toLocale = (page, template) =>
+  page.evaluate((t) => {
+    window.Hawiya.state.change((c) => {
+      c.selections.locale = { template: t };
+    });
+  }, template);
 
 function watchErrors(page) {
   const errors = [];
@@ -162,6 +171,23 @@ test('the feature tabs change the phone’s screen, by click and by arrow keys',
   await expect(k(page, 'feat-0')).toHaveAttribute('aria-selected', 'false');
   await expect(panel).toHaveAttribute('aria-labelledby', 'pm-tab-2');
   expect(await shownScreen()).toBe('3');
+  // The lock screen's day is in the identity's calendar (ctx.date): Gregorian, then Hijri with the classic locale.
+  const lockDay = (numerals, calendar) =>
+    page.evaluate(
+      ([nu, ca]) =>
+        window.Hawiya.locale.date(new Date(2025, 10, 30), 'ar', nu, ca, {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long'
+        }),
+      [numerals, calendar]
+    );
+  const day = panel.locator('.pa-clock > span').last();
+  await expect(day).toHaveText(await lockDay('latn', 'gregory'));
+  expect(await lockDay('latn', 'gregory')).toBe('الأحد، 30 نوفمبر');
+  await toLocale(page, 'locale-sa-classic');
+  await expect(day).toHaveText(await lockDay('arab', 'islamic-umalqura'));
+  await toLocale(page, 'locale-sa-modern');
   await expect(panel.locator('.dv-phone')).toHaveAttribute('role', 'img');
   await expect(panel.locator('.dv-phone')).toHaveAccessibleName('شاشة ' + ar.features.tabs[2][0] + ' في التطبيق');
   // Only the chosen tab is in the Tab order; arrows move the choice and the focus.
@@ -212,7 +238,10 @@ test('the price switch changes the prices; questions open and close', async ({ p
   await open(page);
   const plus = page.locator('#preview .pm-plan[data-plan="1"]');
   await expect(plus.locator('.pm-price strong')).toHaveText('15');
-  await expect(plus).toContainText('المجموع السنوي 180 ريال');
+  // The prices in the identity's currency: the riyal sign beside the amount.
+  await expect(plus).toContainText('المجموع السنوي 180');
+  await expect(plus.locator('.pm-price strong svg.hw-riyal')).toHaveAttribute('aria-label', 'ريال سعودي');
+  await expect(plus.locator('.pm-billed svg.hw-riyal')).toHaveCount(1);
   await k(page, 'period-0').click();
   await expect(k(page, 'period-0')).toHaveAttribute('aria-pressed', 'true');
   await expect(plus.locator('.pm-price strong')).toHaveText('20');
@@ -240,13 +269,17 @@ test('«send me the link» says what is wrong, sends to a mobile number (Arabic 
   await expect(k(page, 'link')).toHaveAttribute('aria-invalid', 'true');
   await k(page, 'link').fill('0512');
   await k(page, 'link').press('Enter');
-  await expect(msg).toHaveText(ar.final.invalid);
+  await expect(msg).toHaveText(ar.final.invalid.replace('{tel}', tel('0512345678')));
   await k(page, 'link').fill('٠٥٥ ١٢٣ ٤٥٦٧');
   await k(page, 'link-send').click();
   await expect(page.locator('#preview .pm-sending')).toHaveText(ar.final.sending);
   await expect(k(page, 'link')).toBeDisabled();
-  await expect(msg).toHaveText('أرسلنا الرابط في رسالة نصية إلى 055 123 4567.');
-  await expect(msg.locator('bdi')).toHaveText('055 123 4567');
+  await expect(msg).toHaveText(`أرسلنا الرابط في رسالة نصية إلى ${tel('0551234567')}.`);
+  await expect(msg.locator('bdi')).toHaveText('+966 55 123 4567');
+  // The number follows the identity's locale: the classic one writes it locally, in Eastern Arabic digits.
+  await toLocale(page, 'locale-sa-classic');
+  await expect(msg.locator('bdi')).toHaveText('٠٥٥ ١٢٣ ٤٥٦٧');
+  await toLocale(page, 'locale-sa-modern');
   await k(page, 'link-again').click();
   await expect(k(page, 'link')).toBeFocused();
   await expect(k(page, 'link')).toHaveValue('');

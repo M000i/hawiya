@@ -80,11 +80,14 @@ test('the header links scroll the window to their sections and mark the one chos
 test('the price switch changes the prices; questions open and close; the quotes slide', async ({ page }) => {
   await open(page);
   const advanced = page.locator('#preview .sc-plan[data-plan="1"]');
-  await expect(advanced.locator('.sc-price strong')).toHaveText('39');
+  await expect(advanced.locator('.sc-price strong .hw-money-n')).toHaveText('39');
+  // The price is in the identity's currency: the riyal sign stands with it, and the old price too.
+  await expect(advanced.locator('.sc-price strong .hw-money svg.hw-riyal')).toHaveCount(1);
+  await expect(advanced.locator('.sc-price .sc-old .hw-money-n')).toHaveText('49');
   await expect(advanced).toContainText(ar.pricing.yearly);
   await k(page, 'period-0').click();
   await expect(k(page, 'period-0')).toHaveAttribute('aria-pressed', 'true');
-  await expect(advanced.locator('.sc-price strong')).toHaveText('49');
+  await expect(advanced.locator('.sc-price strong .hw-money-n')).toHaveText('49');
   await expect(advanced).toContainText(ar.pricing.monthly);
 
   await expect(k(page, 'faq-0')).toHaveAttribute('aria-expanded', 'true');

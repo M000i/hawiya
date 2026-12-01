@@ -25,6 +25,15 @@ const wallet = (() => {
 const AR = wallet.text.ar;
 const EN = wallet.text.en;
 const fill = (s, v) => s.replace(/\{([a-z]+)\}/g, (all, k) => (k in v ? String(v[k]) : ''));
+// Amounts come in the identity's format (core/locale.js); the starting identity writes the riyal sign, an SVG with no
+// text. said(locator) is the text as a reader sees it with the sign written ¤; sar(n) an Arabic amount in that form.
+const said = (loc) =>
+  loc.evaluate((n) => {
+    const c = n.cloneNode(true);
+    c.querySelectorAll('svg.hw-riyal').forEach((x) => x.replaceWith('¤'));
+    return c.textContent.replace(/\s+/g, ' ').trim();
+  });
+const sar = (n) => n + ' ¤';
 
 function watchErrors(page) {
   const errors = [];
@@ -224,7 +233,7 @@ test('sending money: a contact by search, the pad checks the amount as typed, a 
   await expect(k(page, 'amount-next')).toBeDisabled();
   for (const d of '12000') await k(page, `key-${d}`).click();
   await expect(amount).toHaveText('12,000');
-  await expect(err).toHaveText(fill(S.errors[1], { n: '10,000' }));
+  await expect.poll(() => said(err)).toBe(fill(S.errors[1], { money: sar('10,000') }));
   await expect(k(page, 'amount-next')).toBeDisabled();
   await k(page, 'key-0').click();
   await expect(amount).toHaveText('120,000');
@@ -236,7 +245,7 @@ test('sending money: a contact by search, the pad checks the amount as typed, a 
   await k(page, 'key-5').click();
   await expect(amount).toHaveText('0.5');
   await k(page, 'amount-next').click();
-  await expect(err).toHaveText(S.errors[2]);
+  await expect.poll(() => said(err)).toBe(fill(S.errors[2], { money: sar('1') }));
   await expect(cur(page, '.ios-nav-title')).toHaveText(S.amount);
   for (let i = 0; i < 3; i++) await k(page, 'key-del').click();
   // The phone's keyboard types on the pad too.
@@ -270,7 +279,9 @@ test('sending money: a contact by search, the pad checks the amount as typed, a 
   await expect(scene(page, '.wl-auth')).toContainText(AR.auth[1]);
   await expect(cur(page, '.wl-done h2')).toHaveText(S.done);
   expect(await focused(page)).toBe('receipt');
-  await expect(banner(page)).toContainText(fill(AR.banner.sent, { n: '250', name: AR.contacts[1][0] }));
+  await expect
+    .poll(() => said(banner(page)))
+    .toContain(fill(AR.banner.sent, { money: sar('250'), name: AR.contacts[1][0] }));
   // The receipt sheet and its share sheet (Esc goes back to the receipt).
   await k(page, 'receipt').click();
   const sheet = scene(page, '.ios-sheet');
@@ -317,36 +328,40 @@ test('request money, top up and pay bills: each sheet checks what it needs; the 
   await k(page, 'rq-1').click();
   await expect(k(page, 'rq-1')).toHaveAttribute('aria-checked', 'true');
   await k(page, 'rq-send').click();
-  await expect(sheet.locator('#wl-rq-err')).toHaveText(fill(AR.request.errors[1], { a: '1', b: '10,000' }));
+  await expect
+    .poll(() => said(sheet.locator('#wl-rq-err')))
+    .toBe(fill(AR.request.errors[1], { a: sar('1'), b: sar('10,000') }));
   expect(await focused(page)).toBe('rq-amount');
   await expect(k(page, 'rq-amount')).toHaveAttribute('aria-invalid', 'true');
   await k(page, 'rq-amount').fill('١٥٠');
   await k(page, 'rq-send').click();
   await expect(sheet).toHaveCount(0);
-  await expect(banner(page)).toContainText(fill(AR.banner.requested, { n: '150', name: AR.contacts[1][0] }));
+  await expect
+    .poll(() => said(banner(page)))
+    .toContain(fill(AR.banner.requested, { money: sar('150'), name: AR.contacts[1][0] }));
   expect(await focused(page)).toBe('act-request');
   // Top up 500 from the card: a face scan, the balance up.
   await k(page, 'act-topup').click();
   await expect(sheet).toHaveAccessibleName(AR.topup.title);
   await expect(k(page, 'tp-amt-1')).toHaveAttribute('aria-checked', 'true');
   await k(page, 'tp-amt-2').click();
-  await expect(k(page, 'tp-go')).toContainText(fill(AR.topup.go, { n: '500' }));
+  await expect.poll(() => said(k(page, 'tp-go'))).toContain(fill(AR.topup.go, { money: sar('500') }));
   await k(page, 'tp-go').click();
   await scan(page);
   await expect(sheet).toHaveCount(0);
   await expect(balance(page)).toHaveText('18,950.75');
-  await expect(banner(page)).toContainText(fill(AR.banner.topup, { n: '500' }));
+  await expect.poll(() => said(banner(page))).toContain(fill(AR.banner.topup, { money: sar('500') }));
   // Bills: the water bill is chosen; add the internet; pay both.
   await k(page, 'act-bills').click();
   await expect(sheet).toHaveAccessibleName(AR.bills.title);
   await expect(k(page, 'bill-0')).toHaveAttribute('aria-checked', 'true');
   await k(page, 'bill-1').click();
   await expect(k(page, 'bill-1')).toHaveAttribute('aria-checked', 'true');
-  await expect(k(page, 'bl-pay')).toContainText(fill(AR.bills.pay, { n: '326.40' }));
+  await expect.poll(() => said(k(page, 'bl-pay'))).toContain(fill(AR.bills.pay, { money: sar('326.40') }));
   await k(page, 'bl-pay').click();
   await scan(page);
   await expect(balance(page)).toHaveText('18,624.35');
-  await expect(banner(page)).toContainText(fill(AR.banner.paid, { n: '326.40' }));
+  await expect.poll(() => said(banner(page))).toContain(fill(AR.banner.paid, { money: sar('326.40') }));
   await k(page, 'act-bills').click();
   await expect(k(page, 'bill-0')).toBeDisabled();
   await expect(k(page, 'bill-0')).toContainText(AR.bills.paid);
@@ -387,9 +402,9 @@ test('cards: freezing frosts the card (switch and key), switches switch, a limit
   // A daily limit slides (the keyboard moves it too).
   await k(page, 'limit-0').focus();
   await page.keyboard.press('End');
-  await expect(cur(page, 'output[for="wl-limit-0"]')).toHaveText(fill(C.limitValue, { n: '20,000' }));
+  await expect.poll(() => said(cur(page, 'output[for="wl-limit-0"]'))).toBe(sar('20,000'));
   await expect(banner(page)).toContainText(fill(AR.banner.limits, { card: AR.cards.items[0][0] }));
-  await expect(k(page, 'limit-0')).toHaveAttribute('aria-valuetext', fill(C.limitValue, { n: '20,000' }));
+  await expect(k(page, 'limit-0')).toHaveAttribute('aria-valuetext', '20,000 ر.س');
   // The PIN: an alert first (Cancel gives the focus back), then a face scan, then the digits.
   await k(page, 'pin').click();
   const alert = scene(page, '.ios-alert');
@@ -423,7 +438,9 @@ test('cards: freezing frosts the card (switch and key), switches switch, a limit
   await k(page, 'pick-1').click();
   await expect(k(page, 'pick-1')).toHaveAttribute('aria-pressed', 'true');
   await expect(k(page, 'sw-online')).toHaveAttribute('aria-checked', 'true');
-  await expect(cur(page, '.wl-credit')).toContainText(fill(C.credit, { a: '11,760', b: '15,000' }));
+  await expect
+    .poll(() => said(cur(page, '.wl-credit')))
+    .toContain(fill(C.credit, { a: sar('11,760'), b: sar('15,000') }));
   await expect(k(page, 'wallet')).toContainText(C.wallet[0]);
   expect(errors).toEqual([]);
 });
@@ -470,11 +487,11 @@ test('activity: the search and the chips filter; a move pushes its details with 
   await k(page, 'split-1').click();
   await k(page, 'split-3').click();
   await expect(k(page, 'split-3')).toHaveAttribute('aria-pressed', 'true');
-  await expect(sheet.locator('#wl-split-say')).toHaveText(fill(AR.split.each, { n: '62.17' }));
+  await expect.poll(() => said(sheet.locator('#wl-split-say'))).toBe(fill(AR.split.each, { money: sar('62.17') }));
   await k(page, 'split-send').click();
   await expect(sheet).toHaveCount(0);
-  await expect(banner(page)).toContainText(fill(AR.banner.split, { n: '62.17' }));
-  await expect(k(page, 'split')).toHaveText(fill(AR.tx.splitDone, { n: '62.17' }));
+  await expect.poll(() => said(banner(page))).toContain(fill(AR.banner.split, { money: sar('62.17') }));
+  await expect.poll(() => said(k(page, 'split'))).toBe(fill(AR.tx.splitDone, { money: sar('62.17') }));
   // Report a problem: a reason is needed; then «sending», then the report's number.
   await k(page, 'report').click();
   await expect(sheet).toHaveAccessibleName(AR.report.title);
@@ -680,5 +697,32 @@ test('at phone width the open states fit, in both languages', async ({ page }) =
     await at(lang, 'signed out');
   }
   expect(seen.filter((s) => s[2].outside > 0 || s[2].sideways > 1)).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('amounts, dates and the phone number follow the identity’s locale', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page);
+  const locale = (template) =>
+    page.evaluate((t) => {
+      window.Hawiya.state.change((c) => {
+        c.selections.locale = { template: t };
+      });
+    }, template);
+  // The starting identity: the riyal sign next to the balance, Gregorian dates, +966 numbers.
+  await expect(cur(page, '.wl-big svg.hw-riyal')).toHaveCount(1);
+  await k(page, 'tab-2').click();
+  const day = cur(page, '.ios-caption').filter({ hasText: 'الخميس' });
+  await expect(day).toHaveText('الخميس، 27 نوفمبر');
+  // The classic Saudi locale: the Hijri calendar, Eastern Arabic digits, «ر.س» and local numbers.
+  await locale('locale-sa-classic');
+  await expect(day).toHaveText('الخميس، ٦ جمادى الآخرة');
+  await k(page, 'tab-0').click();
+  await expect(cur(page, '.wl-big svg.hw-riyal')).toHaveCount(0);
+  await expect(cur(page, '.wl-big small')).toHaveText('ر.س');
+  await k(page, 'tab-3').click();
+  await expect(cur(page, '.hw-tel')).toHaveText('٠٥٥ ••• ٤٤١٧');
+  await locale('locale-sa-modern');
+  await expect(cur(page, '.hw-tel')).toHaveText('+966 55 ••• 4417');
   expect(errors).toEqual([]);
 });

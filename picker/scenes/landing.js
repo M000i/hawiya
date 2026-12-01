@@ -95,7 +95,7 @@
         title: 'أسعار واضحة، بلا مفاجآت',
         periods: ['شهري', 'سنوي'],
         save: 'وفّر 20%',
-        unit: 'ريال / شهريًا',
+        unit: '/ شهريًا',
         monthly: 'تُدفع شهريًا',
         yearly: 'تُدفع سنويًا',
         popular: 'الأكثر اختيارًا',
@@ -258,7 +258,7 @@
         title: 'Clear prices, no surprises',
         periods: ['Monthly', 'Yearly'],
         save: 'Save 20%',
-        unit: 'SAR / month',
+        unit: '/ month',
         monthly: 'Billed monthly',
         yearly: 'Billed yearly',
         popular: 'Most chosen',
@@ -508,7 +508,7 @@
     '.sc-plan .sc-tag { justify-self: start; }',
     '.sc-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); }',
     '.sc-price strong { font-family: var(--font-numerals); font-size: var(--sc-h1); line-height: 1.1; font-variant-numeric: tabular-nums; }',
-    '.sc-price span, .sc-billed { color: var(--color-muted-text); font-size: var(--sc-small); }',
+    '.sc-price > span, .sc-billed { color: var(--color-muted-text); font-size: var(--sc-small); }',
     '.sc-price .sc-old { text-decoration: line-through; font-variant-numeric: tabular-nums; }',
     '.sc-plan ul { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--sc-small); }',
     '.sc-plan li { display: flex; align-items: center; gap: var(--space-2); }',
@@ -1044,8 +1044,14 @@
       plan.appendChild(el('h3', null, p[0]));
       plan.appendChild(el('p', null, p[2]));
       var pr = el('div', 'sc-price');
-      pr.appendChild(el('strong', null, ctx.num(price(p[1]))));
-      if (S.yearly && p[1]) pr.appendChild(el('span', 'sc-old', ctx.num(p[1])));
+      var now = el('strong');
+      now.appendChild(ctx.money(price(p[1])));
+      pr.appendChild(now);
+      if (S.yearly && p[1]) {
+        var old = el('span', 'sc-old');
+        old.appendChild(ctx.money(p[1]));
+        pr.appendChild(old);
+      }
       pr.appendChild(el('span', null, P.unit));
       plan.appendChild(pr);
       if (p[1]) plan.appendChild(el('span', 'sc-billed', S.yearly ? P.yearly : P.monthly));

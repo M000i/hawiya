@@ -21,6 +21,10 @@ const ar = T.ar;
 const en = T.en;
 // The launch offer ends this long after the example is first opened (course.js, SPAN).
 const SPAN = ((2 * 24 + 14) * 3600 + 32 * 60 + 10) * 1000;
+// Amounts are written by the identity's locale (core/locale.js); the starting identity's is modern Saudi: Western
+// digits and the riyal sign (as text, «ر.س»).
+const locale = require('../../picker/js/core/locale.js');
+const moneyText = (n) => locale.money(n, 'ar', 'latn', 'symbol').text;
 const fill = (text, values) => text.replace(/\{([a-z]+)\}/g, (all, k) => (k in values ? values[k] : all));
 
 function watchErrors(page) {
@@ -107,13 +111,15 @@ test('the countdown ticks in place every second; the header links scroll to thei
 test('at zero the countdown stops, the offer ends, and the price goes back to full', async ({ page }) => {
   await page.clock.install();
   await open(page);
-  const one = scene(page, '.cr-plan[data-plan="one"] .cr-price strong');
-  await expect(one).toHaveText(fill(ar.money, { n: '479' }));
+  const one = scene(page, '.cr-plan[data-plan="one"] .cr-price strong .hw-money-n');
+  await expect(one).toHaveText('479');
+  // The price is in the identity's currency: the riyal sign stands with it.
+  await expect(scene(page, '.cr-plan[data-plan="one"] .cr-price strong svg.hw-riyal')).toHaveCount(1);
   await expect(scene(page, '[role="timer"]')).toHaveCount(3);
   await page.clock.fastForward(SPAN + 5000);
   await expect(scene(page, '.cr-promo')).toHaveText(ar.bar.ended);
   await expect(scene(page, '[role="timer"]')).toHaveCount(0);
-  await expect(one).toHaveText(fill(ar.money, { n: '799' }));
+  await expect(one).toHaveText('799');
   await expect(scene(page, '.cr-hcard .cr-old')).toHaveCount(0);
 });
 
@@ -228,27 +234,26 @@ test('the reviews filter by stars from the five bars, load more with a short wai
 
 test('the team price: the seat stepper and the field recalculate the total, within the limits', async ({ page }) => {
   await open(page);
-  const total = scene(page, '.cr-team-total');
-  const money = (n) => fill(ar.money, { n });
-  await expect(total).toHaveText(money('1,995'));
+  const total = scene(page, '.cr-team-total .hw-money-n');
+  await expect(total).toHaveText('1,995');
   for (let i = 0; i < 5; i++) await k(page, 'seat-more').click();
   await expect(k(page, 'seat-input')).toHaveValue('10');
-  await expect(total).toHaveText(money('3,490'));
+  await expect(total).toHaveText('3,490');
   await expect(scene(page, '.cr-sum [data-bulk="true"]')).toHaveText(fill(ar.pricing.team.bulkOn, { n: '10' }));
   await k(page, 'seat-less').click();
-  await expect(total).toHaveText(money('3,591'));
+  await expect(total).toHaveText('3,591');
   // Typing a number recalculates at once; Enter keeps it inside the limits.
   await k(page, 'seat-input').fill('3');
-  await expect(total).toHaveText(money('1,197'));
+  await expect(total).toHaveText('1,197');
   await k(page, 'seat-input').fill('1');
   await k(page, 'seat-input').press('Enter');
   await expect(k(page, 'seat-input')).toHaveValue('2');
-  await expect(total).toHaveText(money('798'));
+  await expect(total).toHaveText('798');
   await expect(k(page, 'seat-less')).toBeDisabled();
   await k(page, 'seat-input').fill('80');
   await k(page, 'seat-input').press('Enter');
   await expect(k(page, 'seat-input')).toHaveValue('50');
-  await expect(total).toHaveText(money('17,450'));
+  await expect(total).toHaveText('17,450');
   await expect(k(page, 'seat-more')).toBeDisabled();
 });
 
@@ -276,7 +281,7 @@ test('enrolling checks the details, then the card, pays, welcomes, and starts th
   // Payment: the card (a sample form) is checked for its shape.
   await expect(scene(page, '.cr-steps [aria-current="step"]')).toContainText(E.steps[1]);
   await expect(k(page, 'en-m-0')).toBeFocused();
-  await expect(dialog(page)).toContainText(fill(ar.money, { n: '479' }));
+  await expect(dialog(page).locator('.cr-order .hw-money-n')).toHaveText('479');
   await k(page, 'en-pay').click();
   await expect(dialog(page).locator('.cr-msg')).toHaveCount(3);
   await expect(k(page, 'en-card')).toBeFocused();
@@ -325,7 +330,7 @@ test('the team plan asks for the company; the wallet and the bank transfer chang
   await expect(dialog(page)).toContainText(fill(E.planTeam, { n: '5' }));
   await k(page, 'en-m-1').check();
   await expect(dialog(page)).toContainText(E.wallet);
-  await expect(k(page, 'en-pay')).toHaveText(fill(E.pay, { amount: fill(ar.money, { n: '1,995' }) }));
+  await expect(k(page, 'en-pay')).toHaveText(fill(E.pay, { amount: moneyText(1995) }));
   await k(page, 'en-m-2').check();
   await expect(dialog(page)).toContainText(E.bank[2][1]);
   await expect(k(page, 'en-pay')).toHaveText(E.confirm);
@@ -395,7 +400,7 @@ test('what the user did stays through a new identity and the English preview, wh
   await expect(k(page, 'rb-4')).toHaveAttribute('aria-pressed', 'true');
   await expect(k(page, 'faq-3')).toHaveAttribute('aria-expanded', 'true');
   await expect(k(page, 'seat-input')).toHaveValue('6');
-  await expect(scene(page, '.cr-team-total')).toHaveText('SAR 2,394');
+  await expect(scene(page, '.cr-team-total .hw-money-n')).toHaveText('2,394');
   // The countdown goes on in English too.
   const timer = scene(page, '.cr-promo [role="timer"]');
   await expect(timer).toContainText(en.bar.units[0]);

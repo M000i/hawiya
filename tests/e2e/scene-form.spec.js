@@ -355,3 +355,31 @@ test('at phone width the open states fit, in both languages', async ({ page }) =
   }
   expect(seen.filter((s) => s[2].outside > 0 || s[2].sideways > 1)).toEqual([]);
 });
+
+test('the locale: the phone sample and the review number follow the identity, the plan price has the riyal sign', async ({
+  page
+}) => {
+  const L = require('../../picker/js/core/locale.js');
+  const errors = watchErrors(page);
+  await open(page);
+  await account(page);
+  // The starting identity (modern Saudi): +966 written in the list beside the field, the rest as a sample.
+  await expect(k(page, 'f-phone')).toHaveAttribute('placeholder', L.phone('0501234567', 'ar', 'latn', 'intl').slice(5));
+  await work(page);
+  await expect(k(page, 'plan-1').locator('.hw-money svg.hw-riyal')).toHaveCount(1);
+  await expect(k(page, 'plan-1').locator('.hw-money-n')).toHaveText('49');
+  await k(page, 'next').click();
+  await expect(scene(page, '.sc-review .hw-tel')).toHaveText(L.phone('512345678', 'ar', 'latn', 'intl'));
+  // Classic Saudi: Eastern Arabic digits, the local form, «ر.س».
+  await page.evaluate(() =>
+    window.Hawiya.state.change((c) => {
+      c.selections.locale = { template: 'locale-sa-classic' };
+    })
+  );
+  await expect(scene(page, '.sc-review .hw-tel')).toHaveText(L.phone('512345678', 'ar', 'arab', 'local'));
+  await k(page, 'step-1').click();
+  await expect(k(page, 'f-phone')).toHaveAttribute('placeholder', L.phone('0501234567', 'ar', 'arab', 'local'));
+  await k(page, 'step-2').click();
+  await expect(k(page, 'plan-1').locator('.hw-money')).toHaveText(L.money(49, 'ar', 'arab', 'abbr').text);
+  expect(errors).toEqual([]);
+});

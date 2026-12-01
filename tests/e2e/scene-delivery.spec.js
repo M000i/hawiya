@@ -60,7 +60,13 @@ const focused = (page) =>
 // Text with the identity's digits read as Latin ones.
 const latin = (s) => s.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/٫/g, '.');
 const textOf = async (loc) => latin((await loc.textContent()) || '');
-const money = (n) => AR.money.replace('{n}', String(n));
+// An amount as the scene draws it (ctx.money, core/locale.js) in the starting identity's currency, the riyal sign: the
+// sign is an SVG with a name and no text, so the text is the number with a space on the sign's side.
+const LOCALE = require('../../picker/js/core/locale.js');
+const money = (n, lang = 'ar') => {
+  const m = LOCALE.money(n, lang, 'latn', 'symbol');
+  return m.first === 'number' ? m.number + ' ' : ' ' + m.number;
+};
 // What can be seen of the example stays in its box (as in scenes.spec.js: what a row or pane clips is not counted),
 // and nothing makes it scroll sideways.
 const fits = (page) =>
@@ -292,6 +298,7 @@ test('the dish sheet: size, extras and quantity change the total; the cart bar c
   expect(await focused(page)).toBe('dish-add');
   const total = scene(page, '[data-k="dish-add"] [data-total]');
   expect(await textOf(total)).toBe(money(32));
+  await expect(total.locator('svg.hw-riyal')).toHaveAttribute('aria-label', 'ريال سعودي');
   await expect(k(page, 'size-0')).toHaveAttribute('aria-checked', 'true');
   await k(page, 'size-1').click();
   await expect(k(page, 'size-1')).toHaveAttribute('aria-checked', 'true');
@@ -364,7 +371,7 @@ test('the cart: quantities, removing with Undo, the promo code, the tip, the pay
   await k(page, 'promo').press('Enter');
   await expect(cur(page, '.dl-promo-on')).toContainText('SUFRA20');
   expect(await focused(page)).toBe('promo-remove');
-  expect(await textOf(cur(page, '.dl-sum > li[data-off] > span:last-child'))).toMatch(/^[\u061c\u200e]?-7 ر\.س$/);
+  expect(await textOf(cur(page, '.dl-sum > li[data-off] > span:last-child'))).toMatch(/^[\u061c\u200e]?-7 $/);
   expect(await textOf(total)).toBe(money(45));
   // The tip
   await k(page, 'tip-3').click();
@@ -382,6 +389,13 @@ test('the cart: quantities, removing with Undo, the promo code, the tip, the pay
   await expect(sheet(page)).toHaveCount(0);
   await expect(k(page, 'cart-pay')).toContainText(AR.pays[3][0]);
   expect(await focused(page)).toBe('cart-pay');
+  // The amounts follow the identity's locale: the classic one writes Eastern Arabic digits and «ر.س».
+  await page.evaluate(() =>
+    window.Hawiya.state.change((c) => {
+      c.selections.locale = { template: 'locale-sa-classic' };
+    })
+  );
+  await expect(cur(page, '.dl-sum > li[data-total] > span:last-child')).toHaveText('٤٠ ر.س');
   expect(errors).toEqual([]);
 });
 
@@ -564,7 +578,7 @@ test('what the user did survives a new identity and a language switch; English r
   await expect(cur(page, '.ios-large')).toHaveText(EN.home.hello);
   await expect(cur(page, '.dl-rcard-name')).toHaveText(EN.rests[1][0]);
   await expect(k(page, 'cartbar')).toContainText(EN.cartbar[0]);
-  expect(await textOf(k(page, 'cartbar'))).toContain(EN.money.replace('{n}', '32'));
+  expect(await textOf(k(page, 'cartbar'))).toContain(money(32, 'en'));
   await expect(k(page, 'tab-1')).toHaveAccessibleName(new RegExp(EN.tabs[1]));
   await k(page, 'cartbar').click();
   await expect(cur(page, '.dl-line-main strong')).toHaveText(EN.menus[0].dishes[0][0]);

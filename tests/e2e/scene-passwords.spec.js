@@ -19,6 +19,7 @@ vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../picker/scenes/pas
 const TEXT = box.self.Hawiya.scenes.passwords.text;
 const AR = TEXT.ar;
 const EN = TEXT.en;
+const locale = require('../../picker/js/core/locale.js');
 // The menu bar: the system's menu (0), the browser's (1), then File (2), Edit (3), View (4) and History (5).
 const FILE = 2;
 const VIEW = 4;
@@ -194,6 +195,15 @@ test('the sign-in page: the inline menu lists the site’s logins and fills both
   // Signing in shows the accounts; a filled login is not offered again.
   await k(page, 'bank-go').click();
   await expect(scene(page, '.pw-accounts h1')).toHaveText(AR.bank.hello);
+  // The balances and moves in the identity's currency (the riyal sign), the older move's day as a calendar date.
+  await expect(scene(page, '.pw-balance .hw-money svg.hw-riyal')).toHaveCount(2);
+  await expect(scene(page, '.pw-balance .hw-money-n').first()).toHaveText(
+    locale.number(18450.75, 'ar', 'latn', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  );
+  await expect(scene(page, '.pw-moves .hw-money')).toHaveCount(4);
+  await expect(scene(page, '.pw-moves small').nth(2)).toHaveText(
+    locale.date(new Date(2026, 10, 27), 'ar', 'latn', 'gregory', { day: 'numeric', month: 'short' })
+  );
   await expect(k(page, 'dv-url')).toHaveValue('https://online.wahabank.example/accounts');
   await expect(k(page, 'dv-tab-t1')).toContainText(AR.titles.bankIn);
   await expect(scene(page, '.pw-offer')).toHaveCount(0);
@@ -404,6 +414,7 @@ test('the sign-up page: Hisn offers a strong password; after «create account» 
   await k(page, 'pop-fillid-me').click();
   await expect(k(page, 'shop-full')).toHaveValue(AR.items.me.full);
   await expect(k(page, 'shop-email')).toHaveValue('sara@barq.example');
+  await expect(scene(page, '.pw-perks .hw-money')).toHaveCount(1);
   // The password field: Hisn's suggestion.
   await k(page, 'shop-pass').click();
   await expect(scene(page, '.pw-inline')).toContainText(AR.shop.suggest);

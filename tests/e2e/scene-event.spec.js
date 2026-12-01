@@ -19,6 +19,8 @@ vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../picker/scenes/eve
 const T = context.self.Hawiya.scenes.event.text;
 const ar = T.ar;
 const en = T.en;
+// Amounts and dates are written by the identity's locale (core/locale.js).
+const locale = require('../../picker/js/core/locale.js');
 const fill = (text, values) => text.replace(/\{([a-z0-9]+)\}/g, (all, key) => (key in values ? values[key] : all));
 
 function watchErrors(page) {
@@ -244,7 +246,7 @@ test('tickets: steppers, a sold-out tier, an early-bird price; the checkout chec
   await expect(k(page, 'wait')).toHaveAttribute('aria-pressed', 'true');
   await expect(toast(page)).toHaveText(ar.ticketsSection.waitDone);
   await expect(scene(page, '.ev-tier[data-tier="1"]')).toContainText(ar.ticketsSection.early);
-  await expect(scene(page, '.ev-tier[data-tier="1"] s')).toHaveText('1,200');
+  await expect(scene(page, '.ev-tier[data-tier="1"] s .hw-money-n')).toHaveText('1,200');
   // Two full passes and one VIP ticket.
   await k(page, 'more-1').click();
   await k(page, 'more-1').click();
@@ -253,7 +255,7 @@ test('tickets: steppers, a sold-out tier, an early-bird price; the checkout chec
   await k(page, 'less-2').click();
   await expect(scene(page, '[data-qty="1"]')).toHaveText('2');
   await expect(scene(page, '[data-qty="2"]')).toHaveText('1');
-  await expect(scene(page, '[data-sum="order"]')).toHaveText('4,680 ريال');
+  await expect(scene(page, '[data-sum="order"] .hw-money-n')).toHaveText('4,680');
 
   await k(page, 'checkout').click();
   const dialog = page.locator('#preview [role="dialog"]');
@@ -277,18 +279,18 @@ test('tickets: steppers, a sold-out tier, an early-bird price; the checkout chec
   await k(page, 'co-promo').fill('SALE50');
   await k(page, 'co-apply').click();
   await expect(promoMsg).toHaveText(ar.checkout.promoBad);
-  await expect(scene(page, '[data-sum="checkout"]')).toHaveText('4,680 ريال');
+  await expect(scene(page, '[data-sum="checkout"] .hw-money-n')).toHaveText('4,680');
   await k(page, 'co-promo').fill('riyadh20');
   await k(page, 'co-promo').press('Enter');
   await expect(promoMsg).toContainText('RIYADH20');
-  await expect(scene(page, '[data-sum="checkout"]')).toHaveText('3,744 ريال');
+  await expect(scene(page, '[data-sum="checkout"] .hw-money-n')).toHaveText('3,744');
   await expect(k(page, 'co-pay')).toContainText('3,744');
   await k(page, 'co-remove').click();
-  await expect(scene(page, '[data-sum="checkout"]')).toHaveText('4,680 ريال');
+  await expect(scene(page, '[data-sum="checkout"] .hw-money-n')).toHaveText('4,680');
   await expect(k(page, 'co-promo')).toBeFocused();
   await k(page, 'co-promo').fill('RIYADH20');
   await k(page, 'co-apply').click();
-  await expect(scene(page, '[data-sum="checkout"]')).toHaveText('3,744 ريال');
+  await expect(scene(page, '[data-sum="checkout"] .hw-money-n')).toHaveText('3,744');
 
   const people = [
     ['سارة القحطاني', 'sara@example.com'],
@@ -329,6 +331,39 @@ test('tickets: steppers, a sold-out tier, an early-bird price; the checkout chec
   await expect(scene(page, '[data-qty="1"]')).toHaveText('0');
   await expect(k(page, 'checkout')).toBeDisabled();
   await expect(k(page, 'more-1')).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
+// The conference's dates and the prices follow the identity's locale: the modern one (the starting identity) writes
+// the Gregorian calendar and the riyal sign; the classic one the Hijri calendar, Eastern Arabic digits and «ر.س».
+test('the dates and the prices follow the identity locale', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page);
+  // The conference's year: the next 17–18 February (event.js, eventYear).
+  const now = Date.now();
+  const y0 = new Date(now).getUTCFullYear();
+  const year = now >= Date.UTC(y0, 1, 18, 13, 0) ? y0 + 1 : y0;
+  const when = (numerals, calendar) => {
+    const d = (day, opts) => locale.date(new Date(year, 1, day), 'ar', numerals, calendar, opts);
+    const m1 = d(17, { month: 'long' });
+    const m2 = d(18, { month: 'long' });
+    const v = { d1: d(17, { day: 'numeric' }), d2: d(18, { day: 'numeric' }), month: m1, m1, m2 };
+    v.year = d(18, { year: 'numeric' });
+    return fill(m1 === m2 ? ar.when : ar.whenSplit, v);
+  };
+  const fact = scene(page, '.ev-facts li').first();
+  await expect(fact).toHaveText(when('latn', 'gregory'));
+  const price = scene(page, '.ev-tier[data-tier="1"] .ev-price strong .hw-money');
+  await expect(price.locator('svg.hw-riyal')).toHaveCount(1);
+  await expect(price.locator('.hw-money-n')).toHaveText('890');
+  await page.evaluate(() =>
+    window.Hawiya.state.change((c) => {
+      c.selections.locale = { template: 'locale-sa-classic' };
+    })
+  );
+  await expect(fact).toHaveText(when('arab', 'islamic-umalqura'));
+  await expect(fact).toContainText('هـ');
+  await expect(price).toHaveText('٨٩٠ ر.س');
   expect(errors).toEqual([]);
 });
 
@@ -383,7 +418,7 @@ test('what the user did stays through a new identity and the English preview, wh
   await expect(k(page, 'tab-1')).toHaveAttribute('aria-selected', 'true');
   await expect(k(page, 'star-1-2')).toHaveAttribute('aria-pressed', 'true');
   await expect(scene(page, '[data-qty="2"]')).toHaveText('1');
-  await expect(scene(page, '[data-sum="order"]')).toHaveText('SAR 2,900');
+  await expect(scene(page, '[data-sum="order"] .hw-money-n')).toHaveText('2,900');
   await expect(k(page, 'way-2')).toHaveAttribute('aria-selected', 'true');
   await expect(scene(page, '#ev-way-pane')).toContainText(en.venue.panes[2][0]);
   await expect(k(page, 'faq-3')).toHaveAttribute('aria-expanded', 'true');

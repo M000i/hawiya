@@ -35,7 +35,6 @@
   var TEXT = {
     ar: {
       course: 'تصميم تجربة المستخدم من الصفر',
-      money: '{n} ر.س',
       time: { h: '{h} س', m: '{m} د', hm: '{h} س {m} د' },
       bar: {
         label: 'عرض الإطلاق',
@@ -429,7 +428,6 @@
     },
     en: {
       course: 'UX design from zero',
-      money: 'SAR {n}',
       time: { h: '{h} h', m: '{m} min', hm: '{h} h {m} min' },
       bar: {
         label: 'Launch offer',
@@ -1603,8 +1601,18 @@
       span.appendChild(svg);
       return span;
     }
+    // An amount in the identity's currency: a node (the riyal sign...), or text where a node cannot go (a key's label).
     function money(n) {
-      return fill(T.money, { n: ctx.num(n) });
+      return ctx.money(n);
+    }
+    function moneyText(n) {
+      return ctx.moneyText(n);
+    }
+    // A strong or a span holding an amount.
+    function amountIn(tag, cls, n) {
+      var box = el(tag, cls);
+      box.appendChild(money(n));
+      return box;
     }
     function dur(min) {
       var h = Math.floor(min / 60);
@@ -1957,9 +1965,9 @@
     thumb.appendChild(el('span', 'cr-thumb-len', T.card.length + ' · ' + clockText(TRAILER)));
     hc.appendChild(thumb);
     var hp = el('div', 'cr-price');
-    hp.appendChild(el('strong', null, money(price)));
+    hp.appendChild(amountIn('strong', null, price));
     if (!ended) {
-      hp.appendChild(el('span', 'cr-old', money(PRICE.old)));
+      hp.appendChild(amountIn('span', 'cr-old', PRICE.old));
       var offTag = el('span', 'cr-tag', fill(T.card.off, { off: off }));
       offTag.setAttribute('data-tone', 'danger');
       hp.appendChild(offTag);
@@ -2414,9 +2422,9 @@
     one.appendChild(oh);
     one.appendChild(el('p', null, P.one.for));
     var opr = el('div', 'cr-price');
-    opr.appendChild(el('strong', null, money(price)));
+    opr.appendChild(amountIn('strong', null, price));
     if (!ended) {
-      opr.appendChild(el('span', 'cr-old', money(PRICE.old)));
+      opr.appendChild(amountIn('span', 'cr-old', PRICE.old));
       var saveTag = el('span', 'cr-tag', fill(P.save, { off: off }));
       saveTag.setAttribute('data-tone', 'success');
       opr.appendChild(saveTag);
@@ -2495,21 +2503,23 @@
     tsum.setAttribute('aria-live', 'polite');
     var trow = el('div');
     trow.appendChild(el('span', null, TM.total));
-    var totalNode = el('strong', 'cr-team-total', money(S.seats * seatPrice(S.seats)));
+    var totalNode = el('strong', 'cr-team-total');
     trow.appendChild(totalNode);
     tsum.appendChild(trow);
-    var perNode = el('span', null, fill(TM.perSeat, { price: money(seatPrice(S.seats)) }));
+    var perNode = el('span');
     tsum.appendChild(perNode);
     var bulkNode = el('span');
     tsum.appendChild(bulkNode);
     function paintTeam(n) {
-      totalNode.textContent = money(n * seatPrice(n));
-      perNode.textContent = fill(TM.perSeat, { price: money(seatPrice(n)) });
+      totalNode.replaceChildren(money(n * seatPrice(n)));
+      perNode.replaceChildren(ctx.rich(TM.perSeat, { price: money(seatPrice(n)) }));
       var bulk = n >= PRICE.bulkFrom;
       bulkNode.setAttribute('data-bulk', String(bulk));
-      bulkNode.textContent = bulk
-        ? fill(TM.bulkOn, { n: ctx.num(PRICE.bulkFrom) })
-        : fill(TM.bulk, { n: ctx.num(PRICE.bulkFrom), price: money(PRICE.bulk) });
+      bulkNode.replaceChildren(
+        bulk
+          ? fill(TM.bulkOn, { n: ctx.num(PRICE.bulkFrom) })
+          : ctx.rich(TM.bulk, { n: ctx.num(PRICE.bulkFrom), price: money(PRICE.bulk) })
+      );
     }
     paintTeam(S.seats);
     seatInput.addEventListener('input', function () {
@@ -2742,8 +2752,8 @@
       st.appendChild(el('strong', null, S.enrolled ? T.sticky.enrolled : T.course));
       var stInfo = el('span', 'cr-price');
       if (!S.enrolled) {
-        stInfo.appendChild(el('strong', null, money(price)));
-        if (!ended) stInfo.appendChild(el('span', 'cr-old', money(PRICE.old)));
+        stInfo.appendChild(amountIn('strong', null, price));
+        if (!ended) stInfo.appendChild(amountIn('span', 'cr-old', PRICE.old));
       } else stInfo.appendChild(el('span', 'cr-old', T.course));
       st.appendChild(stInfo);
       sticky.appendChild(st);
@@ -3041,7 +3051,9 @@
         ].forEach(function (r) {
           var row = el('div');
           row.appendChild(el('span', null, r[0]));
-          row.appendChild(el('span', null, r[1]));
+          var v = el('span');
+          v.appendChild(typeof r[1] === 'string' ? document.createTextNode(r[1]) : r[1]);
+          row.appendChild(v);
           o.appendChild(row);
         });
         return o;
@@ -3256,7 +3268,9 @@
           back.appendChild(ctx.icon('arrow'));
           back.appendChild(el('span', null, E.back));
           k2.appendChild(back);
-          k2.appendChild(recipe(en.method === 2 ? E.confirm : fill(E.pay, { amount: money(amount()) }), 'en-pay', pay));
+          k2.appendChild(
+            recipe(en.method === 2 ? E.confirm : fill(E.pay, { amount: moneyText(amount()) }), 'en-pay', pay)
+          );
           body.appendChild(k2);
           var sec = el('span', 'cr-secure');
           sec.appendChild(glyph('lock'));
@@ -3269,10 +3283,9 @@
         done.appendChild(ctx.icon('check'));
         done.appendChild(el('h3', null, fill(E.doneTitle, { name: en.name.trim() })));
         var dp = el('p');
-        var parts2 = fill(E.done[en.method], { amount: money(amount()) }).split('{email}');
-        dp.appendChild(document.createTextNode(parts2[0]));
-        dp.appendChild(el('bdi', null, en.email.trim()));
-        dp.appendChild(document.createTextNode(parts2[1] || ''));
+        dp.appendChild(
+          ctx.rich(E.done[en.method], { amount: money(amount()), email: el('bdi', null, en.email.trim()) })
+        );
         done.appendChild(dp);
         var ob = orderBox();
         var orow = el('div');

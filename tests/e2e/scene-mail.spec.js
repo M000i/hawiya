@@ -653,3 +653,42 @@ test('at 375 px every opened state fits, in both languages, without errors', asy
   expect(seen.filter((s) => s[1] > 0)).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+test("the locale: the dates on the messages follow the identity's calendar, amounts carry its currency", async ({
+  page
+}) => {
+  const L = require('../../picker/js/core/locale.js');
+  const errors = watchErrors(page);
+  await open(page);
+  // The rows' days (older than today), for the days of the last two months, as the identity writes them.
+  const days = (numerals, calendar) =>
+    Array.from({ length: 60 }, (x, i) =>
+      L.date(new Date(2026, 11, 1 - (i + 1)), 'ar', numerals, calendar, { day: 'numeric', month: 'short' })
+    );
+  const times = () => scene(page, '.ml-row .ml-time').allTextContents();
+  const modern = days('latn', 'gregory');
+  expect((await times()).some((t) => modern.includes(t.trim()))).toBe(true);
+  // The receipt and the invoice (in Updates): the amounts with the riyal sign.
+  await k(page, 'cat-updates').click();
+  await k(page, 'open-8').click();
+  await expect(reading(page).locator('tfoot tr[data-total] .hw-money svg.hw-riyal')).toHaveCount(1);
+  await expect(reading(page).locator('tfoot tr[data-total] .hw-money-n')).toHaveText('218.00');
+  const invoice = AR.threads.findIndex((t) => /\{\$1250\.00\}/.test(t.m[0][0]));
+  await page.locator('#preview [data-k^="open-"]', { hasText: AR.threads[invoice].s }).first().click();
+  await expect(reading(page).locator('.ml-mbody .hw-money')).toHaveText(
+    L.money(1250, 'ar', 'latn', 'symbol', { minimumFractionDigits: 2 }).number + ' '
+  );
+  await expect(reading(page).locator('.ml-mbody .hw-money svg.hw-riyal')).toHaveCount(1);
+  // Classic Saudi: the Hijri calendar in Eastern Arabic digits, «ر.س».
+  await page.evaluate(() =>
+    window.Hawiya.state.change((c) => {
+      c.selections.locale = { template: 'locale-sa-classic' };
+    })
+  );
+  const classic = days('arab', 'islamic-umalqura');
+  await expect.poll(async () => (await times()).some((t) => classic.includes(t.trim()))).toBe(true);
+  await expect(reading(page).locator('.ml-mbody .hw-money')).toHaveText(
+    L.money(1250, 'ar', 'arab', 'abbr', { minimumFractionDigits: 2 }).text
+  );
+  expect(errors).toEqual([]);
+});

@@ -20,6 +20,12 @@ const T = context.self.Hawiya.scenes.store.text;
 const ar = T.ar;
 const en = T.en;
 const fill = (s, v) => s.replace(/\{([a-z]+)\}/g, (all, key) => (key in v ? String(v[key]) : all));
+// Amounts in riyals come in the identity's format (core/locale.js): the starting identity writes the riyal sign.
+const riyals = (box, n) =>
+  Promise.all([
+    expect(box.locator('.hw-money .hw-money-n')).toHaveText(n),
+    expect(box.locator('.hw-money svg.hw-riyal')).toHaveCount(1)
+  ]);
 
 function watchErrors(page) {
   const errors = [];
@@ -289,6 +295,21 @@ test('a product: colour, a sold-out size that cannot be chosen, quantity, add to
   const riyadh = await k(page, 'estimate').textContent();
   await k(page, 'city').selectOption('5');
   await expect(k(page, 'estimate')).not.toHaveText(riyadh);
+  // The dates follow the identity's calendar: the classic Saudi locale writes them in Hijri.
+  const gregorian = await k(page, 'estimate').textContent();
+  await page.evaluate(() =>
+    window.Hawiya.state.change((c) => {
+      c.selections.locale = { template: 'locale-sa-classic' };
+    })
+  );
+  await expect(k(page, 'estimate')).not.toHaveText(gregorian);
+  await expect(k(page, 'estimate')).toHaveText(/[٠-٩]/);
+  await page.evaluate(() =>
+    window.Hawiya.state.change((c) => {
+      c.selections.locale = { template: 'locale-sa-modern' };
+    })
+  );
+  await expect(k(page, 'estimate')).toHaveText(gregorian);
   // The gallery's thumbnails.
   await k(page, 'thumb-2').click();
   await expect(k(page, 'thumb-2')).toHaveAttribute('aria-pressed', 'true');
@@ -340,7 +361,8 @@ test('the cart: quantities, the free shipping bar, remove with undo; the cart pa
   await expect(drawer).toHaveAccessibleName(ar.cart.title + ' (1)');
   await expect(k(page, 'cart-close')).toBeFocused();
   const bar = drawer.locator('.st-ship');
-  await expect(bar).toContainText(fill(ar.cart.away, { money: '105 ر.س' }));
+  await expect(bar).toContainText(ar.cart.away.split('{money}')[0].trim());
+  await riyals(bar, '105');
   const line = drawer.locator('.st-line').first();
   const id = await line.getAttribute('data-line');
   await k(page, `cd-more-${id}`).click();
@@ -381,7 +403,7 @@ test('the cart: quantities, the free shipping bar, remove with undo; the cart pa
   const pid = await pl.getAttribute('data-line');
   await k(page, `cp-less-${pid}`).click();
   await k(page, `cp-less-${pid}`).click();
-  await expect(box.locator('[data-row="shipping"] dd')).toHaveText('25 ر.س');
+  await riyals(box.locator('[data-row="shipping"] dd'), '25');
   await k(page, 'promo-remove').click();
   await expect(box.locator('[data-row="discount"]')).toHaveCount(0);
   await expect(k(page, 'promo-in')).toBeFocused();
@@ -445,7 +467,7 @@ for (const [width, lang] of [
     await k(page, 'co-next').click();
     await expect(k(page, 'co-title')).toHaveText(L.checkout.review.title);
     await expect(scene(page, '.st-reviewgrid')).toContainText('4242');
-    await expect(scene(page, '.st-reviewgrid')).toContainText('0551234567');
+    await expect(scene(page, '.st-reviewgrid .hw-tel')).toHaveText('+966 55 123 4567');
     await note('review');
     // Back to the address with «Edit», then forward again.
     await k(page, 'co-edit-0').click();
@@ -505,7 +527,7 @@ test('the wishlist counts and lists; sign in by mobile number and a code, then t
   await k(page, 'si-phone').fill('٠٥٥١٢٣٤٥٦٧');
   await k(page, 'si-send').click();
   await expect(k(page, 'si-code')).toBeFocused();
-  await expect(dialog).toContainText('0551234567');
+  await expect(dialog.locator('.hw-tel')).toHaveText('+966 55 123 4567');
   await k(page, 'si-code').fill('12');
   await k(page, 'si-verify').click();
   await expect(scene(page, '#st-si-code-err')).toHaveText(ar.signin.codeErr);
@@ -588,13 +610,31 @@ test('both languages and currencies: English text, prices in another currency, t
   await expect(k(page, 'nav-shop')).toContainText(en.nav.shop);
   await expect(scene(page, '.st-slide[data-on="true"] h2')).toHaveText(en.home.slides[0][1]);
   const price = scene(page, '[data-k="best-0-name"]').locator('xpath=..').locator('.st-price > b');
-  await expect(price).toHaveText('SAR 289');
+  await riyals(price, '289');
+  // English: the unit stands first (on the left), as in Arabic.
+  await expect(price.locator('.hw-money')).toHaveAttribute('dir', 'ltr');
+  await expect(price.locator('svg.hw-riyal')).toHaveAttribute('aria-label', 'Saudi riyal');
   await k(page, 'currency').selectOption('2');
   await expect(price).toHaveText('USD 77.08');
+  await expect(price.locator('.hw-money')).toHaveCount(0);
   await k(page, 'currency').selectOption('0');
   await k(page, 'lang').selectOption('ar');
   await expect(page.locator('[data-preview-lang="ar"]')).toHaveAttribute('aria-checked', 'true');
-  await expect(price).toHaveText('289 ر.س');
+  await riyals(price, '289');
+  await expect(price.locator('.hw-money')).toHaveAttribute('dir', 'rtl');
+  // The classic Saudi locale: Eastern Arabic digits and «ر.س».
+  await page.evaluate(() =>
+    window.Hawiya.state.change((c) => {
+      c.selections.locale = { template: 'locale-sa-classic' };
+    })
+  );
+  await expect(price.locator('.hw-money')).toHaveText('٢٨٩ ر.س');
+  await page.evaluate(() =>
+    window.Hawiya.state.change((c) => {
+      c.selections.locale = { template: 'locale-sa-modern' };
+    })
+  );
+  await riyals(price, '289');
   // What the user did stays through a new identity.
   await k(page, 'best-0-wish').click();
   await page.locator('[data-identity="warm-friendly"]').click();

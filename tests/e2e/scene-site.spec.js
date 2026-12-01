@@ -256,3 +256,25 @@ test('a phone: a drawer holds the pages; pages, the search and the article fit, 
     await page.evaluate(() => window.Hawiya.preview.reset('site'));
   }
 });
+
+test('the locale: the office phone, the address and the phone sample follow the identity', async ({ page }) => {
+  const L = require('../../picker/js/core/locale.js');
+  const errors = watchErrors(page);
+  await open(page);
+  await k(page, 'nav-contact').click();
+  const info = page.locator('#preview .sc-info');
+  // Modern Saudi: +966, the short national address.
+  await expect(info.locator('.hw-tel')).toHaveText(L.phone('+966112345678', 'ar', 'latn', 'intl'));
+  await expect(info.locator('.hw-address')).toHaveText('RRRD2929');
+  await expect(k(page, 'ct-phone')).toHaveAttribute('placeholder', L.phone('0501234567', 'ar', 'latn', 'intl'));
+  // Classic Saudi: the local form in Eastern Arabic digits, the full address.
+  await page.evaluate(() =>
+    window.Hawiya.state.change((c) => {
+      c.selections.locale = { template: 'locale-sa-classic' };
+    })
+  );
+  await expect(info.locator('.hw-tel')).toHaveText(L.phone('+966112345678', 'ar', 'arab', 'local'));
+  await expect(info.locator('.hw-address')).toHaveText(L.address(L.SAMPLE.address, 'ar', 'arab', 'full').text);
+  await expect(k(page, 'ct-phone')).toHaveAttribute('placeholder', L.phone('0501234567', 'ar', 'arab', 'local'));
+  expect(errors).toEqual([]);
+});

@@ -58,7 +58,6 @@
       back: 'رجوع',
       close: 'إغلاق',
       now: 'الآن',
-      sar: 'ريال',
       comma: '، ',
       hello: ['صباح الخير، {name}', 'نورة', 'ن', 'نورة القحطاني'],
       me: 'حسابي',
@@ -88,17 +87,12 @@
       all: 'عرض الكل',
       spend: {
         title: 'مصروف نوفمبر',
-        of: 'من ميزانية {n} ريال',
+        of: 'من ميزانية {money}',
         see: 'اعرض مصروفاتك',
         others: 'أخرى'
       },
       cats: ['بقالة', 'مطاعم ومقاهي', 'مواصلات', 'فواتير', 'تسوق', 'تحويلات', 'دخل', 'شحن'],
-      days: [
-        ['اليوم', 0],
-        ['أمس', 0],
-        ['الخميس {d} نوفمبر', 27],
-        ['الأربعاء {d} نوفمبر', 26]
-      ],
+      days: ['اليوم', 'أمس'],
       time: ['{h}:{m} ص', '{h}:{m} م'],
       sub: '{cat} · {time}',
       to: 'تحويل إلى {name}',
@@ -134,13 +128,13 @@
         sub: '{bank} · ينتهي بـ {n}',
         amount: 'المبلغ',
         to: 'إلى {name}',
-        available: 'المتاح {n} ريال',
+        available: 'المتاح {money}',
         keys: ['امسح آخر رقم', 'فاصلة عشرية'],
         pad: 'لوحة الأرقام',
         errors: [
           'المبلغ أكبر من رصيدك المتاح.',
-          'الحد الأعلى للتحويل الواحد {n} ريال.',
-          'أقل مبلغ للتحويل ريال واحد.',
+          'الحد الأعلى للتحويل الواحد {money}.',
+          'أقل مبلغ للتحويل {money}.',
           'خانتان فقط بعد الفاصلة.',
           'المبلغ أطول من المسموح.'
         ],
@@ -182,7 +176,7 @@
         ph: 'مثل: {n}',
         note: 'يصله إشعار بطلبك، ويدفع بضغطة واحدة.',
         send: 'أرسل الطلب',
-        errors: ['اختر الشخص أولًا.', 'اكتب مبلغًا من {a} إلى {b} ريال.']
+        errors: ['اختر الشخص أولًا.', 'اكتب مبلغًا من {a} إلى {b}.']
       },
       topup: {
         title: 'شحن المحفظة',
@@ -192,33 +186,33 @@
           ['بطاقة بنكية', 'تنتهي بـ {n}'],
           ['تحويل من بنك آخر', 'برقم الآيبان، خلال دقائق']
         ],
-        go: 'اشحن {n} ريال',
+        go: 'اشحن {money}',
         name: 'شحن المحفظة',
         note: 'بلا رسوم شحن.'
       },
       bills: {
         title: 'الفواتير',
         pick: 'اختر ما تريد دفعه',
-        due: 'تستحق في {d} ديسمبر',
+        due: 'تستحق في {date}',
         paid: 'مدفوعة',
         items: ['فاتورة المياه', 'الإنترنت المنزلي', 'مخالفة مرورية'],
-        pay: 'ادفع {n} ريال',
+        pay: 'ادفع {money}',
         none: 'اختر فاتورة',
         allPaid: ['لا فواتير مستحقة', 'دفعت كل فواتيرك، وسننبّهك حين تصدر فاتورة جديدة.']
       },
       notifs: {
         title: 'الإشعارات',
         items: [
-          ['وصل راتبك', 'أُضيف {n} ريال إلى حسابك الجاري.', 'الخميس'],
-          ['دفعت بالبطاقة البلاتينية', '{n} ريال في أسواق الياسمين.', 'أمس'],
-          ['فاتورة المياه', 'تستحق في {n} ديسمبر. ادفعها من الفواتير.', 'أمس'],
+          ['وصل راتبك', 'أُضيف {money} إلى حسابك الجاري.', 'الخميس'],
+          ['دفعت بالبطاقة البلاتينية', '{money} في أسواق الياسمين.', 'أمس'],
+          ['فاتورة المياه', 'تستحق في {date}. ادفعها من الفواتير.', 'أمس'],
           ['كشف حسابك جاهز', 'يصل كشف نوفمبر إلى بريدك اليوم.', 'الأربعاء']
         ]
       },
       cardsTab: {
         title: 'البطاقات',
         pick: 'اختر البطاقة',
-        credit: 'المتاح {a} من {b} ريال',
+        credit: 'المتاح {a} من {b}',
         quick: ['تجميد', 'الرقم السري', 'إلى المحفظة'],
         controls: 'التحكم بالبطاقة',
         freeze: ['تجميد البطاقة', 'يوقف كل المدفوعات حتى تلغيه'],
@@ -229,7 +223,6 @@
         openFoot: 'تسري التغييرات على هذه البطاقة فورًا.',
         limits: 'الحدود اليومية',
         limitRows: ['المشتريات', 'السحب من الصراف'],
-        limitValue: '{n} ريال',
         limitFoot: 'حرّك المؤشر لتغيير الحد.',
         more: 'المزيد',
         pin: 'أظهر الرقم السري',
@@ -265,15 +258,15 @@
         actions: 'إجراءات',
         receipt: 'عرض الإيصال',
         split: 'قسّم المبلغ مع أصدقائك',
-        splitDone: 'قُسّم المبلغ: {n} ريال على كل شخص',
+        splitDone: 'قُسّم المبلغ: {money} على كل شخص',
         report: 'أبلغ عن مشكلة',
         reported: 'بلاغ مفتوح رقم {n}'
       },
       split: {
         title: 'تقسيم المبلغ',
-        total: 'المبلغ {n} ريال',
+        total: 'المبلغ {money}',
         with: 'مع من تقسمه؟',
-        each: 'نصيب كل شخص {n} ريال، ونصيبك مثلهم.',
+        each: 'نصيب كل شخص {money}، ونصيبك مثلهم.',
         pickFirst: 'اختر شخصًا واحدًا على الأقل.',
         send: 'أرسل الطلبات'
       },
@@ -316,16 +309,16 @@
         signIn: ['ادخل بالتعرّف على الوجه', 'ادخل إلى حسابك']
       },
       banner: {
-        sent: 'حوّلت {n} ريال إلى {name}.',
-        requested: 'أرسلت طلب {n} ريال إلى {name}.',
-        topup: 'أُضيف {n} ريال إلى رصيدك.',
-        paid: 'دفعت {n} ريال من فواتيرك.',
+        sent: 'حوّلت {money} إلى {name}.',
+        requested: 'أرسلت طلب {money} إلى {name}.',
+        topup: 'أُضيف {money} إلى رصيدك.',
+        paid: 'دفعت {money} من فواتيرك.',
         frozen: 'جمّدت {card}، فلن تمر أي عملية بها.',
         unfrozen: 'ألغيت تجميد {card}.',
         wallet: 'أصبحت {card} في محفظة جوالك.',
         limits: 'حُفظت الحدود اليومية: {card}.',
         shared: ['أُرسل الإيصال في الرسائل.', 'أُرسل الإيصال بالبريد.', 'نُسخ نص الإيصال.', 'حُفظ الإيصال في الملفات.'],
-        split: 'أرسلت طلب {n} ريال إلى كل شخص.',
+        split: 'أرسلت طلب {money} إلى كل شخص.',
         report: 'استلمنا بلاغك رقم {n}، وسنرد خلال يوم عمل.',
         welcome: 'أهلًا بعودتك يا {name}.',
         out: 'سجّلت خروجك بأمان.'
@@ -338,7 +331,6 @@
       back: 'Back',
       close: 'Close',
       now: 'now',
-      sar: 'SAR',
       comma: ', ',
       hello: ['Good morning, {name}', 'Noura', 'N', 'Noura Alqahtani'],
       me: 'Profile',
@@ -368,17 +360,12 @@
       all: 'See all',
       spend: {
         title: 'November spending',
-        of: 'of a {n} SAR budget',
+        of: 'of a {money} budget',
         see: 'See your spending',
         others: 'Other'
       },
       cats: ['Groceries', 'Dining', 'Transport', 'Bills', 'Shopping', 'Transfers', 'Income', 'Top-up'],
-      days: [
-        ['Today', 0],
-        ['Yesterday', 0],
-        ['Thursday, November {d}', 27],
-        ['Wednesday, November {d}', 26]
-      ],
+      days: ['Today', 'Yesterday'],
       time: ['{h}:{m} AM', '{h}:{m} PM'],
       sub: '{cat} · {time}',
       to: 'To {name}',
@@ -414,13 +401,13 @@
         sub: '{bank} · ending {n}',
         amount: 'Amount',
         to: 'To {name}',
-        available: '{n} SAR available',
+        available: '{money} available',
         keys: ['Delete the last digit', 'Decimal point'],
         pad: 'Number pad',
         errors: [
           'That is more than your available balance.',
-          'The most you can send at once is {n} SAR.',
-          'The least you can send is 1 SAR.',
+          'The most you can send at once is {money}.',
+          'The least you can send is {money}.',
           'Only two digits after the point.',
           'That amount is too long.'
         ],
@@ -462,7 +449,7 @@
         ph: 'e.g. {n}',
         note: 'They get a notification and pay with one tap.',
         send: 'Send request',
-        errors: ['Choose someone first.', 'Enter an amount from {a} to {b} SAR.']
+        errors: ['Choose someone first.', 'Enter an amount from {a} to {b}.']
       },
       topup: {
         title: 'Top up',
@@ -472,33 +459,33 @@
           ['Bank card', 'ending {n}'],
           ['Transfer from another bank', 'By IBAN, within minutes']
         ],
-        go: 'Top up {n} SAR',
+        go: 'Top up {money}',
         name: 'Wallet top-up',
         note: 'No top-up fees.'
       },
       bills: {
         title: 'Bills',
         pick: 'Choose what to pay',
-        due: 'Due December {d}',
+        due: 'Due {date}',
         paid: 'Paid',
         items: ['Water bill', 'Home internet', 'Traffic fine'],
-        pay: 'Pay {n} SAR',
+        pay: 'Pay {money}',
         none: 'Choose a bill',
         allPaid: ['No bills due', 'You paid every bill. We will tell you when a new one arrives.']
       },
       notifs: {
         title: 'Notifications',
         items: [
-          ['Your salary arrived', '{n} SAR was added to your current account.', 'Thursday'],
-          ['Paid with your Platinum card', '{n} SAR at Yasmin Market.', 'Yesterday'],
-          ['Water bill', 'Due December {n}. Pay it from Bills.', 'Yesterday'],
+          ['Your salary arrived', '{money} was added to your current account.', 'Thursday'],
+          ['Paid with your Platinum card', '{money} at Yasmin Market.', 'Yesterday'],
+          ['Water bill', 'Due {date}. Pay it from Bills.', 'Yesterday'],
           ['Your statement is ready', 'November’s statement reaches your email today.', 'Wednesday']
         ]
       },
       cardsTab: {
         title: 'Cards',
         pick: 'Choose a card',
-        credit: '{a} of {b} SAR available',
+        credit: '{a} of {b} available',
         quick: ['Freeze', 'PIN', 'To wallet'],
         controls: 'Card controls',
         freeze: ['Freeze card', 'Stops every payment until you unfreeze it'],
@@ -509,7 +496,6 @@
         openFoot: 'Changes apply to this card at once.',
         limits: 'Daily limits',
         limitRows: ['Purchases', 'ATM withdrawals'],
-        limitValue: '{n} SAR',
         limitFoot: 'Slide to change a limit.',
         more: 'More',
         pin: 'Show PIN',
@@ -554,15 +540,15 @@
         actions: 'Actions',
         receipt: 'View receipt',
         split: 'Split with friends',
-        splitDone: 'Split: {n} SAR each',
+        splitDone: 'Split: {money} each',
         report: 'Report a problem',
         reported: 'Open report no. {n}'
       },
       split: {
         title: 'Split the bill',
-        total: 'Total {n} SAR',
+        total: 'Total {money}',
         with: 'Split it with',
-        each: 'Each person pays {n} SAR, and so do you.',
+        each: 'Each person pays {money}, and so do you.',
         pickFirst: 'Choose at least one person.',
         send: 'Send requests'
       },
@@ -605,10 +591,10 @@
         signIn: ['Sign in with face scan', 'Sign in']
       },
       banner: {
-        sent: 'You sent {n} SAR to {name}.',
-        requested: 'You asked {name} for {n} SAR.',
-        topup: '{n} SAR was added to your balance.',
-        paid: 'You paid {n} SAR in bills.',
+        sent: 'You sent {money} to {name}.',
+        requested: 'You asked {name} for {money}.',
+        topup: '{money} was added to your balance.',
+        paid: 'You paid {money} in bills.',
         frozen: '{card} is frozen: nothing will go through.',
         unfrozen: '{card} is unfrozen.',
         wallet: '{card} is in your phone’s wallet.',
@@ -619,7 +605,7 @@
           'Receipt text copied.',
           'Receipt saved to Files.'
         ],
-        split: 'You asked each person for {n} SAR.',
+        split: 'You asked each person for {money}.',
         report: 'We got report no. {n} and will reply within a working day.',
         welcome: 'Welcome back, {name}.',
         out: 'You signed out safely.'
@@ -637,7 +623,11 @@
   var TOPUP = [100, 250, 500, 1000];
   var NOTE_MAX = 60;
   var PIN_SECONDS = 10;
-  var PHONE = [966, 55, 4417];
+  var PHONE = '0550004417'; // the user's mobile, shown with its middle digits hidden (only 55 and 4417 are real)
+  // The sample's calendar: today is Saturday 29 November 2025 (the weekdays the moves were written with). Days 0 and
+  // 1 are «today» and «yesterday» (T.days); the older ones are dates in November.
+  var YEAR = 2025;
+  var DAY_DATES = [29, 28, 27, 26];
   var VERSION = 4.2;
   var TOPUP_CARD = 1188;
   var REQUEST_PH = 150;
@@ -1297,12 +1287,34 @@
     function num(n, o) {
       return ctx.num(n, o);
     }
+    var TWO = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
     function money(n) {
-      return ctx.num(n, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return ctx.num(n, TWO);
     }
-    // A sum in a sentence: whole riyals without decimals.
-    function plain(n) {
-      return n % 1 ? money(n) : num(n);
+    // Amounts with their unit, as the identity writes them (ctx.money: the riyal sign, ر.س, SAR or ريال, its digits):
+    // cash(n) with two decimals, as the app shows money; said(n) in a sentence, whole riyals without decimals;
+    // saidText(n) the same as text (where a node cannot go).
+    function cash(n, o) {
+      return ctx.money(n, o || TWO);
+    }
+    function said(n) {
+      return ctx.money(n, n % 1 ? TWO : undefined);
+    }
+    function saidText(n) {
+      return ctx.moneyText(n, n % 1 ? TWO : undefined);
+    }
+    // The unit alone, next to a number that stands apart from it (the balance that counts, the number pad).
+    function unit() {
+      var u = ctx.money(0).querySelector('.hw-riyal, .hw-money-u');
+      return u || document.createTextNode('');
+    }
+    // An element holding text and nodes (a sentence from ctx.rich, an amount).
+    function mix(tag, cls, parts) {
+      var n = el(tag, cls);
+      parts.forEach(function (x) {
+        n.appendChild(typeof x === 'string' ? document.createTextNode(x) : x);
+      });
+      return n;
     }
     function signed(n) {
       return ctx.num(n, { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' });
@@ -1334,10 +1346,10 @@
     }
     function cellMain(text, sub, id) {
       var m = el('span', 'ios-cell-main');
-      var l = el('span', null, text);
+      var l = mix('span', null, [text]);
       if (id) l.id = id;
       m.appendChild(l);
-      if (sub) m.appendChild(el('span', 'ios-cell-sub', sub));
+      if (sub) m.appendChild(mix('span', 'ios-cell-sub', [sub]));
       return m;
     }
     function caption(text, id) {
@@ -1475,8 +1487,16 @@
       return fill(T.time[h < 12 ? 0 : 1], { h: num(h % 12 || 12), m: digits(t.t[1], 2) });
     }
     function dayOf(d) {
-      var x = T.days[d] || T.days[0];
-      return fill(x[0], { d: num(x[1]) });
+      if (T.days[d]) return T.days[d];
+      return ctx.date(new Date(YEAR, 10, DAY_DATES[d] || DAY_DATES[0]), {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long'
+      });
+    }
+    // A day in December (a bill's due date).
+    function dueOf(d) {
+      return ctx.date(new Date(YEAR, 11, d), { day: 'numeric', month: 'long' });
     }
     function subOf(t) {
       return fill(T.sub, { cat: T.cats[t.cat], time: timeOf(t) });
@@ -2095,7 +2115,7 @@
       }
       var mid = el('span');
       mid.appendChild(el('strong', null, num(Math.round(total))));
-      mid.appendChild(el('small', null, T.sar));
+      mid.appendChild(mix('small', null, [unit()]));
       r.appendChild(mid);
       var legend = el('ul', 'wl-legend');
       var shown = parts.slice(0, 4);
@@ -2167,8 +2187,11 @@
         figure.setAttribute('aria-hidden', 'true');
         big.appendChild(el('span', 'wl-sr', T.balance[3]));
       }
+      // The unit on the left of the number: after it in Arabic, before it in English.
+      var unitBal = mix('small', null, [unit()]);
+      if (!rtl) big.appendChild(unitBal);
       big.appendChild(figure);
-      big.appendChild(el('small', null, T.sar));
+      if (rtl) big.appendChild(unitBal);
       bal.appendChild(big);
       bal.appendChild(el('span', 'wl-bal-sub', fill(T.balance[1], { n: digits(ACCOUNT, 4) })));
       sc.appendChild(bal);
@@ -2237,7 +2260,7 @@
       sc.appendChild(section(T.recent, seeAll));
       txGroups(sc, S.txs.slice(0, 5));
 
-      var card = ctx.card(T.spend.title, fill(T.spend.of, { n: num(BUDGET) }));
+      var card = ctx.card(T.spend.title, fill(T.spend.of, { money: saidText(BUDGET) }));
       card.classList.add('wl-spend');
       card.appendChild(ring());
       var see = recipe(T.spend.see, 'see-spending');
@@ -2266,7 +2289,7 @@
         head.appendChild(el('span', null, n[2]));
         m.appendChild(head);
         var v = NOTIFS[i][0];
-        m.appendChild(el('span', 'ios-cell-sub', fill(n[1], { n: i === 2 ? num(v) : plain(v) })));
+        m.appendChild(mix('span', 'ios-cell-sub', [ctx.rich(n[1], i === 2 ? { date: dueOf(v) } : { money: said(v) })]));
         c.appendChild(m);
         item(ul, c);
       });
@@ -2303,7 +2326,7 @@
       if (CARDS[i].credit) {
         var cr = CARDS[i].credit;
         var box = el('div', 'wl-credit');
-        box.appendChild(el('span', null, fill(C.credit, { a: num(cr[0] - cr[1]), b: num(cr[0]) })));
+        box.appendChild(mix('span', null, [ctx.rich(C.credit, { a: said(cr[0] - cr[1]), b: said(cr[0]) })]));
         var m = el('span', 'wl-meter');
         m.setAttribute('aria-hidden', 'true');
         var f = el('span');
@@ -2376,7 +2399,7 @@
         var lab = el('label', null, C.limitRows[j]);
         lab.setAttribute('for', 'wl-limit-' + j);
         head.appendChild(lab);
-        var out = el('output', null, fill(C.limitValue, { n: num(set.limits[j]) }));
+        var out = mix('output', null, [said(set.limits[j])]);
         out.setAttribute('for', 'wl-limit-' + j);
         head.appendChild(out);
         box.appendChild(head);
@@ -2387,13 +2410,14 @@
         r.max = String(L[0]);
         r.step = String(L[1]);
         r.value = String(set.limits[j]);
-        r.setAttribute('aria-valuetext', out.textContent);
+        r.setAttribute('aria-valuetext', saidText(set.limits[j]));
         track(r, set.limits[j], L[0]);
         r.addEventListener('input', function () {
           var v = Number(r.value);
           track(r, v, L[0]);
-          out.textContent = fill(C.limitValue, { n: num(v) });
-          r.setAttribute('aria-valuetext', out.textContent);
+          out.textContent = '';
+          out.appendChild(said(v));
+          r.setAttribute('aria-valuetext', saidText(v));
           ctx.keep(function (s) {
             s.cardSet[i].limits[j] = v;
           });
@@ -2554,7 +2578,9 @@
       var hasContact = t.contact !== undefined && t.contact !== null;
       hero.appendChild(hasContact ? avatar(t.contact, 'l') : tile(CAT[t.cat][0], CAT[t.cat][1]));
       hero.appendChild(el('strong', 'wl-tx-name', nameOf(t)));
-      var amt = el('span', 'wl-hero-amt', signed(t.amount) + ' ' + T.sar);
+      var amt = mix('span', 'wl-hero-amt', [
+        cash(t.amount, { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: 'exceptZero' })
+      ]);
       if (t.amount > 0) amt.setAttribute('data-in', 'true');
       hero.appendChild(amt);
       hero.appendChild(el('small', null, fill(T.receipt.date, { day: dayOf(t.day), time: timeOf(t) })));
@@ -2606,7 +2632,7 @@
         if (t.split) {
           var sd = el('div', 'ios-cell');
           sd.appendChild(tile('split', 'secondary'));
-          sd.appendChild(cellMain(fill(X.splitDone, { n: money(t.split) })));
+          sd.appendChild(cellMain(ctx.rich(X.splitDone, { money: cash(t.split) })));
           sd.appendChild(check());
           key(sd, 'split');
           sd.tabIndex = -1;
@@ -2759,12 +2785,14 @@
       if (!raw) box.setAttribute('data-empty', 'true');
       if (err !== -1) box.setAttribute('data-bad', 'true');
       if (fx.shake) box.setAttribute('data-shake', 'true');
+      var unitPad = mix('small', null, [unit()]);
+      if (!rtl) box.appendChild(unitPad);
       box.appendChild(el('span', null, shown));
-      box.appendChild(el('small', null, T.sar));
+      if (rtl) box.appendChild(unitPad);
       sc.appendChild(box);
-      sc.appendChild(el('p', 'wl-avail', fill(D.available, { n: money(S.balance) })));
+      sc.appendChild(mix('p', 'wl-avail', [ctx.rich(D.available, { money: cash(S.balance) })]));
       var msg = err !== -1 ? err : S.send.msg;
-      var e = el('p', 'wl-err', msg === -1 ? '' : fill(D.errors[msg], { n: num(LIMIT) }));
+      var e = mix('p', 'wl-err', [msg === -1 ? '' : ctx.rich(D.errors[msg], { money: said(msg === 2 ? 1 : LIMIT) })]);
       e.id = 'wl-amount-err';
       e.setAttribute('role', 'alert');
       sc.appendChild(e);
@@ -2962,7 +2990,7 @@
       var hero = el('div', 'wl-hero');
       hero.appendChild(avatar(to, 'xl'));
       hero.appendChild(el('strong', null, fill(D.to, { name: contactName(to) })));
-      hero.appendChild(el('span', 'wl-hero-amt', money(Number(d.raw || 0)) + ' ' + T.sar));
+      hero.appendChild(mix('span', 'wl-hero-amt', [cash(Number(d.raw || 0))]));
       sc.appendChild(hero);
       var rows = list('ios-list--plain');
       item(rows, kv(D.rows[0], fill(D.account, { n: digits(ACCOUNT, 4) })));
@@ -2996,7 +3024,7 @@
       box.appendChild(mark);
       var h = el('h2', null, D.done);
       box.appendChild(h);
-      box.appendChild(el('span', 'wl-hero-amt', money(t ? -t.amount : 0) + ' ' + T.sar));
+      box.appendChild(mix('span', 'wl-hero-amt', [cash(t ? -t.amount : 0)]));
       box.appendChild(el('p', null, fill(D.doneText, { name: t ? contactName(t.contact) : '' })));
       var keys = el('div', 'wl-done-keys');
       var rb = button('ios-btn ios-btn--tinted', null, 'receipt');
@@ -3092,12 +3120,10 @@
       me.appendChild(av);
       var m = el('span', 'ios-cell-main');
       m.appendChild(el('strong', null, T.hello[3]));
-      var phone = el(
-        'bdi',
-        'ios-cell-sub',
-        '+' + digits(PHONE[0]) + ' ' + digits(PHONE[1]) + ' ••• ' + digits(PHONE[2], 4)
-      );
-      phone.setAttribute('dir', 'ltr');
+      // As the identity writes numbers (+966 55 ••• 4417 or 055 ••• 4417), the middle group hidden.
+      var phone = ctx.tel(PHONE);
+      phone.textContent = phone.textContent.replace(/\S+(\s\S+)$/, '•••$1');
+      phone.classList.add('ios-cell-sub');
       m.appendChild(phone);
       var ver = el('span', 'wl-verified');
       ver.appendChild(ctx.icon('check'));
@@ -3271,7 +3297,7 @@
       var body = sh.body;
       var hero = el('div', 'wl-hero');
       hero.appendChild(avatar(t.contact, 'l'));
-      hero.appendChild(el('span', 'wl-hero-amt', money(-t.amount) + ' ' + T.sar));
+      hero.appendChild(mix('span', 'wl-hero-amt', [cash(-t.amount)]));
       var pill = el('span', 'wl-pill');
       pill.appendChild(ctx.icon('check'));
       pill.appendChild(el('span', null, R.status));
@@ -3430,7 +3456,7 @@
         }
       });
       cell.appendChild(input);
-      cell.appendChild(el('span', 'ios-cell-value', T.sar));
+      cell.appendChild(mix('span', 'ios-cell-value', [unit()]));
       item(ul, cell);
       body.appendChild(ul);
       var err = el('p', 'ios-foot', '');
@@ -3438,7 +3464,9 @@
       if (badWho || badAmt) {
         err.className = 'ios-foot wl-err';
         err.setAttribute('role', 'alert');
-        err.textContent = badWho ? R.errors[0] : fill(R.errors[1], { a: num(1), b: num(LIMIT) });
+        err.appendChild(
+          badWho ? document.createTextNode(R.errors[0]) : ctx.rich(R.errors[1], { a: said(1), b: said(LIMIT) })
+        );
       } else err.textContent = R.note;
       body.appendChild(err);
       function sendIt() {
@@ -3526,7 +3554,7 @@
       body.appendChild(el('p', 'ios-foot', P.note));
       var b = button('ios-btn ios-btn--wide', null, 'tp-go');
       if (S.prefs.face) b.appendChild(glyph('face'));
-      b.appendChild(el('span', null, fill(P.go, { n: num(TOPUP[S.top.amt]) })));
+      b.appendChild(mix('span', null, [ctx.rich(P.go, { money: said(TOPUP[S.top.amt]) })]));
       b.addEventListener('click', function () {
         authorize('topup');
       });
@@ -3559,7 +3587,7 @@
         c.setAttribute('aria-checked', String(on));
         if (paid) c.disabled = true;
         c.appendChild(tile(b[2], b[3]));
-        c.appendChild(cellMain(B.items[i], paid ? B.paid : fill(B.due, { d: num(b[1]) })));
+        c.appendChild(cellMain(B.items[i], paid ? B.paid : fill(B.due, { date: dueOf(b[1]) })));
         c.appendChild(el('span', 'ios-cell-value wl-num', money(b[0])));
         if (on || paid) c.appendChild(check());
         else {
@@ -3577,7 +3605,7 @@
       body.appendChild(ul);
       var pay = button('ios-btn ios-btn--wide', null, 'bl-pay');
       if (S.prefs.face && total) pay.appendChild(glyph('face'));
-      pay.appendChild(el('span', null, total ? fill(B.pay, { n: money(total) }) : B.none));
+      pay.appendChild(mix('span', null, [total ? ctx.rich(B.pay, { money: cash(total) }) : B.none]));
       pay.disabled = !total;
       pay.addEventListener('click', function () {
         authorize('bills');
@@ -3659,7 +3687,7 @@
       var total = -t.amount;
       var hero = el('div', 'wl-hero');
       hero.appendChild(el('strong', null, nameOf(t)));
-      hero.appendChild(el('span', 'wl-hero-amt', money(total) + ' ' + T.sar));
+      hero.appendChild(mix('span', 'wl-hero-amt', [cash(total)]));
       body.appendChild(hero);
       body.appendChild(caption(P.with, 'wl-split-with'));
       var people = el('div', 'wl-people');
@@ -3691,7 +3719,7 @@
       });
       body.appendChild(people);
       var each = round2(total / (n + 1));
-      var say = el('p', 'ios-foot wl-split-each', n ? fill(P.each, { n: money(each) }) : P.pickFirst);
+      var say = mix('p', 'ios-foot wl-split-each', [n ? ctx.rich(P.each, { money: cash(each) }) : P.pickFirst]);
       say.id = 'wl-split-say';
       say.setAttribute('aria-live', 'polite');
       if (S.splitTried && !n) say.classList.add('wl-err');
@@ -3881,8 +3909,8 @@
       var a = S.bannerArgs || {};
       var B = T.banner;
       var k = S.bannerKind;
-      if (k === 'sent' || k === 'requested') return fill(B[k], { n: plain(a.n), name: contactName(a.c || 0) });
-      if (k === 'topup' || k === 'paid' || k === 'split') return fill(B[k], { n: plain(a.n) });
+      if (k === 'sent' || k === 'requested') return ctx.rich(B[k], { money: said(a.n), name: contactName(a.c || 0) });
+      if (k === 'topup' || k === 'paid' || k === 'split') return ctx.rich(B[k], { money: said(a.n) });
       if (k === 'frozen' || k === 'unfrozen' || k === 'wallet' || k === 'limits')
         return fill(B[k], { card: cardName(a.card || 0) });
       if (k === 'shared') return B.shared[a.i || 0];
@@ -3905,7 +3933,7 @@
       head.appendChild(el('strong', null, T.app));
       head.appendChild(el('span', null, T.now));
       words.appendChild(head);
-      words.appendChild(el('span', 'wl-banner-say', bannerText()));
+      words.appendChild(mix('span', 'wl-banner-say', [bannerText()]));
       b.appendChild(words);
       return b;
     }

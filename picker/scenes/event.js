@@ -38,11 +38,9 @@
       title: ['يومان من التصميم والتقنية', 'في قلب الرياض'],
       lead: 'أكثر من أربعين متحدثًا من فرق المنتجات الرائدة يشاركونك ما تعلّموه في بناء تجارب رقمية عربية يستخدمها الملايين كل يوم.',
       when: '{d1}–{d2} {month} {year}',
-      month: 'فبراير',
-      weekdays: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
-      dayDate: '{weekday} {d} {month}',
+      whenSplit: '{d1} {m1} – {d2} {m2} {year}',
+      dayDate: '{weekday} {date}',
       place: 'قاعة المدار للمؤتمرات',
-      money: '{n} ريال',
       countdown: {
         label: 'يبدأ المؤتمر بعد',
         units: ['أيام', 'ساعات', 'دقائق', 'ثوانٍ'],
@@ -221,7 +219,6 @@
         kicker: 'التذاكر',
         title: 'اختر تذكرتك',
         lead: 'الأسعار بالريال السعودي وتشمل ضريبة القيمة المضافة.',
-        currency: 'ريال',
         early: 'سعر الحجز المبكر',
         popular: 'الأكثر طلبًا',
         sold: 'نفدت التذاكر',
@@ -377,11 +374,9 @@
       title: ['Two days of design and technology', 'in the heart of Riyadh'],
       lead: 'More than forty speakers from leading product teams share what they learned building Arabic digital products that millions use every day.',
       when: '{month} {d1}–{d2}, {year}',
-      month: 'February',
-      weekdays: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-      dayDate: '{weekday}, {month} {d}',
+      whenSplit: '{m1} {d1} – {m2} {d2}, {year}',
+      dayDate: '{weekday}, {date}',
       place: 'Al Madar Conference Hall',
-      money: 'SAR {n}',
       countdown: {
         label: 'The conference starts in',
         units: ['Days', 'Hours', 'Minutes', 'Seconds'],
@@ -576,7 +571,6 @@
         kicker: 'Tickets',
         title: 'Choose your ticket',
         lead: 'Prices are in Saudi riyals and include VAT.',
-        currency: 'SAR',
         early: 'Early-bird price',
         popular: 'Most popular',
         sold: 'Sold out',
@@ -1046,7 +1040,6 @@
     '.ev-tier > p { margin: 0; color: var(--color-muted-text); font-size: var(--sc-small); }',
     '.ev-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); }',
     '.ev-price > strong { font-family: var(--font-numerals); font-size: var(--sc-h1); line-height: 1.1; font-variant-numeric: tabular-nums; }',
-    '.ev-price > span { color: var(--color-muted-text); font-size: var(--sc-small); }',
     '.ev-price > s { color: var(--color-muted-text); font-variant-numeric: tabular-nums; }',
     '.ev-ticks { display: grid; gap: var(--space-2); align-content: start; margin: 0; padding: 0; list-style: none; font-size: var(--sc-small); }',
     '.ev-ticks > li { display: flex; align-items: start; gap: var(--space-2); }',
@@ -1465,8 +1458,11 @@
     function clock(mins) {
       return two(Math.floor(mins / 60)) + ':' + two(mins % 60);
     }
-    function money(v) {
-      return fill(T.money, { n: num(v) });
+    // An amount in the identity's currency (ctx.money: the riyal sign...), in a box of the given tag.
+    function money(v, tag) {
+      var box = el(tag || 'span');
+      box.appendChild(ctx.money(v));
+      return box;
     }
     function head(kicker, title, lead) {
       var h = el('div', 'ev-head');
@@ -1509,10 +1505,29 @@
     var year = eventYear(now);
     var startAt = Date.UTC(year, 1, 17, 6, 0);
     var endAt = Date.UTC(year, 1, 18, 13, 0);
-    var whenText = fill(T.when, { d1: num(17), d2: num(18), month: T.month, year: num(year, { useGrouping: false }) });
+    // Their dates in the identity's calendar and digits (ctx.date). The calendar «both» writes a date twice (Hijri
+    // · Gregorian): the range is then written once in each calendar, joined the same way.
+    function inCalendars(d, opts) {
+      return ctx.date(d, opts).split(' · ');
+    }
+    var whenText = (function () {
+      var one = new Date(year, 1, 17);
+      var two = new Date(year, 1, 18);
+      var d2 = inCalendars(two, { day: 'numeric' });
+      var m1 = inCalendars(one, { month: 'long' });
+      var m2 = inCalendars(two, { month: 'long' });
+      var y = inCalendars(two, { year: 'numeric' });
+      return inCalendars(one, { day: 'numeric' })
+        .map(function (d1, i) {
+          var v = { d1: d1, d2: d2[i], month: m1[i], m1: m1[i], m2: m2[i], year: y[i] };
+          return fill(m1[i] === m2[i] ? T.when : T.whenSplit, v);
+        })
+        .join(' · ');
+    })();
     function dayDate(d) {
-      var wd = new Date(Date.UTC(year, 1, 17 + d)).getUTCDay();
-      return fill(T.dayDate, { weekday: T.weekdays[wd], d: num(17 + d), month: T.month });
+      var day = new Date(year, 1, 17 + d);
+      var weekday = inCalendars(day, { weekday: 'long' })[0];
+      return fill(T.dayDate, { weekday: weekday, date: ctx.date(day, { day: 'numeric', month: 'long' }) });
     }
 
     // Opening and closing the dialogs, the drawer and the menu: the focus goes in, and back to the key that opened them.
@@ -2102,9 +2117,8 @@
       card.appendChild(el('h3', null, tx[0]));
       card.appendChild(el('p', null, tx[1]));
       var pr = el('div', 'ev-price');
-      pr.appendChild(el('strong', null, num(t.price)));
-      pr.appendChild(el('span', null, K.currency));
-      if (t.was) pr.appendChild(el('s', null, num(t.was)));
+      pr.appendChild(money(t.price, 'strong'));
+      if (t.was) pr.appendChild(money(t.was, 's'));
       card.appendChild(pr);
       var ul = el('ul', 'ev-ticks');
       tx[2].forEach(function (f) {
@@ -2179,7 +2193,7 @@
     var oend = el('div', 'ev-order-end');
     var otot = el('div', 'ev-order-total');
     otot.appendChild(el('span', null, K.total));
-    var sumNode = el('strong', null, money(totals().sub));
+    var sumNode = money(totals().sub, 'strong');
     sumNode.setAttribute('data-sum', 'order');
     otot.appendChild(sumNode);
     oend.appendChild(otot);
@@ -2695,24 +2709,24 @@
           if (!q) return;
           var ln = el('div', 'ev-line');
           ln.appendChild(el('span', null, fill(K.items, { n: num(q), tier: K.tiers[i][0] })));
-          ln.appendChild(el('span', null, money(q * TIERS[i].price)));
+          ln.appendChild(money(q * TIERS[i].price));
           lines.appendChild(ln);
         });
         var subl = el('div', 'ev-line');
         subl.appendChild(el('span', null, C.subtotal));
-        subl.appendChild(el('span', null, money(tot.sub)));
+        subl.appendChild(money(tot.sub));
         lines.appendChild(subl);
         if (tot.off) {
           var offl = el('div', 'ev-line');
           offl.setAttribute('data-tone', 'success');
           offl.appendChild(el('span', null, C.discount + ' (' + co.code + ')'));
-          offl.appendChild(el('span', null, '−' + money(tot.off)));
+          offl.appendChild(money(-tot.off));
           lines.appendChild(offl);
         }
         var totl = el('div', 'ev-line');
         totl.setAttribute('data-total', 'true');
         totl.appendChild(el('span', null, C.total));
-        var totv = el('span', null, money(tot.total));
+        var totv = money(tot.total);
         totv.setAttribute('data-sum', 'checkout');
         totv.setAttribute('aria-live', 'polite');
         totl.appendChild(totv);
@@ -2872,7 +2886,7 @@
           wait.appendChild(el('span', null, C.paying));
           cb.appendChild(wait);
         } else {
-          cb.appendChild(recipe(fill(C.pay, { total: money(tot.total) }), 'co-pay', pay));
+          cb.appendChild(recipe(fill(C.pay, { total: ctx.moneyText(tot.total) }), 'co-pay', pay));
         }
         cb.appendChild(el('p', null, C.secure));
       }

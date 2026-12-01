@@ -195,7 +195,7 @@
       id: 'me',
       cat: 'identity',
       email: 'sara@barq.example',
-      phone: '+966 50 000 0000',
+      phone: '0500000000',
       folder: 'personal',
       age: 30,
       tone: 'primary'
@@ -204,7 +204,7 @@
       id: 'work',
       cat: 'identity',
       email: 'sara@alwaha-trading.example',
-      phone: '+966 11 000 0000',
+      phone: '0110000000',
       folder: 'work',
       age: 150,
       tone: 'secondary'
@@ -216,7 +216,8 @@
     { host: 'malaab.example', user: 'sara.h', pass: 'malaab2022', tone: 'success' },
     { host: 'maktaba.example', user: 'sara@barq.example', pass: 'Vb8#pK2$tM6!', tone: 'warning' }
   ];
-  // The bank's sample accounts [last digits, balance] and moves [amount, day in TEXT.bank.days, day of the month].
+  // The bank's sample accounts [last digits, balance] and moves [amount, day in TEXT.bank.days (or a date in
+  // November 2026 for 2), day of the month].
   var ACCOUNTS = [
     [2041, 18450.75],
     [7720, 62300]
@@ -432,10 +433,9 @@
         hello: 'مساء الخير، سارة',
         lastIn: 'آخر دخول: اليوم {t}',
         accounts: ['الحساب الجاري', 'حساب التوفير'],
-        currency: 'ر.س',
         recent: 'آخر العمليات',
         moves: ['نخلة للتمور والقهوة', 'راتب شهر نوفمبر', 'فاتورة الكهرباء', 'تحويل إلى نورة'],
-        days: ['اليوم', 'أمس', '{d} نوفمبر'],
+        days: ['اليوم', 'أمس'],
         out: 'تسجيل الخروج',
         foot: '© {y} مصرف الواحة. صفحة مثال لا تتصل بأي مصرف.'
       },
@@ -445,7 +445,7 @@
         title: 'إنشاء حساب',
         lead: 'أنشئ حسابك لتتابع طلباتك وتحفظ عناوينك.',
         perksTitle: 'خصم {n} على أول طلب',
-        perks: ['توصيل مجاني للطلبات فوق {n} ر.س', 'تتبّع طلبك خطوة بخطوة', 'إرجاع سهل خلال أسبوعين'],
+        perks: ['توصيل مجاني للطلبات فوق {money}', 'تتبّع طلبك خطوة بخطوة', 'إرجاع سهل خلال أسبوعين'],
         full: 'الاسم الكامل',
         email: 'البريد الإلكتروني',
         pass: 'كلمة المرور',
@@ -769,10 +769,9 @@
         hello: 'Good evening, Sara',
         lastIn: 'Last sign-in: today at {t}',
         accounts: ['Current account', 'Savings account'],
-        currency: 'SAR',
         recent: 'Recent activity',
         moves: ['Nakhla dates and coffee', 'November salary', 'Electricity bill', 'Transfer to Noura'],
-        days: ['Today', 'Yesterday', 'Nov {d}'],
+        days: ['Today', 'Yesterday'],
         out: 'Sign out',
         foot: '© {y} Waha Bank. A sample page that connects to no bank.'
       },
@@ -783,7 +782,7 @@
         lead: 'Create an account to follow your orders and keep your addresses.',
         perksTitle: '{n} off your first order',
         perks: [
-          'Free delivery on orders over {n} SAR',
+          'Free delivery on orders over {money}',
           'Follow your order step by step',
           'Easy returns within two weeks'
         ],
@@ -1864,7 +1863,7 @@
       }
     }
     function money(n) {
-      return ctx.num(n, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + T.bank.currency;
+      return ctx.money(n, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     /* ---------- the vault's data as it stands ---------- */
@@ -1897,6 +1896,8 @@
       var e = S.edits[it.id];
       if (e && e[f] != null) return e[f];
       if (f === 'name' && it.imp != null) return T.imported[it.imp];
+      // A sample phone number is written as the identity's locale says (a typed one stays as typed).
+      if (f === 'phone' && it[f] != null && ITEMS.indexOf(it) !== -1) return ctx.telText(it[f]);
       if (it[f] != null) return it[f];
       var t = T.items[it.id];
       return t && t[f] != null ? t[f] : '';
@@ -3880,7 +3881,9 @@
       ACCOUNTS.forEach(function (a, i) {
         var c = el('div', 'pw-balance');
         c.appendChild(el('small', null, T.bank.accounts[i]));
-        c.appendChild(el('strong', null, money(a[1])));
+        var amount = el('strong');
+        amount.appendChild(money(a[1]));
+        c.appendChild(amount);
         c.appendChild(ltr(el('small', null, '•••• ' + ctx.num(a[0], { useGrouping: false }))));
         bal.appendChild(c);
       });
@@ -3891,9 +3894,16 @@
         var li = el('li');
         var t = el('span');
         t.appendChild(el('span', null, T.bank.moves[i]));
-        t.appendChild(el('small', null, fill(T.bank.days[m[1]], { d: ctx.num(m[2]) })));
+        t.appendChild(
+          el(
+            'small',
+            null,
+            m[1] < 2 ? T.bank.days[m[1]] : ctx.date(new Date(2026, 10, m[2]), { day: 'numeric', month: 'short' })
+          )
+        );
         li.appendChild(t);
-        var b = el('b', null, (m[0] > 0 ? '+' : '−') + money(Math.abs(m[0])));
+        var b = el('b', null, m[0] > 0 ? '+' : '−');
+        b.appendChild(money(Math.abs(m[0])));
         ltr(b);
         if (m[0] > 0) b.setAttribute('data-in', 'true');
         li.appendChild(b);
@@ -4035,7 +4045,9 @@
       T.shop.perks.forEach(function (p) {
         var li = el('li');
         li.appendChild(ctx.icon('check'));
-        li.appendChild(el('span', null, fill(p, { n: ctx.num(200) })));
+        var line = el('span');
+        line.appendChild(ctx.rich(p, { money: ctx.money(200) }));
+        li.appendChild(line);
         ul.appendChild(li);
       });
       perks.appendChild(ul);

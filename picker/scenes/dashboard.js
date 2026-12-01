@@ -16,8 +16,10 @@
  * shows the sign-in page. Toasts confirm what was done.
  *
  * Sample content in both preview languages (not the tool's interface text). Text-only DOM, logical properties,
- * only the identity's CSS variables. Numbers use ctx.num (the identity's digits in Arabic). The state (scene.start)
- * holds indexes, ids and what the user typed, never language text. In the first state the Overview shows the
+ * only the identity's CSS variables. Numbers use ctx.num (the identity's digits in Arabic); amounts, dates and the
+ * phone number use ctx.money, ctx.date and ctx.telText (the identity's currency, calendar and phone format; the KPI
+ * labels and the new order's field keep their unit in words, so the KPI figures stay plain numbers). The state
+ * (scene.start) holds indexes, ids and what the user typed, never language text. In the first state the Overview shows the
  * month, and the first .sc-kpi strong is 48,250 (tests read it).
  */
 (function (root) {
@@ -115,8 +117,6 @@
 
   var TEXT = {
     ar: {
-      currency: 'ريال',
-      month: 'نوفمبر',
       sections: ['الرئيسية', 'الإدارة'],
       pages: {
         overview: 'نظرة عامة',
@@ -258,7 +258,7 @@
       },
       order: {
         title: 'الطلب {n}',
-        placed: 'طُلب في {d} نوفمبر 2026',
+        placed: 'طُلب في {d}',
         items: 'المنتجات',
         qty: 'الكمية: {n}',
         subtotal: 'المجموع',
@@ -330,7 +330,6 @@
           name: 'الاسم',
           email: 'البريد الإلكتروني',
           phone: 'الجوال',
-          phoneValue: '+966 55 123 4567',
           lang: 'لغة اللوحة',
           langs: ['العربية', 'الإنجليزية'],
           zone: 'المنطقة الزمنية',
@@ -360,8 +359,8 @@
         billing: {
           plan: 'الباقة المتقدمة',
           price: 199,
-          per: 'ريال / شهريًا',
-          renews: 'تتجدد في 1 يناير 2027',
+          per: '/ شهريًا',
+          renews: 'تتجدد في {d}',
           usage: ['الطلبات هذا الشهر', 1284, 2000],
           upgrade: 'رقِّ الباقة',
           card: ['Visa', '•••• 4242', 'تنتهي 08/28'],
@@ -415,8 +414,6 @@
       }
     },
     en: {
-      currency: 'SAR',
-      month: 'Nov',
       sections: ['Main', 'Manage'],
       pages: {
         overview: 'Overview',
@@ -558,7 +555,7 @@
       },
       order: {
         title: 'Order {n}',
-        placed: 'Placed on {d} November 2026',
+        placed: 'Placed on {d}',
         items: 'Items',
         qty: 'Quantity: {n}',
         subtotal: 'Subtotal',
@@ -630,7 +627,6 @@
           name: 'Name',
           email: 'Email',
           phone: 'Mobile',
-          phoneValue: '+966 55 123 4567',
           lang: 'Dashboard language',
           langs: ['Arabic', 'English'],
           zone: 'Time zone',
@@ -660,8 +656,8 @@
         billing: {
           plan: 'Advanced plan',
           price: 199,
-          per: 'SAR / month',
-          renews: 'Renews on 1 January 2027',
+          per: '/ month',
+          renews: 'Renews on {d}',
           usage: ['Orders this month', 1284, 2000],
           upgrade: 'Upgrade the plan',
           card: ['Visa', '•••• 4242', 'Expires 08/28'],
@@ -1106,8 +1102,21 @@
       if (size) a.setAttribute('data-size', size);
       return a;
     }
+    // Amounts in the identity's currency (ctx.money, a node; moneyText where only text fits: a label, a tooltip).
     function money(n) {
-      return ctx.num(n, { maximumFractionDigits: 2 }) + ' ' + T.currency;
+      return ctx.money(n, { maximumFractionDigits: 2 });
+    }
+    function moneyText(n) {
+      return ctx.moneyText(n, { maximumFractionDigits: 2 });
+    }
+    // A day of November 2026 (the orders' month) in the identity's calendar.
+    function day(d) {
+      return ctx.date(new Date(2026, 10, d), { day: 'numeric', month: 'short' });
+    }
+    function put(tag, cls, node) {
+      var n = el(tag, cls);
+      n.appendChild(node);
+      return n;
     }
     function pill(tone, text) {
       var p = el('span', 'sc-pill', text);
@@ -1700,7 +1709,8 @@
           s.style.blockSize = Math.round((values[i] / top) * 100) + '%';
           col.appendChild(s);
         });
-        var tip = el('span', 'sc-tip', label + ' · ' + money(series[0][i]));
+        var tip = el('span', 'sc-tip', label + ' · ');
+        tip.appendChild(money(series[0][i]));
         tip.setAttribute('aria-hidden', 'true');
         col.appendChild(tip);
         row.appendChild(col);
@@ -1822,11 +1832,11 @@
           return (
             C.labels[p][i] +
             ': ' +
-            money(C.values[p][0][i]) +
+            moneyText(C.values[p][0][i]) +
             ' (' +
             C.legend[1] +
             ': ' +
-            money(C.values[p][1][i]) +
+            moneyText(C.values[p][1][i]) +
             ')'
           );
         })
@@ -2102,10 +2112,10 @@
           w.appendChild(el('span', null, o.name));
           who.appendChild(w);
           tr.appendChild(who);
-          var date = el('td', null, ctx.num(o.day) + ' ' + T.month);
+          var date = el('td', null, day(o.day));
           date.setAttribute('data-col', 'date');
           tr.appendChild(date);
-          var amount = el('td', null, ctx.num(o.amount));
+          var amount = put('td', null, money(o.amount));
           amount.setAttribute('data-col', 'amount');
           tr.appendChild(amount);
           var st = el('td');
@@ -2240,7 +2250,7 @@
           nums.appendChild(n1);
           var n2 = el('span');
           n2.appendChild(el('span', null, C.spend + ': '));
-          n2.appendChild(el('b', null, money(c.spend)));
+          n2.appendChild(put('b', null, money(c.spend)));
           nums.appendChild(n2);
           card.appendChild(nums);
           card.appendChild(el('small', null, fill(C.since, { y: ctx.num(c.p[5], { useGrouping: false }) })));
@@ -2280,7 +2290,7 @@
           city.setAttribute('data-col', 'city');
           tr.appendChild(city);
           tr.appendChild(el('td', 'sc-num', ctx.num(c.orders)));
-          tr.appendChild(el('td', 'sc-num', money(c.spend)));
+          tr.appendChild(put('td', 'sc-num', money(c.spend)));
           tbody.appendChild(tr);
         });
         table.appendChild(tbody);
@@ -2331,7 +2341,7 @@
       var top = Math.max.apply(null, vals) * 1.15;
       sales.appendChild(
         bars(labels, [vals], top, 'rbar-', function (i) {
-          return labels[i] + ': ' + money(vals[i]);
+          return labels[i] + ': ' + moneyText(vals[i]);
         })
       );
       pair.appendChild(sales);
@@ -2426,7 +2436,7 @@
         );
         body.appendChild(row);
         var row2 = el('div', 'sc-row2');
-        row2.appendChild(field(A.phone, input('acc-phone', A.phoneValue, null, 'tel', true)));
+        row2.appendChild(field(A.phone, input('acc-phone', ctx.telText('0551234567'), null, 'tel', true)));
         row2.appendChild(
           field(
             A.lang,
@@ -2555,11 +2565,11 @@
         var phd = el('div', 'sc-plan-head');
         phd.appendChild(el('strong', null, B.plan));
         var price = el('span', 'sc-price');
-        price.appendChild(el('b', null, ctx.num(B.price)));
+        price.appendChild(put('b', null, money(B.price)));
         price.appendChild(el('span', null, B.per));
         phd.appendChild(price);
         plan.appendChild(phd);
-        plan.appendChild(el('small', null, B.renews));
+        plan.appendChild(el('small', null, fill(B.renews, { d: ctx.date(new Date(2027, 0, 1)) })));
         var use = el('div', 'sc-hbars');
         var ul = el('div');
         ul.appendChild(el('span', null, B.usage[0]));
@@ -2606,7 +2616,7 @@
           c0.appendChild(bdi(r[0]));
           tr.appendChild(c0);
           tr.appendChild(el('td', null, r[1]));
-          tr.appendChild(el('td', 'sc-num', money(B.price)));
+          tr.appendChild(put('td', 'sc-num', money(B.price)));
           var st = el('td');
           st.appendChild(pill('paid', B.paid));
           tr.appendChild(st);
@@ -2754,7 +2764,7 @@
       var sp = sidePanel(fill(O.title, { n: ctx.num(o.id, { useGrouping: false }) }), 'order');
       var bd = sp.body;
       var meta = el('div', 'sc-top');
-      meta.appendChild(el('p', null, fill(O.placed, { d: ctx.num(o.day) })));
+      meta.appendChild(el('p', null, fill(O.placed, { d: ctx.date(new Date(2026, 10, o.day)) })));
       meta.appendChild(pill(o.status, T.statuses[o.status]));
       bd.appendChild(meta);
       bd.appendChild(el('h4', 'sc-sub', O.items));
@@ -2765,7 +2775,7 @@
         nm.appendChild(el('span', null, T.products[it[0]][0]));
         nm.appendChild(el('small', null, fill(O.qty, { n: ctx.num(it[1]) })));
         li.appendChild(nm);
-        li.appendChild(el('b', null, money(T.products[it[0]][1] * it[1])));
+        li.appendChild(put('b', null, money(T.products[it[0]][1] * it[1])));
         lines.appendChild(li);
       });
       [
@@ -2777,7 +2787,7 @@
         var li = el('li');
         if (i === 3) li.setAttribute('data-total', 'true');
         li.appendChild(el('span', null, r[0]));
-        li.appendChild(el('b', null, money(Math.round(r[1] * 100) / 100)));
+        li.appendChild(put('b', null, money(Math.round(r[1] * 100) / 100)));
         lines.appendChild(li);
       });
       bd.appendChild(lines);
@@ -2872,7 +2882,7 @@
       ].forEach(function (r, i) {
         var li = el('li');
         li.appendChild(el('span', null, i ? r[0] : ''));
-        if (i) li.appendChild(el('b', null, r[1]));
+        if (i) li.appendChild(typeof r[1] === 'object' ? put('b', null, r[1]) : el('b', null, r[1]));
         else li.replaceChild(pill(cp[4], r[0]), li.firstChild);
         cl.appendChild(li);
       });
@@ -2891,7 +2901,7 @@
               openLayer({ customer: null, order: x.id, page: 'orders' }, 'panel-close', 'nav-orders');
             })
           );
-          nm.appendChild(el('small', null, ctx.num(x.day) + ' ' + T.month));
+          nm.appendChild(el('small', null, day(x.day)));
           li.appendChild(nm);
           li.appendChild(pill(x.status, T.statuses[x.status]));
           ml.appendChild(li);

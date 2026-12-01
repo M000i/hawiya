@@ -51,7 +51,7 @@
       colourIs: 'اللون: {name}',
       soldOut: 'نفد',
       soldLabel: '{name}، نفد',
-      price: { label: 'سعر الإطلاق', now: 899, was: 999, currency: 'ريال', save: 'وفّر {n} ريال' },
+      price: { label: 'سعر الإطلاق', now: 899, was: 999, save: 'وفّر {money}' },
       film: 'شاهد الفيلم',
       count: {
         label: 'ينتهي سعر الإطلاق بعد',
@@ -227,7 +227,7 @@
         ],
         each: 'سعر القطعة',
         total: 'المجموع',
-        split: 'أو على أربع دفعات، قيمة كل منها {n} ريال',
+        split: 'أو على أربع دفعات، قيمة كل منها {money}',
         add: 'أضف إلى السلة',
         ships: 'يُشحن في {day} {month}، ولا نخصم المبلغ قبل الشحن.',
         notify: {
@@ -315,7 +315,7 @@
       colourIs: 'Colour: {name}',
       soldOut: 'Sold out',
       soldLabel: '{name}, sold out',
-      price: { label: 'Launch price', now: 899, was: 999, currency: 'SAR', save: 'Save {n} SAR' },
+      price: { label: 'Launch price', now: 899, was: 999, save: 'Save {money}' },
       film: 'Watch the film',
       count: {
         label: 'The launch price ends in',
@@ -494,7 +494,7 @@
         ],
         each: 'Price each',
         total: 'Total',
-        split: 'or four payments of {n} SAR',
+        split: 'or four payments of {money}',
         add: 'Add to cart',
         ships: 'Ships on {day} {month}; nothing is charged before it ships.',
         notify: {
@@ -1126,8 +1126,14 @@
     function fixed(n, digits) {
       return ctx.num(n, { minimumFractionDigits: digits, maximumFractionDigits: digits });
     }
-    function money(n) {
-      return ctx.num(n) + ' ' + T.price.currency;
+    // An amount in the identity's currency (ctx.money: the riyal sign...), as a node; in a box of the given tag.
+    function money(n, opts) {
+      return ctx.money(n, opts);
+    }
+    function moneyIn(tag, n, opts) {
+      var box = el(tag);
+      box.appendChild(money(n, opts));
+      return box;
     }
     // A value of the comparison or the specs: [number, unit], yes / no, or a code.
     function value(v) {
@@ -1527,10 +1533,10 @@
     var buy = el('div', 'lc-hero-buy');
     buy.appendChild(swatches('hero-colour-', D.colour));
     var price = el('div', 'lc-price');
-    price.appendChild(el('strong', null, ctx.num(T.price.now)));
-    price.appendChild(el('span', null, T.price.currency));
-    price.appendChild(el('s', null, money(T.price.was)));
-    var save = el('span', 'lc-tag', fill(T.price.save, { n: ctx.num(T.price.was - T.price.now) }));
+    price.appendChild(moneyIn('strong', T.price.now));
+    price.appendChild(moneyIn('s', T.price.was));
+    var save = el('span', 'lc-tag');
+    save.appendChild(ctx.rich(T.price.save, { money: money(T.price.was - T.price.now) }));
     save.setAttribute('data-tone', 'success');
     price.appendChild(save);
     buy.appendChild(price);
@@ -2052,9 +2058,8 @@
     var panel = el('div', 'lc-order-panel');
     panel.appendChild(el('h3', null, T.product));
     var oprice = el('div', 'lc-price');
-    oprice.appendChild(el('strong', null, ctx.num(T.price.now)));
-    oprice.appendChild(el('span', null, T.price.currency));
-    oprice.appendChild(el('s', null, money(T.price.was)));
+    oprice.appendChild(moneyIn('strong', T.price.now));
+    oprice.appendChild(moneyIn('s', T.price.was));
     panel.appendChild(oprice);
     var colourField = el('div', 'lc-field');
     var colourLabel = el('span', 'lc-label', O.colour);
@@ -2111,7 +2116,7 @@
         words.appendChild(el('strong', null, x[0]));
         words.appendChild(el('small', null, x[2]));
         row.appendChild(words);
-        row.appendChild(el('b', null, '+' + money(x[1])));
+        row.appendChild(moneyIn('b', x[1], { signDisplay: 'always' }));
         addList.appendChild(row);
       });
       adds.appendChild(addList);
@@ -2121,11 +2126,18 @@
       var sum = each * S.qty;
       var tot = el('div', 'lc-total');
       tot.appendChild(el('span', null, O.total));
-      var sumNode = el('strong', null, money(sum));
+      var sumNode = moneyIn('strong', sum);
       sumNode.setAttribute('data-total', String(sum));
       sumNode.setAttribute('aria-live', 'polite');
       tot.appendChild(sumNode);
-      tot.appendChild(el('small', null, fill(O.split, { n: fixed(sum / 4, sum % 4 ? 2 : 0) })));
+      var parts4 = sum % 4 ? 2 : 0;
+      var split = el('small');
+      split.appendChild(
+        ctx.rich(O.split, {
+          money: money(sum / 4, { minimumFractionDigits: parts4, maximumFractionDigits: parts4 })
+        })
+      );
+      tot.appendChild(split);
       panel.appendChild(tot);
       panel.appendChild(recipe(O.add, 'add', addToCart));
       panel.appendChild(el('p', 'lc-note', fill(O.ships, { day: ctx.num(T.ship.day), month: T.ship.month })));
@@ -2366,7 +2378,7 @@
             removeLine(it.id, ev);
           })
         );
-        var linePrice = el('b', null, money(unit(it) * it.qty));
+        var linePrice = moneyIn('b', unit(it) * it.qty);
         linePrice.setAttribute('data-price', String(unit(it) * it.qty));
         row.appendChild(linePrice);
         main.appendChild(row);
@@ -2378,9 +2390,9 @@
         var cf = el('div', 'lc-cart-foot');
         var sub = subtotal();
         [
-          [C.subtotal, money(sub), false],
+          [C.subtotal, sub, false],
           [C.shipping, C.free, false],
-          [C.total, money(sub), true]
+          [C.total, sub, true]
         ].forEach(function (r) {
           var d = el('div');
           if (r[2]) {
@@ -2388,7 +2400,7 @@
             d.setAttribute('data-sum', String(sub));
           }
           d.appendChild(el('span', null, r[0]));
-          d.appendChild(el('span', null, r[1]));
+          d.appendChild(typeof r[1] === 'string' ? el('span', null, r[1]) : moneyIn('span', r[1]));
           cf.appendChild(d);
         });
         if (S.paying) {
@@ -2505,7 +2517,7 @@
         var d = el('div');
         d.appendChild(el('dt', null, r[0]));
         var v = el('dd');
-        v.appendChild(el('bdi', null, r[1]));
+        v.appendChild(typeof r[1] === 'string' ? el('bdi', null, r[1]) : r[1]);
         if (i === 0) v.setAttribute('data-order', String(S.order.n));
         if (i === 2) v.setAttribute('data-amount', String(S.order.total));
         d.appendChild(v);

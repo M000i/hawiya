@@ -215,20 +215,6 @@
         ['ماجد الغامدي', 'م']
       ],
       services: ['بوابة API', 'الموقع', 'المدفوعات', 'البحث', 'قاعدة البيانات', 'الإشعارات'],
-      months: [
-        'يناير',
-        'فبراير',
-        'مارس',
-        'أبريل',
-        'مايو',
-        'يونيو',
-        'يوليو',
-        'أغسطس',
-        'سبتمبر',
-        'أكتوبر',
-        'نوفمبر',
-        'ديسمبر'
-      ],
       ago: {
         now: 'الآن',
         m: {
@@ -489,7 +475,7 @@
         kinds: [
           ['البريد الإلكتروني', 'ops@example.com'],
           ['قناة الفريق', '#ops-alerts'],
-          ['رسائل المناوب', '+966 55 010 2030'],
+          ['رسائل المناوب', '0550102030'],
           ['Webhook', 'hooks.example.com/ops']
         ],
         short: ['البريد', 'الفريق', 'الرسائل', 'Webhook'],
@@ -564,7 +550,6 @@
         ['Majed Alghamdi', 'M']
       ],
       services: ['API gateway', 'Website', 'Payments', 'Search', 'Database', 'Notifications'],
-      months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
       ago: {
         now: 'just now',
         m: {
@@ -825,7 +810,7 @@
         kinds: [
           ['Email', 'ops@example.com'],
           ['Team channel', '#ops-alerts'],
-          ['On-call texts', '+966 55 010 2030'],
+          ['On-call texts', '0550102030'],
           ['Webhook', 'hooks.example.com/ops']
         ],
         short: ['Email', 'Team', 'Texts', 'Webhook'],
@@ -1605,10 +1590,14 @@
         if (x.t === 'person') return T.people[x.i][0];
         if (x.t === 'rule') return T.alerts.names[x.i];
         if (x.t === 'channel') return T.alerts.kinds[x.i][0];
-        if (x.t === 'target') return T.alerts.kinds[x.i][1];
+        if (x.t === 'target') return channelAddress(x.i);
         if (x.t === 'limit') return limitText(x.i, x.v);
       }
       return x == null ? '' : String(x);
+    }
+    // A channel's address; the texts' one is a phone number, written as the identity's locale says.
+    function channelAddress(i) {
+      return i === 2 ? ctx.telText(T.alerts.kinds[i][1]) : T.alerts.kinds[i][1];
     }
     function limitText(i, v) {
       return RULES[i][2] === 'pct' ? pct(v, 1) : ctx.num(v) + ' ' + T.units.ms;
@@ -1746,9 +1735,9 @@
       for (var d = from; d < 90; d++) t += dayPct(DAYS[svc][d]);
       return t / (90 - from);
     }
+    // A day of the uptime bars (the last is 30 November 2026), in the identity's calendar and digits.
     function dateOf(d) {
-      var at = new Date(Date.UTC(2026, 10, 30 - (89 - d)));
-      return ctx.num(at.getUTCDate()) + ' ' + T.months[at.getUTCMonth()];
+      return ctx.date(new Date(2026, 10, 30 - (89 - d)), { day: 'numeric', month: 'short' });
     }
 
     function deployList() {
@@ -3516,8 +3505,7 @@
         var tx = el('span');
         tx.appendChild(el('strong', null, k[0]));
         var small = el('small');
-        var bd = el('bdi', null, k[1]);
-        small.appendChild(bd);
+        small.appendChild(i === 2 ? ctx.tel(k[1]) : el('bdi', null, k[1]));
         tx.appendChild(small);
         li.appendChild(tx);
         li.appendChild(

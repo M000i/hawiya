@@ -108,7 +108,7 @@ test('orders: search, tabs, sorting, ticks with a bulk delete that can be undone
   const amounts = () =>
     scene(page)
       .locator('.sc-table td[data-col="amount"]')
-      .evaluateAll((l) => l.map((c) => Number(c.textContent.replace(/,/g, ''))));
+      .evaluateAll((l) => l.map((c) => Number(c.querySelector('.hw-money-n').textContent.replace(/,/g, ''))));
   let a = await amounts();
   expect(a).toEqual([...a].sort((x, y) => x - y));
   await k(page, 'sort-amount').click();
@@ -141,6 +141,33 @@ test('orders: search, tabs, sorting, ticks with a bulk delete that can be undone
   await page.keyboard.press('Escape');
   await expect(panel).toHaveCount(0);
   await expect(k(page, 'open-1055')).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
+// Amounts, the orders' days and the phone number follow the identity's locale (core/locale.js): the modern one
+// (the starting identity) writes the riyal sign, the Gregorian calendar and +966; the classic one «ر.س», Eastern
+// Arabic digits, the Hijri calendar and a local number.
+test('money, dates and the phone number follow the identity locale', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await k(page, 'nav-orders').click();
+  const cell = (col) => rows(page).first().locator(`td[data-col="${col}"]`);
+  await expect(cell('amount').locator('.hw-money svg.hw-riyal')).toHaveCount(1);
+  const day = await cell('date').textContent();
+  expect(day).toMatch(/^\d+ /);
+  await k(page, 'open-1056').click();
+  await expect(scene(page).locator('.sc-side-panel .sc-lines li[data-total="true"] .hw-money')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await page.evaluate(() =>
+    window.Hawiya.state.change((c) => {
+      c.selections.locale = { template: 'locale-sa-classic' };
+    })
+  );
+  await expect(cell('date')).not.toHaveText(day);
+  await expect(cell('date')).toHaveText(/^[٠-٩]+ /);
+  await expect(cell('amount').locator('.hw-money')).toHaveText(/^[٠-٩٬]+ ر\.س$/);
+  await k(page, 'nav-settings').click();
+  await expect(k(page, 'acc-phone')).toHaveValue('٠٥٥ ١٢٣ ٤٥٦٧');
   expect(errors).toEqual([]);
 });
 

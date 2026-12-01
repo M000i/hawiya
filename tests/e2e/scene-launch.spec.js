@@ -70,7 +70,9 @@ test('the first view: the headline, the price and a countdown that ticks in plac
   const errors = watchErrors(page);
   await open(page);
   await expect(scene(page, '.lc-title')).toHaveText(ar.title);
-  await expect(scene(page, '.lc-hero-buy .lc-price > strong')).toHaveText(String(PRICE));
+  await expect(scene(page, '.lc-hero-buy .lc-price > strong .hw-money-n')).toHaveText(String(PRICE));
+  // The price is in the identity's currency: the riyal sign stands with it, the old price and the saving too.
+  await expect(scene(page, '.lc-hero-buy .lc-price svg.hw-riyal')).toHaveCount(3);
   await expect(k(page, 'cart')).toHaveAttribute('aria-label', ar.cartKey.replace('{n}', '0'));
   const seconds = scene(page, '.lc-count [data-unit="3"]');
   await seconds.evaluate((n) => (n.dataset.mark = 'same'));

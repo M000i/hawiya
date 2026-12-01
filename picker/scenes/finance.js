@@ -262,12 +262,10 @@
         page: 'الصفحة',
         required: 'هذا الحقل مطلوب.',
         badAmount: 'اكتب مبلغًا أكبر من صفر، بالأرقام فقط.',
-        badDate: 'اختر تاريخًا بين 1 يونيو و30 نوفمبر 2026.',
+        badDate: 'اختر تاريخًا بين {a} و{b}.',
         add: 'أضف معاملة',
         accountLabel: 'الحساب',
         dueOn: 'تستحق في {d}',
-        dated: '{d} {m}',
-        datedYear: '{d} {m} {y}',
         monthYear: '{m} {y}',
         period: '{a} – {b}',
         none: '—'
@@ -614,12 +612,10 @@
         page: 'Page',
         required: 'This field is required.',
         badAmount: 'Type an amount above zero, in digits only.',
-        badDate: 'Pick a date from 1 June to 30 November 2026.',
+        badDate: 'Pick a date from {a} to {b}.',
         add: 'Add a transaction',
         accountLabel: 'Account',
         dueOn: 'Due {d}',
-        dated: '{d} {m}',
-        datedYear: '{d} {m} {y}',
         monthYear: '{m} {y}',
         period: '{a} – {b}',
         none: '—'
@@ -1610,11 +1606,32 @@
     function shown(n) {
       return Math.round((n / rate) * 100) / 100;
     }
-    function money(n) {
-      return fill(T.money, { n: num(shown(n), { maximumFractionDigits: 2 }), c: unit });
+    // In riyals (the display currency 0) an amount is the identity's: ctx.money, the riyal sign or its words, in a
+    // span (moneyText where only text fits: a label, a button's name); in dollars or dirhams the scene's own words.
+    var riyals = !S.settings.currency;
+    var PLAIN = { maximumFractionDigits: 2 };
+    var SIGNED = { maximumFractionDigits: 2, signDisplay: 'exceptZero' };
+    function moneyText(n, opts) {
+      return riyals
+        ? ctx.moneyText(shown(n), opts || PLAIN)
+        : fill(T.money, { n: num(shown(n), opts || PLAIN), c: unit });
+    }
+    function signedText(n) {
+      return moneyText(n, SIGNED);
+    }
+    function money(n, opts) {
+      var box = el('span');
+      if (riyals) box.appendChild(ctx.money(shown(n), opts || PLAIN));
+      else box.textContent = moneyText(n, opts);
+      return box;
     }
     function signed(n) {
-      return fill(T.money, { n: num(shown(n), { maximumFractionDigits: 2, signDisplay: 'exceptZero' }), c: unit });
+      return money(n, SIGNED);
+    }
+    function hold(tag, cls, node) {
+      var n = el(tag, cls);
+      n.appendChild(node);
+      return n;
     }
     function compact(n) {
       return num(shown(n), { notation: 'compact', maximumFractionDigits: 1 });
@@ -1634,11 +1651,15 @@
     function monthYear(m) {
       return fill(U.monthYear, { m: monthName(m), y: num(yearOf(m), { useGrouping: false }) });
     }
+    // A day of month m in the identity's calendar (ctx.date), without the year or with it.
+    function dayOf(m, d) {
+      return new Date(yearOf(m), (FIRST + m) % 12, d);
+    }
     function dated(m, d) {
-      return fill(U.dated, { d: num(d), m: monthName(m) });
+      return ctx.date(dayOf(m, d), { day: 'numeric', month: 'long' });
     }
     function datedYear(m, d) {
-      return fill(U.datedYear, { d: num(d), m: monthName(m), y: num(yearOf(m), { useGrouping: false }) });
+      return ctx.date(dayOf(m, d));
     }
     function pill(tone, text) {
       var p = el('span', 'fn-pill', text);
@@ -2180,7 +2201,7 @@
       var y = YEAR + Math.floor(abs / 12);
       var mi = ((abs % 12) + 12) % 12;
       var d = last ? new Date(y, mi + 1, 0).getDate() : 1;
-      return fill(U.datedYear, { d: num(d), m: T.months[mi], y: num(y, { useGrouping: false }) });
+      return ctx.date(new Date(y, mi, d));
     }
     function fiscalParts(fy) {
       var a = fiscalStart(NOW, fy);
@@ -2250,7 +2271,7 @@
           { 'aria-pressed': String(S.acct === a), 'data-a': a }
         );
         if (S.folded && !inDrawer) {
-          btn.setAttribute('aria-label', A[0] + ': ' + money(bal));
+          btn.setAttribute('aria-label', A[0] + ': ' + moneyText(bal));
           btn.setAttribute('title', A[0]);
         }
         var chip = el('span', 'fn-chip', A[2]);
@@ -2259,7 +2280,7 @@
         var nm = el('span', 'fn-acct-name', A[0] + (a === 'all' ? '' : ' '));
         if (a !== 'all') nm.appendChild(bdi(A[1]));
         btn.appendChild(nm);
-        btn.appendChild(el('span', 'fn-acct-sum', money(bal)));
+        btn.appendChild(hold('span', 'fn-acct-sum', money(bal)));
         g.appendChild(btn);
       });
       return g;
@@ -2575,7 +2596,7 @@
     function amountNode(t) {
       var v = shownValue(t);
       var plain = S.acct === 'all' && t.type === 'transfer';
-      var n = el('span', 'fn-amt', plain ? money(t.amount) : signed(v));
+      var n = hold('span', 'fn-amt', plain ? money(t.amount) : signed(v));
       n.setAttribute('data-tone', plain ? 'transfer' : v > 0 ? 'income' : 'expense');
       return n;
     }
@@ -2618,7 +2639,7 @@
       name.appendChild(dt);
       name.appendChild(el('span', null, T.cats[row.c]));
       li.appendChild(name);
-      li.appendChild(el('span', 'fn-num', fill(B.spent, { s: money(row.s), b: money(row.b) })));
+      li.appendChild(rich('span', 'fn-num', B.spent, { s: money(row.s), b: money(row.b) }));
       li.appendChild(meter(row.r, row.tone));
       if (editable && S.editing === row.c) {
         var ed = el('div', 'fn-bedit');
@@ -2666,14 +2687,12 @@
         w.appendChild(bang);
       }
       w.appendChild(
-        el(
-          'span',
-          null,
-          row.tone === 'over' ? fill(B.over, { n: money(row.s - row.b) }) : row.tone === 'near' ? B.near : B.ok
-        )
+        rich('span', null, row.tone === 'over' ? B.over : row.tone === 'near' ? B.near : B.ok, {
+          n: money(row.s - row.b)
+        })
       );
       foot.appendChild(w);
-      if (row.tone !== 'over') foot.appendChild(el('span', 'fn-num', fill(B.left, { n: money(row.b - row.s) })));
+      if (row.tone !== 'over') foot.appendChild(rich('span', 'fn-num', B.left, { n: money(row.b - row.s) }));
       if (editable) {
         var eb = b(
           'fn-alt',
@@ -2729,17 +2748,21 @@
       lab.appendChild(el('span', null, fill(card ? O.owed : O.balance, { d: datedYear(m, end) })));
       info.appendChild(lab);
       var shownBal = card ? -bal : bal;
-      var big = el('p', 'fn-big', money(shownBal));
+      var big = hold('p', 'fn-big', money(shownBal));
       big.setAttribute('data-k', 'balance');
+      // The balance counts up in its number (the riyal sign or the unit's words stay beside it).
+      var bigN = big.querySelector('.hw-money-n');
       if (anim === 'page')
-        countUp(big, shownBal, function (v) {
-          return money(Math.round(v));
+        countUp(bigN || big.firstChild, shownBal, function (v) {
+          return bigN ? num(shown(Math.round(v)), PLAIN) : moneyText(Math.round(v));
         });
       info.appendChild(big);
       var change = bal - before;
       var dl = el('span', 'fn-delta');
       dl.setAttribute('data-tone', change >= 0 ? 'up' : 'down');
-      dl.appendChild(el('span', null, (change >= 0 ? '▲ ' : '▼ ') + signed(change)));
+      var dlv = el('span', null, change >= 0 ? '▲ ' : '▼ ');
+      dlv.appendChild(signed(change));
+      dl.appendChild(dlv);
       dl.appendChild(el('small', null, O.change));
       info.appendChild(dl);
       var fl = el('div', 'fn-flows');
@@ -2749,14 +2772,14 @@
       ].forEach(function (f) {
         var c = el('span', 'fn-flow');
         c.appendChild(el('span', null, f[0]));
-        c.appendChild(el('b', null, money(f[1])));
+        c.appendChild(hold('b', null, money(f[1])));
         fl.appendChild(c);
       });
       info.appendChild(fl);
       if (card) {
         var used = Math.max(0, -bal);
         var lim = el('div', 'fn-limit');
-        lim.appendChild(el('span', null, fill(O.limit, { u: money(used), l: money(CARD_LIMIT) })));
+        lim.appendChild(rich('span', null, O.limit, { u: money(used), l: money(CARD_LIMIT) }));
         lim.appendChild(meter(used / CARD_LIMIT, used / CARD_LIMIT > 0.8 ? 'near' : null));
         info.appendChild(lim);
       }
@@ -2794,7 +2817,7 @@
       tr.setAttribute('role', 'img');
       tr.setAttribute(
         'aria-label',
-        fill(O.trend, { a: shortMonth(0), b: shortMonth(5), x: money(pts[0]), y: money(pts[pts.length - 1]) })
+        fill(O.trend, { a: shortMonth(0), b: shortMonth(5), x: moneyText(pts[0]), y: moneyText(pts[pts.length - 1]) })
       );
       var sv = svg(
         'svg',
@@ -2875,7 +2898,7 @@
       ].forEach(function (k, i) {
         var card = b('fn-kpi', 'kpi-' + i, null, k[3], { 'data-tone': k[0] });
         card.appendChild(el('span', null, O.kpis[i]));
-        card.appendChild(el('strong', null, k[1]));
+        card.appendChild(hold('strong', null, k[1]));
         var foot = el('span', 'fn-delta');
         foot.appendChild(k[2]);
         if (i < 3) foot.appendChild(el('small', null, O.vsLast));
@@ -3013,9 +3036,9 @@
               'aria-pressed': String(i === S.month),
               'aria-label': fill(O.barLabel, {
                 m: monthYear(i),
-                i: money(F.inc[i]),
-                e: money(F.exp[i]),
-                n: signed(F.inc[i] - F.exp[i])
+                i: moneyText(F.inc[i]),
+                e: moneyText(F.exp[i]),
+                n: signedText(F.inc[i] - F.exp[i])
               })
             }
           );
@@ -3028,10 +3051,14 @@
             var key = el('span', 'fn-key');
             key.setAttribute('data-s', String(si));
             row.appendChild(key);
-            row.appendChild(el('span', null, O.series[si] + ': ' + money(series[si][i])));
+            var rowV = el('span', null, O.series[si] + ': ');
+            rowV.appendChild(money(series[si][i]));
+            row.appendChild(rowV);
             tip.appendChild(row);
           });
-          tip.appendChild(el('span', null, O.net + ': ' + signed(F.inc[i] - F.exp[i])));
+          var tipNet = el('span', null, O.net + ': ');
+          tipNet.appendChild(signed(F.inc[i] - F.exp[i]));
+          tip.appendChild(tipNet);
           col.appendChild(tip);
           cols.appendChild(col);
         })(c);
@@ -3127,7 +3154,7 @@
           function () {
             if (!f) setMonth(i);
           },
-          { 'aria-label': fill(f ? O.flowForecast : O.flowLabel, { m: monthYear(i), n: signed(v) }) }
+          { 'aria-label': fill(f ? O.flowForecast : O.flowLabel, { m: monthYear(i), n: signedText(v) }) }
         );
         if (!f) col.setAttribute('aria-pressed', String(i === S.month));
         var pt = el('span', 'fn-pt');
@@ -3137,7 +3164,9 @@
         var tip = el('span', 'fn-tip');
         tip.setAttribute('aria-hidden', 'true');
         tip.appendChild(el('strong', null, monthYear(i)));
-        tip.appendChild(el('span', null, (f ? O.forecast : O.net) + ': ' + signed(v)));
+        var tipV = el('span', null, (f ? O.forecast : O.net) + ': ');
+        tipV.appendChild(signed(v));
+        tip.appendChild(tipV);
         col.appendChild(tip);
         cols.appendChild(col);
       });
@@ -3177,11 +3206,11 @@
       centre.appendChild(cShare);
       function showCentre(c) {
         if (c) {
-          cAmount.textContent = money(data[c] || 0);
+          cAmount.replaceChildren(money(data[c] || 0));
           cName.textContent = T.cats[c];
           cShare.textContent = pct((data[c] || 0) / total) + ' ' + D[2];
         } else {
-          cAmount.textContent = money(total);
+          cAmount.replaceChildren(money(total));
           cName.textContent = D[1];
           cShare.textContent = '';
         }
@@ -3238,14 +3267,14 @@
           },
           {
             'aria-pressed': String(S.cat === c),
-            'aria-label': fill(O.catKey, { c: T.cats[c], n: money(v), p: pct(v / total) })
+            'aria-label': fill(O.catKey, { c: T.cats[c], n: moneyText(v), p: pct(v / total) })
           }
         );
         var dt = el('span', 'fn-dot');
         dt.setAttribute('data-c', c);
         btn.appendChild(dt);
         btn.appendChild(el('span', null, T.cats[c]));
-        btn.appendChild(el('b', null, money(v)));
+        btn.appendChild(hold('b', null, money(v)));
         ['mouseenter', 'focus'].forEach(function (ev) {
           btn.addEventListener(ev, function () {
             showCentre(c);
@@ -3293,7 +3322,7 @@
           )
         );
         li.appendChild(tx);
-        li.appendChild(el('b', 'fn-num', money(x.amount)));
+        li.appendChild(hold('b', 'fn-num', money(x.amount)));
         if (paid) {
           var pp = pill('paid', B[2]);
           pp.insertBefore(ctx.icon('check'), pp.firstChild);
@@ -3307,7 +3336,7 @@
               function () {
                 pay(x);
               },
-              { 'data-size': 'sm', 'aria-label': fill(B[3], { p: name, n: money(x.amount) }) }
+              { 'data-size': 'sm', 'aria-label': fill(B[3], { p: name, n: moneyText(x.amount) }) }
             )
           );
         list.appendChild(li);
@@ -3752,7 +3781,7 @@
         if (v > 0) inSum += v;
         else outSum -= v;
       });
-      sums.appendChild(el('span', null, fill(X.totals, { i: money(inSum), o: money(outSum) })));
+      sums.appendChild(rich('span', null, X.totals, { i: money(inSum), o: money(outSum) }));
       wrap.appendChild(sums);
       var pager = el('div', 'fn-pager');
       var from = list.length ? pageNo * PER_PAGE + 1 : 0;
@@ -3817,7 +3846,7 @@
       ].forEach(function (x) {
         var d = el('div');
         d.appendChild(el('span', null, x[0]));
-        d.appendChild(el('b', null, x[1]));
+        d.appendChild(hold('b', null, x[1]));
         totals.appendChild(d);
       });
       sum.appendChild(totals);
@@ -3838,7 +3867,7 @@
       var goal = el('div', 'fn-goal');
       var ring = el('div', 'fn-goal-ring');
       ring.setAttribute('role', 'img');
-      ring.setAttribute('aria-label', fill(G[2], { s: money(saved), g: money(GOAL) }));
+      ring.setAttribute('aria-label', fill(G[2], { s: moneyText(saved), g: moneyText(GOAL) }));
       var R = 42;
       var C = 2 * Math.PI * R;
       var sv = svg('svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true', focusable: 'false' });
@@ -3856,10 +3885,10 @@
       ring.appendChild(rs);
       goal.appendChild(ring);
       var gt = el('div', 'fn-goal-text');
-      gt.appendChild(el('strong', null, fill(G[2], { s: money(saved), g: money(GOAL) })));
-      gt.appendChild(el('p', null, fill(G[4], { n: money(Math.max(0, GOAL - saved)) })));
+      gt.appendChild(rich('strong', null, G[2], { s: money(saved), g: money(GOAL) }));
+      gt.appendChild(rich('p', null, G[4], { n: money(Math.max(0, GOAL - saved)) }));
       gt.appendChild(meter(share, 'ok'));
-      gt.appendChild(primary(fill(G[3], { n: money(5000) }), 'goal-move', moveToSavings));
+      gt.appendChild(primary(fill(G[3], { n: moneyText(5000) }), 'goal-move', moveToSavings));
       goal.appendChild(gt);
       gp.appendChild(goal);
       pair.appendChild(gp);
@@ -3906,7 +3935,7 @@
         k.setAttribute('data-tone', x[0]);
         k.setAttribute('data-k', 'isum-' + i);
         k.appendChild(el('span', null, x[1]));
-        k.appendChild(el('strong', null, money(x[2])));
+        k.appendChild(hold('strong', null, money(x[2])));
         tiles.appendChild(k);
       });
       main.appendChild(tiles);
@@ -3978,7 +4007,7 @@
           tr.appendChild(c4);
           var c5 = el('td');
           c5.setAttribute('data-col', 'amount');
-          c5.appendChild(el('span', 'fn-amt', money(v.total)));
+          c5.appendChild(hold('span', 'fn-amt', money(v.total)));
           tr.appendChild(c5);
           var c6 = el('td');
           c6.setAttribute('data-col', 'status');
@@ -4110,7 +4139,7 @@
         var li = el('li');
         var line = el('div');
         line.appendChild(el('span', null, x[0]));
-        line.appendChild(el('b', null, money(x[1])));
+        line.appendChild(hold('b', null, money(x[1])));
         li.appendChild(line);
         li.appendChild(meter(Math.max(0, x[1]) / topV, x[1] < 0 ? 'over' : null));
         li.appendChild(meter(Math.max(0, x[2] || 0) / topV));
@@ -4134,7 +4163,7 @@
       ].forEach(function (x, i) {
         var d = el('div');
         d.appendChild(el('span', null, x[0]));
-        var v = el('b', null, x[1]);
+        var v = hold('b', null, x[1]);
         v.setAttribute('data-k', 'ytd-' + i);
         d.appendChild(v);
         yt.appendChild(d);
@@ -4526,7 +4555,7 @@
           var row = el('div', 'fn-receipt-row');
           if (i === 2) row.setAttribute('data-total', 'true');
           row.appendChild(el('span', null, r[0]));
-          row.appendChild(el('b', null, money(r[1])));
+          row.appendChild(hold('b', null, money(r[1])));
           rc.appendChild(row);
         });
         var qr = el('div', 'fn-qr');
@@ -4663,8 +4692,8 @@
         var tr = el('tr');
         tr.appendChild(el('td', null, l.d));
         tr.appendChild(el('td', null, num(l.q)));
-        tr.appendChild(el('td', null, money(l.p)));
-        tr.appendChild(el('td', null, money(l.q * l.p)));
+        tr.appendChild(hold('td', null, money(l.p)));
+        tr.appendChild(hold('td', null, money(l.q * l.p)));
         tbb.appendChild(tr);
       });
       tb.appendChild(tbb);
@@ -4678,7 +4707,7 @@
         var li = el('li');
         if (i === 2) li.setAttribute('data-total', 'true');
         li.appendChild(el('span', null, r[0]));
-        li.appendChild(el('b', null, money(r[1])));
+        li.appendChild(hold('b', null, money(r[1])));
         sums.appendChild(li);
       });
       doc.appendChild(sums);
@@ -4813,7 +4842,9 @@
       );
       dt2.min = YEAR + '-06-01';
       dt2.max = YEAR + '-11-30';
-      r1.appendChild(field(A.date, dt2, S.errors.date ? U.badDate : null));
+      r1.appendChild(
+        field(A.date, dt2, S.errors.date ? fill(U.badDate, { a: datedYear(0, 1), b: datedYear(NOW, DAYS[NOW]) }) : null)
+      );
       dm.appendChild(r1);
       var payeeIn = input('add-payee', dr.payee, function (v2) {
         keepAdd({ payee: v2 });
@@ -5003,12 +5034,12 @@
           var q2 = parseNum(l.q) || 0;
           var p2 = parseNum(l.p) || 0;
           subT += q2 * p2;
-          if (sumNodes[i]) sumNodes[i].textContent = money(q2 * p2 * rate);
+          if (sumNodes[i]) sumNodes[i].replaceChildren(money(q2 * p2 * rate));
         });
         var vatT = Math.round(subT * VAT * 100) / 100;
-        totalNodes[0].textContent = money(subT * rate);
-        totalNodes[1].textContent = money(vatT * rate);
-        totalNodes[2].textContent = money((subT + vatT) * rate);
+        totalNodes[0].replaceChildren(money(subT * rate));
+        totalNodes[1].replaceChildren(money(vatT * rate));
+        totalNodes[2].replaceChildren(money((subT + vatT) * rate));
       };
       updateSums();
       var create = function (status) {

@@ -127,22 +127,6 @@
           other: '{n} تقييم'
         }
       },
-      days: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
-      months: [
-        'يناير',
-        'فبراير',
-        'مارس',
-        'أبريل',
-        'مايو',
-        'يونيو',
-        'يوليو',
-        'أغسطس',
-        'سبتمبر',
-        'أكتوبر',
-        'نوفمبر',
-        'ديسمبر'
-      ],
-      date: '{day} {d} {month}',
       cities: ['الرياض', 'جدة', 'الدمام', 'مكة المكرمة', 'المدينة المنورة', 'أبها', 'تبوك'],
       colours: ['أبيض', 'رملي', 'زيتي', 'نيلي', 'فحمي', 'طيني'],
       sizes: ['صغير', 'متوسط', 'كبير'],
@@ -646,22 +630,6 @@
           other: '{n} reviews'
         }
       },
-      days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-      months: [
-        'January',
-        'February',
-        'March',
-        'April',
-        'May',
-        'June',
-        'July',
-        'August',
-        'September',
-        'October',
-        'November',
-        'December'
-      ],
-      date: '{day}, {month} {d}',
       cities: ['Riyadh', 'Jeddah', 'Dammam', 'Makkah', 'Madinah', 'Abha', 'Tabuk'],
       colours: ['White', 'Sand', 'Olive', 'Indigo', 'Charcoal', 'Clay'],
       sizes: ['Small', 'Medium', 'Large'],
@@ -2559,14 +2527,30 @@
     function num1(n) {
       return ctx.num(n, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
     }
-    function money(n) {
+    // Amounts: in riyals as the identity writes them (ctx.money: its sign or abbreviation, its digits); after the
+    // footer's currency select, in dirhams or dollars as before. money(n) is a node, moneyText(n) the same as text.
+    function amount(n) {
       var c = S.cur || 0;
       var v = Math.round(n * RATES[c] * 100) / 100;
-      var s =
-        c === 0 && v === Math.round(v)
-          ? ctx.num(v)
-          : ctx.num(v, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      return fill(T.money, { n: s, c: T.currencies[c][0] });
+      var opts = c === 0 && v === Math.round(v) ? undefined : { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+      return { c: c, v: v, opts: opts };
+    }
+    function moneyText(n) {
+      var a = amount(n);
+      if (a.c === 0) return ctx.moneyText(a.v, a.opts);
+      return fill(T.money, { n: ctx.num(a.v, a.opts), c: T.currencies[a.c][0] });
+    }
+    function money(n) {
+      var a = amount(n);
+      return a.c === 0 ? ctx.money(a.v, a.opts) : document.createTextNode(moneyText(n));
+    }
+    // An element holding text and amounts: parts are strings or nodes.
+    function mix(tag, cls, parts) {
+      var n = el(tag, cls);
+      parts.forEach(function (x) {
+        n.appendChild(typeof x === 'string' ? document.createTextNode(x) : x);
+      });
+      return n;
     }
     function listOf(names) {
       return names.join(rtl ? '، ' : ', ');
@@ -2581,7 +2565,7 @@
       return d;
     }
     function dateText(d) {
-      return fill(T.date, { day: T.days[d.getDay()], d: ctx.num(d.getDate()), month: T.months[d.getMonth()] });
+      return ctx.date(d, { weekday: 'long', day: 'numeric', month: 'long' });
     }
     function maskPhone(p) {
       return p.slice(0, 3) + '•••' + p.slice(-4);
@@ -2670,10 +2654,10 @@
       var it = ITEMS[pid];
       var p = el('span', 'st-price');
       if (it.was) p.setAttribute('data-sale', 'true');
-      var now = el('b', null, money(it.price));
+      var now = mix('b', null, [money(it.price)]);
       now.setAttribute('data-price', String(it.price));
       p.appendChild(now);
-      if (it.was) p.appendChild(el('s', null, money(it.was)));
+      if (it.was) p.appendChild(mix('s', null, [money(it.was)]));
       return p;
     }
     function badges(pid) {
@@ -2918,7 +2902,7 @@
       box.setAttribute('data-free', String(free));
       var t = el('span');
       t.appendChild(glyph('truck'));
-      t.appendChild(el('span', null, free ? T.cart.free : fill(T.cart.away, { money: money(FREE - net) })));
+      t.appendChild(mix('span', null, [free ? T.cart.free : ctx.rich(T.cart.away, { money: money(FREE - net) })]));
       box.appendChild(t);
       var m = el('span', 'st-meter');
       m.setAttribute('role', 'progressbar');
@@ -2950,7 +2934,7 @@
           dt.appendChild(x);
         });
         d.appendChild(dt);
-        var dd = el('dd', null, value);
+        var dd = mix('dd', null, [value]);
         d.appendChild(dd);
         dl.appendChild(d);
         return dd;
@@ -2960,7 +2944,7 @@
         row(
           'discount',
           [document.createTextNode(T.cart.discount + ' ('), el('bdi', null, CODE), document.createTextNode(')')],
-          '−' + money(sm.discount)
+          ctx.rich('−{m}', { m: money(sm.discount) })
         ).setAttribute('data-amount', String(sm.discount));
       row('shipping', shipName || T.cart.shipping, sm.shipping ? money(sm.shipping) : T.cart.shipFree);
       if (sm.cod) row('cod', T.checkout.cod, money(sm.cod));
@@ -2968,7 +2952,7 @@
       return dl;
     }
     function vatLine(sm) {
-      var p = el('p', 'st-vat', fill(T.cart.vat, { n: ctx.num(VAT) }) + ': ' + money(sm.vat));
+      var p = mix('p', 'st-vat', [fill(T.cart.vat, { n: ctx.num(VAT) }) + ': ', money(sm.vat)]);
       p.setAttribute('data-vat', String(sm.vat));
       return p;
     }
@@ -3233,8 +3217,8 @@
     function paintNote() {
       noteText.textContent = '';
       var i = S.note % T.notes.length;
-      withCode(fill(T.notes[i], { money: money(FREE), n: ctx.num(i === 1 ? RETURNS : OFF) })).forEach(function (n) {
-        noteText.appendChild(n);
+      withCode(fill(T.notes[i], { n: ctx.num(i === 1 ? RETURNS : OFF) })).forEach(function (n) {
+        noteText.appendChild(n.nodeType === 3 ? ctx.rich(n.textContent, { money: money(FREE) }) : n);
       });
     }
     // The message changes in place (no new drawing).
@@ -3450,7 +3434,7 @@
               nm.appendChild(document.createTextNode(name.slice(at + S.q.trim().length)));
             } else nm.textContent = name;
             tx.appendChild(nm);
-            tx.appendChild(el('small', null, T.cats[ITEMS[o.i].cat][0] + ' · ' + money(ITEMS[o.i].price)));
+            tx.appendChild(mix('small', null, [T.cats[ITEMS[o.i].cat][0] + ' · ', money(ITEMS[o.i].price)]));
             opt.appendChild(tx);
           } else if (o.type === 'cat') {
             opt.appendChild(glyph('tag'));
@@ -3789,7 +3773,7 @@
 
       var perks = el('ul', 'st-perks');
       [
-        ['truck', fill(Hm.perks[0][1], { money: money(FREE) })],
+        ['truck', ctx.rich(Hm.perks[0][1], { money: money(FREE) })],
         ['returns', fill(Hm.perks[1][1], { n: ctx.num(RETURNS) })],
         ['lock', Hm.perks[2][1]],
         ['gift', Hm.perks[3][1]]
@@ -3798,7 +3782,7 @@
         li.appendChild(glyph(x[0]));
         var t = el('span');
         t.appendChild(el('strong', null, Hm.perks[i][0]));
-        t.appendChild(el('small', null, x[1]));
+        t.appendChild(mix('small', null, [x[1]]));
         li.appendChild(t);
         perks.appendChild(li);
       });
@@ -4170,7 +4154,7 @@
         active.forEach(function (a, ai) {
           var chip = el('span', 'st-chip');
           chip.setAttribute('data-chip', a.id);
-          chip.appendChild(el('span', null, a.label));
+          chip.appendChild(mix('span', null, [a.rich || a.label]));
           var x = iconKey('', 'close', fill(F.remove, { name: a.label }), 'chip-' + a.id, function (ev) {
             var shadow = rootOf(ev);
             var next = active[ai + 1] || active[ai - 1];
@@ -4263,7 +4247,8 @@
       if (f.min > 0 || f.max < TOP)
         list.push({
           id: 'price',
-          label: fill(F2.range, { min: money(f.min), max: money(f.max) }),
+          label: fill(F2.range, { min: moneyText(f.min), max: moneyText(f.max) }),
+          rich: ctx.rich(F2.range, { min: money(f.min), max: money(f.max) }),
           clear: function (x) {
             x.min = 0;
             x.max = TOP;
@@ -4383,8 +4368,8 @@
       // The price, with two handles: they move in place, and the list follows when a handle is let go.
       var pg = group(F2.price, 'price');
       var outs = el('div', 'st-range-out');
-      var outMin = el('span', null, money(f.min));
-      var outMax = el('span', null, money(f.max));
+      var outMin = el('span');
+      var outMax = el('span');
       outs.appendChild(outMin);
       outs.appendChild(outMax);
       pg.appendChild(outs);
@@ -4411,10 +4396,12 @@
       function paintRange(a, z) {
         fl.style.insetInlineStart = (a / TOP) * 100 + '%';
         fl.style.inlineSize = ((z - a) / TOP) * 100 + '%';
-        outMin.textContent = money(a);
-        outMax.textContent = money(z);
-        lo.setAttribute('aria-valuetext', money(a));
-        hiR.setAttribute('aria-valuetext', money(z));
+        outMin.textContent = '';
+        outMin.appendChild(money(a));
+        outMax.textContent = '';
+        outMax.appendChild(money(z));
+        lo.setAttribute('aria-valuetext', moneyText(a));
+        hiR.setAttribute('aria-valuetext', moneyText(z));
         lo.setAttribute('data-top', String(a > TOP - 3 * STEP));
       }
       paintRange(f.min, f.max);
@@ -4680,7 +4667,7 @@
       }
       bp.appendChild(prow);
       bp.appendChild(el('small', null, P.vat));
-      bp.appendChild(el('small', null, fill(P.split, { n: ctx.num(SPLIT), money: money(it.price / SPLIT) })));
+      bp.appendChild(mix('small', null, [ctx.rich(P.split, { n: ctx.num(SPLIT), money: money(it.price / SPLIT) })]));
       info.appendChild(bp);
       info.appendChild(el('p', null, nm[1]));
       // Colour and size (sold-out sizes cannot be chosen).
@@ -5119,7 +5106,7 @@
         }, 0);
         var tp2 = el('span', 'st-price');
         tp2.appendChild(el('span', null, Fb.total + ': '));
-        var tb2 = el('b', null, money(sumP));
+        var tb2 = mix('b', null, [money(sumP)]);
         tb2.setAttribute('data-price', String(sumP));
         tp2.appendChild(tb2);
         ftot.appendChild(tp2);
@@ -5176,7 +5163,7 @@
         })
       );
       m.appendChild(el('span', null, T.colours[item.c] + (item.s >= 0 ? ' · ' + T.sizes[item.s] : '')));
-      if (prefix === 'cp') m.appendChild(el('span', null, T.cart.unit + ': ' + money(P2.price)));
+      if (prefix === 'cp') m.appendChild(mix('span', null, [T.cart.unit + ': ', money(P2.price)]));
       var row = el('div', 'st-line-row');
       row.appendChild(
         stepper(
@@ -5199,7 +5186,7 @@
       rm.appendChild(glyph('trash'));
       rm.appendChild(el('span', null, T.cart.remove));
       row.appendChild(rm);
-      var lp = el('b', null, money(P2.price * item.q));
+      var lp = mix('b', null, [money(P2.price * item.q)]);
       lp.setAttribute('data-price', String(P2.price * item.q));
       row.appendChild(lp);
       m.appendChild(row);
@@ -5510,7 +5497,7 @@
           payOpts.appendChild(el('legend', 'st-hide', K.pay.title));
           var kinds = ['card', 'cash', 'split'];
           K.pay.methods.forEach(function (m, i) {
-            var desc = fill(m[1], {
+            var desc = ctx.rich(m[1], {
               money: i === 1 ? money(COD) : money(sums(co.ship, 2).total / SPLIT),
               n: ctx.num(SPLIT)
             });
@@ -5628,7 +5615,7 @@
             x[1].forEach(function (line, li) {
               if (typeof line === 'string') {
                 var sp2 = el('span');
-                if (x[2] === 0 && li === 1) sp2.appendChild(el('bdi', null, line));
+                if (x[2] === 0 && li === 1) sp2.appendChild(ctx.tel(line));
                 else sp2.textContent = rtl ? line : line.replace('، ', ', ');
                 rb2.appendChild(sp2);
               }
@@ -5776,7 +5763,7 @@
           t.appendChild(el('span', null, T.items[item.pid][0] + ' × ' + ctx.num(item.q)));
           t.appendChild(el('small', null, T.colours[item.c] + (item.s >= 0 ? ' · ' + T.sizes[item.s] : '')));
           li.appendChild(t);
-          li.appendChild(el('b', null, money(ITEMS[item.pid].price * item.q)));
+          li.appendChild(mix('b', null, [money(ITEMS[item.pid].price * item.q)]));
           minis.appendChild(li);
         });
         side2.appendChild(minis);
@@ -5804,9 +5791,9 @@
       if (kind) l.appendChild(payArt(kind));
       var t = el('span', 'st-radio-text');
       t.appendChild(el('strong', null, name));
-      t.appendChild(el('small', null, desc));
+      t.appendChild(mix('small', null, [desc]));
       l.appendChild(t);
-      if (price) l.appendChild(el('b', null, price));
+      if (price) l.appendChild(mix('b', null, [price]));
       return l;
     }
 
@@ -5841,7 +5828,7 @@
           var d = el('div');
           d.appendChild(el('dt', null, r[0]));
           var dd = el('dd');
-          dd.appendChild(el('bdi', null, r[1]));
+          dd.appendChild(mix('bdi', null, [r[1]]));
           dd.setAttribute(
             'data-' + r[2],
             r[2] === 'order' ? String(S.last.n) : r[2] === 'amount' ? String(S.last.total) : ''
@@ -6157,7 +6144,7 @@
         var subRow = el('div');
         subRow.setAttribute('data-sum', String(sm3.sub));
         subRow.appendChild(el('span', null, K3.subtotal));
-        subRow.appendChild(el('span', 'st-num', money(sm3.sub)));
+        subRow.appendChild(mix('span', 'st-num', [money(sm3.sub)]));
         cf3.appendChild(subRow);
         cf3.appendChild(el('p', null, K3.note));
         cf3.appendChild(
@@ -6342,7 +6329,7 @@
       } else {
         var sent = el('p');
         sent.appendChild(document.createTextNode(Si.sent + ' '));
-        sent.appendChild(el('bdi', null, si.phone));
+        sent.appendChild(ctx.tel(si.phone));
         sbd.appendChild(sent);
         sbd.appendChild(
           field({

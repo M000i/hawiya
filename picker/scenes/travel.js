@@ -51,14 +51,10 @@
       sep: '، ',
       arrow: '{a} ← {b}',
       range: '{a} – {b}',
-      money: ['{n} ر.س', '{n} د.إ', '{n} دولار'],
+      money: ['{n} د.إ', '{n} دولار'],
       dur: '{h} س {m} د',
-      days: ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
       wk: ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'],
-      months: ['ديسمبر', 'يناير'],
       monthNames: ['ديسمبر', 'يناير'],
-      date: '{w} {n} {m}',
-      short: '{n} {m}',
       monthYear: '{m} {y}',
       forms: {
         trav: ['مسافر واحد', 'مسافران', '{n} مسافرين', '{n} مسافرًا', '{n} مسافر'],
@@ -345,8 +341,7 @@
           ['لا رحلات سابقة', 'تظهر هنا رحلاتك بعد عودتك.']
         ],
         explore: 'استكشف الوجهات',
-        out: ['سجّل الدخول لترى رحلاتك', 'حجوزاتك محفوظة في حسابك.'],
-        past: ['{n} أغسطس', '{n} مايو']
+        out: ['سجّل الدخول لترى رحلاتك', 'حجوزاتك محفوظة في حسابك.']
       },
       trip: {
         title: 'تفاصيل الحجز',
@@ -425,14 +420,10 @@
       sep: ', ',
       arrow: '{a} → {b}',
       range: '{a} – {b}',
-      money: ['SAR {n}', 'AED {n}', 'USD {n}'],
+      money: ['AED {n}', 'USD {n}'],
       dur: '{h}h {m}m',
-      days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
       wk: ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
-      months: ['Dec', 'Jan'],
       monthNames: ['December', 'January'],
-      date: '{w} {n} {m}',
-      short: '{n} {m}',
       monthYear: '{m} {y}',
       forms: {
         trav: ['{n} traveller', '{n} travellers', '{n} travellers', '{n} travellers', '{n} travellers'],
@@ -718,8 +709,7 @@
           ['No past trips', 'Your trips show here after you come back.']
         ],
         explore: 'Explore destinations',
-        out: ['Sign in to see your trips', 'Your bookings are kept in your account.'],
-        past: ['{n} Aug', '{n} May']
+        out: ['Sign in to see your trips', 'Your bookings are kept in your account.']
       },
       trip: {
         title: 'Booking details',
@@ -869,6 +859,7 @@
   var ROWS = 16;
   var EXIT_ROW = 10;
   var NOW = 581; // 9:41, the phone's clock, on the day before 1 December
+  var PAST_MONTHS = [7, 4]; // the months of the past trips (trip.past): August and May 2026
 
   function km(a, b) {
     var r = Math.PI / 180;
@@ -1788,10 +1779,23 @@
       var i = n === 1 ? 0 : n === 2 ? 1 : m >= 3 && m <= 10 ? 2 : m >= 11 && m <= 99 ? 3 : 4;
       return say(forms[i], n);
     }
+    // An amount in the chosen currency: riyals as the identity writes them (ctx.money, a node), dirhams and dollars
+    // in the scene's own words (text). moneyText: always text, for an aria-label.
     function money(sar) {
       var c = S.prefs.cur;
       var v = Math.round(sar * RATES[c]);
-      return fill(T.money[c], { n: ctx.num(v) });
+      return c ? fill(T.money[c - 1], { n: ctx.num(v) }) : ctx.money(v);
+    }
+    function moneyText(sar) {
+      var c = S.prefs.cur;
+      var v = Math.round(sar * RATES[c]);
+      return c ? fill(T.money[c - 1], { n: ctx.num(v) }) : ctx.moneyText(v);
+    }
+    // An element holding text or a node (an amount, a sentence with one: ctx.rich).
+    function holds(tag, cls, content) {
+      var n = el(tag, cls);
+      if (content != null) n.append(content);
+      return n;
     }
     function two(n) {
       return ctx.num(n, { minimumIntegerDigits: 2 });
@@ -1803,13 +1807,24 @@
     function dur(min) {
       return fill(T.dur, { h: ctx.num(Math.floor(min / 60)), m: ctx.num(min % 60) });
     }
+    // A day d days after 1 December 2026, in the identity's calendar and digits (ctx.date).
+    function dayOf(d) {
+      return new Date(2026, 11, 1 + d);
+    }
+    // Arabic names the day and month in full, English in short (Tue, Dec 1).
     function dayText(d) {
-      var month = d < 31 ? 0 : 1;
-      return fill(T.date, { w: T.days[weekday(d)], n: ctx.num(month ? d - 30 : d + 1), m: T.months[month] });
+      var w = rtl ? 'long' : 'short';
+      return ctx.date(dayOf(d), { weekday: w, day: 'numeric', month: w });
     }
     function shortDay(d) {
-      var month = d < 31 ? 0 : 1;
-      return fill(T.short, { n: ctx.num(month ? d - 30 : d + 1), m: T.months[month] });
+      return shortDate(dayOf(d));
+    }
+    function shortDate(date) {
+      return ctx.date(date, { day: 'numeric', month: rtl ? 'long' : 'short' });
+    }
+    // A past trip's day: in August or May 2026.
+    function pastDay(t) {
+      return shortDate(new Date(2026, PAST_MONTHS[t.past], t.pastDay));
     }
     function city(i) {
       return T.cities[i][0];
@@ -1847,7 +1862,7 @@
       var l = el('span', null, text);
       if (id && !quiet) l.id = id;
       m.appendChild(l);
-      if (sub) m.appendChild(el('span', 'ios-cell-sub', sub));
+      if (sub) m.appendChild(holds('span', 'ios-cell-sub', sub));
       return m;
     }
     function caption(text, id) {
@@ -2081,7 +2096,7 @@
     }
     function tripWhen(t) {
       if (t.past !== undefined) {
-        var d = say(T.trips.past[t.past], t.pastDay);
+        var d = pastDay(t);
         return t.kind === 'hotel' ? d + ' · ' + count(T.forms.nights, t.nights) : d;
       }
       if (t.kind === 'hotel')
@@ -2319,7 +2334,7 @@
       var bar = el('div', 'tv-bar');
       var sum = el('div', 'tv-bar-sum');
       sum.appendChild(el('span', null, label));
-      if (value) sum.appendChild(el('strong', null, value));
+      if (value) sum.appendChild(holds('strong', null, value));
       bar.appendChild(sum);
       var b = button('ios-btn', cta, k);
       if (disabled) b.disabled = true;
@@ -2493,7 +2508,7 @@
                 return Math.min(m, nightly(h));
               }, Infinity)
             : cheapest(S.from, c, S.dep);
-        b.appendChild(el('span', 'tv-from', fill(E.fromPrice[S.mode], { p: money(price) })));
+        b.appendChild(holds('span', 'tv-from', ctx.rich(E.fromPrice[S.mode], { p: money(price) })));
         b.addEventListener('click', function () {
           if (Date.now() - dragAt < 400) return;
           if (S.mode === 1)
@@ -2546,7 +2561,7 @@
         if (d.badge === 0) badge.setAttribute('data-tone', 'danger');
         if (d.badge === 2) badge.setAttribute('data-tone', 'success');
         t.appendChild(badge);
-        t.appendChild(el('strong', null, fill(E.dealList[i][0], { n: ctx.num(20), p: money(price) })));
+        t.appendChild(holds('strong', null, ctx.rich(E.dealList[i][0], { n: ctx.num(20), p: money(price) })));
         t.appendChild(el('span', null, E.dealList[i][1]));
         b.appendChild(t);
         b.appendChild(chev());
@@ -2682,7 +2697,7 @@
       var note = el('span', null, cheap ? say(R.left, 3) : R.bag);
       if (cheap) note.setAttribute('data-tone', 'warning');
       foot.appendChild(note);
-      var price = el('span', 'tv-price', money(f.price));
+      var price = holds('span', 'tv-price', money(f.price));
       price.appendChild(el('small', null, R.per));
       foot.appendChild(price);
       b.appendChild(foot);
@@ -2835,7 +2850,7 @@
         dot.setAttribute('aria-hidden', 'true');
         c.appendChild(dot);
         c.appendChild(cellMain(fr[0], say(fr[1], 23)));
-        c.appendChild(el('span', 'ios-cell-value', i ? fill(D.add, { p: money(FARE_ADD[i]) }) : D.included));
+        c.appendChild(holds('span', 'ios-cell-value', i ? ctx.rich(D.add, { p: money(FARE_ADD[i]) }) : D.included));
         c.addEventListener('click', function () {
           pick(i);
         });
@@ -2951,7 +2966,7 @@
       var label =
         fill(X.seat, { s: seat.id }) +
         T.sep +
-        (seat.taken ? X.taken : seat.extra ? fill(X.extra, { p: '+' + money(seat.extra) }) : X.free);
+        (seat.taken ? X.taken : seat.extra ? fill(X.extra, { p: '+' + moneyText(seat.extra) }) : X.free);
       b.setAttribute('aria-label', label);
       if (seat.extra) b.setAttribute('data-extra', 'true');
       if (seat.taken) b.disabled = true;
@@ -3432,15 +3447,19 @@
       var price = el('span', 'tv-hprice');
       var pv = el('span', 'tv-price');
       if (DISCOUNT[h.city]) {
-        var was = el('s', null, money(h.price));
-        was.setAttribute('aria-label', fill(X.was, { p: money(h.price) }));
+        var was = holds('s', null, money(h.price));
+        was.setAttribute('aria-label', fill(X.was, { p: moneyText(h.price) }));
         pv.appendChild(was);
       }
-      pv.appendChild(document.createTextNode(money(nightly(h))));
+      pv.append(money(nightly(h)));
       pv.appendChild(el('small', null, X.night));
       price.appendChild(pv);
       price.appendChild(
-        el('span', null, fill(X.total, { p: money(hotelTotal(h, 0)), nights: count(T.forms.nightsOf, nights()) }))
+        holds(
+          'span',
+          null,
+          ctx.rich(X.total, { p: money(hotelTotal(h, 0)), nights: count(T.forms.nightsOf, nights()) })
+        )
       );
       body.appendChild(price);
       open.appendChild(body);
@@ -3546,7 +3565,7 @@
         });
         c.appendChild(m);
         var side = el('span', 'tv-room-side');
-        var pr = el('span', 'tv-price', money(five(nightly(h) * ROOM_FACTOR[i])));
+        var pr = holds('span', 'tv-price', money(five(nightly(h) * ROOM_FACTOR[i])));
         pr.appendChild(el('small', null, T.hotels.night));
         side.appendChild(pr);
         var on = S.room === i;
@@ -3742,13 +3761,13 @@
         c.appendChild(cellMain(label));
         var v = el('span', 'ios-cell-value');
         if (isLtr) v.appendChild(bdi(value));
-        else v.textContent = value;
+        else v.append(value);
         c.appendChild(v);
         item(info, c);
       }
       if (t.kind === 'flight') {
         row(X.rows[0], T.airlines[t.al][1] + ' ' + t.no, true);
-        row(X.rows[1], t.past !== undefined ? say(T.trips.past[t.past], t.pastDay) : dayText(t.day));
+        row(X.rows[1], t.past !== undefined ? pastDay(t) : dayText(t.day));
         row(X.rows[2], clock(t.dep));
         row(X.rows[3], t.seats.length ? t.seats.join(T.sep) : X.none, !!t.seats.length);
         row(X.rows[4], T.pax.cabins[t.cabin || 0]);
@@ -3826,7 +3845,9 @@
               city(h.city) + ' · ' + ctx.num(h.rate, { minimumFractionDigits: 1 }) + ' ' + scoreWord(h.rate)
             )
           );
-          m.appendChild(el('span', 'ios-cell-sub', money(nightly(h)) + ' ' + T.hotels.night));
+          var sub = holds('span', 'ios-cell-sub', money(nightly(h)));
+          sub.append(' ' + T.hotels.night);
+          m.appendChild(sub);
           open.appendChild(m);
           open.addEventListener('click', function () {
             push({ to: 'hotel', id: h.id }, 'saved-' + h.id, function (s) {
@@ -3854,7 +3875,7 @@
         var c = switchCell(
           w.on,
           route(w.from, w.to),
-          fill(X.now, { p: money(low) }),
+          ctx.rich(X.now, { p: money(low) }),
           'watch-' + i,
           glyph('plane'),
           'info',
@@ -3863,7 +3884,7 @@
           }
         );
         if (drop) {
-          var tag = el('span', 'tv-tag tv-drop', fill(X.dropped, { p: money(drop) }));
+          var tag = holds('span', 'tv-tag tv-drop', ctx.rich(X.dropped, { p: money(drop) }));
           tag.setAttribute('data-tone', 'success');
           c.querySelector('.ios-cell-main').appendChild(tag);
         }
@@ -4226,7 +4247,7 @@
       }
       b.setAttribute('aria-pressed', String(start || end));
       if (fx.day === d) b.setAttribute('data-new', 'true');
-      var label = dayText(d) + (price ? T.sep + money(five(price)) : '') + (cheap ? T.sep + T.dates.cheap : '');
+      var label = dayText(d) + (price ? T.sep + moneyText(five(price)) : '') + (cheap ? T.sep + T.dates.cheap : '');
       b.setAttribute('aria-label', label);
       b.tabIndex = d === focusDay ? 0 : -1;
       b.addEventListener('click', function () {
@@ -4399,7 +4420,7 @@
           sl,
           checkCell(
             label,
-            isFinite(low) ? fill(X.from, { p: money(low) }) : null,
+            isFinite(low) ? ctx.rich(X.from, { p: money(low) }) : null,
             D.stops[i],
             'stop-' + i,
             function () {
@@ -4426,7 +4447,7 @@
           al,
           checkCell(
             a[0],
-            fill(X.from, { p: money(low) }),
+            ctx.rich(X.from, { p: money(low) }),
             D.air[i],
             'air-' + i,
             function () {
@@ -4518,7 +4539,7 @@
           i === 0
             ? fill(m[1], { n: ctx.num(4242, { useGrouping: false }) })
             : i === 2
-              ? fill(m[1], { p: money(five(total / 4)) })
+              ? ctx.rich(m[1], { p: money(five(total / 4)) })
               : i === 3
                 ? fill(m[1], { pts: count(T.forms.points, 12400) })
                 : m[1];
@@ -4541,7 +4562,7 @@
       function row(label, value, strong) {
         var c = el('div', 'ios-cell' + (strong ? ' tv-total-row' : ''));
         c.appendChild(cellMain(label));
-        c.appendChild(el('span', 'ios-cell-value', value));
+        c.appendChild(holds('span', 'ios-cell-value', value));
         item(sl, c);
       }
       if (hotelPay) {
@@ -4564,7 +4585,8 @@
         row(X.rows[3], money(total), true);
       }
       body.appendChild(sl);
-      var payKey = button('ios-btn ios-btn--wide', fill(X.go, { p: money(total) }), 'pay-go');
+      var payKey = button('ios-btn ios-btn--wide', null, 'pay-go');
+      payKey.append(ctx.rich(X.go, { p: money(total) }));
       if (S.paying) busy(payKey, X.paying);
       payKey.addEventListener('click', function () {
         if (S.paying) return;
@@ -4747,7 +4769,7 @@
       var h = el('h3', null, words[0]);
       h.id = 'tv-alert-title';
       box.appendChild(h);
-      var p = el('p', null, t ? fill(words[1], { p: money(t.price), a: ctx.num(5), b: ctx.num(7) }) : words[1]);
+      var p = holds('p', null, t ? ctx.rich(words[1], { p: money(t.price), a: ctx.num(5), b: ctx.num(7) }) : words[1]);
       p.id = 'tv-alert-text';
       box.appendChild(p);
       var keys = el('div', 'ios-alert-actions');
@@ -4804,7 +4826,7 @@
       var d = S.bannerData;
       var text = B[S.bannerKind] || '';
       if (d && (S.bannerKind === 'drop' || S.bannerKind === 'watch'))
-        text = fill(text, {
+        text = ctx.rich(text, {
           route: route(d.from, d.to),
           p: money(
             lowest(
@@ -4820,7 +4842,7 @@
           )
         });
       if (S.bannerKind === 'in') text = fill(text, { name: T.me.first });
-      words.appendChild(el('span', null, text));
+      words.appendChild(holds('span', null, text));
       b.appendChild(words);
       // A tap on the notification puts it away (its own key does what it says).
       b.addEventListener('click', function (e) {

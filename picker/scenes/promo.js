@@ -53,7 +53,6 @@
         [250, 'وفّرتها هذا الأسبوع'],
         [285, 'فاتورة الكهرباء غدًا']
       ],
-      currency: 'ريال',
       phones: ['الشاشة الرئيسية في التطبيق', 'شاشة {name} في التطبيق'],
       app: {
         hello: ['مساء الخير', 'سارة', 'س'],
@@ -93,11 +92,10 @@
         shared: 'مشترك مع العائلة',
         family: ['س', 'م'],
         newGoal: 'هدف جديد',
-        lock: { day: 'الأحد', date: 30, month: 'نوفمبر', format: '{day}، {d} {month}' },
         notes: [
           ['الآن', 'قاربت حد المطاعم', 'صرفت {n} من ميزانية المطاعم والمقاهي هذا الشهر.', 0.8, 'percent'],
-          ['قبل ساعة', 'فاتورة الكهرباء غدًا', 'المبلغ المستحق {n} ريال. ادفعها اليوم لتتجنّب التأخير.', 285, 'count'],
-          ['أمس', 'أحسنت!', 'أضفت {n} ريال إلى هدف سفرة الصيف.', 250, 'count']
+          ['قبل ساعة', 'فاتورة الكهرباء غدًا', 'المبلغ المستحق {n}. ادفعها اليوم لتتجنّب التأخير.', 285, 'count'],
+          ['أمس', 'أحسنت!', 'أضفت {n} إلى هدف سفرة الصيف.', 250, 'count']
         ],
         total: 'مصروف أكتوبر',
         totalValue: 4150,
@@ -177,10 +175,10 @@
         periods: ['شهري', 'سنوي'],
         save: 'وفّر {n}',
         saving: 0.25,
-        unit: 'ريال / شهريًا',
+        unit: '/ شهريًا',
         free: 'مجانية دائمًا',
         monthly: 'تُدفع شهريًا، وتلغيها متى شئت',
-        yearly: 'المجموع السنوي {n} ريال',
+        yearly: 'المجموع السنوي {n}',
         popular: 'الأكثر اختيارًا',
         trial: 7,
         plans: [
@@ -227,7 +225,7 @@
         sending: 'جارٍ الإرسال…',
         note: 'رسالة واحدة فقط، ولا نشارك بياناتك مع أحد.',
         empty: 'اكتب رقم جوالك أو بريدك أولًا.',
-        invalid: 'اكتبه مثل 0512345678 أو name@example.com',
+        invalid: 'اكتبه مثل {tel} أو name@example.com',
         sms: 'أرسلنا الرابط في رسالة نصية إلى {to}.',
         mail: 'أرسلنا الرابط إلى بريدك {to}.',
         again: 'أرسله إلى رقم آخر'
@@ -274,7 +272,6 @@
         [250, 'saved this week'],
         [285, 'electricity bill tomorrow']
       ],
-      currency: 'SAR',
       phones: ['The app’s home screen', 'The {name} screen in the app'],
       app: {
         hello: ['Good evening', 'Sara', 'S'],
@@ -314,11 +311,10 @@
         shared: 'Shared with family',
         family: ['S', 'M'],
         newGoal: 'New goal',
-        lock: { day: 'Sunday', date: 30, month: 'November', format: '{day}, {month} {d}' },
         notes: [
           ['now', 'Close to your dining limit', 'You have spent {n} of your dining budget this month.', 0.8, 'percent'],
-          ['1h ago', 'Electricity bill tomorrow', '{n} SAR is due. Pay today to avoid a late fee.', 285, 'count'],
-          ['Yesterday', 'Nice work!', 'You added {n} SAR to your summer trip.', 250, 'count']
+          ['1h ago', 'Electricity bill tomorrow', '{n} is due. Pay today to avoid a late fee.', 285, 'count'],
+          ['Yesterday', 'Nice work!', 'You added {n} to your summer trip.', 250, 'count']
         ],
         total: 'October spending',
         totalValue: 4150,
@@ -416,10 +412,10 @@
         periods: ['Monthly', 'Yearly'],
         save: 'Save {n}',
         saving: 0.25,
-        unit: 'SAR / month',
+        unit: '/ month',
         free: 'Free forever',
         monthly: 'Billed monthly, cancel any time',
-        yearly: '{n} SAR billed yearly',
+        yearly: '{n} billed yearly',
         popular: 'Most chosen',
         trial: 7,
         plans: [
@@ -474,7 +470,7 @@
         sending: 'Sending…',
         note: 'One message only, and we never share your details.',
         empty: 'Type your mobile number or email first.',
-        invalid: 'Write it like 0512345678 or name@example.com',
+        invalid: 'Write it like {tel} or name@example.com',
         sms: 'We texted the link to {to}.',
         mail: 'We sent the link to {to}.',
         again: 'Send it to another number'
@@ -512,6 +508,8 @@
   var LANGS = ['ar', 'en'];
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   var MOBILE = /^(?:\+966|00966|966|0)?(5\d{8})$/;
+  // The day on the app's lock screen (a Sunday in November; the year is not shown), in the identity's calendar.
+  var LOCK_DAY = new Date(2025, 10, 30);
   // The identity's own icons where they have the meaning; line drawings of the scene for the rest.
   var MEANINGS = { home: 1, bell: 1, user: 1, check: 1, plus: 1, play: 1, close: 1, menu: 1, arrow: 1, chevron: 1 };
   var GLYPHS = {
@@ -931,7 +929,7 @@
     '.pm-plan p { margin: 0; color: var(--color-muted-text); font-size: var(--sc-small); }',
     '.pm-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); }',
     '.pm-price strong { font-family: var(--font-numerals); font-size: calc(var(--sc-h1) * 1.15); line-height: 1.1; font-variant-numeric: tabular-nums; }',
-    '.pm-price span, .pm-billed { color: var(--color-muted-text); font-size: var(--sc-small); }',
+    '.pm-price > span, .pm-billed { color: var(--color-muted-text); font-size: var(--sc-small); }',
     '.pm-price .pm-old { text-decoration: line-through; font-variant-numeric: tabular-nums; }',
     '.pm-plan ul { display: grid; gap: var(--space-2); align-content: start; margin: 0; padding: 0; list-style: none; font-size: var(--sc-small); }',
     '.pm-plan li { display: flex; align-items: center; gap: var(--space-2); }',
@@ -1047,7 +1045,8 @@
     '.pa-balance { display: grid; gap: 8px; padding: 18px; border-radius: 26px; color: var(--color-on-primary); background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); box-shadow: 0 14px 30px -16px var(--color-primary); }',
     '.pa-balance > span:first-child { font-size: 14px; opacity: 0.9; }',
     '.pa-big { font-family: var(--font-numerals); font-size: 38px; font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; }',
-    '.pa-big small { margin-inline-start: 6px; font-size: 16px; font-weight: 600; }',
+    // The unit of a big amount (ctx.money) stays small beside the number.
+    '.pa-big .hw-riyal, .pa-big .hw-money-u { font-size: 16px; font-weight: 600; }',
     '.pa-meter { display: block; block-size: 8px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, currentColor 20%, transparent); }',
     '.pa-meter > span { display: block; block-size: 100%; border-radius: inherit; background: currentColor; }',
     '.pa-row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }',
@@ -1372,9 +1371,10 @@
       c.appendChild(icon(g));
       return c;
     }
+    // A big amount in the identity's currency (ctx.money): the unit small beside the number.
     function amount(n) {
-      var a = el('strong', 'pa-big', money(n));
-      a.appendChild(el('small', null, T.currency));
+      var a = el('strong', 'pa-big');
+      a.appendChild(ctx.money(n));
       return a;
     }
 
@@ -1492,7 +1492,9 @@
         card.appendChild(ring(g[1] / g[2]));
         var main = el('span');
         main.appendChild(el('strong', null, g[0]));
-        main.appendChild(el('span', 'pa-amounts', money(g[1]) + ' / ' + money(g[2]) + ' ' + T.currency));
+        var am = el('span', 'pa-amounts', money(g[1]) + ' / ');
+        am.appendChild(ctx.money(g[2]));
+        main.appendChild(am);
         main.appendChild(el('small', null, fill(A.monthsLeft, { n: money(g[4]) })));
         if (i === 2) {
           var sh = el('span', 'pa-shared');
@@ -1519,9 +1521,7 @@
     function alertsScreen() {
       var s = shell('pa-lock', 3);
       var clock = el('div', 'pa-clock');
-      clock.appendChild(
-        el('span', null, fill(A.lock.format, { day: A.lock.day, d: money(A.lock.date), month: A.lock.month }))
-      );
+      clock.appendChild(el('span', null, ctx.date(LOCK_DAY, { weekday: 'long', day: 'numeric', month: 'long' })));
       clock.appendChild(el('strong', null, money(9) + ':' + money(41)));
       s.appendChild(clock);
       var notes = el('div', 'pa-notes');
@@ -1536,7 +1536,9 @@
         top.appendChild(el('span', null, n[0]));
         main.appendChild(top);
         main.appendChild(el('strong', null, n[1]));
-        main.appendChild(el('span', null, fill(n[2], { n: n[4] === 'percent' ? pct(n[3]) : money(n[3]) })));
+        var line = el('span');
+        line.appendChild(ctx.rich(n[2], { n: n[4] === 'percent' ? pct(n[3]) : ctx.money(n[3]) }));
+        main.appendChild(line);
         note.appendChild(main);
         notes.appendChild(note);
       });
@@ -1712,7 +1714,9 @@
       ci.appendChild(i ? ctx.icon('bell') : glyph('up'));
       chip.appendChild(ci);
       var ct = el('span');
-      ct.appendChild(el('strong', null, (i ? '' : '+') + money(c[0]) + ' ' + T.currency));
+      var sum = el('strong');
+      sum.appendChild(ctx.money(c[0], i ? undefined : { signDisplay: 'exceptZero' }));
+      ct.appendChild(sum);
       ct.appendChild(el('small', null, c[1]));
       chip.appendChild(ct);
       art.appendChild(chip);
@@ -2001,13 +2005,15 @@
       plan.appendChild(el('p', null, p[2]));
       var pr = el('div', 'pm-price');
       var monthly = S.yearly ? Math.round(p[1] * (1 - P.saving)) : p[1];
-      pr.appendChild(el('strong', null, ctx.num(monthly)));
+      var now = el('strong');
+      now.appendChild(ctx.money(monthly));
+      pr.appendChild(now);
       if (S.yearly && p[1]) pr.appendChild(el('span', 'pm-old', ctx.num(p[1])));
       pr.appendChild(el('span', null, P.unit));
       plan.appendChild(pr);
-      plan.appendChild(
-        el('span', 'pm-billed', !p[1] ? P.free : S.yearly ? fill(P.yearly, { n: ctx.num(monthly * 12) }) : P.monthly)
-      );
+      var billed = el('span', 'pm-billed');
+      billed.append(!p[1] ? P.free : S.yearly ? ctx.rich(P.yearly, { n: ctx.money(monthly * 12) }) : P.monthly);
+      plan.appendChild(billed);
       var ul = el('ul');
       p[3].forEach(function (f) {
         var li = el('li');
@@ -2079,7 +2085,7 @@
         return {
           status: 'sending',
           kind: 'sms',
-          to: '0' + m[1].slice(0, 2) + ' ' + m[1].slice(2, 5) + ' ' + m[1].slice(5)
+          to: '0' + m[1]
         };
       return { status: 'invalid' };
     }
@@ -2105,7 +2111,8 @@
       var parts = (L.kind === 'mail' ? Fi.mail : Fi.sms).split('{to}');
       var mt = el('span');
       mt.appendChild(document.createTextNode(parts[0]));
-      var to = el('bdi', null, L.to);
+      // A mobile number as the identity writes it (ctx.tel, left to right); an email as typed.
+      var to = L.kind === 'sms' ? ctx.tel(L.to) : el('bdi', null, L.to);
       to.setAttribute('dir', 'ltr');
       mt.appendChild(to);
       mt.appendChild(document.createTextNode(parts[1] || ''));
@@ -2164,7 +2171,9 @@
         err.setAttribute('role', 'alert');
         err.setAttribute('data-tone', 'danger');
         err.appendChild(ctx.icon('close'));
-        err.appendChild(el('span', null, Fi[L.status]));
+        var why = el('span');
+        why.appendChild(ctx.rich(Fi[L.status], { tel: ctx.tel('0512345678') }));
+        err.appendChild(why);
         send.appendChild(err);
       }
       send.appendChild(el('small', null, Fi.note));

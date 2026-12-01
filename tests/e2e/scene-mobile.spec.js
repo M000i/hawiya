@@ -23,6 +23,7 @@ const mobile = (() => {
 })();
 const AR = mobile.text.ar;
 const EN = mobile.text.en;
+const locale = require('../../picker/js/core/locale.js');
 
 function watchErrors(page) {
   const errors = [];
@@ -342,6 +343,20 @@ test('Alerts and Account: reading alerts, the count on the tab, switches, the pu
   await expect(cur(page, '.ios-nav-title')).toHaveText(AR.profile.title);
   await k(page, 'me-name').fill('نورة');
   await expect(cur(page, '.mb-hero strong')).toHaveText('نورة');
+  // The number in the profile is written as the identity's locale says (+966 and Western digits, then 05… in
+  // Eastern Arabic digits with the classic locale).
+  await expect(cur(page, '.hw-tel')).toHaveText(locale.phone('0551234567', 'ar', 'latn', 'intl'));
+  await page.evaluate(() =>
+    window.Hawiya.state.change((c) => {
+      c.selections.locale = { template: 'locale-sa-classic' };
+    })
+  );
+  await expect(cur(page, '.hw-tel')).toHaveText(locale.phone('0551234567', 'ar', 'arab', 'local'));
+  await page.evaluate(() =>
+    window.Hawiya.state.change((c) => {
+      c.selections.locale = { template: 'locale-sa-modern' };
+    })
+  );
   await k(page, 'back').click();
   await expect(k(page, 'profile')).toContainText('نورة');
   // Alerts: the bell on Home opens them; a tap reads one; «Unread» filters; «Mark all as read».
@@ -408,7 +423,7 @@ test('signing out plays the first run in the same phone: slides, a checked numbe
   await k(page, 'ob-send').click();
   await expect(k(page, 'ob-send')).toContainText(O.phone[6]);
   await expect(title).toHaveText(O.code[0]);
-  await expect(cur(page, '.mb-run-body bdi')).toHaveText('+966 512345678');
+  await expect(cur(page, '.mb-run-body .hw-tel')).toHaveText(locale.phone('512345678', 'ar', 'latn', 'intl'));
   await expect(cur(page, '.mb-run-foot')).toContainText(O.code[5]);
   expect(await focused(page)).toBe('code-0');
   // Box by box: the focus moves on; Backspace in an empty box goes back.

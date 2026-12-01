@@ -46,6 +46,17 @@ async function open(page, width = 1440, height = 900) {
   await page.locator('[data-preview-lang="ar"]').click();
 }
 const k = (page, key) => page.locator(`#preview [data-k="${key}"]`);
+// A day as the scene writes it (ctx.date: core/locale.js in the page, so the browser's own calendars).
+const dayIn = (page, day, numerals, calendar) =>
+  page.evaluate(
+    ([d, nu, ca]) =>
+      window.Hawiya.locale.date(new Date(2026, 11, d), 'ar', nu, ca, {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long'
+      }),
+    [day, numerals, calendar]
+  );
 const scene = (page, css) => page.locator(`#preview .scene ${css}`);
 // The page on screen (for half a second after a push or a pop, the page that leaves is still drawn under it).
 const cur = (page, css) => page.locator(`#preview .tv-page:not(.tv-leave) ${css}`);
@@ -178,8 +189,23 @@ test('the search card: the swap key, a date range in the calendar sheet, the tra
   await k(page, 'dates-apply').click();
   await expect(sheet).toHaveCount(0);
   expect(await focused(page)).toBe('field-dep');
-  await expect(k(page, 'field-dep')).toContainText(`${AR.days[5]} 25 ${AR.months[0]}`);
-  await expect(k(page, 'field-ret')).toContainText(`${AR.days[1]} 28 ${AR.months[0]}`);
+  await expect(k(page, 'field-dep')).toContainText(await dayIn(page, 25, 'latn', 'gregory'));
+  await expect(k(page, 'field-ret')).toContainText(await dayIn(page, 28, 'latn', 'gregory'));
+  expect(await dayIn(page, 25, 'latn', 'gregory')).toContain('25 ديسمبر');
+  // The days follow the identity's calendar: the classic locale writes them in the Hijri one, in Eastern digits.
+  await page.evaluate(() =>
+    window.Hawiya.state.change((c) => {
+      c.selections.locale = { template: 'locale-sa-classic' };
+    })
+  );
+  await expect(k(page, 'field-dep')).toContainText(await dayIn(page, 25, 'arab', 'islamic-umalqura'));
+  await expect(k(page, 'field-dep')).not.toContainText('ديسمبر');
+  await page.evaluate(() =>
+    window.Hawiya.state.change((c) => {
+      c.selections.locale = { template: 'locale-sa-modern' };
+    })
+  );
+  await expect(k(page, 'field-dep')).toContainText(await dayIn(page, 25, 'latn', 'gregory'));
   // One way: the return goes; Esc closes the sheet and gives the focus back.
   await k(page, 'field-ret').click();
   await k(page, 'trip-type-1').click();
@@ -533,7 +559,11 @@ test('what the user did survives a new identity and a language switch; English r
   await page.locator('[data-preview-lang="en"]').click();
   await expect(cur(page, '.ios-nav-title')).toContainText(route(EN, 3, 0));
   await expect(k(page, 'sort-1')).toHaveText(EN.results.sorts[1]);
-  await expect(cur(page, '.tv-flight .tv-price').first()).toContainText('SAR');
+  // Riyals in the identity's currency: the riyal sign, named for a screen reader.
+  await expect(cur(page, '.tv-flight .tv-price').first().locator('svg.hw-riyal')).toHaveAttribute(
+    'aria-label',
+    'Saudi riyal'
+  );
   await k(page, 'back').click();
   await expect(cur(page, '.ios-large')).toHaveText(EN.explore.title);
   await expect(k(page, 'field-pax')).toContainText(`1 traveller${EN.sep}${EN.pax.cabins[0]}`);

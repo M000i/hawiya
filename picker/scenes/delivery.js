@@ -419,7 +419,6 @@
       close: 'إغلاق',
       back: 'رجوع',
       join: '، ',
-      money: '{n} ر.س',
       free: 'مجانًا',
       minutes: '{a}–{b} د',
       km: '{n} كم',
@@ -768,7 +767,6 @@
       close: 'Close',
       back: 'Back',
       join: ', ',
-      money: 'SAR {n}',
       free: 'Free',
       minutes: '{a}–{b} min',
       km: '{n} km',
@@ -2012,7 +2010,8 @@
     '.dl-facts > div { display: grid; justify-items: center; gap: 1px; padding-inline: 4px; text-align: center; }',
     '.dl-facts > div + div { border-inline-start: 0.5px solid var(--color-border); }',
     '.dl-facts strong { display: inline-flex; align-items: center; gap: 3px; font-size: 15px; }',
-    '.dl-facts span { font-size: 12px; color: var(--color-muted-text); overflow-wrap: anywhere; }',
+    // (not the number of an amount: it keeps the size and color of the line that holds it)
+    '.dl-facts span:not(.hw-money-n) { font-size: 12px; color: var(--color-muted-text); overflow-wrap: anywhere; }',
     '.dl-facts .dl-glyph { inline-size: 14px; block-size: 14px; }',
     // Sticky inside a scroller is measured from its padding (the status bar's height): 52 more is under the nav.
     '.dl-secs { position: sticky; z-index: 5; inset-block-start: 52px; display: flex; gap: 4px; padding: 6px 16px 8px; background: var(--color-background); box-shadow: 0 6px 10px -10px color-mix(in srgb, var(--color-neutral-950) 50%, transparent); }',
@@ -2392,12 +2391,25 @@
     function num(n, o) {
       return ctx.num(n, o);
     }
-    function amount(n) {
+    // An amount in the identity's currency (ctx.money, a node), halalas shown only when there are some;
+    // priceText is the same as text, for an aria-label.
+    function cents(n) {
       var r = Math.round(n * 100) / 100;
-      return num(r, { minimumFractionDigits: r % 1 ? 2 : 0, maximumFractionDigits: 2 });
+      return [r, { minimumFractionDigits: r % 1 ? 2 : 0, maximumFractionDigits: 2 }];
     }
     function price(n) {
-      return fill(T.money, { n: amount(n) });
+      var c = cents(n);
+      return ctx.money(c[0], c[1]);
+    }
+    function priceText(n) {
+      var c = cents(n);
+      return ctx.moneyText(c[0], c[1]);
+    }
+    // An element holding text or a node (an amount, a sentence with one: ctx.rich).
+    function holds(tag, cls, content) {
+      var n = el(tag, cls);
+      if (content != null) n.append(content);
+      return n;
     }
     function round(ic, label, k, onClick) {
       var b = button('ios-round', null, k);
@@ -2449,7 +2461,7 @@
       var l = el('span', null, text);
       if (id) l.id = id;
       m.appendChild(l);
-      if (sub) m.appendChild(el('span', 'ios-cell-sub', sub));
+      if (sub) m.appendChild(holds('span', 'ios-cell-sub', sub));
       return m;
     }
     function switchCell(on, label, sub, k, ic, tone, onFlip) {
@@ -2535,7 +2547,7 @@
       return fill(T.minutes, { a: num(RESTS[ri].time[0]), b: num(RESTS[ri].time[1]) });
     }
     function feeText(ri) {
-      return RESTS[ri].fee ? fill(T.fee, { n: price(RESTS[ri].fee) }) : T.tags[2];
+      return RESTS[ri].fee ? ctx.rich(T.fee, { n: price(RESTS[ri].fee) }) : T.tags[2];
     }
     function meta(ri, full) {
       var m = el('span', 'dl-meta');
@@ -2545,7 +2557,7 @@
       m.appendChild(el('span', null, '·'));
       m.appendChild(el('span', null, minutes(ri)));
       m.appendChild(el('span', null, '·'));
-      m.appendChild(el('span', RESTS[ri].fee ? null : 'dl-free', feeText(ri)));
+      m.appendChild(holds('span', RESTS[ri].fee ? null : 'dl-free', feeText(ri)));
       return m;
     }
     function dishName(ri, di) {
@@ -2584,7 +2596,7 @@
     }
     function paySub(i) {
       if (i === 0) return fill(T.pays[0][1], { n: num(CARD, { useGrouping: false }) });
-      if (i === 2) return fill(T.pays[2][1], { n: price(CREDIT) });
+      if (i === 2) return ctx.rich(T.pays[2][1], { n: price(CREDIT) });
       return T.pays[i][1];
     }
     function orderNo(id) {
@@ -3526,7 +3538,7 @@
           var b = button('ios-cell dl-hit', null, 'hit-dish-' + x[0] + '-' + x[1]);
           b.appendChild(art(MENUS[x[0]][x[1]][3], RESTS[x[0]].tone));
           b.appendChild(cellMain(dishName(x[0], x[1]), T.rests[x[0]][0]));
-          b.appendChild(el('span', 'ios-cell-value dl-num', price(MENUS[x[0]][x[1]][2])));
+          b.appendChild(holds('span', 'ios-cell-value dl-num', price(MENUS[x[0]][x[1]][2])));
           b.addEventListener('click', function (e) {
             openRest(x[0], e, x[1]);
           });
@@ -3591,7 +3603,10 @@
       [
         [rating(ri), fill(T.reviews, { n: num(r.count) })],
         [el('strong', null, minutes(ri)), T.rest.facts[1]],
-        [el('strong', r.fee ? null : 'dl-free', r.fee ? price(r.fee) : T.free), fill(T.rest.min, { n: price(r.min) })]
+        [
+          holds('strong', r.fee ? null : 'dl-free', r.fee ? price(r.fee) : T.free),
+          ctx.rich(T.rest.min, { n: price(r.min) })
+        ]
       ].forEach(function (f) {
         var d = el('div');
         var s = f[0];
@@ -3601,7 +3616,7 @@
           s = w;
         }
         d.appendChild(s);
-        d.appendChild(el('span', null, f[1]));
+        d.appendChild(holds('span', null, f[1]));
         facts.appendChild(d);
       });
       headBox.appendChild(facts);
@@ -3711,7 +3726,9 @@
       var tx = el('span', 'dl-dish-text');
       tx.appendChild(el('span', 'dl-dish-name', t[0]));
       tx.appendChild(el('span', 'dl-dish-desc', t[1]));
-      tx.appendChild(el('span', 'dl-dish-price', d[1] >= 0 ? fill(T.rest.from, { n: price(d[2]) }) : price(d[2])));
+      tx.appendChild(
+        holds('span', 'dl-dish-price', d[1] >= 0 ? ctx.rich(T.rest.from, { n: price(d[2]) }) : price(d[2]))
+      );
       open.appendChild(tx);
       open.appendChild(art(d[3], RESTS[ri].tone));
       open.addEventListener('click', function (e) {
@@ -3806,7 +3823,7 @@
         m.appendChild(el('strong', null, dishName(ri, l.dish)));
         var o = optsText(ri, l);
         if (o) m.appendChild(el('span', null, o));
-        m.appendChild(el('b', null, price(unitPrice(ri, l) * l.qty)));
+        m.appendChild(holds('b', null, price(unitPrice(ri, l) * l.qty)));
         c.appendChild(m);
         var side = el('div', 'dl-line-side');
         side.appendChild(stepper(l, true));
@@ -3840,7 +3857,7 @@
         var code = el('strong');
         code.appendChild(el('bdi', null, CODE));
         on.appendChild(code);
-        on.appendChild(el('span', null, fill(T.cart.promo[3], { n: price(b.off) })));
+        on.appendChild(holds('span', null, ctx.rich(T.cart.promo[3], { n: price(b.off) })));
         pr.appendChild(on);
         var rm = button('ios-btn ios-btn--tinted', T.cart.promo[5], 'promo-remove');
         rm.addEventListener('click', function () {
@@ -3897,7 +3914,8 @@
       seg.setAttribute('role', 'radiogroup');
       seg.setAttribute('aria-labelledby', 'dl-tip-label');
       var tipKeys = TIPS.map(function (v, i) {
-        var tb = button(null, i ? price(v) : T.cart.tip[2], 'tip-' + i);
+        var tb = button(null, i ? null : T.cart.tip[2], 'tip-' + i);
+        if (i) tb.appendChild(price(v));
         tb.addEventListener('click', function () {
           pickTip(i);
         });
@@ -3955,20 +3973,20 @@
         var li = el('li');
         if (row[2]) li.setAttribute('data-' + row[2], '');
         li.appendChild(el('span', null, row[0]));
-        li.appendChild(el('span', null, row[1]));
+        li.appendChild(holds('span', null, row[1]));
         sum.appendChild(li);
       });
       sc.appendChild(sum);
-      sc.appendChild(el('p', 'ios-foot', fill(T.cart.summary[6], { n: price(b.vat) })));
+      sc.appendChild(holds('p', 'ios-foot', ctx.rich(T.cart.summary[6], { n: price(b.vat) })));
       var short = RESTS[ri].min - b.sub;
-      if (short > 0) sc.appendChild(el('p', 'dl-min', fill(T.cart.min, { n: price(short) })));
+      if (short > 0) sc.appendChild(holds('p', 'dl-min', ctx.rich(T.cart.min, { n: price(short) })));
 
       var bar = el('div', 'dl-checkout');
       var go2 = button('ios-btn dl-cta', null, 'place');
       if (S.placing) busy(go2, T.cart.placing);
       else {
         go2.appendChild(el('span', null, T.cart.place));
-        go2.appendChild(el('span', null, price(b.total)));
+        go2.appendChild(holds('span', null, price(b.total)));
         if (short > 0) go2.disabled = true;
       }
       go2.addEventListener('click', place);
@@ -4176,13 +4194,13 @@
         o.lines.forEach(function (l) {
           var d = el('div', 'dl-detail');
           d.appendChild(el('span', null, num(l.qty) + '× ' + dishName(o.rest, l.dish)));
-          d.appendChild(el('span', null, price(unitPrice(o.rest, l) * l.qty)));
+          d.appendChild(holds('span', null, price(unitPrice(o.rest, l) * l.qty)));
           li.appendChild(d);
         });
         var tot = el('div', 'dl-detail');
         tot.setAttribute('data-total', '');
         tot.appendChild(el('span', null, T.cart.summary[5]));
-        tot.appendChild(el('span', null, price(b.total)));
+        tot.appendChild(holds('span', null, price(b.total)));
         li.appendChild(tot);
         var paid = el('div', 'dl-detail');
         paid.appendChild(el('span', null, fill(T.track.paid, { name: T.pays[o.pay][0] })));
@@ -4256,7 +4274,7 @@
         tx.appendChild(el('strong', null, T.rests[x.rest][0]));
         tx.appendChild(el('span', null, T.orders.days[x.day] + ' · ' + orderNo(x.id)));
         top.appendChild(tx);
-        top.appendChild(el('span', 'dl-order-total', price(b.total)));
+        top.appendChild(holds('span', 'dl-order-total', price(b.total)));
         card.appendChild(top);
         card.appendChild(el('p', 'dl-order-items', linesText(x.rest, x.lines)));
         var keys = el('div', 'dl-order-keys');
@@ -4356,7 +4374,7 @@
         var c = button('ios-cell', null, r[5]);
         c.appendChild(tile(r[2], r[3]));
         c.appendChild(cellMain(r[0]));
-        c.appendChild(el('span', 'ios-cell-value', r[1]));
+        c.appendChild(holds('span', 'ios-cell-value', r[1]));
         if (r[4]) {
           c.setAttribute('aria-haspopup', 'dialog');
           c.appendChild(chev());
@@ -4472,7 +4490,7 @@
       h.id = 'dl-dish-title';
       info.appendChild(h);
       info.appendChild(el('p', null, t[1]));
-      info.appendChild(el('span', 'dl-dish-price', price(d[2])));
+      info.appendChild(holds('span', 'dl-dish-price', price(d[2])));
       body.appendChild(info);
       var line = { dish: sh.dish, size: sh.size, extras: [], qty: sh.qty, note: sh.note };
       sh.extras.forEach(function (on, i) {
@@ -4499,7 +4517,7 @@
             b.appendChild(m);
             b.appendChild(cellMain(label));
             var add = OPTS[kind].sizes[i];
-            if (add) b.appendChild(el('span', 'dl-opt-price', fill(T.dish.plus, { n: price(add) })));
+            if (add) b.appendChild(holds('span', 'dl-opt-price', ctx.rich(T.dish.plus, { n: price(add) })));
             b.addEventListener('click', function () {
               pickSize(i);
             });
@@ -4536,7 +4554,7 @@
           b.appendChild(m);
           b.appendChild(cellMain(label));
           var c = OPTS[kind].extras[i];
-          b.appendChild(el('span', 'dl-opt-price', c ? fill(T.dish.plus, { n: price(c) }) : T.free));
+          b.appendChild(holds('span', 'dl-opt-price', c ? ctx.rich(T.dish.plus, { n: price(c) }) : T.free));
           b.addEventListener('click', function () {
             go(function (s) {
               s.sheet.extras[i] = !s.sheet.extras[i];
@@ -4593,7 +4611,7 @@
       foot.appendChild(st);
       var add = button('ios-btn dl-cta', null, 'dish-add');
       add.appendChild(el('span', null, T.dish.add));
-      var total = el('span', null, price(unitPrice(ri, line) * sh.qty));
+      var total = holds('span', null, price(unitPrice(ri, line) * sh.qty));
       total.setAttribute('data-total', '');
       add.appendChild(total);
       add.addEventListener('click', function () {
@@ -5166,8 +5184,11 @@
         c.setAttribute('aria-hidden', 'true');
         cb.appendChild(c);
         cb.appendChild(el('span', null, T.cartbar[0]));
-        cb.appendChild(el('span', null, price(b.sub)));
-        cb.setAttribute('aria-label', T.cartbar[0] + ', ' + fill(T.cartbar[1], { n: num(n) }) + ', ' + price(b.sub));
+        cb.appendChild(holds('span', null, price(b.sub)));
+        cb.setAttribute(
+          'aria-label',
+          T.cartbar[0] + ', ' + fill(T.cartbar[1], { n: num(n) }) + ', ' + priceText(b.sub)
+        );
         cb.addEventListener('click', function (e) {
           push({ to: 'cart' }, opener(e));
         });
