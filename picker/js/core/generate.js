@@ -522,6 +522,35 @@
     return out;
   }
 
+  /* Motion (add-ons batch 1): only for an identity that carries extensions.motionSpec (identities made before it have
+     none, and their files stay byte for byte the same). Durations, easings and the largest movement; under
+     prefers-reduced-motion every duration and the movement become 0. */
+  var MOTION_DURATIONS = ['fast', 'base', 'slow'];
+  var MOTION_EASINGS = ['standard', 'enter', 'exit'];
+  function bezier(v) {
+    return 'cubic-bezier(' + v.join(', ') + ')';
+  }
+  function motionPairs(id) {
+    var m = id.extensions.motionSpec;
+    if (!m) return [];
+    var out = [{ comment: 'motion (' + id.extensions.motion + '): durations, easings, the largest movement; 0 under reduced motion' }];
+    MOTION_DURATIONS.forEach(function (k) {
+      out.push(['--motion-duration-' + k, m.duration[k] + 'ms']);
+    });
+    MOTION_EASINGS.forEach(function (k) {
+      out.push(['--motion-ease-' + k, bezier(m.easing[k])]);
+    });
+    out.push(['--motion-distance', m.distance + 'px']);
+    return out;
+  }
+  function motionStillPairs(id) {
+    if (!id.extensions.motionSpec) return [];
+    return MOTION_DURATIONS.map(function (k) {
+      return ['--motion-duration-' + k, '0ms'];
+    }).concat([['--motion-distance', '0px']]);
+  }
+  var REDUCED_MEDIA = '@media (prefers-reduced-motion: reduce)';
+
   // Mode-independent variables shared by tokens.css and style-guide.html: fonts, line heights, type scale, radius, spacing.
   function basePairs(id) {
     var t = id.tokens;
@@ -551,7 +580,7 @@
     t.spacing.scale.forEach(function (px, i) {
       out.push(['--space-' + i, px + 'px']);
     });
-    return out;
+    return out.concat(motionPairs(id));
   }
 
   function tokensCss(id) {
@@ -587,7 +616,11 @@
     var faces = fontFaceRules(t);
     if (faces.length) lines = lines.concat(faces, ['']);
     lines.push(':root {');
-    lines = lines.concat(decls(root, '  '), ['}', '', DARK_MEDIA + ' {', '  ' + DARK_AUTO + ' {'], decls(dark, '    '), ['  }', '}', '', DARK_FORCED + ' {'], decls(dark, '  '), ['}']);
+    lines = lines.concat(decls(root, '  '), ['}']);
+    // Motion values turn to 0 under reduced motion (only with extensions.motionSpec), before the dark blocks.
+    var still = motionStillPairs(id);
+    if (still.length) lines = lines.concat(['', REDUCED_MEDIA + ' {', '  :root {'], decls(still, '    '), ['  }', '}']);
+    lines = lines.concat(['', DARK_MEDIA + ' {', '  ' + DARK_AUTO + ' {'], decls(dark, '    '), ['  }', '}', '', DARK_FORCED + ' {'], decls(dark, '  '), ['}']);
     return lines.join('\n') + '\n';
   }
 
@@ -618,7 +651,8 @@
     theme.push({ comment: 'spacing unit: p-4 = 4 \u00d7 --spacing' });
     theme.push(['--spacing', t.spacing.unit + 'px']);
 
-    var light = [['color-scheme', 'light']].concat(shadowPairs(t, 'light', SHADOW_VAR));
+    var light = [['color-scheme', 'light']].concat(shadowPairs(t, 'light', SHADOW_VAR), motionPairs(id));
+    var still = motionStillPairs(id);
     var dark = [['color-scheme', 'dark']].concat(colorPairs(t, 'dark'), shadowPairs(t, 'dark', SHADOW_VAR));
     var lines = [
       '/*',
@@ -667,7 +701,7 @@
       decls(dark, '      '),
       ['    }', '  }', '', '  ' + DARK_FORCED + ' {'],
       decls(dark, '    '),
-      ['  }', '}']
+      still.length ? ['  }', '', '  ' + REDUCED_MEDIA + ' {', '    :root {'].concat(decls(still, '      '), ['    }', '  }', '}']) : ['  }', '}']
     );
     return lines.join('\n') + '\n';
   }
@@ -726,6 +760,16 @@
     medium: 'Fades plus small movement: 180-250ms, ease-out for entering, ease-in for leaving. Movement at most 8px.',
     strong: 'Expressive entrances and transitions: 250-400ms with ease-in-out. Larger movement and scale are allowed for key moments, never for every element.'
   };
+  // The motion values in words (DESIGN.md prose, not front matter): only for an identity with extensions.motionSpec.
+  function motionProse(m) {
+    var d = m.duration;
+    if (!d.fast && !d.base && !d.slow && !m.distance)
+      return 'Motion variables (tokens.css): every `--motion-duration-*` is 0ms and `--motion-distance` is 0px, so a transition written with them changes at once.';
+    return (
+      'Motion variables (tokens.css): durations `--motion-duration-fast` (' + d.fast + 'ms) for small changes such as hover and focus, `--motion-duration-base` (' + d.base + 'ms) for most transitions and `--motion-duration-slow` (' + d.slow + 'ms) for panels and dialogs; easings `--motion-ease-standard` (' + bezier(m.easing.standard) + '), `--motion-ease-enter` (' + bezier(m.easing.enter) + ') for what appears and `--motion-ease-exit` (' + bezier(m.easing.exit) + ') for what leaves; movement at most `--motion-distance` (' + m.distance + 'px). ' +
+      'Write transitions with them, for example `transition: opacity var(--motion-duration-base) var(--motion-ease-standard)`; under `prefers-reduced-motion: reduce` the durations and the distance become 0.'
+    );
+  }
   var CONTAINER_TEXT = {
     none: 'no container (the icon alone)',
     circle: 'a circular container',
@@ -1120,6 +1164,7 @@
     b.push('## Motion', '');
     b.push('Motion level: **' + ext.motion + '**. ' + MOTION_TEXT[ext.motion]);
     b.push('');
+    if (ext.motionSpec) b.push(motionProse(ext.motionSpec), '');
     b.push('Always honor `prefers-reduced-motion: reduce`: then nothing moves (instant changes or plain fades under 100ms).');
     b.push('');
 

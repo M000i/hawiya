@@ -31,6 +31,7 @@
     "cards": "card-floating",
     "spacing": "spacing-airy",
     "direction": "direction-both",
-    "status": "status-deep"
+    "status": "status-deep",
+    "motion": "motion-subtle"
   }
 }

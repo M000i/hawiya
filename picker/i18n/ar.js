@@ -211,6 +211,7 @@
   'element.spacing': 'المسافات والكثافة',
   'element.direction': 'الاتجاه واللغة',
   'element.status': 'ألوان الحالات',
+  'element.motion': 'الحركة',
   'gallery.loading': 'جارٍ تحميل البطاقات…',
   'gallery.loadFailed': 'تعذّر تحميل بيانات هذا العنصر. أعد فتح الصفحة وحاول مجددًا.',
   'gallery.refused': 'هذه القيمة تجعل أحجام الخط خارج المسموح (6 إلى 200 بكسل)، فلم تُطبَّق.',
@@ -243,6 +244,11 @@
   'gallery.status.result': 'ألوانها في هويتك',
   'gallery.status.light': 'فاتح',
   'gallery.status.dark': 'داكن',
+  'gallery.motion.play': 'جرّب الحركة',
+  'gallery.motion.result': 'الحركة في هويتك',
+  'gallery.motion.values': 'المدة من {fast} إلى {slow} ملّي ثانية، والإزاحة حتى {distance} بكسل.',
+  'gallery.motion.note':
+    'مرّر على بطاقة أو اضغط «جرّب الحركة» لترى سرعة كل نوع. إن طلب جهازك تقليل الحركة فلن يتحرك شيء، هنا وفي الملفات المصدَّرة.',
   'gallery.status.note':
     'يأخذ كل لون الدرجة التي تُقرأ بوضوح نصًا على خلفية الصفحة، في الوضعين، بمستوى التباين الذي اخترته.',
   'fonts.offline':

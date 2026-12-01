@@ -1085,6 +1085,38 @@
     margin-inline-start: calc(-1 * var(--pk-space-2));
   }
 
+  /* Motion cards: a dot crosses its track with the template's duration and easing (set by elements/motion.js). */
+  .mo-sample {
+    justify-self: stretch;
+  }
+
+  .mo-play {
+    justify-self: start;
+  }
+
+  .mo-track {
+    display: block;
+    inline-size: 100%;
+    padding: var(--pk-space-1);
+    border-radius: var(--pk-radius-full);
+    background: var(--pk-color-surface-sunken);
+  }
+
+  .mo-dot {
+    display: block;
+    inline-size: var(--pk-size-dot-sm);
+    block-size: var(--pk-size-dot-sm);
+    border-radius: var(--pk-radius-full);
+    background: var(--pk-color-primary);
+    transition-property: margin-inline-start;
+  }
+
+  .g-card:hover .mo-dot,
+  .g-card:focus-visible .mo-dot,
+  [data-mo-play='end'] .mo-dot {
+    margin-inline-start: calc(100% - var(--pk-size-dot-sm));
+  }
+
   .c-brand,
   .c-custom {
     display: grid;

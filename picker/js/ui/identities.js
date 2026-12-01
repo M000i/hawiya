@@ -4,7 +4,7 @@
  *
  * One card per published ready identity (picker/data/identities.js), each showing its Arabic AND English name
  * whatever the interface language, plus its description in the interface language, its two colors and its font.
- * One click puts all of its templates in the choices (every element, adjustments cleared), so the identity is
+ * One click puts all of its templates in the choices (every element, its motion too, adjustments cleared), so the identity is
  * complete and the preview and the draft follow at once. The card whose templates are exactly the current
  * choices is marked as pressed.
  * Card content comes from the library and is written as text only.
@@ -157,6 +157,8 @@
       H.resolve.ELEMENTS.forEach(function (e) {
         c.selections[e] = { template: identity.templates[e] };
       });
+      // The identity's motion comes with its look (its motion template); a level kept from an older draft goes.
+      delete c.motion;
       // A name the user typed is theirs; a ready identity's name follows the identity picked.
       if (isReadyName(c.name)) c.name = identity.name.ar;
     }, 'all'); // a ready identity is a choice for every element (nothing left to fill)

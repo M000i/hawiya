@@ -58,7 +58,7 @@ test('the draft round trip gives back the same choices, and the same identity wh
   const c = choices();
   c.selections.colors.overrides = { primary: '#0f766e' };
   c.project = { type: 'dashboard', contrast: 'AAA' };
-  c.motion = 'none';
+  c.selections.motion = { template: 'motion-none' };
   c.leaveToAI = ['illustrations'];
   const id = identity(c);
   assert.deepEqual(s.writeDraft(id, undefined, undefined, true), { ok: true }); // the type was chosen
@@ -471,15 +471,24 @@ test('add-ons: an old draft still opens, with the default status, named in the c
   assert.equal(d.status, 'ok');
   const old = oldIdentities()[0];
   assert.deepEqual(d.choices.selections.status, { template: resolve.DEFAULTS.status });
-  // What it listed before, then the add-on.
-  assert.deepEqual(d.choices.autoFilled, [...old.autoFilled, 'status']);
+  // Its motion level ("none") is now its motion template, and is no longer carried separately.
+  assert.deepEqual(d.choices.selections.motion, { template: 'motion-none' });
+  assert.equal('motion' in d.choices, false);
+  // What it listed before, then the add-ons.
+  assert.deepEqual(d.choices.autoFilled, [...old.autoFilled, 'status', 'motion']);
   const rebuilt = identity(d.choices);
-  // The same colors, and every other value, byte for byte; only the new status choice is added.
+  // The same colors, and every other value, byte for byte; only the new choices and the motion values are added.
   assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens));
-  assert.equal(JSON.stringify(rebuilt.extensions), JSON.stringify(old.extensions));
+  const { motionSpec, ...extensions } = rebuilt.extensions;
+  assert.equal(JSON.stringify(extensions), JSON.stringify(old.extensions));
+  assert.deepEqual(motionSpec.duration, { fast: 0, base: 0, slow: 0 });
   assert.equal(JSON.stringify(rebuilt.project), JSON.stringify(old.project));
-  assert.deepEqual(rebuilt.selections, { ...old.selections, status: { template: 'status-classic' } });
-  assert.deepEqual(rebuilt.autoFilled, [...old.autoFilled, 'status']);
+  assert.deepEqual(rebuilt.selections, {
+    ...old.selections,
+    status: { template: 'status-classic' },
+    motion: { template: 'motion-none' }
+  });
+  assert.deepEqual(rebuilt.autoFilled, [...old.autoFilled, 'status', 'motion']);
   // Nothing in storage was changed by reading it.
   assert.equal(store.map.get(KEYS.draft), BEFORE[KEYS.draft]);
 });
@@ -501,11 +510,17 @@ test('add-ons: old saved identities are listed and open; their rebuilt files kee
     const rebuilt = identity(r.choices);
     const old = item.identity;
     assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), item.id);
-    // The CSS and the style guide come from the tokens and settings only: byte-identical to the old identity's.
-    const now = bundle.build(rebuilt).files;
+    // The CSS and the style guide come from the tokens and settings only: byte-identical to the old identity's,
+    // apart from the motion variables its motion template now adds (the same level as before).
+    assert.equal(rebuilt.extensions.motion, old.extensions.motion, item.id);
+    const { motionSpec, ...extensions } = rebuilt.extensions;
+    assert.ok(motionSpec, item.id);
+    const now = bundle.build({ ...rebuilt, extensions }).files;
     const before = bundle.build(old).files;
     for (const f of ['tokens.css', 'theme.css', 'style-guide.html']) assert.equal(now[f], before[f], `${item.id} ${f}`);
+    assert.match(bundle.build(rebuilt).files['tokens.css'], /--motion-duration-base: \d+ms;/);
     assert.ok(rebuilt.autoFilled.includes('status'), item.id);
+    assert.ok(rebuilt.autoFilled.includes('motion'), item.id);
   }
   assert.equal(store.map.get(KEYS.saved), BEFORE[KEYS.saved]);
 });
@@ -521,4 +536,52 @@ test('add-ons: saving an opened old identity writes the status choice; the next 
   assert.deepEqual(back.choices.selections.status, { template: 'status-classic' });
   assert.equal(back.choices.autoFilled.filter((e) => e === 'status').length, 1, 'listed once');
   assert.deepEqual(identity(back.choices), rebuilt);
+});
+
+/* ---------- the motion element: data saved with a motion level only (choices.motion) ---------- */
+
+// A draft and two saved identities written by the page of commit 6892f81 (before the motion element): the draft and
+// the first saved entry have the level "strong", the second "medium"; no selections.motion.
+const BEFORE_MOTION = require('./fixtures/storage/before-motion.json');
+const motionItems = () => JSON.parse(BEFORE_MOTION[KEYS.saved]).items;
+
+test('motion: the fixture really is from before the motion element', () => {
+  const draft = JSON.parse(BEFORE_MOTION[KEYS.draft]).identity;
+  const levels = [draft, ...motionItems().map((i) => i.identity)].map((id) => {
+    assert.equal(validate.check('identity', id).valid, true, id.name);
+    assert.equal('motion' in id.selections, false, id.name);
+    assert.equal('motionSpec' in id.extensions, false, id.name);
+    return id.extensions.motion;
+  });
+  assert.deepEqual(levels, ['strong', 'strong', 'medium']);
+});
+
+test('motion: a saved "strong" reopens as motion-strong (never the default), and so does the draft', () => {
+  const store = new FakeStore(BEFORE_MOTION);
+  const s = make(store);
+  const d = s.readDraft();
+  assert.equal(d.status, 'ok');
+  assert.deepEqual(d.choices.selections.motion, { template: 'motion-strong' });
+  assert.equal('motion' in d.choices, false, 'the level is carried once, by its template');
+  assert.equal(identity(d.choices).extensions.motion, 'strong');
+  for (const [item, level] of motionItems().map((i, n) => [i, ['strong', 'medium'][n]])) {
+    const r = s.open(item.id);
+    assert.equal(r.ok, true, item.id);
+    assert.deepEqual(r.choices.selections.motion, { template: `motion-${level}` });
+    const rebuilt = identity(r.choices);
+    assert.equal(rebuilt.extensions.motion, level);
+    // Everything else as it was: colors and the other settings.
+    assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(item.identity.tokens));
+    const { motionSpec, ...extensions } = rebuilt.extensions;
+    assert.equal(JSON.stringify(extensions), JSON.stringify(item.identity.extensions));
+    assert.ok(motionSpec.duration.base > 0);
+    // Saved again, it keeps its motion template, and the next read gives the same identity.
+    assert.equal(s.save(rebuilt, item.id, r.updatedAt).ok, true);
+    const back = s.open(item.id);
+    assert.deepEqual(back.choices.selections.motion, { template: `motion-${level}` });
+    assert.equal('motion' in back.choices, false);
+    assert.deepEqual(identity(back.choices), rebuilt);
+  }
+  // Reading never changed the draft.
+  assert.equal(store.map.get(KEYS.draft), BEFORE_MOTION[KEYS.draft]);
 });

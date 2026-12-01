@@ -38,7 +38,8 @@
     cards: 'element.cards',
     spacing: 'element.spacing',
     direction: 'element.direction',
-    status: 'element.status'
+    status: 'element.status',
+    motion: 'element.motion'
   };
   var TYPE = {
     landing: 'describe.type.landing',

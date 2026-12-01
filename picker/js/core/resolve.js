@@ -9,10 +9,11 @@
  *   choices = {
  *     name: string,                                    the identity's display name
  *     selections: { <element>: { template: id, overrides?: { key: value } } }   every element; an add-on element
- *                                                      (DEFAULTS: status) may be left out
+ *                                                      (DEFAULTS: status, motion) may be left out
  *     project?: { type?: 'web-app' | ..., contrast?: 'AA' | 'AAA' },            defaults web-app, AA
  *                                                      (mobile-app, desktop-app, browser-extension: owner's request, 2026-11-30)
- *     motion?: 'none' | 'subtle' | 'medium' | 'strong',                        default subtle
+ *     motion?: 'none' | 'subtle' | 'medium' | 'strong',                        the level, as written before the
+ *                                                      motion element existed (see Motion below)
  *     autoFilled?: [element], leaveToAI?: [id]
  *   }
  *   data = { templates: { <element>: [template, ...] } }   (picker/data, reviewed templates only)
@@ -36,6 +37,13 @@
  * Status (add-on): the template's four seeds (tokens.color.success / warning / danger / info) go to modes.derive,
  * which picks each mode's readable step from their ramps; "status-classic" holds the seeds used before, so its
  * colors are exactly the earlier ones.
+ *
+ * Motion (add-on, a setting): the template's extras.level becomes extensions.motion (none | subtle | medium |
+ * strong, as before) and its tokens (three durations, three cubic-bezier easings, the largest movement) become
+ * extensions.motionSpec, from which the exports write the --motion-* variables. Choices made before the element
+ * existed name a level in choices.motion (or nothing: subtle); with no selections.motion they take "motion-<level>",
+ * filled automatically like any add-on, so a saved "strong" reopens as motion-strong. When both are given they must
+ * agree, or the choices are refused.
  *
  * The language and direction come from the direction template; colors are derived by modes.derive (both
  * modes, text at the project's contrast level); the type scale by scale.generate. The result is checked with the identity checker before it
@@ -68,10 +76,11 @@
     'cards',
     'spacing',
     'direction',
-    'status'
+    'status',
+    'motion'
   ];
   // The default template of each add-on element, used when the choices do not name the element at all.
-  var DEFAULTS = { status: 'status-classic' };
+  var DEFAULTS = { status: 'status-classic', motion: 'motion-subtle' };
   var STATUS = ['success', 'warning', 'danger', 'info'];
   var GENERIC = ['system-ui', 'sans-serif', 'serif', 'monospace', 'ui-sans-serif', 'ui-serif', 'ui-monospace'];
   var FONT_KEYS = ['arabic', 'latin', 'numeralsFont', 'headingArabic', 'headingLatin']; // a fonts template's families
@@ -87,6 +96,8 @@
   ];
   var CONTRAST = ['AA', 'AAA'];
   var MOTION = ['none', 'subtle', 'medium', 'strong'];
+  var DURATIONS = ['fast', 'base', 'slow'];
+  var EASINGS = ['standard', 'enter', 'exit'];
   var LANGUAGE = { rtl: 'ar', ltr: 'en', both: 'ar+en' };
   var HEX = /^#[0-9a-fA-F]{6}$/;
 
@@ -317,6 +328,41 @@
     return out;
   }
 
+  // A motion template's tokens → extensions.motionSpec: durations in whole ms (0..2000), easings as four numbers
+  // (x1 and x2 from 0 to 1), the largest movement in whole px (0..64).
+  function motionSpec(t, problems) {
+    var m = (t.tokens && t.tokens.motion) || {};
+    var out = { duration: {}, easing: {}, distance: 0 };
+    DURATIONS.forEach(function (k) {
+      var v = m.duration && m.duration[k] && m.duration[k].$value;
+      var ms = v && isNum(v.value) ? (v.unit === 's' ? v.value * 1000 : v.unit === 'ms' ? v.value : NaN) : NaN;
+      if (isInt(ms) && ms >= 0 && ms <= 2000) out.duration[k] = ms;
+      else problems.push('motion: duration.' + k + ' must be a whole number of ms from 0 to 2000');
+    });
+    EASINGS.forEach(function (k) {
+      var v = m.easing && m.easing[k] && m.easing[k].$value;
+      var ok =
+        Array.isArray(v) &&
+        v.length === 4 &&
+        v.every(isNum) &&
+        v[0] >= 0 &&
+        v[0] <= 1 &&
+        v[2] >= 0 &&
+        v[2] <= 1 &&
+        v[1] >= -2 &&
+        v[1] <= 3 &&
+        v[3] >= -2 &&
+        v[3] <= 3;
+      if (ok) out.easing[k] = v.slice();
+      else problems.push('motion: easing.' + k + ' must be a cubic-bezier (four numbers, x1 and x2 from 0 to 1)');
+    });
+    var d = m.distance && m.distance.$value;
+    if (d && d.unit === 'px' && isInt(d.value) && d.value >= 0 && d.value <= 64)
+      out.distance = d.value === 0 ? 0 : d.value;
+    else problems.push('motion: distance must be a whole number of px from 0 to 64');
+    return out;
+  }
+
   // The choices' list, plus the add-ons that took their default (each once, in element order).
   function autoFilled(given, defaulted) {
     if (given !== undefined && !Array.isArray(given)) return given; // the identity checker names it
@@ -412,7 +458,9 @@
       var s = sel[element];
       // An add-on the choices do not name at all (made before it existed): its default, filled automatically.
       if (!hasOwn(sel, element) && hasOwn(DEFAULTS, element)) {
-        s = { template: DEFAULTS[element] };
+        // Motion: the level the choices name (written before the element existed), else the default.
+        var legacy = element === 'motion' && MOTION.indexOf(motion) !== -1 ? 'motion-' + motion : null;
+        s = { template: legacy || DEFAULTS[element] };
         defaulted.push(element);
       }
       if (!s || typeof s !== 'object' || typeof s.template !== 'string') {
@@ -485,6 +533,22 @@
     if (!hasOwn(LANGUAGE, direction)) problems.push('direction: expected rtl, ltr or both');
     var ix = T.icons.extras || {};
 
+    // Motion: the template's level (the old enum) and its values; a level the choices also name must agree.
+    var motionLevel = (T.motion.extras || {}).level;
+    if (MOTION.indexOf(motionLevel) === -1)
+      problems.push('motion: the template has no level (extras.level: ' + MOTION.join(', ') + ')');
+    else if (choices.motion !== undefined && hasOwn(sel, 'motion') && choices.motion !== motionLevel)
+      problems.push(
+        'motion: the choices say "' +
+          choices.motion +
+          '" but the motion template "' +
+          T.motion.id +
+          '" is "' +
+          motionLevel +
+          '"'
+      );
+    var motionValues = motionSpec(T.motion, problems);
+
     var identity = {
       schemaVersion: 1,
       name: choices.name,
@@ -505,7 +569,8 @@
           container: O.icons.container || ix.container
         },
         components: { button: T.buttons.id, card: T.cards.id },
-        motion: motion,
+        motion: motionLevel,
+        motionSpec: motionValues,
         numerals: O.direction.numerals || dx.numerals,
         calendar: O.direction.calendar || dx.calendar,
         rtl: {
@@ -541,6 +606,13 @@
     ResolveError: ResolveError,
     ELEMENTS: ELEMENTS,
     DEFAULTS: DEFAULTS,
+    MOTION: MOTION.slice(),
+    // A motion template's values as extensions.motionSpec takes them, and what keeps it from being built.
+    motionSpec: function (template) {
+      var problems = [];
+      var spec = motionSpec(template || {}, problems);
+      return { spec: spec, problems: problems };
+    },
     OVERRIDES: Object.keys(OVERRIDES)
   };
 });

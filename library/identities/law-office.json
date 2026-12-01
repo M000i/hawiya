@@ -30,6 +30,7 @@
     "cards": "card-bottom-accent",
     "spacing": "spacing-balanced",
     "direction": "direction-both",
-    "status": "status-deep"
+    "status": "status-deep",
+    "motion": "motion-subtle"
   }
 }

@@ -18587,5 +18587,438 @@
         "reviewedAt": "2026-12-01"
       }
     }
+  ],
+  "motion": [
+    {
+      "id": "motion-none",
+      "element": "motion",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0628\u0644\u0627 \u062d\u0631\u0643\u0629",
+        "en": "No motion"
+      },
+      "tags": [
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0,
+        "intensity": 0
+      },
+      "tokens": {
+        "motion": {
+          "duration": {
+            "fast": {
+              "$type": "duration",
+              "$value": {
+                "value": 0,
+                "unit": "ms"
+              }
+            },
+            "base": {
+              "$type": "duration",
+              "$value": {
+                "value": 0,
+                "unit": "ms"
+              }
+            },
+            "slow": {
+              "$type": "duration",
+              "$value": {
+                "value": 0,
+                "unit": "ms"
+              }
+            }
+          },
+          "easing": {
+            "standard": {
+              "$type": "cubicBezier",
+              "$value": [
+                0,
+                0,
+                1,
+                1
+              ]
+            },
+            "enter": {
+              "$type": "cubicBezier",
+              "$value": [
+                0,
+                0,
+                1,
+                1
+              ]
+            },
+            "exit": {
+              "$type": "cubicBezier",
+              "$value": [
+                0,
+                0,
+                1,
+                1
+              ]
+            }
+          },
+          "distance": {
+            "$type": "dimension",
+            "$value": {
+              "value": 0,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "extras": {
+        "level": "none",
+        "easing": "CSS linear (standard), linear (enter), linear (exit)"
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": "*,*::before,*::after{transition:none!important;animation:none!important}"
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Nothing moves, in either direction."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "motion-subtle",
+      "element": "motion",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0647\u0627\u062f\u0626\u0629",
+        "en": "Calm"
+      },
+      "tags": [
+        "minimal",
+        "corporate"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0,
+        "intensity": 0.25
+      },
+      "tokens": {
+        "motion": {
+          "duration": {
+            "fast": {
+              "$type": "duration",
+              "$value": {
+                "value": 120,
+                "unit": "ms"
+              }
+            },
+            "base": {
+              "$type": "duration",
+              "$value": {
+                "value": 150,
+                "unit": "ms"
+              }
+            },
+            "slow": {
+              "$type": "duration",
+              "$value": {
+                "value": 180,
+                "unit": "ms"
+              }
+            }
+          },
+          "easing": {
+            "standard": {
+              "$type": "cubicBezier",
+              "$value": [
+                0,
+                0,
+                0.58,
+                1
+              ]
+            },
+            "enter": {
+              "$type": "cubicBezier",
+              "$value": [
+                0,
+                0,
+                0.58,
+                1
+              ]
+            },
+            "exit": {
+              "$type": "cubicBezier",
+              "$value": [
+                0,
+                0,
+                0.58,
+                1
+              ]
+            }
+          },
+          "distance": {
+            "$type": "dimension",
+            "$value": {
+              "value": 4,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "extras": {
+        "level": "subtle",
+        "easing": "CSS ease-out (standard), ease-out (enter), ease-out (exit)"
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": "*,*::before,*::after{transition:none!important;animation:none!important}"
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Movement follows the reading direction: use logical properties and translate along the inline axis."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "motion-medium",
+      "element": "motion",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0633\u0631\u064a\u0639\u0629",
+        "en": "Quick"
+      },
+      "tags": [
+        "material",
+        "soft"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "motion": {
+          "duration": {
+            "fast": {
+              "$type": "duration",
+              "$value": {
+                "value": 180,
+                "unit": "ms"
+              }
+            },
+            "base": {
+              "$type": "duration",
+              "$value": {
+                "value": 220,
+                "unit": "ms"
+              }
+            },
+            "slow": {
+              "$type": "duration",
+              "$value": {
+                "value": 250,
+                "unit": "ms"
+              }
+            }
+          },
+          "easing": {
+            "standard": {
+              "$type": "cubicBezier",
+              "$value": [
+                0.25,
+                0.1,
+                0.25,
+                1
+              ]
+            },
+            "enter": {
+              "$type": "cubicBezier",
+              "$value": [
+                0,
+                0,
+                0.58,
+                1
+              ]
+            },
+            "exit": {
+              "$type": "cubicBezier",
+              "$value": [
+                0.42,
+                0,
+                1,
+                1
+              ]
+            }
+          },
+          "distance": {
+            "$type": "dimension",
+            "$value": {
+              "value": 8,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "extras": {
+        "level": "medium",
+        "easing": "CSS ease (standard), ease-out (enter), ease-in (exit)"
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": "*,*::before,*::after{transition:none!important;animation:none!important}"
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Movement follows the reading direction: use logical properties and translate along the inline axis."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "motion-strong",
+      "element": "motion",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0646\u0627\u0628\u0636\u0629",
+        "en": "Lively"
+      },
+      "tags": [
+        "playful",
+        "vivid"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0,
+        "intensity": 0.85
+      },
+      "tokens": {
+        "motion": {
+          "duration": {
+            "fast": {
+              "$type": "duration",
+              "$value": {
+                "value": 250,
+                "unit": "ms"
+              }
+            },
+            "base": {
+              "$type": "duration",
+              "$value": {
+                "value": 320,
+                "unit": "ms"
+              }
+            },
+            "slow": {
+              "$type": "duration",
+              "$value": {
+                "value": 400,
+                "unit": "ms"
+              }
+            }
+          },
+          "easing": {
+            "standard": {
+              "$type": "cubicBezier",
+              "$value": [
+                0.42,
+                0,
+                0.58,
+                1
+              ]
+            },
+            "enter": {
+              "$type": "cubicBezier",
+              "$value": [
+                0.42,
+                0,
+                0.58,
+                1
+              ]
+            },
+            "exit": {
+              "$type": "cubicBezier",
+              "$value": [
+                0.42,
+                0,
+                0.58,
+                1
+              ]
+            }
+          },
+          "distance": {
+            "$type": "dimension",
+            "$value": {
+              "value": 16,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "extras": {
+        "level": "strong",
+        "easing": "CSS ease-in-out (standard), ease-in-out (enter), ease-in-out (exit)"
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": "*,*::before,*::after{transition:none!important;animation:none!important}"
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Movement follows the reading direction: use logical properties and translate along the inline axis."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    }
   ]
 });

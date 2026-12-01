@@ -26,9 +26,11 @@ const FIRST = {
   cards: ['card-bordered', 'card-elevated', 'card-filled'],
   spacing: ['spacing-compact', 'spacing-comfortable', 'spacing-airy'],
   direction: ['direction-rtl', 'direction-ltr', 'direction-both'],
-  // Elements added later (add-ons): the default and the two identities' own templates. They do not vote in the
-  // matching (match.js ADDONS), so the hand computations stay true.
-  status: ['status-classic', 'status-soft']
+  // Elements added later (add-ons): the default and the two identities' own templates (motion: every level, as the
+  // guided question offers each). They do not vote in the matching (match.js ADDONS), so the hand computations stay
+  // true.
+  status: ['status-classic', 'status-soft'],
+  motion: ['motion-none', 'motion-subtle', 'motion-medium', 'motion-strong']
 };
 const FIRST_IDENTITIES = ['calm-corporate', 'warm-friendly'];
 

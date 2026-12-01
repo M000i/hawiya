@@ -215,6 +215,7 @@
   'element.spacing': 'Spacing and density',
   'element.direction': 'Direction and language',
   'element.status': 'Status colors',
+  'element.motion': 'Motion',
   'gallery.loading': 'Loading the cards…',
   'gallery.loadFailed': "Could not load this element's data. Reopen the page and try again.",
   'gallery.refused': 'This value would put font sizes outside the allowed range (6 to 200 px), so it was not applied.',
@@ -247,6 +248,11 @@
   'gallery.status.result': 'Their colors in your identity',
   'gallery.status.light': 'Light',
   'gallery.status.dark': 'Dark',
+  'gallery.motion.play': 'Try the motion',
+  'gallery.motion.result': 'Motion in your identity',
+  'gallery.motion.values': 'Durations from {fast} to {slow} ms, movement up to {distance} px.',
+  'gallery.motion.note':
+    'Hover a card or press «Try the motion» to see each speed. If your device asks for reduced motion nothing moves, here and in the exported files.',
   'gallery.status.note':
     'Each color takes the shade that reads clearly as text on the page background, in both modes, at the contrast level you chose.',
   'fonts.offline':

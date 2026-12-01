@@ -34,6 +34,7 @@
     "cards": "card-bordered",
     "spacing": "spacing-comfortable",
     "direction": "direction-rtl",
-    "status": "status-classic"
+    "status": "status-classic",
+    "motion": "motion-subtle"
   }
 }

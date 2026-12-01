@@ -35,6 +35,7 @@
       switchOffered: 'مفتاح الفاتح والداكن: متاح للمستخدم',
       switchNone: 'مفتاح الفاتح والداكن: لا يوجد (وضع واحد)',
       directionInfo: 'الاتجاه: {dir} · الأرقام: {numerals} · التقويم: {calendar}',
+      motionInfo: 'المستوى: {level} · المدة: {fast} / {base} / {slow} ملّي ثانية · الإزاحة: {distance} بكسل',
       icons: 'الأيقونات الأربع عشرة',
       'meaning.arrow': 'سهم',
       'meaning.chevron': 'علامة اتجاه',
@@ -72,7 +73,8 @@
       'element.cards': 'الكروت',
       'element.spacing': 'المسافات',
       'element.direction': 'الاتجاه واللغة',
-      'element.status': 'ألوان الحالات'
+      'element.status': 'ألوان الحالات',
+      'element.motion': 'الحركة'
     },
     en: {
       title: 'Hawiya library review',
@@ -103,6 +105,7 @@
       switchOffered: 'Light/dark switch: offered to the user',
       switchNone: 'Light/dark switch: none (one mode only)',
       directionInfo: 'Direction: {dir} · Numerals: {numerals} · Calendar: {calendar}',
+      motionInfo: 'Level: {level} · Duration: {fast} / {base} / {slow} ms · Movement: {distance} px',
       icons: 'The fourteen sample icons',
       'meaning.arrow': 'Arrow',
       'meaning.chevron': 'Chevron',
@@ -141,7 +144,8 @@
       'element.cards': 'Cards',
       'element.spacing': 'Spacing',
       'element.direction': 'Direction and language',
-      'element.status': 'Status colors'
+      'element.status': 'Status colors',
+      'element.motion': 'Motion'
     }
   };
 })();

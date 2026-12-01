@@ -33,6 +33,7 @@
     "cards": "card-spacious",
     "spacing": "spacing-grid-6",
     "direction": "direction-both",
-    "status": "status-deep"
+    "status": "status-deep",
+    "motion": "motion-subtle"
   }
 }

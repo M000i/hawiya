@@ -33,6 +33,7 @@
     "cards": "card-earthy-side",
     "spacing": "spacing-balanced",
     "direction": "direction-both",
-    "status": "status-earthy"
+    "status": "status-earthy",
+    "motion": "motion-subtle"
   }
 }

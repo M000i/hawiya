@@ -148,7 +148,7 @@ test('adjustments are applied, normalized and recorded', () => {
   c.selections.spacing.overrides = { unit: 6 };
   c.selections.direction.overrides = { numerals: 'arab', calendar: 'islamic-umalqura' };
   c.project = { type: 'dashboard', contrast: 'AAA' };
-  c.motion = 'none';
+  c.selections.motion = { template: 'motion-none' };
   c.autoFilled = ['shadows'];
   c.leaveToAI = ['illustrations'];
   const id = resolve.resolve(c, FROZEN);
@@ -354,7 +354,12 @@ test('broken choices are refused with a reason, never turned into an identity', 
     const c = base();
     c.selections.motion = { template: 'x' };
     return resolve.resolve(c, FROZEN);
-  }, /"motion" is not an element/);
+  }, /motion: "x" is not a published template/);
+  refused(() => {
+    const c = base();
+    c.selections.inputs = { template: 'x' };
+    return resolve.resolve(c, FROZEN);
+  }, /"inputs" is not an element/);
   refused(() => resolve.resolve({ ...base(), colour: 1 }, FROZEN), /unknown choice "colour"/);
   refused(() => resolve.resolve({ ...base(), project: { type: 'game' } }, FROZEN), /project\.type/);
   refused(() => resolve.resolve({ ...base(), project: { platform: 'mobile' } }, FROZEN), /unknown setting "platform"/);
@@ -613,8 +618,8 @@ test('add-ons: the elements list ends with the add-ons, and each has a published
     'spacing',
     'direction'
   ]);
-  assert.deepEqual(E.slice(11), ['status']);
-  assert.deepEqual(resolve.DEFAULTS, { status: 'status-classic' });
+  assert.deepEqual(E.slice(11), ['status', 'motion']);
+  assert.deepEqual(resolve.DEFAULTS, { status: 'status-classic', motion: 'motion-subtle' });
   for (const [e, id] of Object.entries(resolve.DEFAULTS)) {
     assert.ok(E.includes(e), e);
     assert.ok(
@@ -709,4 +714,148 @@ test('add-ons: another status template changes only the four status colors, from
   }
   // Every status template looks different on the page.
   assert.equal(seen.size, FROZEN.templates.status.length);
+});
+
+/* ---------- add-on elements: motion (a setting that replaces the old choices.motion level) ---------- */
+
+const LEVELS = ['none', 'subtle', 'medium', 'strong'];
+const withoutMotion = (id) => {
+  const c = fromIdentity(id);
+  delete c.selections.motion;
+  return c;
+};
+
+test('motion: each level has its template; the identity takes its level and values (motionSpec)', () => {
+  assert.deepEqual(resolve.MOTION, LEVELS);
+  for (const level of LEVELS) {
+    const t = FROZEN.templates.motion.find((x) => x.id === `motion-${level}`);
+    assert.ok(t, level);
+    assert.equal(t.kind, 'setting');
+    assert.equal(t.extras.level, level);
+    assert.ok(t.a11y.reducedMotion, `${t.id}: a reduced-motion alternative`);
+    const c = fromIdentity('calm-corporate');
+    c.selections.motion = { template: t.id };
+    const id = resolve.resolve(c, FROZEN);
+    assert.equal(validate.check('identity', id).valid, true);
+    assert.equal(id.extensions.motion, level);
+    const m = t.tokens.motion;
+    assert.deepEqual(id.extensions.motionSpec, {
+      duration: {
+        fast: m.duration.fast.$value.value,
+        base: m.duration.base.$value.value,
+        slow: m.duration.slow.$value.value
+      },
+      easing: { standard: m.easing.standard.$value, enter: m.easing.enter.$value, exit: m.easing.exit.$value },
+      distance: m.distance.$value.value
+    });
+    assert.deepEqual(id.selections.motion, { template: t.id });
+  }
+  // No motion at all: every duration and the movement are 0.
+  const none = resolve.resolve({ ...fromIdentity('brutalist') }, FROZEN).extensions.motionSpec;
+  assert.deepEqual([none.duration, none.distance], [{ fast: 0, base: 0, slow: 0 }, 0]);
+  // Faster levels are shorter, and move less.
+  const spec = (l) =>
+    resolve.resolve(
+      {
+        ...fromIdentity('calm-corporate'),
+        selections: { ...fromIdentity('calm-corporate').selections, motion: { template: `motion-${l}` } }
+      },
+      FROZEN
+    ).extensions.motionSpec;
+  for (let i = 1; i < LEVELS.length; i++) {
+    assert.ok(spec(LEVELS[i]).duration.base > spec(LEVELS[i - 1]).duration.base, LEVELS[i]);
+    assert.ok(spec(LEVELS[i]).distance > spec(LEVELS[i - 1]).distance, LEVELS[i]);
+  }
+});
+
+test('motion: older choices with only a level (or none) take motion-<level>, filled automatically', () => {
+  for (const level of LEVELS) {
+    const id = resolve.resolve({ ...withoutMotion('calm-corporate'), motion: level }, FROZEN);
+    assert.equal(id.extensions.motion, level);
+    assert.deepEqual(id.selections.motion, { template: `motion-${level}` });
+    assert.deepEqual(id.autoFilled, ['motion']);
+    // The same values as choosing that template.
+    const chosen = fromIdentity('calm-corporate');
+    chosen.selections.motion = { template: `motion-${level}` };
+    assert.deepEqual({ ...id, autoFilled: [] }, resolve.resolve(chosen, FROZEN));
+  }
+  // Nothing about motion: the default, subtle (what the level used to default to).
+  const id = resolve.resolve(withoutMotion('calm-corporate'), FROZEN);
+  assert.equal(id.extensions.motion, 'subtle');
+  assert.deepEqual(id.selections.motion, { template: resolve.DEFAULTS.motion });
+  assert.deepEqual(id.autoFilled, ['motion']);
+  // Both add-ons left out: both listed, in element order.
+  const both = withoutMotion('calm-corporate');
+  delete both.selections.status;
+  assert.deepEqual(resolve.resolve({ ...both, motion: 'strong' }, FROZEN).autoFilled, ['status', 'motion']);
+});
+
+test('motion: a level and a motion template that disagree are refused; that agree are fine', () => {
+  const c = fromIdentity('calm-corporate');
+  c.selections.motion = { template: 'motion-strong' };
+  refused(
+    () => resolve.resolve({ ...c, motion: 'none' }, FROZEN),
+    /motion: the choices say "none" but the motion template "motion-strong" is "strong"/
+  );
+  const same = resolve.resolve({ ...c, motion: 'strong' }, FROZEN);
+  assert.deepEqual(same, resolve.resolve(c, FROZEN));
+  refused(
+    () => resolve.resolve({ ...withoutMotion('calm-corporate'), motion: 'wild' }, FROZEN),
+    /motion: expected one of/
+  );
+  // A motion template cannot be adjusted, and must be a motion template.
+  refused(
+    () =>
+      resolve.resolve(
+        { ...c, selections: { ...c.selections, motion: { template: 'motion-strong', overrides: { level: 'none' } } } },
+        FROZEN
+      ),
+    /motion: "level" cannot be adjusted/
+  );
+  refused(
+    () => resolve.resolve({ ...c, selections: { ...c.selections, motion: { template: 'direction-rtl' } } }, FROZEN),
+    /motion: "direction-rtl" is a direction template/
+  );
+});
+
+test('motion: a template without a level or with values the identity cannot hold is refused', () => {
+  const good = FROZEN.templates.motion.find((t) => t.id === 'motion-subtle');
+  const lib = (t) => ({ templates: { ...FROZEN.templates, motion: [t] } });
+  const choose = () => {
+    const c = fromIdentity('calm-corporate');
+    c.selections.motion = { template: 'motion-subtle' };
+    return c;
+  };
+  const broken = (fn) => {
+    const t = JSON.parse(JSON.stringify(good));
+    fn(t);
+    return t;
+  };
+  refused(
+    () => resolve.resolve(choose(), lib(broken((t) => delete t.extras.level))),
+    /motion: the template has no level/
+  );
+  refused(
+    () => resolve.resolve(choose(), lib(broken((t) => (t.tokens.motion.duration.base.$value.value = 2001)))),
+    /duration\.base/
+  );
+  refused(
+    () => resolve.resolve(choose(), lib(broken((t) => (t.tokens.motion.duration.fast.$value.value = 1.5)))),
+    /duration\.fast/
+  );
+  refused(
+    () => resolve.resolve(choose(), lib(broken((t) => (t.tokens.motion.easing.enter.$value = [2, 0, 1, 1])))),
+    /easing\.enter/
+  );
+  refused(
+    () => resolve.resolve(choose(), lib(broken((t) => (t.tokens.motion.easing.exit.$value = [0, 0, 1])))),
+    /easing\.exit/
+  );
+  refused(
+    () => resolve.resolve(choose(), lib(broken((t) => (t.tokens.motion.distance.$value.unit = 'rem')))),
+    /distance/
+  );
+  // Seconds are read as ms.
+  const s = broken((t) => (t.tokens.motion.duration.slow.$value = { value: 0.18, unit: 's' }));
+  assert.equal(resolve.resolve(choose(), lib(s)).extensions.motionSpec.duration.slow, 180);
 });

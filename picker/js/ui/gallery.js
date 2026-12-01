@@ -8,7 +8,7 @@
  * sliders adjust the chosen template through the identity's allowed adjustments; a value equal to the
  * template's own is dropped. The "ready identity" entry shows the ready identity cards.
  * Specific galleries (colors, fonts, icons, buttons, cards, modes, direction) are filled in tasks 2.10 to 2.13;
- * status colors in elements/status.js.
+ * status colors in elements/status.js; motion in elements/motion.js.
  */
 (function () {
   'use strict';
@@ -29,7 +29,8 @@
     { id: 'cards', key: 'element.cards' },
     { id: 'spacing', key: 'element.spacing' },
     { id: 'direction', key: 'element.direction' },
-    { id: 'status', key: 'element.status' }
+    { id: 'status', key: 'element.status' },
+    { id: 'motion', key: 'element.motion' }
   ];
 
   var els = {};

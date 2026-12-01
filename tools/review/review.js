@@ -26,7 +26,8 @@
     'cards',
     'spacing',
     'direction',
-    'status'
+    'status',
+    'motion'
   ];
   var STATES = [
     { lang: 'ar', mode: 'light', key: 'stateArLight' },
@@ -301,6 +302,26 @@
           'span',
           'r-meta',
           t('directionInfo', { dir: String(dir), numerals: String(ex.numerals), calendar: String(ex.calendar) })
+        )
+      );
+    } else if (element === 'motion') {
+      var mo = (tpl.tokens && tpl.tokens.motion) || {};
+      var ms = function (k) {
+        var v = mo.duration && mo.duration[k] && mo.duration[k].$value;
+        return v ? String(v.value) + (v.unit === 's' ? 's' : '') : '?';
+      };
+      var dist = mo.distance && mo.distance.$value;
+      box.appendChild(
+        el(
+          'span',
+          'r-meta',
+          t('motionInfo', {
+            level: String(ex.level),
+            fast: ms('fast'),
+            base: ms('base'),
+            slow: ms('slow'),
+            distance: dist ? String(dist.value) : '?'
+          })
         )
       );
     }

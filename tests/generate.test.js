@@ -1194,3 +1194,64 @@ test('DESIGN.md names the new project types; computer and mobile apps are told h
     assert.doesNotMatch(text, /undefined/, type);
   }
 });
+
+/* ---------- motion values (add-ons batch 1): written only for an identity with extensions.motionSpec ---------- */
+
+const SPEC = {
+  duration: { fast: 120, base: 150, slow: 180 },
+  easing: { standard: [0, 0, 0.58, 1], enter: [0, 0, 0.58, 1], exit: [0.42, 0, 1, 1] },
+  distance: 4
+};
+
+test('motion: without motionSpec nothing about it is written; with it, --motion-* variables and DESIGN.md prose', () => {
+  for (const [f, base] of IDENTITIES) {
+    assert.equal('motionSpec' in base.extensions, false, `${f}: the fixtures are from before motionSpec`);
+    const before = generate.valueFiles(base);
+    for (const name of ['tokens.css', 'theme.css']) assert.doesNotMatch(before[name], /--motion-/, `${f} ${name}`);
+    assert.doesNotMatch(generate.designMd(base), /--motion-/, f);
+    assert.equal(generate.cssVariables(base, 'light').some((p) => p[0].startsWith('--motion-')), false, f);
+
+    const id = structuredClone(base);
+    id.extensions.motionSpec = structuredClone(SPEC);
+    assert.equal(validateMod.check('identity', id).valid, true, f);
+    const files = generate.valueFiles(id);
+    const css = files['tokens.css'];
+    for (const [k, v] of [
+      ['--motion-duration-fast', '120ms'],
+      ['--motion-duration-base', '150ms'],
+      ['--motion-duration-slow', '180ms'],
+      ['--motion-ease-standard', 'cubic-bezier(0, 0, 0.58, 1)'],
+      ['--motion-ease-exit', 'cubic-bezier(0.42, 0, 1, 1)'],
+      ['--motion-distance', '4px']
+    ]) {
+      assert.ok(css.includes(`  ${k}: ${v};`), `${f}: tokens.css ${k}`);
+      assert.ok(files['theme.css'].includes(`${k}: ${v};`), `${f}: theme.css ${k}`);
+    }
+    // Under reduced motion every duration and the movement become 0, in both files.
+    for (const name of ['tokens.css', 'theme.css']) {
+      const at = files[name].indexOf('@media (prefers-reduced-motion: reduce)');
+      assert.ok(at > 0, `${f} ${name}`);
+      const block = files[name].slice(at, files[name].indexOf('}', at));
+      for (const k of ['fast', 'base', 'slow']) assert.ok(block.includes(`--motion-duration-${k}: 0ms;`), `${f} ${name} ${k}`);
+      assert.ok(block.includes('--motion-distance: 0px;'), `${f} ${name}`);
+    }
+    // Every other line is as before: the motion lines are only added.
+    const added = css.split('\n').filter((l) => !before['tokens.css'].split('\n').includes(l));
+    for (const l of added) assert.match(l, /motion|^\s*:root \{$|^\s*\}$|^$/, `${f}: ${l}`);
+    // The preview gets the same values.
+    assert.equal(new Map(generate.cssVariables(id, 'dark')).get('--motion-duration-base'), '150ms');
+    // DESIGN.md: prose in the Motion section (the front matter is unchanged), and the official check still passes.
+    const md = generate.designMd(id);
+    const motion = sectionText(md, 'Motion');
+    assert.ok(motion.includes('`--motion-duration-base` (150ms)') && motion.includes('`--motion-distance` (4px)'), f);
+    const front = (s) => s.slice(0, s.indexOf('\n---', 4));
+    assert.equal(front(md), front(generate.designMd(base)), `${f}: front matter`);
+    const r = lint(md);
+    assert.equal(r.summary.errors + r.summary.warnings, 0, `${f}: ${JSON.stringify(r.findings)}`);
+  }
+  // No motion: the prose says nothing animates.
+  const still = structuredClone(IDENTITIES[0][1]);
+  still.extensions.motion = 'none';
+  still.extensions.motionSpec = { ...structuredClone(SPEC), duration: { fast: 0, base: 0, slow: 0 }, distance: 0 };
+  assert.match(sectionText(generate.designMd(still), 'Motion'), /every `--motion-duration-\*` is 0ms/);
+});

@@ -141,6 +141,7 @@ test('eight questions in order build a complete identity with motion, numerals a
     radius: 'radius-sharp',
     spacing: 'spacing-airy',
     icons: 'icons-phosphor-bold',
+    motion: 'motion-strong', // the motion answer is the motion element's choice (add-ons batch 1)
     direction: 'direction-both'
   };
   for (const [e, id] of Object.entries(answered)) expect(s.id.selections[e].template).toBe(id);

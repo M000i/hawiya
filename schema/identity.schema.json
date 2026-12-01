@@ -335,6 +335,64 @@
             "strong"
           ]
         },
+        "motionSpec": {
+          "description": "Optional (written by the picker from its motion template): durations in ms, cubic-bezier easings and the largest movement in px. Exports write --motion-* variables only when it is present.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "duration",
+            "easing",
+            "distance"
+          ],
+          "properties": {
+            "duration": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "fast",
+                "base",
+                "slow"
+              ],
+              "properties": {
+                "fast": {
+                  "$ref": "#/$defs/motionDuration"
+                },
+                "base": {
+                  "$ref": "#/$defs/motionDuration"
+                },
+                "slow": {
+                  "$ref": "#/$defs/motionDuration"
+                }
+              }
+            },
+            "easing": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "standard",
+                "enter",
+                "exit"
+              ],
+              "properties": {
+                "standard": {
+                  "$ref": "#/$defs/cubicBezier"
+                },
+                "enter": {
+                  "$ref": "#/$defs/cubicBezier"
+                },
+                "exit": {
+                  "$ref": "#/$defs/cubicBezier"
+                }
+              }
+            },
+            "distance": {
+              "description": "The largest movement, in px.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 64
+            }
+          }
+        },
         "numerals": {
           "description": "latn = 0123456789, arab = Eastern Arabic digits.",
           "enum": [
@@ -603,8 +661,26 @@
         "cards",
         "spacing",
         "direction",
-        "status"
+        "status",
+        "motion"
       ]
+    },
+    "motionDuration": {
+      "description": "A duration in ms.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2000
+    },
+    "cubicBezier": {
+      "description": "cubic-bezier(x1, y1, x2, y2); x1 and x2 are from 0 to 1 (resolve.js checks them).",
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "number",
+        "minimum": -2,
+        "maximum": 3
+      }
     },
     "familyName": {
       "description": "Plain font family name only (no quotes or CSS syntax).",

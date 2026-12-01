@@ -121,10 +121,18 @@
     if (ok) derive();
   }
 
+  // The level picks the motion template of that level (motion-<level>, always in the starting data); the old
+  // separate level, if a draft still had one, goes, so the two never disagree.
   function answerMotion(level) {
-    H.state.change(function (c) {
-      c.motion = level;
-    });
+    var id = 'motion-' + level;
+    if (!H.library.find('motion', id)) return;
+    H.state.change(
+      function (c) {
+        c.selections.motion = { template: id };
+        delete c.motion;
+      },
+      ['motion']
+    );
   }
 
   // A font the new language cannot use is replaced by the best one that can, in the same change.

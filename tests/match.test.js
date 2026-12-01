@@ -101,6 +101,7 @@ test('ready identities: the marked template is the expected one for each element
       fonts: 'pair-plex-arabic-plex-sans',
       icons: 'icons-lucide-outline',
       modes: null,
+      motion: null, // a setting, like modes and direction: nothing is marked
       radius: 'radius-medium',
       shadows: 'shadow-soft',
       spacing: 'spacing-comfortable',

@@ -54,6 +54,8 @@
  *   data            picker/data is exactly what `npm run build` makes from the library (only checked when the
  *                   library itself has no problem, since the build refuses a library with problems)
  *
+ *   motion          (in schema) a motion template is a setting with an old level (extras.level) and values the
+ *                   identity can hold; every "motion-<level>" exists, since older choices are built with it
  *   axes            (task 3.3, R-063) every two templates of one element differ in at least two of the element's
  *                   axes (library/axes.json); an axis may weigh 2 (the icon library: each library draws every
  *                   icon differently); an element whose axes weigh less than 2 in all (modes) needs every axis to
@@ -526,6 +528,19 @@ function inHue(h, [from, to]) {
   return from <= to ? h >= from && h <= to : h >= from || h <= to;
 }
 
+// A motion template: a setting whose extras.level is one of the old levels (its id says the same level), with
+// values extensions.motionSpec can hold (resolve.js reads them).
+function motionProblems(t) {
+  const out = [];
+  if (t.kind !== 'setting') out.push(`a motion template is a setting (kind is "${t.kind}")`);
+  const level = isObject(t.extras) ? t.extras.level : undefined;
+  if (!resolve.MOTION.includes(level)) out.push(`extras.level must be one of ${resolve.MOTION.join(', ')}`);
+  else if (/^motion-(none|subtle|medium|strong)$/.test(t.id) && t.id !== `motion-${level}`)
+    out.push(`the id names another level than extras.level "${level}"`);
+  resolve.motionSpec(t).problems.forEach((p) => out.push(p.replace(/^motion: /, 'tokens.motion.')));
+  return out;
+}
+
 function statusProblems(t, counts) {
   const c = isObject(t.tokens.color) ? t.tokens.color : {};
   const missing = STATUS_KEYS.filter((k) => !isObject(c[k]) || c[k].$type !== 'color');
@@ -651,6 +666,18 @@ function check({
   io(raw);
   for (const e of ELEMENTS)
     if (!hasFile.has(e)) add('structure', `${e}.json`, null, `the element "${e}" has no file in ${elementsDir}`);
+  // Choices made before the motion element name a level only, and are built with "motion-<level>" (resolve.js).
+  if (hasFile.has('motion'))
+    for (const level of resolve.MOTION) {
+      const hit = byId.get(`motion-${level}`);
+      if (!hit || hit.element !== 'motion')
+        add(
+          'schema',
+          'motion.json',
+          null,
+          `"motion-${level}" is missing: older choices that name the level "${level}" are built with it`
+        );
+    }
 
   function checkTemplate(t, i, file, element) {
     counts.templates++;
@@ -689,6 +716,7 @@ function check({
       }
     if ((t.element === 'buttons' || t.element === 'cards') && t.kind !== 'composite')
       say('schema', `a ${t.element.slice(0, -1)} is a composite template with a recipe (kind is "${t.kind}")`);
+    if (t.element === 'motion') motionProblems(t).forEach((m) => say('schema', m));
 
     const tok = tokenProblems(t.tokens);
     tok.problems.forEach((m) => say('tokens', m));

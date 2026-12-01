@@ -1837,3 +1837,57 @@ test('status: every library status keeps its own readable color at AA and AAA, i
   const classic = list.find((t) => t.id === 'status-classic');
   for (const k of Object.keys(modes.STATUS)) assert.equal(classic.tokens.color[k].$value.hex, modes.STATUS[k], k);
 });
+
+/* ---------- motion (add-ons batch 1) ---------- */
+
+test('motion: a setting with an old level and values the identity can hold; every level present; two axes apart', () => {
+  const c = copy();
+  try {
+    c.edit('elements/motion.json', (l) => {
+      c.find(l, 'motion-medium').kind = 'curated';
+      c.find(l, 'motion-strong').extras.level = 'medium'; // its id says strong
+      c.find(l, 'motion-subtle').tokens.motion.duration.base.$value.value = 5000;
+      c.find(l, 'motion-none').a11y.reducedMotion = null;
+      // A copy of the quick level with only its distance changed: one axis apart; and a level that does not exist.
+      const twin = JSON.parse(JSON.stringify(c.find(l, 'motion-medium')));
+      twin.id = 'motion-twin';
+      twin.kind = 'setting';
+      twin.tokens.motion.distance.$value.value = 12;
+      twin.extras.level = 'wild';
+      l.push(twin);
+    });
+    const p = c.run().problems;
+    assert.ok(has(p, 'schema', 'motion-medium', /a motion template is a setting/), show(p));
+    assert.ok(has(p, 'schema', 'motion-strong', /the id names another level than extras\.level "medium"/), show(p));
+    assert.ok(
+      has(p, 'schema', 'motion-subtle', /tokens\.motion\.duration\.base must be a whole number of ms/),
+      show(p)
+    );
+    assert.ok(
+      has(p, 'reduced-motion', 'motion-none', /the tokens hold motion but a11y\.reducedMotion is null/),
+      show(p)
+    );
+    assert.ok(has(p, 'schema', 'motion-twin', /extras\.level must be one of none, subtle, medium, strong/), show(p));
+    assert.ok(has(p, 'axes', 'motion-twin', /differs from "motion-medium" .* only in Distance/), show(p));
+  } finally {
+    clean(c);
+  }
+  // Older choices are built with "motion-<level>": a missing one is named.
+  const d = copy();
+  try {
+    d.edit('elements/motion.json', (l) => l.filter((t) => t.id !== 'motion-strong'));
+    d.edit('identities/candy-land.json', (i) => ({ ...i, templates: { ...i.templates, motion: 'motion-medium' } }));
+    d.edit('identities/playful-colorful.json', (i) => ({
+      ...i,
+      templates: { ...i.templates, motion: 'motion-medium' }
+    }));
+    d.edit('identities/bright-school.json', (i) => ({ ...i, templates: { ...i.templates, motion: 'motion-medium' } }));
+    const p = d.run().problems;
+    assert.ok(
+      has(p, 'schema', null, /"motion-strong" is missing: older choices that name the level "strong"/),
+      show(p)
+    );
+  } finally {
+    clean(d);
+  }
+});

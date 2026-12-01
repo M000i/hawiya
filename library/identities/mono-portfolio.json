@@ -32,6 +32,7 @@
     "cards": "card-plain",
     "spacing": "spacing-airy",
     "direction": "direction-both",
-    "status": "status-classic"
+    "status": "status-classic",
+    "motion": "motion-subtle"
   }
 }

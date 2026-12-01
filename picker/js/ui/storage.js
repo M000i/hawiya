@@ -32,6 +32,8 @@
  * - Something stored before an element was added (an add-on such as status) still opens: the rebuild gives that
  *   element its default template, and the choices handed back name it and list it as filled automatically, as the
  *   rebuilt identity does (resolve.js, DEFAULTS). Nothing is upgraded in storage until the user saves again.
+ *   Motion: such an identity has only its level (extensions.motion); it reopens with "motion-<level>" (a saved
+ *   "strong" as motion-strong, never the default), and the choices no longer carry the level separately.
  * - Entries in another format version, or damaged, stay in the list exactly as they were and cannot be opened.
  * - A list or draft that cannot be read at all is copied to a backup key before anything new is written there.
  */
@@ -76,7 +78,8 @@
         });
       }
     });
-    c.motion = identity.extensions.motion;
+    // Made before the motion element: its level is all it has (rebuilt as "motion-<level>", resolve.js).
+    if (!hasOwn(identity.selections, 'motion')) c.motion = identity.extensions.motion;
     c.autoFilled = identity.autoFilled.slice();
     c.leaveToAI = identity.leaveToAI.slice();
     return c;
@@ -90,6 +93,8 @@
       if (!hasOwn(choices.selections, e)) choices.selections[e] = { template: built.selections[e].template };
     });
     if (Array.isArray(built.autoFilled)) choices.autoFilled = built.autoFilled.slice();
+    // The old motion level now lives in its template (the same level): the choices carry it once.
+    if (hasOwn(choices.selections, 'motion')) delete choices.motion;
     return choices;
   }
 

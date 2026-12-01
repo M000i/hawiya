@@ -46,7 +46,8 @@
       "cards": "card-floating",
       "spacing": "spacing-airy",
       "direction": "direction-both",
-      "status": "status-vivid"
+      "status": "status-vivid",
+      "motion": "motion-medium"
     }
   },
   {
@@ -83,7 +84,8 @@
       "cards": "card-double-border",
       "spacing": "spacing-grid-6",
       "direction": "direction-both",
-      "status": "status-earthy"
+      "status": "status-earthy",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -121,7 +123,8 @@
       "cards": "card-top-accent-elevated",
       "spacing": "spacing-airy",
       "direction": "direction-rtl",
-      "status": "status-earthy"
+      "status": "status-earthy",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -156,7 +159,8 @@
       "cards": "card-brutalist-primary",
       "spacing": "spacing-airy",
       "direction": "direction-both",
-      "status": "status-vivid"
+      "status": "status-vivid",
+      "motion": "motion-medium"
     }
   },
   {
@@ -193,7 +197,8 @@
       "cards": "card-split-top",
       "spacing": "spacing-comfortable",
       "direction": "direction-both",
-      "status": "status-bright"
+      "status": "status-bright",
+      "motion": "motion-strong"
     }
   },
   {
@@ -230,7 +235,8 @@
       "cards": "card-brutalist",
       "spacing": "spacing-balanced",
       "direction": "direction-both",
-      "status": "status-vivid"
+      "status": "status-vivid",
+      "motion": "motion-none"
     }
   },
   {
@@ -266,7 +272,8 @@
       "cards": "card-compact",
       "spacing": "spacing-compact",
       "direction": "direction-both",
-      "status": "status-bright"
+      "status": "status-bright",
+      "motion": "motion-medium"
     }
   },
   {
@@ -305,7 +312,8 @@
       "cards": "card-bordered",
       "spacing": "spacing-comfortable",
       "direction": "direction-rtl",
-      "status": "status-classic"
+      "status": "status-classic",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -341,7 +349,8 @@
       "cards": "card-secondary",
       "spacing": "spacing-comfortable",
       "direction": "direction-both",
-      "status": "status-bright"
+      "status": "status-bright",
+      "motion": "motion-strong"
     }
   },
   {
@@ -380,7 +389,8 @@
       "cards": "card-double-border",
       "spacing": "spacing-airy",
       "direction": "direction-both",
-      "status": "status-earthy"
+      "status": "status-earthy",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -416,7 +426,8 @@
       "cards": "card-outline-sharp",
       "spacing": "spacing-balanced",
       "direction": "direction-both",
-      "status": "status-deep"
+      "status": "status-deep",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -453,7 +464,8 @@
       "cards": "card-soft-round",
       "spacing": "spacing-comfortable",
       "direction": "direction-both",
-      "status": "status-soft"
+      "status": "status-soft",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -490,7 +502,8 @@
       "cards": "card-plain",
       "spacing": "spacing-comfortable",
       "direction": "direction-both",
-      "status": "status-classic"
+      "status": "status-classic",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -527,7 +540,8 @@
       "cards": "card-earthy-side",
       "spacing": "spacing-balanced",
       "direction": "direction-both",
-      "status": "status-earthy"
+      "status": "status-earthy",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -562,7 +576,8 @@
       "cards": "card-filled",
       "spacing": "spacing-compact",
       "direction": "direction-both",
-      "status": "status-classic"
+      "status": "status-classic",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -598,7 +613,8 @@
       "cards": "card-compact",
       "spacing": "spacing-compact",
       "direction": "direction-both",
-      "status": "status-cool"
+      "status": "status-cool",
+      "motion": "motion-medium"
     }
   },
   {
@@ -634,7 +650,8 @@
       "cards": "card-spacious",
       "spacing": "spacing-airy",
       "direction": "direction-both",
-      "status": "status-earthy"
+      "status": "status-earthy",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -671,7 +688,8 @@
       "cards": "card-outline-sharp",
       "spacing": "spacing-compact",
       "direction": "direction-both",
-      "status": "status-cool"
+      "status": "status-cool",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -709,7 +727,8 @@
       "cards": "card-earthy-side",
       "spacing": "spacing-balanced",
       "direction": "direction-both",
-      "status": "status-earthy"
+      "status": "status-earthy",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -746,7 +765,8 @@
       "cards": "card-bottom-accent",
       "spacing": "spacing-airy",
       "direction": "direction-both",
-      "status": "status-classic"
+      "status": "status-classic",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -783,7 +803,8 @@
       "cards": "card-primary",
       "spacing": "spacing-comfortable",
       "direction": "direction-both",
-      "status": "status-vivid"
+      "status": "status-vivid",
+      "motion": "motion-medium"
     }
   },
   {
@@ -820,7 +841,8 @@
       "cards": "card-data",
       "spacing": "spacing-compact",
       "direction": "direction-both",
-      "status": "status-cool"
+      "status": "status-cool",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -857,7 +879,8 @@
       "cards": "card-hover-lift",
       "spacing": "spacing-comfortable",
       "direction": "direction-both",
-      "status": "status-soft"
+      "status": "status-soft",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -893,7 +916,8 @@
       "cards": "card-elevated",
       "spacing": "spacing-comfortable",
       "direction": "direction-both",
-      "status": "status-bright"
+      "status": "status-bright",
+      "motion": "motion-medium"
     }
   },
   {
@@ -931,7 +955,8 @@
       "cards": "card-header",
       "spacing": "spacing-balanced",
       "direction": "direction-rtl",
-      "status": "status-classic"
+      "status": "status-classic",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -968,7 +993,8 @@
       "cards": "card-earthy-side",
       "spacing": "spacing-comfortable",
       "direction": "direction-both",
-      "status": "status-earthy"
+      "status": "status-earthy",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -1005,7 +1031,8 @@
       "cards": "card-top-accent-elevated",
       "spacing": "spacing-balanced",
       "direction": "direction-both",
-      "status": "status-deep"
+      "status": "status-deep",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -1041,7 +1068,8 @@
       "cards": "card-bottom-accent",
       "spacing": "spacing-airy",
       "direction": "direction-both",
-      "status": "status-classic"
+      "status": "status-classic",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -1076,7 +1104,8 @@
       "cards": "card-bottom-accent",
       "spacing": "spacing-balanced",
       "direction": "direction-both",
-      "status": "status-deep"
+      "status": "status-deep",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -1114,7 +1143,8 @@
       "cards": "card-spacious",
       "spacing": "spacing-grid-6",
       "direction": "direction-both",
-      "status": "status-deep"
+      "status": "status-deep",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -1150,7 +1180,8 @@
       "cards": "card-top-accent",
       "spacing": "spacing-balanced",
       "direction": "direction-both",
-      "status": "status-classic"
+      "status": "status-classic",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -1187,7 +1218,8 @@
       "cards": "card-plain",
       "spacing": "spacing-airy",
       "direction": "direction-both",
-      "status": "status-classic"
+      "status": "status-classic",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -1224,7 +1256,8 @@
       "cards": "card-header",
       "spacing": "spacing-comfortable",
       "direction": "direction-both",
-      "status": "status-classic"
+      "status": "status-classic",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -1260,7 +1293,8 @@
       "cards": "card-floating",
       "spacing": "spacing-airy",
       "direction": "direction-both",
-      "status": "status-deep"
+      "status": "status-deep",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -1296,7 +1330,8 @@
       "cards": "card-soft-round",
       "spacing": "spacing-airy",
       "direction": "direction-both",
-      "status": "status-soft"
+      "status": "status-soft",
+      "motion": "motion-medium"
     }
   },
   {
@@ -1334,7 +1369,8 @@
       "cards": "card-primary",
       "spacing": "spacing-balanced",
       "direction": "direction-both",
-      "status": "status-bright"
+      "status": "status-bright",
+      "motion": "motion-strong"
     }
   },
   {
@@ -1371,7 +1407,8 @@
       "cards": "card-hover-lift",
       "spacing": "spacing-balanced",
       "direction": "direction-both",
-      "status": "status-vivid"
+      "status": "status-vivid",
+      "motion": "motion-medium"
     }
   },
   {
@@ -1407,7 +1444,8 @@
       "cards": "card-double-border",
       "spacing": "spacing-airy",
       "direction": "direction-both",
-      "status": "status-deep"
+      "status": "status-deep",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -1444,7 +1482,8 @@
       "cards": "card-hover-lift",
       "spacing": "spacing-comfortable",
       "direction": "direction-both",
-      "status": "status-soft"
+      "status": "status-soft",
+      "motion": "motion-medium"
     }
   },
   {
@@ -1483,7 +1522,8 @@
       "cards": "card-plain",
       "spacing": "spacing-comfortable",
       "direction": "direction-both",
-      "status": "status-classic"
+      "status": "status-classic",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -1520,7 +1560,8 @@
       "cards": "card-ledger",
       "spacing": "spacing-dense",
       "direction": "direction-both",
-      "status": "status-classic"
+      "status": "status-classic",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -1557,7 +1598,8 @@
       "cards": "card-top-accent-elevated",
       "spacing": "spacing-balanced",
       "direction": "direction-both",
-      "status": "status-classic"
+      "status": "status-classic",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -1596,7 +1638,8 @@
       "cards": "card-elevated",
       "spacing": "spacing-airy",
       "direction": "direction-both",
-      "status": "status-soft"
+      "status": "status-soft",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -1632,7 +1675,8 @@
       "cards": "card-split-top",
       "spacing": "spacing-comfortable",
       "direction": "direction-both",
-      "status": "status-soft"
+      "status": "status-soft",
+      "motion": "motion-subtle"
     }
   },
   {
@@ -1669,7 +1713,8 @@
       "cards": "card-floating",
       "spacing": "spacing-airy",
       "direction": "direction-both",
-      "status": "status-soft"
+      "status": "status-soft",
+      "motion": "motion-subtle"
     }
   }
 ]);

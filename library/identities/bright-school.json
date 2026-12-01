@@ -32,6 +32,7 @@
     "cards": "card-split-top",
     "spacing": "spacing-comfortable",
     "direction": "direction-both",
-    "status": "status-bright"
+    "status": "status-bright",
+    "motion": "motion-strong"
   }
 }

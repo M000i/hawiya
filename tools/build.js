@@ -43,7 +43,8 @@ const recipe = require('../picker/js/core/recipe.js');
 // The device-font rule (task 8.1, R-109) lives in the generator, which the page runs too; nothing else is used here.
 const { deviceFont, systemFont } = require('../picker/js/core/generate.js');
 // An add-on element's default template (status-classic...): the page builds older choices with it (resolve.js).
-const { DEFAULTS } = require('../picker/js/core/resolve.js');
+// Older choices name a motion level only (choices.motion): they are built with "motion-<level>".
+const { DEFAULTS, MOTION } = require('../picker/js/core/resolve.js');
 
 const ROOT = path.join(__dirname, '..');
 const T = SCHEMAS.template;
@@ -61,7 +62,10 @@ const IDENTITY_SCHEMA = {
       type: 'object',
       additionalProperties: false,
       required: ['ar', 'en'],
-      properties: { ar: { type: 'string', minLength: 1, maxLength: 300 }, en: { type: 'string', minLength: 1, maxLength: 300 } }
+      properties: {
+        ar: { type: 'string', minLength: 1, maxLength: 300 },
+        en: { type: 'string', minLength: 1, maxLength: 300 }
+      }
     },
     tags: { type: 'array', items: T.$defs.tag, minItems: 1, maxItems: 5, uniqueItems: true },
     // What the identity suits, for ranking it against the project's session (picker/js/core/fit.js).
@@ -114,7 +118,11 @@ const FONT_FACES_SCHEMA = {
                   maxLength: 2000,
                   pattern: '^U\\+[0-9A-F]{1,6}(-[0-9A-F]{1,6})?(, U\\+[0-9A-F]{1,6}(-[0-9A-F]{1,6})?)*$'
                 },
-                url: { type: 'string', maxLength: 300, pattern: '^https://fonts\\.gstatic\\.com/s/[a-z0-9]+/v[0-9]+/[A-Za-z0-9_-]+\\.woff2$' }
+                url: {
+                  type: 'string',
+                  maxLength: 300,
+                  pattern: '^https://fonts\\.gstatic\\.com/s/[a-z0-9]+/v[0-9]+/[A-Za-z0-9_-]+\\.woff2$'
+                }
               }
             }
           }
@@ -174,7 +182,8 @@ function fontFacesProblems(value) {
       const key = `${f.weight} ${f.subset}`;
       if (seen.has(key)) out.push(`${family}: weight ${f.weight}, subset ${f.subset} is listed twice`);
       seen.add(key);
-      if (!entry.weights.includes(f.weight)) out.push(`${family}: a face has weight ${f.weight}, which "weights" does not list`);
+      if (!entry.weights.includes(f.weight))
+        out.push(`${family}: a face has weight ${f.weight}, which "weights" does not list`);
     }
     const subsetsAt = (w) => FONT_FACE_SUBSETS.filter((sub) => seen.has(`${w} ${sub}`));
     const base = subsetsAt(400);
@@ -183,7 +192,9 @@ function fontFacesProblems(value) {
     for (const w of entry.weights)
       for (const sub of FONT_FACE_SUBSETS)
         if (base.includes(sub) !== seen.has(`${w} ${sub}`))
-          out.push(`${family}: weight ${w} ${base.includes(sub) ? 'has no' : 'has a'} face for the ${sub} subset${base.includes(sub) ? '' : ', which weight 400 lacks'}`);
+          out.push(
+            `${family}: weight ${w} ${base.includes(sub) ? 'has no' : 'has a'} face for the ${sub} subset${base.includes(sub) ? '' : ', which weight 400 lacks'}`
+          );
   }
   return out;
 }
@@ -248,7 +259,8 @@ function listJson(dir, problems) {
   for (const d of fs.readdirSync(dir, { withFileTypes: true })) {
     if (d.name.startsWith('.')) continue;
     if (!d.isFile()) problems.push(`${path.join(dir, d.name)}: not a plain file`);
-    else if (!/^[^.]+\.json$/.test(d.name)) problems.push(`${path.join(dir, d.name)}: unexpected file (only <name>.json belongs here)`);
+    else if (!/^[^.]+\.json$/.test(d.name))
+      problems.push(`${path.join(dir, d.name)}: unexpected file (only <name>.json belongs here)`);
     else names.push(d.name);
   }
   return names.sort();
@@ -296,7 +308,8 @@ function load(libraryDir, { fontFaces: readFaces = true } = {}) {
         result.errors.slice(0, 5).forEach((e) => problems.push(`${where}${e.instancePath}: ${e.message}`));
         return;
       }
-      if (t.element !== element) problems.push(`${where}: template "${t.id}" says element "${t.element}" but is in ${name}`);
+      if (t.element !== element)
+        problems.push(`${where}: template "${t.id}" says element "${t.element}" but is in ${name}`);
       // A recipe outside the allow-list is never published (script, outside requests, typography tricks).
       if (t.recipe) {
         recipe.check(t.recipe).forEach((p) => problems.push(`${where}: recipe ${p.where} not allowed: ${p.what}`));
@@ -321,7 +334,8 @@ function load(libraryDir, { fontFaces: readFaces = true } = {}) {
         result.errors.slice(0, 5).forEach((e) => problems.push(`${file}${e.instancePath}: ${e.message}`));
         continue;
       }
-      if (seen.has(value.id)) problems.push(`${file}: identity id "${value.id}" is already used in ${seen.get(value.id)}`);
+      if (seen.has(value.id))
+        problems.push(`${file}: identity id "${value.id}" is already used in ${seen.get(value.id)}`);
       else seen.set(value.id, name);
       identities.push({ file: name, value });
     }
@@ -373,7 +387,8 @@ function select(lib) {
       const id = value.templates[element];
       const hit = lib.byId.get(id);
       if (!hit) reasons.push(`${element}: "${id}" does not exist`);
-      else if (hit.template.element !== element) reasons.push(`${element}: "${id}" is a ${hit.template.element} template`);
+      else if (hit.template.element !== element)
+        reasons.push(`${element}: "${id}" is a ${hit.template.element} template`);
       else if (!isPublished(hit.template)) reasons.push(`${element}: "${id}" is a draft`);
     }
     if (reasons.length) summary.identities.excluded.push({ file, id: value.id, reasons });
@@ -435,13 +450,15 @@ function renderFile(kind, key, list) {
 }
 
 // The templates the published ready identities use, per element, in the element file's order (task 2.9), plus each
-// add-on's default template (resolve.DEFAULTS), which a draft or saved identity from before the add-on is built with.
+// add-on's default template (resolve.DEFAULTS), which a draft or saved identity from before the add-on is built with,
+// and every "motion-<level>" (such an identity names its level: resolve.js, Motion).
 // The page starts with these only; an element's full file loads when its gallery is first opened.
 function starter(data) {
   const out = {};
   for (const e of ELEMENTS) {
     const used = new Set(data.identities.map((i) => i.templates[e]));
     if (Object.prototype.hasOwnProperty.call(DEFAULTS, e)) used.add(DEFAULTS[e]);
+    if (e === 'motion') for (const level of MOTION) used.add(`motion-${level}`);
     out[e] = data.templates[e].filter((t) => used.has(t.id));
   }
   return out;
@@ -492,7 +509,11 @@ function writeAll(outDir, files) {
   }
 }
 
-function build({ libraryDir = path.join(ROOT, 'library'), outDir = path.join(ROOT, 'picker', 'data'), dryRun = false } = {}) {
+function build({
+  libraryDir = path.join(ROOT, 'library'),
+  outDir = path.join(ROOT, 'picker', 'data'),
+  dryRun = false
+} = {}) {
   const lib = load(libraryDir);
   const { data, summary } = select(lib);
   const files = render(data);
@@ -504,13 +525,19 @@ function report(summary, { libraryDir, outDir, dryRun }) {
   const lines = [`hawiya build: ${libraryDir} -> ${dryRun ? '(dry run, nothing written)' : outDir}`];
   for (const e of ELEMENTS) {
     const s = summary.elements[e];
-    lines.push(`  ${e.padEnd(11)} published ${String(s.published).padStart(3)}   drafts left out ${String(s.drafts).padStart(3)}${s.file ? '' : '   (no file)'}`);
+    lines.push(
+      `  ${e.padEnd(11)} published ${String(s.published).padStart(3)}   drafts left out ${String(s.drafts).padStart(3)}${s.file ? '' : '   (no file)'}`
+    );
   }
   const ids = summary.identities;
-  lines.push(`  ${'identities'.padEnd(11)} published ${String(ids.published).padStart(3)}   left out ${String(ids.excluded.length).padStart(3)}`);
+  lines.push(
+    `  ${'identities'.padEnd(11)} published ${String(ids.published).padStart(3)}   left out ${String(ids.excluded.length).padStart(3)}`
+  );
   for (const x of ids.excluded) lines.push(`    left out ${x.file}: ${x.reasons.join('; ')}`);
   lines.push(`  ${'font faces'.padEnd(11)} ${summary.fontFaces || 0} families with @font-face rules`);
-  lines.push(`total: ${summary.totals.published} templates published, ${summary.totals.drafts} drafts left out; ${ids.published} identities published, ${ids.excluded.length} left out`);
+  lines.push(
+    `total: ${summary.totals.published} templates published, ${summary.totals.drafts} drafts left out; ${ids.published} identities published, ${ids.excluded.length} left out`
+  );
   return lines.join('\n');
 }
 
@@ -519,9 +546,12 @@ function main(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--dry-run') opts.dryRun = true;
-    else if ((a === '--library' || a === '--out') && argv[i + 1]) opts[a === '--library' ? 'libraryDir' : 'outDir'] = path.resolve(argv[++i]);
+    else if ((a === '--library' || a === '--out') && argv[i + 1])
+      opts[a === '--library' ? 'libraryDir' : 'outDir'] = path.resolve(argv[++i]);
     else {
-      process.stderr.write(`hawiya build: unknown option ${a}\nusage: node tools/build.js [--library <dir>] [--out <dir>] [--dry-run]\n`);
+      process.stderr.write(
+        `hawiya build: unknown option ${a}\nusage: node tools/build.js [--library <dir>] [--out <dir>] [--dry-run]\n`
+      );
       return 2;
     }
   }

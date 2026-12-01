@@ -24,6 +24,7 @@
     "cards": "cards-basic",
     "spacing": "spacing-basic",
     "direction": "direction-basic",
-    "status": "status-classic"
+    "status": "status-classic",
+    "motion": "motion-subtle"
   }
 }

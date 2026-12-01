@@ -32,6 +32,7 @@
     "cards": "card-hover-lift",
     "spacing": "spacing-comfortable",
     "direction": "direction-both",
-    "status": "status-soft"
+    "status": "status-soft",
+    "motion": "motion-medium"
   }
 }

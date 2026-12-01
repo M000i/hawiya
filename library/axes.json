@@ -73,5 +73,10 @@
     { "id": "warning", "name": { "ar": "لون التحذير", "en": "Warning color" }, "path": "/tokens/color/warning/$value/hex", "compare": "color", "tolerance": 0.02 },
     { "id": "danger", "name": { "ar": "لون الخطر", "en": "Danger color" }, "path": "/tokens/color/danger/$value/hex", "compare": "color", "tolerance": 0.02 },
     { "id": "info", "name": { "ar": "لون المعلومة", "en": "Info color" }, "path": "/tokens/color/info/$value/hex", "compare": "color", "tolerance": 0.02 }
+  ],
+  "motion": [
+    { "id": "duration", "name": { "ar": "مدة الحركة", "en": "Duration" }, "path": "/tokens/motion/duration/base/$value/value", "compare": "number", "tolerance": 10 },
+    { "id": "easing", "name": { "ar": "منحنى الحركة", "en": "Easing" }, "path": "/tokens/motion/easing/standard/$value", "compare": "exact" },
+    { "id": "distance", "name": { "ar": "مسافة الحركة", "en": "Distance" }, "path": "/tokens/motion/distance/$value", "compare": "dimension", "tolerance": 1 }
   ]
  }
