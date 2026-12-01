@@ -1276,3 +1276,78 @@ test('inputs and alerts: DESIGN.md names the two styles only for an identity tha
     for (const name of ['tokens.css', 'theme.css']) assert.equal(b[name], a[name], `${f} ${name}`);
   }
 });
+
+/* ---------- numbers, dates and currency (add-ons batch 2) ---------- */
+
+const localeMod = require('../picker/js/core/locale.js');
+const withLocale = (base, parts, template = 'locale-sa-modern') => {
+  const id = structuredClone(base);
+  const rtl = id.extensions.rtl;
+  delete id.extensions.rtl;
+  Object.assign(id.extensions, parts, { rtl });
+  id.selections.locale = { template };
+  return id;
+};
+
+test('locale: DESIGN.md gains a Locale section only for an identity that chose one; the CSS stays as it was', () => {
+  for (const [f, base] of IDENTITIES) {
+    for (const k of ['currency', 'phone', 'address']) assert.equal(k in base.extensions, false, `${f}: from before`);
+    const before = generate.designMd(base);
+    assert.doesNotMatch(before, /## Locale|riyal|<svg/i, f);
+    const id = withLocale(base, { currency: 'symbol', phone: 'intl', address: 'short' });
+    assert.equal(validateMod.check('identity', id).valid, true, f);
+    const after = generate.designMd(id);
+    // Everything before the new section is the same, and the section sits right after Numbers & Calendar.
+    const at = after.indexOf('## Locale\n');
+    assert.ok(at > after.indexOf('## Numbers & Calendar') && at < after.indexOf('## Arabic & Direction'), f);
+    assert.equal(after.slice(0, at), before.slice(0, at), f);
+    const a = generate.valueFiles(base);
+    const b = generate.valueFiles(id);
+    for (const name of ['tokens.css', 'theme.css']) assert.equal(b[name], a[name], `${f} ${name}`);
+    assert.equal(generate.styleGuide(id), generate.styleGuide(base), `${f}: style guide`);
+    // The official DESIGN.md check still passes.
+    const r = lint(after);
+    assert.equal(r.summary.errors, 0, `${f}: ${JSON.stringify(r.findings)}`);
+  }
+});
+
+test('locale: the riyal sign travels in DESIGN.md as SAMA’s SVG, with its rules; other currencies are words', () => {
+  const [, base] = IDENTITIES[0];
+  const md = generate.designMd(withLocale(base, { currency: 'symbol', phone: 'local', address: 'full' }));
+  const svg = /```svg\n(<svg[^\n]+<\/svg>)\n```/.exec(md);
+  assert.ok(svg, 'an svg block');
+  assert.equal(svg[1], localeMod.riyalSvgText());
+  for (const d of localeMod.RIYAL.paths) assert.ok(svg[1].includes(`d="${d}"`));
+  assert.match(md, /left of the number with a space/);
+  assert.match(md, /one third of its height/);
+  assert.match(md, /U\+20C1/);
+  assert.match(md, /never replace it with the old ligature U\+FDFC/);
+  assert.match(md, /aria-label="ريال سعودي"/);
+  assert.match(md, /https:\/\/www\.sama\.gov\.sa\/en-US\/Currency\/SRS\/Pages\/Guideline\.aspx/);
+  assert.match(md, /`050 123 4567`/);
+  assert.match(md, /`2929 King Fahd Road, Al Olaya, Riyadh 12214 - 7788`/);
+  assert.match(md, /\*\*Mixed text:\*\*/);
+  for (const [cur, ar, en] of [
+    ['abbr', '1,250 ر.س', 'SAR 1,250'],
+    ['code', '1,250 SAR', 'SAR 1,250'],
+    ['word', '1,250 ريال', 'SAR 1,250']
+  ]) {
+    const m = generate.designMd(withLocale(base, { currency: cur, phone: 'intl', address: 'short' }));
+    assert.doesNotMatch(m, /```svg/, cur);
+    assert.ok(m.includes('`' + ar + '`') && m.includes('`' + en + '`'), cur);
+    assert.match(m, /`\+966 50 123 4567`/, cur);
+    assert.match(m, /`RRRD2929`/, cur);
+  }
+});
+
+test('locale: the calendar «both» is written as Hijri then Gregorian, with both Intl formats', () => {
+  const [, base] = IDENTITIES[0];
+  const id = withLocale(base, { currency: 'abbr', phone: 'local', address: 'full' }, 'locale-sa-official');
+  id.extensions.calendar = 'both';
+  id.extensions.numerals = 'latn';
+  const md = generate.designMd(id);
+  assert.match(md, /Calendar: \*\*Hijri \(Umm al-Qura\) and Gregorian\*\*/);
+  assert.ok(md.includes('`' + localeMod.sampleDate('ar', 'latn', 'both') + '`'));
+  assert.ok(md.includes('ar-u-ca-islamic-umalqura-nu-latn') && md.includes('ar-u-ca-gregory-nu-latn'));
+  assert.doesNotMatch(md, /-u-ca-both/);
+});

@@ -106,8 +106,25 @@
     media: 'describe.icon.media'
   };
   var DIGITS = { latn: 'describe.digits.latn', arab: 'describe.digits.arab' };
-  var CALENDAR = { gregory: 'describe.calendar.gregory', 'islamic-umalqura': 'describe.calendar.islamicUmalqura' };
+  var CALENDAR = {
+    gregory: 'describe.calendar.gregory',
+    'islamic-umalqura': 'describe.calendar.islamicUmalqura',
+    both: 'describe.calendar.both'
+  };
+  var CURRENCY = {
+    symbol: 'describe.currency.symbol',
+    abbr: 'describe.currency.abbr',
+    code: 'describe.currency.code',
+    word: 'describe.currency.word'
+  };
+  var ADDRESS = { short: 'describe.address.short', full: 'describe.address.full' };
   var SHADOW = { light: 'describe.shadow.light', dark: 'describe.shadow.dark' };
+  // The formats of numbers, dates and phone numbers (core/locale.js), read when needed.
+  function localeFormats() {
+    if (typeof module === 'object' && module.exports && typeof require === 'function') return require('./locale.js');
+    var g = typeof self !== 'undefined' ? self : this;
+    return (g && g.Hawiya && g.Hawiya.locale) || null;
+  }
 
   function text(identity, dict, templateName, options) {
     var typeChosen = !(options && options.typeChosen === false);
@@ -284,7 +301,35 @@
         })
       );
     }
-    line(t('describe.numerals', { digits: word(DIGITS, ext.numerals), calendar: word(CALENDAR, ext.calendar) }));
+    // An identity made before the locale element (no currency, phone or address): its digits and calendar here, as
+    // before. A chosen locale has its own part below, one line for each of its parts (add-ons batch 2).
+    var hasLocale = hasOwn(ext, 'currency') || hasOwn(ext, 'phone') || hasOwn(ext, 'address');
+    if (!hasLocale)
+      line(t('describe.numerals', { digits: word(DIGITS, ext.numerals), calendar: word(CALENDAR, ext.calendar) }));
+    else {
+      var L = localeFormats();
+      // The samples in the dictionary's language (the Arabic one writes Arabic letters).
+      var lang = /[\u0600-\u06FF]/.test(t('describe.notes')) ? 'ar' : 'en';
+      head(t(ELEMENT.locale), 'locale');
+      line(t('describe.locale.numerals', { digits: word(DIGITS, ext.numerals) }));
+      line(
+        t('describe.locale.calendar', {
+          calendar: word(CALENDAR, ext.calendar),
+          sample: L ? L.sampleDate(lang, ext.numerals, ext.calendar) : ''
+        })
+      );
+      line(
+        t('describe.locale.currency', {
+          currency: word(CURRENCY, ext.currency),
+          english: t(ext.currency === 'symbol' ? 'describe.currency.englishSymbol' : 'describe.currency.englishSar')
+        })
+      );
+      line(
+        t('describe.locale.phone', { sample: L ? L.phone('0501234567', lang, ext.numerals, ext.phone) : ext.phone })
+      );
+      line(t('describe.locale.address', { address: word(ADDRESS, ext.address) }));
+      line(t('describe.locale.mixed'));
+    }
 
     var auto = identity.autoFilled || [];
     var leave = identity.leaveToAI || [];

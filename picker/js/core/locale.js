@@ -312,6 +312,11 @@
     );
   }
 
+  // The fixed sample day in an identity's calendar (the description and DESIGN.md show it; never today).
+  function sampleDate(lang, numerals, calendar) {
+    return date(new Date(SAMPLE.date), lang, numerals, calendar, { dateStyle: 'long', timeZone: 'UTC' });
+  }
+
   return {
     PARTS: PARTS,
     PART_NAMES: PART_NAMES.slice(),
@@ -322,6 +327,7 @@
     number: number,
     digits: digits,
     date: date,
+    sampleDate: sampleDate,
     money: money,
     phone: phone,
     address: address,

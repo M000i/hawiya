@@ -236,3 +236,41 @@ test('a project type nobody chose is not said; computer and mobile apps get the 
     assert.equal(text(id, 'ar').includes(ar['describe.native']), native, type);
   }
 });
+
+test('numbers, dates and currency: one line per part for a chosen locale; an older identity keeps its one line', () => {
+  for (const lang of ['ar', 'en']) {
+    const old = calm(lang);
+    delete old.extensions.currency;
+    delete old.extensions.phone;
+    delete old.extensions.address;
+    const before = text(old, lang);
+    assert.ok(before.includes(DICT[lang]['describe.numerals'].split(':')[0]), lang);
+    assert.ok(!before.includes(DICT[lang]['element.locale'] + ' — '), lang);
+
+    const selections = {};
+    const ready = DATA.identities.find((i) => i.id === 'calm-corporate');
+    for (const e of resolve.ELEMENTS) selections[e] = { template: ready.templates[e] };
+    selections.locale = { template: 'locale-sa-official' };
+    const id = resolve.resolve({ name: ready.name[lang], selections }, DATA);
+    const s = text(id, lang);
+    const lines = s.split('\n');
+    const at = lines.indexOf(`${DICT[lang]['element.locale']} — ${nameOf(lang)('locale', 'locale-sa-official')}:`);
+    assert.ok(at > 0, lang);
+    assert.equal(
+      lines.slice(at + 1).findIndex((l) => l === ''),
+      6,
+      `${lang}: six lines in the part`
+    );
+    assert.ok(s.includes(DICT[lang]['describe.calendar.both']), lang);
+    assert.ok(s.includes(DICT[lang]['describe.currency.symbol']), lang);
+    assert.ok(s.includes(DICT[lang]['describe.address.full']), lang);
+    assert.ok(s.includes(require('../picker/js/core/locale.js').sampleDate(lang, 'arab', 'both')), lang);
+    // The direction's single numerals line is not repeated.
+    const oldLine = DICT[lang]['describe.numerals']
+      .replace('{digits}', DICT[lang]['describe.digits.arab'])
+      .replace('{calendar}', DICT[lang]['describe.calendar.both']);
+    assert.ok(!s.includes(oldLine), lang);
+    assert.doesNotMatch(s, CONTROLS, lang);
+    if (lang === 'en') assert.doesNotMatch(s.split(id.name).join(''), ARABIC);
+  }
+});

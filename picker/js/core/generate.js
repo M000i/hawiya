@@ -31,13 +31,13 @@
         require('vm').runInNewContext(require('fs').readFileSync(require.resolve('../../data/font-faces.js'), 'utf8'), ctx);
         faces = JSON.parse(JSON.stringify(ctx.Hawiya.data.fontFaces));
       }
-      return { validate: require('./validate.js'), schemas: require('./schemas.js'), contrast: require('./contrast.js'), fontFaces: faces };
+      return { validate: require('./validate.js'), schemas: require('./schemas.js'), contrast: require('./contrast.js'), fontFaces: faces, locale: require('./locale.js') };
     });
     module.exports = api;
   } else {
     api = factory(function () {
       var H = root.Hawiya || {};
-      return { validate: H.validate, schemas: H.schemas, contrast: H.contrast, fontFaces: H.data && H.data.fontFaces };
+      return { validate: H.validate, schemas: H.schemas, contrast: H.contrast, fontFaces: H.data && H.data.fontFaces, locale: H.locale };
     });
     root.Hawiya = root.Hawiya || {};
     root.Hawiya.generate = api;
@@ -1191,8 +1191,18 @@
     }
     b.push('Numbers font: ' + numeralsFontName(id) + ' draws the digits (`--font-numerals`). ' + digitsNote + (digitsNote ? ' ' : '') + 'In tables and figures that must line up, use `font-variant-numeric: tabular-nums` (the numeric-md token).');
     b.push('');
-    b.push('Calendar: **' + (ext.calendar === 'islamic-umalqura' ? 'Hijri (Umm al-Qura)' : 'Gregorian') + '**. Format dates with `new Intl.DateTimeFormat("ar' + calStr + '-nu-' + arNu + '")` in Arabic text and `new Intl.DateTimeFormat("en' + calStr + '-nu-latn")` in English text.');
+    if (ext.calendar === 'both')
+      // Add-ons batch 2: both calendars, the Hijri date first (only an identity that chose it; older ones keep their bytes).
+      b.push('Calendar: **Hijri (Umm al-Qura) and Gregorian**. Write the Hijri date first, then ` \u00b7 `, then the Gregorian date (for example `' + localeDate(id, 'ar') + '`). Format the two parts with `new Intl.DateTimeFormat("ar-u-ca-islamic-umalqura-nu-' + arNu + '")` and `new Intl.DateTimeFormat("ar-u-ca-gregory-nu-' + arNu + '")` in Arabic text, and with `"en-u-ca-islamic-umalqura-nu-latn"` and `"en-u-ca-gregory-nu-latn"` in English text.');
+    else
+      b.push('Calendar: **' + (ext.calendar === 'islamic-umalqura' ? 'Hijri (Umm al-Qura)' : 'Gregorian') + '**. Format dates with `new Intl.DateTimeFormat("ar' + calStr + '-nu-' + arNu + '")` in Arabic text and `new Intl.DateTimeFormat("en' + calStr + '-nu-latn")` in English text.');
     b.push('');
+
+    // Add-ons batch 2: money, phone numbers, the national address and mixed text, only for an identity that chose a
+    // locale (it carries currency, phone and address); an identity made before the element keeps its bytes.
+    if (ext.currency || ext.phone || ext.address) localeSection(id).forEach(function (l) {
+      b.push(l);
+    });
 
     b.push('## ' + AR_SECTION, '');
     if (id.project.language === 'ar') b.push('- Pages: `<html lang="ar" dir="rtl">`.');
@@ -1206,6 +1216,45 @@
     b.push('');
 
     return y.join('\n') + '\n\n' + b.join('\n').replace(/\n+$/, '') + '\n';
+  }
+
+  /* ---------- Locale (add-ons batch 2) ---------- */
+
+  var AR_RIYAL = cp(0x631, 0x64a, 0x627, 0x644, 0x20, 0x633, 0x639, 0x648, 0x62f, 0x64a); // the sign's Arabic name
+  function localeDate(id, lang) {
+    var L = deps().locale;
+    return L ? L.sampleDate(lang, id.extensions.numerals, id.extensions.calendar) : '';
+  }
+
+  function localeSection(id) {
+    var ext = id.extensions;
+    var L = deps().locale;
+    if (!L) fail('load locale.js before generating an identity with a locale');
+    var cur = ext.currency || 'symbol';
+    var out = ['## Locale', ''];
+    var tpl = id.selections.locale && id.selections.locale.template;
+    out.push('Money, phone numbers and addresses follow Saudi and Arab conventions' + (tpl ? ' (locale `' + tpl + '`)' : '') + '; the digits and the calendar are in the section above.');
+    out.push('');
+    if (cur === 'symbol') {
+      out.push('- **Currency: the Saudi riyal sign.** Use the official symbol published by the Saudi Central Bank (SAMA, ' + L.RIYAL.source + '), as the SVG below, inline in the text. Fonts do not carry its code point (U+20C1) yet, so never type it as a character and never replace it with the old ligature U+FDFC; if the SVG cannot be used, write `' + L.money(1250, 'ar', ext.numerals, 'abbr').text.replace(/^\S+\s/, '') + '` in Arabic text and `SAR` in English text.');
+      out.push('- SAMA\'s rules: the sign stands to the **left of the number with a space** (in Arabic text it comes after the number in reading order, in English text before it); keep clear space of one third of its height around it; keep enough contrast with the background; never redraw, stretch or recolor parts of it.');
+      out.push('- Size it with the text: `height: 0.85em; width: auto; vertical-align: -0.02em; fill: currentColor;` and give it `role="img"` with `aria-label="' + AR_RIYAL + '"` (Arabic) or `aria-label="Saudi riyal"` (English). Keep the number and the sign together (`white-space: nowrap`).');
+      out.push('');
+      out.push('```svg');
+      out.push(L.riyalSvgText());
+      out.push('```');
+      out.push('');
+    } else {
+      var names = { abbr: 'the abbreviation', code: 'the code SAR', word: 'the word riyal' };
+      out.push('- **Currency: ' + names[cur] + '.** In Arabic text write it after the number with a space (`' + L.money(1250, 'ar', ext.numerals, cur).text + '`); in English text write `' + L.money(1250, 'en', ext.numerals, cur).text + '`. Never use the old ligature U+FDFC. Keep the number and the unit together (`white-space: nowrap`).');
+    }
+    var ph = ext.phone || 'intl';
+    out.push('- **Phone numbers:** ' + (ph === 'local' ? 'the local form `' + L.phone('0501234567', 'en', 'latn', 'local') + '` (0, then 2, 3 and 4 digits)' : 'the international form `' + L.phone('0501234567', 'en', 'latn', 'intl') + '` (+966, then 2, 3 and 4 digits)') + (ext.numerals === 'arab' ? ', with Eastern Arabic digits in Arabic text (`' + L.phone('0501234567', 'ar', 'arab', ph) + '`)' : '') + '. Always left to right: wrap a number in Arabic text in `<bdi dir="ltr">`, and give phone fields `type="tel" dir="ltr"`.');
+    var ad = ext.address || 'short';
+    out.push('- **Addresses:** the Saudi national address, ' + (ad === 'short' ? 'as the **short address** (4 letters and 4 digits, for example `RRRD2929`), written left to right in `<bdi dir="ltr">`.' : 'in **full**: building number and street, district, city with the postal code and the additional number (for example `' + L.address(L.SAMPLE.address, 'en', 'latn', 'full').text + '`); in Arabic text the same order, joined with Arabic commas.'));
+    out.push('- **Mixed text:** numbers, links, emails and phone numbers stay left to right inside Arabic text: put each in `<bdi>` (or an element with `dir="ltr"`), so the Arabic around them keeps its order.');
+    out.push('');
+    return out;
   }
 
   generate.designMd = fullDesignMd;
