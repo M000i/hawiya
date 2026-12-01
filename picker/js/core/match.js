@@ -5,7 +5,9 @@
  *   profile(element, selections, find [, session]) → { tags: { <tag>: weight }, session: [tag], metrics:
  *     { roundness, density, intensity } (each a number or null) }
  *     What the other choices say about the identity: the tags of the templates chosen for every OTHER element
- *     (settings such as mode and direction excluded; weight = how many of them carry the tag) and the mean of
+ *     (settings such as mode and direction excluded, and the add-on elements in ADDONS: status, motion, inputs,
+ *     alerts, which do not vote for now, so the older elements' suggestions stay as they were; weight = how many
+ *     of them carry the tag) and the mean of
  *     their three values; plus the session's tags (what the user asked for, R-033). The element being scored is
  *     left out, so its own current choice does not vote for itself. A value of 0 means "not applicable" in the
  *     library (direction, modes, spacing roundness...) and is not averaged. find(element, id) returns a template;
@@ -30,6 +32,8 @@
   'use strict';
 
   var METRICS = ['roundness', 'density', 'intensity'];
+  // Elements added after the first eleven: they say nothing about the other elements' style (for now).
+  var ADDONS = ['status', 'motion', 'inputs', 'alerts'];
   var TAGS_SHARE = 0.6;
 
   function applicable(v) {
@@ -43,7 +47,7 @@
     Object.keys(selections || {})
       .sort()
       .forEach(function (e) {
-        if (e === element) return;
+        if (e === element || ADDONS.indexOf(e) !== -1) return;
         var s = selections[e];
         var tpl = s && find ? find(e, s.template) : null;
         if (!tpl || tpl.kind === 'setting') return; // settings (mode, direction) say nothing about style
@@ -137,5 +141,5 @@
     return null;
   }
 
-  return { METRICS: METRICS, profile: profile, score: score, rank: rank, best: best };
+  return { METRICS: METRICS, ADDONS: ADDONS, profile: profile, score: score, rank: rank, best: best };
 });

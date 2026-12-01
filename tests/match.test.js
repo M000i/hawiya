@@ -104,6 +104,7 @@ test('ready identities: the marked template is the expected one for each element
       radius: 'radius-medium',
       shadows: 'shadow-soft',
       spacing: 'spacing-comfortable',
+      status: 'status-classic',
       'type-scale': 'scale-major-third'
     }
   );
@@ -140,6 +141,30 @@ test('same input, same order: key order and repeated runs do not change the rank
     assert.deepEqual(a, b, e);
     for (const r of a) assert.ok(r.score >= 0 && r.score <= 1, `${e} ${r.id} ${r.score}`);
   }
+});
+
+test('add-ons (status...) do not vote: the profile, the marks and the ranking of the other elements stay as they were', () => {
+  assert.deepEqual(match.ADDONS, ['status', 'motion', 'inputs', 'alerts']);
+  for (const id of data.identities.map((i) => i.id)) {
+    const sel = selectionsOf(id);
+    const without = { ...sel };
+    delete without.status;
+    for (const e of Object.keys(data.templates)) {
+      if (e === 'status') continue;
+      assert.deepEqual(match.profile(e, sel, find), match.profile(e, without, find), `${id} ${e}`);
+    }
+    // Any status choice leaves the others' suggestions where they were.
+    for (const t of data.templates.status) {
+      const other = { ...sel, status: { template: t.id } };
+      assert.equal(
+        match.best('buttons', data.templates.buttons, other, find),
+        match.best('buttons', data.templates.buttons, without, find)
+      );
+    }
+  }
+  // The status element itself is still scored against the other choices (its gallery marks one that fits).
+  const p = match.profile('status', selectionsOf('calm-corporate'), find);
+  assert.ok(Object.keys(p.tags).length > 0);
 });
 
 test('loads as a plain browser script', () => {

@@ -31,6 +31,7 @@
     "buttons": "button-brutalist-primary",
     "cards": "card-brutalist",
     "spacing": "spacing-balanced",
-    "direction": "direction-both"
+    "direction": "direction-both",
+    "status": "status-vivid"
   }
 }

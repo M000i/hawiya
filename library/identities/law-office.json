@@ -29,6 +29,7 @@
     "buttons": "button-large-outline",
     "cards": "card-bottom-accent",
     "spacing": "spacing-balanced",
-    "direction": "direction-both"
+    "direction": "direction-both",
+    "status": "status-deep"
   }
 }

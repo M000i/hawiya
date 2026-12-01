@@ -32,6 +32,7 @@
     "buttons": "button-large-solid",
     "cards": "card-top-accent-elevated",
     "spacing": "spacing-airy",
-    "direction": "direction-rtl"
+    "direction": "direction-rtl",
+    "status": "status-earthy"
   }
 }

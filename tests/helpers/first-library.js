@@ -25,7 +25,10 @@ const FIRST = {
   buttons: ['button-solid', 'button-outline', 'button-soft'],
   cards: ['card-bordered', 'card-elevated', 'card-filled'],
   spacing: ['spacing-compact', 'spacing-comfortable', 'spacing-airy'],
-  direction: ['direction-rtl', 'direction-ltr', 'direction-both']
+  direction: ['direction-rtl', 'direction-ltr', 'direction-both'],
+  // Elements added later (add-ons): the default and the two identities' own templates. They do not vote in the
+  // matching (match.js ADDONS), so the hand computations stay true.
+  status: ['status-classic', 'status-soft']
 };
 const FIRST_IDENTITIES = ['calm-corporate', 'warm-friendly'];
 
@@ -36,7 +39,12 @@ function firstLibrary(data) {
     templates[e] = data.templates[e].filter((t) => ids.includes(t.id));
     if (templates[e].length !== ids.length) throw new Error(`${e}: a template of the first library is missing`);
   }
-  return { ...data, templates, identities: data.identities.filter((i) => FIRST_IDENTITIES.includes(i.id)) };
+  const identities = data.identities.filter((i) => FIRST_IDENTITIES.includes(i.id));
+  // Each of the two identities must still be complete in the cut library (an element added later included).
+  for (const i of identities)
+    for (const [e, id] of Object.entries(i.templates))
+      if (!(templates[e] || []).some((t) => t.id === id)) throw new Error(`${i.id}: ${e} "${id}" is not in the first library`);
+  return { ...data, templates, identities };
 }
 
 module.exports = { FIRST, firstLibrary };

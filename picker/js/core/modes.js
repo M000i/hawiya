@@ -8,7 +8,9 @@
  * colorSet keys: primary, onPrimary, secondary, onSecondary, accentText, background, surface, onSurface,
  * mutedText, border, success, warning, danger, info.
  *
- *   options: { secondary?: '#rrggbb', level?: 'AA' | 'AAA' }   (level defaults to AA)
+ *   options: { secondary?: '#rrggbb', level?: 'AA' | 'AAA', status?: { success, warning, danger, info } }
+ *   (level defaults to AA; status gives the four status seeds as '#rrggbb', each defaulting to STATUS below, the
+ *   seeds of the "status-classic" template, so output without it is unchanged)
  *
  * Readability guarantees (WCAG AA, 4.5:1; with level AAA, 7:1), in BOTH modes:
  * - onSurface, mutedText, accentText and the four status colors reach 4.5:1 on background AND on surface,
@@ -44,7 +46,8 @@
   var AAA = 7;
   var WHITE = '#ffffff';
   var BLACK = '#000000';
-  /* Status seeds (green, amber, red, blue); each becomes a ramp, then the readable step is picked per mode. */
+  /* Status seeds (green, amber, red, blue); each becomes a ramp, then the readable step is picked per mode.
+     The status element's templates may give other seeds (options.status); these are the default. */
   var STATUS = { success: '#16a34a', warning: '#d97706', danger: '#dc2626', info: '#2563eb' };
   var NEUTRAL_L = 0.55;
   var NEUTRAL_TINT = 0.012;
@@ -123,9 +126,11 @@
     var S = ramp.generate(secondaryHex);
     if (opts.secondary == null && min > AA) secondaryHex = nearestFill(S, min);
     var N = ramp.generate(neutralSeed).steps;
+    var seeds = opts.status != null ? opts.status : {};
+    if (typeof seeds !== 'object') throw new Error('Hawiya.modes: status must be an object of four colors');
     var status = {};
     Object.keys(STATUS).forEach(function (k) {
-      status[k] = ramp.generate(STATUS[k]).steps;
+      status[k] = ramp.generate(seeds[k] != null ? color.normalizeHex(seeds[k]) : STATUS[k]).steps;
     });
 
     /* ---------- light ---------- */

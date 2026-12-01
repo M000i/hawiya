@@ -29,6 +29,7 @@ const UI = [
   'picker/js/ui/elements/icons.js',
   'picker/js/ui/elements/components.js',
   'picker/js/ui/elements/settings.js',
+  'picker/js/ui/elements/status.js',
   'picker/js/ui/rules-ui.js',
   'picker/js/ui/autofill-ui.js',
   'picker/js/ui/session.js',

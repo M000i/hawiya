@@ -1776,3 +1776,64 @@ test('an identity waiting for a draft is named; --publish refuses it', () => {
     clean(c);
   }
 });
+
+/* ---------- status colors (add-ons batch 1) ---------- */
+
+test('status: each seed must read as its meaning; text colors declare a level; four seeds; two axes apart', () => {
+  const c = copy();
+  try {
+    c.edit('elements/status.json', (l) => {
+      c.find(l, 'status-vivid').tokens.color.success.$value = hex('#808080'); // gray: no hue at all
+      c.find(l, 'status-soft').tokens.color.info.$value = hex('#7c3aed'); // violet, not blue
+      c.find(l, 'status-bright').tokens.color.danger.$value = hex('#16a34a'); // green as the danger color
+      c.find(l, 'status-deep').a11y.contrast = 'n/a';
+      delete c.find(l, 'status-cool').tokens.color.warning;
+      // A copy of the classic set with one seed changed: one axis apart.
+      const twin = JSON.parse(JSON.stringify(c.find(l, 'status-classic')));
+      twin.id = 'status-twin';
+      twin.tokens.color.info.$value = hex('#4f46e5');
+      l.push(twin);
+    });
+    const p = c.run().problems;
+    assert.ok(has(p, 'contrast', 'status-vivid', /success #808080 does not read as green/), show(p));
+    assert.ok(has(p, 'contrast', 'status-soft', /info #7c3aed does not read as blue/), show(p));
+    assert.ok(has(p, 'contrast', 'status-bright', /danger #16a34a does not read as red/), show(p));
+    assert.ok(has(p, 'contrast', 'status-deep', /declare "AA" or "AAA"/), show(p));
+    assert.ok(has(p, 'contrast', 'status-cool', /needs tokens\.color\.warning/), show(p));
+    assert.ok(has(p, 'axes', 'status-twin', /differs from "status-classic" .* only in Info color/), show(p));
+    // Nothing else in the status file is named.
+    const others = p.filter(
+      (x) =>
+        x.file === 'status.json' &&
+        !['status-vivid', 'status-soft', 'status-bright', 'status-deep', 'status-cool', 'status-twin'].includes(
+          x.template
+        )
+    );
+    assert.deepEqual(others, [], show(others));
+  } finally {
+    clean(c);
+  }
+});
+
+test('status: every library status keeps its own readable color at AA and AAA, in both modes, for any primary', () => {
+  const modes = require('../picker/js/core/modes.js');
+  const color = require('../picker/js/core/color.js');
+  const list = JSON.parse(fs.readFileSync(path.join(LIB, 'elements', 'status.json'), 'utf8'));
+  assert.ok(list.length >= 6 && list.length <= 8, `${list.length} status templates`);
+  const primaries = Array.from({ length: 12 }, (x, i) => color.toHex({ L: 0.55, C: 0.15, H: i * 30 })).concat([
+    '#6b7280'
+  ]);
+  for (const t of list) {
+    const seeds = Object.fromEntries(Object.keys(modes.STATUS).map((k) => [k, t.tokens.color[k].$value.hex]));
+    for (const level of ['AA', 'AAA'])
+      for (const p of primaries) {
+        const d = modes.derive(p, { level, status: seeds });
+        for (const mode of ['light', 'dark'])
+          for (const k of Object.keys(modes.STATUS))
+            assert.notEqual(d[mode][k], d[mode].onSurface, `${t.id} ${k} ${level} ${mode} ${p}`);
+      }
+  }
+  // The classic set is the seeds the identity used before status became an element.
+  const classic = list.find((t) => t.id === 'status-classic');
+  for (const k of Object.keys(modes.STATUS)) assert.equal(classic.tokens.color[k].$value.hex, modes.STATUS[k], k);
+});

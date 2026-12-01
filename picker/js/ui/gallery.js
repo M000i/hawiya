@@ -1,5 +1,5 @@
 /*
- * Advanced mode: the list of the 12 elements and their galleries (task 2.9, R-023). Browser: window.Hawiya.gallery.
+ * Advanced mode: the ready identities and the elements, with their galleries (task 2.9, R-023). Browser: window.Hawiya.gallery.
  * Load i18n, library.js, state.js, identities.js and the element parts (elements/*.js) first.
  *
  * Each element opens a panel. Its data file is loaded the first time the panel opens (library.load), never before.
@@ -7,7 +7,8 @@
  * element has a part in H.galleryParts); a click chooses it (adjustments cleared). Under the cards, the element's
  * sliders adjust the chosen template through the identity's allowed adjustments; a value equal to the
  * template's own is dropped. The "ready identity" entry shows the ready identity cards.
- * Specific galleries (colors, fonts, icons, buttons, cards, modes, direction) are filled in tasks 2.10 to 2.13.
+ * Specific galleries (colors, fonts, icons, buttons, cards, modes, direction) are filled in tasks 2.10 to 2.13;
+ * status colors in elements/status.js.
  */
 (function () {
   'use strict';
@@ -27,7 +28,8 @@
     { id: 'buttons', key: 'element.buttons' },
     { id: 'cards', key: 'element.cards' },
     { id: 'spacing', key: 'element.spacing' },
-    { id: 'direction', key: 'element.direction' }
+    { id: 'direction', key: 'element.direction' },
+    { id: 'status', key: 'element.status' }
   ];
 
   var els = {};

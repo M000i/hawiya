@@ -29,6 +29,9 @@
  * Nothing the user saved is ever deleted or overwritten by accident:
  * - Anything read back is checked (identity checker, then rebuilt from its choices with the current library)
  *   before it is used; the stored values themselves are never used directly.
+ * - Something stored before an element was added (an add-on such as status) still opens: the rebuild gives that
+ *   element its default template, and the choices handed back name it and list it as filled automatically, as the
+ *   rebuilt identity does (resolve.js, DEFAULTS). Nothing is upgraded in storage until the user saves again.
  * - Entries in another format version, or damaged, stay in the list exactly as they were and cannot be opened.
  * - A list or draft that cannot be read at all is copied to a backup key before anything new is written there.
  */
@@ -77,6 +80,17 @@
     c.autoFilled = identity.autoFilled.slice();
     c.leaveToAI = identity.leaveToAI.slice();
     return c;
+  }
+
+  /* The elements the rebuild filled with their default (stored before they existed): named in the choices too, and
+     the autoFilled list taken from the rebuilt identity, which lists them. */
+  function withDefaults(choices, built) {
+    if (!isObj(built) || !isObj(built.selections)) return choices;
+    Object.keys(built.selections).forEach(function (e) {
+      if (!hasOwn(choices.selections, e)) choices.selections[e] = { template: built.selections[e].template };
+    });
+    if (Array.isArray(built.autoFilled)) choices.autoFilled = built.autoFilled.slice();
+    return choices;
   }
 
   // The type stays only where the user chose it (see the note on the project type above).
@@ -156,12 +170,13 @@
       }
       if (!check(identity)) return { reason: 'damaged' };
       var choices = choicesOf(identity);
+      var built;
       try {
-        resolve(choices);
+        built = resolve(choices);
       } catch (e) {
         return { reason: 'missing' };
       }
-      return { choices: choices };
+      return { choices: withDefaults(choices, built) };
     }
 
     /* ---------- draft ---------- */

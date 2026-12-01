@@ -14,6 +14,9 @@ const build = require('../../tools/build.js');
 
 const data = build.select(build.load(path.join(__dirname, '../../library'))).data;
 const ELEMENTS = require('../../picker/js/core/resolve.js').ELEMENTS;
+const TOTAL = String(ELEMENTS.length);
+// How many the button fills when the user chose `n` elements.
+const rest = (n) => ELEMENTS.length - n;
 
 function watchErrors(page) {
   const errors = [];
@@ -48,7 +51,7 @@ async function pickColorAndFont(page) {
   await page.locator('#fonts input[value="pair-cairo"]').check();
 }
 
-test('after a color and a font, the button fills the other nine elements within the rules and marks them', async ({
+test('after a color and a font, the button fills every other element within the rules and marks them', async ({
   page
 }) => {
   const errors = watchErrors(page);
@@ -58,7 +61,7 @@ test('after a color and a font, the button fills the other nine elements within 
   await expect(box(page)).toBeHidden(); // one choice is not enough
   await page.locator('#fonts input[value="pair-cairo"]').check();
   await expect(box(page)).toBeVisible();
-  await expect(page.locator('#autofill-lead')).toHaveText(fill(ar['autofill.lead'], { chosen: '2', total: '11' }));
+  await expect(page.locator('#autofill-lead')).toHaveText(fill(ar['autofill.lead'], { chosen: '2', total: TOTAL }));
   const before = await state(page);
   expect(before.chosen).toEqual(['colors', 'fonts']);
   // Not decided by the user: still the starting point's, so already marked «filled automatically».
@@ -67,7 +70,7 @@ test('after a color and a font, the button fills the other nine elements within 
   await page.locator('#autofill-btn').click();
   const missing = ELEMENTS.filter((e) => !['colors', 'fonts'].includes(e));
   await expect.poll(() => marked(page)).toEqual(missing);
-  await expect(page.locator('#autofill-note')).toHaveText(fill(ar['autofill.done'], { count: '9' }));
+  await expect(page.locator('#autofill-note')).toHaveText(fill(ar['autofill.done'], { count: String(rest(2)) }));
   await expect(page.locator('[data-element="radius"] [data-auto-filled]')).toHaveText(ar['autofill.mark']);
   const after = await state(page);
   expect(after.allowed).toBe(true);
@@ -79,7 +82,7 @@ test('after a color and a font, the button fills the other nine elements within 
   expect(after.choices.selections).toEqual(expected.choices.selections);
   // Pressing again with nothing changed gives the same result.
   await page.locator('#autofill-btn').click();
-  await expect(page.locator('#autofill-note')).toHaveText(fill(ar['autofill.done'], { count: '9' }));
+  await expect(page.locator('#autofill-note')).toHaveText(fill(ar['autofill.done'], { count: String(rest(2)) }));
   expect((await state(page)).choices).toEqual(after.choices);
   expect(errors).toEqual([]);
 });
@@ -90,7 +93,7 @@ test('changing a filled element makes it the user’s: its mark goes; marks foll
   await start(page);
   await pickColorAndFont(page);
   await page.locator('#autofill-btn').click();
-  await expect.poll(async () => (await marked(page)).length).toBe(9);
+  await expect.poll(async () => (await marked(page)).length).toBe(rest(2));
 
   // Pick another radius in the advanced list.
   const radius = (await state(page)).choices.selections.radius.template;
@@ -105,7 +108,7 @@ test('changing a filled element makes it the user’s: its mark goes; marks foll
 
   await page.locator('#lang-toggle').click();
   await expect(page.locator('[data-element="shadows"] [data-auto-filled]')).toHaveText(en['autofill.mark']);
-  await expect(page.locator('#autofill-lead')).toHaveText(fill(en['autofill.lead'], { chosen: '3', total: '11' }));
+  await expect(page.locator('#autofill-lead')).toHaveText(fill(en['autofill.lead'], { chosen: '3', total: TOTAL }));
 
   // After a reload the draft keeps the marks, and what the user chose is still theirs.
   await page.reload();
@@ -118,7 +121,7 @@ test('a ready identity is a choice for every element: no button and no marks', a
   await start(page);
   await pickColorAndFont(page);
   await page.locator('#autofill-btn').click();
-  await expect.poll(async () => (await marked(page)).length).toBe(9);
+  await expect.poll(async () => (await marked(page)).length).toBe(rest(2));
   await page.locator('[data-identity="warm-friendly"]').click();
   await expect(box(page)).toBeHidden();
   expect(await marked(page)).toEqual([]);
@@ -140,7 +143,7 @@ test('at AAA, the filled identity still passes 7:1 and nothing is refused', asyn
   const before = await state(page);
   expect(before.chosen).toEqual(['colors', 'radius', 'spacing']); // accepting the suggested colors chose them
   await page.locator('#autofill-btn').click();
-  await expect.poll(async () => (await marked(page)).length).toBe(8);
+  await expect.poll(async () => (await marked(page)).length).toBe(rest(3));
   const after = await state(page);
   expect(after.allowed).toBe(true);
   expect(after.identity.project.contrast).toBe('AAA');
@@ -161,7 +164,7 @@ test('review fixes: picking the filled card makes it a choice; the two settings 
 
   await pickColorAndFont(page);
   await page.locator('#autofill-btn').click();
-  await expect.poll(async () => (await marked(page)).length).toBe(7);
+  await expect.poll(async () => (await marked(page)).length).toBe(rest(4));
   // Clicking the card that is already in place is a choice too: its mark goes.
   const radius = (await state(page)).choices.selections.radius.template;
   await page.locator('[data-element="radius"] > .g-toggle').click();

@@ -25,7 +25,8 @@
     'buttons',
     'cards',
     'spacing',
-    'direction'
+    'direction',
+    'status'
   ];
   var STATES = [
     { lang: 'ar', mode: 'light', key: 'stateArLight' },

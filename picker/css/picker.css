@@ -1170,7 +1170,8 @@
     gap: var(--pk-space-0-5);
   }
 
-  .c-ramp[data-ramp='status'] .c-steps {
+  .c-ramp[data-ramp='status'] .c-steps,
+  .c-ramp[data-status-mode] .c-steps {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 

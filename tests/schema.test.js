@@ -95,14 +95,15 @@ test('[template] every R-060 record field exists in the schema', () => {
   assert.deepEqual(p.metrics.required.sort(), ['density', 'intensity', 'roundness']);
 });
 
-test('[template] the 16 fixed tags and 11 template elements are the agreed lists', () => {
+test('[template] the 16 fixed tags and the template elements (11, then the add-ons) are the agreed lists', () => {
   const s = loadJson(path.join(ROOT, 'schema', 'template.schema.json'));
   assert.deepEqual(s.$defs.tag.enum, [
     'minimal', 'corporate', 'editorial', 'playful', 'luxury', 'glass', 'brutalist', 'neumorphic',
     'retro', 'material', 'cupertino', 'fluent', 'technical', 'data-dense', 'vivid', 'soft'
   ]);
   assert.deepEqual(s.$defs.element.enum, [
-    'colors', 'modes', 'fonts', 'type-scale', 'radius', 'shadows', 'icons', 'buttons', 'cards', 'spacing', 'direction'
+    'colors', 'modes', 'fonts', 'type-scale', 'radius', 'shadows', 'icons', 'buttons', 'cards', 'spacing', 'direction',
+    'status'
   ]);
 });
 

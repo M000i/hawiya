@@ -71,7 +71,8 @@
       'element.buttons': 'الأزرار',
       'element.cards': 'الكروت',
       'element.spacing': 'المسافات',
-      'element.direction': 'الاتجاه واللغة'
+      'element.direction': 'الاتجاه واللغة',
+      'element.status': 'ألوان الحالات'
     },
     en: {
       title: 'Hawiya library review',
@@ -139,7 +140,8 @@
       'element.buttons': 'Buttons',
       'element.cards': 'Cards',
       'element.spacing': 'Spacing',
-      'element.direction': 'Direction and language'
+      'element.direction': 'Direction and language',
+      'element.status': 'Status colors'
     }
   };
 })();

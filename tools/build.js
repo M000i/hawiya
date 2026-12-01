@@ -42,11 +42,13 @@ const SCHEMAS = require('../picker/js/core/schemas.js');
 const recipe = require('../picker/js/core/recipe.js');
 // The device-font rule (task 8.1, R-109) lives in the generator, which the page runs too; nothing else is used here.
 const { deviceFont, systemFont } = require('../picker/js/core/generate.js');
+// An add-on element's default template (status-classic...): the page builds older choices with it (resolve.js).
+const { DEFAULTS } = require('../picker/js/core/resolve.js');
 
 const ROOT = path.join(__dirname, '..');
 const T = SCHEMAS.template;
 const S = SCHEMAS.session;
-const ELEMENTS = T.$defs.element.enum.slice(); // the 11 elements that have templates
+const ELEMENTS = T.$defs.element.enum.slice(); // the elements that have templates (the first 11, then the add-ons)
 
 const IDENTITY_SCHEMA = {
   type: 'object',
@@ -432,12 +434,14 @@ function renderFile(kind, key, list) {
   );
 }
 
-// The templates the published ready identities use, per element, in the element file's order (task 2.9).
+// The templates the published ready identities use, per element, in the element file's order (task 2.9), plus each
+// add-on's default template (resolve.DEFAULTS), which a draft or saved identity from before the add-on is built with.
 // The page starts with these only; an element's full file loads when its gallery is first opened.
 function starter(data) {
   const out = {};
   for (const e of ELEMENTS) {
     const used = new Set(data.identities.map((i) => i.templates[e]));
+    if (Object.prototype.hasOwnProperty.call(DEFAULTS, e)) used.add(DEFAULTS[e]);
     out[e] = data.templates[e].filter((t) => used.has(t.id));
   }
   return out;

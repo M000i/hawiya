@@ -8,7 +8,8 @@
  *
  *   choices = {
  *     name: string,                                    the identity's display name
- *     selections: { <element>: { template: id, overrides?: { key: value } } }   all 11 elements
+ *     selections: { <element>: { template: id, overrides?: { key: value } } }   every element; an add-on element
+ *                                                      (DEFAULTS: status) may be left out
  *     project?: { type?: 'web-app' | ..., contrast?: 'AA' | 'AAA' },            defaults web-app, AA
  *                                                      (mobile-app, desktop-app, browser-extension: owner's request, 2026-11-30)
  *     motion?: 'none' | 'subtle' | 'medium' | 'strong',                        default subtle
@@ -26,6 +27,15 @@
  *   icons       fill (outline|filled|duotone), container (none|circle|square|rounded)
  *   spacing     unit                             integer 2 .. 8 (the template's scale is resized to it)
  *   direction   numerals (latn|arab), calendar (gregory|islamic-umalqura)
+ *
+ * Add-on elements (added after the first eleven) have a default template (DEFAULTS). An add-on whose key is absent
+ * from the selections gets it, is written into the identity's selections and is added to autoFilled, so choices and
+ * saved identities made before it existed still build, to the same tokens. A key that is present but names no
+ * template is still an error.
+ *
+ * Status (add-on): the template's four seeds (tokens.color.success / warning / danger / info) go to modes.derive,
+ * which picks each mode's readable step from their ramps; "status-classic" holds the seeds used before, so its
+ * colors are exactly the earlier ones.
  *
  * The language and direction come from the direction template; colors are derived by modes.derive (both
  * modes, text at the project's contrast level); the type scale by scale.generate. The result is checked with the identity checker before it
@@ -57,8 +67,12 @@
     'buttons',
     'cards',
     'spacing',
-    'direction'
+    'direction',
+    'status'
   ];
+  // The default template of each add-on element, used when the choices do not name the element at all.
+  var DEFAULTS = { status: 'status-classic' };
+  var STATUS = ['success', 'warning', 'danger', 'info'];
   var GENERIC = ['system-ui', 'sans-serif', 'serif', 'monospace', 'ui-sans-serif', 'ui-serif', 'ui-monospace'];
   var FONT_KEYS = ['arabic', 'latin', 'numeralsFont', 'headingArabic', 'headingLatin']; // a fonts template's families
   var PROJECT_TYPES = [
@@ -291,6 +305,28 @@
     return { unit: unit, scale: list };
   }
 
+  // The four status seeds of a status template (#rrggbb, lowercase).
+  function statusSeeds(t, problems) {
+    var c = (t.tokens && t.tokens.color) || {};
+    var out = {};
+    STATUS.forEach(function (k) {
+      var v = c[k] && c[k].$value && hexValue(c[k].$value.hex);
+      if (v) out[k] = v;
+      else problems.push('status: the template has no ' + k + ' color (#rrggbb)');
+    });
+    return out;
+  }
+
+  // The choices' list, plus the add-ons that took their default (each once, in element order).
+  function autoFilled(given, defaulted) {
+    if (given !== undefined && !Array.isArray(given)) return given; // the identity checker names it
+    var out = given ? given.slice() : [];
+    defaulted.forEach(function (e) {
+      if (out.indexOf(e) === -1) out.push(e);
+    });
+    return out;
+  }
+
   /* ---------- main ---------- */
 
   function find(templates, element, id, problems) {
@@ -371,9 +407,15 @@
     var T = {};
     var O = {};
     var selections = {};
+    var defaulted = [];
     ELEMENTS.forEach(function (element) {
       var s = sel[element];
-      if (!hasOwn(sel, element) || !s || typeof s !== 'object' || typeof s.template !== 'string') {
+      // An add-on the choices do not name at all (made before it existed): its default, filled automatically.
+      if (!hasOwn(sel, element) && hasOwn(DEFAULTS, element)) {
+        s = { template: DEFAULTS[element] };
+        defaulted.push(element);
+      }
+      if (!s || typeof s !== 'object' || typeof s.template !== 'string') {
         problems.push(element + ': no template chosen');
         return;
       }
@@ -398,7 +440,7 @@
     var colorTokens = null;
     if (primary) {
       // The project's contrast level decides how far the derived text colors must reach (AA 4.5:1, AAA 7:1).
-      var deriveOpts = { level: level };
+      var deriveOpts = { level: level, status: statusSeeds(T.status, problems) };
       if (secondary) deriveOpts.secondary = secondary;
       var d = modes.derive(primary, deriveOpts);
       colorTokens = { light: d.light, dark: d.dark, ramps: d.ramps };
@@ -473,11 +515,7 @@
         }
       },
       selections: selections,
-      autoFilled: Array.isArray(choices.autoFilled)
-        ? choices.autoFilled.slice()
-        : choices.autoFilled === undefined
-          ? []
-          : choices.autoFilled,
+      autoFilled: autoFilled(choices.autoFilled, defaulted),
       leaveToAI: Array.isArray(choices.leaveToAI)
         ? choices.leaveToAI.slice()
         : choices.leaveToAI === undefined
@@ -498,5 +536,11 @@
     return identity;
   }
 
-  return { resolve: resolve, ResolveError: ResolveError, ELEMENTS: ELEMENTS, OVERRIDES: Object.keys(OVERRIDES) };
+  return {
+    resolve: resolve,
+    ResolveError: ResolveError,
+    ELEMENTS: ELEMENTS,
+    DEFAULTS: DEFAULTS,
+    OVERRIDES: Object.keys(OVERRIDES)
+  };
 });

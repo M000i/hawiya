@@ -618,7 +618,8 @@
           "buttons",
           "cards",
           "spacing",
-          "direction"
+          "direction",
+          "status"
         ]
       },
       "familyName": {
@@ -983,7 +984,8 @@
           "buttons",
           "cards",
           "spacing",
-          "direction"
+          "direction",
+          "status"
         ]
       },
       "tag": {
@@ -1094,7 +1096,8 @@
           "buttons",
           "cards",
           "spacing",
-          "direction"
+          "direction",
+          "status"
         ]
       },
       "sector": {

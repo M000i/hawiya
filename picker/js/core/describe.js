@@ -37,7 +37,8 @@
     buttons: 'element.buttons',
     cards: 'element.cards',
     spacing: 'element.spacing',
-    direction: 'element.direction'
+    direction: 'element.direction',
+    status: 'element.status'
   };
   var TYPE = {
     landing: 'describe.type.landing',
@@ -185,6 +186,8 @@
     });
     var modes = chosenName('modes');
     if (modes) pair(t(ELEMENT.modes), modes);
+    var status = chosenName('status');
+    if (status) pair(t(ELEMENT.status), status);
 
     var font = tokens.font;
     head(t(ELEMENT.fonts), 'fonts');

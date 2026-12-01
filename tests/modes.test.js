@@ -10,6 +10,7 @@ const Ajv2020 = require('ajv/dist/2020');
 const modes = require('../picker/js/core/modes.js');
 const contrast = require('../picker/js/core/contrast.js');
 const color = require('../picker/js/core/color.js');
+const ramp = require('../picker/js/core/ramp.js');
 
 const INPUTS = [
   '#808080', '#767676', '#000000', '#ffffff', '#111827',
@@ -134,6 +135,34 @@ test('status colors keep their meaning (hue family) in both modes', () => {
     assert.ok(hueOf(s.danger) < 40 || hueOf(s.danger) > 350, `${mode} danger hue ${hueOf(s.danger)}`);
     assert.ok(hueOf(s.info) > 230 && hueOf(s.info) < 280, `${mode} info hue ${hueOf(s.info)}`);
   }
+});
+
+test('status seeds (options.status, the status element): the default seeds give the same colors; others only change the status colors', () => {
+  for (const hex of ['#2563eb', '#7c3aed', '#000000', '#ffff00', '#0f766e']) {
+    for (const level of ['AA', 'AAA']) {
+      const plain = modes.derive(hex, { level });
+      assert.deepEqual(modes.derive(hex, { level, status: { ...modes.STATUS } }), plain, `${hex} ${level}`);
+      assert.deepEqual(modes.derive(hex, { level, status: {} }), plain, 'each missing seed is the default');
+      const vivid = { success: '#10B981', warning: '#f97316', danger: '#f43f5e', info: '#0ea5e9' };
+      const m = modes.derive(hex, { level, status: vivid });
+      const min = level === 'AAA' ? 7 : 4.5;
+      for (const mode of ['light', 'dark']) {
+        for (const k of modes.KEYS) {
+          if (!(k in modes.STATUS)) {
+            assert.equal(m[mode][k], plain[mode][k], `${hex} ${mode} ${k}`);
+            continue;
+          }
+          // Picked from the given seed's own ramp, readable on the background and the surface.
+          assert.ok(ramp.generate(vivid[k]).steps.includes(m[mode][k]), `${hex} ${mode} ${k} from its seed`);
+          for (const bg of ['background', 'surface'])
+            assert.ok(contrast.ratio(m[mode][k], m[mode][bg]) >= min, `${hex} ${level} ${mode} ${k} on ${bg}`);
+        }
+      }
+      assert.deepEqual(m.ramps, plain.ramps);
+    }
+  }
+  assert.throws(() => modes.derive('#3b82f6', { status: { success: 'green' } }), /Hawiya\.color/);
+  assert.throws(() => modes.derive('#3b82f6', { status: 'vivid' }), /status must be an object/);
 });
 
 test('refuses bad input', () => {

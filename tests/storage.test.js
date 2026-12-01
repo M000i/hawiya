@@ -444,3 +444,81 @@ test('3.0b review: from the save server without a valid project id, a draft of i
   makeFor(store, 'unknown').writeDraft(identity(choices()));
   assert.deepEqual([...store.map.keys()], [KEYS.draft + '.unknown']);
 });
+
+/* ---------- add-on elements (status colors): data saved before they existed ---------- */
+
+// A draft and two saved identities written by the page before the status element was added (made with the code
+// and library of commit 19a8b6a): no selections.status, nothing about status in autoFilled.
+const BEFORE = require('./fixtures/storage/before-status.json');
+const bundle = require('../picker/js/core/bundle.js');
+const oldIdentities = () => [
+  JSON.parse(BEFORE[KEYS.draft]).identity,
+  ...JSON.parse(BEFORE[KEYS.saved]).items.map((i) => i.identity)
+];
+
+test('add-ons: the fixture really is from before the status element', () => {
+  for (const id of oldIdentities()) {
+    assert.equal(validate.check('identity', id).valid, true, id.name);
+    assert.equal('status' in id.selections, false, id.name);
+    assert.equal(id.autoFilled.includes('status'), false, id.name);
+  }
+});
+
+test('add-ons: an old draft still opens, with the default status, named in the choices and filled automatically', () => {
+  const store = new FakeStore(BEFORE);
+  const s = make(store);
+  const d = s.readDraft();
+  assert.equal(d.status, 'ok');
+  const old = oldIdentities()[0];
+  assert.deepEqual(d.choices.selections.status, { template: resolve.DEFAULTS.status });
+  // What it listed before, then the add-on.
+  assert.deepEqual(d.choices.autoFilled, [...old.autoFilled, 'status']);
+  const rebuilt = identity(d.choices);
+  // The same colors, and every other value, byte for byte; only the new status choice is added.
+  assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens));
+  assert.equal(JSON.stringify(rebuilt.extensions), JSON.stringify(old.extensions));
+  assert.equal(JSON.stringify(rebuilt.project), JSON.stringify(old.project));
+  assert.deepEqual(rebuilt.selections, { ...old.selections, status: { template: 'status-classic' } });
+  assert.deepEqual(rebuilt.autoFilled, [...old.autoFilled, 'status']);
+  // Nothing in storage was changed by reading it.
+  assert.equal(store.map.get(KEYS.draft), BEFORE[KEYS.draft]);
+});
+
+test('add-ons: old saved identities are listed and open; their rebuilt files keep the same colors and styles', () => {
+  const store = new FakeStore(BEFORE);
+  const s = make(store);
+  assert.deepEqual(
+    s.list().map((i) => [i.id, i.status]),
+    [
+      ['old1', 'ok'],
+      ['old2', 'ok']
+    ]
+  );
+  const saved = JSON.parse(BEFORE[KEYS.saved]).items;
+  for (const item of saved) {
+    const r = s.open(item.id);
+    assert.equal(r.ok, true, item.id);
+    const rebuilt = identity(r.choices);
+    const old = item.identity;
+    assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), item.id);
+    // The CSS and the style guide come from the tokens and settings only: byte-identical to the old identity's.
+    const now = bundle.build(rebuilt).files;
+    const before = bundle.build(old).files;
+    for (const f of ['tokens.css', 'theme.css', 'style-guide.html']) assert.equal(now[f], before[f], `${item.id} ${f}`);
+    assert.ok(rebuilt.autoFilled.includes('status'), item.id);
+  }
+  assert.equal(store.map.get(KEYS.saved), BEFORE[KEYS.saved]);
+});
+
+test('add-ons: saving an opened old identity writes the status choice; the next read keeps it as it is', () => {
+  const store = new FakeStore(BEFORE);
+  const s = make(store);
+  const r = s.open('old2');
+  const rebuilt = identity(r.choices);
+  const saved = s.save(rebuilt, 'old2', r.updatedAt);
+  assert.equal(saved.ok, true);
+  const back = s.open('old2');
+  assert.deepEqual(back.choices.selections.status, { template: 'status-classic' });
+  assert.equal(back.choices.autoFilled.filter((e) => e === 'status').length, 1, 'listed once');
+  assert.deepEqual(identity(back.choices), rebuilt);
+});

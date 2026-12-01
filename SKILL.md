@@ -31,7 +31,7 @@ pubspec.yaml, ...), the main page or layout file, existing CSS/theme files. Deci
   now and use the closest web type.
 - language: `ar`, `en` or `ar+en` (from content, `lang`/`dir`, i18n folders; ask if unclear).
 - brand colors: up to 3 existing brand/primary colors as lowercase `#rrggbb` (convert rgb/hsl), or none.
-- tags (1–3) and the elements that suit the platform: `references/platforms.md` (web: all eleven).
+- tags (1–3) and the elements that suit the platform: `references/platforms.md` (web: all of them).
 - sectors (1–2, main first): what the project is about, so the picker can rank the ready identities for it.
 
 ## Step 2 — Existing identity
@@ -47,7 +47,7 @@ fine, but if it is a symlink, delete only the link first — never write through
 Shape only — fill in YOUR Step 1 results, never copy these example values:
 ```json
 { "type": "dashboard", "language": "ar+en", "tags": ["corporate"], "sectors": ["finance"], "brandColors": ["#7c3aed"], "platform": "web",
-  "elements": ["colors", "modes", "fonts", "type-scale", "radius", "shadows", "icons", "buttons", "cards", "spacing", "direction"] }
+  "elements": ["colors", "modes", "fonts", "type-scale", "radius", "shadows", "icons", "buttons", "cards", "spacing", "direction", "status"] }
 ```
 Leave `brandColors` out when there are none. Only the values listed here and in the references are valid.
 `tags`: 1–3 words for the wanted feel, from: minimal, corporate, editorial, playful, luxury, glass, brutalist,

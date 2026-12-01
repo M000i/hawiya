@@ -32,6 +32,7 @@
     "buttons": "button-secondary-framed-large",
     "cards": "card-earthy-side",
     "spacing": "spacing-balanced",
-    "direction": "direction-both"
+    "direction": "direction-both",
+    "status": "status-earthy"
   }
 }

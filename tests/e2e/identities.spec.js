@@ -17,7 +17,8 @@ const ELEMENTS = [
   'buttons',
   'cards',
   'spacing',
-  'direction'
+  'direction',
+  'status'
 ];
 
 function watchErrors(page) {

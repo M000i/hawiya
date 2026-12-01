@@ -15,6 +15,7 @@
     "buttons": "button-nope",
     "cards": "cards-basic",
     "spacing": "spacing-basic",
-    "direction": "direction-basic"
+    "direction": "direction-basic",
+    "status": "status-classic"
   }
 }

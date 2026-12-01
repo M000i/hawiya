@@ -588,3 +588,125 @@ test('the size adjustment stays off a numerals font that is not the body Arabic 
   assert.equal('latinSizeAdjust' in id.tokens.font.numerals, false);
   assert.equal(id.tokens.font.numerals.arabic, 'Noto Sans Arabic');
 });
+
+/* ---------- add-on elements: status colors (defaults for choices made before they existed) ---------- */
+
+const modes = require('../picker/js/core/modes.js');
+const STATUS_KEYS = ['success', 'warning', 'danger', 'info'];
+const withoutStatus = (id) => {
+  const c = fromIdentity(id);
+  delete c.selections.status;
+  return c;
+};
+
+test('add-ons: the elements list ends with the add-ons, and each has a published default template', () => {
+  assert.deepEqual(E.slice(0, 11), [
+    'colors',
+    'modes',
+    'fonts',
+    'type-scale',
+    'radius',
+    'shadows',
+    'icons',
+    'buttons',
+    'cards',
+    'spacing',
+    'direction'
+  ]);
+  assert.deepEqual(E.slice(11), ['status']);
+  assert.deepEqual(resolve.DEFAULTS, { status: 'status-classic' });
+  for (const [e, id] of Object.entries(resolve.DEFAULTS)) {
+    assert.ok(E.includes(e), e);
+    assert.ok(
+      DATA.templates[e].some((t) => t.id === id),
+      `${e}: ${id} is published`
+    );
+  }
+});
+
+test('add-ons: a status left out takes the default, is recorded, and is listed as filled automatically', () => {
+  const explicit = resolve.resolve({ ...fromIdentity('calm-corporate'), autoFilled: [] }, FROZEN);
+  assert.equal(explicit.selections.status.template, 'status-classic');
+  const id = resolve.resolve(withoutStatus('calm-corporate'), FROZEN);
+  assert.equal(validate.check('identity', id).valid, true);
+  assert.deepEqual(id.selections.status, { template: 'status-classic' });
+  assert.deepEqual(id.autoFilled, ['status']);
+  // The same identity as choosing it, apart from the mark.
+  assert.deepEqual({ ...id, autoFilled: [] }, explicit);
+  // Added after what the choices list, once, in element order.
+  const listed = resolve.resolve({ ...withoutStatus('calm-corporate'), autoFilled: ['radius', 'fonts'] }, FROZEN);
+  assert.deepEqual(listed.autoFilled, ['radius', 'fonts', 'status']);
+  const already = resolve.resolve({ ...withoutStatus('calm-corporate'), autoFilled: ['status', 'radius'] }, FROZEN);
+  assert.deepEqual(already.autoFilled, ['status', 'radius']);
+  // A status the choices name is the user's (or the ready identity's): never marked.
+  assert.deepEqual(resolve.resolve(fromIdentity('calm-corporate'), FROZEN).autoFilled, []);
+  // An element that is not an add-on still has to be chosen.
+  const noRadius = fromIdentity('calm-corporate');
+  delete noRadius.selections.radius;
+  refused(() => resolve.resolve(noRadius, FROZEN), /radius: no template chosen/);
+});
+
+test('add-ons: a status that is present but names no template is an error, never the default', () => {
+  for (const v of [undefined, null, {}, { template: undefined }, { template: 7 }, 'status-classic']) {
+    const c = fromIdentity('calm-corporate');
+    c.selections.status = v;
+    refused(() => resolve.resolve(c, FROZEN), /status: no template chosen/);
+  }
+  const c = fromIdentity('calm-corporate');
+  c.selections.status = { template: 'palette-blue' };
+  refused(() => resolve.resolve(c, FROZEN), /status: "palette-blue" is a colors template/);
+  c.selections.status = { template: 'status-classic', overrides: { success: '#00ff00' } };
+  refused(() => resolve.resolve(c, FROZEN), /status: "success" cannot be adjusted/);
+  // A library without the default cannot build choices that leave it out.
+  const noStatus = { templates: { ...FROZEN.templates, status: [] } };
+  refused(
+    () => resolve.resolve(withoutStatus('calm-corporate'), noStatus),
+    /status: "status-classic" is not a published template/
+  );
+});
+
+test('add-ons: status-classic gives exactly the status colors of before (modes.derive without status seeds)', () => {
+  for (const ready of DATA.identities) {
+    for (const contrast of ['AA', 'AAA']) {
+      const c = { ...withoutStatus(ready.id), project: { contrast } };
+      const id = resolve.resolve(c, FROZEN);
+      const palette = FROZEN.templates.colors.find((t) => t.id === ready.templates.colors);
+      const secondary = palette.tokens.color.secondary;
+      const opts = { level: contrast };
+      if (secondary) opts.secondary = secondary.$value.hex;
+      const before = modes.derive(palette.tokens.color.primary.$value.hex, opts);
+      assert.deepEqual(id.tokens.color, { light: before.light, dark: before.dark, ramps: before.ramps }, ready.id);
+    }
+  }
+});
+
+test('add-ons: another status template changes only the four status colors, from its own seeds, in both modes', () => {
+  const base = resolve.resolve(fromIdentity('calm-corporate'), FROZEN);
+  const seen = new Set();
+  for (const t of FROZEN.templates.status) {
+    for (const contrast of ['AA', 'AAA']) {
+      const c = fromIdentity('calm-corporate');
+      c.selections.status = { template: t.id };
+      c.project = { contrast };
+      const id = resolve.resolve(c, FROZEN);
+      const ref =
+        contrast === 'AA'
+          ? base
+          : resolve.resolve({ ...fromIdentity('calm-corporate'), project: { contrast } }, FROZEN);
+      const seeds = Object.fromEntries(STATUS_KEYS.map((k) => [k, t.tokens.color[k].$value.hex]));
+      const d = modes.derive(id.tokens.color.light.primary, { level: contrast, status: seeds });
+      for (const mode of ['light', 'dark']) {
+        for (const k of Object.keys(id.tokens.color[mode])) {
+          if (STATUS_KEYS.includes(k)) assert.equal(id.tokens.color[mode][k], d[mode][k], `${t.id} ${mode} ${k}`);
+          else assert.equal(id.tokens.color[mode][k], ref.tokens.color[mode][k], `${t.id} ${mode} ${k} unchanged`);
+        }
+      }
+      assert.deepEqual(id.tokens.color.ramps, ref.tokens.color.ramps);
+      assert.deepEqual(id.tokens.font, ref.tokens.font);
+      assert.deepEqual(id.extensions, ref.extensions);
+      if (contrast === 'AA') seen.add(JSON.stringify(STATUS_KEYS.map((k) => id.tokens.color.light[k])));
+    }
+  }
+  // Every status template looks different on the page.
+  assert.equal(seen.size, FROZEN.templates.status.length);
+});

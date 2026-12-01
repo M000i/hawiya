@@ -1,6 +1,6 @@
-// Task 2.9 (R-023, R-044, R-045, R-046, R-050): detailed choice lists the 12 elements; an element's data file
-// is requested only when it is first opened (or when the identity needs it); numeric elements are chosen from
-// cards and adjusted with sliders that change the preview.
+// Task 2.9 (R-023, R-044, R-045, R-046, R-050): detailed choice lists the ready identities and the elements; an
+// element's data file is requested only when it is first opened (or when the identity needs it); numeric elements
+// are chosen from cards and adjusted with sliders that change the preview.
 'use strict';
 const { test, expect } = require('./stage-test.js');
 const path = require('path');
@@ -28,7 +28,8 @@ const ELEMENTS = [
   'buttons',
   'cards',
   'spacing',
-  'direction'
+  'direction',
+  'status'
 ];
 
 function watchErrors(page) {
@@ -64,10 +65,10 @@ async function setRange(locator, value) {
   }, value);
 }
 
-test('detailed choice lists the 12 elements in the interface language', async ({ page }) => {
+test('detailed choice lists the ready identities and every element in the interface language', async ({ page }) => {
   await page.goto(PAGE);
   const labels = page.locator('#element-list .g-toggle-label');
-  await expect(labels).toHaveCount(12);
+  await expect(labels).toHaveCount(13);
   const keys = [
     'identities',
     'colors',
@@ -80,7 +81,8 @@ test('detailed choice lists the 12 elements in the interface language', async ({
     'buttons',
     'cards',
     'spacing',
-    'direction'
+    'direction',
+    'status'
   ];
   await expect(labels).toHaveText(keys.map((k) => ar[`element.${k}`]));
   await page.locator('#lang-toggle').click();

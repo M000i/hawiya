@@ -30,6 +30,7 @@
     "buttons": "button-compact-solid",
     "cards": "card-compact",
     "spacing": "spacing-compact",
-    "direction": "direction-both"
+    "direction": "direction-both",
+    "status": "status-bright"
   }
 }

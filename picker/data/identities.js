@@ -45,7 +45,8 @@
       "buttons": "button-large-solid",
       "cards": "card-floating",
       "spacing": "spacing-airy",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-vivid"
     }
   },
   {
@@ -81,7 +82,8 @@
       "buttons": "button-double-outline",
       "cards": "card-double-border",
       "spacing": "spacing-grid-6",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-earthy"
     }
   },
   {
@@ -118,7 +120,8 @@
       "buttons": "button-large-solid",
       "cards": "card-top-accent-elevated",
       "spacing": "spacing-airy",
-      "direction": "direction-rtl"
+      "direction": "direction-rtl",
+      "status": "status-earthy"
     }
   },
   {
@@ -152,7 +155,8 @@
       "buttons": "button-brutalist",
       "cards": "card-brutalist-primary",
       "spacing": "spacing-airy",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-vivid"
     }
   },
   {
@@ -188,7 +192,8 @@
       "buttons": "button-secondary-outline",
       "cards": "card-split-top",
       "spacing": "spacing-comfortable",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-bright"
     }
   },
   {
@@ -224,7 +229,8 @@
       "buttons": "button-brutalist-primary",
       "cards": "card-brutalist",
       "spacing": "spacing-balanced",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-vivid"
     }
   },
   {
@@ -259,7 +265,8 @@
       "buttons": "button-compact-solid",
       "cards": "card-compact",
       "spacing": "spacing-compact",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-bright"
     }
   },
   {
@@ -297,7 +304,8 @@
       "buttons": "button-solid",
       "cards": "card-bordered",
       "spacing": "spacing-comfortable",
-      "direction": "direction-rtl"
+      "direction": "direction-rtl",
+      "status": "status-classic"
     }
   },
   {
@@ -332,7 +340,8 @@
       "buttons": "button-elevated",
       "cards": "card-secondary",
       "spacing": "spacing-comfortable",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-bright"
     }
   },
   {
@@ -370,7 +379,8 @@
       "buttons": "button-double-outline",
       "cards": "card-double-border",
       "spacing": "spacing-airy",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-earthy"
     }
   },
   {
@@ -405,7 +415,8 @@
       "buttons": "button-outline-thick",
       "cards": "card-outline-sharp",
       "spacing": "spacing-balanced",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-deep"
     }
   },
   {
@@ -441,7 +452,8 @@
       "buttons": "button-surface-raised",
       "cards": "card-soft-round",
       "spacing": "spacing-comfortable",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-soft"
     }
   },
   {
@@ -477,7 +489,8 @@
       "buttons": "button-solid",
       "cards": "card-plain",
       "spacing": "spacing-comfortable",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-classic"
     }
   },
   {
@@ -513,7 +526,8 @@
       "buttons": "button-large-outline",
       "cards": "card-earthy-side",
       "spacing": "spacing-balanced",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-earthy"
     }
   },
   {
@@ -547,7 +561,8 @@
       "buttons": "button-square-solid",
       "cards": "card-filled",
       "spacing": "spacing-compact",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-classic"
     }
   },
   {
@@ -582,7 +597,8 @@
       "buttons": "button-compact-solid",
       "cards": "card-compact",
       "spacing": "spacing-compact",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-cool"
     }
   },
   {
@@ -617,7 +633,8 @@
       "buttons": "button-large-outline",
       "cards": "card-spacious",
       "spacing": "spacing-airy",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-earthy"
     }
   },
   {
@@ -653,7 +670,8 @@
       "buttons": "button-dashed",
       "cards": "card-outline-sharp",
       "spacing": "spacing-compact",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-cool"
     }
   },
   {
@@ -690,7 +708,8 @@
       "buttons": "button-secondary-framed-large",
       "cards": "card-earthy-side",
       "spacing": "spacing-balanced",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-earthy"
     }
   },
   {
@@ -726,7 +745,8 @@
       "buttons": "button-link",
       "cards": "card-bottom-accent",
       "spacing": "spacing-airy",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-classic"
     }
   },
   {
@@ -762,7 +782,8 @@
       "buttons": "button-large-solid",
       "cards": "card-primary",
       "spacing": "spacing-comfortable",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-vivid"
     }
   },
   {
@@ -798,7 +819,8 @@
       "buttons": "button-solid",
       "cards": "card-data",
       "spacing": "spacing-compact",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-cool"
     }
   },
   {
@@ -834,7 +856,8 @@
       "buttons": "button-soft",
       "cards": "card-hover-lift",
       "spacing": "spacing-comfortable",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-soft"
     }
   },
   {
@@ -869,7 +892,8 @@
       "buttons": "button-elevated",
       "cards": "card-elevated",
       "spacing": "spacing-comfortable",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-bright"
     }
   },
   {
@@ -906,7 +930,8 @@
       "buttons": "button-solid",
       "cards": "card-header",
       "spacing": "spacing-balanced",
-      "direction": "direction-rtl"
+      "direction": "direction-rtl",
+      "status": "status-classic"
     }
   },
   {
@@ -942,7 +967,8 @@
       "buttons": "button-soft",
       "cards": "card-earthy-side",
       "spacing": "spacing-comfortable",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-earthy"
     }
   },
   {
@@ -978,7 +1004,8 @@
       "buttons": "button-large-outline",
       "cards": "card-top-accent-elevated",
       "spacing": "spacing-balanced",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-deep"
     }
   },
   {
@@ -1013,7 +1040,8 @@
       "buttons": "button-link",
       "cards": "card-bottom-accent",
       "spacing": "spacing-airy",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-classic"
     }
   },
   {
@@ -1047,7 +1075,8 @@
       "buttons": "button-large-outline",
       "cards": "card-bottom-accent",
       "spacing": "spacing-balanced",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-deep"
     }
   },
   {
@@ -1084,7 +1113,8 @@
       "buttons": "button-large-outline",
       "cards": "card-spacious",
       "spacing": "spacing-grid-6",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-deep"
     }
   },
   {
@@ -1119,7 +1149,8 @@
       "buttons": "button-solid",
       "cards": "card-top-accent",
       "spacing": "spacing-balanced",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-classic"
     }
   },
   {
@@ -1155,7 +1186,8 @@
       "buttons": "button-ghost",
       "cards": "card-plain",
       "spacing": "spacing-airy",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-classic"
     }
   },
   {
@@ -1191,7 +1223,8 @@
       "buttons": "button-solid",
       "cards": "card-header",
       "spacing": "spacing-comfortable",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-classic"
     }
   },
   {
@@ -1226,7 +1259,8 @@
       "buttons": "button-double-outline",
       "cards": "card-floating",
       "spacing": "spacing-airy",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-deep"
     }
   },
   {
@@ -1261,7 +1295,8 @@
       "buttons": "button-secondary-outline",
       "cards": "card-soft-round",
       "spacing": "spacing-airy",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-soft"
     }
   },
   {
@@ -1298,7 +1333,8 @@
       "buttons": "button-secondary-solid",
       "cards": "card-primary",
       "spacing": "spacing-balanced",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-bright"
     }
   },
   {
@@ -1334,7 +1370,8 @@
       "buttons": "button-secondary-solid",
       "cards": "card-hover-lift",
       "spacing": "spacing-balanced",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-vivid"
     }
   },
   {
@@ -1369,7 +1406,8 @@
       "buttons": "button-double-outline",
       "cards": "card-double-border",
       "spacing": "spacing-airy",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-deep"
     }
   },
   {
@@ -1405,7 +1443,8 @@
       "buttons": "button-solid",
       "cards": "card-hover-lift",
       "spacing": "spacing-comfortable",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-soft"
     }
   },
   {
@@ -1443,7 +1482,8 @@
       "buttons": "button-quiet",
       "cards": "card-plain",
       "spacing": "spacing-comfortable",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-classic"
     }
   },
   {
@@ -1479,7 +1519,8 @@
       "buttons": "button-compact-outline-square",
       "cards": "card-ledger",
       "spacing": "spacing-dense",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-classic"
     }
   },
   {
@@ -1515,7 +1556,8 @@
       "buttons": "button-solid",
       "cards": "card-top-accent-elevated",
       "spacing": "spacing-balanced",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-classic"
     }
   },
   {
@@ -1553,7 +1595,8 @@
       "buttons": "button-soft",
       "cards": "card-elevated",
       "spacing": "spacing-airy",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-soft"
     }
   },
   {
@@ -1588,7 +1631,8 @@
       "buttons": "button-large-solid",
       "cards": "card-split-top",
       "spacing": "spacing-comfortable",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-soft"
     }
   },
   {
@@ -1624,7 +1668,8 @@
       "buttons": "button-large-outline",
       "cards": "card-floating",
       "spacing": "spacing-airy",
-      "direction": "direction-both"
+      "direction": "direction-both",
+      "status": "status-soft"
     }
   }
 ]);

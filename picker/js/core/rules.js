@@ -360,9 +360,25 @@
     return { primary: light.primary, secondary: given ? light.secondary : null };
   }
 
-  function failing(primary, secondary, lvl) {
+  // The status seeds of the identity's status template (the status element), or null for the default seeds.
+  function statusSeeds(identity, find) {
+    var sel = identity.selections.status;
+    var tpl = sel && find ? find('status', sel.template) : null;
+    var c = tpl && tpl.tokens && tpl.tokens.color;
+    if (!c) return null;
+    var out = {};
+    var ok = Object.keys(modes.STATUS).every(function (k) {
+      var hex = c[k] && c[k].$value && c[k].$value.hex;
+      out[k] = hex;
+      return typeof hex === 'string' && /^#[0-9a-fA-F]{6}$/.test(hex);
+    });
+    return ok ? out : null;
+  }
+
+  function failing(primary, secondary, lvl, status) {
     var opts = { level: lvl };
     if (secondary) opts.secondary = secondary;
+    if (status) opts.status = status;
     return colorProblems(modes.derive(primary, opts), lvl);
   }
 
@@ -375,10 +391,11 @@
   function contrastSuggestion(identity, find) {
     var lvl = identity.project.contrast;
     var c = chosenColors(identity);
+    var status = statusSeeds(identity, find);
     var primaries = [c.primary].concat(nearestSteps(c.primary));
     var primary = null;
     for (var i = 0; i < primaries.length && !primary; i++) {
-      var left = failing(primaries[i], c.secondary, lvl);
+      var left = failing(primaries[i], c.secondary, lvl, status);
       if (left.every(onlySecondary) && (c.secondary || !left.length)) primary = primaries[i];
     }
     if (!primary) return null;
@@ -387,7 +404,7 @@
       var secondaries = [c.secondary].concat(nearestSteps(c.secondary));
       secondary = null;
       for (var j = 0; j < secondaries.length && !secondary; j++) {
-        if (!failing(primary, secondaries[j], lvl).length) secondary = secondaries[j];
+        if (!failing(primary, secondaries[j], lvl, status).length) secondary = secondaries[j];
       }
       if (!secondary) return null;
     }

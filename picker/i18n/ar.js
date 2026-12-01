@@ -210,6 +210,7 @@
   'element.cards': 'الكروت',
   'element.spacing': 'المسافات والكثافة',
   'element.direction': 'الاتجاه واللغة',
+  'element.status': 'ألوان الحالات',
   'gallery.loading': 'جارٍ تحميل البطاقات…',
   'gallery.loadFailed': 'تعذّر تحميل بيانات هذا العنصر. أعد فتح الصفحة وحاول مجددًا.',
   'gallery.refused': 'هذه القيمة تجعل أحجام الخط خارج المسموح (6 إلى 200 بكسل)، فلم تُطبَّق.',
@@ -239,6 +240,11 @@
   'gallery.colors.warning': 'تحذير',
   'gallery.colors.danger': 'خطر',
   'gallery.colors.info': 'معلومة',
+  'gallery.status.result': 'ألوانها في هويتك',
+  'gallery.status.light': 'فاتح',
+  'gallery.status.dark': 'داكن',
+  'gallery.status.note':
+    'يأخذ كل لون الدرجة التي تُقرأ بوضوح نصًا على خلفية الصفحة، في الوضعين، بمستوى التباين الذي اخترته.',
   'fonts.offline':
     'تعذّر تحميل الخطوط من Google Fonts (لا اتصال بالإنترنت أو الاتصال محجوب)، فتظهر الصفحة والمعاينة بخط النظام. اختياراتك تُحفظ وتُصدَّر كما هي.',
   'fonts.project.label': 'لغة المشروع',

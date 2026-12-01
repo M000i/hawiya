@@ -32,6 +32,7 @@
     "buttons": "button-large-outline",
     "cards": "card-spacious",
     "spacing": "spacing-grid-6",
-    "direction": "direction-both"
+    "direction": "direction-both",
+    "status": "status-deep"
   }
 }

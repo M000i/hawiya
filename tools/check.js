@@ -22,7 +22,10 @@
  *                   name without them, and no "undefined", "null", "NaN" or "[object Object]" left in either
  *   contrast        the declared level (a11y.contrast) holds: a palette reaches it in light and dark (the rules
  *                   engine, rules.js); a button or card puts text only on fills the contrast rule checks, in every
- *                   state; a template with no text/background pair declares "n/a"
+ *                   state; a template with no text/background pair declares "n/a"; a status template (four seeds)
+ *                   keeps every status its own color at AA and at AAA, in light and dark, whatever the primary
+ *                   (modes.js never falls back to the main text color, which would lose its meaning), and each seed
+ *                   stays clearly green, amber or orange, red, and blue (its OKLCH hue and chroma)
  *   reduced-motion  a recipe with transition/animation (or a motion token) has a reduced-motion alternative that
  *                   turns the motion off for each selector that moves, inside the recipe allow-list
  *   logical         no "left" / "right" in recipes (CSS, HTML attribute values, the reduced-motion CSS) or in
@@ -68,6 +71,7 @@ const resolve = require('../picker/js/core/resolve.js');
 const generate = require('../picker/js/core/generate.js');
 const SCHEMAS = require('../picker/js/core/schemas.js');
 const color = require('../picker/js/core/color.js');
+const modes = require('../picker/js/core/modes.js');
 const notices = require('./notices.js');
 
 const ROOT = path.join(__dirname, '..');
@@ -506,6 +510,55 @@ function recipePairs(html, css) {
   return { problems: out, pairs };
 }
 
+/* ---------- status colors ---------- */
+
+const STATUS_KEYS = Object.keys(modes.STATUS); // success, warning, danger, info
+// The hue (OKLCH degrees, from..to, through 0 when from > to) each status must keep to read as its meaning.
+const STATUS_HUES = { success: [120, 200], warning: [35, 100], danger: [340, 40], info: [215, 290] };
+const STATUS_WORDS = { success: 'green', warning: 'amber or orange', danger: 'red', info: 'blue' };
+const STATUS_MIN_CHROMA = 0.08;
+// The primaries the four seeds are tried with: 24 hues around the circle, and a gray (their neutrals differ).
+const STATUS_PRIMARIES = Array.from({ length: 24 }, (x, i) => color.toHex({ L: 0.55, C: 0.15, H: i * 15 })).concat([
+  '#6b7280'
+]);
+
+function inHue(h, [from, to]) {
+  return from <= to ? h >= from && h <= to : h >= from || h <= to;
+}
+
+function statusProblems(t, counts) {
+  const c = isObject(t.tokens.color) ? t.tokens.color : {};
+  const missing = STATUS_KEYS.filter((k) => !isObject(c[k]) || c[k].$type !== 'color');
+  if (missing.length) return [`a status template needs tokens.color.${missing.join(', ')} (colors)`];
+  const seeds = Object.fromEntries(STATUS_KEYS.map((k) => [k, c[k].$value.hex.toLowerCase()]));
+  const out = [];
+  for (const k of STATUS_KEYS) {
+    const o = color.toOklch(seeds[k]);
+    if (o.C < STATUS_MIN_CHROMA || !inHue(o.H, STATUS_HUES[k]))
+      out.push(
+        `${k} ${seeds[k]} does not read as ${STATUS_WORDS[k]} (OKLCH hue ${Math.round(o.H)}, chroma ${o.C.toFixed(3)}; needs hue ${STATUS_HUES[k].join(' to ')} and chroma ${STATUS_MIN_CHROMA} or more)`
+      );
+  }
+  const lost = new Set();
+  for (const level of ['AA', 'AAA'])
+    for (const primary of STATUS_PRIMARIES) {
+      const d = modes.derive(primary, { level, status: seeds });
+      counts.pairs++;
+      for (const mode of ['light', 'dark'])
+        for (const k of STATUS_KEYS)
+          if (d[mode][k] === d[mode].onSurface) lost.add(`${k} at ${level} in ${mode} mode (primary ${primary})`);
+    }
+  // One line per status and level, with the first primary that loses it.
+  const seen = new Set();
+  for (const l of lost) {
+    const key = l.replace(/ \(primary.*$/, '').replace(/ in \w+ mode/, '');
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(`${l} has no readable step of its own and falls back to the main text color (its meaning is lost)`);
+  }
+  return out;
+}
+
 /* ---------- the check ---------- */
 
 function check({
@@ -702,6 +755,10 @@ function check({
           )
         );
       }
+    } else if (t.element === 'status') {
+      if (declared === 'n/a') say('contrast', 'status colors are text colors: declare "AA" or "AAA"');
+      if (tok.problems.length) return; // a color that cannot be read is already a tokens problem
+      statusProblems(t, counts).forEach((m) => say('contrast', m));
     } else if (t.recipe) {
       if (declared === 'n/a') say('contrast', 'a button or card shows text: declare "AA" or "AAA"');
       const pairs = recipePairs(t.recipe.html, t.recipe.css);

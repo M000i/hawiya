@@ -32,6 +32,7 @@
     "buttons": "button-solid",
     "cards": "card-header",
     "spacing": "spacing-balanced",
-    "direction": "direction-rtl"
+    "direction": "direction-rtl",
+    "status": "status-classic"
   }
 }

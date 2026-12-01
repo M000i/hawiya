@@ -31,6 +31,7 @@
     "buttons": "button-large-solid",
     "cards": "card-floating",
     "spacing": "spacing-airy",
-    "direction": "direction-both"
+    "direction": "direction-both",
+    "status": "status-vivid"
   }
 }

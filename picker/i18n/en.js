@@ -214,6 +214,7 @@
   'element.cards': 'Cards',
   'element.spacing': 'Spacing and density',
   'element.direction': 'Direction and language',
+  'element.status': 'Status colors',
   'gallery.loading': 'Loading the cards…',
   'gallery.loadFailed': "Could not load this element's data. Reopen the page and try again.",
   'gallery.refused': 'This value would put font sizes outside the allowed range (6 to 200 px), so it was not applied.',
@@ -243,6 +244,11 @@
   'gallery.colors.warning': 'Warning',
   'gallery.colors.danger': 'Danger',
   'gallery.colors.info': 'Info',
+  'gallery.status.result': 'Their colors in your identity',
+  'gallery.status.light': 'Light',
+  'gallery.status.dark': 'Dark',
+  'gallery.status.note':
+    'Each color takes the shade that reads clearly as text on the page background, in both modes, at the contrast level you chose.',
   'fonts.offline':
     'Fonts could not be loaded from Google Fonts (no internet connection, or it is blocked), so the page and the preview use the system font. Your choices are saved and exported as they are.',
   'fonts.project.label': 'Project language',

@@ -33,6 +33,7 @@
     "buttons": "button-double-outline",
     "cards": "card-double-border",
     "spacing": "spacing-airy",
-    "direction": "direction-both"
+    "direction": "direction-both",
+    "status": "status-earthy"
   }
 }

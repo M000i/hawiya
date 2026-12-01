@@ -67,5 +67,11 @@
     { "id": "language", "name": { "ar": "اللغة", "en": "Language" }, "path": "/extras/language", "compare": "exact" },
     { "id": "numerals", "name": { "ar": "الأرقام", "en": "Numerals" }, "path": "/extras/numerals", "compare": "exact" },
     { "id": "calendar", "name": { "ar": "التقويم", "en": "Calendar" }, "path": "/extras/calendar", "compare": "exact" }
+  ],
+  "status": [
+    { "id": "success", "name": { "ar": "لون النجاح", "en": "Success color" }, "path": "/tokens/color/success/$value/hex", "compare": "color", "tolerance": 0.02 },
+    { "id": "warning", "name": { "ar": "لون التحذير", "en": "Warning color" }, "path": "/tokens/color/warning/$value/hex", "compare": "color", "tolerance": 0.02 },
+    { "id": "danger", "name": { "ar": "لون الخطر", "en": "Danger color" }, "path": "/tokens/color/danger/$value/hex", "compare": "color", "tolerance": 0.02 },
+    { "id": "info", "name": { "ar": "لون المعلومة", "en": "Info color" }, "path": "/tokens/color/info/$value/hex", "compare": "color", "tolerance": 0.02 }
   ]
  }

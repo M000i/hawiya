@@ -171,6 +171,29 @@ test('the notes name what the tool filled in and what was left to the AI, only w
   assert.ok(s.trimEnd().endsWith(ar['describe.outro']));
 });
 
+test('the chosen status style is named with the colors, in both languages; one filled in by default says so', () => {
+  for (const lang of ['ar', 'en']) {
+    const dict = DICT[lang];
+    for (const ready of DATA.identities) {
+      const id = fromReady(ready, lang);
+      const tpl = DATA.templates.status.find((t) => t.id === ready.templates.status);
+      const s = text(id, lang);
+      assert.ok(s.includes('- ' + dict['element.status'] + ': ' + tpl.name[lang] + '.'), `${ready.id} ${lang}`);
+      // Right after the light and dark line, inside the colors section.
+      const colors = s.split('\n\n').find((part) => part.startsWith(dict['element.colors']));
+      assert.ok(colors.includes(tpl.name[lang]), `${ready.id} ${lang}: in the colors section`);
+    }
+    // An older choice without a status: the default is named, and listed as filled automatically.
+    const ready = DATA.identities.find((i) => i.id === 'calm-corporate');
+    const selections = {};
+    for (const e of resolve.ELEMENTS) if (e !== 'status') selections[e] = { template: ready.templates[e] };
+    const s = text(resolve.resolve({ name: ready.name[lang], selections }, DATA), lang);
+    const classic = DATA.templates.status.find((t) => t.id === 'status-classic').name[lang];
+    assert.ok(s.includes('- ' + dict['element.status'] + ': ' + classic + '.'), lang);
+    assert.ok(s.includes(dict['describe.autoFilled'].replace('{list}', dict['element.status'])), lang);
+  }
+});
+
 test('a missing text or identity is refused, never written as a key', () => {
   const dict = { ...en };
   delete dict['describe.role.primary'];

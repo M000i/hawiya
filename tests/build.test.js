@@ -59,7 +59,7 @@ test('drafts never reach the output; reviewed templates arrive unchanged', () =>
     const text = fs.readFileSync(path.join(out, f), 'utf8');
     for (const banned of ['radius-sharp', 'button-ghost', '"draft"', 'draft)']) assert.ok(!text.includes(banned), `${f} contains ${banned}`);
   }
-  assert.deepEqual(summary.totals, { published: 11, drafts: 2 });
+  assert.deepEqual(summary.totals, { published: 12, drafts: 2 });
   assert.deepEqual(summary.elements.radius, { published: 1, drafts: 1, file: true });
   assert.deepEqual(summary.elements.buttons, { published: 1, drafts: 1, file: true });
 });
@@ -73,7 +73,8 @@ test('one data file per element plus identities.js, starter.js and font-faces.js
   assert.match(builder.report(summary, { libraryDir: lib, outDir: out }), /colors\s+published\s+0\s+drafts left out\s+0\s+\(no file\)/);
   const expectedFiles = [...builder.ELEMENTS.map((e) => `${e}.js`), 'identities.js', 'starter.js', 'font-faces.js'].sort();
   assert.deepEqual(fs.readdirSync(out).sort(), expectedFiles);
-  assert.equal(builder.ELEMENTS.length, 11);
+  // The first eleven elements, then the add-ons (status), in the schema's order.
+  assert.deepEqual(builder.ELEMENTS.slice(11), ['status']);
   const data = loadData(out);
   assert.deepEqual(plain(data.templates.colors), []);
   assert.deepEqual(Object.keys(data.templates).sort(), builder.ELEMENTS.slice().sort());
@@ -108,6 +109,25 @@ test('starter.js holds exactly the templates the published identities use, per e
   assert.deepEqual(s2.radius.map((t) => t.id), ['radius-soft', 'radius-extra']);
   assert.deepEqual(s2.colors.map((t) => t.id), [calm.templates.colors]);
   assert.ok(!JSON.stringify(s2).includes('radius-sharp'), 'uses-draft.json is left out, so its draft is not listed');
+});
+
+test('starter.js always holds each add-on default template (resolve.DEFAULTS), even when no ready identity uses it', () => {
+  const { DEFAULTS } = require('../picker/js/core/resolve.js');
+  assert.deepEqual(Object.keys(DEFAULTS), ['status']);
+  const lib = copyFixture();
+  // A second reviewed status template that the ready identity uses instead of the default.
+  const status = readJson(path.join(lib, 'elements', 'status.json'));
+  const other = { ...status[0], id: 'status-other', status: { state: 'reviewed', reviewedAt: '2026-12-01' } };
+  writeJson(path.join(lib, 'elements', 'status.json'), [other, ...status]);
+  const calm = readJson(path.join(lib, 'identities', 'calm.json'));
+  writeJson(path.join(lib, 'identities', 'calm.json'), { ...calm, templates: { ...calm.templates, status: 'status-other' } });
+  const out = tmp();
+  builder.build({ libraryDir: lib, outDir: out });
+  const starter = plain(loadData(out).starter);
+  // In the element file's order: the one the identity uses, then the default that older drafts are built with.
+  assert.deepEqual(starter.status.map((t) => t.id), ['status-other', DEFAULTS.status]);
+  // Every other element still holds only what the identity uses.
+  assert.deepEqual(starter.radius.map((t) => t.id), [calm.templates.radius]);
 });
 
 test('a ready identity is published only when every template it uses is published and of that element', () => {
@@ -311,13 +331,13 @@ test('command line: counts printed, --dry-run writes nothing, problems exit 1, b
   let r = spawnSync(process.execPath, [TOOL, '--library', FIXTURE, '--out', out, '--dry-run'], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /radius\s+published\s+1\s+drafts left out\s+1/);
-  assert.match(r.stdout, /total: 11 templates published, 2 drafts left out; 1 identities published, 2 left out/);
+  assert.match(r.stdout, /total: 12 templates published, 2 drafts left out; 1 identities published, 2 left out/);
   assert.match(r.stdout, /left out uses-draft\.json: radius: "radius-sharp" is a draft/);
   assert.equal(fs.existsSync(out), false);
 
   r = spawnSync(process.execPath, [TOOL, '--library', FIXTURE, '--out', out], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
-  assert.equal(fs.readdirSync(out).length, 14);
+  assert.equal(fs.readdirSync(out).length, builder.ELEMENTS.length + 3);
 
   const lib = copyFixture();
   fs.writeFileSync(path.join(lib, 'elements', 'fonts.json'), '[{]');
@@ -350,7 +370,7 @@ test('a real browser loads the data from file:// (page opened as a file)', async
       'JSON.stringify({ radius: Hawiya.data.templates.radius.map(function (t) { return [t.id, t.name.ar]; }), ids: Hawiya.data.identities.map(function (i) { return i.id; }), n: Object.keys(Hawiya.data.templates).length })'
     );
     const soft = sourceTemplates(FIXTURE, 'radius')[0];
-    assert.deepEqual(JSON.parse(got), { radius: [['radius-soft', soft.name.ar]], ids: ['calm'], n: 11 });
+    assert.deepEqual(JSON.parse(got), { radius: [['radius-soft', soft.name.ar]], ids: ['calm'], n: builder.ELEMENTS.length });
     assert.deepEqual(c.errors(), []);
   } finally {
     c.close();
