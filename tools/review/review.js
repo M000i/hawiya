@@ -30,7 +30,8 @@
     'motion',
     'inputs',
     'alerts',
-    'locale'
+    'locale',
+    'account'
   ];
   var STATES = [
     { lang: 'ar', mode: 'light', key: 'stateArLight' },
@@ -388,6 +389,24 @@
             currency: part('currency'),
             phone: part('phone'),
             address: part('address')
+          })
+        )
+      );
+    } else if (element === 'account') {
+      var ac = (tpl.tokens && tpl.tokens.account) || {};
+      var ap = function (k) {
+        return ac[k] ? String(ac[k].$value) : '?';
+      };
+      var providers = tpl.extras && Array.isArray(tpl.extras.providers) ? tpl.extras.providers : [];
+      box.appendChild(
+        el(
+          'span',
+          'r-meta',
+          t('accountInfo', {
+            layout: ap('layout'),
+            method: ap('method'),
+            providers: providers.length ? providers.join(', ') : t('accountNone'),
+            signup: ap('signup')
           })
         )
       );

@@ -37,6 +37,8 @@
  *   Locale: such an identity's numbers and dates follow its direction (numerals and calendar, no currency, phone or
  *   address); the locale stays out of its choices, so it reopens with the same numerals and calendar and gains
  *   nothing, until the user chooses a locale (resolve.js, Locale).
+ *   Account screens: such an identity has no extensions.account; the element stays out of its choices, so it reopens
+ *   with the default, filled automatically, and gains nothing, until the user chooses account screens.
  * - Entries in another format version, or damaged, stay in the list exactly as they were and cannot be opened.
  * - A list or draft that cannot be read at all is copied to a backup key before anything new is written there.
  */
@@ -87,6 +89,8 @@
     // identity, which names the locale but has none of its new parts): the locale stays out of the choices, so the
     // rebuild keeps them and adds nothing (resolve.js, Locale).
     if (olderLocale(identity)) delete c.selections.locale;
+    // No account screens of its own (made before the element, or rebuilt from such an identity): left out the same way.
+    if (olderAccount(identity)) delete c.selections.account;
     c.autoFilled = identity.autoFilled.slice();
     c.leaveToAI = identity.leaveToAI.slice();
     return c;
@@ -98,13 +102,20 @@
     return !hasOwn(ext, 'currency') && !hasOwn(ext, 'phone') && !hasOwn(ext, 'address');
   }
 
+  // An identity without account screens of its own (no extensions.account).
+  function olderAccount(identity) {
+    return !hasOwn(identity.extensions || {}, 'account');
+  }
+
   /* The elements the rebuild filled with their default (stored before they existed): named in the choices too, and
      the autoFilled list taken from the rebuilt identity, which lists them. The locale of an older identity is the
-     exception: it stays out of the choices (see choicesOf), listed as filled automatically all the same. */
+     exception, and so are the account screens of an identity without them: they stay out of the choices (see
+     choicesOf), listed as filled automatically all the same. */
   function withDefaults(choices, built) {
     if (!isObj(built) || !isObj(built.selections)) return choices;
     Object.keys(built.selections).forEach(function (e) {
       if (e === 'locale' && olderLocale(built)) return;
+      if (e === 'account' && olderAccount(built)) return;
       if (!hasOwn(choices.selections, e)) choices.selections[e] = { template: built.selections[e].template };
     });
     if (Array.isArray(built.autoFilled)) choices.autoFilled = built.autoFilled.slice();

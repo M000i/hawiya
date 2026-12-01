@@ -33,7 +33,8 @@
     'motion',
     'inputs',
     'alerts',
-    'locale'
+    'locale',
+    'account'
   ];
   var ID = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
   var pending = {};

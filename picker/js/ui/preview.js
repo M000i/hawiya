@@ -59,6 +59,9 @@
  *   ctx.address(sample) a national address ({ short, building, street, district, city, postal, extra }, names as
  *                     { ar, en }): the short code in <bdi dir="ltr">, or the full address, as the identity chooses
  *   ctx.rich(text, values) a sentence with {placeholders} whose values may be nodes (ctx.money...), as a fragment
+ *   ctx.account       the identity's account screens (add-ons batch 3): { layout, method, providers, signup }, its own
+ *                     or, for an identity made before the element, the ones the template it is built with gives
+ *   ctx.provider(p)   a sign-in provider's glyph (google, apple, nafath; core/providers.js) for the identity's icons
  *   ctx.phone(o), ctx.mac(o), ctx.macWindow(o), ctx.browser(o)
  *                     device frames (scenes/devices.js: an iPhone, a computer's desktop and window, a browser) for a
  *                     scene that says scene.device ('phone', 'mac' or 'browser'): it then gets their styles, and is
@@ -288,6 +291,16 @@
       : { numerals: id.extensions.numerals, calendar: id.extensions.calendar };
   }
 
+  // The identity's account screens (elements/account.js): its own, or the ones its account template would give.
+  function accountParts(id) {
+    var part = H.galleryParts && H.galleryParts.account;
+    if (part && part.current) return part.current(id);
+    var a = id.extensions.account;
+    return a
+      ? JSON.parse(JSON.stringify(a))
+      : { layout: 'card', method: 'password', providers: ['google', 'apple'], signup: 'short' };
+  }
+
   // A sentence with {placeholders} whose values may be nodes (ctx.money, ctx.tel...): text stays text.
   function rich(text, values) {
     var frag = document.createDocumentFragment();
@@ -456,6 +469,10 @@
         return H.locale.addressNode(document, H.locale.address(sample, L, parts.numerals, parts.address));
       },
       rich: rich,
+      account: accountParts(identity),
+      provider: function (p) {
+        return H.providers ? H.providers.glyph(document, p, identity.extensions.icons) : el('span', 'hw-icon');
+      },
       // Numbers in the preview language; Arabic uses the identity's digits (latn or arab).
       num: function (n, opts) {
         var locale = L === 'ar' ? 'ar-u-nu-' + identity.extensions.numerals : 'en-u-nu-latn';
@@ -652,6 +669,9 @@
     fromRecipe: fromRecipe,
     // The identity's icons in an alerts recipe drawn with fromRecipe (the gallery's samples, the review page).
     alertIcons: alertIcons,
+    // A form control and a message as ctx.input and ctx.alert build them (the account panel's sample).
+    input: inputNode,
+    alert: alertNode,
     sceneNodes: sceneNodes,
     hasControls: function () {
       return !!(shadow && shadow.querySelector(FOCUSABLE));

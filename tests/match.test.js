@@ -103,6 +103,7 @@ test('ready identities: the marked template is the expected one for each element
       icons: 'icons-lucide-outline',
       inputs: 'input-outline',
       locale: null, // a setting too (numbers, dates and currency)
+      account: null, // and the account screens
       modes: null,
       motion: null, // a setting, like modes and direction: nothing is marked
       radius: 'radius-medium',
@@ -148,7 +149,7 @@ test('same input, same order: key order and repeated runs do not change the rank
 });
 
 test('add-ons (status...) do not vote: the profile, the marks and the ranking of the other elements stay as they were', () => {
-  assert.deepEqual(match.ADDONS, ['status', 'motion', 'inputs', 'alerts', 'locale']);
+  assert.deepEqual(match.ADDONS, ['status', 'motion', 'inputs', 'alerts', 'locale', 'account']);
   for (const id of data.identities.map((i) => i.id)) {
     const sel = selectionsOf(id);
     const without = { ...sel };

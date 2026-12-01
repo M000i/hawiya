@@ -9,7 +9,8 @@
  *   choices = {
  *     name: string,                                    the identity's display name
  *     selections: { <element>: { template: id, overrides?: { key: value } } }   every element; an add-on element
- *                                                      (DEFAULTS: status, motion, inputs, alerts, locale) may be left out
+ *                                                      (DEFAULTS: status, motion, inputs, alerts, locale, account) may
+ *                                                      be left out
  *     project?: { type?: 'web-app' | ..., contrast?: 'AA' | 'AAA' },            defaults web-app, AA
  *                                                      (mobile-app, desktop-app, browser-extension: owner's request, 2026-11-30)
  *     motion?: 'none' | 'subtle' | 'medium' | 'strong',                        the level, as written before the
@@ -30,6 +31,9 @@
  *   direction   numerals (latn|arab), calendar (gregory|islamic-umalqura)    (older choices; now the locale's)
  *   locale      numerals (latn|arab), calendar (gregory|islamic-umalqura|both), currency (symbol|abbr|code|word),
  *               phone (local|intl), address (short|full)
+ *   account     layout (card|split|plain|phone|steps), method (password|otp|link), signup (short|full),
+ *               providers ("google,apple": google, apple and nafath, each once, comma-separated, "" for none;
+ *               written in that order; an adjustment holds one plain value, so the list is a text)
  *
  * Add-on elements (added after the first eleven) have a default template (DEFAULTS). An add-on whose key is absent
  * from the selections gets it, is written into the identity's selections and is added to autoFilled, so choices and
@@ -58,6 +62,11 @@
  * holds them (legacyLocale: the default when it does, else the first that does, else the default with adjustments),
  * filled automatically, and gain none of the three new parts, so their exports stay byte for byte. With a chosen
  * locale, an older adjustment of the direction's numerals or calendar must agree with it, or the choices are refused.
+ *
+ * Account screens (add-on, a setting: sign in, sign up and the account pages): the template's four parts
+ * (tokens.account.layout, method, signup and extras.providers), each adjustable, become the optional
+ * extensions.account. Choices without selections.account (made before the element) take the default template,
+ * filled automatically, and gain no extensions.account, so their exports stay byte for byte.
  *
  * The language and direction come from the direction template; colors are derived by modes.derive (both
  * modes, text at the project's contrast level); the type scale by scale.generate. The result is checked with the identity checker before it
@@ -94,7 +103,8 @@
     'motion',
     'inputs',
     'alerts',
-    'locale'
+    'locale',
+    'account'
   ];
   // The default template of each add-on element, used when the choices do not name the element at all.
   var DEFAULTS = {
@@ -102,7 +112,8 @@
     motion: 'motion-subtle',
     inputs: 'input-outline',
     alerts: 'alert-edge',
-    locale: 'locale-sa-modern'
+    locale: 'locale-sa-modern',
+    account: 'account-card'
   };
   // The locale element's parts (add-ons batch 2) and their values; numerals and calendar were the direction's.
   var LOCALE = {
@@ -113,6 +124,13 @@
     address: ['short', 'full']
   };
   var LOCALE_PARTS = ['numerals', 'calendar', 'currency', 'phone', 'address'];
+  // The account screens element's parts (add-ons batch 3) and their values; providers is a list of PROVIDERS.
+  var ACCOUNT = {
+    layout: ['card', 'split', 'plain', 'phone', 'steps'],
+    method: ['password', 'otp', 'link'],
+    signup: ['short', 'full']
+  };
+  var PROVIDERS = ['google', 'apple', 'nafath'];
   var STATUS = ['success', 'warning', 'danger', 'info'];
   var GENERIC = ['system-ui', 'sans-serif', 'serif', 'monospace', 'ui-sans-serif', 'ui-serif', 'ui-monospace'];
   var FONT_KEYS = ['arabic', 'latin', 'numeralsFont', 'headingArabic', 'headingLatin']; // a fonts template's families
@@ -171,6 +189,21 @@
       return list.indexOf(v) === -1 ? undefined : v;
     };
   }
+  // A list of sign-in providers: known ones only, each once (may be empty); written in PROVIDERS' order.
+  function providerList(v) {
+    if (!Array.isArray(v)) return undefined;
+    for (var i = 0; i < v.length; i++) {
+      if (PROVIDERS.indexOf(v[i]) === -1 || v.indexOf(v[i]) !== i) return undefined;
+    }
+    return PROVIDERS.filter(function (p) {
+      return v.indexOf(p) !== -1;
+    });
+  }
+  // The providers adjustment: the list as text ("google,nafath"; "" for none), written in PROVIDERS' order.
+  function providerText(v) {
+    var list = typeof v === 'string' ? providerList(v === '' ? [] : v.split(',')) : undefined;
+    return list ? list.join(',') : undefined;
+  }
 
   var OVERRIDES = {
     colors: { primary: [hexValue, '#rrggbb'], secondary: [hexValue, '#rrggbb'] },
@@ -204,6 +237,12 @@
       currency: [oneOf(LOCALE.currency), 'symbol, abbr, code or word'],
       phone: [oneOf(LOCALE.phone), 'local or intl'],
       address: [oneOf(LOCALE.address), 'short or full']
+    },
+    account: {
+      layout: [oneOf(ACCOUNT.layout), 'card, split, plain, phone or steps'],
+      method: [oneOf(ACCOUNT.method), 'password, otp or link'],
+      providers: [providerText, 'google, apple and nafath, each once, separated by commas ("" for none)'],
+      signup: [oneOf(ACCOUNT.signup), 'short or full']
     }
   };
 
@@ -443,6 +482,30 @@
     return out;
   }
 
+  // An account template's four parts (each adjusted or the template's own) → extensions.account; a value the identity
+  // cannot hold is refused.
+  function accountParts(t, ov, problems) {
+    var a = (t && t.tokens && t.tokens.account) || {};
+    var out = {};
+    ['layout', 'method', 'providers', 'signup'].forEach(function (p) {
+      var v;
+      if (hasOwn(ov, p)) v = p === 'providers' ? providerList(ov[p] === '' ? [] : ov[p].split(',')) : ov[p];
+      else if (p === 'providers') v = providerList(t && t.extras && t.extras.providers);
+      else v = a[p] && typeof a[p] === 'object' ? a[p].$value : undefined;
+      var ok = p === 'providers' ? Array.isArray(v) : ACCOUNT[p].indexOf(v) !== -1;
+      if (!ok)
+        problems.push(
+          'account: the template has no ' +
+            p +
+            (p === 'providers'
+              ? ' (extras.providers: a list of ' + PROVIDERS.join(', ') + ')'
+              : ' (tokens.account.' + p + ': ' + ACCOUNT[p].join(', ') + ')')
+        );
+      else out[p] = p === 'providers' ? v.slice() : v;
+    });
+    return out;
+  }
+
   // The choices' list, plus the add-ons that took their default (each once, in element order).
   function autoFilled(given, defaulted) {
     if (given !== undefined && !Array.isArray(given)) return given; // the identity checker names it
@@ -535,6 +598,7 @@
     var selections = {};
     var defaulted = [];
     var localeLegacy = false;
+    var accountLegacy = false;
     ELEMENTS.forEach(function (element) {
       var s = sel[element];
       // An add-on the choices do not name at all (made before it existed): its default, filled automatically.
@@ -552,6 +616,8 @@
           );
           localeLegacy = true;
         }
+        // Account screens: the default, with no extensions.account (an identity made before the element).
+        if (element === 'account') accountLegacy = true;
         defaulted.push(element);
       }
       if (!s || typeof s !== 'object' || typeof s.template !== 'string') {
@@ -664,6 +730,9 @@
       calendar = loc.calendar;
     }
 
+    // Account screens: only for a chosen account template (older choices gain nothing).
+    var account = accountLegacy ? null : accountParts(T.account, O.account, problems);
+
     var identity = {
       schemaVersion: 1,
       name: choices.name,
@@ -703,14 +772,18 @@
           : choices.leaveToAI
     };
     if (problems.length) throw ResolveError(problems);
-    // The three new parts sit after the calendar (the identity schema's order), only for a chosen locale.
-    if (loc) {
+    // The three new parts sit after the calendar (the identity schema's order), only for a chosen locale; the account
+    // screens after them, only for a chosen account template.
+    if (loc || account) {
       var ext = identity.extensions;
       var rtl = ext.rtl;
       delete ext.rtl;
-      ext.currency = loc.currency;
-      ext.phone = loc.phone;
-      ext.address = loc.address;
+      if (loc) {
+        ext.currency = loc.currency;
+        ext.phone = loc.phone;
+        ext.address = loc.address;
+      }
+      if (account) ext.account = account;
       ext.rtl = rtl;
     }
 
@@ -740,6 +813,12 @@
     },
     OVERRIDES: Object.keys(OVERRIDES),
     LOCALE: JSON.parse(JSON.stringify(LOCALE)),
+    ACCOUNT: JSON.parse(JSON.stringify(ACCOUNT)),
+    PROVIDERS: PROVIDERS.slice(),
+    // A list of sign-in providers as the identity holds it (known ones, each once, in PROVIDERS' order), or undefined.
+    providerList: providerList,
+    // The providers adjustment as the choices hold it ("google,apple"; "" for none), or undefined.
+    providerText: providerText,
     // The locale choice an identity made before the element is built with (its numerals and calendar).
     legacyLocale: legacyLocale
   };

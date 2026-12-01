@@ -9,7 +9,7 @@
  * template's own is dropped. The "ready identity" entry shows the ready identity cards.
  * Specific galleries (colors, fonts, icons, buttons, cards, modes, direction) are filled in tasks 2.10 to 2.13;
  * status colors in elements/status.js; motion in elements/motion.js; inputs and alerts in elements/components.js;
- * numbers, dates and currency in elements/locale.js.
+ * numbers, dates and currency in elements/locale.js; account screens in elements/account.js.
  */
 (function () {
   'use strict';
@@ -34,7 +34,8 @@
     { id: 'motion', key: 'element.motion' },
     { id: 'inputs', key: 'element.inputs' },
     { id: 'alerts', key: 'element.alerts' },
-    { id: 'locale', key: 'element.locale' }
+    { id: 'locale', key: 'element.locale' },
+    { id: 'account', key: 'element.account' }
   ];
 
   var els = {};
@@ -54,7 +55,8 @@
 
   function chosen(element) {
     var s = H.state.choices().selections[element];
-    // An add-on that older choices leave out (the locale of an identity made before it): the one it is built with.
+    // An add-on that older choices leave out (the locale or account screens of an identity made before it): the one
+    // it is built with.
     if (!s) s = H.state.identity().selections[element];
     return s ? s.template : null;
   }

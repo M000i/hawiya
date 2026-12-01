@@ -1,0 +1,289 @@
+[
+  {
+    "id": "account-card",
+    "element": "account",
+    "kind": "setting",
+    "name": {
+      "ar": "بطاقة في المنتصف",
+      "en": "Centered card"
+    },
+    "tags": [
+      "minimal"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0,
+      "density": 0,
+      "intensity": 0
+    },
+    "tokens": {
+      "account": {
+        "layout": {
+          "$value": "card"
+        },
+        "method": {
+          "$value": "password"
+        },
+        "signup": {
+          "$value": "short"
+        }
+      }
+    },
+    "extras": {
+      "providers": [
+        "google",
+        "apple"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  },
+  {
+    "id": "account-split",
+    "element": "account",
+    "kind": "setting",
+    "name": {
+      "ar": "نصفان: هوية ونموذج",
+      "en": "Split: brand and form"
+    },
+    "tags": [
+      "corporate"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0,
+      "density": 0,
+      "intensity": 0
+    },
+    "tokens": {
+      "account": {
+        "layout": {
+          "$value": "split"
+        },
+        "method": {
+          "$value": "password"
+        },
+        "signup": {
+          "$value": "full"
+        }
+      }
+    },
+    "extras": {
+      "providers": [
+        "google",
+        "apple"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  },
+  {
+    "id": "account-plain",
+    "element": "account",
+    "kind": "setting",
+    "name": {
+      "ar": "صفحة بسيطة",
+      "en": "Plain page"
+    },
+    "tags": [
+      "editorial"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0,
+      "density": 0,
+      "intensity": 0
+    },
+    "tokens": {
+      "account": {
+        "layout": {
+          "$value": "plain"
+        },
+        "method": {
+          "$value": "link"
+        },
+        "signup": {
+          "$value": "short"
+        }
+      }
+    },
+    "extras": {
+      "providers": []
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  },
+  {
+    "id": "account-phone",
+    "element": "account",
+    "kind": "setting",
+    "name": {
+      "ar": "بالجوال ورمز التحقق",
+      "en": "Phone and code"
+    },
+    "tags": [
+      "soft"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0,
+      "density": 0,
+      "intensity": 0
+    },
+    "tokens": {
+      "account": {
+        "layout": {
+          "$value": "phone"
+        },
+        "method": {
+          "$value": "otp"
+        },
+        "signup": {
+          "$value": "short"
+        }
+      }
+    },
+    "extras": {
+      "providers": [
+        "nafath"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  },
+  {
+    "id": "account-steps",
+    "element": "account",
+    "kind": "setting",
+    "name": {
+      "ar": "خطوة بخطوة",
+      "en": "Step by step"
+    },
+    "tags": [
+      "playful"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0,
+      "density": 0,
+      "intensity": 0
+    },
+    "tokens": {
+      "account": {
+        "layout": {
+          "$value": "steps"
+        },
+        "method": {
+          "$value": "otp"
+        },
+        "signup": {
+          "$value": "full"
+        }
+      }
+    },
+    "extras": {
+      "providers": [
+        "google",
+        "apple",
+        "nafath"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  }
+]

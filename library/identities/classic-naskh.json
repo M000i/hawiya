@@ -38,6 +38,7 @@
     "motion": "motion-subtle",
     "inputs": "input-underline",
     "alerts": "alert-line",
-    "locale": "locale-sa-modern"
+    "locale": "locale-sa-modern",
+    "account": "account-card"
   }
 }

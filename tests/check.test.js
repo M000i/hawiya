@@ -2012,3 +2012,43 @@ test('locale: a setting whose five parts the identity can hold; the riyal sign n
     clean(d);
   }
 });
+
+test('account: a setting whose four parts the identity can hold, providers known and each once; the default exists', () => {
+  const c = copy();
+  try {
+    c.edit('elements/account.json', (l) => {
+      c.find(l, 'account-split').kind = 'curated';
+      c.find(l, 'account-plain').tokens.account.layout.$value = 'modal';
+      c.find(l, 'account-phone').extras.providers = ['nafath', 'nafath'];
+      c.find(l, 'account-steps').extras.providers = ['google', 'facebook'];
+      // A copy of the card with only its sign-up changed: one axis apart.
+      const twin = JSON.parse(JSON.stringify(c.find(l, 'account-card')));
+      twin.id = 'account-twin';
+      twin.tokens.account.signup.$value = 'full';
+      twin.extras.providers = ['apple', 'google'];
+      l.push(twin);
+    });
+    const p = c.run().problems;
+    assert.ok(has(p, 'schema', 'account-split', /an account screens template is a setting/), show(p));
+    assert.ok(has(p, 'schema', 'account-plain', /tokens\.account\.layout must be one of card, split/), show(p));
+    assert.ok(has(p, 'schema', 'account-phone', /extras\.providers must be a list of google, apple, nafath/), show(p));
+    assert.ok(has(p, 'schema', 'account-steps', /extras\.providers must be a list/), show(p));
+    // The providers compare as a set: the twin's [apple, google] is the card's [google, apple].
+    assert.ok(has(p, 'axes', 'account-twin', /differs from "account-card" .* only in Sign-up/), show(p));
+    // The provider names are not where a template comes from: "apple" is no forbidden source here.
+    assert.ok(!p.some((x) => x.kind === 'license' && /account/.test(x.file)), show(p));
+  } finally {
+    clean(c);
+  }
+  // Older choices are built with the default: a missing one is named.
+  const d = copy();
+  try {
+    d.edit('elements/account.json', (l) => l.filter((t) => t.id !== 'account-card'));
+    for (const f of fs.readdirSync(path.join(d.lib, 'identities')))
+      d.edit(`identities/${f}`, (i) => ({ ...i, templates: { ...i.templates, account: 'account-plain' } }));
+    const p = d.run().problems;
+    assert.ok(has(p, 'schema', null, /"account-card" is missing: older choices/), show(p));
+  } finally {
+    clean(d);
+  }
+});

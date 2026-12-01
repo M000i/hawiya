@@ -20568,5 +20568,122 @@
         "reviewedAt": "2026-12-01"
       }
     }
+  ],
+  "account": [
+    {
+      "id": "account-card",
+      "element": "account",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0628\u0637\u0627\u0642\u0629 \u0641\u064a \u0627\u0644\u0645\u0646\u062a\u0635\u0641",
+        "en": "Centered card"
+      },
+      "tags": [
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0,
+        "intensity": 0
+      },
+      "tokens": {
+        "account": {
+          "layout": {
+            "$value": "card"
+          },
+          "method": {
+            "$value": "password"
+          },
+          "signup": {
+            "$value": "short"
+          }
+        }
+      },
+      "extras": {
+        "providers": [
+          "google",
+          "apple"
+        ]
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "account-phone",
+      "element": "account",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0628\u0627\u0644\u062c\u0648\u0627\u0644 \u0648\u0631\u0645\u0632 \u0627\u0644\u062a\u062d\u0642\u0642",
+        "en": "Phone and code"
+      },
+      "tags": [
+        "soft"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0,
+        "intensity": 0
+      },
+      "tokens": {
+        "account": {
+          "layout": {
+            "$value": "phone"
+          },
+          "method": {
+            "$value": "otp"
+          },
+          "signup": {
+            "$value": "short"
+          }
+        }
+      },
+      "extras": {
+        "providers": [
+          "nafath"
+        ]
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    }
   ]
 });

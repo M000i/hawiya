@@ -62,6 +62,9 @@
  *                   identity can hold; every "motion-<level>" exists, since older choices are built with it
  *   locale          (in schema) a locale template is a setting whose five parts are values the identity can hold;
  *                   one that shows the riyal sign names SAMA in extras.sources; the default template exists
+ *   account         (in schema) an account screens template is a setting whose four parts (layout, method, signup
+ *                   in tokens.account, the providers list in extras.providers: known ones, each once) are values the
+ *                   identity can hold; the default template exists
  *   axes            (task 3.3, R-063) every two templates of one element differ in at least two of the element's
  *                   axes (library/axes.json); an axis may weigh 2 (the icon library: each library draws every
  *                   icon differently); an element whose axes weigh less than 2 in all (modes) needs every axis to
@@ -628,6 +631,22 @@ function localeProblems(t) {
   return out;
 }
 
+// An account screens template: a setting whose layout, method and sign-up (tokens.account) and providers list
+// (extras.providers: google, apple, nafath, each once, may be empty) are values the identity can hold (resolve.js).
+function accountProblems(t) {
+  const out = [];
+  if (t.kind !== 'setting') out.push(`an account screens template is a setting (kind is "${t.kind}")`);
+  const a = isObject(t.tokens) && isObject(t.tokens.account) ? t.tokens.account : {};
+  for (const [part, values] of Object.entries(resolve.ACCOUNT)) {
+    const v = isObject(a[part]) ? a[part].$value : undefined;
+    if (!values.includes(v)) out.push(`tokens.account.${part} must be one of ${values.join(', ')}`);
+  }
+  const p = isObject(t.extras) ? t.extras.providers : undefined;
+  if (!Array.isArray(p) || resolve.providerList(p) === undefined)
+    out.push(`extras.providers must be a list of ${resolve.PROVIDERS.join(', ')}, each once (it may be empty)`);
+  return out;
+}
+
 function statusProblems(t, counts) {
   const c = isObject(t.tokens.color) ? t.tokens.color : {};
   const missing = STATUS_KEYS.filter((k) => !isObject(c[k]) || c[k].$type !== 'color');
@@ -779,6 +798,18 @@ function check({
       );
   }
 
+  // Choices made before the account screens element are built with its default template.
+  if (hasFile.has('account')) {
+    const hit = byId.get(resolve.DEFAULTS.account);
+    if (!hit || hit.element !== 'account')
+      add(
+        'schema',
+        'account.json',
+        null,
+        `"${resolve.DEFAULTS.account}" is missing: older choices (made before the account screens) are built with it`
+      );
+  }
+
   function checkTemplate(t, i, file, element) {
     counts.templates++;
     const label = isObject(t) && typeof t.id === 'string' && t.id ? t.id : `[${i}]`;
@@ -821,6 +852,7 @@ function check({
       );
     if (t.element === 'motion') motionProblems(t).forEach((m) => say('schema', m));
     if (t.element === 'locale') localeProblems(t).forEach((m) => say('schema', m));
+    if (t.element === 'account') accountProblems(t).forEach((m) => say('schema', m));
 
     const tok = tokenProblems(t.tokens);
     tok.problems.forEach((m) => say('tokens', m));
@@ -1484,8 +1516,9 @@ function forbiddenIn(texts, forbidden, ids = []) {
 // own repository, so its license label is not to be trusted (spec.md §9).
 const iconify = (url) => typeof url === 'string' && ICONIFY.test(url);
 
-// Extras that are not names: the copied SVG samples and free text, which may mention a forbidden source in passing.
-const PROSE = new Set(['samples', 'viewBox', 'note', 'notes', 'description']);
+// Extras that are not names: the copied SVG samples and free text, which may mention a forbidden source in passing;
+// and an account screens template's sign-in providers (google, apple, nafath: the buttons it shows, not its source).
+const PROSE = new Set(['samples', 'viewBox', 'note', 'notes', 'description', 'providers']);
 // The device-font rule is the generator's, shared through the build (task 8.1, R-109): one place for every tool.
 const { systemFont, deviceFont } = build;
 

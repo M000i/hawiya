@@ -451,7 +451,7 @@ test('3.0b review: from the save server without a valid project id, a draft of i
 // and library of commit 19a8b6a): no selections.status, nothing about status in autoFilled.
 const BEFORE = require('./fixtures/storage/before-status.json');
 // The add-on elements, in element order: what such old data is now filled with automatically.
-const ADDONS = ['status', 'motion', 'inputs', 'alerts', 'locale'];
+const ADDONS = ['status', 'motion', 'inputs', 'alerts', 'locale', 'account'];
 // Extensions without the form fields and alerts styles (components.input and .alert), which only identities made
 // after those elements carry.
 function withoutAddonComponents(extensions) {
@@ -504,7 +504,8 @@ test('add-ons: an old draft still opens, with the default status, named in the c
     motion: { template: 'motion-none' },
     inputs: { template: 'input-outline' },
     alerts: { template: 'alert-edge' },
-    locale: { template: 'locale-sa-modern' }
+    locale: { template: 'locale-sa-modern' },
+    account: { template: 'account-card' }
   });
   assert.deepEqual(rebuilt.autoFilled, [...old.autoFilled, ...ADDONS]);
   // Nothing in storage was changed by reading it.
@@ -639,7 +640,7 @@ test('inputs and alerts: an old draft and old saved identities open with the def
   for (const [choices, old] of entries) {
     assert.deepEqual(choices.selections.inputs, { template: resolve.DEFAULTS.inputs }, old.name);
     assert.deepEqual(choices.selections.alerts, { template: resolve.DEFAULTS.alerts }, old.name);
-    assert.deepEqual(choices.autoFilled, [...old.autoFilled, 'inputs', 'alerts', 'locale'], old.name);
+    assert.deepEqual(choices.autoFilled, [...old.autoFilled, 'inputs', 'alerts', 'locale', 'account'], old.name);
     const rebuilt = identity(choices);
     // Every value as it was, byte for byte (its motion and status included); only the two styles are added.
     assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), old.name);
@@ -649,7 +650,8 @@ test('inputs and alerts: an old draft and old saved identities open with the def
       ...old.selections,
       inputs: { template: 'input-outline' },
       alerts: { template: 'alert-edge' },
-      locale: { template: 'locale-sa-modern' }
+      locale: { template: 'locale-sa-modern' },
+      account: { template: 'account-card' }
     });
     // The exported CSS and style guide are the same files; DESIGN.md only gains the line naming the two styles.
     const now = bundle.build(rebuilt).files;
@@ -734,7 +736,7 @@ test('locale: an old draft and old saved identities reopen with the same numeral
     // The locale stays out of the choices; the direction keeps its adjustments.
     assert.equal('locale' in choices.selections, false, old.name);
     assert.deepEqual(choices.selections.direction, old.selections.direction, old.name);
-    assert.deepEqual(choices.autoFilled, [...old.autoFilled, 'locale'], old.name);
+    assert.deepEqual(choices.autoFilled, [...old.autoFilled, 'locale', 'account'], old.name);
     const rebuilt = identity(choices);
     assert.equal(pairOf(rebuilt), pairOf(old), old.name);
     // Every value as it was, byte for byte: no currency, phone or address is added.
@@ -742,8 +744,12 @@ test('locale: an old draft and old saved identities reopen with the same numeral
     assert.equal(JSON.stringify(rebuilt.project), JSON.stringify(old.project), old.name);
     assert.equal(JSON.stringify(rebuilt.extensions), JSON.stringify(old.extensions), old.name);
     // Only the locale it is built with is named (filled automatically), as batch 1 named its add-ons.
-    assert.deepEqual(rebuilt.selections, { ...old.selections, locale: LEGACY_LOCALE[pairOf(old)] }, old.name);
-    assert.deepEqual(rebuilt.autoFilled, [...old.autoFilled, 'locale'], old.name);
+    assert.deepEqual(
+      rebuilt.selections,
+      { ...old.selections, locale: LEGACY_LOCALE[pairOf(old)], account: { template: 'account-card' } },
+      old.name
+    );
+    assert.deepEqual(rebuilt.autoFilled, [...old.autoFilled, 'locale', 'account'], old.name);
     // The exported files: the CSS and the style guide byte for byte; DESIGN.md differs only in the line that lists
     // what was filled automatically; identity.json and the copy of the identity in tokens.json only in the
     // selections and that list.
@@ -761,7 +767,7 @@ test('locale: an old draft and old saved identities reopen with the same numeral
     assert.deepEqual(
       added,
       [
-        `- Filled in automatically (refine freely, keep the tokens): ${[...old.autoFilled, 'locale'].map((e) => '`' + e + '`').join(', ')}.`
+        `- Filled in automatically (refine freely, keep the tokens): ${[...old.autoFilled, 'locale', 'account'].map((e) => '`' + e + '`').join(', ')}.`
       ],
       old.name
     );
@@ -813,5 +819,125 @@ test('locale: once a locale is chosen it is kept, with its five parts, through s
   assert.equal(s.save(chosen, 'lc1', r.updatedAt).ok, true);
   const back = s.open('lc1');
   assert.deepEqual(back.choices.selections.locale, { template: 'locale-sa-official' });
+  assert.deepEqual(identity(back.choices), chosen);
+});
+
+/* ---------- account screens: data saved before the account element ---------- */
+
+// A draft and three saved identities written by the page of commit a198b95 (before the account screens element):
+// the draft a mobile app with the Gulf locale, the first entry a website with the official Saudi locale and its type
+// chosen, the second an English web app with an adjusted locale and two elements filled automatically, the third one
+// whose numbers still follow its direction (no locale of its own). No selections.account, no extensions.account.
+const BEFORE_ACCOUNT = require('./fixtures/storage/before-account.json');
+const accountItems = () => JSON.parse(BEFORE_ACCOUNT[KEYS.saved]).items;
+const accountDraft = () => JSON.parse(BEFORE_ACCOUNT[KEYS.draft]).identity;
+
+test('account: the fixture really is from before the account screens element', () => {
+  const all = [accountDraft(), ...accountItems().map((i) => i.identity)];
+  assert.equal(all.length, 4);
+  for (const id of all) {
+    assert.equal(validate.check('identity', id).valid, true, id.name);
+    assert.equal('account' in id.selections, false, id.name);
+    assert.equal(id.autoFilled.includes('account'), false, id.name);
+    assert.equal('account' in id.extensions, false, id.name);
+  }
+  // Three with a locale of their own, one whose numbers follow its direction.
+  assert.deepEqual(
+    all.map((id) => 'currency' in id.extensions),
+    [true, true, true, false]
+  );
+});
+
+test('account: an old draft and old saved identities reopen unchanged, with no account screens in their files', () => {
+  const store = new FakeStore(BEFORE_ACCOUNT);
+  const s = make(store);
+  const d = s.readDraft();
+  assert.equal(d.status, 'ok');
+  const entries = [[d.choices, accountDraft()]];
+  for (const item of accountItems()) {
+    const r = s.open(item.id);
+    assert.equal(r.ok, true, item.id);
+    entries.push([r.choices, item.identity]);
+  }
+  for (const [choices, old] of entries) {
+    // The account screens stay out of the choices: the rebuild takes the default, filled automatically.
+    assert.equal('account' in choices.selections, false, old.name);
+    assert.deepEqual(choices.autoFilled, [...old.autoFilled, 'account'], old.name);
+    const rebuilt = identity(choices);
+    assert.equal('account' in rebuilt.extensions, false, old.name);
+    // Every value as it was, byte for byte.
+    assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), old.name);
+    assert.equal(JSON.stringify(rebuilt.project), JSON.stringify(old.project), old.name);
+    assert.equal(JSON.stringify(rebuilt.extensions), JSON.stringify(old.extensions), old.name);
+    assert.deepEqual(rebuilt.selections, { ...old.selections, account: { template: 'account-card' } }, old.name);
+    assert.deepEqual(rebuilt.autoFilled, [...old.autoFilled, 'account'], old.name);
+    // The exported files: the CSS and the style guide byte for byte; DESIGN.md only in the line that lists what was
+    // filled automatically; identity.json and tokens.json only in the selections and that list.
+    const now = bundle.build(rebuilt).files;
+    const before = bundle.build(old).files;
+    for (const f of ['tokens.css', 'theme.css', 'style-guide.html'])
+      assert.equal(now[f], before[f], `${old.name} ${f}`);
+    const lines = (t) => t.split('\n');
+    const added = lines(now['DESIGN.md']).filter((l) => !lines(before['DESIGN.md']).includes(l));
+    const gone = lines(before['DESIGN.md']).filter((l) => !lines(now['DESIGN.md']).includes(l));
+    assert.deepEqual(
+      added,
+      [
+        `- Filled in automatically (refine freely, keep the tokens): ${[...old.autoFilled, 'account'].map((e) => '`' + e + '`').join(', ')}.`
+      ],
+      old.name
+    );
+    assert.ok(
+      gone.every((l) => l.startsWith('- Filled in automatically')),
+      old.name
+    );
+    assert.doesNotMatch(now['DESIGN.md'], /Account screens/, old.name);
+    const tokens = JSON.parse(now['tokens.json']);
+    Object.assign(tokens.$extensions.hawiya, { selections: old.selections, autoFilled: old.autoFilled });
+    assert.equal(JSON.stringify(tokens, null, 2) + '\n', before['tokens.json'], `${old.name} tokens.json`);
+    const json = JSON.parse(now['identity.json']);
+    assert.deepEqual(
+      { ...json, selections: old.selections, autoFilled: old.autoFilled },
+      JSON.parse(before['identity.json'])
+    );
+  }
+  // Reading changed nothing in storage.
+  assert.equal(store.map.get(KEYS.draft), BEFORE_ACCOUNT[KEYS.draft]);
+  assert.equal(store.map.get(KEYS.saved), BEFORE_ACCOUNT[KEYS.saved]);
+});
+
+test('account: an opened old identity saved again gains nothing; the next read is the same', () => {
+  const store = new FakeStore(BEFORE_ACCOUNT);
+  const s = make(store);
+  for (const item of accountItems()) {
+    const r = s.open(item.id);
+    const rebuilt = identity(r.choices);
+    const typeChosen = Boolean(r.choices.project && r.choices.project.type);
+    assert.equal(s.save(rebuilt, item.id, r.updatedAt, typeChosen).ok, true, item.id);
+    const back = s.open(item.id);
+    // Stored now with the default named, but without account screens of its own: it stays out of the choices.
+    assert.equal('account' in back.choices.selections, false, item.id);
+    assert.equal(back.choices.autoFilled.filter((e) => e === 'account').length, 1, 'listed once');
+    assert.deepEqual(identity(back.choices), rebuilt);
+    assert.equal('account' in identity(back.choices).extensions, false, item.id);
+  }
+});
+
+test('account: once account screens are chosen they are kept, with their parts, through save and open', () => {
+  const store = new FakeStore(BEFORE_ACCOUNT);
+  const s = make(store);
+  const r = s.open('ac1');
+  const c = r.choices;
+  c.selections.account = { template: 'account-phone', overrides: { providers: 'google,nafath', signup: 'full' } };
+  const chosen = identity(c);
+  assert.deepEqual(chosen.extensions.account, {
+    layout: 'phone',
+    method: 'otp',
+    providers: ['google', 'nafath'],
+    signup: 'full'
+  });
+  assert.equal(s.save(chosen, 'ac1', r.updatedAt, true).ok, true);
+  const back = s.open('ac1');
+  assert.deepEqual(back.choices.selections.account, c.selections.account);
   assert.deepEqual(identity(back.choices), chosen);
 });

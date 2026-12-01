@@ -34,7 +34,9 @@ const FIRST = {
   inputs: ['input-outline', 'input-soft'],
   alerts: ['alert-edge', 'alert-floating'],
   // Every locale template: older choices take the one that holds their numerals and calendar (resolve.js, Locale).
-  locale: ['locale-sa-modern', 'locale-sa-official', 'locale-sa-classic', 'locale-gulf', 'locale-arab']
+  locale: ['locale-sa-modern', 'locale-sa-official', 'locale-sa-classic', 'locale-gulf', 'locale-arab'],
+  // The account screens: the default (both identities' own) and one with other parts.
+  account: ['account-card', 'account-phone']
 };
 const FIRST_IDENTITIES = ['calm-corporate', 'warm-friendly'];
 

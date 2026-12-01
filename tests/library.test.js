@@ -69,10 +69,11 @@ test('the published library: every template reviewed (about 250 or more), no dra
   );
   assert.equal(sel.data.identities.length, 45);
   // The two first identities differ in most choices, so they show the range of the library. (The locale, numbers,
-  // dates and currency, is not a style: every ready identity keeps the default's, the numbers it had before.)
+  // dates and currency, is not a style: every ready identity keeps the default's, the numbers it had before. The
+  // account screens neither: most keep the default card.)
   const a = sel.data.identities.find((i) => i.id === 'calm-corporate');
   const b = sel.data.identities.find((i) => i.id === 'warm-friendly');
-  const same = build.ELEMENTS.filter((e) => e !== 'locale' && a.templates[e] === b.templates[e]);
+  const same = build.ELEMENTS.filter((e) => !['locale', 'account'].includes(e) && a.templates[e] === b.templates[e]);
   assert.ok(same.length <= 2, `identities share ${same.join(', ')}`);
 });
 

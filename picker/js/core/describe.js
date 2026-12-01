@@ -42,7 +42,8 @@
     motion: 'element.motion',
     inputs: 'element.inputs',
     alerts: 'element.alerts',
-    locale: 'element.locale'
+    locale: 'element.locale',
+    account: 'element.account'
   };
   var TYPE = {
     landing: 'describe.type.landing',

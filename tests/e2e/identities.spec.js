@@ -22,7 +22,8 @@ const ELEMENTS = [
   'motion',
   'inputs',
   'alerts',
-  'locale'
+  'locale',
+  'account'
 ];
 
 function watchErrors(page) {

@@ -455,6 +455,53 @@
               "full"
             ]
           },
+          "account": {
+            "description": "Optional (written by the picker only when an account screens template is chosen): how the sign-in and account screens are laid out. layout = card, split, plain, phone or steps; method = password, otp (a code sent to the phone) or link (an email magic link); providers = the outside sign-in buttons (none, one or more, each once); signup = short (name and phone or email) or full (adds password, confirm and the terms checkbox).",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "layout",
+              "method",
+              "providers",
+              "signup"
+            ],
+            "properties": {
+              "layout": {
+                "enum": [
+                  "card",
+                  "split",
+                  "plain",
+                  "phone",
+                  "steps"
+                ]
+              },
+              "method": {
+                "enum": [
+                  "password",
+                  "otp",
+                  "link"
+                ]
+              },
+              "providers": {
+                "type": "array",
+                "maxItems": 3,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "google",
+                    "apple",
+                    "nafath"
+                  ]
+                }
+              },
+              "signup": {
+                "enum": [
+                  "short",
+                  "full"
+                ]
+              }
+            }
+          },
           "rtl": {
             "type": "object",
             "additionalProperties": false,
@@ -714,7 +761,8 @@
           "motion",
           "inputs",
           "alerts",
-          "locale"
+          "locale",
+          "account"
         ]
       },
       "motionDuration": {
@@ -1101,7 +1149,8 @@
           "motion",
           "inputs",
           "alerts",
-          "locale"
+          "locale",
+          "account"
         ]
       },
       "tag": {
@@ -1217,7 +1266,8 @@
           "motion",
           "inputs",
           "alerts",
-          "locale"
+          "locale",
+          "account"
         ]
       },
       "sector": {

@@ -50,7 +50,8 @@
       "motion": "motion-medium",
       "inputs": "input-raised",
       "alerts": "alert-floating",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -91,7 +92,8 @@
       "motion": "motion-subtle",
       "inputs": "input-underline",
       "alerts": "alert-line",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -133,7 +135,8 @@
       "motion": "motion-subtle",
       "inputs": "input-outline",
       "alerts": "alert-edge",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -172,7 +175,8 @@
       "motion": "motion-medium",
       "inputs": "input-bold",
       "alerts": "alert-bold",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -213,7 +217,8 @@
       "motion": "motion-strong",
       "inputs": "input-pill",
       "alerts": "alert-pill",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -254,7 +259,8 @@
       "motion": "motion-none",
       "inputs": "input-bold",
       "alerts": "alert-bold",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -294,7 +300,8 @@
       "motion": "motion-medium",
       "inputs": "input-minimal",
       "alerts": "alert-banner",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -337,7 +344,8 @@
       "motion": "motion-subtle",
       "inputs": "input-outline",
       "alerts": "alert-edge",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -377,7 +385,8 @@
       "motion": "motion-strong",
       "inputs": "input-pill",
       "alerts": "alert-pill",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -420,7 +429,8 @@
       "motion": "motion-subtle",
       "inputs": "input-underline",
       "alerts": "alert-line",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -460,7 +470,8 @@
       "motion": "motion-subtle",
       "inputs": "input-outline",
       "alerts": "alert-banner",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -501,7 +512,8 @@
       "motion": "motion-subtle",
       "inputs": "input-soft",
       "alerts": "alert-outline",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -542,7 +554,8 @@
       "motion": "motion-subtle",
       "inputs": "input-outline",
       "alerts": "alert-minimal",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -583,7 +596,8 @@
       "motion": "motion-subtle",
       "inputs": "input-soft",
       "alerts": "alert-edge",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -622,7 +636,8 @@
       "motion": "motion-subtle",
       "inputs": "input-underline",
       "alerts": "alert-banner",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -662,7 +677,8 @@
       "motion": "motion-medium",
       "inputs": "input-minimal",
       "alerts": "alert-edge",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -702,7 +718,8 @@
       "motion": "motion-subtle",
       "inputs": "input-roomy",
       "alerts": "alert-floating",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -743,7 +760,8 @@
       "motion": "motion-subtle",
       "inputs": "input-minimal",
       "alerts": "alert-minimal",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -785,7 +803,8 @@
       "motion": "motion-subtle",
       "inputs": "input-soft",
       "alerts": "alert-edge",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -826,7 +845,8 @@
       "motion": "motion-subtle",
       "inputs": "input-underline",
       "alerts": "alert-line",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -867,7 +887,8 @@
       "motion": "motion-medium",
       "inputs": "input-pill",
       "alerts": "alert-pill",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -908,7 +929,8 @@
       "motion": "motion-subtle",
       "inputs": "input-filled",
       "alerts": "alert-card",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -949,7 +971,8 @@
       "motion": "motion-subtle",
       "inputs": "input-soft",
       "alerts": "alert-outline",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -989,7 +1012,8 @@
       "motion": "motion-medium",
       "inputs": "input-filled",
       "alerts": "alert-card",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -1031,7 +1055,8 @@
       "motion": "motion-subtle",
       "inputs": "input-outline",
       "alerts": "alert-banner",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-phone"
     }
   },
   {
@@ -1072,7 +1097,8 @@
       "motion": "motion-subtle",
       "inputs": "input-soft",
       "alerts": "alert-outline",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -1113,7 +1139,8 @@
       "motion": "motion-subtle",
       "inputs": "input-outline",
       "alerts": "alert-edge",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -1153,7 +1180,8 @@
       "motion": "motion-subtle",
       "inputs": "input-underline",
       "alerts": "alert-minimal",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -1192,7 +1220,8 @@
       "motion": "motion-subtle",
       "inputs": "input-underline",
       "alerts": "alert-edge",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -1234,7 +1263,8 @@
       "motion": "motion-subtle",
       "inputs": "input-roomy",
       "alerts": "alert-line",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -1274,7 +1304,8 @@
       "motion": "motion-subtle",
       "inputs": "input-outline",
       "alerts": "alert-banner",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-phone"
     }
   },
   {
@@ -1315,7 +1346,8 @@
       "motion": "motion-subtle",
       "inputs": "input-minimal",
       "alerts": "alert-minimal",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -1356,7 +1388,8 @@
       "motion": "motion-subtle",
       "inputs": "input-filled",
       "alerts": "alert-banner",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-phone"
     }
   },
   {
@@ -1396,7 +1429,8 @@
       "motion": "motion-subtle",
       "inputs": "input-roomy",
       "alerts": "alert-floating",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -1436,7 +1470,8 @@
       "motion": "motion-medium",
       "inputs": "input-pill",
       "alerts": "alert-pill",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -1478,7 +1513,8 @@
       "motion": "motion-strong",
       "inputs": "input-pill",
       "alerts": "alert-pill",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -1519,7 +1555,8 @@
       "motion": "motion-medium",
       "inputs": "input-raised",
       "alerts": "alert-card",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -1559,7 +1596,8 @@
       "motion": "motion-subtle",
       "inputs": "input-roomy",
       "alerts": "alert-line",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -1600,7 +1638,8 @@
       "motion": "motion-medium",
       "inputs": "input-raised",
       "alerts": "alert-card",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -1643,7 +1682,8 @@
       "motion": "motion-subtle",
       "inputs": "input-minimal",
       "alerts": "alert-outline",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -1684,7 +1724,8 @@
       "motion": "motion-subtle",
       "inputs": "input-minimal",
       "alerts": "alert-edge",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -1725,7 +1766,8 @@
       "motion": "motion-subtle",
       "inputs": "input-outline",
       "alerts": "alert-card",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -1768,7 +1810,8 @@
       "motion": "motion-subtle",
       "inputs": "input-soft",
       "alerts": "alert-floating",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -1808,7 +1851,8 @@
       "motion": "motion-subtle",
       "inputs": "input-filled",
       "alerts": "alert-floating",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   },
   {
@@ -1849,7 +1893,8 @@
       "motion": "motion-subtle",
       "inputs": "input-soft",
       "alerts": "alert-floating",
-      "locale": "locale-sa-modern"
+      "locale": "locale-sa-modern",
+      "account": "account-card"
     }
   }
 ]);

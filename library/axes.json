@@ -105,5 +105,11 @@
     { "id": "currency", "name": { "ar": "العملة", "en": "Currency" }, "path": "/tokens/locale/currency/$value", "compare": "exact" },
     { "id": "phone", "name": { "ar": "رقم الجوال", "en": "Phone number" }, "path": "/tokens/locale/phone/$value", "compare": "exact" },
     { "id": "address", "name": { "ar": "العنوان الوطني", "en": "National address" }, "path": "/tokens/locale/address/$value", "compare": "exact" }
+  ],
+  "account": [
+    { "id": "layout", "name": { "ar": "التخطيط", "en": "Layout" }, "path": "/tokens/account/layout/$value", "compare": "exact" },
+    { "id": "method", "name": { "ar": "طريقة الدخول", "en": "Sign-in method" }, "path": "/tokens/account/method/$value", "compare": "exact" },
+    { "id": "providers", "name": { "ar": "الدخول عبر", "en": "Sign in with" }, "path": "/extras/providers", "compare": "set" },
+    { "id": "signup", "name": { "ar": "إنشاء الحساب", "en": "Sign-up" }, "path": "/tokens/account/signup/$value", "compare": "exact" }
   ]
  }

@@ -47,7 +47,7 @@ fine, but if it is a symlink, delete only the link first — never write through
 Shape only — fill in YOUR Step 1 results, never copy these example values:
 ```json
 { "type": "dashboard", "language": "ar+en", "tags": ["corporate"], "sectors": ["finance"], "brandColors": ["#7c3aed"], "platform": "web",
-  "elements": ["colors", "modes", "fonts", "type-scale", "radius", "shadows", "icons", "buttons", "cards", "spacing", "direction", "status", "motion", "inputs", "alerts", "locale"] }
+  "elements": ["colors", "modes", "fonts", "type-scale", "radius", "shadows", "icons", "buttons", "cards", "spacing", "direction", "status", "motion", "inputs", "alerts", "locale", "account"] }
 ```
 Leave `brandColors` out when there are none. Only the values listed here and in the references are valid.
 `tags`: 1–3 words for the wanted feel, from: minimal, corporate, editorial, playful, luxury, glass, brutalist,

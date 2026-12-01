@@ -1447,6 +1447,119 @@
     font-size: var(--pk-font-size-base);
   }
 
+  /* Account screens (elements/account.js): each card draws its layout as boxes (a field is a bar, the main button a
+     dark bar); the live sign-in sample below the choices is the identity's own recipes, in a shadow root. */
+  #g-panel-account .g-cards {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  }
+
+  .ac-mini {
+    align-items: center;
+    inline-size: 100%;
+    block-size: calc(var(--pk-size-sample) * 2);
+    padding: var(--pk-space-1);
+    border-radius: var(--pk-radius-sm);
+    background: var(--pk-color-surface-sunken);
+  }
+
+  .ac-mini[data-layout='plain'] {
+    background: var(--pk-color-surface);
+    border: var(--pk-border-hairline) solid var(--pk-color-border);
+  }
+
+  .ac-mini[data-layout='split'] {
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .ac-panel,
+  .ac-form,
+  .ac-page,
+  .ac-phone {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--pk-space-0-5);
+  }
+
+  .ac-panel {
+    inline-size: 55%;
+    padding: var(--pk-space-1);
+    border: var(--pk-border-hairline) solid var(--pk-color-border);
+    border-radius: var(--pk-radius-sm);
+    background: var(--pk-color-surface);
+  }
+
+  .ac-brand {
+    flex: 1;
+    background: var(--pk-color-primary);
+  }
+
+  .ac-form {
+    flex: 1;
+    padding: var(--pk-space-1);
+    background: var(--pk-color-surface);
+  }
+
+  .ac-page {
+    inline-size: 45%;
+  }
+
+  .ac-phone {
+    inline-size: 32%;
+    block-size: 100%;
+    padding: var(--pk-space-1) var(--pk-space-0-5);
+    border: var(--pk-border-strong) solid var(--pk-color-on-surface);
+    border-radius: var(--pk-radius-md);
+    background: var(--pk-color-surface);
+  }
+
+  .ac-bar {
+    display: block;
+    block-size: 6px;
+    border: var(--pk-border-hairline) solid var(--pk-color-control-border);
+    border-radius: var(--pk-radius-sm);
+  }
+
+  .ac-bar.ac-strong {
+    border-color: var(--pk-color-primary);
+    background: var(--pk-color-primary);
+  }
+
+  .ac-code {
+    display: flex;
+    gap: 2px;
+  }
+
+  .ac-code > span {
+    flex: 1;
+    block-size: 7px;
+    border: var(--pk-border-hairline) solid var(--pk-color-control-border);
+    border-radius: 2px;
+  }
+
+  .ac-progress {
+    display: block;
+    block-size: 3px;
+    border-radius: var(--pk-radius-full);
+    background: var(--pk-color-border);
+  }
+
+  .ac-progress > span {
+    display: block;
+    inline-size: 40%;
+    block-size: 100%;
+    border-radius: inherit;
+    background: var(--pk-color-primary);
+  }
+
+  .ac-sample {
+    max-inline-size: 360px;
+    border: var(--pk-border-hairline) solid var(--pk-color-border);
+  }
+
   /* Blocking and warning messages (rules-ui.js): stay in view while the galleries scroll. */
   .rules {
     display: grid;

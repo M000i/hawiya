@@ -21,6 +21,7 @@ Every element in the page suits the web, so a web project gets all of them.
 | Form fields (text, list, checkbox, radio, switch) | `inputs` | yes |
 | Alerts and toasts | `alerts` | yes |
 | Numbers, dates and currency (Saudi and Arab formats) | `locale` | yes |
+| Account screens (sign in, sign up, profile, subscription) | `account` | yes |
 
 In the session file write `"platform": "web"` and `"elements"` with every name above, in this order.
 

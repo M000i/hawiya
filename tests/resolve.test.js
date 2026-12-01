@@ -631,13 +631,14 @@ test('add-ons: the elements list ends with the add-ons, and each has a published
     'spacing',
     'direction'
   ]);
-  assert.deepEqual(E.slice(11), ['status', 'motion', 'inputs', 'alerts', 'locale']);
+  assert.deepEqual(E.slice(11), ['status', 'motion', 'inputs', 'alerts', 'locale', 'account']);
   assert.deepEqual(resolve.DEFAULTS, {
     status: 'status-classic',
     motion: 'motion-subtle',
     inputs: 'input-outline',
     alerts: 'alert-edge',
-    locale: 'locale-sa-modern'
+    locale: 'locale-sa-modern',
+    account: 'account-card'
   });
   for (const [e, id] of Object.entries(resolve.DEFAULTS)) {
     assert.ok(E.includes(e), e);
@@ -902,13 +903,14 @@ test('locale: each template gives its five parts, and each part can be adjusted 
     const id = resolve.resolve(c, FROZEN);
     assert.deepEqual(partsOf(id), parts, tpl);
     assert.equal(validate.check('identity', id).valid, true, tpl);
-    // The three new parts sit after the calendar, in the identity schema's order.
-    assert.deepEqual(Object.keys(id.extensions).slice(-6), [
+    // The three new parts sit after the calendar, in the identity schema's order (then the account screens).
+    assert.deepEqual(Object.keys(id.extensions).slice(-7), [
       'numerals',
       'calendar',
       'currency',
       'phone',
       'address',
+      'account',
       'rtl'
     ]);
   }
@@ -980,4 +982,118 @@ test('locale: a direction adjustment of the numerals or calendar must agree with
   delete d.selections.locale;
   d.selections.direction.overrides = { calendar: 'both' };
   assert.throws(() => resolve.resolve(d, FROZEN), /direction\.calendar: expected gregory or islamic-umalqura/);
+});
+
+/* ---------- account screens (add-ons batch 3) ---------- */
+
+const accountOf = (id) => id.extensions.account;
+
+test('account: each template gives its four parts, in extensions.account, after the locale parts', () => {
+  const expected = {
+    'account-card': { layout: 'card', method: 'password', providers: ['google', 'apple'], signup: 'short' },
+    'account-split': { layout: 'split', method: 'password', providers: ['google', 'apple'], signup: 'full' },
+    'account-plain': { layout: 'plain', method: 'link', providers: [], signup: 'short' },
+    'account-phone': { layout: 'phone', method: 'otp', providers: ['nafath'], signup: 'short' },
+    'account-steps': { layout: 'steps', method: 'otp', providers: ['google', 'apple', 'nafath'], signup: 'full' }
+  };
+  assert.deepEqual(
+    DATA.templates.account.map((t) => t.id),
+    Object.keys(expected)
+  );
+  for (const [tpl, parts] of Object.entries(expected)) {
+    const c = fromIdentity('calm-corporate');
+    c.selections.account = { template: tpl };
+    const id = resolve.resolve(c, FROZEN);
+    assert.deepEqual(accountOf(id), parts, tpl);
+    assert.deepEqual(Object.keys(accountOf(id)), ['layout', 'method', 'providers', 'signup'], tpl);
+    assert.equal(validate.check('identity', id).valid, true, tpl);
+    assert.deepEqual(Object.keys(id.extensions).slice(-2), ['account', 'rtl'], tpl);
+    assert.deepEqual(id.selections.account, { template: tpl });
+  }
+});
+
+test('account: each part can be adjusted on its own; a value the identity cannot hold is refused', () => {
+  const c = fromIdentity('calm-corporate');
+  c.selections.account = {
+    template: 'account-card',
+    overrides: { method: 'otp', layout: 'steps', signup: 'full', providers: 'nafath,google' }
+  };
+  const id = resolve.resolve(c, FROZEN);
+  // The providers list is written in its fixed order (google, apple, nafath), whatever order it was given in. (An
+  // adjustment holds one plain value, so the list is a text in the choices.)
+  assert.deepEqual(accountOf(id), { layout: 'steps', method: 'otp', providers: ['google', 'nafath'], signup: 'full' });
+  assert.deepEqual(id.selections.account, {
+    template: 'account-card',
+    overrides: { layout: 'steps', method: 'otp', providers: 'google,nafath', signup: 'full' }
+  });
+  assert.equal(validate.check('identity', id).valid, true);
+  // None at all is a choice too.
+  c.selections.account = { template: 'account-steps', overrides: { providers: '' } };
+  assert.deepEqual(accountOf(resolve.resolve(c, FROZEN)).providers, []);
+  for (const [k, v] of [
+    ['layout', 'modal'],
+    ['method', 'sms'],
+    ['signup', 'long'],
+    ['providers', ['google']],
+    ['providers', 'google,google'],
+    ['providers', 'facebook'],
+    ['providers', 'google,'],
+    ['providers', 'Google'],
+    ['providers', null],
+    ['theme', 'dark']
+  ]) {
+    const bad = fromIdentity('calm-corporate');
+    bad.selections.account = { template: 'account-card', overrides: { [k]: v } };
+    assert.throws(
+      () => resolve.resolve(bad, FROZEN),
+      (e) => e.name === 'ResolveError' && /account/.test(e.message),
+      `${k}: ${JSON.stringify(v)}`
+    );
+  }
+  assert.deepEqual(resolve.providerList(['apple', 'google']), ['google', 'apple']);
+  assert.equal(resolve.providerList(['apple', 'apple']), undefined);
+  assert.equal(resolve.providerList(['twitter']), undefined);
+  assert.equal(resolve.providerList('google'), undefined);
+  assert.deepEqual(resolve.providerList([]), []);
+  assert.equal(resolve.providerText('nafath,apple'), 'apple,nafath');
+  assert.equal(resolve.providerText(''), '');
+  assert.equal(resolve.providerText('apple, google'), undefined);
+  assert.equal(resolve.providerText(['google']), undefined);
+  assert.deepEqual(resolve.PROVIDERS, ['google', 'apple', 'nafath']);
+});
+
+test('account: older choices (no selections.account) take the default, filled automatically, and gain nothing', () => {
+  const c = fromIdentity('calm-corporate');
+  delete c.selections.account;
+  const id = resolve.resolve(c, FROZEN);
+  assert.deepEqual(id.selections.account, { template: 'account-card' });
+  assert.deepEqual(id.autoFilled, ['account']);
+  assert.equal('account' in id.extensions, false);
+  // The same identity, byte for byte, apart from the account screens and the automatic list.
+  const chosen = resolve.resolve(fromIdentity('calm-corporate'), FROZEN);
+  const { account, ...rest } = chosen.extensions;
+  assert.ok(account);
+  assert.equal(JSON.stringify(id.extensions), JSON.stringify(rest));
+  assert.equal(JSON.stringify(id.tokens), JSON.stringify(chosen.tokens));
+  // An older list of automatic elements keeps its order, and the account screens join its end once.
+  c.autoFilled = ['shadows', 'account'];
+  assert.deepEqual(resolve.resolve(c, FROZEN).autoFilled, ['shadows', 'account']);
+  // A key that is there but names nothing is still an error, and so is a template of another element.
+  const d = fromIdentity('calm-corporate');
+  d.selections.account = { template: undefined };
+  assert.throws(() => resolve.resolve(d, FROZEN), /account: no template chosen/);
+  d.selections.account = { template: 'locale-gulf' };
+  assert.throws(() => resolve.resolve(d, FROZEN), /account: "locale-gulf" is a locale template/);
+});
+
+test('account: an older identity built without the element exports exactly what it did', () => {
+  for (const ready of ['calm-corporate', 'warm-friendly', 'government']) {
+    const c = fromIdentity(ready);
+    delete c.selections.account;
+    const now = resolve.resolve(c, FROZEN);
+    const files = bundle.build(now).files;
+    assert.doesNotMatch(files['DESIGN.md'], /Account screens/, ready);
+    assert.equal('account' in JSON.parse(files['identity.json']).extensions, false, ready);
+    assert.doesNotMatch(files['tokens.json'], /"layout"/, ready);
+  }
 });

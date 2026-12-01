@@ -271,7 +271,7 @@ test('a draft and saved identities from before the two elements still open, with
   const id = await identity(page);
   expect(id.tokens).toEqual(old.tokens);
   expect(id.selections.motion).toEqual(old.selections.motion);
-  expect(id.autoFilled).toEqual([...old.autoFilled, 'inputs', 'alerts', 'locale']);
+  expect(id.autoFilled).toEqual([...old.autoFilled, 'inputs', 'alerts', 'locale', 'account']);
   await expect(page.locator('[data-element="inputs"] [data-auto-filled]')).toHaveCount(1);
   expect(await page.evaluate(() => window.Hawiya.state.chosen())).not.toContain('alerts');
   expect(errors).toEqual([]);
