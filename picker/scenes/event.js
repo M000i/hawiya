@@ -1505,10 +1505,10 @@
     var year = eventYear(now);
     var startAt = Date.UTC(year, 1, 17, 6, 0);
     var endAt = Date.UTC(year, 1, 18, 13, 0);
-    // Their dates in the identity's calendar and digits (ctx.date). The calendar «both» writes a date twice (Hijri
-    // · Gregorian): the range is then written once in each calendar, joined the same way.
+    // Their dates in the identity's calendar and digits (ctx.date). The calendar «both» writes a date twice (Hijri,
+    // then Gregorian): the range is then written once in each calendar, joined the same way.
     function inCalendars(d, opts) {
-      return ctx.date(d, opts).split(' · ');
+      return ctx.dates(d, opts);
     }
     var whenText = (function () {
       var one = new Date(year, 1, 17);
@@ -1522,7 +1522,7 @@
           var v = { d1: d1, d2: d2[i], month: m1[i], m1: m1[i], m2: m2[i], year: y[i] };
           return fill(m1[i] === m2[i] ? T.when : T.whenSplit, v);
         })
-        .join(' · ');
+        .join(ctx.dateSeparator);
     })();
     function dayDate(d) {
       var day = new Date(year, 1, 17 + d);

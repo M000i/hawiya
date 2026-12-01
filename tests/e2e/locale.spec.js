@@ -63,7 +63,7 @@ test('the gallery: five templates, each with a price, a date and a phone; the mo
     await expect(c.locator('[data-locale-card="currency"] .hw-money-n')).toHaveText(price.number);
     await expect(c.locator('[data-locale-card="currency"] .hw-money')).toHaveAttribute('data-currency', currency);
     await expect(c.locator('[data-locale-card="phone"]')).toHaveText(L.phone(L.SAMPLE.phone, 'ar', numerals, phone));
-    if (calendar === 'both') await expect(c.locator('[data-locale-card="calendar"]')).toContainText(' · ');
+    if (calendar === 'both') await expect(c.locator('[data-locale-card="calendar"]')).toContainText(' الموافق ');
   }
   await expect(card(page, 'locale-sa-modern')).toHaveAttribute('aria-checked', 'true');
   await expect(page.locator('[data-element="locale"] .g-toggle-current')).toHaveText(LOCALE[0].name.ar);
@@ -139,7 +139,7 @@ test('each part has its row and a live sample; a choice is an adjustment, droppe
   await expect(sample(page, 'calendar')).toHaveText(
     L.date(new Date(L.SAMPLE.date), 'ar', 'arab', 'both', { dateStyle: 'long', timeZone: 'UTC' })
   );
-  await expect(sample(page, 'calendar')).toContainText('هـ · ');
+  await expect(sample(page, 'calendar')).toContainText('هـ الموافق ');
   await panel(page).locator('[data-locale-phone="local"]').click();
   await expect(sample(page, 'phone')).toHaveText('٠٥٠ ١٢٣ ٤٥٦٧');
   await panel(page).locator('[data-locale-address="full"]').click();

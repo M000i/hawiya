@@ -40,12 +40,12 @@ test('dates: each calendar, and «both» gives the Hijri date then the Gregorian
   assert.equal(L.date(DAY, 'ar', 'arab', 'gregory', UTC), '٤ ديسمبر ٢٠٢٦');
   assert.equal(L.date(DAY, 'ar', 'latn', 'gregory', UTC), '4 ديسمبر 2026');
   assert.equal(L.date(DAY, 'ar', 'arab', 'islamic-umalqura', UTC), '٢٤ جمادى الآخرة ١٤٤٨ هـ');
-  assert.equal(L.date(DAY, 'ar', 'arab', 'both', UTC), '٢٤ جمادى الآخرة ١٤٤٨ هـ · ٤ ديسمبر ٢٠٢٦');
-  assert.equal(L.date(DAY, 'en', 'arab', 'both', UTC), 'Jumada II 24, 1448 AH · December 4, 2026');
+  assert.equal(L.date(DAY, 'ar', 'arab', 'both', UTC), '٢٤ جمادى الآخرة ١٤٤٨ هـ الموافق ٤ ديسمبر ٢٠٢٦');
+  assert.equal(L.date(DAY, 'en', 'arab', 'both', UTC), 'Jumada II 24, 1448 AH / December 4, 2026');
   // Fields asked for are used as they are (no long date added), in both calendars.
   assert.equal(
     L.date(DAY, 'ar', 'latn', 'both', { day: 'numeric', month: 'long', timeZone: 'UTC' }),
-    '24 جمادى الآخرة · 4 ديسمبر'
+    '24 جمادى الآخرة الموافق 4 ديسمبر'
   );
 });
 

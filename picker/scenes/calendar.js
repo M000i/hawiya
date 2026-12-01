@@ -2024,10 +2024,10 @@
       var h = el('h2', 'cal-title');
       var p = parts(S.cur);
       if (S.view === 0) {
-        // The day in the identity's calendar: day and month in bold, then the year; both calendars («Hijri ·
+        // The day in the identity's calendar: day and month in bold, then the year; both calendars («Hijri الموافق
         // Gregorian») stay whole in bold, each with its own year.
         var dm = ctx.date(localDate(S.cur), { day: 'numeric', month: 'long' });
-        if (dm.indexOf(' · ') === -1) {
+        if (ctx.dates(localDate(S.cur), { day: 'numeric' }).length === 1) {
           h.appendChild(el('strong', null, dm));
           h.appendChild(document.createTextNode(' ' + ctx.date(localDate(S.cur), { year: 'numeric' })));
         } else

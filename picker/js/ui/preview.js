@@ -51,7 +51,8 @@
  *                     name, ر.س, SAR or ريال; SAR on English pages); opts go to Intl.NumberFormat
  *   ctx.moneyText(n [, opts]) the same as plain text (an aria-label, a placeholder: the sign is written ر.س / SAR)
  *   ctx.date(d [, opts])  a Date in the identity's calendar and digits (dateStyle long unless opts names fields);
- *                     the calendar "both" gives the Hijri date, « · », then the Gregorian one
+ *                     the calendar "both" gives the Hijri date, «الموافق» (" / " in English), then the
+ *                     Gregorian one; ctx.dates(d [, opts]) gives them as a list, ctx.dateSeparator joins them
  *   ctx.tel(sample)   a Saudi phone number (0501234567, +966…) as the identity writes it (050 123 4567 or
  *                     +966 50 123 4567) in <bdi dir="ltr">, so it stays left to right in Arabic text; ctx.telText(sample)
  *                     the same as text. (ctx.phone is the iPhone frame, below.)
@@ -439,6 +440,10 @@
       date: function (d, opts) {
         return H.locale ? H.locale.date(d, L, parts.numerals, parts.calendar, opts) : '';
       },
+      dates: function (d, opts) {
+        return H.locale ? H.locale.dates(d, L, parts.numerals, parts.calendar, opts) : [];
+      },
+      dateSeparator: H.locale ? H.locale.bothSeparator(L) : ' / ',
       tel: function (sample) {
         var text = H.locale ? H.locale.phone(sample, L, parts.numerals, parts.phone) : String(sample);
         return H.locale ? H.locale.phoneNode(document, text) : el('span', null, text);

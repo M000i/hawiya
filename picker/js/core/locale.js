@@ -10,7 +10,7 @@
  *   number(n, lang, numerals [, opts])     Intl.NumberFormat in Arabic with the identity's digits, in English latn
  *   date(d, lang, numerals, calendar [, opts])
  *                                   Intl.DateTimeFormat (dateStyle long unless opts names fields); calendar "both"
- *                                   is the Hijri (Umm al-Qura) date, then « · », then the Gregorian one
+ *                                   is the Hijri (Umm al-Qura) date, then «الموافق» (" / " in English), then the Gregorian one
  *   money(n, lang, numerals, currency [, opts])
  *                                   → { number, unit, symbol: boolean, first: 'number' | 'unit', text, label }
  *                                   The unit stands to the LEFT of the number (SAMA, and the usual Saudi order):
@@ -161,10 +161,22 @@
     }
   }
 
-  function date(d, lang, numerals, calendar, opts) {
+  /* Between the Hijri and Gregorian dates: «الموافق» in Arabic (a dot would read as the Eastern Arabic zero). */
+  var BOTH_AR = ' \u0627\u0644\u0645\u0648\u0627\u0641\u0642 ';
+
+  function bothSeparator(lang) {
+    return lang === 'ar' ? BOTH_AR : ' / ';
+  }
+
+  /* The date once per calendar: one item, or two (Hijri, then Gregorian) for "both". */
+  function dates(d, lang, numerals, calendar, opts) {
     if (calendar === 'both')
-      return oneDate(d, lang, numerals, 'islamic-umalqura', opts) + ' · ' + oneDate(d, lang, numerals, 'gregory', opts);
-    return oneDate(d, lang, numerals, calendar === 'islamic-umalqura' ? 'islamic-umalqura' : 'gregory', opts);
+      return [oneDate(d, lang, numerals, 'islamic-umalqura', opts), oneDate(d, lang, numerals, 'gregory', opts)];
+    return [oneDate(d, lang, numerals, calendar === 'islamic-umalqura' ? 'islamic-umalqura' : 'gregory', opts)];
+  }
+
+  function date(d, lang, numerals, calendar, opts) {
+    return dates(d, lang, numerals, calendar, opts).join(bothSeparator(lang));
   }
 
   function money(n, lang, numerals, currency, opts) {
@@ -327,6 +339,8 @@
     number: number,
     digits: digits,
     date: date,
+    dates: dates,
+    bothSeparator: bothSeparator,
     sampleDate: sampleDate,
     money: money,
     phone: phone,
