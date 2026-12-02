@@ -9,13 +9,20 @@
  *       and scaled to fit the window (never under 0.42; the full-screen key shows it larger). In a narrow preview
  *       (a phone's own browser) the frame goes and the screen fills the window, as the phone itself would. `bar`: 'light' for white status text over a dark screen top.
  *       Inside the screen, var(--dv-top) is the status bar's height and var(--dv-bottom) the home indicator's.
+ *       `island` (add-ons batch 6, part B): a live activity in the Dynamic Island, { lead, trail, body, open, label,
+ *       k, onToggle(open) }: compact, the pill grows with lead (a node at the start) and trail (a node at the end);
+ *       open, it expands into a card holding body. The island is then a key (aria-expanded; Esc folds it), and it
+ *       stays as a pill under the status bar on a narrow preview, where the frame goes.
  *
  *   ctx.android({ screen, bar, label })
  *       A modern Android phone (add-ons batch 6): slim even bezels, a centred punch-hole camera, the status bar
  *       (the time at the start, Wi-Fi, signal and battery at the end) and the gesture handle at the bottom. The same
  *       rules as the iPhone: the screen is drawn 412 × 915 and scaled to fit the window (never under 0.42), and in a
  *       narrow preview the frame goes. Inside, var(--dv-top) and var(--dv-bottom) are its status bar and gesture
- *       area. Its screen is usually an .md-screen: the Material Design 3 blocks below (.md-*), drawn in CSS only
+ *       area. `shade` (add-ons batch 6, part B): the notification shade, { icon, notes: [node], open, label, k,
+ *       onToggle(open) }: icon shows in the status bar after the time (an ongoing notification), a key over the status
+ *       bar (or a drag down from it) pulls the shade open over the screen, with the quick settings and the notes; the
+ *       scrim, Esc or the handle close it. Its screen is usually an .md-screen: the Material Design 3 blocks below (.md-*), drawn in CSS only
  *       with the identity's colors (no Google asset), whose tonal colors the app kit sets (scenes/app-kit.js).
  *
  *   ctx.mac({ app, glyph, menus, window, dock, settings })
@@ -61,6 +68,7 @@
       minimized: ['النافذة في الشريط', 'أعدها من أيقونة التطبيق في الشريط أسفل الشاشة.', 'إعادة النافذة'],
       status: ['الواي فاي', 'البطارية', 'البحث', 'مركز التحكم'],
       dock: 'شريط التطبيقات',
+      shade: ['الإشعارات', 'إغلاق الإشعارات'],
       apps: {
         files: 'الملفات',
         browser: 'المتصفح',
@@ -102,6 +110,7 @@
       ],
       status: ['Wi-Fi', 'Battery', 'Search', 'Control Center'],
       dock: 'Dock',
+      shade: ['Notifications', 'Close the notifications'],
       apps: {
         files: 'Files',
         browser: 'Browser',
@@ -304,9 +313,7 @@
     bar.appendChild(icons);
     glass.appendChild(bar);
 
-    var island = el('span', 'dv-island');
-    island.setAttribute('aria-hidden', 'true');
-    glass.appendChild(island);
+    glass.appendChild(o.island ? liveIsland(ctx, o.island) : decorIsland());
     var home = el('span', 'dv-home');
     home.setAttribute('aria-hidden', 'true');
     glass.appendChild(home);
@@ -316,10 +323,52 @@
     settle(
       ctx,
       glass,
-      '.ios-dim, .ios-sheet, .ios-alert, .ios-banner, .md-scrim, .md-sheet, .md-dialog, .md-snackbar, .md-drawer',
+      '.ios-dim, .ios-sheet, .ios-alert, .ios-banner, .md-scrim, .md-sheet, .md-dialog, .md-snackbar, .md-drawer, .dv-island-body, .dv-shade, .dv-shade-scrim',
       'dvSeenPhone'
     );
     return stage;
+  }
+
+  function decorIsland() {
+    var island = el('span', 'dv-island');
+    island.setAttribute('aria-hidden', 'true');
+    return island;
+  }
+
+  // The Dynamic Island holding a live activity: a key that grows the pill into its card and folds it back.
+  function liveIsland(ctx, o) {
+    var open = !!o.open;
+    var b = key(el('button', 'dv-island dv-island--live' + (open ? ' dv-island--open' : '')), o.k || 'dv-island');
+    b.type = 'button';
+    b.setAttribute('aria-expanded', String(open));
+    if (o.label) b.setAttribute('aria-label', o.label);
+    function toggle(to) {
+      if (typeof o.onToggle === 'function') o.onToggle(to);
+    }
+    b.addEventListener('click', function () {
+      toggle(!open);
+    });
+    b.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && open) {
+        e.preventDefault();
+        e.stopPropagation();
+        toggle(false);
+      }
+    });
+    if (open) {
+      var body = el('span', 'dv-island-body');
+      if (o.body) body.appendChild(o.body);
+      b.appendChild(body);
+    } else {
+      var lead = el('span', 'dv-island-lead');
+      if (o.lead) lead.appendChild(o.lead);
+      var trail = el('span', 'dv-island-trail');
+      if (o.trail) trail.appendChild(o.trail);
+      b.appendChild(lead);
+      b.appendChild(el('span', 'dv-island-cam'));
+      b.appendChild(trail);
+    }
+    return b;
   }
 
   /* ---------------------------------------------------------------- the Android phone */
@@ -341,7 +390,14 @@
 
     var bar = el('div', 'dv-status dv-droid-status');
     bar.setAttribute('aria-hidden', 'true');
-    bar.appendChild(el('span', 'dv-time', clock(ctx)));
+    var start = el('span', 'dv-droid-start');
+    start.appendChild(el('span', 'dv-time', clock(ctx)));
+    if (o.shade && o.shade.icon) {
+      var si = el('span', 'dv-status-note');
+      si.appendChild(o.shade.icon);
+      start.appendChild(si);
+    }
+    bar.appendChild(start);
     var icons = el('span', 'dv-status-icons');
     icons.appendChild(glyph('wifi'));
     icons.appendChild(glyph('signal'));
@@ -352,6 +408,7 @@
     var cam = el('span', 'dv-punch');
     cam.setAttribute('aria-hidden', 'true');
     glass.appendChild(cam);
+    if (o.shade) shade(ctx, glass, o.shade);
     var handle = el('span', 'dv-home dv-gesture');
     handle.setAttribute('aria-hidden', 'true');
     glass.appendChild(handle);
@@ -361,10 +418,87 @@
     settle(
       ctx,
       glass,
-      '.ios-dim, .ios-sheet, .ios-alert, .ios-banner, .md-scrim, .md-sheet, .md-dialog, .md-snackbar, .md-drawer',
+      '.ios-dim, .ios-sheet, .ios-alert, .ios-banner, .md-scrim, .md-sheet, .md-dialog, .md-snackbar, .md-drawer, .dv-island-body, .dv-shade, .dv-shade-scrim',
       'dvSeenPhone'
     );
     return stage;
+  }
+
+  // Android's notification shade: a key over the status bar (and a drag down from it) opens it over the screen.
+  function shade(ctx, glass, o) {
+    var T = TEXT[ctx.lang] || TEXT.ar;
+    var open = !!o.open;
+    var k = o.k || 'dv-shade';
+    function toggle(to) {
+      if (typeof o.onToggle === 'function') o.onToggle(to);
+    }
+    var pull = key(el('button', 'dv-shade-key'), k + '-key');
+    pull.type = 'button';
+    pull.setAttribute('aria-expanded', String(open));
+    pull.setAttribute('aria-label', o.label || T.shade[0]);
+    pull.addEventListener('click', function () {
+      toggle(!open);
+    });
+    var y0 = null;
+    pull.addEventListener('pointerdown', function (e) {
+      y0 = e.clientY;
+    });
+    pull.addEventListener('pointerup', function (e) {
+      if (y0 !== null && e.clientY - y0 > 30 && !open) toggle(true);
+      y0 = null;
+    });
+    glass.appendChild(pull);
+    if (!open) return;
+    var scrim = el('div', 'dv-shade-scrim');
+    scrim.setAttribute('aria-hidden', 'true');
+    scrim.addEventListener('click', function () {
+      toggle(false);
+    });
+    glass.appendChild(scrim);
+    var box = el('div', 'dv-shade');
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-label', o.label || T.shade[0]);
+    var head = el('div', 'dv-shade-head');
+    head.appendChild(el('span', 'dv-shade-time', clock(ctx)));
+    head.appendChild(el('span', 'dv-shade-date', T.day));
+    box.appendChild(head);
+    var tiles = el('div', 'dv-shade-tiles');
+    tiles.setAttribute('aria-hidden', 'true');
+    ['wifi', 'signal', 'settings', 'control'].forEach(function (g, i) {
+      var t = el('span', 'dv-shade-tile' + (i < 2 ? ' dv-shade-tile--on' : ''));
+      t.appendChild(glyph(g));
+      tiles.appendChild(t);
+    });
+    box.appendChild(tiles);
+    var list = el('div', 'dv-shade-notes');
+    (o.notes || []).forEach(function (n) {
+      if (n) list.appendChild(n);
+    });
+    box.appendChild(list);
+    var close = key(el('button', 'dv-shade-close'), k + '-close');
+    close.type = 'button';
+    close.setAttribute('aria-label', T.shade[1]);
+    box.appendChild(close);
+    close.addEventListener('click', function () {
+      toggle(false);
+    });
+    box.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        toggle(false);
+      }
+    });
+    glass.appendChild(box);
+    // The focus moves in once, when the shade has just opened.
+    Promise.resolve().then(function () {
+      if (!box.isConnected || box.classList.contains('dv-still')) return;
+      var r = box.getRootNode();
+      if (r.activeElement && box.contains(r.activeElement)) return;
+      var first = box.querySelector('button, [tabindex]');
+      if (first) first.focus({ preventScroll: true });
+    });
   }
 
   /* ---------------------------------------------------------------- the computer */
@@ -831,6 +965,17 @@
     // On a narrow preview (a phone's own browser) the frame goes: the screen fills the window. The query names the
     // scene's box: inside the phone, the screen itself is a box of its own (393 wide).
     '@container scene (max-width: 34rem) { .dv-phone-stage { padding: 0; min-block-size: 0; background: none; } .dv-phone { zoom: 1; inline-size: 100%; block-size: var(--sc-view); min-block-size: 360px; padding: 0; border-radius: 0; background: none; box-shadow: none; } .dv-key, .dv-island { display: none; } .dv-glass { border-radius: 0; --dv-top: 44px; --dv-bottom: 26px; } .dv-status { grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr); font-size: 15px; } }',
+    // A live activity in the Dynamic Island (add-ons batch 6, part B): the pill grows; open, it is a card
+    '.dv-island--live { display: flex; align-items: center; justify-content: space-between; gap: 8px; inline-size: 210px; padding: 0 12px; border: 0; color: #fff; font: inherit; font-family: var(--font-numerals); font-size: 14px; font-weight: 600; line-height: 1; pointer-events: auto; cursor: pointer; transition: inline-size 0.3s cubic-bezier(0.3, 0.7, 0.2, 1); }',
+    '.dv-island--live:focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }',
+    '.dv-glass:has(> .dv-island--live) .dv-status { grid-template-columns: minmax(0, 1fr) 210px minmax(0, 1fr); }',
+    '.dv-glass:has(> .dv-island--open) .dv-status { visibility: hidden; }',
+    '.dv-island-lead, .dv-island-trail { display: inline-flex; flex: none; align-items: center; gap: 4px; min-inline-size: 0; }',
+    '.dv-island-cam { flex: 1; }',
+    '.dv-island--open { display: block; inset-block-start: 8px; inline-size: calc(100% - 16px); block-size: auto; min-block-size: 37px; padding: 16px 18px; border-radius: 40px; text-align: start; font-family: var(--font-body); font-weight: 400; line-height: 1.3; }',
+    '.dv-island-body { display: block; animation: dv-island-in 0.35s cubic-bezier(0.3, 0.7, 0.2, 1); transform-origin: 50% 0; }',
+    '@keyframes dv-island-in { from { opacity: 0; transform: scale(0.6, 0.3); } }',
+    '@container scene (max-width: 34rem) { .dv-island.dv-island--live { display: flex; inset-block-start: 5px; block-size: 30px; inline-size: min(56%, 210px); } .dv-island.dv-island--open { display: block; inset-block-start: 6px; block-size: auto; inline-size: calc(100% - 12px); } .dv-glass:has(> .dv-island--live) .dv-status { grid-template-columns: minmax(0, 1fr) min(56%, 210px) minmax(0, 1fr); } }',
 
     // --- iOS building blocks (the app's screen is an .ios-screen)
     '.ios-screen { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--color-background); color: var(--color-on-surface); font-family: var(--font-body); }',
@@ -934,6 +1079,26 @@
     '.dv-punch { position: absolute; z-index: 91; inset-block-start: 11px; inset-inline: 0; margin-inline: auto; inline-size: 22px; block-size: 22px; border-radius: 50%; background: radial-gradient(circle at 40% 38%, #2b3a55 0 18%, #07080a 30%); box-shadow: 0 0 0 1.5px #000; pointer-events: none; }',
     '.dv-gesture { inset-block-end: 7px; inline-size: 108px; block-size: 4px; border-radius: 2px; opacity: 0.7; }',
     '@container scene (max-width: 34rem) { .dv-droid { zoom: 1; inline-size: 100%; block-size: var(--sc-view); min-block-size: 360px; padding: 0; border-radius: 0; background: none; box-shadow: none; } .dv-droid .dv-glass { border-radius: 0; --dv-top: 36px; --dv-bottom: 20px; } .dv-punch { display: none; } .dv-droid-status { padding-inline: 16px; } }',
+    // The status bar's notification icon, and the notification shade (add-ons batch 6, part B)
+    '.dv-droid-start { display: inline-flex; align-items: center; gap: 8px; }',
+    '.dv-status-note { display: inline-grid; place-items: center; inline-size: 16px; block-size: 16px; }',
+    '.dv-status-note > * { inline-size: 100%; block-size: 100%; }',
+    '.dv-shade-key { position: absolute; z-index: 92; inset-block-start: 0; inset-inline: 0; block-size: var(--dv-top); padding: 0; border: 0; background: none; cursor: pointer; touch-action: none; }',
+    '.dv-shade-key:focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: -3px; }',
+    '.dv-shade-scrim { position: absolute; z-index: 93; inset: 0; background: rgb(0 0 0 / 0.4); animation: dv-fade 0.25s ease-out; }',
+    '.dv-shade { position: absolute; z-index: 94; inset-block-start: 0; inset-inline: 0; display: grid; gap: 14px; max-block-size: 88%; overflow-y: auto; padding: calc(var(--dv-top) + 4px) 14px 8px; border-end-start-radius: 28px; border-end-end-radius: 28px; background: var(--md-s1, var(--color-surface)); color: var(--color-on-surface); box-shadow: 0 10px 30px rgb(0 0 0 / 0.3); animation: dv-shade-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }',
+    '@keyframes dv-shade-in { from { transform: translateY(-100%); } }',
+    '.dv-shade-head { display: flex; align-items: baseline; gap: 10px; padding-inline: 8px; }',
+    '.dv-shade-time { font-family: var(--font-numerals); font-size: 30px; }',
+    '.dv-shade-date { font-size: 14px; color: var(--md-on-sv, var(--color-muted-text)); }',
+    '.dv-shade-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }',
+    '.dv-shade-tile { display: grid; place-items: center; block-size: 52px; border-radius: 18px; background: var(--md-s3, var(--color-surface)); color: var(--color-on-surface); }',
+    '.dv-shade-tile--on { background: var(--md-pc, var(--color-primary)); color: var(--md-on-pc, var(--color-on-primary)); }',
+    '.dv-shade-tile .dv-glyph { inline-size: 22px; block-size: 22px; }',
+    '.dv-shade-notes { display: grid; gap: 6px; }',
+    '.dv-shade-close { position: relative; justify-self: center; inline-size: 64px; block-size: 24px; padding: 0; border: 0; background: none; }',
+    '.dv-shade-close::before { content: ""; position: absolute; inset-block-start: 10px; inset-inline: 16px; block-size: 4px; border-radius: 2px; background: var(--md-on-sv, var(--color-muted-text)); }',
+    '.dv-shade-close:focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }',
 
     // --- Material Design 3 blocks (m3.material.io), in CSS only, with the identity's colors. The app kit sets the
     // tonal colors on the screen (--md-pc / --md-on-pc primary container, --md-sc / --md-on-sc secondary container,

@@ -81,6 +81,10 @@
  *                     us in the store» (the store's own prompt, named in words), a poor one to what to improve
  *   app.offline({ onRetry, busy, title, body, k })   banner (under the bar, over what was saved) or screen
  *   app.updatePrompt({ version, notes, onUpdate, onLater, k })   soft (a card sheet) or forced (a blocking screen)
+ *   app.liveActivity({ title, status, eta, short, progress, steps, step, glyph, open, onToggle, actions, k })
+ *                     an order or a workout followed live: app.frame({ screen, live }) draws it in the Dynamic Island
+ *                     (a pill that opens into a card; ctx.phone's island) or as Android's ongoing notification (its
+ *                     icon in the status bar, the shade with a progress bar and its keys; ctx.android's shade)
  *   app.glyph(name)   a neutral glyph from the installed Lucide pack (appKit.PACK: face, fingerprint, offline, ...)
  * The kit keeps its own state in ctx.state (keys starting with «app»): appDrawer, appSwipe, appSheetFull, appRateSeen,
  * appRefreshing, appPulse.
@@ -204,6 +208,7 @@
           retry: 'حاول مجددًا',
           busy: 'جارٍ الاتصال…'
         },
+        live: { label: 'نشاط مباشر من {app}: {status}', shade: 'الإشعارات' },
         upd: {
           soft: 'إصدار جديد متاح',
           forced: 'حدّث التطبيق للمتابعة',
@@ -317,6 +322,7 @@
           retry: 'Try again',
           busy: 'Connecting…'
         },
+        live: { label: 'Live activity from {app}: {status}', shade: 'Notifications' },
         upd: {
           soft: 'A new version is available',
           forced: 'Update to continue',
@@ -834,7 +840,24 @@
 
     app.frame = function (o) {
       o = o || {};
-      var out = P === 'android' ? ctx.android(o) : ctx.phone(o);
+      var opts = o;
+      // A live activity (app.liveActivity): the Dynamic Island on an iPhone, an ongoing notification on Android.
+      if (o.live) {
+        opts = {};
+        Object.keys(o).forEach(function (x) {
+          opts[x] = o[x];
+        });
+        if (P === 'android') opts.shade = o.live.shade;
+        else opts.island = o.live.island;
+      }
+      var out = P === 'android' ? ctx.android(opts) : ctx.phone(opts);
+      // The shade sits over the screen, outside it: it takes the screen's tonal colors.
+      var tn = o.live && P === 'android' ? app.tones() : null;
+      var glass = tn ? out.querySelector('.dv-glass') : null;
+      if (glass)
+        tn.vars.forEach(function (v) {
+          glass.style.setProperty(v[0], v[1]);
+        });
       pulse(out);
       return out;
     };
@@ -1727,6 +1750,7 @@
       var n = el('div', 'app-note');
       n.setAttribute('data-platform', P);
       n.setAttribute('data-note', style);
+      if (o.ongoing) n.setAttribute('data-ongoing', 'true');
       n.setAttribute('role', 'group');
       n.setAttribute('aria-label', name + ': ' + (o.title || ''));
       var head = el('div', 'app-note-head');
@@ -1747,7 +1771,20 @@
         body.appendChild(pic);
       }
       n.appendChild(body);
-      if (style === 'rich' && o.actions && o.actions.length) {
+      if (typeof o.progress === 'number') {
+        var pb = el('span', 'app-note-progress');
+        var pct = Math.round(Math.max(0, Math.min(1, o.progress)) * 100);
+        pb.setAttribute('role', 'progressbar');
+        pb.setAttribute('aria-valuemin', '0');
+        pb.setAttribute('aria-valuemax', '100');
+        pb.setAttribute('aria-valuenow', String(pct));
+        if (o.title) pb.setAttribute('aria-label', o.title);
+        var pf = el('span');
+        pf.style.inlineSize = pct + '%';
+        pb.appendChild(pf);
+        n.appendChild(pb);
+      }
+      if ((style === 'rich' || o.ongoing) && o.actions && o.actions.length) {
         var row = el('div', 'app-note-actions');
         o.actions.forEach(function (a, i) {
           var b = button('app-note-action', a.label, a.k || 'app-note-' + i);
@@ -1757,6 +1794,66 @@
         n.appendChild(row);
       }
       return n;
+    };
+
+    /* A live activity: an order or a workout followed as it happens. On an iPhone it lives in the Dynamic Island (the
+       pill shows a glyph and the time left; a press opens it into a card with the status and the steps), on Android it
+       is an ongoing notification (its icon in the status bar; the shade shows it with a progress bar and its keys).
+       o: { title, status, eta, short, progress (0..1), steps: [label], step, glyph, open, onToggle(open),
+       actions: [{ label, run, k }], name, k } → { island, shade, open } for app.frame({ live }) */
+    app.liveActivity = function (o) {
+      o = o || {};
+      var name = o.name || ctx.brand || '';
+      var k = o.k || 'live';
+      var steps = o.steps || [];
+      var at = Math.max(0, Math.min(steps.length - 1, o.step || 0));
+      var progress = typeof o.progress === 'number' ? o.progress : steps.length > 1 ? at / (steps.length - 1) : 0;
+      var label = fill(F.live.label, { app: name, status: o.status || '' });
+      var lead = el('span', 'app-live-dot');
+      lead.appendChild(app.glyph(o.glyph || 'timer'));
+      var trail = el('span', 'app-live-short', o.short || o.eta || '');
+      var card = el('span', 'app-live');
+      var head = el('span', 'app-live-head');
+      head.appendChild(app.appIcon({ size: 34, name: name }));
+      var words = el('span', 'app-live-words');
+      words.appendChild(el('span', 'app-live-name', name));
+      words.appendChild(el('span', 'app-live-title', o.title || ''));
+      head.appendChild(words);
+      if (o.eta) head.appendChild(el('span', 'app-live-eta', o.eta));
+      card.appendChild(head);
+      if (o.status) card.appendChild(el('span', 'app-live-status', o.status));
+      if (steps.length) {
+        var bar = el('span', 'app-live-bar');
+        steps.forEach(function (x, i) {
+          var seg = el('span');
+          if (i <= at) seg.setAttribute('data-on', 'true');
+          bar.appendChild(seg);
+        });
+        card.appendChild(bar);
+        var names = el('span', 'app-live-steps');
+        steps.forEach(function (x, i) {
+          var w = el('span', null, x);
+          if (i === at) w.setAttribute('data-now', 'true');
+          names.appendChild(w);
+        });
+        card.appendChild(names);
+      }
+      var note = app.notification({
+        title: o.title,
+        body: o.status,
+        time: o.eta,
+        ongoing: true,
+        progress: progress,
+        actions: o.actions,
+        name: name,
+        style: 'standard'
+      });
+      var icon = app.glyph(o.glyph || 'timer');
+      return {
+        open: !!o.open,
+        island: { lead: lead, trail: trail, body: card, open: !!o.open, label: label, k: k, onToggle: o.onToggle },
+        shade: { icon: icon, notes: [note], open: !!o.open, label: F.live.shade, k: k, onToggle: o.onToggle }
+      };
     };
 
     app.lock = function (o) {
@@ -2995,6 +3092,25 @@
     '.app-sheet :is(.app-update-lead, .app-pre-points, .app-update-note) { margin-inline: auto; margin-block-end: 14px; padding-inline: 20px; }',
     '.app-update-keys { display: grid; gap: 8px; padding: 0 16px 12px; }',
     '.app-update-keys > * { inline-size: 100%; margin-inline: 0; justify-content: center; }',
+    // A live activity: the island's pill and card (white on the island's black), Android's ongoing notification
+    '.app-live-dot { display: inline-grid; place-items: center; inline-size: 22px; block-size: 22px; border-radius: 50%; background: var(--color-primary-300); color: #000; }',
+    '.app-live-dot .app-glyph { inline-size: 14px; block-size: 14px; }',
+    '.app-live-short { color: var(--color-primary-300); white-space: nowrap; }',
+    '.app-live { display: grid; gap: 10px; color: #fff; }',
+    '.app-live-head { display: flex; align-items: center; gap: 10px; }',
+    '.app-live-words { display: grid; flex: 1; min-inline-size: 0; }',
+    '.app-live-name { font-size: 12px; color: rgb(255 255 255 / 0.72); }',
+    '.app-live-title { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }',
+    '.app-live-eta { flex: none; font-family: var(--font-numerals); font-size: 22px; font-weight: 700; color: var(--color-primary-300); }',
+    '.app-live-status { font-size: 14px; color: rgb(255 255 255 / 0.88); }',
+    '.app-live-bar { display: flex; gap: 4px; }',
+    '.app-live-bar > span { flex: 1; block-size: 6px; border-radius: 3px; background: rgb(255 255 255 / 0.24); }',
+    '.app-live-bar > span[data-on="true"] { background: var(--color-primary-300); }',
+    '.app-live-steps { display: flex; justify-content: space-between; gap: 6px; font-size: 11px; color: rgb(255 255 255 / 0.72); }',
+    '.app-live-steps > [data-now="true"] { color: #fff; font-weight: 600; }',
+    '.app-note-progress { display: block; block-size: 6px; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--color-on-surface) 12%, transparent); }',
+    '.app-note-progress > span { display: block; block-size: 100%; border-radius: inherit; background: var(--color-primary); }',
+    '.app-note[data-ongoing="true"] .app-note-action { flex: none; }',
     '@media (prefers-reduced-motion: reduce) { .app-welcome-poster .app-flow-art, :is(.app-bio-hud, .app-bio-sheet) .app-glyph { animation: none !important; } .app-welcome-bar > span { animation-duration: 0.01s !important; } }'
   ].join('\n');
 

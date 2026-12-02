@@ -1091,3 +1091,93 @@ test('the app kit part B: the core screens draw neutral glyphs copied unchanged 
   assert.equal(K.text.ar.flows.rate.storeKey, 'قيّمنا في المتجر');
   assert.equal(K.text.en.flows.rate.storeKey, 'Rate us in the store');
 });
+
+// A live activity (part B): the Dynamic Island on an iPhone, the ongoing notification and its shade on Android.
+const LIVE_PROBE = `(function () {
+  var H = window.Hawiya;
+  H.scenes.liveprobe = {
+    css: '',
+    device: 'phone',
+    render: function (ctx) {
+      var a = ctx.app;
+      var open = !!window.__liveOpen;
+      var live = a.liveActivity({
+        title: 'Order 12', status: 'Being made', eta: '4 min', short: '4m', glyph: 'coffee',
+        steps: ['Got it', 'Making', 'Ready'], step: 1, open: open, k: 'lv',
+        actions: [{ label: 'Open', k: 'lv-open' }],
+        onToggle: function (v) { window.__toggled = v; }
+      });
+      var screen = a.screen({});
+      var frame = a.frame({ screen: screen, label: 'Probe', live: live });
+      var island = frame.querySelector('.dv-island');
+      var shadeKey = frame.querySelector('.dv-shade-key');
+      var note = frame.querySelector('.app-note');
+      window.__live = {
+        island: island ? [island.tagName, island.className, island.getAttribute('aria-expanded'), island.getAttribute('aria-label'),
+          island.getAttribute('data-k'), island.textContent] : null,
+        body: !!frame.querySelector('.dv-island-body .app-live'),
+        steps: [].map.call(frame.querySelectorAll('.app-live-bar > span'), function (s) { return s.getAttribute('data-on'); }),
+        shadeKey: shadeKey ? [shadeKey.getAttribute('aria-expanded'), shadeKey.getAttribute('aria-label')] : null,
+        statusIcon: !!frame.querySelector('.dv-status .dv-status-note .app-glyph'),
+        shade: frame.querySelector('.dv-shade') ? frame.querySelector('.dv-shade').getAttribute('role') : null,
+        note: note ? [note.getAttribute('data-ongoing'), note.querySelector('[role="progressbar"]').getAttribute('aria-valuenow'),
+          note.querySelectorAll('.app-note-action').length] : null,
+        glassTone: (frame.querySelector('.dv-glass').style.getPropertyValue('--md-s1') || '').length > 0
+      };
+      return frame;
+    }
+  };
+})();`;
+
+test('the app kit part B: a live activity is the Dynamic Island on iPhone and an ongoing notification on Android', async (t) => {
+  const c = await launch();
+  if (!c) return t.skip('Chrome not installed');
+  try {
+    await c.open(pathToFileURL(path.join(__dirname, '..', 'picker', 'index.html')).href + '?welcome');
+    for (let i = 0; i < 100 && !(await c.eval('!!(window.Hawiya && window.Hawiya.state && window.Hawiya.appKit)')); i++)
+      await new Promise((r) => setTimeout(r, 50));
+    await c.eval(LIVE_PROBE);
+    const own = (shell) => {
+      const r = DATA.identities.find((i) => i.id === 'calm-corporate');
+      const selections = {};
+      for (const e of resolve.ELEMENTS) selections[e] = { template: r.templates[e] };
+      selections['mobile-shell'] = { template: shell };
+      return resolve.resolve({ name: r.name.ar, selections }, DATA);
+    };
+    const probe = (id, open) =>
+      c
+        .eval(
+          `(function () {
+        window.__liveOpen = ${open};
+        window.Hawiya.preview.sceneNodes(${JSON.stringify(id)}, 'en', 'light', 'liveprobe', false);
+        return JSON.stringify(window.__live);
+      })()`
+        )
+        .then(JSON.parse);
+    // iPhone, folded: the island is a key with the glyph and the time left; open: a card with the steps.
+    let p = await probe(own('shell-ios'), false);
+    assert.deepEqual(p.island.slice(0, 3), ['BUTTON', 'dv-island dv-island--live', 'false']);
+    assert.match(p.island[3], /^Live activity from .+: Being made$/);
+    assert.equal(p.island[4], 'lv');
+    assert.match(p.island[5], /4m/);
+    assert.equal(p.body, false);
+    assert.equal(p.shadeKey, null);
+    p = await probe(own('shell-ios'), true);
+    assert.deepEqual(p.island.slice(1, 3), ['dv-island dv-island--live dv-island--open', 'true']);
+    assert.equal(p.body, true);
+    assert.deepEqual(p.steps, ['true', 'true', null]);
+    // Android: no island; the status bar's icon, the key that pulls the shade, the ongoing notification in it.
+    p = await probe(own('shell-android'), false);
+    assert.equal(p.island, null);
+    assert.deepEqual(p.shadeKey, ['false', 'Notifications']);
+    assert.equal(p.statusIcon, true);
+    assert.equal(p.shade, null);
+    assert.equal(p.glassTone, true);
+    p = await probe(own('shell-android'), true);
+    assert.deepEqual(p.shadeKey[0], 'true');
+    assert.equal(p.shade, 'dialog');
+    assert.deepEqual(p.note, ['true', '50', 1]);
+  } finally {
+    await c.close();
+  }
+});
