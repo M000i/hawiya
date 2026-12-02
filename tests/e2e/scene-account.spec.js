@@ -1,3 +1,4 @@
+/* global DataTransfer, ClipboardEvent -- used inside page.evaluate, which runs in the browser */
 // The account example on the web (add-ons batch 3, picker/scenes/account.js): sign in as the identity's account
 // screens say (layout, method, providers), sign up short or full, forgot the password, the six-box code, the
 // profile, the plan and invoices, and deleting the account; dialogs hold the focus and close with Esc; every layout

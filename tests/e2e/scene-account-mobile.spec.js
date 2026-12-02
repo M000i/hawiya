@@ -1,3 +1,4 @@
+/* global DataTransfer, ClipboardEvent -- used inside page.evaluate, which runs in the browser */
 // The account example in an iPhone (add-ons batch 3, picker/scenes/account.js, H.scenes['account-mobile']): the same
 // screens as on the web, built by the same builders inside the phone kit: sign in, sign up, forgot the password,
 // the six-box code (paste included), the profile, the plan and invoices (a list), and deleting the account in a
