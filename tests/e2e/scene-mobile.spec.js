@@ -47,6 +47,14 @@ async function open(page, width = 1440, height = 900) {
   await page.locator('[data-preview-scene="mobile"]').click();
   await page.locator('[data-preview-lang="ar"]').click();
 }
+// The identity's app shell (add-ons batch 6): a preset of «شكل تطبيق الجوال» (its templates load on demand).
+async function useShell(page, shell) {
+  const ok = await page.evaluate(async (s) => {
+    await window.Hawiya.library.load('mobile-shell');
+    return window.Hawiya.state.change((c) => (c.selections['mobile-shell'] = { template: s }), ['mobile-shell']);
+  }, shell);
+  expect(ok).toBe(true);
+}
 const k = (page, key) => page.locator(`#preview [data-k="${key}"]`);
 const scene = (page, css) => page.locator(`#preview .scene ${css}`);
 // The page on screen (for half a second after a push or a pop, the page that leaves is still drawn under it).
@@ -242,7 +250,7 @@ test('Tasks: the segments; «⋯» or a swipe shows the row actions; the action 
   await k(page, 'swipe-delete-5').click();
   const alert = scene(page, '.ios-alert');
   await expect(alert).toHaveAttribute('role', 'alertdialog');
-  await expect(alert.locator('h3')).toHaveText(AR.confirm[0]);
+  await expect(alert.locator('h2')).toHaveText(AR.confirm[0]);
   expect(await focused(page)).toBe('confirm-cancel');
   await k(page, 'confirm-delete').click();
   await expect(alert).toHaveCount(0);
@@ -267,7 +275,7 @@ test('the new-task sheet rises with a grabber; an empty name is refused; the new
   const sheet = scene(page, '.ios-sheet');
   await expect(sheet).toHaveAttribute('role', 'dialog');
   await expect(sheet.locator('.ios-grabber')).toBeVisible();
-  await expect(sheet.locator('h3')).toHaveText(AR.form.title[0]);
+  await expect(sheet.locator('h2')).toHaveText(AR.form.title[0]);
   expect(await focused(page)).toBe('draft-title');
   await k(page, 'draft-save').click();
   await expect(scene(page, '#mb-draft-err')).toHaveText(AR.form.error);
@@ -299,7 +307,7 @@ test('the new-task sheet rises with a grabber; an empty name is refused; the new
   await k(page, 'more-2').click();
   await k(page, 'swipe-more-2').click();
   await k(page, 'act-0').click();
-  await expect(sheet.locator('h3')).toHaveText(AR.form.title[1]);
+  await expect(sheet.locator('h2')).toHaveText(AR.form.title[1]);
   await expect(k(page, 'draft-title')).toHaveValue(AR.tasks[1][0]);
   await k(page, 'draft-title').fill('اجتماع الفريق الأسبوعي');
   await k(page, 'date-1').click();
@@ -390,7 +398,7 @@ test('signing out plays the first run in the same phone: slides, a checked numbe
   await k(page, 'sign-out').click();
   const alert = scene(page, '.ios-alert');
   await expect(alert).toHaveAttribute('role', 'alertdialog');
-  await expect(alert.locator('h3')).toHaveText(AR.account.outAlert[0]);
+  await expect(alert.locator('h2')).toHaveText(AR.account.outAlert[0]);
   expect(await focused(page)).toBe('out-cancel');
   await k(page, 'out-cancel').click();
   await expect(alert).toHaveCount(0);
@@ -467,45 +475,152 @@ test('what the user did survives a new identity and a language switch; English r
   expect(errors).toEqual([]);
 });
 
-test('at phone width the open states fit, in both languages', async ({ page }) => {
-  await open(page, 375, 800);
-  const seen = [];
-  for (const lang of ['ar', 'en']) {
-    await page.locator(`[data-preview-lang="${lang}"]`).click();
-    await page.evaluate(() => window.Hawiya.preview.reset('mobile'));
-    seen.push([lang, 'home', await fits(page)]);
-    await k(page, 'open-2').click();
-    seen.push([lang, 'details', await fits(page)]);
-    await k(page, 'detail-more').click();
-    seen.push([lang, 'actions', await fits(page)]);
-    await k(page, 'act-2').click();
-    await expect(scene(page, '.ios-alert')).toBeVisible();
-    seen.push([lang, 'alert', await fits(page)]);
-    await k(page, 'confirm-cancel').click();
-    await k(page, 'back').click();
-    await k(page, 'add').click();
-    await k(page, 'draft-save').click();
-    seen.push([lang, 'new task', await fits(page)]);
-    await page.keyboard.press('Escape');
-    await k(page, 'tab-1').click();
-    await k(page, 'more-2').click();
-    seen.push([lang, 'row actions', await fits(page)]);
-    await k(page, 'swipe-move-2').click();
-    seen.push([lang, 'banner', await fits(page)]);
-    await k(page, 'tab-2').click();
-    seen.push([lang, 'alerts', await fits(page)]);
-    await k(page, 'tab-3').click();
-    seen.push([lang, 'account', await fits(page)]);
-    await k(page, 'profile').click();
-    seen.push([lang, 'profile', await fits(page)]);
-    await k(page, 'back').click();
-    await k(page, 'pref-intro').click();
-    seen.push([lang, 'slides', await fits(page)]);
-    await k(page, 'ob-skip').click();
-    await k(page, 'ob-phone').fill('512345678');
-    await k(page, 'ob-send').click();
-    await expect(k(page, 'code-0')).toBeVisible();
-    seen.push([lang, 'code', await fits(page)]);
-  }
-  expect(seen.filter((s) => s[2].outside > 0 || s[2].sideways > 1)).toEqual([]);
+for (const shell of [null, 'shell-android', 'shell-unified'])
+  test(`at phone width the open states fit, in both languages${shell ? ': ' + shell : ''}`, async ({ page }) => {
+    await open(page, 375, 800);
+    if (shell) await useShell(page, shell);
+    const seen = [];
+    for (const lang of ['ar', 'en']) {
+      await page.locator(`[data-preview-lang="${lang}"]`).click();
+      await page.evaluate(() => window.Hawiya.preview.reset('mobile'));
+      seen.push([lang, 'home', await fits(page)]);
+      await k(page, 'open-2').click();
+      seen.push([lang, 'details', await fits(page)]);
+      await k(page, 'detail-more').click();
+      seen.push([lang, 'actions', await fits(page)]);
+      await k(page, 'act-2').click();
+      await expect(scene(page, '.app-alert')).toBeVisible();
+      seen.push([lang, 'alert', await fits(page)]);
+      await k(page, 'confirm-cancel').click();
+      await k(page, 'back').click();
+      await k(page, 'add').click();
+      await k(page, 'draft-save').click();
+      seen.push([lang, 'new task', await fits(page)]);
+      await page.keyboard.press('Escape');
+      await k(page, 'tab-1').click();
+      await k(page, 'more-2').click();
+      seen.push([lang, 'row actions', await fits(page)]);
+      await k(page, 'swipe-move-2').click();
+      seen.push([lang, 'banner', await fits(page)]);
+      await k(page, 'tab-2').click();
+      seen.push([lang, 'alerts', await fits(page)]);
+      await k(page, 'tab-3').click();
+      seen.push([lang, 'account', await fits(page)]);
+      await k(page, 'profile').click();
+      seen.push([lang, 'profile', await fits(page)]);
+      await k(page, 'back').click();
+      await k(page, 'pref-intro').click();
+      seen.push([lang, 'slides', await fits(page)]);
+      await k(page, 'ob-skip').click();
+      await k(page, 'ob-phone').fill('512345678');
+      await k(page, 'ob-send').click();
+      await expect(k(page, 'code-0')).toBeVisible();
+      seen.push([lang, 'code', await fits(page)]);
+    }
+    expect(seen.filter((s) => s[2].outside > 0 || s[2].sideways > 1)).toEqual([]);
+  });
+
+// Add-ons batch 6, part C: the example follows the identity's app shell («شكل تطبيق الجوال»).
+test('on Android: a Material 3 app, its top app bar, navigation bar and floating key, bottom sheets, a dialog, snackbars', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await useShell(page, 'shell-android');
+  await expect(scene(page, '.dv-phone.dv-droid .md-screen.mb-screen')).toHaveCount(1);
+  await expect(scene(page, '.ios-screen, .ios-tabbar, .ios-nav')).toHaveCount(0);
+  // The inline header carries the greeting; the navigation bar has the pill behind Home.
+  await expect(scene(page, '.md-topbar h1')).toHaveText(AR.hello[0].replace('{name}', AR.hello[1]));
+  await expect(scene(page, '.md-navbar [aria-current="page"] .md-nav-pill')).toHaveCount(1);
+  await expect(scene(page, '.md-navbar .md-badge')).toHaveText(/^[2٢]$/);
+  await expect(scene(page, '.md-chip[aria-pressed="true"]')).toHaveCount(1);
+  // The floating key adds a task (the bars keep no «+» of their own): a bottom sheet with its handle.
+  await expect(k(page, 'add')).toHaveClass(/md-fab/);
+  await k(page, 'add').click();
+  const sheet = scene(page, '.md-sheet');
+  await expect(sheet).toHaveAttribute('role', 'dialog');
+  await expect(sheet.locator('.md-handle')).toBeVisible();
+  await expect(sheet.locator('h2')).toHaveText(AR.form.title[0]);
+  await expect(sheet.locator('.md-seg [aria-checked="true"]')).toHaveCount(2);
+  await k(page, 'draft-title').fill('اتصل بالمورد');
+  await k(page, 'draft-save').click();
+  await expect(sheet).toHaveCount(0);
+  const snack = scene(page, '.md-snackbar');
+  await expect(snack).toContainText(AR.banner.added);
+  await expect(k(page, 'undo')).toHaveClass(/md-snackbar-action/);
+  // A row's actions: the action sheet is a bottom sheet with a list; deleting asks in a Material dialog.
+  await k(page, 'tab-1').click();
+  await k(page, 'more-2').click();
+  await k(page, 'swipe-more-2').click();
+  await expect(scene(page, '.md-sheet .md-list [data-k="act-0"]')).toHaveText(AR.actions[0]);
+  await page.keyboard.press('Escape');
+  await expect(scene(page, '.md-sheet')).toHaveCount(0);
+  await k(page, 'more-2').click();
+  await k(page, 'swipe-delete-2').click();
+  const dialog = scene(page, '.md-dialog');
+  await expect(dialog).toHaveAttribute('role', 'alertdialog');
+  await expect(dialog.locator('h2')).toHaveText(AR.confirm[0]);
+  await expect(dialog.locator('.md-text-btn')).toHaveCount(2);
+  await k(page, 'confirm-delete').click();
+  await expect(snack).toContainText(AR.banner.deleted);
+  // A pushed page: the back arrow in the top app bar, the switches are Material's.
+  await k(page, 'tab-3').click();
+  await expect(scene(page, '[data-k="pref-notif"].md-switch .md-switch-thumb')).toHaveCount(1);
+  await k(page, 'profile').click();
+  await expect(k(page, 'back')).toHaveClass(/md-icon-btn/);
+  await expect(cur(page, '.md-topbar h1')).toHaveText(AR.profile.title);
+  expect(errors).toEqual([]);
+});
+
+test('the unified look: the identity’s own shapes in the iPhone, a centered header and card lists', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await useShell(page, 'shell-unified');
+  await expect(scene(page, '.dv-phone:not(.dv-droid) .md-screen.un-screen')).toHaveCount(1);
+  await expect(scene(page, '.md-topbar[data-size="center"]')).toHaveCount(1);
+  await k(page, 'tab-1').click();
+  await expect(scene(page, '.mb-tasks')).toHaveAttribute('data-style', 'cards');
+  await k(page, 'add').click();
+  await expect(scene(page, '.md-sheet')).toHaveAttribute('data-kind', 'card');
+  expect(errors).toEqual([]);
+});
+
+test('swipe and refresh follow the app shell: «⋯» opens the actions at once without swipe; a pull or its key syncs', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  // The default shell (swipe and refresh on): pulling the tasks down syncs them, and so does the «Refresh» key.
+  await k(page, 'tab-1').click();
+  const body = scene(page, '[data-scroll="tasks"]');
+  const at = await scene(page, '.ios-large').boundingBox();
+  await page.mouse.move(at.x + at.width / 2, at.y + 10);
+  await page.mouse.down();
+  for (let y = 20; y <= 240; y += 20) await page.mouse.move(at.x + at.width / 2, at.y + y);
+  await expect(body).toHaveAttribute('data-pull', 'ready');
+  await page.mouse.up();
+  await expect(scene(page, '[data-scroll="tasks"]')).toHaveAttribute('data-pull', 'busy');
+  await expect(scene(page, '.ios-banner')).toContainText(AR.banner.synced);
+  await k(page, 'tasks-refresh').focus();
+  await expect(k(page, 'tasks-refresh')).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(scene(page, '[data-scroll="tasks"]')).toHaveAttribute('data-pull', 'busy');
+  await expect(scene(page, '[data-scroll="tasks"]')).toHaveAttribute('data-pull', 'idle');
+  await expect(scene(page, '.ios-foot')).toHaveText(AR.hint);
+  // «بسيط»: no swipe and no refresh. «⋯» opens the action sheet at once; no row actions, no refresh key.
+  await useShell(page, 'shell-simple');
+  await expect(k(page, 'tasks-refresh')).toHaveCount(0);
+  await expect(k(page, 'more-2')).toHaveAttribute('aria-haspopup', 'dialog');
+  await expect(scene(page, '.ios-foot')).toHaveText(AR.hintOff);
+  await k(page, 'more-2').click();
+  await expect(scene(page, '.mb-actions')).toBeVisible();
+  await expect(scene(page, '.mb-swipe')).toHaveCount(0);
+  expect(await focused(page)).toBe('act-0');
+  // The simple shell's inline header carries the title; its lists are plain.
+  await k(page, 'act-cancel').click();
+  await expect(scene(page, '.ios-nav-title')).toHaveText(AR.tasksTitle);
+  await expect(scene(page, '.mb-tasks')).toHaveClass(/app-list--plain/);
+  expect(errors).toEqual([]);
 });

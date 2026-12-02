@@ -146,6 +146,46 @@ test('at phone width every scene fits in both languages', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+// Add-ons batch 6, part C: the phone examples follow the identity's app shell. Each one, drawn on Android and in the
+// unified look (Material's blocks; the iPhone is the default, above), fits a phone in both languages and in both modes.
+// The phone examples moved onto the app kit so far (part C adds the others as they move).
+const ON_KIT = ['mobile'];
+test('at phone width the phone examples fit on Android and in the unified look, in both languages', async ({
+  page
+}) => {
+  test.setTimeout(120000);
+  await page.setViewportSize({ width: 375, height: 800 });
+  const errors = watchErrors(page);
+  await page.goto(PAGE);
+  for (const shell of ['shell-android', 'shell-unified']) {
+    const ok = await page.evaluate(async (t) => {
+      await window.Hawiya.library.load('mobile-shell');
+      return window.Hawiya.state.change((c) => (c.selections['mobile-shell'] = { template: t }), ['mobile-shell']);
+    }, shell);
+    expect(ok).toBe(true);
+    for (const scene of ON_KIT) {
+      for (const lang of ['ar', 'en']) {
+        for (const mode of ['light', 'dark']) {
+          await show(page, scene, lang, mode);
+          const drawn = await page.evaluate(() => {
+            const r = document.getElementById('preview').shadowRoot;
+            return [!!r.querySelector('.dv-droid'), !!r.querySelector('.md-screen'), !!r.querySelector('.un-screen')];
+          });
+          expect([scene, shell, drawn]).toEqual([
+            scene,
+            shell,
+            [shell === 'shell-android', true, shell === 'shell-unified']
+          ]);
+          const s = await state(page);
+          expect([scene, shell, lang, mode, s.pageOverflow]).toEqual([scene, shell, lang, mode, 0]);
+          expect([scene, shell, lang, mode, s.outside <= 0]).toEqual([scene, shell, lang, mode, true]);
+        }
+      }
+    }
+  }
+  expect(errors).toEqual([]);
+});
+
 test('the examples in a device, and only they, carry the "approximate" label in the tool language', async ({
   page
 }) => {

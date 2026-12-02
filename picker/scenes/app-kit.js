@@ -49,6 +49,14 @@
  *   app.alert(title, body, actions, { onClose, k })   actions [{ label, run, tone: cancel | danger | default, k }]: iOS's
  *                     alert or Material's dialog. → an .app-overlay node
  *   app.fab(label, icon, run, { extended, k })
+ *   app.round(label, icon, run, { k })   a round key with an icon: iOS's glass key or Material's icon button
+ *   app.ul({ style, label, className })   an empty list in the shell's list style, for rows a scene draws itself
+ *   app.cls           the blocks' classes by role (scroll, large, list, cell, main, title, sub, value, lead, caption,
+ *                     foot, chev, round, pill, btn, wide, tonal, text, danger, seg, search, scrim): .ios-* or .md-*
+ *                     (chev is null on Material); app.md is true on Android and in the unified look
+ *   (header also takes lead and trail: nodes beside its keys, backK and backIcon: the back key's data-k and icon, titleId;
+ *   sheet takes closeK and closeLabel; toast takes icon: a node in place of the app icon on iOS. Part C: the phone
+ *   examples.)
  *   app.haptic(kind, k)   kind: selection | success | impact | warning. none: nothing; light: selection and success;
  *                     rich: every kind. It shows a small pulse on the control (data-k k) so the choice can be seen on a
  *                     computer (a still ring under reduced motion), and calls navigator.vibrate only on Android, in a
@@ -518,6 +526,58 @@
     ]
   };
   var GLYPHS = ['check', 'home', 'bell', 'clock', 'play', 'user'];
+  // The blocks' classes by role (app.cls): iOS's (.ios-*, devices.js) and Material's (.md-*), so a scene's own rows,
+  // keys and captions follow the platform. chev is null on Material (its list rows have no chevron).
+  var CLS = {
+    ios: {
+      scroll: 'ios-scroll',
+      large: 'ios-large',
+      list: 'ios-list',
+      cell: 'ios-cell',
+      main: 'ios-cell-main',
+      title: 'ios-cell-title',
+      sub: 'ios-cell-sub',
+      value: 'ios-cell-value',
+      lead: 'ios-cell-icon',
+      caption: 'ios-caption',
+      foot: 'ios-foot',
+      chev: 'ios-chev',
+      round: 'ios-round',
+      pill: 'ios-pill',
+      btn: 'ios-btn',
+      wide: 'ios-btn--wide',
+      tonal: 'ios-btn--tinted',
+      text: 'ios-btn--plain',
+      danger: 'ios-btn--danger',
+      seg: 'ios-seg',
+      search: 'ios-search',
+      scrim: 'ios-dim'
+    },
+    md: {
+      scroll: 'md-scroll',
+      large: 'md-large-title',
+      list: 'md-list',
+      cell: 'md-item',
+      main: 'md-item-main',
+      title: 'md-item-title',
+      sub: 'md-item-sub',
+      value: 'md-item-value',
+      lead: 'md-item-lead',
+      caption: 'md-list-caption',
+      foot: 'md-list-foot',
+      chev: null,
+      round: 'md-icon-btn',
+      pill: 'md-btn md-btn--text',
+      btn: 'md-btn',
+      wide: 'md-btn--wide',
+      tonal: 'md-btn--tonal',
+      text: 'md-btn--text',
+      danger: 'md-btn--danger',
+      seg: 'md-seg',
+      search: 'md-search',
+      scrim: 'md-scrim'
+    }
+  };
   // Haptic patterns (ms) for navigator.vibrate, and which kinds each level plays.
   var PATTERN = { selection: 8, success: [10, 40, 12], impact: 16, warning: [20, 60, 20] };
   var PLAYS = { none: [], light: ['selection', 'success'], rich: ['selection', 'success', 'impact', 'warning'] };
@@ -802,6 +862,34 @@
       }
     };
 
+    /* ---- the blocks' classes, for a scene that builds its own rows and keys (part C) ---- */
+
+    app.md = md;
+    app.cls = {};
+    Object.keys(CLS.ios).forEach(function (n) {
+      app.cls[n] = (md ? CLS.md : CLS.ios)[n];
+    });
+    // A round key with an icon (a node or an icon's meaning): iOS's glass key or Material's icon button.
+    app.round = function (label, ic, run, o) {
+      return round(label, iconOf(ic), (o || {}).k, run);
+    };
+    // An empty list in the shell's style (o.style overrides it), for rows the scene draws itself.
+    app.ul = function (o) {
+      o = o || {};
+      var style = o.style || shell.list;
+      var ul = el(
+        'ul',
+        (md
+          ? 'md-list app-list'
+          : 'ios-list app-list' +
+            (style === 'plain' ? ' app-list--plain' : style === 'cards' ? ' app-list--cards' : '')) +
+          (o.className ? ' ' + o.className : '')
+      );
+      ul.setAttribute('data-style', style);
+      if (o.label) ul.setAttribute('aria-label', o.label);
+      return ul;
+    };
+
     /* ---- haptics ---- */
 
     app.haptic = function (kind, k) {
@@ -917,7 +1005,14 @@
       var lead = el('div', md ? 'md-topbar-side' : 'ios-nav-side');
       var trail = el('div', md ? 'md-topbar-side' : 'ios-nav-side');
       if (typeof o.back === 'function') {
-        lead.appendChild(round(o.backLabel || T.back, glyph('back'), o.k ? o.k + '-back' : 'app-back', o.back));
+        lead.appendChild(
+          round(
+            o.backLabel || T.back,
+            o.backIcon || glyph('back'),
+            o.backK || (o.k ? o.k + '-back' : 'app-back'),
+            o.back
+          )
+        );
       } else if (shell.nav === 'drawer') {
         var m = round(T.menu, iconOf('menu'), 'app-menu', function () {
           set({ appDrawer: true });
@@ -926,6 +1021,12 @@
         m.setAttribute('aria-haspopup', 'dialog');
         lead.appendChild(m);
       }
+      [].concat(o.lead || []).forEach(function (n) {
+        if (n) lead.appendChild(n);
+      });
+      [].concat(o.trail || []).forEach(function (n) {
+        if (n) trail.appendChild(n);
+      });
       (o.actions || []).forEach(function (a, i) {
         trail.appendChild(round(a.label, iconOf(a.icon), a.k || 'app-act-' + i, a.run));
       });
@@ -946,6 +1047,7 @@
         bar.appendChild(h);
         bar.appendChild(trail);
       }
+      if (o.titleId) bar.querySelector('h1').id = o.titleId;
       bar.setAttribute('data-header', size);
       return bar;
     };
@@ -1201,7 +1303,7 @@
       });
       box.appendChild(handle);
       var head = el('div', md ? 'md-sheet-head' : 'ios-sheet-head');
-      var closeKey = round(T.close, iconOf('close'), sk + '-close', close);
+      var closeKey = round(o.closeLabel || T.close, iconOf('close'), o.closeK || sk + '-close', close);
       if (!md) head.appendChild(closeKey);
       var h = el('h2', null, o.title || '');
       h.id = hid;
@@ -1225,7 +1327,7 @@
         close();
       });
       wrap.appendChild(box);
-      focusFirst(box, '[data-k="' + sk + '-close"]');
+      focusFirst(box, '[data-k="' + (o.closeK || sk + '-close') + '"]');
       return wrap;
     };
 
@@ -1322,7 +1424,7 @@
       var b;
       if (!md) {
         b = el('div', 'ios-banner app-toast');
-        b.appendChild(app.appIcon({ size: 38 }));
+        b.appendChild(o.icon || app.appIcon({ size: 38 }));
         var words = el('span', 'app-toast-words');
         var head = el('span', 'app-toast-head');
         head.appendChild(el('strong', null, o.title || ctx.brand || ''));
@@ -2761,6 +2863,11 @@
     '.app-body:not(.app-body--bare) { padding-block-start: var(--app-head); }',
     '.app-body--bare { padding-block-start: var(--dv-top); }',
     '.app-body--notabs, .app-screen:is([data-nav="drawer"], [data-nav="top-tabs"]) .app-body { padding-block-end: calc(var(--dv-bottom) + 88px); }',
+    // Material's keys for what a scene draws itself: a destructive key, segments pressed (aria-pressed)
+    '.md-btn--danger { background: color-mix(in srgb, var(--color-danger) 12%, transparent); color: var(--color-danger) !important; }',
+    '.md-seg > button[aria-pressed="true"] { background: var(--md-sc); color: var(--md-on-sc); }',
+    '.md-seg > button[aria-pressed="true"] .dv-glyph { display: inline-flex; }',
+    '.un-screen .md-seg > button[aria-pressed="true"] { background: var(--color-primary); color: var(--color-on-primary); }',
     '.ios-seg.app-seg > button[aria-checked="true"] { background: var(--color-background); box-shadow: 0 2px 8px -1px color-mix(in srgb, var(--color-on-surface) 22%, transparent); }',
     '.scene[data-mode="dark"] .ios-seg.app-seg > button[aria-checked="true"] { background: color-mix(in srgb, var(--color-on-surface) 22%, var(--color-background)); }',
 
@@ -2825,6 +2932,7 @@
 
     // Pull to refresh: the indicator follows the pull, then turns while the page refreshes
     '.app-body { position: relative; }',
+    '.app-body > .hw-sr { inset-block-start: 1px; inset-inline-start: 1px; }',
     '.app-pull { position: absolute; z-index: 2; inset-inline: 0; inset-block-start: calc(var(--app-head) - 8px); display: grid; place-items: center; block-size: 40px; pointer-events: none; opacity: 0; translate: 0 calc(var(--app-pull, 0px) - 24px); }',
     '.app-body[data-pull="pulling"] .app-pull, .app-body[data-pull="ready"] .app-pull, .app-body[data-pull="busy"] .app-pull { opacity: 1; }',
     '.app-body[data-pull="busy"] .app-pull { translate: 0 8px; }',

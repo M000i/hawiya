@@ -20,6 +20,13 @@
  *            swipe, next, skip), the phone number (checked), a four-box code that moves on as it is typed (with a
  *            resend timer), a welcome whose «Start» opens the app's Home.
  *
+ * It follows the identity's app shell (add-ons batch 6, part C: ctx.app, scenes/app-kit.js): the iPhone as above by
+ * default («آيفون أصلي», today's look), a Material 3 app on Android (the top app bar, the navigation bar and the
+ * floating «Add a task», bottom sheets, dialogs, snackbars, Material's switches, chips and segments), or the
+ * identity's own look in the iPhone (unified); its navigation (tab bar, with the floating key, a drawer or top tabs),
+ * header (large, inline, centered), sheets, lists (inset, plain, cards), swipe (off: «⋯» opens the action sheet at
+ * once), refresh (the Tasks and Alerts lists sync when pulled down, or from their «Refresh» key) and haptics.
+ *
  * The state, start(): the app on Home with nothing pushed or open.
  *   tab    0 Home, 1 Tasks, 2 Alerts, 3 Account
  *   stack  screens pushed over the tab, the last on top: { to: 'task', id } | { to: 'lang' } | { to: 'profile' },
@@ -76,6 +83,7 @@
       more: 'خيارات المهمة',
       swipe: ['المزيد', 'نقل', 'حذف'],
       hint: 'اسحب المهمة إلى الجانب أو اضغط ⋯ لترى ما يمكنك فعله بها.',
+      hintOff: 'اضغط ⋯ على المهمة لترى ما يمكنك فعله بها.',
       detail: {
         title: 'تفاصيل المهمة',
         back: 'رجوع',
@@ -110,7 +118,8 @@
         deleted: 'حُذفت المهمة',
         moved: 'نُقلت المهمة',
         saved: 'حُفظت التغييرات',
-        out: 'سجّلت خروجك، ومهامك محفوظة لعودتك.'
+        out: 'سجّلت خروجك، ومهامك محفوظة لعودتك.',
+        synced: 'تمت المزامنة، وكل شيء محدَّث.'
       },
       now: 'الآن',
       undo: 'تراجع',
@@ -212,6 +221,7 @@
       more: 'Task options',
       swipe: ['More', 'Move', 'Delete'],
       hint: 'Swipe a task sideways, or press ⋯, to see what you can do with it.',
+      hintOff: 'Press ⋯ on a task to see what you can do with it.',
       detail: {
         title: 'Task details',
         back: 'Back',
@@ -251,7 +261,8 @@
         deleted: 'Task deleted',
         moved: 'Task moved',
         saved: 'Changes saved',
-        out: 'You signed out. Your tasks are kept for when you come back.'
+        out: 'You signed out. Your tasks are kept for when you come back.',
+        synced: 'Synced; everything is up to date.'
       },
       now: 'now',
       undo: 'Undo',
@@ -451,9 +462,11 @@
     '@keyframes mb-up { from { transform: translateY(110%); } }',
     '@keyframes mb-pop { from { transform: scale(0.6); opacity: 0; } }',
     // The kit's overlays play their entrance whenever they are drawn: here only when they open.
-    '.mb-screen > .ios-dim:not([data-enter]), .mb-screen > .ios-sheet:not([data-enter]), .mb-screen > .ios-alert:not([data-enter]), .mb-screen > .ios-banner:not([data-enter]) { animation: none; }',
+    '.mb-screen > .ios-dim:not([data-enter]), .mb-screen > .app-overlay > :not([data-enter]), .mb-screen > .ios-banner:not([data-enter]), .mb-screen > .md-snackbar:not([data-enter]) { animation: none; }',
     '.mb-screen > .ios-banner[data-leave] { animation: mb-banner-out 0.4s ease-in forwards; }',
+    '.mb-screen > .md-snackbar[data-leave] { animation: mb-snack-out 0.4s ease-in forwards; }',
     '@keyframes mb-banner-out { to { transform: translateY(-150%); opacity: 0; } }',
+    '@keyframes mb-snack-out { to { transform: translateY(24px); opacity: 0; } }',
 
     // The nav bar's keys
     '.mb-screen .mb-me { background: color-mix(in srgb, var(--color-primary) 16%, var(--color-background)); color: var(--color-accent-text); font-size: 17px; font-weight: 600; }',
@@ -515,10 +528,6 @@
     '.mb-swipe-key[data-tone="danger"] { background: var(--color-danger); }',
     '.mb-swipe-key .hw-icon, .mb-swipe-key .dv-glyph { inline-size: 20px; block-size: 20px; padding: 0; background: none; border: 0; border-radius: 0; }',
 
-    // The tab bar's count
-    '.mb-tab-icon { position: relative; display: inline-grid; place-items: center; }',
-    '.mb-badge { position: absolute; inset-block-start: -5px; inset-inline-start: 58%; min-inline-size: 18px; block-size: 18px; padding-inline: 5px; border-radius: 999px; background: var(--color-danger); color: var(--color-background); font-family: var(--font-numerals); font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }',
-
     // Details, cells, the account
     '.mb-detail-head { display: grid; justify-items: start; gap: 8px; margin: 0 20px 18px; }',
     '.mb-detail-title { margin: 0; font-family: var(--font-heading); font-size: 28px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }',
@@ -562,8 +571,8 @@
     // Sheets, the action sheet, alerts and the banner (inside the phone)
     '.mb-screen .ios-sheet-head .ios-round { inline-size: 40px; block-size: 40px; }',
     // A form sheet is grouped: its cells stand out from it.
-    '.mb-screen > .ios-sheet { background: color-mix(in srgb, var(--color-surface) 70%, var(--color-background)); }',
-    '.scene[data-mode="dark"] .mb-screen > .ios-sheet .ios-list { background: color-mix(in srgb, var(--color-on-surface) 9%, var(--color-surface)); }',
+    '.mb-screen .app-overlay > .ios-sheet { background: color-mix(in srgb, var(--color-surface) 70%, var(--color-background)); }',
+    '.scene[data-mode="dark"] .mb-screen .app-overlay > .ios-sheet .ios-list { background: color-mix(in srgb, var(--color-on-surface) 9%, var(--color-surface)); }',
     '.mb-actions { position: absolute; z-index: 61; inset-inline: 10px; inset-block-end: calc(var(--dv-bottom) + 2px); display: grid; gap: 8px; }',
     '.mb-actions[data-enter] { animation: mb-up 0.38s cubic-bezier(0.32, 0.72, 0, 1); }',
     '.mb-actions-group { display: grid; overflow: hidden; border-radius: 28px; background: color-mix(in srgb, var(--color-background) 90%, transparent); -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8); box-shadow: var(--shadow-lg); }',
@@ -614,6 +623,21 @@
     '.mb-run-foot .mb-center { margin: 0; font-size: 15px; color: var(--color-muted-text); }',
     '.mb-mark { align-self: center; display: grid; place-items: center; inline-size: 104px; block-size: 104px; margin-block: 0 6px; border-radius: 50%; background: color-mix(in srgb, var(--color-success) 15%, var(--color-background)); color: var(--color-success); animation: mb-pop 0.45s cubic-bezier(0.3, 0.8, 0.4, 1.25); }',
     '.mb-mark .hw-icon { inline-size: 52px; block-size: 52px; padding: 0; background: none; border: 0; border-radius: 0; }',
+    // On Android and in the unified look (Material's blocks): a square tick box, the tonal surfaces, the avatar key
+    '.md-screen .mb-box { inline-size: 18px; block-size: 18px; border-width: 2px; border-color: var(--md-on-sv); border-radius: 2px; }',
+    '.md-screen [aria-checked="true"] > .mb-box { border-color: var(--color-primary); }',
+    '.md-screen .mb-row { padding-inline: 4px 0; }',
+    '.md-screen .mb-title { font-size: 16px; line-height: 1.5; }',
+    '.md-screen .mb-meta { color: var(--md-on-sv); }',
+    '.md-screen .mb-empty { border-radius: 16px; background: var(--md-s1); }',
+    '.md-screen .mb-me { inline-size: 40px; block-size: 40px; margin-inline: 4px; background: var(--md-pc); color: var(--md-on-pc); font-size: 16px; font-weight: 600; }',
+    '.md-screen .mb-ping { inset-block-start: 10px; inset-inline-end: 12px; }',
+    '.md-screen .md-item > .mb-box { margin-inline: 11px; }',
+    '.md-screen .md-item[data-danger="true"] { color: var(--color-danger); }',
+    '.md-screen .mb-alert { gap: 16px; }',
+    '.mb-run-body .md-list { margin-inline: 0; margin-block-end: 6px; }',
+    '.md-screen .mb-code > input { border-radius: 12px; background: var(--md-s2); }',
+    '.md-screen .mb-chips { margin-block-end: 18px; }',
     '.mb-spin { display: inline-block; flex: none; inline-size: 18px; block-size: 18px; border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; animation: mb-turn 0.7s linear infinite; }',
     '@keyframes mb-turn { to { transform: rotate(1turn); } }'
   ].join('\n');
@@ -629,6 +653,13 @@
     var quiet = false; // true while the page that leaves is drawn: it keeps no memory of its own
     var after = []; // work for when the drawing is on screen
     var reduce = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    // The app kit (scenes/app-kit.js): the identity's app shell decides the platform (iOS, Android, the unified
+    // look), the navigation, the header, the sheets, the lists, swipe, refresh and haptics; C names the blocks' classes.
+    var kit = ctx.app;
+    var C = kit.cls;
+    var md = kit.md;
+    var shell = kit.shell;
+    var fab = shell.nav === 'tabbar-fab'; // the floating key adds a task: the bars keep no «+» of their own
 
     /* ---------- helpers ---------- */
 
@@ -657,15 +688,15 @@
       return H.devices && H.devices.glyph ? H.devices.glyph(name) : ctx.icon(fallback);
     }
     function round(icon, label, k, onClick) {
-      var b = button('ios-round', null, k);
-      b.setAttribute('aria-label', label);
-      b.appendChild(icon);
-      if (onClick) b.addEventListener('click', onClick);
-      return b;
+      return kit.round(label, icon, onClick, { k: k });
+    }
+    // The back key: iOS's chevron, Material's arrow.
+    function backIcon() {
+      return md ? glyph('back', 'chevron') : ctx.icon('chevron');
     }
     function backKey(onClick, k) {
-      var b = round(ctx.icon('chevron'), T.detail.back, k || 'back', onClick);
-      b.classList.add('mb-back');
+      var b = round(backIcon(), T.detail.back, k || 'back', onClick);
+      if (!md) b.classList.add('mb-back');
       return b;
     }
     function ellipsis() {
@@ -681,8 +712,9 @@
     function say(s, n) {
       return fill(s, { n: ctx.num(n) });
     }
-    function list(cls) {
-      return el('ul', 'ios-list' + (cls ? ' ' + cls : ''));
+    // A list in the shell's style (plain: the pushed lists that are plain on iOS too).
+    function list(cls, style) {
+      return kit.ul({ className: cls, style: style });
     }
     function item(ul, node) {
       var li = el('li');
@@ -691,28 +723,35 @@
       return li;
     }
     function tile(icon, tone) {
-      var t = el('span', 'ios-cell-icon');
+      var t = el('span', C.lead);
       if (tone) t.setAttribute('data-tone', tone);
       t.setAttribute('aria-hidden', 'true');
       t.appendChild(icon);
       return t;
     }
-    function chev() {
-      var c = el('span', 'ios-chev');
+    // iOS's chevron at the end of a row that opens something (Material's rows have none).
+    function chev(node) {
+      if (!C.chev) return;
+      var c = el('span', C.chev);
       c.setAttribute('aria-hidden', 'true');
       c.appendChild(ctx.icon('chevron'));
+      node.appendChild(c);
+    }
+    function cell(tag, k, cls) {
+      var c = tag === 'button' ? button(C.cell, null, k) : key(el(tag, C.cell), k);
+      if (cls) c.className += ' ' + cls;
       return c;
     }
     function cellMain(text, sub, id) {
-      var m = el('span', 'ios-cell-main');
-      var l = el('span', null, text);
+      var m = el('span', C.main);
+      var l = el('span', md ? C.title : null, text);
       if (id) l.id = id;
       m.appendChild(l);
-      if (sub) m.appendChild(el('span', 'ios-cell-sub', sub));
+      if (sub) m.appendChild(el('span', C.sub, sub));
       return m;
     }
     function caption(text, id) {
-      var c = el('p', 'ios-caption', text);
+      var c = el('p', C.caption, text);
       if (id) c.id = id;
       return c;
     }
@@ -723,15 +762,10 @@
       return a;
     }
     function switchCell(on, label, sub, k, icon, tone, onFlip) {
-      var c = el('div', 'ios-cell');
+      var c = cell('div');
       if (icon) c.appendChild(tile(icon, tone));
       c.appendChild(cellMain(label, sub, 'mb-l-' + k));
-      var sw = button('ios-switch', null, k);
-      sw.setAttribute('role', 'switch');
-      sw.setAttribute('aria-checked', String(!!on));
-      sw.setAttribute('aria-labelledby', 'mb-l-' + k);
-      sw.addEventListener('click', onFlip);
-      c.appendChild(sw);
+      c.appendChild(kit.switch(on, { labelledby: 'mb-l-' + k, k: k, onChange: onFlip }));
       return c;
     }
     function empty(words) {
@@ -993,27 +1027,27 @@
 
     /* ---------- the pages ---------- */
 
-    // A page: the nav bar (glass round keys over the content) and its scrolling content.
+    // A page: the shell's header (iOS's glass round keys over the content, Material's top app bar) and its scrolling
+    // content (app.body: pull to refresh where o.onRefresh is given). A tab's page has a large title when the shell's
+    // header is large (o.large: the scene puts it in the page, large()), else its title is in the bar; a pushed page
+    // (o.back) has its title in the bar.
     function page(name, o) {
       o = o || {};
       var p = el('div', 'mb-page');
-      var bar = el('div', 'ios-nav');
-      var lead = el('div', 'ios-nav-side');
-      (o.lead || []).forEach(function (n) {
-        lead.appendChild(n);
+      var bar = kit.header(o.title || '', {
+        lead: o.lead,
+        trail: o.trail,
+        back: o.back,
+        backK: 'back',
+        backIcon: o.back ? backIcon() : null,
+        backLabel: T.detail.back,
+        titleId: o.titleId,
+        size: o.back && shell.header === 'large' ? 'inline' : shell.header
       });
-      var title = el('div', 'ios-nav-title', o.title || '');
-      if (o.titleId) title.id = o.titleId;
-      var trail = el('div', 'ios-nav-side');
-      (o.trail || []).forEach(function (n) {
-        trail.appendChild(n);
-      });
-      bar.appendChild(lead);
-      bar.appendChild(title);
-      bar.appendChild(trail);
+      var back = o.back && bar.querySelector('[data-k="back"]');
+      if (back && !md) back.classList.add('mb-back');
       p.appendChild(bar);
-      var sc = el('div', 'ios-scroll');
-      sc.setAttribute('data-scroll', name);
+      var sc = kit.body(null, { k: name, onRefresh: o.onRefresh });
       if (!quiet && ctx.live)
         sc.addEventListener(
           'scroll',
@@ -1024,6 +1058,13 @@
         );
       p.appendChild(sc);
       return { node: p, scroll: sc };
+    }
+    // A tab's large title, in the page when the shell's header is large (else the bar shows it).
+    function large(text) {
+      return shell.header === 'large' ? el('h2', C.large, text) : null;
+    }
+    function put(sc, node) {
+      if (node) sc.appendChild(node);
     }
 
     function taskRow(t, actions) {
@@ -1040,6 +1081,7 @@
       tk.appendChild(box);
       tk.addEventListener('click', function () {
         if (Date.now() - dragAt < 400) return;
+        kit.haptic(t.done ? 'selection' : 'success', 'tick-' + t.id);
         go(
           function () {
             t.done = !t.done;
@@ -1056,7 +1098,7 @@
       meta.appendChild(tag(t));
       words.appendChild(meta);
       open.appendChild(words);
-      if (!actions) open.appendChild(chev());
+      if (!actions) chev(open);
       open.addEventListener('click', function () {
         if (Date.now() - dragAt < 400) return;
         push({ to: 'task', id: t.id }, 'open-' + t.id);
@@ -1065,15 +1107,24 @@
       li.appendChild(row);
       if (!actions) return li;
 
-      var shown = S.swipe === t.id;
+      // With swipe off in the app shell, «⋯» opens the action sheet at once and a swipe does nothing.
+      var swipes = shell.swipe === 'on';
+      var shown = swipes && S.swipe === t.id;
       var more = button('mb-more', null, 'more-' + t.id);
       more.setAttribute('aria-label', T.more + ': ' + titleOf(t));
-      more.setAttribute('aria-expanded', String(shown));
+      if (swipes) more.setAttribute('aria-expanded', String(shown));
+      else more.setAttribute('aria-haspopup', 'dialog');
       more.appendChild(ellipsis());
       more.addEventListener('click', function () {
+        if (!swipes) {
+          openSheet({ kind: 'actions', id: t.id }, 'more-' + t.id, 'act-0');
+          return;
+        }
+        if (!shown) kit.haptic('impact', 'more-' + t.id);
         go({ swipe: shown ? 0 : t.id }, shown ? {} : { swipe: true });
       });
       row.appendChild(more);
+      if (!swipes) return li;
       if (shown) {
         li.setAttribute('data-swiped', 'true');
         var keys = el('div', 'mb-swipe');
@@ -1120,7 +1171,7 @@
 
     function homePage() {
       var unread = unreadCount();
-      var me = button('ios-round mb-me', myName().charAt(0), 'me');
+      var me = button(C.round + ' mb-me', myName().charAt(0), 'me');
       me.setAttribute('aria-label', T.me);
       me.addEventListener('click', function () {
         switchTab(3, 'tab-3');
@@ -1129,17 +1180,16 @@
         switchTab(2, 'tab-2');
       });
       if (unread) bell.appendChild(el('span', 'mb-ping'));
-      var add = round(ctx.icon('plus'), T.add, 'add', openAdd);
-      add.setAttribute('aria-haspopup', 'dialog');
-      var p = page('home', { lead: [me], trail: [bell, add] });
+      var hello = fill(T.hello[0], { name: myName() });
+      var p = page('home', { lead: [me], trail: [bell, addKey()], title: hello });
       var sc = p.scroll;
       // Today in the app: 30 November 2026, in the identity's calendar and digits.
       sc.appendChild(
         el('p', 'mb-kicker', ctx.date(new Date(2026, 10, 30), { weekday: 'long', day: 'numeric', month: 'long' }))
       );
-      sc.appendChild(el('h2', 'ios-large', fill(T.hello[0], { name: myName() })));
+      put(sc, large(hello));
 
-      var search = el('label', 'ios-search mb-search');
+      var search = el('label', C.search + ' mb-search');
       search.appendChild(ctx.icon('search'));
       var q = key(el('input'), 'search');
       q.type = 'search';
@@ -1164,17 +1214,21 @@
       }
       sc.appendChild(search);
 
-      var chips = el('div', 'mb-chips');
-      chips.setAttribute('role', 'group');
-      chips.setAttribute('aria-label', T.filter);
-      T.chips.forEach(function (c, i) {
-        var ch = button('mb-chip', c, 'chip-' + i);
-        ch.setAttribute('aria-pressed', String(S.chip === i));
-        ch.addEventListener('click', function () {
+      var chips = kit.chips(
+        T.chips,
+        S.chip,
+        function (i) {
           ctx.set({ chip: i });
+        },
+        { label: T.filter, k: 'chip' }
+      );
+      // On iOS the chips keep this example's own look (its weight, its press).
+      if (!md) {
+        chips.classList.add('mb-chips');
+        Array.prototype.forEach.call(chips.children, function (c) {
+          c.classList.add('mb-chip');
         });
-        chips.appendChild(ch);
-      });
+      }
       sc.appendChild(chips);
 
       var today = S.tasks.filter(function (t) {
@@ -1255,24 +1309,45 @@
       return p.node;
     }
 
-    function tasksPage() {
+    // The «+» key in a bar (none when the shell's floating key adds a task).
+    function addKey() {
+      if (fab) return null;
       var add = round(ctx.icon('plus'), T.add, 'add', openAdd);
       add.setAttribute('aria-haspopup', 'dialog');
-      var p = page('tasks', { trail: [add] });
-      var sc = p.scroll;
-      sc.appendChild(el('h2', 'ios-large', T.tasksTitle));
-      var seg = el('div', 'ios-seg');
+      return add;
+    }
+    // Segments that filter (pressed keys in a group); Material's show a check on the chosen one.
+    function segs(labels, current, prefix, label, onPick) {
+      var seg = el('div', C.seg);
       seg.setAttribute('role', 'group');
-      seg.setAttribute('aria-label', T.tasksTitle);
-      T.segs.forEach(function (label, i) {
-        var b = button(null, label, 'seg-' + i);
-        b.setAttribute('aria-pressed', String(S.seg === i));
+      seg.setAttribute('aria-label', label);
+      labels.forEach(function (text, i) {
+        var b = button(null, null, prefix + '-' + i);
+        if (md) b.appendChild(glyph('check', 'check'));
+        b.appendChild(el('span', null, text));
+        b.setAttribute('aria-pressed', String(current === i));
         b.addEventListener('click', function () {
-          ctx.set({ seg: i, swipe: 0 });
+          if (i !== current) kit.haptic('selection', prefix + '-' + i);
+          onPick(i);
         });
         seg.appendChild(b);
       });
-      sc.appendChild(seg);
+      return seg;
+    }
+    // Pulling a list down (or its «Refresh» key) syncs it: a banner says so.
+    function synced(s) {
+      banner(s, 'synced');
+    }
+
+    function tasksPage() {
+      var p = page('tasks', { trail: [addKey()], title: T.tasksTitle, onRefresh: synced });
+      var sc = p.scroll;
+      put(sc, large(T.tasksTitle));
+      sc.appendChild(
+        segs(T.segs, S.seg, 'seg', T.tasksTitle, function (i) {
+          ctx.set({ seg: i, swipe: 0 });
+        })
+      );
       var shown = S.tasks.filter(function (t) {
         if (S.seg === 2) return t.done;
         return listOf(t) === S.seg && !t.done;
@@ -1283,7 +1358,7 @@
           ul.appendChild(taskRow(t, true));
         });
         sc.appendChild(ul);
-        sc.appendChild(el('p', 'ios-foot', T.hint));
+        sc.appendChild(el('p', C.foot, shell.swipe === 'on' ? T.hint : T.hintOff));
       } else sc.appendChild(empty(T.empty));
       return p.node;
     }
@@ -1294,7 +1369,7 @@
         openSheet({ kind: 'actions', id: t.id }, 'detail-more', 'act-0');
       });
       more.setAttribute('aria-haspopup', 'dialog');
-      var p = page('task-' + t.id, { lead: [backKey(pop)], title: D.title, trail: [more] });
+      var p = page('task-' + t.id, { back: pop, title: D.title, trail: [more] });
       var sc = p.scroll;
       var head = el('div', 'mb-detail-head');
       head.appendChild(tag(t));
@@ -1306,10 +1381,10 @@
         [glyph('calendar', 'home'), 'success', D.rows[1], D.lists[listOf(t)]],
         [glyph('star', 'bell'), 'warning', D.rows[2], T.form.pris[priOf(t)]]
       ].forEach(function (r) {
-        var c = el('div', 'ios-cell');
+        var c = cell('div');
         c.appendChild(tile(r[0], r[1]));
         c.appendChild(cellMain(r[2]));
-        c.appendChild(el('span', 'ios-cell-value', r[3]));
+        c.appendChild(el('span', C.value, r[3]));
         item(info, c);
       });
       sc.appendChild(info);
@@ -1317,7 +1392,7 @@
       var subs = S.sub[t.id] || [true, false];
       var sl = list('mb-subs');
       D.subs.forEach(function (label, i) {
-        var c = button('ios-cell', null, 'sub-' + i);
+        var c = cell('button', 'sub-' + i);
         c.setAttribute('role', 'checkbox');
         c.setAttribute('aria-checked', String(subs[i]));
         var box = el('span', 'mb-box');
@@ -1325,6 +1400,7 @@
         c.appendChild(box);
         c.appendChild(cellMain(label));
         c.addEventListener('click', function () {
+          kit.haptic('selection', 'sub-' + i);
           go(function (st) {
             var l = (st.sub[t.id] = (st.sub[t.id] || [true, false]).slice());
             l[i] = !l[i];
@@ -1339,18 +1415,20 @@
       item(nl, el('div', 'mb-note', D.note));
       sc.appendChild(nl);
       var done = button(
-        'ios-btn ios-btn--wide mb-wide' + (t.done ? ' ios-btn--tinted' : ''),
+        C.btn + ' ' + C.wide + ' mb-wide' + (t.done ? ' ' + C.tonal : ''),
         T.tick[t.done ? 1 : 0],
         'detail-done'
       );
       done.addEventListener('click', function () {
+        kit.haptic(t.done ? 'selection' : 'success', 'detail-done');
         go(function () {
           t.done = !t.done;
         });
       });
       sc.appendChild(done);
       var dl = list();
-      var del = button('ios-cell mb-danger', D.delete, 'detail-delete');
+      var del = cell('button', 'detail-delete', 'mb-danger');
+      del.textContent = D.delete;
       del.setAttribute('aria-haspopup', 'dialog');
       del.addEventListener('click', function () {
         openAlert({ kind: 'delete', id: t.id }, 'detail-delete', 'confirm-cancel');
@@ -1362,7 +1440,7 @@
 
     function alertsPage() {
       var unread = unreadCount();
-      var all = button('ios-pill', T.readAll, 'read-all');
+      var all = button(C.pill, T.readAll, 'read-all');
       all.disabled = !unread;
       all.addEventListener('click', function () {
         go(function (st) {
@@ -1371,25 +1449,18 @@
           });
         });
       });
-      var p = page('alerts', { trail: [all] });
+      var p = page('alerts', { trail: [all], title: T.alertsTitle, onRefresh: synced });
       var sc = p.scroll;
-      sc.appendChild(el('h2', 'ios-large', T.alertsTitle));
-      var seg = el('div', 'ios-seg');
-      seg.setAttribute('role', 'group');
-      seg.setAttribute('aria-label', T.alertsTitle);
-      T.aseg.forEach(function (label, i) {
-        var b = button(null, label, 'aseg-' + i);
-        b.setAttribute('aria-pressed', String(S.aseg === i));
-        b.addEventListener('click', function () {
+      put(sc, large(T.alertsTitle));
+      sc.appendChild(
+        segs(T.aseg, S.aseg, 'aseg', T.alertsTitle, function (i) {
           ctx.set({ aseg: i });
-        });
-        seg.appendChild(b);
-      });
-      sc.appendChild(seg);
+        })
+      );
       var ul = list('mb-alerts');
       T.alerts.forEach(function (a, i) {
         if (S.aseg === 1 && S.read[i]) return;
-        var c = button('ios-cell mb-alert', null, 'alert-' + i);
+        var c = cell('button', 'alert-' + i, 'mb-alert');
         if (!S.read[i]) {
           var dot = el('span', 'mb-unread');
           dot.setAttribute('role', 'img');
@@ -1397,12 +1468,12 @@
           c.appendChild(dot);
         }
         c.appendChild(avatar(a[0], FACES[i]));
-        var m = el('span', 'ios-cell-main');
+        var m = el('span', C.main);
         var line = el('span');
         line.appendChild(el('strong', null, a[1]));
         line.appendChild(document.createTextNode(' ' + say(a[2], ALERT_N[i])));
         m.appendChild(line);
-        m.appendChild(el('span', 'ios-cell-sub', say(a[3], ALERT_N[i])));
+        m.appendChild(el('span', C.sub, say(a[3], ALERT_N[i])));
         c.appendChild(m);
         c.addEventListener('click', function () {
           go(function (st) {
@@ -1420,20 +1491,20 @@
     function accountPage() {
       var A = T.account;
       var P = S.prefs;
-      var p = page('account', {});
+      var p = page('account', { title: A.title });
       var sc = p.scroll;
-      sc.appendChild(el('h2', 'ios-large', A.title));
+      put(sc, large(A.title));
       var pl = list();
-      var prof = button('ios-cell mb-profile', null, 'profile');
+      var prof = cell('button', 'profile', 'mb-profile');
       prof.appendChild(avatar(myName().charAt(0)));
-      var pm = el('span', 'ios-cell-main');
+      var pm = el('span', C.main);
       pm.appendChild(el('strong', null, myName()));
-      var mail = el('span', 'ios-cell-sub');
+      var mail = el('span', C.sub);
       mail.appendChild(el('bdi', null, A.profile[0]));
       pm.appendChild(mail);
-      pm.appendChild(el('span', 'ios-cell-sub', A.profile[1]));
+      pm.appendChild(el('span', C.sub, A.profile[1]));
       prof.appendChild(pm);
-      prof.appendChild(chev());
+      chev(prof);
       prof.addEventListener('click', function () {
         push({ to: 'profile' }, 'profile');
       });
@@ -1451,28 +1522,29 @@
       item(sl, switchCell(P.notif, A.rows[0], null, 'pref-notif', ctx.icon('bell'), 'danger', flip('notif')));
       item(sl, switchCell(P.badge, A.rows[1], null, 'pref-badge', glyph('notes', 'check'), 'info', flip('badge')));
       item(sl, switchCell(P.sync, A.rows[2], say(A.synced, 3), 'pref-sync', ctx.icon('undo'), 'success', flip('sync')));
-      var lang = button('ios-cell', null, 'pref-lang');
+      var lang = cell('button', 'pref-lang');
       lang.appendChild(tile(glyph('browser', 'settings')));
       lang.appendChild(cellMain(A.rows[3]));
-      lang.appendChild(el('span', 'ios-cell-value', A.langs[P.lang]));
-      lang.appendChild(chev());
+      lang.appendChild(el('span', C.value, A.langs[P.lang]));
+      chev(lang);
       lang.addEventListener('click', function () {
         push({ to: 'lang' }, 'pref-lang');
       });
       item(sl, lang);
       sc.appendChild(sl);
       var il = list();
-      var intro = button('ios-cell', null, 'pref-intro');
+      var intro = cell('button', 'pref-intro');
       intro.appendChild(tile(ctx.icon('play'), 'secondary'));
       intro.appendChild(cellMain(A.intro));
-      intro.appendChild(chev());
+      chev(intro);
       intro.addEventListener('click', function () {
         startRun(false);
       });
       item(il, intro);
       sc.appendChild(il);
       var ol = list();
-      var out = button('ios-cell mb-danger', A.out, 'sign-out');
+      var out = cell('button', 'sign-out', 'mb-danger');
+      out.textContent = A.out;
       out.setAttribute('aria-haspopup', 'dialog');
       out.addEventListener('click', function () {
         openAlert({ kind: 'signout' }, 'sign-out', 'out-cancel');
@@ -1485,14 +1557,14 @@
 
     function langPage() {
       var A = T.account;
-      var p = page('lang', { lead: [backKey(pop)], title: A.langTitle, titleId: 'mb-lang-title' });
+      var p = page('lang', { back: pop, title: A.langTitle, titleId: 'mb-lang-title' });
       var sc = p.scroll;
       var group = el('div', 'mb-gap-top');
       group.setAttribute('role', 'radiogroup');
       group.setAttribute('aria-labelledby', 'mb-lang-title');
-      var ul = list('ios-list--plain');
+      var ul = list(md ? null : 'ios-list--plain', md ? 'plain' : null);
       var keys = A.langs.map(function (l, i) {
-        var c = button('ios-cell', null, 'lang-' + i);
+        var c = cell('button', 'lang-' + i);
         c.appendChild(cellMain(l));
         if (S.prefs.lang === i) {
           var tick = el('span', 'mb-check');
@@ -1517,13 +1589,13 @@
       radios(keys, S.prefs.lang, pick, true);
       group.appendChild(ul);
       sc.appendChild(group);
-      sc.appendChild(el('p', 'ios-foot', A.langFoot));
+      sc.appendChild(el('p', C.foot, A.langFoot));
       return p.node;
     }
 
     function profilePage() {
       var R = T.profile;
-      var p = page('profile', { lead: [backKey(pop)], title: R.title });
+      var p = page('profile', { back: pop, title: R.title });
       var sc = p.scroll;
       var hero = el('div', 'mb-hero');
       hero.appendChild(avatar(myName().charAt(0)));
@@ -1532,8 +1604,8 @@
       mail.appendChild(el('bdi', null, T.account.profile[0]));
       hero.appendChild(mail);
       sc.appendChild(hero);
-      var ul = list('ios-list--plain');
-      var name = el('label', 'ios-cell mb-field');
+      var ul = list(md ? null : 'ios-list--plain', md ? 'plain' : null);
+      var name = cell('label', null, 'mb-field');
       name.appendChild(el('span', 'mb-field-label', R.fields[0]));
       var input = key(el('input', 'mb-input'), 'me-name');
       input.type = 'text';
@@ -1550,16 +1622,16 @@
         [R.fields[1], T.account.profile[0]],
         [R.fields[2], ctx.tel('0551234567')]
       ].forEach(function (r) {
-        var c = el('div', 'ios-cell');
+        var c = cell('div');
         c.appendChild(el('span', 'mb-field-label', r[0]));
-        var v = el('span', 'ios-cell-value');
+        var v = el('span', C.value);
         v.appendChild(typeof r[1] === 'string' ? el('bdi', null, r[1]) : r[1]);
         v.setAttribute('dir', 'ltr');
         c.appendChild(v);
         item(ul, c);
       });
       sc.appendChild(ul);
-      sc.appendChild(el('p', 'ios-foot', R.foot));
+      sc.appendChild(el('p', C.foot, R.foot));
       return p.node;
     }
 
@@ -1617,7 +1689,7 @@
         });
         foot.appendChild(dots);
         var last = S.slide === O.slides.length - 1;
-        var next = button('ios-btn ios-btn--wide', last ? O.start : O.next, 'ob-next');
+        var next = button(C.btn + ' ' + C.wide, last ? O.start : O.next, 'ob-next');
         next.addEventListener('click', function () {
           if (last) go({ flow: 1 }, { page: 'push', focus: 'ob-phone' });
           else go({ slide: S.slide + 1 }, { slide: true });
@@ -1632,13 +1704,13 @@
         );
         body.appendChild(el('h2', 'mb-run-title', P[0]));
         body.appendChild(el('p', 'mb-run-text', P[1]));
-        var lab = el('label', 'ios-caption mb-foot-gap', P[2]);
+        var lab = el('label', C.caption + ' mb-foot-gap', P[2]);
         lab.setAttribute('for', 'mb-ob-phone');
         body.appendChild(lab);
         var ul = list();
-        var cell = el('div', 'ios-cell mb-field');
-        cell.setAttribute('dir', 'ltr');
-        cell.appendChild(el('span', 'mb-prefix', '+966'));
+        var field = cell('div', null, 'mb-field');
+        field.setAttribute('dir', 'ltr');
+        field.appendChild(el('span', 'mb-prefix', '+966'));
         var num = key(el('input', 'mb-input'), 'ob-phone');
         num.id = 'mb-ob-phone';
         num.type = 'tel';
@@ -1651,7 +1723,7 @@
         if (wrong) {
           num.setAttribute('aria-invalid', 'true');
           num.setAttribute('aria-describedby', 'mb-ob-err');
-          cell.setAttribute('data-bad', 'true');
+          field.setAttribute('data-bad', 'true');
         }
         num.addEventListener('input', function () {
           var v = num.value.replace(/\D/g, '');
@@ -1663,21 +1735,21 @@
             sendCode();
           }
         });
-        cell.appendChild(num);
-        item(ul, cell);
+        field.appendChild(num);
+        item(ul, field);
         body.appendChild(ul);
         if (wrong) {
-          var err = el('p', 'ios-foot mb-error', P[4]);
+          var err = el('p', C.foot + ' mb-error', P[4]);
           err.id = 'mb-ob-err';
           body.appendChild(err);
         }
-        var send = button('ios-btn ios-btn--wide', P[5], 'ob-send');
+        var send = button(C.btn + ' ' + C.wide, P[5], 'ob-send');
         if (S.sending) busy(send, P[6]);
         send.addEventListener('click', sendCode);
         foot.appendChild(send);
         foot.appendChild(el('p', 'mb-terms', P[7]));
       } else if (step === 2) {
-        var C = O.code;
+        var CO = O.code;
         top.appendChild(
           backKey(function () {
             go(
@@ -1692,8 +1764,8 @@
             );
           }, 'ob-back')
         );
-        body.appendChild(el('h2', 'mb-run-title', C[0]));
-        var sent = el('p', 'mb-run-text', C[1] + ' ');
+        body.appendChild(el('h2', 'mb-run-title', CO[0]));
+        var sent = el('p', 'mb-run-text', CO[1] + ' ');
         sent.appendChild(ctx.tel(S.phone));
         body.appendChild(sent);
         var boxes = el('div', 'mb-code');
@@ -1705,7 +1777,7 @@
           c.maxLength = 1;
           c.value = d;
           c.autocomplete = 'one-time-code';
-          c.setAttribute('aria-label', C[2] + ' ' + ctx.num(i + 1) + ' ' + C[3] + ' ' + ctx.num(4));
+          c.setAttribute('aria-label', CO[2] + ' ' + ctx.num(i + 1) + ' ' + CO[3] + ' ' + ctx.num(4));
           if (d) c.setAttribute('data-filled', 'true');
           c.disabled = S.checking;
           c.addEventListener('input', function () {
@@ -1742,21 +1814,21 @@
           boxes.appendChild(c);
         });
         body.appendChild(boxes);
-        body.appendChild(el('p', 'mb-run-text mb-center', S.checking ? C[7] : C[4]));
+        body.appendChild(el('p', 'mb-run-text mb-center', S.checking ? CO[7] : CO[4]));
         if (S.wait > 0) {
           var w = el(
             'p',
             'mb-center',
-            C[5] + ' ' + ctx.num(0) + ':' + (S.wait < 10 ? ctx.num(0) : '') + ctx.num(S.wait)
+            CO[5] + ' ' + ctx.num(0) + ':' + (S.wait < 10 ? ctx.num(0) : '') + ctx.num(S.wait)
           );
           w.setAttribute('aria-live', 'polite');
           foot.appendChild(w);
         } else {
-          var again = button('ios-btn ios-btn--plain', C[6], 'ob-resend');
+          var again = button(C.btn + ' ' + C.text, CO[6], 'ob-resend');
           again.addEventListener('click', countdown);
           foot.appendChild(again);
         }
-        var change = button('ios-btn ios-btn--plain', C[8], 'ob-change');
+        var change = button(C.btn + ' ' + C.text, CO[8], 'ob-change');
         change.addEventListener('click', function () {
           go(
             function (s) {
@@ -1780,7 +1852,7 @@
         body.appendChild(mark);
         body.appendChild(el('h2', 'mb-run-title mb-center', W[0]));
         body.appendChild(el('p', 'mb-run-text mb-center', W[1]));
-        var goKey = button('ios-btn ios-btn--wide', W[2], 'ob-start');
+        var goKey = button(C.btn + ' ' + C.wide, W[2], 'ob-start');
         goKey.addEventListener('click', function () {
           go(
             function (s) {
@@ -1794,7 +1866,7 @@
           );
         });
         foot.appendChild(goKey);
-        var restart = button('ios-btn ios-btn--plain', W[3], 'ob-restart');
+        var restart = button(C.btn + ' ' + C.text, W[3], 'ob-restart');
         restart.addEventListener('click', function () {
           go(resetRun, { page: 'fade', focus: 'ob-next' });
         });
@@ -1837,9 +1909,69 @@
 
     /* ---------- the overlays ---------- */
 
+    // A task's actions: iOS's action sheet (its own scrim, a group of keys and «Cancel»), Material's bottom sheet with
+    // a list. → the nodes to put on the screen
     function actionSheet() {
       var t = task(S.sheet.id);
       if (!t) return null;
+      var later = listOf(t) === 0;
+      var labels = [T.actions[0], T.actions[later ? 1 : 2], T.actions[3]];
+      function act(i) {
+        if (i === 0)
+          go(
+            function (s) {
+              s.draft = {
+                title: titleOf(t),
+                pri: priOf(t),
+                date: t.date !== undefined ? t.date : listOf(t) === 0 ? 0 : 1,
+                remind: true,
+                tried: false,
+                edit: t.id
+              };
+              s.sheet = { kind: 'add' };
+            },
+            { sheet: true, focus: 'draft-title' }
+          );
+        else if (i === 1) moveTask(t);
+        else
+          go(
+            function (s) {
+              s.sheet = null;
+              s.alert = { kind: 'delete', id: t.id };
+            },
+            { alert: true, focus: 'confirm-cancel' }
+          );
+      }
+      if (md) {
+        var rows = kit.list(
+          labels.map(function (label, i) {
+            return {
+              title: label,
+              icon: [glyph('notes', 'settings'), ctx.icon('arrow'), glyph('trash', 'close')][i],
+              k: 'act-' + i,
+              run: function () {
+                act(i);
+              }
+            };
+          }),
+          { style: 'plain', k: 'act' }
+        );
+        rows.querySelector('[data-k="act-2"]').setAttribute('data-danger', 'true');
+        return [
+          kit.sheet(rows, {
+            title: titleOf(t),
+            k: 'act',
+            kind: 'half',
+            closeK: 'act-cancel',
+            closeLabel: T.actions[4],
+            onClose: closeSheet
+          })
+        ];
+      }
+      var dim = el('div', 'ios-dim');
+      dim.setAttribute('aria-hidden', 'true');
+      if (fx.sheet) dim.setAttribute('data-enter', 'true');
+      dim.addEventListener('click', closeSheet);
       var box = el('div', 'mb-actions');
       box.setAttribute('role', 'dialog');
       box.setAttribute('aria-modal', 'true');
@@ -1849,35 +1981,11 @@
       var head = el('p', 'mb-actions-title', titleOf(t));
       head.id = 'mb-sheet-title';
       g.appendChild(head);
-      var later = listOf(t) === 0;
-      [T.actions[0], T.actions[later ? 1 : 2], T.actions[3]].forEach(function (label, i) {
+      labels.forEach(function (label, i) {
         var b = button('mb-action', label, 'act-' + i);
         if (i === 2) b.setAttribute('data-danger', 'true');
         b.addEventListener('click', function () {
-          if (i === 0)
-            go(
-              function (s) {
-                s.draft = {
-                  title: titleOf(t),
-                  pri: priOf(t),
-                  date: t.date !== undefined ? t.date : listOf(t) === 0 ? 0 : 1,
-                  remind: true,
-                  tried: false,
-                  edit: t.id
-                };
-                s.sheet = { kind: 'add' };
-              },
-              { sheet: true, focus: 'draft-title' }
-            );
-          else if (i === 1) moveTask(t);
-          else
-            go(
-              function (s) {
-                s.sheet = null;
-                s.alert = { kind: 'delete', id: t.id };
-              },
-              { alert: true, focus: 'confirm-cancel' }
-            );
+          act(i);
         });
         g.appendChild(b);
       });
@@ -1887,38 +1995,20 @@
       cancel.addEventListener('click', closeSheet);
       cg.appendChild(cancel);
       box.appendChild(cg);
-      return box;
+      return [dim, box];
     }
 
     function addSheet() {
       var F = T.form;
       var D = S.draft;
       var editing = !!D.edit;
-      var box = el('div', 'ios-sheet');
-      box.setAttribute('role', 'dialog');
-      box.setAttribute('aria-modal', 'true');
-      box.setAttribute('aria-labelledby', 'mb-sheet-title');
-      if (fx.sheet) box.setAttribute('data-enter', 'true');
-      var grab = el('div', 'ios-grabber');
-      grab.setAttribute('aria-hidden', 'true');
-      box.appendChild(grab);
-      var head = el('div', 'ios-sheet-head');
-      head.appendChild(round(ctx.icon('close'), F.cancel, 'draft-cancel', closeSheet));
-      var h = el('h3', null, F.title[editing ? 1 : 0]);
-      h.id = 'mb-sheet-title';
-      head.appendChild(h);
-      var ok = round(ctx.icon('check'), F.save[editing ? 1 : 0], 'draft-save', save);
-      ok.classList.add('mb-confirm');
-      head.appendChild(ok);
-      box.appendChild(head);
-      var body = el('div', 'ios-sheet-body');
-      body.setAttribute('data-scroll', 'sheet');
+      var body = el('div', 'mb-fields');
 
-      var lab = el('label', 'ios-caption', F.name);
+      var lab = el('label', C.caption, F.name);
       lab.setAttribute('for', 'mb-draft-title');
       body.appendChild(lab);
       var nl = list();
-      var cell = el('div', 'ios-cell mb-field');
+      var field = cell('div', null, 'mb-field');
       var input = key(el('input', 'mb-input'), 'draft-title');
       input.id = 'mb-draft-title';
       input.type = 'text';
@@ -1930,7 +2020,7 @@
       if (bad) {
         input.setAttribute('aria-invalid', 'true');
         input.setAttribute('aria-describedby', 'mb-draft-err');
-        cell.setAttribute('data-bad', 'true');
+        field.setAttribute('data-bad', 'true');
       }
       input.addEventListener('input', function () {
         var v = input.value;
@@ -1950,22 +2040,24 @@
           save();
         }
       });
-      cell.appendChild(input);
-      item(nl, cell);
+      field.appendChild(input);
+      item(nl, field);
       body.appendChild(nl);
       if (bad) {
-        var err = el('p', 'ios-foot mb-error', F.error);
+        var err = el('p', C.foot + ' mb-error', F.error);
         err.id = 'mb-draft-err';
         body.appendChild(err);
       }
       function choices(labelText, items, current, prefix, setTo) {
         var l = caption(labelText, 'mb-' + prefix + '-label');
         body.appendChild(l);
-        var seg = el('div', 'ios-seg');
+        var seg = el('div', C.seg);
         seg.setAttribute('role', 'radiogroup');
         seg.setAttribute('aria-labelledby', l.id);
         var keys = items.map(function (it, i) {
-          var b = button(null, it, prefix + '-' + i);
+          var b = button(null, null, prefix + '-' + i);
+          if (md) b.appendChild(glyph('check', 'check'));
+          b.appendChild(el('span', null, it));
           b.addEventListener('click', function () {
             pick(i);
           });
@@ -1973,6 +2065,7 @@
           return b;
         });
         function pick(i, moved) {
+          if (i !== current) kit.haptic('selection', prefix + '-' + i);
           go(
             function (s) {
               setTo(s, i);
@@ -1999,11 +2092,21 @@
         })
       );
       body.appendChild(rl);
-      box.appendChild(body);
+      var sheet = kit.sheet(body, {
+        title: F.title[editing ? 1 : 0],
+        k: 'draft',
+        closeK: 'draft-cancel',
+        closeLabel: F.cancel,
+        onClose: closeSheet,
+        actions: [{ label: F.save[editing ? 1 : 0], icon: 'check', k: 'draft-save', run: save }]
+      });
+      sheet.querySelector('[data-k="draft-save"]').classList.add('mb-confirm');
+      return [entering(sheet, fx.sheet)];
 
       function save() {
         var name = (S.draft.title || '').trim();
         if (!name) {
+          kit.haptic('warning', 'draft-save');
           go(
             function (s) {
               s.draft.tried = true;
@@ -2050,7 +2153,14 @@
           { focus: S.ret }
         );
       }
-      return box;
+    }
+    // An overlay from the kit (its scrim and its sheet or dialog) plays its entrance only when it opens.
+    function entering(overlay, on) {
+      if (on)
+        Array.prototype.forEach.call(overlay.children, function (n) {
+          n.setAttribute('data-enter', 'true');
+        });
+      return overlay;
     }
 
     function alertBox() {
@@ -2058,33 +2168,39 @@
       var out = a.kind === 'signout';
       if (!out && !task(a.id)) return null;
       var words = out ? T.account.outAlert : T.confirm;
-      var box = el('div', 'ios-alert');
-      box.setAttribute('role', 'alertdialog');
-      box.setAttribute('aria-modal', 'true');
-      box.setAttribute('aria-labelledby', 'mb-alert-title');
-      box.setAttribute('aria-describedby', 'mb-alert-text');
-      if (fx.alert) box.setAttribute('data-enter', 'true');
-      var h = el('h3', null, words[0]);
-      h.id = 'mb-alert-title';
-      box.appendChild(h);
-      var p = el('p', null, words[1]);
-      p.id = 'mb-alert-text';
-      box.appendChild(p);
-      var keys = el('div', 'ios-alert-actions');
-      var cancel = button('ios-btn mb-gray', words[3], out ? 'out-cancel' : 'confirm-cancel');
-      cancel.addEventListener('click', closeAlert);
-      keys.appendChild(cancel);
-      var yes = button('ios-btn ios-btn--danger', words[2], out ? 'out-confirm' : 'confirm-delete');
-      yes.addEventListener('click', function () {
-        if (out) startRun(true);
-        else removeTask(a.id);
-      });
-      keys.appendChild(yes);
-      box.appendChild(keys);
-      return box;
+      // iOS's alert or Material's dialog (the kit's), with its scrim.
+      return entering(
+        kit.alert(
+          words[0],
+          words[1],
+          [
+            { label: words[3], tone: 'cancel', k: out ? 'out-cancel' : 'confirm-cancel', run: closeAlert },
+            {
+              label: words[2],
+              tone: 'danger',
+              k: out ? 'out-confirm' : 'confirm-delete',
+              run: function () {
+                kit.haptic('warning');
+                if (out) startRun(true);
+                else removeTask(a.id);
+              }
+            }
+          ],
+          { k: 'mb-alert', onClose: closeAlert }
+        ),
+        fx.alert
+      );
     }
 
+    // What was done, said once: iOS's banner at the top (with «Undo» where it applies), Material's snackbar.
     function bannerNode() {
+      var said = T.banner[S.bannerKind] || '';
+      if (md) {
+        var snack = kit.toast(said, S.undo ? { action: { label: T.undo, k: 'undo', run: undo } } : {});
+        if (fx.banner) snack.setAttribute('data-enter', 'true');
+        else if (S.bannerOut) snack.setAttribute('data-leave', 'true');
+        return snack;
+      }
       var b = el('div', 'ios-banner');
       b.setAttribute('role', 'status');
       if (fx.banner) b.setAttribute('data-enter', 'true');
@@ -2098,7 +2214,7 @@
       head.appendChild(el('strong', null, T.app));
       head.appendChild(el('span', null, T.now));
       words.appendChild(head);
-      words.appendChild(el('span', null, T.banner[S.bannerKind] || ''));
+      words.appendChild(el('span', null, said));
       b.appendChild(words);
       if (S.undo) {
         var u = button('mb-undo', T.undo, 'undo');
@@ -2108,24 +2224,31 @@
       return b;
     }
 
+    // The shell's navigation: iOS's floating tab bar, Material's navigation bar (with the floating «Add a task»), a
+    // drawer opened from the header, or tabs under it. The count of unread alerts sits on the Alerts tab.
     function tabBar() {
       var unread = unreadCount();
-      var nav = el('nav', 'ios-tabbar sc-tabs');
-      nav.setAttribute('aria-label', T.app);
-      T.tabs.forEach(function (label, i) {
-        var b = button('ios-tab', null, 'tab-' + i);
-        var ic = el('span', 'mb-tab-icon');
-        ic.appendChild(ctx.icon(TAB_ICONS[i]));
-        if (i === 2 && unread && S.prefs.badge) ic.appendChild(el('b', 'mb-badge', ctx.num(unread)));
-        b.appendChild(ic);
-        b.appendChild(el('span', null, label));
-        if (i === S.tab) b.setAttribute('aria-current', 'page');
-        b.addEventListener('click', function () {
+      return kit.nav(
+        T.tabs.map(function (label, i) {
+          return { label: label, icon: TAB_ICONS[i], k: 'tab-' + i, badge: i === 2 && S.prefs.badge ? unread : 0 };
+        }),
+        S.tab,
+        function (i) {
           switchTab(i);
-        });
-        nav.appendChild(b);
-      });
-      return nav;
+        },
+        {
+          label: T.app,
+          title: T.app,
+          fab: {
+            label: T.add,
+            icon: 'plus',
+            k: 'add',
+            run: function (e) {
+              openAdd(e);
+            }
+          }
+        }
+      );
     }
 
     /* ---------- the screen ---------- */
@@ -2151,7 +2274,7 @@
       });
     }
 
-    var screen = el('div', 'ios-screen mb-screen' + (S.flow === null ? ' ios-grouped' : ''));
+    var screen = kit.screen({ grouped: S.flow === null, className: 'mb-screen' });
     var cur = build(here());
     if (!cur) {
       S.stack = [];
@@ -2183,32 +2306,20 @@
     if (leave && fx.page === 'pop') screen.appendChild(leave);
     if (S.flow === null) screen.appendChild(tabBar());
 
-    if (S.sheet && S.flow === null) {
-      var sheet = S.sheet.kind === 'actions' ? actionSheet() : addSheet();
-      if (sheet) {
-        var dim = el('div', 'ios-dim');
-        dim.setAttribute('aria-hidden', 'true');
-        if (fx.sheet) dim.setAttribute('data-enter', 'true');
-        dim.addEventListener('click', closeSheet);
-        screen.appendChild(dim);
-        screen.appendChild(sheet);
-      }
-    }
+    if (S.sheet && S.flow === null)
+      ((S.sheet.kind === 'actions' ? actionSheet() : addSheet()) || []).forEach(function (n) {
+        screen.appendChild(n);
+      });
     if (S.alert) {
       var box = alertBox();
-      if (box) {
-        var veil = el('div', 'ios-dim');
-        veil.setAttribute('aria-hidden', 'true');
-        if (fx.alert) veil.setAttribute('data-enter', 'true');
-        screen.appendChild(veil);
-        screen.appendChild(box);
-      }
+      if (box) screen.appendChild(box);
     }
     if (S.banner) screen.appendChild(bannerNode());
 
-    // Esc closes the top overlay (the alert, the sheet, a row's actions); the engine keeps it otherwise.
+    // Esc closes the top overlay (the alert, the sheet, a row's actions); the engine keeps it otherwise. The kit's
+    // sheets and dialogs close themselves.
     screen.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape') return;
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
       if (S.alert) closeAlert();
       else if (S.sheet) closeSheet();
       else if (S.swipe) go({ swipe: 0 }, { focus: 'more-' + S.swipe });
@@ -2216,7 +2327,7 @@
       e.preventDefault();
     });
 
-    var out = ctx.phone({ screen: screen, label: T.app });
+    var out = kit.frame({ screen: screen, label: T.app });
 
     // Once the drawing is on screen: a page that comes back shows where it was left, the focus moves, the
     // progress bar grows from where it was.

@@ -103,6 +103,28 @@ test('the device frames: text in both languages with the same shape, text-only D
   );
 });
 
+// The app kit's tonal colors (app-kit.js, tones()), set on every app screen.
+const KIT_TONES = new Set(
+  [
+    'pc',
+    'on-pc',
+    'sc',
+    'on-sc',
+    's0',
+    's1',
+    's2',
+    's3',
+    's4',
+    'on-s',
+    'on-sv',
+    'outline',
+    'outline-v',
+    'inv',
+    'on-inv',
+    'inv-p',
+    'p-text'
+  ].map((n) => '--md-' + n)
+);
 for (const name of SCENES) {
   test(`the ${name} scene has the same sample text structure in Arabic and English, text-only DOM, logical CSS`, () => {
     const file = path.join(__dirname, '..', `picker/scenes/${SCENE_FILE[name]}.js`);
@@ -146,7 +168,9 @@ for (const name of SCENES) {
         .concat([1, 2, 3, 4, 5].map((i) => '--color-chart-seq-' + i))
         .concat(['low', 'mid', 'high'].map((k) => '--color-chart-div-' + k))
     );
-    for (const m of scene.css.matchAll(/var\((--[a-z0-9-]+)\)/g)) assert.ok(known.has(m[1]), `${name}: ${m[1]}`);
+    // The phone examples on the app kit (add-ons batch 6, part C) also read the kit's tonal colors (--md-*).
+    for (const m of scene.css.matchAll(/var\((--[a-z0-9-]+)\)/g))
+      assert.ok(known.has(m[1]) || KIT_TONES.has(m[1]), `${name}: ${m[1]}`);
   });
 }
 
@@ -1179,6 +1203,101 @@ test('the app kit part B: a live activity is the Dynamic Island on iPhone and an
     assert.deepEqual(p.shadeKey[0], 'true');
     assert.equal(p.shade, 'dialog');
     assert.deepEqual(p.note, ['true', '50', 1]);
+  } finally {
+    await c.close();
+  }
+});
+
+// Part C (the phone examples on the kit): the blocks' classes by role, the round key, an empty list in the shell's
+// style, a header with the scene's own keys, a sheet's own close key, a banner with the scene's own icon.
+const PARTC_PROBE = `(function () {
+  var H = window.Hawiya;
+  H.scenes.partcprobe = {
+    css: '',
+    device: 'phone',
+    render: function (ctx) {
+      var a = ctx.app;
+      var mine = ctx.el('span', 'mine');
+      var header = a.header('Title', { lead: [ctx.el('b', 'lead-node')], trail: [ctx.el('i', 'trail-node')],
+        back: function () {}, backK: 'back', backIcon: mine, titleId: 'my-title', actions: [{ label: 'Add', icon: 'plus', k: 'add' }] });
+      var sheet = a.sheet([ctx.el('p', null, 'In')], { title: 'S', k: 'sh', closeK: 'sh-cancel', closeLabel: 'Cancel' });
+      var toast = a.toast('Saved', { icon: ctx.el('span', 'my-icon') });
+      var round = a.round('Bell', 'bell', null, { k: 'bell' });
+      var screen = a.screen({});
+      screen.appendChild(header);
+      var frame = a.frame({ screen: screen, label: 'P' });
+      var side = header.firstChild;
+      window.__partc = {
+        md: a.md,
+        cls: a.cls,
+        round: [round.className, round.getAttribute('aria-label'), round.getAttribute('data-k')],
+        ul: [a.ul({}).className, a.ul({}).getAttribute('data-style'), a.ul({ style: 'plain', className: 'x' }).className],
+        lead: [].map.call(side.children, function (n) { return n.getAttribute('data-k') || n.className; }),
+        back: !!side.querySelector('[data-k="back"] .mine'),
+        trail: [].map.call(header.lastChild.children, function (n) { return n.getAttribute('data-k') || n.className; }),
+        titleId: header.querySelector('h1').id,
+        close: [!!sheet.querySelector('[data-k="sh-cancel"]'), (sheet.querySelector('[data-k="sh-cancel"]') || {}).getAttribute ? sheet.querySelector('[data-k="sh-cancel"]').getAttribute('aria-label') : null, !!sheet.querySelector('[data-k="sh-close"]')],
+        toastIcon: [!!toast.querySelector('.my-icon'), !!toast.querySelector('.app-icon')]
+      };
+      return frame;
+    }
+  };
+})();`;
+
+test('the app kit part C: classes by role, the round key, an empty list, a header and sheet with the scene’s keys', async (t) => {
+  const c = await launch();
+  if (!c) return t.skip('Chrome not installed');
+  try {
+    await c.open(pathToFileURL(path.join(__dirname, '..', 'picker', 'index.html')).href + '?welcome');
+    for (let i = 0; i < 100 && !(await c.eval('!!(window.Hawiya && window.Hawiya.state && window.Hawiya.appKit)')); i++)
+      await new Promise((r) => setTimeout(r, 50));
+    await c.eval(PARTC_PROBE);
+    const own = (shell) => {
+      const r = DATA.identities.find((i) => i.id === 'calm-corporate');
+      const selections = {};
+      for (const e of resolve.ELEMENTS) selections[e] = { template: r.templates[e] };
+      selections['mobile-shell'] = { template: shell };
+      return resolve.resolve({ name: r.name.ar, selections }, DATA);
+    };
+    const probe = (id) =>
+      c
+        .eval(
+          `(function () {
+        window.Hawiya.preview.sceneNodes(${JSON.stringify(id)}, 'en', 'light', 'partcprobe', false);
+        return JSON.stringify(window.__partc);
+      })()`
+        )
+        .then(JSON.parse);
+    let p = await probe(own('shell-ios'));
+    assert.equal(p.md, false);
+    assert.equal(p.cls.cell, 'ios-cell');
+    assert.equal(p.cls.chev, 'ios-chev');
+    assert.equal(p.cls.btn + ' ' + p.cls.wide, 'ios-btn ios-btn--wide');
+    assert.deepEqual(p.round, ['ios-round', 'Bell', 'bell']);
+    assert.deepEqual(p.ul, ['ios-list app-list', 'inset', 'ios-list app-list app-list--plain x']);
+    assert.deepEqual(p.lead, ['back', 'lead-node']);
+    assert.equal(p.back, true);
+    assert.deepEqual(p.trail, ['trail-node', 'add']);
+    assert.equal(p.titleId, 'my-title');
+    assert.deepEqual(p.close, [true, 'Cancel', false]);
+    assert.deepEqual(p.toastIcon, [true, false]);
+    // Every role has a class on both platforms (but the chevron, which Material's rows do not have).
+    const ios = p.cls;
+    p = await probe(own('shell-android'));
+    assert.equal(p.md, true);
+    assert.deepEqual(Object.keys(p.cls), Object.keys(ios));
+    for (const [k, v] of Object.entries(p.cls)) {
+      if (k === 'chev') assert.equal(v, null);
+      else assert.match(v, /^md-/, k);
+    }
+    assert.deepEqual(p.round, ['md-icon-btn', 'Bell', 'bell']);
+    assert.deepEqual(p.ul, ['md-list app-list', 'plain', 'md-list app-list x']);
+    assert.deepEqual(p.close, [true, 'Cancel', false]);
+    // Material's snackbar has no icon.
+    assert.deepEqual(p.toastIcon, [false, false]);
+    p = await probe(own('shell-unified'));
+    assert.equal(p.md, true);
+    assert.deepEqual(p.ul.slice(0, 2), ['md-list app-list', 'cards']);
   } finally {
     await c.close();
   }
