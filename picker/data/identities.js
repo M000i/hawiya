@@ -54,7 +54,10 @@
       "account": "account-card",
       "chart-colors": "chart-brand",
       "charts": "charts-technical",
-      "kpi": "kpi-split"
+      "kpi": "kpi-split",
+      "header": "header-transparent",
+      "footer": "footer-dark",
+      "site-extras": "extras-campaign"
     }
   },
   {
@@ -99,7 +102,10 @@
       "account": "account-card",
       "chart-colors": "chart-desert",
       "charts": "charts-clean",
-      "kpi": "kpi-plain"
+      "kpi": "kpi-plain",
+      "header": "header-centered",
+      "footer": "footer-brand",
+      "site-extras": "extras-company"
     }
   },
   {
@@ -145,7 +151,10 @@
       "account": "account-card",
       "chart-colors": "chart-desert",
       "charts": "charts-clean",
-      "kpi": "kpi-plain"
+      "kpi": "kpi-plain",
+      "header": "header-centered",
+      "footer": "footer-contact",
+      "site-extras": "extras-company"
     }
   },
   {
@@ -188,7 +197,10 @@
       "account": "account-card",
       "chart-colors": "chart-vivid",
       "charts": "charts-bold",
-      "kpi": "kpi-plain"
+      "kpi": "kpi-plain",
+      "header": "header-minimal",
+      "footer": "footer-brand",
+      "site-extras": "extras-campaign"
     }
   },
   {
@@ -233,7 +245,10 @@
       "account": "account-card",
       "chart-colors": "chart-vivid",
       "charts": "charts-soft",
-      "kpi": "kpi-icon"
+      "kpi": "kpi-icon",
+      "header": "header-pill",
+      "footer": "footer-columns",
+      "site-extras": "extras-company"
     }
   },
   {
@@ -278,7 +293,10 @@
       "account": "account-card",
       "chart-colors": "chart-brand",
       "charts": "charts-bold",
-      "kpi": "kpi-outline"
+      "kpi": "kpi-outline",
+      "header": "header-underline",
+      "footer": "footer-brand",
+      "site-extras": "extras-campaign"
     }
   },
   {
@@ -322,7 +340,10 @@
       "account": "account-card",
       "chart-colors": "chart-vivid",
       "charts": "charts-bold",
-      "kpi": "kpi-row"
+      "kpi": "kpi-row",
+      "header": "header-search",
+      "footer": "footer-trust",
+      "site-extras": "extras-saudi-store"
     }
   },
   {
@@ -369,7 +390,10 @@
       "account": "account-card",
       "chart-colors": "chart-calm",
       "charts": "charts-clean",
-      "kpi": "kpi-edge"
+      "kpi": "kpi-edge",
+      "header": "header-classic",
+      "footer": "footer-columns",
+      "site-extras": "extras-simple"
     }
   },
   {
@@ -413,7 +437,10 @@
       "account": "account-card",
       "chart-colors": "chart-vivid",
       "charts": "charts-soft",
-      "kpi": "kpi-icon"
+      "kpi": "kpi-icon",
+      "header": "header-pill",
+      "footer": "footer-brand",
+      "site-extras": "extras-campaign"
     }
   },
   {
@@ -460,7 +487,10 @@
       "account": "account-card",
       "chart-colors": "chart-desert",
       "charts": "charts-clean",
-      "kpi": "kpi-plain"
+      "kpi": "kpi-plain",
+      "header": "header-centered",
+      "footer": "footer-newsletter",
+      "site-extras": "extras-simple"
     }
   },
   {
@@ -504,7 +534,10 @@
       "account": "account-card",
       "chart-colors": "chart-okabe-ito",
       "charts": "charts-clean",
-      "kpi": "kpi-plain"
+      "kpi": "kpi-plain",
+      "header": "header-underline",
+      "footer": "footer-contact",
+      "site-extras": "extras-company"
     }
   },
   {
@@ -549,7 +582,10 @@
       "account": "account-card",
       "chart-colors": "chart-calm",
       "charts": "charts-clean",
-      "kpi": "kpi-soft"
+      "kpi": "kpi-soft",
+      "header": "header-floating",
+      "footer": "footer-contact",
+      "site-extras": "extras-company"
     }
   },
   {
@@ -594,7 +630,10 @@
       "account": "account-card",
       "chart-colors": "chart-brand",
       "charts": "charts-clean",
-      "kpi": "kpi-plain"
+      "kpi": "kpi-plain",
+      "header": "header-search",
+      "footer": "footer-trust",
+      "site-extras": "extras-saudi-store"
     }
   },
   {
@@ -639,7 +678,10 @@
       "account": "account-card",
       "chart-colors": "chart-desert",
       "charts": "charts-clean",
-      "kpi": "kpi-plain"
+      "kpi": "kpi-plain",
+      "header": "header-centered",
+      "footer": "footer-contact",
+      "site-extras": "extras-company"
     }
   },
   {
@@ -682,7 +724,10 @@
       "account": "account-card",
       "chart-colors": "chart-okabe-ito",
       "charts": "charts-minimal",
-      "kpi": "kpi-big"
+      "kpi": "kpi-big",
+      "header": "header-underline",
+      "footer": "footer-newsletter",
+      "site-extras": "extras-simple"
     }
   },
   {
@@ -726,7 +771,10 @@
       "account": "account-card",
       "chart-colors": "chart-brand",
       "charts": "charts-technical",
-      "kpi": "kpi-row"
+      "kpi": "kpi-row",
+      "header": "header-classic",
+      "footer": "footer-dark",
+      "site-extras": "extras-simple"
     }
   },
   {
@@ -770,7 +818,10 @@
       "account": "account-card",
       "chart-colors": "chart-desert",
       "charts": "charts-clean",
-      "kpi": "kpi-plain"
+      "kpi": "kpi-plain",
+      "header": "header-transparent",
+      "footer": "footer-contact",
+      "site-extras": "extras-company"
     }
   },
   {
@@ -815,7 +866,10 @@
       "account": "account-card",
       "chart-colors": "chart-brand",
       "charts": "charts-technical",
-      "kpi": "kpi-outline"
+      "kpi": "kpi-outline",
+      "header": "header-minimal",
+      "footer": "footer-line",
+      "site-extras": "extras-simple"
     }
   },
   {
@@ -861,7 +915,10 @@
       "account": "account-card",
       "chart-colors": "chart-desert",
       "charts": "charts-clean",
-      "kpi": "kpi-plain"
+      "kpi": "kpi-plain",
+      "header": "header-floating",
+      "footer": "footer-newsletter",
+      "site-extras": "extras-company"
     }
   },
   {
@@ -906,7 +963,10 @@
       "account": "account-card",
       "chart-colors": "chart-brand",
       "charts": "charts-minimal",
-      "kpi": "kpi-big"
+      "kpi": "kpi-big",
+      "header": "header-underline",
+      "footer": "footer-newsletter",
+      "site-extras": "extras-simple"
     }
   },
   {
@@ -951,7 +1011,10 @@
       "account": "account-card",
       "chart-colors": "chart-vivid",
       "charts": "charts-bold",
-      "kpi": "kpi-icon"
+      "kpi": "kpi-icon",
+      "header": "header-pill",
+      "footer": "footer-trust",
+      "site-extras": "extras-saudi-store"
     }
   },
   {
@@ -996,7 +1059,10 @@
       "account": "account-card",
       "chart-colors": "chart-brand",
       "charts": "charts-technical",
-      "kpi": "kpi-split"
+      "kpi": "kpi-split",
+      "header": "header-floating",
+      "footer": "footer-trust",
+      "site-extras": "extras-company"
     }
   },
   {
@@ -1041,7 +1107,10 @@
       "account": "account-card",
       "chart-colors": "chart-brand",
       "charts": "charts-clean",
-      "kpi": "kpi-plain"
+      "kpi": "kpi-plain",
+      "header": "header-search",
+      "footer": "footer-trust",
+      "site-extras": "extras-saudi-store"
     }
   },
   {
@@ -1085,7 +1154,10 @@
       "account": "account-card",
       "chart-colors": "chart-brand",
       "charts": "charts-soft",
-      "kpi": "kpi-icon"
+      "kpi": "kpi-icon",
+      "header": "header-pill",
+      "footer": "footer-columns",
+      "site-extras": "extras-company"
     }
   },
   {
@@ -1131,7 +1203,10 @@
       "account": "account-phone",
       "chart-colors": "chart-okabe-ito",
       "charts": "charts-clean",
-      "kpi": "kpi-edge"
+      "kpi": "kpi-edge",
+      "header": "header-classic",
+      "footer": "footer-contact",
+      "site-extras": "extras-company"
     }
   },
   {
@@ -1176,7 +1251,10 @@
       "account": "account-card",
       "chart-colors": "chart-brand",
       "charts": "charts-clean",
-      "kpi": "kpi-plain"
+      "kpi": "kpi-plain",
+      "header": "header-floating",
+      "footer": "footer-newsletter",
+      "site-extras": "extras-company"
     }
   },
   {
@@ -1221,7 +1299,10 @@
       "account": "account-card",
       "chart-colors": "chart-calm",
       "charts": "charts-clean",
-      "kpi": "kpi-edge"
+      "kpi": "kpi-edge",
+      "header": "header-underline",
+      "footer": "footer-trust",
+      "site-extras": "extras-company"
     }
   },
   {
@@ -1265,7 +1346,10 @@
       "account": "account-card",
       "chart-colors": "chart-brand",
       "charts": "charts-minimal",
-      "kpi": "kpi-big"
+      "kpi": "kpi-big",
+      "header": "header-minimal",
+      "footer": "footer-newsletter",
+      "site-extras": "extras-simple"
     }
   },
   {
@@ -1308,7 +1392,10 @@
       "account": "account-card",
       "chart-colors": "chart-calm",
       "charts": "charts-clean",
-      "kpi": "kpi-edge"
+      "kpi": "kpi-edge",
+      "header": "header-centered",
+      "footer": "footer-contact",
+      "site-extras": "extras-company"
     }
   },
   {
@@ -1354,7 +1441,10 @@
       "account": "account-card",
       "chart-colors": "chart-brand",
       "charts": "charts-minimal",
-      "kpi": "kpi-big"
+      "kpi": "kpi-big",
+      "header": "header-transparent",
+      "footer": "footer-dark",
+      "site-extras": "extras-simple"
     }
   },
   {
@@ -1398,7 +1488,10 @@
       "account": "account-phone",
       "chart-colors": "chart-okabe-ito",
       "charts": "charts-clean",
-      "kpi": "kpi-edge"
+      "kpi": "kpi-edge",
+      "header": "header-classic",
+      "footer": "footer-contact",
+      "site-extras": "extras-company"
     }
   },
   {
@@ -1443,7 +1536,10 @@
       "account": "account-card",
       "chart-colors": "chart-brand",
       "charts": "charts-minimal",
-      "kpi": "kpi-big"
+      "kpi": "kpi-big",
+      "header": "header-minimal",
+      "footer": "footer-line",
+      "site-extras": "extras-simple"
     }
   },
   {
@@ -1488,7 +1584,10 @@
       "account": "account-phone",
       "chart-colors": "chart-okabe-ito",
       "charts": "charts-clean",
-      "kpi": "kpi-edge"
+      "kpi": "kpi-edge",
+      "header": "header-search",
+      "footer": "footer-contact",
+      "site-extras": "extras-company"
     }
   },
   {
@@ -1532,7 +1631,10 @@
       "account": "account-card",
       "chart-colors": "chart-red-sea",
       "charts": "charts-clean",
-      "kpi": "kpi-plain"
+      "kpi": "kpi-plain",
+      "header": "header-transparent",
+      "footer": "footer-dark",
+      "site-extras": "extras-company"
     }
   },
   {
@@ -1576,7 +1678,10 @@
       "account": "account-card",
       "chart-colors": "chart-brand",
       "charts": "charts-soft",
-      "kpi": "kpi-soft"
+      "kpi": "kpi-soft",
+      "header": "header-pill",
+      "footer": "footer-newsletter",
+      "site-extras": "extras-saudi-store"
     }
   },
   {
@@ -1622,7 +1727,10 @@
       "account": "account-card",
       "chart-colors": "chart-vivid",
       "charts": "charts-soft",
-      "kpi": "kpi-icon"
+      "kpi": "kpi-icon",
+      "header": "header-pill",
+      "footer": "footer-brand",
+      "site-extras": "extras-campaign"
     }
   },
   {
@@ -1667,7 +1775,10 @@
       "account": "account-card",
       "chart-colors": "chart-red-sea",
       "charts": "charts-clean",
-      "kpi": "kpi-plain"
+      "kpi": "kpi-plain",
+      "header": "header-transparent",
+      "footer": "footer-dark",
+      "site-extras": "extras-campaign"
     }
   },
   {
@@ -1711,7 +1822,10 @@
       "account": "account-card",
       "chart-colors": "chart-brand",
       "charts": "charts-minimal",
-      "kpi": "kpi-soft"
+      "kpi": "kpi-soft",
+      "header": "header-centered",
+      "footer": "footer-newsletter",
+      "site-extras": "extras-saudi-store"
     }
   },
   {
@@ -1756,7 +1870,10 @@
       "account": "account-card",
       "chart-colors": "chart-brand",
       "charts": "charts-clean",
-      "kpi": "kpi-split"
+      "kpi": "kpi-split",
+      "header": "header-floating",
+      "footer": "footer-columns",
+      "site-extras": "extras-campaign"
     }
   },
   {
@@ -1803,7 +1920,10 @@
       "account": "account-card",
       "chart-colors": "chart-brand",
       "charts": "charts-minimal",
-      "kpi": "kpi-outline"
+      "kpi": "kpi-outline",
+      "header": "header-classic",
+      "footer": "footer-line",
+      "site-extras": "extras-simple"
     }
   },
   {
@@ -1848,7 +1968,10 @@
       "account": "account-card",
       "chart-colors": "chart-calm",
       "charts": "charts-technical",
-      "kpi": "kpi-row"
+      "kpi": "kpi-row",
+      "header": "header-classic",
+      "footer": "footer-trust",
+      "site-extras": "extras-simple"
     }
   },
   {
@@ -1893,7 +2016,10 @@
       "account": "account-card",
       "chart-colors": "chart-calm",
       "charts": "charts-clean",
-      "kpi": "kpi-plain"
+      "kpi": "kpi-plain",
+      "header": "header-classic",
+      "footer": "footer-contact",
+      "site-extras": "extras-company"
     }
   },
   {
@@ -1940,7 +2066,10 @@
       "account": "account-card",
       "chart-colors": "chart-brand",
       "charts": "charts-soft",
-      "kpi": "kpi-soft"
+      "kpi": "kpi-soft",
+      "header": "header-floating",
+      "footer": "footer-newsletter",
+      "site-extras": "extras-company"
     }
   },
   {
@@ -1984,7 +2113,10 @@
       "account": "account-card",
       "chart-colors": "chart-brand",
       "charts": "charts-clean",
-      "kpi": "kpi-plain"
+      "kpi": "kpi-plain",
+      "header": "header-transparent",
+      "footer": "footer-brand",
+      "site-extras": "extras-campaign"
     }
   },
   {
@@ -2029,7 +2161,10 @@
       "account": "account-card",
       "chart-colors": "chart-calm",
       "charts": "charts-soft",
-      "kpi": "kpi-soft"
+      "kpi": "kpi-soft",
+      "header": "header-floating",
+      "footer": "footer-newsletter",
+      "site-extras": "extras-simple"
     }
   }
 ]);

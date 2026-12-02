@@ -9,11 +9,13 @@ const PAGE = pathToFileURL(path.join(__dirname, '../../picker/index.html')).href
 const ar = require('../../picker/i18n/ar.js');
 const en = require('../../picker/i18n/en.js');
 const fs = require('fs');
-// Every example in picker/scenes (devices.js holds the frames; a file still being written registers nothing). A
+const KITS = ['devices.js', 'web.js'];
+// Every example in picker/scenes (devices.js holds the frames, web.js the website kit; a file still being written
+// registers nothing). A
 // file may register more than one (account.js: the account screens on the web and in the iPhone).
 const SCENES = fs
   .readdirSync(path.join(__dirname, '../../picker/scenes'))
-  .filter((f) => f.endsWith('.js') && f !== 'devices.js')
+  .filter((f) => f.endsWith('.js') && !KITS.includes(f))
   .flatMap((f) =>
     [
       ...fs

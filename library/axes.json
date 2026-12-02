@@ -142,5 +142,34 @@
     { "id": "padding", "name": { "ar": "الحشوة", "en": "Padding" }, "css": { "selector": ".hw-kpi", "properties": ["padding", "padding-block", "padding-inline"], "states": false }, "compare": "exact" },
     { "id": "layout", "name": { "ar": "الترتيب", "en": "Layout" }, "css": { "selector": ".hw-kpi", "properties": ["display", "grid-template-columns", "grid-template-areas", "flex-wrap"], "states": false }, "compare": "exact" },
     { "id": "value", "name": { "ar": "حجم الرقم", "en": "Number size" }, "css": { "selector": ".hw-kpi-value", "properties": ["font-size"], "states": false }, "compare": "exact" }
+  ],
+  "header": [
+    { "id": "fill", "name": { "ar": "التعبئة", "en": "Fill" }, "css": { "selector": ".hw-header", "properties": ["background", "background-color"], "states": false }, "compare": "exact" },
+    { "id": "border", "name": { "ar": "الحد", "en": "Border" }, "css": { "selector": ".hw-header", "properties": ["border", "border-color", "border-width", "border-style", "border-block-end", "border-block-start", "border-block-end-width", "border-block-end-style", "border-block-end-color", "border-block-start-width", "border-block-start-style", "border-block-start-color"], "states": false }, "compare": "exact" },
+    { "id": "radius", "name": { "ar": "الزوايا", "en": "Corners" }, "css": { "selector": ".hw-header", "properties": ["border-radius"], "states": false }, "compare": "exact" },
+    { "id": "shadow", "name": { "ar": "الظل", "en": "Shadow" }, "css": { "selector": ".hw-header", "properties": ["box-shadow"], "states": false }, "compare": "exact" },
+    { "id": "layout", "name": { "ar": "الترتيب", "en": "Layout" }, "css": { "selector": ".hw-header", "properties": ["display", "grid-template-columns", "grid-template-areas", "justify-content"], "states": false }, "compare": "exact" },
+    { "id": "active", "name": { "ar": "حالات الرابط", "en": "Link states" }, "css": { "selector": ".hw-nav-link", "properties": ["color", "background", "background-color", "border-block-end-color", "font-weight"], "states": true }, "compare": "exact" },
+    { "id": "links", "name": { "ar": "شكل الروابط", "en": "Link shape" }, "css": { "selector": ".hw-nav-link", "properties": ["border-radius", "padding-inline", "border-block-end"], "states": false }, "compare": "exact" },
+    { "id": "sticky", "name": { "ar": "التثبيت", "en": "Sticky" }, "path": "/tokens/header/sticky/$value", "compare": "exact" },
+    { "id": "menu", "name": { "ar": "قائمة الجوال", "en": "Phone menu" }, "path": "/tokens/header/mobileMenu/$value", "compare": "exact" },
+    { "id": "collapse", "name": { "ar": "طي الروابط", "en": "Folding links" }, "path": "/extras/collapse", "compare": "exact" },
+    { "id": "search", "name": { "ar": "حقل البحث", "en": "Search field" }, "path": "/extras/search", "compare": "exact" }
+  ],
+  "footer": [
+    { "id": "fill", "name": { "ar": "التعبئة", "en": "Fill" }, "css": { "selector": ".hw-footer", "properties": ["background", "background-color"], "states": false }, "compare": "exact" },
+    { "id": "border", "name": { "ar": "الحد", "en": "Border" }, "css": { "selector": ".hw-footer", "properties": ["border", "border-color", "border-width", "border-style", "border-block-end", "border-block-start", "border-block-end-width", "border-block-end-style", "border-block-end-color", "border-block-start-width", "border-block-start-style", "border-block-start-color"], "states": false }, "compare": "exact" },
+    { "id": "padding", "name": { "ar": "الحشوة", "en": "Padding" }, "css": { "selector": ".hw-footer", "properties": ["padding", "padding-block", "padding-inline"], "states": false }, "compare": "exact" },
+    { "id": "brand", "name": { "ar": "حجم الاسم", "en": "Brand size" }, "css": { "selector": ".hw-footer-brand", "properties": ["font-size"], "states": false }, "compare": "exact" },
+    { "id": "layout", "name": { "ar": "الترتيب", "en": "Layout" }, "path": "/tokens/footer/layout/$value", "compare": "exact" },
+    { "id": "blocks", "name": { "ar": "الأقسام", "en": "Blocks" }, "path": "/extras/blocks", "compare": "set" }
+  ],
+  "site-extras": [
+    { "id": "whatsapp", "name": { "ar": "زر واتساب", "en": "WhatsApp key" }, "path": "/tokens/site/whatsapp/$value", "compare": "exact" },
+    { "id": "announce", "name": { "ar": "شريط الإعلان", "en": "Announcement bar" }, "path": "/tokens/site/announce/$value", "compare": "exact" },
+    { "id": "cookies", "name": { "ar": "تنبيه الكوكيز", "en": "Cookie notice" }, "path": "/tokens/site/cookies/$value", "compare": "exact" },
+    { "id": "language", "name": { "ar": "زر اللغة", "en": "Language key" }, "path": "/tokens/site/language/$value", "compare": "exact" },
+    { "id": "to-top", "name": { "ar": "زر الصعود", "en": "Back to top" }, "path": "/tokens/site/toTop/$value", "compare": "exact" },
+    { "id": "sticky-cta", "name": { "ar": "شريط الإجراء على الجوال", "en": "Phone action bar" }, "path": "/tokens/site/stickyCta/$value", "compare": "exact" }
   ]
  }

@@ -25,6 +25,9 @@ Every element in the page suits the web, so a web project gets all of them.
 | Chart colors (series, scales, positive and negative) | `chart-colors` | yes |
 | Chart and number style (bars, lines, grid, number format, change marks) | `charts` | yes |
 | Number cards (KPI cards with change and sparkline) | `kpi` | yes |
+| Header and menu (links, actions, the phone menu, sticky behavior) | `header` | yes |
+| Footer (columns, newsletter, contact and hours, trust lines) | `footer` | yes |
+| Site extras (WhatsApp key, announcement bar, cookie notice, language key, back to top, phone action bar) | `site-extras` | yes |
 
 In the session file write `"platform": "web"` and `"elements"` with every name above, in this order.
 

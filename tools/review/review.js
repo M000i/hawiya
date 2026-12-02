@@ -34,7 +34,10 @@
     'account',
     'chart-colors',
     'charts',
-    'kpi'
+    'kpi',
+    'header',
+    'footer',
+    'site-extras'
   ];
   var STATES = [
     { lang: 'ar', mode: 'light', key: 'stateArLight' },
@@ -459,6 +462,45 @@
             numbers: cp('numbers'),
             delta: cp('delta'),
             live: cp('live')
+          })
+        )
+      );
+    } else if (element === 'header' || element === 'site-extras') {
+      // Websites (add-ons batch 5): the parts the landing scene cannot all show at once (a phone menu, scrolling).
+      var group = (tpl.tokens && tpl.tokens[element === 'header' ? 'header' : 'site']) || {};
+      var gp = function (k) {
+        return group[k] ? String(group[k].$value) : '?';
+      };
+      box.appendChild(
+        el(
+          'span',
+          'r-meta',
+          element === 'header'
+            ? t('headerInfo', {
+                sticky: gp('sticky'),
+                menu: gp('mobileMenu'),
+                collapse: String(ex.collapse),
+                search: String(ex.search)
+              })
+            : t('extrasInfo', {
+                whatsapp: gp('whatsapp'),
+                announce: gp('announce'),
+                cookies: gp('cookies'),
+                language: gp('language'),
+                toTop: gp('toTop'),
+                stickyCta: gp('stickyCta')
+              })
+        )
+      );
+    } else if (element === 'footer') {
+      var fl = tpl.tokens && tpl.tokens.footer && tpl.tokens.footer.layout;
+      box.appendChild(
+        el(
+          'span',
+          'r-meta',
+          t('footerInfo', {
+            layout: fl ? String(fl.$value) : '?',
+            blocks: Array.isArray(ex.blocks) ? ex.blocks.join(', ') : '?'
           })
         )
       );

@@ -37,12 +37,14 @@ test('cssVariables gives, for each mode, exactly the declarations tokens.css mak
   assert.throws(() => generate.cssVariables(ready('calm-corporate'), 'dim'), /mode must be light or dark/);
 });
 
-// Every example in picker/scenes (devices.js holds the device frames; a file still being written registers nothing).
+// Every example in picker/scenes (devices.js holds the device frames and web.js the website kit; a file still being
+// written registers nothing).
+const KITS = ['devices.js', 'web.js'];
 // A file may register more than one (account.js: the account screens on the web and in the iPhone): each example
 // is named with its file.
 const FILES = fs
   .readdirSync(path.join(__dirname, '..', 'picker/scenes'))
-  .filter((f) => f.endsWith('.js') && f !== 'devices.js')
+  .filter((f) => f.endsWith('.js') && !KITS.includes(f))
   .map((f) => f.slice(0, -3));
 const SCENE_FILE = {};
 for (const file of FILES) {
@@ -330,3 +332,210 @@ function withoutCharts(name) {
     if (!['chart-colors', 'charts', 'kpi'].includes(e)) selections[e] = { template: r.templates[e] };
   return { name: r.name.ar, selections };
 }
+
+/* ---------- the website kit (add-ons batch 5, part A): ctx.site, ctx.header, ctx.footer and the site extras ---------- */
+
+test('the website kit: sample words in both languages with the same shape, text-only DOM, logical CSS', () => {
+  const file = path.join(__dirname, '..', 'picker/scenes/web.js');
+  const ctx = { self: {} };
+  vm.runInNewContext(fs.readFileSync(file, 'utf8'), ctx);
+  const W = ctx.self.Hawiya.web;
+  const shape = (o) => JSON.stringify(o, (k, v) => (typeof v === 'string' ? 's' : typeof v === 'number' ? 'n' : v));
+  assert.equal(shape(W.text.en), shape(W.text.ar));
+  assert.match(JSON.stringify(W.text.ar), /[؀-ۿ]/);
+  // English holds one Arabic word on purpose: the language key names Arabic in Arabic.
+  assert.equal(W.text.en.language[0], 'العربية');
+  assert.doesNotMatch(JSON.stringify({ ...W.text.en, language: null }), /[؀-ۿ]/);
+  assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /innerHTML|insertAdjacentHTML|outerHTML|document\.write/);
+  assert.doesNotMatch(
+    W.css,
+    /(margin|padding|border|inset)-(left|right)|text-align:\s*(left|right)|(^|[\s;{])(left|right):|float:\s*(left|right)/
+  );
+  // Only the identity's variables, the scene sizes and the kit's own --hw-header-top (set by a floating header).
+  const known = new Set(
+    generate
+      .cssVariables(ready('calm-corporate'), 'light')
+      .map((p) => p[0])
+      .concat(['--sc-small', '--sc-view', '--hw-header-top'])
+  );
+  for (const m of W.css.matchAll(/var\((--[a-z0-9-]+)/g)) assert.ok(known.has(m[1]), m[1]);
+  // The five payment names the footer's trust row shows by default; none is drawn as a logo but Visa and Mastercard.
+  assert.deepEqual([...W.PAYMENTS], ['mada', 'applepay', 'stcpay', 'visa', 'mastercard']);
+});
+
+// A probe scene that builds a header, a footer and the extras, and records what they give.
+const SITE_PROBE = `(function () {
+  var H = window.Hawiya;
+  H.scenes.siteprobe = {
+    css: '',
+    render: function (ctx) {
+      var root = document.createElement('div');
+      var head = ctx.header({
+        brand: 'Brand',
+        links: [{ id: 'home', label: 'Home', current: true }, { id: 'about', label: 'About' }],
+        actions: [ctx.langSwitch()],
+        search: { label: 'Search' },
+        menu: { open: true }
+      });
+      var foot = ctx.footer({
+        about: 'About us',
+        columns: [{ title: 'Company', links: [{ label: 'About' }, { label: 'Jobs' }] }],
+        social: [{ label: 'X' }]
+      });
+      var bar = ctx.announce([{ tag: 'New', text: 'One' }, { text: 'Two' }]);
+      root.appendChild(head);
+      root.appendChild(foot);
+      window.__site = {
+        site: ctx.site,
+        header: head.outerHTML,
+        headerAttrs: ['data-sticky', 'data-collapse', 'data-menu'].map(function (a) { return head.getAttribute(a); }),
+        layer: ctx.layer.innerHTML,
+        footer: foot.outerHTML,
+        footerParts: [].map.call(foot.children, function (n) { return n.className; }),
+        announce: bar ? bar.outerHTML : null,
+        whatsapp: (ctx.whatsapp() || { outerHTML: null }).outerHTML,
+        toTop: (ctx.toTop() || { outerHTML: null }).outerHTML,
+        cta: (ctx.stickyCta('Buy') || { outerHTML: null }).outerHTML,
+        cookies: ctx.cookies(),
+        scroll: ctx.scrollTop()
+      };
+      return root;
+    }
+  };
+})();`;
+
+async function siteProbe(c, ident, lang) {
+  return c
+    .eval(
+      `(function () {
+    var H = window.Hawiya;
+    var nodes = H.preview.sceneNodes(${JSON.stringify(ident)}, '${lang}', 'light', 'siteprobe', false);
+    var p = window.__site;
+    p.style = nodes[0].textContent;
+    return JSON.stringify(p);
+  })()`
+    )
+    .then(JSON.parse);
+}
+
+test('website kit: ctx.site, ctx.header, ctx.footer and the extras follow the identity', async (t) => {
+  const c = await launch();
+  if (!c) return t.skip('Chrome not installed');
+  try {
+    await c.open(pathToFileURL(path.join(__dirname, '..', 'picker', 'index.html')).href + '?welcome');
+    for (
+      let i = 0;
+      i < 100 && !(await c.eval('!!(window.Hawiya && window.Hawiya.state && window.Hawiya.library)'));
+      i++
+    )
+      await new Promise((r) => setTimeout(r, 50));
+    await c.eval(SITE_PROBE);
+    const own = (name, patch) => {
+      const r = DATA.identities.find((i) => i.id === name);
+      const selections = {};
+      for (const e of resolve.ELEMENTS) selections[e] = { template: r.templates[e] };
+      Object.assign(selections, patch || {});
+      return resolve.resolve({ name: r.name.ar, selections }, DATA);
+    };
+    const tpl = (e, id) => DATA.templates[e].find((x) => x.id === id);
+
+    // A store that chose all three: the search header, the trust footer and the Saudi store extras.
+    const store = own('clean-store');
+    assert.equal(store.extensions.components.header, 'header-search');
+    let p = await siteProbe(c, store, 'ar');
+    assert.deepEqual(p.site.header, {
+      sticky: 'sticky',
+      mobileMenu: 'drawer',
+      template: 'header-search',
+      collapse: 'narrow',
+      search: true,
+      present: true
+    });
+    assert.deepEqual(p.headerAttrs, ['sticky', 'narrow', 'drawer']);
+    // The class contract, the current link, the search field (this template has one) and the menu key.
+    for (const cls of ['hw-header', 'hw-brand', 'hw-nav', 'hw-nav-link', 'hw-header-actions', 'hw-menu-btn'])
+      assert.match(p.header, new RegExp(`class="${cls}[" ]`), cls);
+    assert.match(p.header, /data-k="nav-home" aria-current="page"/);
+    assert.match(p.header, /class="hw-header-search"/);
+    assert.match(p.header, /aria-expanded="true"/);
+    // The open menu is in the layer: a dialog with the links and a close key that takes the focus first.
+    assert.match(p.layer, /class="hw-menu-layer" data-menu="drawer"/);
+    assert.match(p.layer, /class="hw-drawer" role="dialog" aria-modal="true"/);
+    assert.match(p.layer, /data-k="drawer-x"[^>]*data-first/);
+    assert.match(p.layer, /data-k="drawer-about"/);
+    // The trust footer: columns, the registration and VAT lines in the identity's digits, the payment names, Visa and
+    // Mastercard drawn from the packs and named for a screen reader.
+    assert.deepEqual(
+      p.site.footer.blocks.map((b) => b.name + (b.optional ? '?' : '')),
+      tpl('footer', 'footer-trust').extras.blocks
+    );
+    assert.deepEqual(p.footerParts, ['hw-footer-cols', 'hw-footer-trust', 'hw-footer-bottom']);
+    assert.match(p.footer, /السجل التجاري: /);
+    assert.match(p.footer, /data-pay="mada"><span>مدى<\/span>/);
+    assert.match(p.footer, /data-pay="visa"><span class="hw-icon hw-brand-icon" aria-hidden="true" data-glyph="visa"/);
+    assert.match(p.footer, /<span class="hw-sr">Mastercard<\/span>/);
+    // The Saudi store extras: the WhatsApp pill with its words, a rotating bar with keys, the back-to-top key, the
+    // action bar; no cookie notice on a page nothing can be clicked in.
+    assert.match(p.announce, /data-announce="rotating"/);
+    assert.match(p.announce, /data-k="announce-next"/);
+    assert.match(p.whatsapp, /data-whatsapp="pill"/);
+    assert.match(p.whatsapp, /data-glyph="whatsapp"/);
+    assert.match(p.whatsapp, /<span>تواصل معنا<\/span>/);
+    assert.match(p.toTop, /data-k="to-top"/);
+    assert.match(p.cta, /class="hw-sticky-cta"/);
+    assert.equal(p.cookies, null);
+    assert.equal(p.scroll, 0);
+    // Every scene holds the kit's behaviors and the chosen recipes.
+    assert.ok(p.style.includes(tpl('header', 'header-search').recipe.css));
+    assert.ok(p.style.includes(tpl('footer', 'footer-trust').recipe.css));
+    assert.match(p.style, /\.hw-header\[data-sticky="hide-on-scroll"\]/);
+
+    // Adjusted behavior parts, in English: a sheet menu and a header that hides; the language key in short.
+    const adjusted = own('calm-corporate', {
+      header: { template: 'header-classic', overrides: { sticky: 'hide-on-scroll', 'mobile-menu': 'sheet' } }
+    });
+    p = await siteProbe(c, adjusted, 'en');
+    assert.deepEqual(p.headerAttrs, ['hide-on-scroll', 'narrow', 'sheet']);
+    assert.doesNotMatch(p.header, /hw-header-search/); // the classic header has no search field
+    assert.match(p.header, /data-language="short">AR</);
+    assert.equal(p.whatsapp, null); // the simple extras have none
+    assert.match(p.announce, /data-announce="static"/);
+    assert.doesNotMatch(p.announce, /announce-next/);
+
+    // An identity made before the elements: the defaults it is built with, though its files have none of them.
+    const older = resolve.resolve(
+      {
+        name: 'old',
+        selections: Object.fromEntries(
+          resolve.ELEMENTS.filter((e) => !['header', 'footer', 'site-extras'].includes(e)).map((e) => [
+            e,
+            { template: DATA.identities.find((i) => i.id === 'warm-friendly').templates[e] }
+          ])
+        )
+      },
+      DATA
+    );
+    assert.equal('site' in older.extensions, false);
+    p = await siteProbe(c, older, 'ar');
+    assert.equal(p.site.header.template, 'header-classic');
+    assert.equal(p.site.header.present, false);
+    assert.equal(p.site.footer.template, 'footer-columns');
+    assert.deepEqual(
+      { ...p.site.extras, present: undefined },
+      {
+        whatsapp: 'none',
+        announce: 'static',
+        cookies: 'bar',
+        language: 'short',
+        toTop: 'none',
+        stickyCta: 'none',
+        present: undefined
+      }
+    );
+    assert.deepEqual(p.footerParts, ['hw-footer-cols', 'hw-footer-bottom']);
+    assert.ok(p.style.includes(tpl('header', 'header-classic').recipe.css));
+    assert.deepEqual(c.errors(), []);
+  } finally {
+    c.close();
+  }
+});

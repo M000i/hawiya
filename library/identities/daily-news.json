@@ -38,6 +38,9 @@
     "account": "account-card",
     "chart-colors": "chart-okabe-ito",
     "charts": "charts-minimal",
-    "kpi": "kpi-big"
+    "kpi": "kpi-big",
+    "header": "header-underline",
+    "footer": "footer-newsletter",
+    "site-extras": "extras-simple"
   }
 }

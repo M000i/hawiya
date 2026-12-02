@@ -42,6 +42,10 @@
       accountNone: 'لا شيء',
       chartColorsInfo: 'السلاسل: {series} · التدرج: {start} ← {end} · التباعد: {low} / {mid} / {high}',
       chartColorsBrand: 'السلسلة الأولى والتدرج من اللون الأساسي للهوية (تتغير مع كل هوية).',
+      headerInfo: 'عند التمرير: {sticky} · القائمة على الجوال: {menu} · طي الروابط: {collapse} · حقل البحث: {search}',
+      footerInfo: 'الترتيب: {layout} · الأقسام: {blocks} (؟ = حين تعطيها الصفحة)',
+      extrasInfo:
+        'واتساب: {whatsapp} · الإعلان: {announce} · الكوكيز: {cookies} · اللغة: {language} · إلى الأعلى: {toTop} · شريط الجوال: {stickyCta}',
       chartsInfo:
         'الأعمدة: {bars} · الخط: {lines}، {weight} · تحت الخط: {area} · الشبكة: {grid} · القيم: {labels} · الأرقام: {numbers} · التغيّر: {delta} · مباشر: {live}',
       // The number cards sample: a rise and a fall.
@@ -115,7 +119,10 @@
       'element.account': 'شاشات الحساب',
       'element.chart-colors': 'ألوان الرسوم البيانية',
       'element.charts': 'أسلوب الرسوم والأرقام',
-      'element.kpi': 'بطاقات الأرقام'
+      'element.kpi': 'بطاقات الأرقام',
+      'element.header': 'رأس الصفحة والقائمة',
+      'element.footer': 'تذييل الصفحة',
+      'element.site-extras': 'إضافات الموقع'
     },
     en: {
       title: 'Hawiya library review',
@@ -154,6 +161,10 @@
       chartColorsInfo: 'Series: {series} · Sequential: {start} → {end} · Diverging: {low} / {mid} / {high}',
       chartColorsBrand:
         "The first series and the sequential scale come from the identity's primary color (they change with each identity).",
+      headerInfo: 'While scrolling: {sticky} · Phone menu: {menu} · Folding links: {collapse} · Search field: {search}',
+      footerInfo: 'Layout: {layout} · Blocks: {blocks} (? = when the page gives it)',
+      extrasInfo:
+        'WhatsApp: {whatsapp} · Announcement: {announce} · Cookies: {cookies} · Language: {language} · To top: {toTop} · Phone bar: {stickyCta}',
       chartsInfo:
         'Bars: {bars} · Line: {lines}, {weight} · Under the line: {area} · Grid: {grid} · Values: {labels} · Numbers: {numbers} · Change: {delta} · Live: {live}',
       'kpi.label': 'Revenue',
@@ -226,7 +237,10 @@
       'element.account': 'Account screens',
       'element.chart-colors': 'Chart colors',
       'element.charts': 'Chart and number style',
-      'element.kpi': 'Number cards'
+      'element.kpi': 'Number cards',
+      'element.header': 'Header and menu',
+      'element.footer': 'Footer',
+      'element.site-extras': 'Site extras'
     }
   };
 })();

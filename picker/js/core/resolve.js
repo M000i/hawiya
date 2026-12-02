@@ -10,7 +10,8 @@
  *     name: string,                                    the identity's display name
  *     selections: { <element>: { template: id, overrides?: { key: value } } }   every element; an add-on element
  *                                                      (DEFAULTS: status, motion, inputs, alerts, locale, account,
- *                                                      chart-colors, charts, kpi) may be left out
+ *                                                      chart-colors, charts, kpi, header, footer, site-extras) may be
+ *                                                      left out
  *     project?: { type?: 'web-app' | ..., contrast?: 'AA' | 'AAA' },            defaults web-app, AA
  *                                                      (mobile-app, desktop-app, browser-extension: owner's request, 2026-11-30)
  *     motion?: 'none' | 'subtle' | 'medium' | 'strong',                        the level, as written before the
@@ -37,6 +38,11 @@
  *   charts      bars (square|rounded), lines (straight|smooth), weight (thin|bold), area (none|soft),
  *               grid (none|light|full), labels (axis|direct), numbers (full|compact), delta (arrow-color|color|text),
  *               live (dot|pulse|badge)
+ *   header      sticky (none|sticky|hide-on-scroll), mobile-menu (drawer|fullscreen|sheet)
+ *   site-extras whatsapp (none|circle|pill), announce (none|static|rotating), cookies (bar|card|none),
+ *               language (text|short), to-top (none|button), sticky-cta (none|mobile)
+ *               (an adjustment's name is written in lowercase with hyphens; the identity names the part mobileMenu,
+ *               toTop, stickyCta)
  *
  * Add-on elements (added after the first eleven) have a default template (DEFAULTS). An add-on whose key is absent
  * from the selections gets it, is written into the identity's selections and is added to autoFilled, so choices and
@@ -79,6 +85,13 @@
  * name one of them (made before it) take its default template, filled automatically, and gain nothing in their
  * files, so their exports stay byte for byte.
  *
+ * Websites and landing pages (add-ons batch 5, «المواقع وصفحات الهبوط»), part A: three elements. Header and menu
+ * (composite, with two adjustable behavior parts in tokens.header: sticky, mobileMenu): the template id →
+ * extensions.components.header, its parts → extensions.site.header. Footer (composite): the template id →
+ * extensions.components.footer. Site extras (a setting: six parts in tokens.site) → extensions.site.extras. As with
+ * the charts, choices that do not name one of them take its default template, filled automatically, and gain nothing
+ * in their files.
+ *
  * The language and direction come from the direction template; colors are derived by modes.derive (both
  * modes, text at the project's contrast level); the type scale by scale.generate. The result is checked with the identity checker before it
  * is returned, so a returned identity always passes it. Same choices (in any key order) give the same identity.
@@ -118,7 +131,10 @@
     'account',
     'chart-colors',
     'charts',
-    'kpi'
+    'kpi',
+    'header',
+    'footer',
+    'site-extras'
   ];
   // The default template of each add-on element, used when the choices do not name the element at all.
   var DEFAULTS = {
@@ -130,7 +146,10 @@
     account: 'account-card',
     'chart-colors': 'chart-brand',
     charts: 'charts-clean',
-    kpi: 'kpi-plain'
+    kpi: 'kpi-plain',
+    header: 'header-classic',
+    footer: 'footer-columns',
+    'site-extras': 'extras-simple'
   };
   // The locale element's parts (add-ons batch 2) and their values; numerals and calendar were the direction's.
   var LOCALE = {
@@ -161,6 +180,32 @@
     live: ['dot', 'pulse', 'badge']
   };
   var CHART_PARTS = ['bars', 'lines', 'weight', 'area', 'grid', 'labels', 'numbers', 'delta', 'live'];
+  // The header's behavior parts and the site extras' parts (add-ons batch 5) and their values.
+  var HEADER = {
+    sticky: ['none', 'sticky', 'hide-on-scroll'],
+    mobileMenu: ['drawer', 'fullscreen', 'sheet']
+  };
+  var HEADER_PARTS = ['sticky', 'mobileMenu'];
+  var SITE_EXTRAS = {
+    whatsapp: ['none', 'circle', 'pill'],
+    announce: ['none', 'static', 'rotating'],
+    cookies: ['bar', 'card', 'none'],
+    language: ['text', 'short'],
+    toTop: ['none', 'button'],
+    stickyCta: ['none', 'mobile']
+  };
+  var EXTRAS_PARTS = ['whatsapp', 'announce', 'cookies', 'language', 'toTop', 'stickyCta'];
+  // An adjustment's name for a part (adjustments are named in lowercase with hyphens): mobileMenu → mobile-menu.
+  function kebab(part) {
+    return part.replace(/[A-Z]/g, function (c) {
+      return '-' + c.toLowerCase();
+    });
+  }
+  // Each element whose parts the identity holds: its parts, their values and where its templates keep them.
+  var PARTED = {
+    header: { parts: HEADER_PARTS, values: HEADER, group: 'header' },
+    'site-extras': { parts: EXTRAS_PARTS, values: SITE_EXTRAS, group: 'site' }
+  };
   var STATUS = ['success', 'warning', 'danger', 'info'];
   var GENERIC = ['system-ui', 'sans-serif', 'serif', 'monospace', 'ui-sans-serif', 'ui-serif', 'ui-monospace'];
   var FONT_KEYS = ['arabic', 'latin', 'numeralsFont', 'headingArabic', 'headingLatin']; // a fonts template's families
@@ -278,6 +323,20 @@
       var out = {};
       CHART_PARTS.forEach(function (p) {
         out[p] = [oneOf(CHARTS[p]), CHARTS[p].join(', ')];
+      });
+      return out;
+    })(),
+    header: (function () {
+      var out = {};
+      HEADER_PARTS.forEach(function (p) {
+        out[kebab(p)] = [oneOf(HEADER[p]), HEADER[p].join(', ')];
+      });
+      return out;
+    })(),
+    'site-extras': (function () {
+      var out = {};
+      EXTRAS_PARTS.forEach(function (p) {
+        out[kebab(p)] = [oneOf(SITE_EXTRAS[p]), SITE_EXTRAS[p].join(', ')];
       });
       return out;
     })()
@@ -589,6 +648,34 @@
     return out;
   }
 
+  /* The parts of a header template (tokens.header: sticky, mobileMenu) or a site extras template (tokens.site: whatsapp,
+     announce, cookies, language, toTop, stickyCta), each adjusted or the template's own; a value the identity cannot
+     hold is refused. */
+  function partsOf(element, t, ov, problems) {
+    var def = PARTED[element];
+    var a = (t && t.tokens && t.tokens[def.group]) || {};
+    var out = {};
+    def.parts.forEach(function (p) {
+      var k = kebab(p);
+      var v = hasOwn(ov, k) ? ov[k] : a[p] && typeof a[p] === 'object' ? a[p].$value : undefined;
+      if (def.values[p].indexOf(v) === -1)
+        problems.push(
+          element +
+            ': the template has no ' +
+            p +
+            ' (tokens.' +
+            def.group +
+            '.' +
+            p +
+            ': ' +
+            def.values[p].join(', ') +
+            ')'
+        );
+      else out[p] = v;
+    });
+    return out;
+  }
+
   // The choices' list, plus the add-ons that took their default (each once, in element order).
   function autoFilled(given, defaulted) {
     if (given !== undefined && !Array.isArray(given)) return given; // the identity checker names it
@@ -684,6 +771,8 @@
     var accountLegacy = false;
     // Charts (add-ons batch 4): an element the choices do not name gains nothing in the identity's files.
     var chartLegacy = {};
+    // Websites (add-ons batch 5): the same, each of header, footer and site extras on its own.
+    var siteLegacy = {};
     ELEMENTS.forEach(function (element) {
       var s = sel[element];
       // An add-on the choices do not name at all (made before it existed): its default, filled automatically.
@@ -704,6 +793,7 @@
         // Account screens: the default, with no extensions.account (an identity made before the element).
         if (element === 'account') accountLegacy = true;
         if (element === 'chart-colors' || element === 'charts' || element === 'kpi') chartLegacy[element] = true;
+        if (element === 'header' || element === 'footer' || element === 'site-extras') siteLegacy[element] = true;
         defaulted.push(element);
       }
       if (!s || typeof s !== 'object' || typeof s.template !== 'string') {
@@ -826,6 +916,11 @@
     var account = accountLegacy ? null : accountParts(T.account, O.account, problems);
     // Chart and number style: only for a chosen template.
     var style = chartLegacy.charts ? null : chartStyle(T.charts, O.charts, problems);
+    // The header's behavior and the site extras: only for a chosen template.
+    var headerParts = siteLegacy.header ? null : partsOf('header', T.header, O.header, problems);
+    var extrasParts = siteLegacy['site-extras']
+      ? null
+      : partsOf('site-extras', T['site-extras'], O['site-extras'], problems);
 
     var identity = {
       schemaVersion: 1,
@@ -868,6 +963,9 @@
     if (problems.length) throw ResolveError(problems);
     // Number cards: only for a chosen template (after the alerts, the schema's order).
     if (!chartLegacy.kpi) identity.extensions.components.kpi = T.kpi.id;
+    // Header and footer: only for a chosen template (after the number cards, the schema's order).
+    if (!siteLegacy.header) identity.extensions.components.header = T.header.id;
+    if (!siteLegacy.footer) identity.extensions.components.footer = T.footer.id;
     // The three new parts sit after the calendar (the identity schema's order), only for a chosen locale; the account
     // screens after them, only for a chosen account template; then the charts, only for what was chosen.
     var chart = null;
@@ -876,7 +974,13 @@
       if (chartColors) chart.colors = chartColors;
       if (style) chart.style = style;
     }
-    if (loc || account || chart) {
+    var site = null;
+    if (headerParts || extrasParts) {
+      site = {};
+      if (headerParts) site.header = headerParts;
+      if (extrasParts) site.extras = extrasParts;
+    }
+    if (loc || account || chart || site) {
       var ext = identity.extensions;
       var rtl = ext.rtl;
       delete ext.rtl;
@@ -887,6 +991,7 @@
       }
       if (account) ext.account = account;
       if (chart) ext.chart = chart;
+      if (site) ext.site = site;
       ext.rtl = rtl;
     }
 
@@ -919,6 +1024,19 @@
     ACCOUNT: JSON.parse(JSON.stringify(ACCOUNT)),
     CHARTS: JSON.parse(JSON.stringify(CHARTS)),
     CHART_PARTS: CHART_PARTS.slice(),
+    HEADER: JSON.parse(JSON.stringify(HEADER)),
+    HEADER_PARTS: HEADER_PARTS.slice(),
+    SITE_EXTRAS: JSON.parse(JSON.stringify(SITE_EXTRAS)),
+    EXTRAS_PARTS: EXTRAS_PARTS.slice(),
+    // A part's adjustment name (mobileMenu → mobile-menu).
+    adjustment: kebab,
+    // A header or site extras template's parts (each adjusted or its own) and what keeps them from being read.
+    partsOf: function (element, template, overrides) {
+      var problems = [];
+      var parts = PARTED[element] ? partsOf(element, template || {}, overrides || {}, problems) : {};
+      if (!PARTED[element]) problems.push(element + ': has no parts');
+      return { parts: parts, problems: problems };
+    },
     // A chart colors template's seeds as modes.chart takes them, and what keeps them from being read.
     chartSpec: function (template) {
       var problems = [];

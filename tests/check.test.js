@@ -2157,3 +2157,121 @@ test('charts: older choices are built with the three defaults, so a missing one 
     clean(d);
   }
 });
+
+/* ---------- websites, part A (add-ons batch 5): header and menu, footer, site extras ---------- */
+
+test('header: a composite whose behavior parts the identity can hold, its recipe holding and styling its contract', () => {
+  const c = copy();
+  try {
+    c.edit('elements/header.json', (l) => {
+      c.find(l, 'header-centered').tokens.header.sticky.$value = 'fixed';
+      delete c.find(l, 'header-pill').tokens.header.mobileMenu;
+      c.find(l, 'header-transparent').extras = { collapse: 'sometimes', search: 'yes', logo: true };
+      const under = c.find(l, 'header-underline');
+      under.recipe.html = under.recipe.html.replace(' class="hw-menu-btn"', '');
+      const floating = c.find(l, 'header-floating');
+      floating.recipe.css = floating.recipe.css.split('.hw-drawer').join('.hw-sheet');
+      // A link in the primary color on the page when hovered: not a pair the contrast rule checks.
+      const minimal = c.find(l, 'header-minimal');
+      minimal.recipe.css = minimal.recipe.css.replace(
+        '.hw-nav-link:hover{color:var(--color-on-surface)}',
+        '.hw-nav-link:hover{color:var(--color-primary)}'
+      );
+      c.find(l, 'header-search').kind = 'setting';
+    });
+    const p = c.run().problems;
+    assert.ok(
+      has(p, 'schema', 'header-centered', /no sticky \(tokens\.header\.sticky: none, sticky, hide-on-scroll\)/),
+      show(p)
+    );
+    assert.ok(has(p, 'schema', 'header-pill', /no mobileMenu/), show(p));
+    assert.ok(has(p, 'schema', 'header-transparent', /extras\.collapse must be narrow or always/), show(p));
+    assert.ok(has(p, 'schema', 'header-transparent', /extras\.search must be true or false/), show(p));
+    assert.ok(has(p, 'schema', 'header-transparent', /extras has no logo/), show(p));
+    assert.ok(has(p, 'recipe', 'header-underline', /no element with the class "hw-menu-btn"/), show(p));
+    assert.ok(has(p, 'recipe', 'header-floating', /does not style "\.hw-drawer"/), show(p));
+    assert.ok(has(p, 'contrast', 'header-minimal', /primary on .* is not a pair the contrast rule checks/), show(p));
+    assert.ok(has(p, 'schema', 'header-search'), show(p));
+  } finally {
+    clean(c);
+  }
+});
+
+test('footer: a composite whose layout and blocks are known, its recipe holding and styling its contract', () => {
+  const c = copy();
+  try {
+    c.edit('elements/footer.json', (l) => {
+      c.find(l, 'footer-line').tokens.footer.layout.$value = 'grid';
+      c.find(l, 'footer-brand').extras.blocks = ['about', 'cols', 'map'];
+      c.find(l, 'footer-newsletter').extras.blocks = ['newsletter', 'newsletter?'];
+      delete c.find(l, 'footer-contact').extras;
+      const trust = c.find(l, 'footer-trust');
+      trust.recipe.html = trust.recipe.html.replace(' class="hw-footer-bottom"', '');
+      // Page text on the primary fill: the brand footer's text color taken away.
+      const brand = c.find(l, 'footer-dark');
+      brand.recipe.css = brand.recipe.css.replace(
+        'color:var(--color-background);background:var(--color-on-surface)',
+        'background:var(--color-primary)'
+      );
+    });
+    const p = c.run().problems;
+    assert.ok(has(p, 'schema', 'footer-line', /tokens\.footer\.layout must be columns or line/), show(p));
+    for (const id of ['footer-brand', 'footer-newsletter', 'footer-contact'])
+      assert.ok(
+        has(p, 'schema', id, /extras\.blocks must list about, cols, newsletter, contact, trust, social/),
+        show(p)
+      );
+    assert.ok(has(p, 'recipe', 'footer-trust', /no element with the class "hw-footer-bottom"/), show(p));
+    assert.ok(has(p, 'contrast', 'footer-dark', /primary/), show(p));
+  } finally {
+    clean(c);
+  }
+});
+
+test('site extras: a setting whose six parts the identity can hold', () => {
+  const c = copy();
+  try {
+    c.edit('elements/site-extras.json', (l) => {
+      c.find(l, 'extras-company').kind = 'curated';
+      c.find(l, 'extras-saudi-store').tokens.site.whatsapp.$value = 'square';
+      delete c.find(l, 'extras-campaign').tokens.site.toTop;
+      c.find(l, 'extras-simple').tokens.site.chat = { $value: 'none' };
+      // A copy of the company preset with only its language key changed: one axis apart.
+      const twin = JSON.parse(JSON.stringify(c.find(l, 'extras-company')));
+      twin.id = 'extras-twin';
+      twin.kind = 'setting';
+      twin.tokens.site.language.$value = 'short';
+      l.push(twin);
+    });
+    const p = c.run().problems;
+    assert.ok(has(p, 'schema', 'extras-company', /a site extras template is a setting/), show(p));
+    assert.ok(
+      has(p, 'schema', 'extras-saudi-store', /no whatsapp \(tokens\.site\.whatsapp: none, circle, pill\)/),
+      show(p)
+    );
+    assert.ok(has(p, 'schema', 'extras-campaign', /no toTop/), show(p));
+    assert.ok(has(p, 'schema', 'extras-simple', /tokens\.site has no part chat/), show(p));
+    assert.ok(has(p, 'axes', 'extras-twin', /only in Language key/), show(p));
+  } finally {
+    clean(c);
+  }
+});
+
+test('websites: older choices are built with the three defaults, so a missing one is named', () => {
+  const d = copy();
+  try {
+    d.edit('elements/header.json', (l) => l.filter((t) => t.id !== 'header-classic'));
+    d.edit('elements/footer.json', (l) => l.filter((t) => t.id !== 'footer-columns'));
+    d.edit('elements/site-extras.json', (l) => l.filter((t) => t.id !== 'extras-simple'));
+    for (const f of fs.readdirSync(path.join(d.lib, 'identities')))
+      d.edit(`identities/${f}`, (i) => ({
+        ...i,
+        templates: { ...i.templates, header: 'header-pill', footer: 'footer-line', 'site-extras': 'extras-company' }
+      }));
+    const p = d.run().problems;
+    for (const id of ['header-classic', 'footer-columns', 'extras-simple'])
+      assert.ok(has(p, 'schema', null, new RegExp(`"${id}" is missing: older choices`)), show(p));
+  } finally {
+    clean(d);
+  }
+});

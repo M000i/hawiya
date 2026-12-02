@@ -38,6 +38,9 @@
     "account": "account-card",
     "chart-colors": "chart-calm",
     "charts": "charts-clean",
-    "kpi": "kpi-edge"
+    "kpi": "kpi-edge",
+    "header": "header-centered",
+    "footer": "footer-contact",
+    "site-extras": "extras-company"
   }
 }

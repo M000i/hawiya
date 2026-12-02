@@ -336,6 +336,14 @@
             "kpi": {
               "description": "The number cards template (add-ons batch 4). Optional: written only when a number cards template is chosen; identities made before it have none.",
               "$ref": "#/$defs/id"
+            },
+            "header": {
+              "description": "The header and menu template (add-ons batch 5). Optional: written only when a header template is chosen; identities made before it have none.",
+              "$ref": "#/$defs/id"
+            },
+            "footer": {
+              "description": "The footer template (add-ons batch 5). Optional: written only when a footer template is chosen; identities made before it have none.",
+              "$ref": "#/$defs/id"
             }
           }
         },
@@ -591,6 +599,99 @@
                     "dot",
                     "pulse",
                     "badge"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "site": {
+          "description": "Optional (add-ons batch 5, websites and landing pages; written by the picker only for what was chosen). header = how the header behaves (header and menu template, adjustable): sticky (none: scrolls away; sticky: stays at the top; hide-on-scroll: hides while scrolling down and comes back on the way up) and mobileMenu (how the menu opens on a narrow screen: drawer from the start side, fullscreen, or a sheet from the bottom). extras = the site extras template, adjustable: the WhatsApp key, the announcement bar, the cookie notice, the language key, the back-to-top key and the action bar on phones.",
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "header": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sticky",
+                "mobileMenu"
+              ],
+              "properties": {
+                "sticky": {
+                  "description": "none, sticky or hide-on-scroll",
+                  "enum": [
+                    "none",
+                    "sticky",
+                    "hide-on-scroll"
+                  ]
+                },
+                "mobileMenu": {
+                  "description": "drawer (a side panel from the start side), fullscreen or sheet (from the bottom)",
+                  "enum": [
+                    "drawer",
+                    "fullscreen",
+                    "sheet"
+                  ]
+                }
+              }
+            },
+            "extras": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "whatsapp",
+                "announce",
+                "cookies",
+                "language",
+                "toTop",
+                "stickyCta"
+              ],
+              "properties": {
+                "whatsapp": {
+                  "description": "none, circle (the glyph only) or pill (the glyph and a short label); at the bottom on the end side of the reading direction",
+                  "enum": [
+                    "none",
+                    "circle",
+                    "pill"
+                  ]
+                },
+                "announce": {
+                  "description": "the bar above the header: none, static (one message) or rotating (messages in turn, with keys, paused on hover and focus, still under reduced motion)",
+                  "enum": [
+                    "none",
+                    "static",
+                    "rotating"
+                  ]
+                },
+                "cookies": {
+                  "description": "the cookie notice, shown after the visitor scrolls a little: bar (across the bottom), card (a small card in a corner) or none",
+                  "enum": [
+                    "bar",
+                    "card",
+                    "none"
+                  ]
+                },
+                "language": {
+                  "description": "the language key: text (the language name: English, العربية) or short (EN, ع)",
+                  "enum": [
+                    "text",
+                    "short"
+                  ]
+                },
+                "toTop": {
+                  "description": "none, or button (a back-to-top key that appears after scrolling)",
+                  "enum": [
+                    "none",
+                    "button"
+                  ]
+                },
+                "stickyCta": {
+                  "description": "none, or mobile (a bottom action bar on narrow screens)",
+                  "enum": [
+                    "none",
+                    "mobile"
                   ]
                 }
               }
@@ -899,7 +1000,10 @@
         "account",
         "chart-colors",
         "charts",
-        "kpi"
+        "kpi",
+        "header",
+        "footer",
+        "site-extras"
       ]
     },
     "motionDuration": {

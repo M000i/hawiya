@@ -279,7 +279,10 @@ test('a draft and saved identities from before the two elements still open, with
     'account',
     'chart-colors',
     'charts',
-    'kpi'
+    'kpi',
+    'header',
+    'footer',
+    'site-extras'
   ]);
   await expect(page.locator('[data-element="inputs"] [data-auto-filled]')).toHaveCount(1);
   expect(await page.evaluate(() => window.Hawiya.state.chosen())).not.toContain('alerts');

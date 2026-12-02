@@ -1560,6 +1560,145 @@
     border: var(--pk-border-hairline) solid var(--pk-color-border);
   }
 
+  /* Websites (elements/site.js): header and footer cards draw the template's recipe as a page's header or footer,
+     shrunk, in the identity's variables; site extras cards draw a phone with the preset's extras as boxes (the
+     WhatsApp key at the bottom on the end side). The live samples under the choices are the identity's own. */
+  #g-panel-header .g-cards,
+  #g-panel-footer .g-cards {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  }
+
+  #g-panel-site-extras .g-cards {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
+  }
+
+  .st-card {
+    align-items: stretch;
+    overflow: hidden;
+  }
+
+  /* The wide page inside scrolls sideways in its own box: the sample never widens the panel. */
+  .st-sample {
+    min-inline-size: 0;
+    max-inline-size: 640px;
+    overflow: hidden;
+    border: var(--pk-border-hairline) solid var(--pk-color-border);
+  }
+
+  .sx-mini {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 2px;
+    inline-size: 58%;
+    block-size: calc(var(--pk-size-sample) * 2.2);
+    padding: 0;
+    overflow: hidden;
+    border: var(--pk-border-strong) solid var(--pk-color-on-surface);
+    border-radius: var(--pk-radius-md);
+    background: var(--pk-color-surface);
+  }
+
+  .sx-mini > span {
+    display: block;
+    flex: none;
+  }
+
+  .sx-announce {
+    block-size: 5px;
+    background: var(--pk-color-primary);
+  }
+
+  .sx-mini[data-announce='none'] .sx-announce {
+    display: none;
+  }
+
+  .sx-mini[data-announce='rotating'] .sx-announce {
+    background: repeating-linear-gradient(90deg, var(--pk-color-primary) 0 40%, var(--pk-color-control-border) 40% 50%);
+  }
+
+  .sx-head {
+    block-size: 8px;
+    margin-inline: 3px;
+    border-block-end: var(--pk-border-hairline) solid var(--pk-color-border);
+  }
+
+  .sx-body {
+    flex: 1;
+    margin: 3px;
+    border-radius: 2px;
+    background: var(--pk-color-surface-sunken);
+  }
+
+  .sx-cookie {
+    position: absolute;
+    inset-block-end: 12px;
+    inset-inline: 3px;
+    block-size: 9px;
+    border: var(--pk-border-hairline) solid var(--pk-color-control-border);
+    border-radius: 2px;
+    background: var(--pk-color-surface);
+  }
+
+  .sx-mini[data-cookies='card'] .sx-cookie {
+    inset-inline-end: 45%;
+    block-size: 14px;
+  }
+
+  .sx-mini[data-cookies='none'] .sx-cookie {
+    display: none;
+  }
+
+  .sx-whatsapp,
+  .sx-top {
+    position: absolute;
+    inset-inline-end: 3px;
+    inline-size: 9px;
+    block-size: 9px;
+    border-radius: var(--pk-radius-full);
+    background: var(--pk-color-on-surface);
+  }
+
+  .sx-whatsapp {
+    inset-block-end: 26px;
+  }
+
+  .sx-mini[data-whatsapp='pill'] .sx-whatsapp {
+    inline-size: 22px;
+  }
+
+  .sx-mini[data-whatsapp='none'] .sx-whatsapp {
+    display: none;
+  }
+
+  .sx-top {
+    inset-block-end: 38px;
+    background: var(--pk-color-surface);
+    border: var(--pk-border-hairline) solid var(--pk-color-on-surface);
+  }
+
+  .sx-mini[data-totop='none'] .sx-top {
+    display: none;
+  }
+
+  .sx-cta {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 0;
+    block-size: 8px;
+    background: var(--pk-color-primary);
+  }
+
+  .sx-mini[data-stickycta='none'] .sx-cta {
+    display: none;
+  }
+
+  .sx-mini[data-stickycta='none'] .sx-cookie {
+    inset-block-end: 3px;
+  }
+
   /* Charts (elements/charts.js): chart colors cards show the eight series as this identity draws them; the chart
      style cards a small drawing of bars and a line in the tool's own colors; number cards the real recipe. The live
      samples under the choices are the identity's own colors and recipes, in a shadow root. */

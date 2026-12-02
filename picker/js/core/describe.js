@@ -46,7 +46,10 @@
     account: 'element.account',
     'chart-colors': 'element.chartColors',
     charts: 'element.charts',
-    kpi: 'element.kpi'
+    kpi: 'element.kpi',
+    header: 'element.header',
+    footer: 'element.footer',
+    'site-extras': 'element.siteExtras'
   };
   var TYPE = {
     landing: 'describe.type.landing',

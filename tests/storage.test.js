@@ -451,7 +451,20 @@ test('3.0b review: from the save server without a valid project id, a draft of i
 // and library of commit 19a8b6a): no selections.status, nothing about status in autoFilled.
 const BEFORE = require('./fixtures/storage/before-status.json');
 // The add-on elements, in element order: what such old data is now filled with automatically.
-const ADDONS = ['status', 'motion', 'inputs', 'alerts', 'locale', 'account', 'chart-colors', 'charts', 'kpi'];
+const ADDONS = [
+  'status',
+  'motion',
+  'inputs',
+  'alerts',
+  'locale',
+  'account',
+  'chart-colors',
+  'charts',
+  'kpi',
+  'header',
+  'footer',
+  'site-extras'
+];
 // The charts elements (add-ons batch 4) and the defaults older data is built with (filled automatically, nothing in
 // its files).
 const CHARTS = ['chart-colors', 'charts', 'kpi'];
@@ -460,6 +473,16 @@ const CHART_DEFAULTS = {
   charts: { template: 'charts-clean' },
   kpi: { template: 'kpi-plain' }
 };
+// The website elements (add-ons batch 5), the same way; and every element added after the account screens, in
+// element order, with the defaults older data takes.
+const SITE = ['header', 'footer', 'site-extras'];
+const SITE_DEFAULTS = {
+  header: { template: 'header-classic' },
+  footer: { template: 'footer-columns' },
+  'site-extras': { template: 'extras-simple' }
+};
+const LATER = [...CHARTS, ...SITE];
+const LATER_DEFAULTS = { ...CHART_DEFAULTS, ...SITE_DEFAULTS };
 // Extensions without the form fields and alerts styles (components.input and .alert), which only identities made
 // after those elements carry.
 function withoutAddonComponents(extensions) {
@@ -514,7 +537,7 @@ test('add-ons: an old draft still opens, with the default status, named in the c
     alerts: { template: 'alert-edge' },
     locale: { template: 'locale-sa-modern' },
     account: { template: 'account-card' },
-    ...CHART_DEFAULTS
+    ...LATER_DEFAULTS
   });
   assert.deepEqual(rebuilt.autoFilled, [...old.autoFilled, ...ADDONS]);
   // Nothing in storage was changed by reading it.
@@ -651,7 +674,7 @@ test('inputs and alerts: an old draft and old saved identities open with the def
     assert.deepEqual(choices.selections.alerts, { template: resolve.DEFAULTS.alerts }, old.name);
     assert.deepEqual(
       choices.autoFilled,
-      [...old.autoFilled, 'inputs', 'alerts', 'locale', 'account', ...CHARTS],
+      [...old.autoFilled, 'inputs', 'alerts', 'locale', 'account', ...LATER],
       old.name
     );
     const rebuilt = identity(choices);
@@ -665,7 +688,7 @@ test('inputs and alerts: an old draft and old saved identities open with the def
       alerts: { template: 'alert-edge' },
       locale: { template: 'locale-sa-modern' },
       account: { template: 'account-card' },
-      ...CHART_DEFAULTS
+      ...LATER_DEFAULTS
     });
     // The exported CSS and style guide are the same files; DESIGN.md only gains the line naming the two styles.
     const now = bundle.build(rebuilt).files;
@@ -750,7 +773,7 @@ test('locale: an old draft and old saved identities reopen with the same numeral
     // The locale stays out of the choices; the direction keeps its adjustments.
     assert.equal('locale' in choices.selections, false, old.name);
     assert.deepEqual(choices.selections.direction, old.selections.direction, old.name);
-    assert.deepEqual(choices.autoFilled, [...old.autoFilled, 'locale', 'account', ...CHARTS], old.name);
+    assert.deepEqual(choices.autoFilled, [...old.autoFilled, 'locale', 'account', ...LATER], old.name);
     const rebuilt = identity(choices);
     assert.equal(pairOf(rebuilt), pairOf(old), old.name);
     // Every value as it was, byte for byte: no currency, phone or address is added.
@@ -764,11 +787,11 @@ test('locale: an old draft and old saved identities reopen with the same numeral
         ...old.selections,
         locale: LEGACY_LOCALE[pairOf(old)],
         account: { template: 'account-card' },
-        ...CHART_DEFAULTS
+        ...LATER_DEFAULTS
       },
       old.name
     );
-    assert.deepEqual(rebuilt.autoFilled, [...old.autoFilled, 'locale', 'account', ...CHARTS], old.name);
+    assert.deepEqual(rebuilt.autoFilled, [...old.autoFilled, 'locale', 'account', ...LATER], old.name);
     // The exported files: the CSS and the style guide byte for byte; DESIGN.md differs only in the line that lists
     // what was filled automatically; identity.json and the copy of the identity in tokens.json only in the
     // selections and that list.
@@ -786,7 +809,7 @@ test('locale: an old draft and old saved identities reopen with the same numeral
     assert.deepEqual(
       added,
       [
-        `- Filled in automatically (refine freely, keep the tokens): ${[...old.autoFilled, 'locale', 'account', ...CHARTS].map((e) => '`' + e + '`').join(', ')}.`
+        `- Filled in automatically (refine freely, keep the tokens): ${[...old.autoFilled, 'locale', 'account', ...LATER].map((e) => '`' + e + '`').join(', ')}.`
       ],
       old.name
     );
@@ -881,7 +904,7 @@ test('account: an old draft and old saved identities reopen unchanged, with no a
   for (const [choices, old] of entries) {
     // The account screens stay out of the choices: the rebuild takes the default, filled automatically.
     assert.equal('account' in choices.selections, false, old.name);
-    assert.deepEqual(choices.autoFilled, [...old.autoFilled, 'account', ...CHARTS], old.name);
+    assert.deepEqual(choices.autoFilled, [...old.autoFilled, 'account', ...LATER], old.name);
     const rebuilt = identity(choices);
     assert.equal('account' in rebuilt.extensions, false, old.name);
     // Every value as it was, byte for byte.
@@ -890,10 +913,10 @@ test('account: an old draft and old saved identities reopen unchanged, with no a
     assert.equal(JSON.stringify(rebuilt.extensions), JSON.stringify(old.extensions), old.name);
     assert.deepEqual(
       rebuilt.selections,
-      { ...old.selections, account: { template: 'account-card' }, ...CHART_DEFAULTS },
+      { ...old.selections, account: { template: 'account-card' }, ...LATER_DEFAULTS },
       old.name
     );
-    assert.deepEqual(rebuilt.autoFilled, [...old.autoFilled, 'account', ...CHARTS], old.name);
+    assert.deepEqual(rebuilt.autoFilled, [...old.autoFilled, 'account', ...LATER], old.name);
     // The exported files: the CSS and the style guide byte for byte; DESIGN.md only in the line that lists what was
     // filled automatically; identity.json and tokens.json only in the selections and that list.
     const now = bundle.build(rebuilt).files;
@@ -906,7 +929,7 @@ test('account: an old draft and old saved identities reopen unchanged, with no a
     assert.deepEqual(
       added,
       [
-        `- Filled in automatically (refine freely, keep the tokens): ${[...old.autoFilled, 'account', ...CHARTS].map((e) => '`' + e + '`').join(', ')}.`
+        `- Filled in automatically (refine freely, keep the tokens): ${[...old.autoFilled, 'account', ...LATER].map((e) => '`' + e + '`').join(', ')}.`
       ],
       old.name
     );
@@ -1013,15 +1036,15 @@ test('charts: an old draft and old saved identities reopen unchanged, with no ch
   for (const [choices, old] of entries) {
     // The three stay out of the choices: the rebuild takes the defaults, filled automatically.
     for (const e of CHARTS) assert.equal(e in choices.selections, false, `${old.name} ${e}`);
-    assert.deepEqual(choices.autoFilled, [...old.autoFilled, ...CHARTS], old.name);
+    assert.deepEqual(choices.autoFilled, [...old.autoFilled, ...LATER], old.name);
     const rebuilt = identity(choices);
     assert.equal('chart' in rebuilt.extensions, false, old.name);
     // Every value as it was, byte for byte.
     assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), old.name);
     assert.equal(JSON.stringify(rebuilt.project), JSON.stringify(old.project), old.name);
     assert.equal(JSON.stringify(rebuilt.extensions), JSON.stringify(old.extensions), old.name);
-    assert.deepEqual(rebuilt.selections, { ...old.selections, ...CHART_DEFAULTS }, old.name);
-    assert.deepEqual(rebuilt.autoFilled, [...old.autoFilled, ...CHARTS], old.name);
+    assert.deepEqual(rebuilt.selections, { ...old.selections, ...LATER_DEFAULTS }, old.name);
+    assert.deepEqual(rebuilt.autoFilled, [...old.autoFilled, ...LATER], old.name);
     // The exported files: the CSS and the style guide byte for byte; DESIGN.md only in the line that lists what was
     // filled automatically; identity.json and tokens.json only in the selections and that list.
     const now = bundle.build(rebuilt).files;
@@ -1034,7 +1057,7 @@ test('charts: an old draft and old saved identities reopen unchanged, with no ch
     assert.deepEqual(
       added,
       [
-        `- Filled in automatically (refine freely, keep the tokens): ${[...old.autoFilled, ...CHARTS].map((e) => '`' + e + '`').join(', ')}.`
+        `- Filled in automatically (refine freely, keep the tokens): ${[...old.autoFilled, ...LATER].map((e) => '`' + e + '`').join(', ')}.`
       ],
       old.name
     );
@@ -1100,5 +1123,146 @@ test('charts: each one chosen is kept, with its parts, through save and open; th
   assert.equal(s.save(all, id, back.updatedAt, true).ok, true);
   back = s.open(id);
   assert.deepEqual(back.choices.selections['chart-colors'], { template: 'chart-desert' });
+  assert.deepEqual(identity(back.choices), all);
+});
+
+/* ---------- websites, part A (add-ons batch 5): data saved before the header, footer and site extras ---------- */
+
+// A draft and three saved identities written by the page with the code and library of commit 0133395 (before the
+// website elements): a store, a landing page, a blog made before the charts too, and a company site with an adjusted
+// account screen. No header, footer or site extras anywhere.
+const BEFORE_SITE = require('./fixtures/storage/before-site.json');
+const siteItems = () => JSON.parse(BEFORE_SITE[KEYS.saved]).items;
+const siteDraft = () => JSON.parse(BEFORE_SITE[KEYS.draft]).identity;
+
+test('websites: the fixture really is from before the website elements', () => {
+  const all = [siteDraft(), ...siteItems().map((i) => i.identity)];
+  assert.equal(all.length, 4);
+  for (const id of all) {
+    assert.equal(validate.check('identity', id).valid, true, id.name);
+    for (const e of SITE) {
+      assert.equal(e in id.selections, false, `${id.name} ${e}`);
+      assert.equal(id.autoFilled.includes(e), false, `${id.name} ${e}`);
+    }
+    assert.equal('site' in id.extensions, false, id.name);
+    assert.equal('header' in id.extensions.components, false, id.name);
+    assert.equal('footer' in id.extensions.components, false, id.name);
+  }
+  assert.deepEqual(
+    all.map((id) => [id.project.type, 'chart' in id.extensions]),
+    [
+      ['website', true],
+      ['landing', true],
+      ['website', false],
+      ['website', true]
+    ]
+  );
+});
+
+test('websites: an old draft and old saved identities reopen unchanged, with nothing of the three in their files', () => {
+  const store = new FakeStore(BEFORE_SITE);
+  const s = make(store);
+  const d = s.readDraft();
+  assert.equal(d.status, 'ok');
+  const entries = [[d.choices, siteDraft()]];
+  for (const item of siteItems()) {
+    const r = s.open(item.id);
+    assert.equal(r.ok, true, item.id);
+    entries.push([r.choices, item.identity]);
+  }
+  for (const [choices, old] of entries) {
+    // The three stay out of the choices: the rebuild takes the defaults, filled automatically.
+    for (const e of SITE) assert.equal(e in choices.selections, false, `${old.name} ${e}`);
+    assert.deepEqual(choices.autoFilled, [...old.autoFilled, ...SITE], old.name);
+    const rebuilt = identity(choices);
+    assert.equal('site' in rebuilt.extensions, false, old.name);
+    // Every value as it was, byte for byte.
+    assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), old.name);
+    assert.equal(JSON.stringify(rebuilt.project), JSON.stringify(old.project), old.name);
+    assert.equal(JSON.stringify(rebuilt.extensions), JSON.stringify(old.extensions), old.name);
+    assert.deepEqual(rebuilt.selections, { ...old.selections, ...SITE_DEFAULTS }, old.name);
+    assert.deepEqual(rebuilt.autoFilled, [...old.autoFilled, ...SITE], old.name);
+    // The exported files: the CSS and the style guide byte for byte; DESIGN.md only in the line that lists what was
+    // filled automatically; identity.json and tokens.json only in the selections and that list.
+    const now = bundle.build(rebuilt).files;
+    const before = bundle.build(old).files;
+    for (const f of ['tokens.css', 'theme.css', 'style-guide.html'])
+      assert.equal(now[f], before[f], `${old.name} ${f}`);
+    const lines = (t) => t.split('\n');
+    const added = lines(now['DESIGN.md']).filter((l) => !lines(before['DESIGN.md']).includes(l));
+    const gone = lines(before['DESIGN.md']).filter((l) => !lines(now['DESIGN.md']).includes(l));
+    assert.deepEqual(
+      added,
+      [
+        `- Filled in automatically (refine freely, keep the tokens): ${[...old.autoFilled, ...SITE].map((e) => '`' + e + '`').join(', ')}.`
+      ],
+      old.name
+    );
+    assert.ok(
+      gone.every((l) => l.startsWith('- Filled in automatically')),
+      old.name
+    );
+    assert.doesNotMatch(now['DESIGN.md'], /## Header|## Footer|## Site extras|hw-header|hw-footer/, old.name);
+    const tokens = JSON.parse(now['tokens.json']);
+    Object.assign(tokens.$extensions.hawiya, { selections: old.selections, autoFilled: old.autoFilled });
+    assert.equal(JSON.stringify(tokens, null, 2) + '\n', before['tokens.json'], `${old.name} tokens.json`);
+    const json = JSON.parse(now['identity.json']);
+    assert.deepEqual(
+      { ...json, selections: old.selections, autoFilled: old.autoFilled },
+      JSON.parse(before['identity.json'])
+    );
+  }
+  // Reading changed nothing in storage.
+  assert.equal(store.map.get(KEYS.draft), BEFORE_SITE[KEYS.draft]);
+  assert.equal(store.map.get(KEYS.saved), BEFORE_SITE[KEYS.saved]);
+});
+
+test('websites: an opened old identity saved again gains nothing; the next read is the same', () => {
+  const store = new FakeStore(BEFORE_SITE);
+  const s = make(store);
+  for (const item of siteItems()) {
+    const r = s.open(item.id);
+    const rebuilt = identity(r.choices);
+    const typeChosen = Boolean(r.choices.project && r.choices.project.type);
+    assert.equal(s.save(rebuilt, item.id, r.updatedAt, typeChosen).ok, true, item.id);
+    const back = s.open(item.id);
+    for (const e of SITE) {
+      assert.equal(e in back.choices.selections, false, `${item.id} ${e}`);
+      assert.equal(back.choices.autoFilled.filter((x) => x === e).length, 1, `${e} listed once`);
+    }
+    assert.deepEqual(identity(back.choices), rebuilt);
+    assert.equal('site' in identity(back.choices).extensions, false, item.id);
+  }
+});
+
+test('websites: each one chosen is kept, with its parts, through save and open; the others stay out', () => {
+  const store = new FakeStore(BEFORE_SITE);
+  const s = make(store);
+  const id = siteItems()[0].id;
+  const r = s.open(id);
+  const c = r.choices;
+  c.selections['site-extras'] = { template: 'extras-saudi-store', overrides: { 'to-top': 'none' } };
+  c.selections.footer = { template: 'footer-trust' };
+  const chosen = identity(c);
+  assert.deepEqual(Object.keys(chosen.extensions.site), ['extras']);
+  assert.equal(chosen.extensions.site.extras.toTop, 'none');
+  assert.equal(chosen.extensions.components.footer, 'footer-trust');
+  assert.equal(s.save(chosen, id, r.updatedAt, true).ok, true);
+  let back = s.open(id);
+  assert.deepEqual(back.choices.selections['site-extras'], c.selections['site-extras']);
+  assert.deepEqual(back.choices.selections.footer, c.selections.footer);
+  assert.equal('header' in back.choices.selections, false);
+  assert.deepEqual(identity(back.choices), chosen);
+  // Then the header too, with its behavior adjusted.
+  back.choices.selections.header = { template: 'header-pill', overrides: { sticky: 'hide-on-scroll' } };
+  const all = identity(back.choices);
+  assert.deepEqual(Object.keys(all.extensions.site), ['header', 'extras']);
+  assert.deepEqual(all.extensions.site.header, { sticky: 'hide-on-scroll', mobileMenu: 'sheet' });
+  assert.equal(s.save(all, id, back.updatedAt, true).ok, true);
+  back = s.open(id);
+  assert.deepEqual(back.choices.selections.header, {
+    template: 'header-pill',
+    overrides: { sticky: 'hide-on-scroll' }
+  });
   assert.deepEqual(identity(back.choices), all);
 });

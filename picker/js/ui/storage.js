@@ -42,6 +42,9 @@
  *   Charts (chart colors, chart and number style, number cards): the same, each on its own: an identity without
  *   extensions.chart.colors, extensions.chart.style or extensions.components.kpi keeps that element out of its
  *   choices, and gains nothing until the user chooses it.
+ *   Websites (header and menu, footer, site extras; add-ons batch 5): the same, each on its own: an identity without
+ *   extensions.components.header, extensions.components.footer or extensions.site.extras keeps that element out of
+ *   its choices, and gains nothing until the user chooses it.
  * - Entries in another format version, or damaged, stay in the list exactly as they were and cannot be opened.
  * - A list or draft that cannot be read at all is copied to a backup key before anything new is written there.
  */
@@ -98,6 +101,10 @@
     CHARTS.forEach(function (e) {
       if (olderChart(identity, e)) delete c.selections[e];
     });
+    // The website elements (add-ons batch 5): each one the identity has nothing of, left out the same way.
+    SITE.forEach(function (e) {
+      if (olderSite(identity, e)) delete c.selections[e];
+    });
     c.autoFilled = identity.autoFilled.slice();
     c.leaveToAI = identity.leaveToAI.slice();
     return c;
@@ -123,6 +130,14 @@
     return !hasOwn(chart, element === 'charts' ? 'style' : 'colors');
   }
 
+  // The website elements and what an identity that chose them carries (add-ons batch 5).
+  var SITE = ['header', 'footer', 'site-extras'];
+  function olderSite(identity, element) {
+    var ext = identity.extensions || {};
+    if (element === 'site-extras') return !(isObj(ext.site) && hasOwn(ext.site, 'extras'));
+    return !(isObj(ext.components) && hasOwn(ext.components, element));
+  }
+
   /* The elements the rebuild filled with their default (stored before they existed): named in the choices too, and
      the autoFilled list taken from the rebuilt identity, which lists them. The locale of an older identity is the
      exception, and so are the account screens of an identity without them: they stay out of the choices (see
@@ -133,6 +148,7 @@
       if (e === 'locale' && olderLocale(built)) return;
       if (e === 'account' && olderAccount(built)) return;
       if (CHARTS.indexOf(e) !== -1 && olderChart(built, e)) return;
+      if (SITE.indexOf(e) !== -1 && olderSite(built, e)) return;
       if (!hasOwn(choices.selections, e)) choices.selections[e] = { template: built.selections[e].template };
     });
     if (Array.isArray(built.autoFilled)) choices.autoFilled = built.autoFilled.slice();

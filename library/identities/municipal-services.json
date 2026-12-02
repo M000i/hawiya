@@ -40,6 +40,9 @@
     "account": "account-phone",
     "chart-colors": "chart-okabe-ito",
     "charts": "charts-clean",
-    "kpi": "kpi-edge"
+    "kpi": "kpi-edge",
+    "header": "header-search",
+    "footer": "footer-contact",
+    "site-extras": "extras-company"
   }
 }

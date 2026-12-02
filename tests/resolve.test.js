@@ -69,7 +69,9 @@ test('both starter identities resolve to identities that pass the checker', () =
       card: choices.selections.cards.template,
       input: choices.selections.inputs.template,
       alert: choices.selections.alerts.template,
-      kpi: choices.selections.kpi.template
+      kpi: choices.selections.kpi.template,
+      header: choices.selections.header.template,
+      footer: choices.selections.footer.template
     });
     assert.deepEqual(identity.autoFilled, []);
     assert.deepEqual(identity.leaveToAI, []);
@@ -641,7 +643,10 @@ test('add-ons: the elements list ends with the add-ons, and each has a published
     'account',
     'chart-colors',
     'charts',
-    'kpi'
+    'kpi',
+    'header',
+    'footer',
+    'site-extras'
   ]);
   assert.deepEqual(resolve.DEFAULTS, {
     status: 'status-classic',
@@ -652,7 +657,10 @@ test('add-ons: the elements list ends with the add-ons, and each has a published
     account: 'account-card',
     'chart-colors': 'chart-brand',
     charts: 'charts-clean',
-    kpi: 'kpi-plain'
+    kpi: 'kpi-plain',
+    header: 'header-classic',
+    footer: 'footer-columns',
+    'site-extras': 'extras-simple'
   });
   for (const [e, id] of Object.entries(resolve.DEFAULTS)) {
     assert.ok(E.includes(e), e);
@@ -917,9 +925,9 @@ test('locale: each template gives its five parts, and each part can be adjusted 
     const id = resolve.resolve(c, FROZEN);
     assert.deepEqual(partsOf(id), parts, tpl);
     assert.equal(validate.check('identity', id).valid, true, tpl);
-    // The three new parts sit after the calendar, in the identity schema's order (then the account screens and the
-    // charts).
-    assert.deepEqual(Object.keys(id.extensions).slice(-8), [
+    // The three new parts sit after the calendar, in the identity schema's order (then the account screens, the
+    // charts and the website parts).
+    assert.deepEqual(Object.keys(id.extensions).slice(-9), [
       'numerals',
       'calendar',
       'currency',
@@ -927,6 +935,7 @@ test('locale: each template gives its five parts, and each part can be adjusted 
       'address',
       'account',
       'chart',
+      'site',
       'rtl'
     ]);
   }
@@ -1023,7 +1032,7 @@ test('account: each template gives its four parts, in extensions.account, after 
     assert.deepEqual(accountOf(id), parts, tpl);
     assert.deepEqual(Object.keys(accountOf(id)), ['layout', 'method', 'providers', 'signup'], tpl);
     assert.equal(validate.check('identity', id).valid, true, tpl);
-    assert.deepEqual(Object.keys(id.extensions).slice(-3), ['account', 'chart', 'rtl'], tpl);
+    assert.deepEqual(Object.keys(id.extensions).slice(-4), ['account', 'chart', 'site', 'rtl'], tpl);
     assert.deepEqual(id.selections.account, { template: tpl });
   }
 });
@@ -1247,7 +1256,11 @@ test('number cards: a chosen template is named in extensions.components.kpi, aft
     const c = fromIdentity('calm-corporate');
     c.selections.kpi = { template: t.id };
     const id = resolve.resolve(c, FROZEN);
-    assert.deepEqual(Object.keys(id.extensions.components), ['button', 'card', 'input', 'alert', 'kpi'], t.id);
+    assert.deepEqual(
+      Object.keys(id.extensions.components),
+      ['button', 'card', 'input', 'alert', 'kpi', 'header', 'footer'],
+      t.id
+    );
     assert.equal(id.extensions.components.kpi, t.id);
   }
 });
@@ -1309,4 +1322,178 @@ test('chart colors: a template whose seeds cannot be read is refused', () => {
     'chart-colors: the template has no diverging.mid color (#rrggbb)',
     'chart-colors: extras.derive must be "brand" (or left out)'
   ]);
+});
+
+/* ---------- websites, part A (add-ons batch 5): header and menu, footer, site extras ---------- */
+
+const SITE_ELEMENTS = ['header', 'footer', 'site-extras'];
+const withoutSite = (id) => {
+  const c = fromIdentity(id);
+  for (const e of SITE_ELEMENTS) delete c.selections[e];
+  return c;
+};
+
+test('header: each template gives its two behavior parts in extensions.site.header, and each can be adjusted', () => {
+  const expected = {
+    'header-classic': ['sticky', 'drawer'],
+    'header-centered': ['sticky', 'fullscreen'],
+    'header-pill': ['sticky', 'sheet'],
+    'header-transparent': ['sticky', 'fullscreen'],
+    'header-underline': ['hide-on-scroll', 'drawer'],
+    'header-floating': ['sticky', 'sheet'],
+    'header-minimal': ['none', 'fullscreen'],
+    'header-search': ['sticky', 'drawer']
+  };
+  assert.deepEqual(
+    DATA.templates.header.map((t) => t.id),
+    Object.keys(expected)
+  );
+  for (const [tpl, [sticky, mobileMenu]] of Object.entries(expected)) {
+    const c = fromIdentity('calm-corporate');
+    c.selections.header = { template: tpl };
+    const id = resolve.resolve(c, FROZEN);
+    assert.equal(validate.check('identity', id).valid, true, tpl);
+    assert.deepEqual(id.extensions.site.header, { sticky, mobileMenu }, tpl);
+    assert.equal(id.extensions.components.header, tpl);
+    // The website parts sit after the charts, before the right-to-left notes (the identity schema's order).
+    assert.deepEqual(Object.keys(id.extensions).slice(-3), ['chart', 'site', 'rtl'], tpl);
+    assert.deepEqual(Object.keys(id.extensions.site), ['header', 'extras'], tpl);
+  }
+  const c = fromIdentity('calm-corporate');
+  c.selections.header = { template: 'header-classic', overrides: { sticky: 'hide-on-scroll', 'mobile-menu': 'sheet' } };
+  const id = resolve.resolve(c, FROZEN);
+  assert.deepEqual(id.extensions.site.header, { sticky: 'hide-on-scroll', mobileMenu: 'sheet' });
+  assert.deepEqual(id.selections.header.overrides, { 'mobile-menu': 'sheet', sticky: 'hide-on-scroll' });
+  for (const [k, v] of [
+    ['sticky', 'fixed'],
+    ['mobile-menu', 'popup'],
+    ['mobileMenu', 'sheet'],
+    ['layout', 'centered']
+  ]) {
+    const bad = fromIdentity('calm-corporate');
+    bad.selections.header = { template: 'header-classic', overrides: { [k]: v } };
+    refused(() => resolve.resolve(bad, FROZEN), /header/);
+  }
+});
+
+test('footer: a chosen template is named in extensions.components.footer, after the header', () => {
+  for (const t of DATA.templates.footer) {
+    const c = fromIdentity('calm-corporate');
+    c.selections.footer = { template: t.id };
+    const id = resolve.resolve(c, FROZEN);
+    assert.equal(id.extensions.components.footer, t.id);
+    assert.deepEqual(Object.keys(id.extensions.components).slice(-2), ['header', 'footer'], t.id);
+  }
+  const bad = fromIdentity('calm-corporate');
+  bad.selections.footer = { template: 'footer-columns', overrides: { layout: 'line' } };
+  refused(() => resolve.resolve(bad, FROZEN), /footer: "layout" cannot be adjusted/);
+});
+
+test('site extras: each preset gives its six parts in extensions.site.extras, and each part can be adjusted', () => {
+  const expected = {
+    'extras-simple': ['none', 'static', 'bar', 'short', 'none', 'none'],
+    'extras-company': ['circle', 'none', 'bar', 'text', 'button', 'none'],
+    'extras-saudi-store': ['pill', 'rotating', 'card', 'text', 'button', 'mobile'],
+    'extras-campaign': ['circle', 'rotating', 'card', 'short', 'none', 'mobile']
+  };
+  assert.deepEqual(
+    DATA.templates['site-extras'].map((t) => t.id),
+    Object.keys(expected)
+  );
+  assert.deepEqual(resolve.EXTRAS_PARTS, ['whatsapp', 'announce', 'cookies', 'language', 'toTop', 'stickyCta']);
+  for (const [tpl, parts] of Object.entries(expected)) {
+    const c = fromIdentity('calm-corporate');
+    c.selections['site-extras'] = { template: tpl };
+    const id = resolve.resolve(c, FROZEN);
+    assert.equal(validate.check('identity', id).valid, true, tpl);
+    assert.deepEqual(Object.values(id.extensions.site.extras), parts, tpl);
+    assert.deepEqual(Object.keys(id.extensions.site.extras), resolve.EXTRAS_PARTS, tpl);
+  }
+  for (const part of resolve.EXTRAS_PARTS)
+    for (const v of resolve.SITE_EXTRAS[part]) {
+      const c = fromIdentity('calm-corporate');
+      c.selections['site-extras'] = { template: 'extras-simple', overrides: { [resolve.adjustment(part)]: v } };
+      assert.equal(resolve.resolve(c, FROZEN).extensions.site.extras[part], v, `${part} ${v}`);
+    }
+  for (const [k, v] of [
+    ['whatsapp', 'square'],
+    ['cookies', 'banner'],
+    ['to-top', true],
+    ['toTop', 'button'],
+    ['popup', 'none']
+  ]) {
+    const bad = fromIdentity('calm-corporate');
+    bad.selections['site-extras'] = { template: 'extras-simple', overrides: { [k]: v } };
+    refused(() => resolve.resolve(bad, FROZEN), /site-extras/);
+  }
+});
+
+test('websites: older choices (none of the three) take the defaults, filled automatically, and gain nothing', () => {
+  for (const ready of ['calm-corporate', 'warm-friendly', 'clean-store']) {
+    const c = withoutSite(ready);
+    const id = resolve.resolve(c, FROZEN);
+    assert.equal(validate.check('identity', id).valid, true, ready);
+    assert.deepEqual(id.autoFilled, SITE_ELEMENTS, ready);
+    assert.deepEqual(
+      SITE_ELEMENTS.map((e) => id.selections[e]),
+      [{ template: 'header-classic' }, { template: 'footer-columns' }, { template: 'extras-simple' }],
+      ready
+    );
+    assert.equal('site' in id.extensions, false, ready);
+    assert.equal('header' in id.extensions.components, false, ready);
+    assert.equal('footer' in id.extensions.components, false, ready);
+    const chosen = resolve.resolve(fromIdentity(ready), FROZEN);
+    const expected = JSON.parse(JSON.stringify(chosen.extensions));
+    delete expected.site;
+    delete expected.components.header;
+    delete expected.components.footer;
+    assert.equal(JSON.stringify(id.extensions), JSON.stringify(expected), ready);
+    assert.equal(JSON.stringify(id.tokens), JSON.stringify(chosen.tokens), ready);
+    // Its files are those of the identity made before, byte for byte, apart from the selections and the list.
+    const now = bundle.build(id).files;
+    const old = JSON.parse(JSON.stringify(id));
+    for (const e of SITE_ELEMENTS) delete old.selections[e];
+    old.autoFilled = [];
+    const before = bundle.build(old).files;
+    for (const f of ['tokens.css', 'theme.css', 'style-guide.html']) assert.equal(now[f], before[f], `${ready} ${f}`);
+  }
+  // Each one on its own: only what is chosen is written.
+  const c = withoutSite('calm-corporate');
+  c.selections['site-extras'] = { template: 'extras-company' };
+  const id = resolve.resolve(c, FROZEN);
+  assert.deepEqual(Object.keys(id.extensions.site), ['extras']);
+  assert.deepEqual(id.autoFilled, ['header', 'footer']);
+  c.selections.footer = { template: 'footer-line' };
+  const two = resolve.resolve(c, FROZEN);
+  assert.equal(two.extensions.components.footer, 'footer-line');
+  assert.equal('header' in two.extensions.components, false);
+  assert.deepEqual(Object.keys(two.extensions.site), ['extras']);
+  // A key that is there but names nothing is still an error, and so is a template of another element.
+  const d = fromIdentity('calm-corporate');
+  d.selections.header = { template: undefined };
+  refused(() => resolve.resolve(d, FROZEN), /header: no template chosen/);
+  d.selections.header = { template: 'footer-columns' };
+  refused(() => resolve.resolve(d, FROZEN), /header: "footer-columns" is a footer template/);
+});
+
+test('websites: a template whose parts cannot be read is refused, and partsOf names what is missing', () => {
+  const data = JSON.parse(JSON.stringify(DATA));
+  const h = data.templates.header.find((x) => x.id === 'header-pill');
+  delete h.tokens.header.mobileMenu;
+  const x = data.templates['site-extras'].find((t) => t.id === 'extras-company');
+  x.tokens.site.cookies.$value = 'popup';
+  const c = fromIdentity('calm-corporate');
+  c.selections.header = { template: 'header-pill' };
+  refused(() => resolve.resolve(c, deepFreeze(data)), /header: the template has no mobileMenu/);
+  const d = fromIdentity('calm-corporate');
+  d.selections['site-extras'] = { template: 'extras-company' };
+  refused(() => resolve.resolve(d, deepFreeze(data)), /site-extras: the template has no cookies/);
+  assert.deepEqual(resolve.partsOf('header', h).problems, [
+    'header: the template has no mobileMenu (tokens.header.mobileMenu: drawer, fullscreen, sheet)'
+  ]);
+  assert.deepEqual(resolve.partsOf('header', h, { 'mobile-menu': 'sheet' }), {
+    parts: { sticky: 'sticky', mobileMenu: 'sheet' },
+    problems: []
+  });
+  assert.deepEqual(resolve.partsOf('footer', {}).problems, ['footer: has no parts']);
 });

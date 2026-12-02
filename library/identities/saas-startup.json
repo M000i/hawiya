@@ -40,6 +40,9 @@
     "account": "account-card",
     "chart-colors": "chart-brand",
     "charts": "charts-clean",
-    "kpi": "kpi-split"
+    "kpi": "kpi-split",
+    "header": "header-floating",
+    "footer": "footer-columns",
+    "site-extras": "extras-campaign"
   }
 }

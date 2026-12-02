@@ -34,6 +34,7 @@ const UI = [
   'picker/js/ui/elements/locale.js',
   'picker/js/ui/elements/account.js',
   'picker/js/ui/elements/charts.js',
+  'picker/js/ui/elements/site.js',
   'picker/js/ui/rules-ui.js',
   'picker/js/ui/autofill-ui.js',
   'picker/js/ui/session.js',

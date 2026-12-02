@@ -37,7 +37,10 @@
     'account',
     'chart-colors',
     'charts',
-    'kpi'
+    'kpi',
+    'header',
+    'footer',
+    'site-extras'
   ];
   var ID = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
   var pending = {};

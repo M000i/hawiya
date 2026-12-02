@@ -1,0 +1,124 @@
+[
+  {
+    "id": "extras-simple",
+    "element": "site-extras",
+    "kind": "setting",
+    "name": {
+      "ar": "بسيط",
+      "en": "Simple"
+    },
+    "tags": [
+      "minimal"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.3,
+      "intensity": 0.2
+    },
+    "tokens": {
+      "site": {
+        "whatsapp": {
+          "$value": "none"
+        },
+        "announce": {
+          "$value": "static"
+        },
+        "cookies": {
+          "$value": "bar"
+        },
+        "language": {
+          "$value": "short"
+        },
+        "toTop": {
+          "$value": "none"
+        },
+        "stickyCta": {
+          "$value": "none"
+        }
+      }
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  },
+  {
+    "id": "extras-company",
+    "element": "site-extras",
+    "kind": "setting",
+    "name": {
+      "ar": "شركة",
+      "en": "Company"
+    },
+    "tags": [
+      "corporate"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.4,
+      "density": 0.4,
+      "intensity": 0.3
+    },
+    "tokens": {
+      "site": {
+        "whatsapp": {
+          "$value": "circle"
+        },
+        "announce": {
+          "$value": "none"
+        },
+        "cookies": {
+          "$value": "bar"
+        },
+        "language": {
+          "$value": "text"
+        },
+        "toTop": {
+          "$value": "button"
+        },
+        "stickyCta": {
+          "$value": "none"
+        }
+      }
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  }
+]

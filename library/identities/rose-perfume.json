@@ -39,6 +39,9 @@
     "account": "account-card",
     "chart-colors": "chart-brand",
     "charts": "charts-minimal",
-    "kpi": "kpi-soft"
+    "kpi": "kpi-soft",
+    "header": "header-centered",
+    "footer": "footer-newsletter",
+    "site-extras": "extras-saudi-store"
   }
 }

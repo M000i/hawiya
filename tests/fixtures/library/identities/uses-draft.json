@@ -24,6 +24,9 @@
     "account": "account-card",
     "chart-colors": "chart-brand",
     "charts": "charts-clean",
-    "kpi": "kpi-plain"
+    "kpi": "kpi-plain",
+    "header": "header-classic",
+    "footer": "footer-columns",
+    "site-extras": "extras-simple"
   }
 }

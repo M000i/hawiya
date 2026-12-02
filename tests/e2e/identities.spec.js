@@ -26,7 +26,10 @@ const ELEMENTS = [
   'account',
   'chart-colors',
   'charts',
-  'kpi'
+  'kpi',
+  'header',
+  'footer',
+  'site-extras'
 ];
 
 function watchErrors(page) {

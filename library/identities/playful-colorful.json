@@ -41,6 +41,9 @@
     "account": "account-card",
     "chart-colors": "chart-vivid",
     "charts": "charts-soft",
-    "kpi": "kpi-icon"
+    "kpi": "kpi-icon",
+    "header": "header-pill",
+    "footer": "footer-brand",
+    "site-extras": "extras-campaign"
   }
 }

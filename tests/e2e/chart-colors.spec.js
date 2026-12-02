@@ -160,7 +160,15 @@ test('a draft and saved identities from before the element reopen unchanged, and
   expect(id.extensions).toEqual(old.extensions);
   expect(id.tokens).toEqual(old.tokens);
   for (const e of ['chart-colors', 'charts', 'kpi']) expect(e in (await choices(page)).selections).toBe(false);
-  expect(id.autoFilled).toEqual([...old.autoFilled, 'chart-colors', 'charts', 'kpi']);
+  expect(id.autoFilled).toEqual([
+    ...old.autoFilled,
+    'chart-colors',
+    'charts',
+    'kpi',
+    'header',
+    'footer',
+    'site-extras'
+  ]);
   // The panel shows the default it is built with, and says the colors are not in its files yet.
   await openColors(page);
   await expect(card(page, 'chart-brand')).toHaveAttribute('aria-checked', 'true');

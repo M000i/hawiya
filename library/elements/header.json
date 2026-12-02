@@ -1,0 +1,466 @@
+[
+  {
+    "id": "header-classic",
+    "element": "header",
+    "kind": "composite",
+    "name": {
+      "ar": "كلاسيكي",
+      "en": "Classic"
+    },
+    "tags": [
+      "corporate",
+      "minimal"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.4,
+      "density": 0.5,
+      "intensity": 0.4
+    },
+    "tokens": {
+      "header": {
+        "sticky": {
+          "$value": "sticky"
+        },
+        "mobileMenu": {
+          "$value": "drawer"
+        }
+      }
+    },
+    "extras": {
+      "collapse": "narrow",
+      "search": false
+    },
+    "recipe": {
+      "html": "<header class=\"hw-header\"><span class=\"hw-brand\">{brand}</span><nav class=\"hw-nav\" aria-label=\"{nav}\"><span class=\"hw-nav-link\" aria-current=\"page\">{home}</span><span class=\"hw-nav-link\">{about}</span><span class=\"hw-nav-link\">{contact}</span></nav><div class=\"hw-header-actions\"><button class=\"hw-menu-btn\" type=\"button\" aria-label=\"{menu}\"></button></div><nav class=\"hw-drawer\" aria-label=\"{nav}\"><span class=\"hw-nav-link\" aria-current=\"page\">{home}</span><span class=\"hw-nav-link\">{about}</span><span class=\"hw-nav-link\">{contact}</span></nav></header>",
+      "css": ".hw-header{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-4);padding-block:var(--space-3);padding-inline:var(--space-5);color:var(--color-on-surface);background:var(--color-background);border-block-end:1px solid var(--color-border)}.hw-brand{display:inline-flex;align-items:center;gap:var(--space-2);min-inline-size:0;font-family:var(--font-heading);font-size:var(--font-size-lg,1.25rem);font-weight:700;line-height:1.2;color:var(--color-on-surface);overflow-wrap:anywhere}.hw-nav{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1);margin-inline-start:auto}.hw-nav-link{display:inline-flex;align-items:center;padding-block:var(--space-1);padding-inline:var(--space-3);border-radius:var(--radius-full);color:var(--color-muted-text);font-size:var(--font-size-sm,.875rem);font-weight:500}.hw-nav-link:hover{color:var(--color-on-surface);background:var(--color-surface)}.hw-nav-link[aria-current]{color:var(--color-on-primary);background:var(--color-primary);font-weight:700}.hw-header-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}.hw-menu-btn{display:inline-grid;place-items:center;inline-size:2.5rem;block-size:2.5rem;padding:0;color:var(--color-on-surface);background:var(--color-background);border:1px solid var(--color-border);border-radius:var(--radius-full)}.hw-menu-btn:hover{background:var(--color-surface)}.hw-drawer{display:grid;align-content:start;gap:var(--space-1);padding:var(--space-4);color:var(--color-on-surface);background:var(--color-background)}.hw-drawer .hw-nav-link{padding-block:var(--space-3);padding-inline:var(--space-3);font-size:var(--font-size-base,1rem)}.hw-drawer .hw-nav-link{border-radius:var(--radius-md)}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  },
+  {
+    "id": "header-centered",
+    "element": "header",
+    "kind": "composite",
+    "name": {
+      "ar": "الشعار في الوسط",
+      "en": "Centered logo"
+    },
+    "tags": [
+      "editorial",
+      "luxury"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.2,
+      "density": 0.4,
+      "intensity": 0.4
+    },
+    "tokens": {
+      "header": {
+        "sticky": {
+          "$value": "sticky"
+        },
+        "mobileMenu": {
+          "$value": "fullscreen"
+        }
+      }
+    },
+    "extras": {
+      "collapse": "narrow",
+      "search": false
+    },
+    "recipe": {
+      "html": "<header class=\"hw-header\"><span class=\"hw-brand\">{brand}</span><nav class=\"hw-nav\" aria-label=\"{nav}\"><span class=\"hw-nav-link\" aria-current=\"page\">{home}</span><span class=\"hw-nav-link\">{about}</span><span class=\"hw-nav-link\">{contact}</span></nav><div class=\"hw-header-actions\"><button class=\"hw-menu-btn\" type=\"button\" aria-label=\"{menu}\"></button></div><nav class=\"hw-drawer\" aria-label=\"{nav}\"><span class=\"hw-nav-link\" aria-current=\"page\">{home}</span><span class=\"hw-nav-link\">{about}</span><span class=\"hw-nav-link\">{contact}</span></nav></header>",
+      "css": ".hw-header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:\"nav brand actions\";align-items:center;gap:var(--space-3);padding-block:var(--space-4);padding-inline:var(--space-5);color:var(--color-on-surface);background:var(--color-background);border-block-end:1px solid var(--color-border)}.hw-brand{display:inline-flex;align-items:center;gap:var(--space-2);min-inline-size:0;font-family:var(--font-heading);font-size:var(--font-size-lg,1.25rem);font-weight:700;line-height:1.2;color:var(--color-on-surface);overflow-wrap:anywhere}.hw-brand{grid-area:brand;justify-self:center;font-size:var(--font-size-xl,1.5rem)}.hw-nav{grid-area:nav;display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-4)}.hw-nav-link{display:inline-flex;align-items:center;padding-block:var(--space-1);padding-inline:0;color:var(--color-muted-text);font-size:var(--font-size-sm,.875rem);font-weight:500}.hw-nav-link:hover{color:var(--color-on-surface)}.hw-nav-link[aria-current]{color:var(--color-on-surface);font-weight:700}.hw-header-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}.hw-header-actions{grid-area:actions;justify-self:end}.hw-menu-btn{display:inline-grid;place-items:center;inline-size:2.5rem;block-size:2.5rem;padding:0;color:var(--color-on-surface);background:var(--color-background);border:1px solid var(--color-border);border-radius:var(--radius-sm)}.hw-menu-btn:hover{background:var(--color-surface)}.hw-drawer{display:grid;align-content:start;gap:var(--space-1);padding:var(--space-4);color:var(--color-on-surface);background:var(--color-background)}.hw-drawer .hw-nav-link{padding-block:var(--space-3);padding-inline:var(--space-3);font-size:var(--font-size-base,1rem)}.hw-drawer{justify-items:center;text-align:center}.hw-drawer .hw-nav-link{font-family:var(--font-heading);font-size:var(--font-size-xl,1.5rem)}.hw-drawer .hw-nav-link[aria-current]{color:var(--color-accent-text)}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  },
+  {
+    "id": "header-pill",
+    "element": "header",
+    "kind": "composite",
+    "name": {
+      "ar": "روابط في كبسولة",
+      "en": "Pill navigation"
+    },
+    "tags": [
+      "soft",
+      "playful"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 1,
+      "density": 0.5,
+      "intensity": 0.5
+    },
+    "tokens": {
+      "header": {
+        "sticky": {
+          "$value": "sticky"
+        },
+        "mobileMenu": {
+          "$value": "sheet"
+        }
+      }
+    },
+    "extras": {
+      "collapse": "narrow",
+      "search": false
+    },
+    "recipe": {
+      "html": "<header class=\"hw-header\"><span class=\"hw-brand\">{brand}</span><nav class=\"hw-nav\" aria-label=\"{nav}\"><span class=\"hw-nav-link\" aria-current=\"page\">{home}</span><span class=\"hw-nav-link\">{about}</span><span class=\"hw-nav-link\">{contact}</span></nav><div class=\"hw-header-actions\"><button class=\"hw-menu-btn\" type=\"button\" aria-label=\"{menu}\"></button></div><nav class=\"hw-drawer\" aria-label=\"{nav}\"><span class=\"hw-nav-link\" aria-current=\"page\">{home}</span><span class=\"hw-nav-link\">{about}</span><span class=\"hw-nav-link\">{contact}</span></nav></header>",
+      "css": ".hw-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2) var(--space-4);padding-block:var(--space-3);padding-inline:var(--space-5);color:var(--color-on-surface);background:var(--color-background)}.hw-brand{display:inline-flex;align-items:center;gap:var(--space-2);min-inline-size:0;font-family:var(--font-heading);font-size:var(--font-size-lg,1.25rem);font-weight:700;line-height:1.2;color:var(--color-on-surface);overflow-wrap:anywhere}.hw-nav{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:4px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-full)}.hw-nav-link{display:inline-flex;align-items:center;padding-block:var(--space-1);padding-inline:var(--space-4);border-radius:var(--radius-full);color:var(--color-muted-text);font-size:var(--font-size-sm,.875rem);font-weight:600}.hw-nav-link:hover{color:var(--color-on-surface)}.hw-nav-link[aria-current]{color:var(--color-on-primary);background:var(--color-primary)}.hw-header-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}.hw-menu-btn{display:inline-grid;place-items:center;inline-size:2.5rem;block-size:2.5rem;padding:0;color:var(--color-on-surface);background:var(--color-background);border:1px solid var(--color-border);border-radius:var(--radius-full)}.hw-menu-btn:hover{background:var(--color-surface)}.hw-drawer{display:grid;align-content:start;gap:var(--space-1);padding:var(--space-4);color:var(--color-on-surface);background:var(--color-background)}.hw-drawer .hw-nav-link{padding-block:var(--space-3);padding-inline:var(--space-3);font-size:var(--font-size-base,1rem)}.hw-drawer{border-start-start-radius:var(--radius-lg);border-start-end-radius:var(--radius-lg)}.hw-drawer .hw-nav-link{justify-content:center;border-radius:var(--radius-full)}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  },
+  {
+    "id": "header-transparent",
+    "element": "header",
+    "kind": "composite",
+    "name": {
+      "ar": "شفاف ثم ثابت",
+      "en": "Transparent, then solid"
+    },
+    "tags": [
+      "luxury",
+      "glass"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.3,
+      "density": 0.4,
+      "intensity": 0.6
+    },
+    "tokens": {
+      "header": {
+        "sticky": {
+          "$value": "sticky"
+        },
+        "mobileMenu": {
+          "$value": "fullscreen"
+        }
+      }
+    },
+    "extras": {
+      "collapse": "narrow",
+      "search": false
+    },
+    "recipe": {
+      "html": "<header class=\"hw-header\"><span class=\"hw-brand\">{brand}</span><nav class=\"hw-nav\" aria-label=\"{nav}\"><span class=\"hw-nav-link\" aria-current=\"page\">{home}</span><span class=\"hw-nav-link\">{about}</span><span class=\"hw-nav-link\">{contact}</span></nav><div class=\"hw-header-actions\"><button class=\"hw-menu-btn\" type=\"button\" aria-label=\"{menu}\"></button></div><nav class=\"hw-drawer\" aria-label=\"{nav}\"><span class=\"hw-nav-link\" aria-current=\"page\">{home}</span><span class=\"hw-nav-link\">{about}</span><span class=\"hw-nav-link\">{contact}</span></nav></header>",
+      "css": ".hw-header{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-5);padding-block:var(--space-4);padding-inline:var(--space-5);color:var(--color-on-surface);background:transparent;border-block-end:1px solid transparent}.hw-header[data-scrolled]{padding-block:var(--space-2);background:var(--color-background);border-block-end-color:var(--color-border);box-shadow:var(--shadow-md)}.hw-brand{display:inline-flex;align-items:center;gap:var(--space-2);min-inline-size:0;font-family:var(--font-heading);font-size:var(--font-size-lg,1.25rem);font-weight:700;line-height:1.2;color:var(--color-on-surface);overflow-wrap:anywhere}.hw-nav{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-4);margin-inline-start:auto}.hw-nav-link{display:inline-flex;align-items:center;padding-block:var(--space-1);padding-inline:0;color:var(--color-on-surface);font-size:var(--font-size-sm,.875rem);font-weight:600}.hw-nav-link:hover{color:var(--color-accent-text)}.hw-nav-link[aria-current]{color:var(--color-accent-text)}.hw-header-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}.hw-menu-btn{display:inline-grid;place-items:center;inline-size:2.5rem;block-size:2.5rem;padding:0;color:var(--color-on-surface);background:var(--color-background);border:1px solid var(--color-border);border-radius:var(--radius-full)}.hw-menu-btn:hover{background:var(--color-surface)}.hw-drawer{display:grid;align-content:start;gap:var(--space-1);padding:var(--space-4);color:var(--color-on-surface);background:var(--color-background)}.hw-drawer .hw-nav-link{padding-block:var(--space-3);padding-inline:var(--space-3);font-size:var(--font-size-base,1rem)}.hw-drawer{padding-block:var(--space-6)}.hw-drawer .hw-nav-link{font-family:var(--font-heading);font-size:var(--font-size-2xl,1.75rem)}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  },
+  {
+    "id": "header-underline",
+    "element": "header",
+    "kind": "composite",
+    "name": {
+      "ar": "خط تحت الرابط النشط",
+      "en": "Underlined active link"
+    },
+    "tags": [
+      "corporate",
+      "editorial"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0,
+      "density": 0.6,
+      "intensity": 0.5
+    },
+    "tokens": {
+      "header": {
+        "sticky": {
+          "$value": "hide-on-scroll"
+        },
+        "mobileMenu": {
+          "$value": "drawer"
+        }
+      }
+    },
+    "extras": {
+      "collapse": "narrow",
+      "search": false
+    },
+    "recipe": {
+      "html": "<header class=\"hw-header\"><span class=\"hw-brand\">{brand}</span><nav class=\"hw-nav\" aria-label=\"{nav}\"><span class=\"hw-nav-link\" aria-current=\"page\">{home}</span><span class=\"hw-nav-link\">{about}</span><span class=\"hw-nav-link\">{contact}</span></nav><div class=\"hw-header-actions\"><button class=\"hw-menu-btn\" type=\"button\" aria-label=\"{menu}\"></button></div><nav class=\"hw-drawer\" aria-label=\"{nav}\"><span class=\"hw-nav-link\" aria-current=\"page\">{home}</span><span class=\"hw-nav-link\">{about}</span><span class=\"hw-nav-link\">{contact}</span></nav></header>",
+      "css": ".hw-header{display:flex;flex-wrap:wrap;align-items:stretch;gap:0 var(--space-5);padding-inline:var(--space-5);color:var(--color-on-surface);background:var(--color-background);border-block-end:2px solid var(--color-border)}.hw-brand{display:inline-flex;align-items:center;gap:var(--space-2);min-inline-size:0;font-family:var(--font-heading);font-size:var(--font-size-lg,1.25rem);font-weight:700;line-height:1.2;color:var(--color-on-surface);overflow-wrap:anywhere}.hw-brand{padding-block:var(--space-3)}.hw-nav{display:flex;flex-wrap:wrap;align-items:stretch;gap:var(--space-4);margin-inline-start:auto}.hw-nav-link{display:inline-flex;align-items:center;padding-block:var(--space-3);padding-inline:0;margin-block-end:-2px;color:var(--color-muted-text);font-size:var(--font-size-sm,.875rem);font-weight:600;border-block-end:2px solid transparent}.hw-nav-link:hover{color:var(--color-on-surface);border-block-end-color:var(--color-border)}.hw-nav-link[aria-current]{color:var(--color-on-surface);border-block-end-color:var(--color-primary)}.hw-header-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}.hw-menu-btn{display:inline-grid;place-items:center;inline-size:2.5rem;block-size:2.5rem;padding:0;color:var(--color-on-surface);background:var(--color-background);border:1px solid var(--color-border);border-radius:var(--radius-sm)}.hw-menu-btn:hover{background:var(--color-surface)}.hw-drawer{display:grid;align-content:start;gap:var(--space-1);padding:var(--space-4);color:var(--color-on-surface);background:var(--color-background)}.hw-drawer .hw-nav-link{padding-block:var(--space-3);padding-inline:var(--space-3);font-size:var(--font-size-base,1rem)}.hw-drawer .hw-nav-link{margin:0;border-block-end:1px solid var(--color-border)}.hw-drawer .hw-nav-link[aria-current]{border-inline-start:3px solid var(--color-primary);border-block-end-color:var(--color-border)}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  },
+  {
+    "id": "header-floating",
+    "element": "header",
+    "kind": "composite",
+    "name": {
+      "ar": "شريط عائم",
+      "en": "Floating bar"
+    },
+    "tags": [
+      "soft",
+      "glass"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.8,
+      "density": 0.5,
+      "intensity": 0.6
+    },
+    "tokens": {
+      "header": {
+        "sticky": {
+          "$value": "sticky"
+        },
+        "mobileMenu": {
+          "$value": "sheet"
+        }
+      }
+    },
+    "extras": {
+      "collapse": "narrow",
+      "search": false
+    },
+    "recipe": {
+      "html": "<header class=\"hw-header\"><span class=\"hw-brand\">{brand}</span><nav class=\"hw-nav\" aria-label=\"{nav}\"><span class=\"hw-nav-link\" aria-current=\"page\">{home}</span><span class=\"hw-nav-link\">{about}</span><span class=\"hw-nav-link\">{contact}</span></nav><div class=\"hw-header-actions\"><button class=\"hw-menu-btn\" type=\"button\" aria-label=\"{menu}\"></button></div><nav class=\"hw-drawer\" aria-label=\"{nav}\"><span class=\"hw-nav-link\" aria-current=\"page\">{home}</span><span class=\"hw-nav-link\">{about}</span><span class=\"hw-nav-link\">{contact}</span></nav></header>",
+      "css": ".hw-header{--hw-header-top:var(--space-2);display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-4);margin-block:var(--space-2);margin-inline:var(--space-3);padding-block:var(--space-2);padding-inline:var(--space-4);color:var(--color-on-surface);background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-md)}.hw-brand{display:inline-flex;align-items:center;gap:var(--space-2);min-inline-size:0;font-family:var(--font-heading);font-size:var(--font-size-lg,1.25rem);font-weight:700;line-height:1.2;color:var(--color-on-surface);overflow-wrap:anywhere}.hw-nav{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1);margin-inline-start:auto}.hw-nav-link{display:inline-flex;align-items:center;padding-block:var(--space-1);padding-inline:var(--space-3);border-radius:var(--radius-md);color:var(--color-muted-text);font-size:var(--font-size-sm,.875rem);font-weight:600}.hw-nav-link:hover{color:var(--color-on-surface);background:var(--color-background)}.hw-nav-link[aria-current]{color:var(--color-accent-text);background:var(--color-background)}.hw-header-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}.hw-menu-btn{display:inline-grid;place-items:center;inline-size:2.5rem;block-size:2.5rem;padding:0;color:var(--color-on-surface);background:var(--color-background);border:1px solid var(--color-border);border-radius:var(--radius-md)}.hw-menu-btn:hover{background:var(--color-surface)}.hw-drawer{display:grid;align-content:start;gap:var(--space-1);padding:var(--space-4);color:var(--color-on-surface);background:var(--color-background)}.hw-drawer .hw-nav-link{padding-block:var(--space-3);padding-inline:var(--space-3);font-size:var(--font-size-base,1rem)}.hw-drawer{margin:var(--space-2);border:1px solid var(--color-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg)}.hw-drawer .hw-nav-link{border-radius:var(--radius-md)}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  },
+  {
+    "id": "header-minimal",
+    "element": "header",
+    "kind": "composite",
+    "name": {
+      "ar": "بسيط بزر قائمة",
+      "en": "Minimal with a menu key"
+    },
+    "tags": [
+      "minimal",
+      "luxury"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.3,
+      "intensity": 0.2
+    },
+    "tokens": {
+      "header": {
+        "sticky": {
+          "$value": "none"
+        },
+        "mobileMenu": {
+          "$value": "fullscreen"
+        }
+      }
+    },
+    "extras": {
+      "collapse": "always",
+      "search": false
+    },
+    "recipe": {
+      "html": "<header class=\"hw-header\"><span class=\"hw-brand\">{brand}</span><nav class=\"hw-nav\" aria-label=\"{nav}\"><span class=\"hw-nav-link\" aria-current=\"page\">{home}</span><span class=\"hw-nav-link\">{about}</span><span class=\"hw-nav-link\">{contact}</span></nav><div class=\"hw-header-actions\"><button class=\"hw-menu-btn\" type=\"button\" aria-label=\"{menu}\"></button></div><nav class=\"hw-drawer\" aria-label=\"{nav}\"><span class=\"hw-nav-link\" aria-current=\"page\">{home}</span><span class=\"hw-nav-link\">{about}</span><span class=\"hw-nav-link\">{contact}</span></nav></header>",
+      "css": ".hw-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-3);padding-block:var(--space-4);padding-inline:var(--space-5);color:var(--color-on-surface);background:var(--color-background)}.hw-brand{display:inline-flex;align-items:center;gap:var(--space-2);min-inline-size:0;font-family:var(--font-heading);font-size:var(--font-size-lg,1.25rem);font-weight:700;line-height:1.2;color:var(--color-on-surface);overflow-wrap:anywhere}.hw-brand{font-weight:600}.hw-nav{display:flex;flex-wrap:wrap;gap:var(--space-3)}.hw-nav-link{display:inline-flex;align-items:center;padding:0;color:var(--color-muted-text);font-size:var(--font-size-sm,.875rem)}.hw-nav-link:hover{color:var(--color-on-surface)}.hw-nav-link[aria-current]{color:var(--color-on-surface);font-weight:700}.hw-header-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}.hw-header-actions{margin-inline-start:auto}.hw-menu-btn{display:inline-grid;place-items:center;inline-size:2.75rem;block-size:2.75rem;padding:0;color:var(--color-on-surface);background:transparent;border:0;border-radius:var(--radius-full)}.hw-menu-btn:hover{background:var(--color-surface)}.hw-drawer{display:grid;align-content:start;gap:var(--space-1);padding:var(--space-4);color:var(--color-on-surface);background:var(--color-background)}.hw-drawer .hw-nav-link{padding-block:var(--space-3);padding-inline:var(--space-3);font-size:var(--font-size-base,1rem)}.hw-drawer{gap:var(--space-2);padding-block:var(--space-6);padding-inline:var(--space-5)}.hw-drawer .hw-nav-link{font-family:var(--font-heading);font-size:var(--font-size-2xl,1.75rem);font-weight:600}.hw-drawer .hw-nav-link[aria-current]{color:var(--color-accent-text)}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  },
+  {
+    "id": "header-search",
+    "element": "header",
+    "kind": "composite",
+    "name": {
+      "ar": "مع البحث",
+      "en": "With search"
+    },
+    "tags": [
+      "data-dense",
+      "technical"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.6,
+      "density": 0.7,
+      "intensity": 0.5
+    },
+    "tokens": {
+      "header": {
+        "sticky": {
+          "$value": "sticky"
+        },
+        "mobileMenu": {
+          "$value": "drawer"
+        }
+      }
+    },
+    "extras": {
+      "collapse": "narrow",
+      "search": true
+    },
+    "recipe": {
+      "html": "<header class=\"hw-header\"><span class=\"hw-brand\">{brand}</span><span class=\"hw-header-search\">{search}</span><nav class=\"hw-nav\" aria-label=\"{nav}\"><span class=\"hw-nav-link\" aria-current=\"page\">{home}</span><span class=\"hw-nav-link\">{about}</span><span class=\"hw-nav-link\">{contact}</span></nav><div class=\"hw-header-actions\"><button class=\"hw-menu-btn\" type=\"button\" aria-label=\"{menu}\"></button></div><nav class=\"hw-drawer\" aria-label=\"{nav}\"><span class=\"hw-nav-link\" aria-current=\"page\">{home}</span><span class=\"hw-nav-link\">{about}</span><span class=\"hw-nav-link\">{contact}</span></nav></header>",
+      "css": ".hw-header{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);padding-block:var(--space-2);padding-inline:var(--space-4);color:var(--color-on-surface);background:var(--color-background);border-block-end:1px solid var(--color-border);box-shadow:var(--shadow-sm)}.hw-brand{display:inline-flex;align-items:center;gap:var(--space-2);min-inline-size:0;font-family:var(--font-heading);font-size:var(--font-size-lg,1.25rem);font-weight:700;line-height:1.2;color:var(--color-on-surface);overflow-wrap:anywhere}.hw-header-search{display:flex;align-items:center;gap:var(--space-2);flex:1 1 12rem;min-inline-size:0;max-inline-size:26rem;min-block-size:2.5rem;padding-block:var(--space-1);padding-inline:var(--space-3);color:var(--color-muted-text);background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-full);font-size:var(--font-size-sm,.875rem);text-align:start}.hw-header-search:hover{border-color:var(--color-control-border)}.hw-nav{display:flex;flex-wrap:wrap;align-items:center;gap:0;margin-inline-start:auto}.hw-nav-link{display:inline-flex;align-items:center;padding-block:var(--space-1);padding-inline:var(--space-3);border-radius:var(--radius-md);color:var(--color-muted-text);font-size:var(--font-size-sm,.875rem);font-weight:600}.hw-nav-link:hover{color:var(--color-on-surface);background:var(--color-surface)}.hw-nav-link[aria-current]{color:var(--color-accent-text);background:var(--color-surface)}.hw-header-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}.hw-menu-btn{display:inline-grid;place-items:center;inline-size:2.5rem;block-size:2.5rem;padding:0;color:var(--color-on-surface);background:var(--color-background);border:1px solid var(--color-border);border-radius:var(--radius-md)}.hw-menu-btn:hover{background:var(--color-surface)}.hw-drawer{display:grid;align-content:start;gap:var(--space-1);padding:var(--space-4);color:var(--color-on-surface);background:var(--color-background)}.hw-drawer .hw-nav-link{padding-block:var(--space-3);padding-inline:var(--space-3);font-size:var(--font-size-base,1rem)}.hw-drawer .hw-nav-link{border-radius:var(--radius-md)}.hw-drawer .hw-nav-link[aria-current]{color:var(--color-accent-text);background:var(--color-surface)}@container (max-width: 44rem){.hw-header-search{order:5;flex-basis:100%;max-inline-size:none}}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  }
+]

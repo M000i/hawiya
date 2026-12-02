@@ -77,6 +77,15 @@
  *                   values the identity can hold; the default template exists
  *   kpi             (recipe) a number cards template is a composite with a recipe that has and styles every class of
  *                   its contract (CONTRACT below); the default template exists
+ *   header          (in schema) a header and menu template is a composite whose behavior parts (tokens.header: sticky,
+ *                   mobileMenu) are values the identity can hold, with extras.collapse (narrow | always: where the
+ *                   links fold into the menu key) and extras.search (a search field in the header); (recipe) its
+ *                   recipe has and styles every class of its contract; the default template exists
+ *   footer          (in schema) a footer template is a composite whose layout (tokens.footer.layout: columns | line)
+ *                   and blocks (extras.blocks: about, cols, newsletter, contact, trust, social, each once; "?" after a
+ *                   name: only when the page gives it) are known; (recipe) its contract; the default template exists
+ *   site-extras     (in schema) a site extras template is a setting whose six parts (tokens.site) are values the
+ *                   identity can hold; the default template exists
  *   axes            (task 3.3, R-063) every two templates of one element differ in at least two of the element's
  *                   axes (library/axes.json); an axis may weigh 2 (the icon library: each library draws every
  *                   icon differently); an element whose axes weigh less than 2 in all (modes) needs every axis to
@@ -566,9 +575,12 @@ const CONTRACT = {
     'hw-kpi-delta--down',
     'hw-kpi-spark',
     'hw-kpi-target'
-  ]
+  ],
+  // Header and menu, footer (add-ons batch 5): ctx.header and ctx.footer build them with these classes.
+  header: ['hw-header', 'hw-brand', 'hw-nav', 'hw-nav-link', 'hw-header-actions', 'hw-menu-btn', 'hw-drawer'],
+  footer: ['hw-footer', 'hw-footer-cols', 'hw-footer-col', 'hw-footer-bottom', 'hw-footer-links']
 };
-const COMPOSITE = ['buttons', 'cards', 'inputs', 'alerts', 'kpi'];
+const COMPOSITE = ['buttons', 'cards', 'inputs', 'alerts', 'kpi', 'header', 'footer'];
 // "a button", "an input", ... (the element's name, singular).
 const one = (element) => {
   const name = element.replace(/s$/, '');
@@ -682,6 +694,46 @@ function chartsProblems(t) {
   }
   const extra = Object.keys(a).filter((k) => !resolve.CHART_PARTS.includes(k));
   if (extra.length) out.push(`tokens.charts has no part ${extra.join(', ')}`);
+  return out;
+}
+
+// A header and menu template (add-ons batch 5): its behavior parts (tokens.header) are values the identity can hold;
+// extras.collapse says where the links fold into the menu key, extras.search whether the header holds a search field.
+function headerProblems(t) {
+  const out = resolve.partsOf('header', t).problems.map((p) => p.replace(/^header: the template has no /, 'no '));
+  const x = isObject(t.extras) ? t.extras : {};
+  if (!['narrow', 'always'].includes(x.collapse)) out.push('extras.collapse must be narrow or always');
+  if (typeof x.search !== 'boolean') out.push('extras.search must be true or false');
+  const extra = Object.keys(x).filter((k) => !['collapse', 'search'].includes(k));
+  if (extra.length) out.push(`extras has no ${extra.join(', ')}`);
+  return out;
+}
+
+// A footer template: its layout (tokens.footer.layout) and the blocks it draws (extras.blocks; "?" after a name: only
+// when the page gives that content).
+const FOOTER_BLOCKS = ['about', 'cols', 'newsletter', 'contact', 'trust', 'social'];
+function footerProblems(t) {
+  const out = [];
+  const f = isObject(t.tokens) && isObject(t.tokens.footer) ? t.tokens.footer : {};
+  if (!isObject(f.layout) || !['columns', 'line'].includes(f.layout.$value))
+    out.push('tokens.footer.layout must be columns or line');
+  const blocks = isObject(t.extras) ? t.extras.blocks : undefined;
+  const names = Array.isArray(blocks) ? blocks.map((b) => (typeof b === 'string' ? b.replace(/\?$/, '') : b)) : [];
+  if (!Array.isArray(blocks) || names.some((b, i) => !FOOTER_BLOCKS.includes(b) || names.indexOf(b) !== i))
+    out.push(`extras.blocks must list ${FOOTER_BLOCKS.join(', ')} (each once, "?" after a name for "when given")`);
+  return out;
+}
+
+// A site extras template: a setting whose six parts (tokens.site) are values the identity can hold.
+function siteExtrasProblems(t) {
+  const out = [];
+  if (t.kind !== 'setting') out.push(`a site extras template is a setting (kind is "${t.kind}")`);
+  resolve
+    .partsOf('site-extras', t)
+    .problems.forEach((p) => out.push(p.replace(/^site-extras: the template has no /, 'no ')));
+  const a = isObject(t.tokens) && isObject(t.tokens.site) ? t.tokens.site : {};
+  const extra = Object.keys(a).filter((k) => !resolve.EXTRAS_PARTS.includes(k));
+  if (extra.length) out.push(`tokens.site has no part ${extra.join(', ')}`);
   return out;
 }
 
@@ -863,9 +915,9 @@ function check({
       );
   }
 
-  // Choices made before the chart colors, chart and number style and number cards elements are built with their
-  // default templates.
-  for (const element of ['chart-colors', 'charts', 'kpi']) {
+  // Choices made before the chart colors, chart and number style and number cards elements, and before the header,
+  // footer and site extras, are built with their default templates.
+  for (const element of ['chart-colors', 'charts', 'kpi', 'header', 'footer', 'site-extras']) {
     if (!hasFile.has(element)) continue;
     const hit = byId.get(resolve.DEFAULTS[element]);
     if (!hit || hit.element !== element)
@@ -934,6 +986,9 @@ function check({
     if (t.element === 'account') accountProblems(t).forEach((m) => say('schema', m));
     if (t.element === 'charts') chartsProblems(t).forEach((m) => say('schema', m));
     if (t.element === 'chart-colors') chartShapeProblems(t).forEach((m) => say('schema', m));
+    if (t.element === 'header') headerProblems(t).forEach((m) => say('schema', m));
+    if (t.element === 'footer') footerProblems(t).forEach((m) => say('schema', m));
+    if (t.element === 'site-extras') siteExtrasProblems(t).forEach((m) => say('schema', m));
 
     const tok = tokenProblems(t.tokens);
     tok.problems.forEach((m) => say('tokens', m));

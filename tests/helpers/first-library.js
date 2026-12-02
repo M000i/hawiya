@@ -40,7 +40,11 @@ const FIRST = {
   // The charts elements: each default and the two identities' own templates.
   'chart-colors': ['chart-brand', 'chart-calm'],
   charts: ['charts-clean', 'charts-soft'],
-  kpi: ['kpi-plain', 'kpi-edge', 'kpi-soft']
+  kpi: ['kpi-plain', 'kpi-edge', 'kpi-soft'],
+  // The website elements: each default and the two identities' own templates.
+  header: ['header-classic', 'header-floating'],
+  footer: ['footer-columns', 'footer-newsletter'],
+  'site-extras': ['extras-simple', 'extras-company']
 };
 const FIRST_IDENTITIES = ['calm-corporate', 'warm-friendly'];
 

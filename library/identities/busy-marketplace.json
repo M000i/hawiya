@@ -39,6 +39,9 @@
     "account": "account-card",
     "chart-colors": "chart-vivid",
     "charts": "charts-bold",
-    "kpi": "kpi-row"
+    "kpi": "kpi-row",
+    "header": "header-search",
+    "footer": "footer-trust",
+    "site-extras": "extras-saudi-store"
   }
 }

@@ -86,6 +86,19 @@
  *                     (a bar's value-end corner: 4px or 0), --chart-stroke (2px or 3px), --chart-area (0 or 0.16, the
  *                     opacity of the area under a line), --chart-grid (value grid lines; transparent for none) and
  *                     --chart-grid-x (category grid lines, only for the full grid). Direct labels: ctx.chart.style.labels
+ *   ctx.site          the identity's website parts (add-ons batch 5): { header: { template, sticky, mobileMenu,
+ *                     collapse, search }, footer: { template, layout, blocks: [{ name, optional }] }, extras: { whatsapp,
+ *                     announce, cookies, language, toTop, stickyCta } } (its own, or for an identity made before the
+ *                     elements the ones its templates would give)
+ *   ctx.header(o), ctx.footer(o), ctx.whatsapp(o), ctx.announce(items, o), ctx.cookies(o), ctx.langSwitch(o),
+ *   ctx.toTop(o), ctx.stickyCta(label, o)
+ *                     the website kit (scenes/web.js): the header and menu and the footer in the identity's recipes
+ *                     (their CSS is in every scene, with the kit's behaviors), and the site extras as it chooses them
+ *   ctx.onScroll(fn)  fn(top, before) each time the stage's window scrolls while this drawing is on screen (the
+ *                     header's solid and hidden states, the cookie notice, the back-to-top key); ctx.scrollTop() is
+ *                     where the window is now (0 on the review page)
+ *   ctx.icons         the identity's icons (extensions.icons), for the brand glyphs (core/brands.js); ctx.glyph(meaning)
+ *                     an icon of the identity's library without its container (for a key that frames it itself)
  *   ctx.phone(o), ctx.mac(o), ctx.macWindow(o), ctx.browser(o)
  *                     device frames (scenes/devices.js: an iPhone, a computer's desktop and window, a browser) for a
  *                     scene that says scene.device ('phone', 'mac' or 'browser'): it then gets their styles, and is
@@ -160,6 +173,9 @@
   var inside = false; // the keyboard is inside the example: its controls are in the Tab order
   var drawing = false; // a redraw is replacing the example (its focus moves on without leaving)
   var FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]';
+  // What the drawing on screen asked to hear when the stage's window scrolls (ctx.onScroll), and where it was.
+  var scrollFns = [];
+  var lastTop = 0;
 
   function template(element, id) {
     return H.library.find(element, id);
@@ -598,6 +614,50 @@
     return card;
   }
 
+  /* ---------- websites (add-ons batch 5) ---------- */
+
+  function siteTemplate(id, element, key) {
+    var comp = (id.extensions && id.extensions.components) || {};
+    var s = id.selections && id.selections[element];
+    var t = (key && comp[key] && template(element, comp[key])) || (s ? template(element, s.template) : null);
+    if (!t && H.resolve && H.resolve.DEFAULTS) t = template(element, H.resolve.DEFAULTS[element]);
+    return t;
+  }
+  // A header or site extras template's parts with the identity's adjustments (an identity made before the element).
+  function partsFrom(id, element, t) {
+    var ov = (id.selections && id.selections[element] && id.selections[element].overrides) || {};
+    return H.resolve && H.resolve.partsOf ? H.resolve.partsOf(element, t, ov).parts : {};
+  }
+  /* The identity's website parts: its own (extensions.site, extensions.components.header / .footer), or for an
+     identity made before the elements the ones its templates would give, as the galleries show them.
+     → { header: {...}, footer: {...}, extras: {...} }, each with present: whether the identity's files carry it. */
+  function siteOf(id) {
+    var own = (id.extensions && id.extensions.site) || {};
+    var comp = (id.extensions && id.extensions.components) || {};
+    var ht = siteTemplate(id, 'header', 'header');
+    var hx = (ht && ht.extras) || {};
+    var header = JSON.parse(JSON.stringify(own.header || partsFrom(id, 'header', ht)));
+    header.template = ht ? ht.id : null;
+    header.collapse = hx.collapse === 'always' ? 'always' : 'narrow';
+    header.search = hx.search === true;
+    header.present = !!own.header && !!comp.header;
+    var ft = siteTemplate(id, 'footer', 'footer');
+    var fl = ft && ft.tokens && ft.tokens.footer && ft.tokens.footer.layout;
+    var footer = {
+      template: ft ? ft.id : null,
+      layout: fl && fl.$value === 'line' ? 'line' : 'columns',
+      blocks: ((ft && ft.extras && ft.extras.blocks) || []).map(function (b) {
+        return { name: String(b).replace(/\?$/, ''), optional: /\?$/.test(String(b)) };
+      }),
+      present: !!comp.footer
+    };
+    var extras = JSON.parse(
+      JSON.stringify(own.extras || partsFrom(id, 'site-extras', siteTemplate(id, 'site-extras')))
+    );
+    extras.present = !!own.extras;
+    return { header: header, footer: footer, extras: extras };
+  }
+
   /* Scene sizes picked from the type scale around the base size (the names vary with the number of steps). */
   function sizes(id) {
     var ts = id.tokens.typeScale;
@@ -645,6 +705,11 @@
     var alerts = addon(identity, 'alerts', 'alert');
     var kpis = addon(identity, 'kpi', 'kpi');
     var chart = chartOf(identity, M);
+    var site = siteOf(identity);
+    var headerTpl = site.header.template ? template('header', site.header.template) : null;
+    var footerTpl = site.footer.template ? template('footer', site.footer.template) : null;
+    // A new drawing on screen: the scroll watchers of the one it replaces stop.
+    if (live) scrollFns = [];
 
     var style = el('style');
     // A scene in a device (scene.device: phone, mac or browser) gets the frames' styles too (scenes/devices.js), and
@@ -658,6 +723,10 @@
       recipeCss(inputs),
       recipeCss(alerts),
       recipeCss(kpis),
+      // The website kit's behaviors, then the chosen header and footer (add-ons batch 5).
+      H.web ? H.web.css : '',
+      recipeCss(headerTpl),
+      recipeCss(footerTpl),
       scene.css
     ].join('\n');
 
@@ -773,6 +842,19 @@
       chartPath: function (points, digits) {
         return linePath(points, chart.style.lines, digits);
       },
+      site: site,
+      icons: identity.extensions.icons,
+      // An icon without the identity's container (a key that frames it itself: the menu key, the close key).
+      glyph: function (meaning) {
+        return alertIcon(identity, meaning);
+      },
+      onScroll: function (fn) {
+        if (live && typeof fn === 'function') scrollFns.push(fn);
+      },
+      scrollTop: function () {
+        var box = live && host && host.closest ? host.closest('.stage-window') : null;
+        return box ? box.scrollTop : 0;
+      },
       provider: function (p) {
         return H.providers ? H.providers.glyph(document, p, identity.extensions.icons) : el('span', 'hw-icon');
       },
@@ -826,6 +908,18 @@
           return node || el('span', 'hw-icon');
         }
       });
+    };
+    // The website kit (scenes/web.js): header, footer and the site extras, as the identity chooses them.
+    ['header', 'footer', 'whatsapp', 'cookies', 'langSwitch', 'toTop'].forEach(function (name) {
+      ctx[name] = function (o) {
+        return H.web ? H.web[name](ctx, o) : null;
+      };
+    });
+    ctx.announce = function (items, o) {
+      return H.web ? H.web.announce(ctx, items, o) : null;
+    };
+    ctx.stickyCta = function (label, o) {
+      return H.web ? H.web.stickyCta(ctx, label, o) : null;
     };
     // The device frames (scenes/devices.js): an iPhone, a computer's desktop and window, a browser.
     ['phone', 'mac', 'macWindow', 'browser'].forEach(function (name) {
@@ -942,6 +1036,21 @@
         var box = host.closest ? host.closest('.stage-window') : null;
         if (box && box.hasAttribute('tabindex')) box.focus();
       });
+      // The scroll of the stage's window, for the drawing on screen (ctx.onScroll).
+      var scroller = elm.closest ? elm.closest('.stage-window') : null;
+      if (scroller)
+        scroller.addEventListener(
+          'scroll',
+          function () {
+            var top = scroller.scrollTop;
+            var before = lastTop;
+            lastTop = top;
+            scrollFns.slice().forEach(function (fn) {
+              fn(top, before);
+            });
+          },
+          { passive: true }
+        );
       // The layer for dialogs follows the window's height.
       if (window.ResizeObserver) {
         var box = elm.closest ? elm.closest('.stage-window') : null;
@@ -1001,6 +1110,8 @@
     delta: deltaNode,
     live: liveNode,
     kpi: kpiNode,
+    // The identity's website parts (the website panels' samples).
+    siteOf: siteOf,
     sceneNodes: sceneNodes,
     hasControls: function () {
       return !!(shadow && shadow.querySelector(FOCUSABLE));
