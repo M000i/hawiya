@@ -473,3 +473,72 @@ test('with motion: parts come in as they scroll, the numbers count up, the side 
   await expect(battery.locator('.lc-big')).toHaveText(String(ar.features.items[1][3]));
   expect(errors).toEqual([]);
 });
+
+// Sets one element's choice as the gallery does (the identity is rebuilt and the example drawn again).
+const choose = (page, element, selection) =>
+  page.evaluate(([e, s]) => window.Hawiya.state.change((c) => (c.selections[e] = s), [e]), [element, selection]);
+
+test('the first screen takes the identity’s layout; the video poster plays the film; every layout fits a phone', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  for (const t of [
+    'hero-split',
+    'hero-centered',
+    'hero-overlay',
+    'hero-product',
+    'hero-form',
+    'hero-type',
+    'hero-video'
+  ]) {
+    await choose(page, 'hero', { template: t });
+    await expect(scene(page, '.lc-hero')).toHaveAttribute('data-layout', t.replace('hero-', ''));
+    await expect(scene(page, '.lc-title')).toHaveText(ar.title);
+    await expect(scene(page, '.lc-hero-buy .lc-price > strong .hw-money-n')).toHaveText(String(PRICE));
+  }
+  await k(page, 'hero-play').click();
+  await expect(page.locator('#preview [role="dialog"]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(k(page, 'hero-play')).toBeFocused();
+  await page.setViewportSize({ width: 375, height: 800 });
+  for (const lang of ['ar', 'en']) {
+    await page.locator(`[data-preview-lang="${lang}"]`).click();
+    for (const t of ['hero-split', 'hero-overlay', 'hero-product', 'hero-video']) {
+      await choose(page, 'hero', { template: t });
+      expect([lang, t, await fits(page)]).toEqual([lang, t, 0]);
+    }
+  }
+  expect(errors).toEqual([]);
+});
+
+test('with the identity’s before-and-after comparison, a slider the keyboard moves shows both generations', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await expect(scene(page, '.hw-ba')).toHaveCount(0);
+  await choose(page, 'sections', { template: 'sections-bold' });
+  const slider = k(page, 'compare-slider');
+  await expect(slider).toHaveValue('50');
+  await expect(scene(page, '.hw-ba-layer[data-side="before"] .hw-ba-label')).toHaveText(ar.compare.models[1]);
+  await expect(scene(page, '.hw-ba-layer[data-side="after"] .hw-ba-label')).toHaveText(ar.compare.models[0]);
+  // The after picture is cut at the line: in Arabic it shows from the line to the left (the end side).
+  const clip = () => inScene(page, 'return root.querySelector(\'.hw-ba-layer[data-side="after"]\').style.clipPath;');
+  expect(await clip()).toBe('inset(0px 50% 0px 0px)');
+  await slider.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  const moved = Number(await slider.inputValue());
+  expect(moved).not.toBe(50);
+  expect(await clip()).toBe(`inset(0px ${moved}% 0px 0px)`);
+  await page.keyboard.press('Home');
+  await expect(slider).toHaveValue('0');
+  // It keeps its place when the page is drawn again, and reads in English the other way round.
+  await page.locator('[data-preview-lang="en"]').click();
+  await expect(k(page, 'compare-slider')).toHaveValue('0');
+  expect(await clip()).toBe('inset(0px 0px 0px 0%)');
+  await page.setViewportSize({ width: 375, height: 800 });
+  expect(await fits(page)).toBe(0);
+  expect(errors).toEqual([]);
+});

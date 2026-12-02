@@ -19,6 +19,9 @@
  * confirmation with an order number); for the sold-out colour, a «notify me» field that checks the address; the
  * questions, the footer and toasts. The reduce-motion rule stops every movement (and the counters start at their
  * final numbers then).
+ * Add-ons batch 5, part B: the first screen is the identity's (ctx.hero) around the launch's own words, colours, price,
+ * countdown and product (the video layout's poster plays the film); with the identity's before-and-after comparison,
+ * a slider shows the first generation and Sada Pro one over the other.
  *
  * The text below is sample content of the product being designed, in both preview languages; it is not the tool's
  * own interface text (that lives in picker/i18n/). The DOM is built with createElement and textContent only; keys
@@ -713,14 +716,17 @@
     '.lc-rv[data-in="false"] { opacity: 0; transform: translateY(1.5rem); }',
 
     // ---------- The hero ----------
-    '.lc-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: center; }',
-    '.lc-hero-top, .lc-hero-buy { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); justify-items: start; }',
+    // The first screen is the identity's (ctx.hero): the launch styles its own parts in it.
+    '.lc-page > .hw-hero .hw-hero-in { padding-block: var(--space-3); }',
+    '.lc-ba-art { display: grid; place-items: center; overflow: hidden; background: radial-gradient(closest-side, color-mix(in srgb, var(--color-primary) 14%, var(--color-surface)), var(--color-surface)); }',
+    '.lc-ba-art[data-tone="1"] { background: var(--color-surface); }',
+    '.lc-section > .hw-sec { padding-block: var(--space-4) 0; }',
+    '.lc-hero-buy { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); justify-items: start; }',
     '.lc-badge { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); font-size: var(--sc-small); color: var(--color-muted-text); }',
     '.lc-badge b { padding-inline: var(--space-2); color: var(--color-on-primary); background: var(--color-primary); border-radius: var(--radius-full); }',
     '.lc-title { margin: 0; font-family: var(--font-heading); font-size: calc(var(--sc-h1) * 1.3); line-height: 1.15; color: var(--color-on-surface); overflow-wrap: anywhere; }',
     '.lc-title > span { display: inline-block; }',
     '.lc-title[data-intro="true"] > span { animation: lc-word 0.45s ease-out both; }',
-    '.lc-lead { margin: 0; max-inline-size: 34rem; font-size: var(--sc-body); color: var(--color-muted-text); }',
     '.lc-swatches { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }',
     '.lc-sw { position: relative; display: grid; place-items: center; flex: none; inline-size: 2.3rem; block-size: 2.3rem; border-radius: 50%; border: 2px solid transparent; transition: border-color 0.2s, transform 0.15s; }',
     '.lc-sw:hover { transform: scale(1.06); }',
@@ -737,7 +743,6 @@
     '.lc-tag[data-tone="success"] { color: var(--color-success); background: color-mix(in srgb, var(--color-success) 12%, var(--color-background)); }',
     '.lc-tag[data-tone="accent"] { color: var(--color-accent-text); background: color-mix(in srgb, var(--color-primary) 12%, var(--color-background)); }',
     '.lc-tag[data-tone="muted"] { color: var(--color-muted-text); background: var(--color-surface); }',
-    '.lc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); margin-block-start: var(--space-1); }',
     '.lc-film { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-on-surface); font-weight: 700; }',
     '.lc-film > span:first-child { display: grid; place-items: center; inline-size: 2.4rem; block-size: 2.4rem; border-radius: 50%; color: var(--color-on-primary); background: var(--color-on-surface); transition: transform 0.15s; }',
     '.lc-film:hover > span:first-child { transform: scale(1.08); }',
@@ -993,10 +998,6 @@
     '  .lc-feat { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }',
     '}',
     '@container (min-width: 52rem) {',
-    '  .lc-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); grid-template-areas: "top art" "buy art"; gap: var(--space-3) var(--space-6); }',
-    '  .lc-hero-top { grid-area: top; align-self: end; }',
-    '  .lc-hero-buy { grid-area: buy; align-self: start; }',
-    '  .lc-hero-art { grid-area: art; }',
     '  .lc-design { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }',
     '  .lc-feat-wrap { grid-template-columns: 10rem minmax(0, 1fr); }',
     '  .lc-rail { display: grid; }',
@@ -1502,14 +1503,12 @@
     if (ctx.live && !S.introAt) S.introAt = Date.now();
     var since = ctx.live ? Date.now() - S.introAt : 1e9;
     var intro = !still && since < 1600;
-    var hero = el('section', 'lc-hero');
-    hero.setAttribute('data-section', 'hero');
-    var text = el('div', 'lc-hero-top');
+    // The first screen in the identity's layout (ctx.hero) around the launch's own words, colours, price, countdown
+    // and floating product.
     var badgeLine = el('span', 'lc-badge');
     badgeLine.appendChild(el('b', null, T.badge));
     badgeLine.appendChild(el('span', null, T.kicker));
-    text.appendChild(badgeLine);
-    var h1 = el('h1', 'lc-title');
+    var h1 = el('span', 'lc-title');
     if (intro) h1.setAttribute('data-intro', 'true');
     T.title.split(' ').forEach(function (w, i) {
       if (i) h1.appendChild(document.createTextNode(' '));
@@ -1517,9 +1516,6 @@
       if (intro) word.style.animationDelay = i * 90 + 120 - since + 'ms';
       h1.appendChild(word);
     });
-    text.appendChild(h1);
-    text.appendChild(el('p', 'lc-lead', T.lead));
-    hero.appendChild(text);
     var buy = el('div', 'lc-hero-buy');
     buy.appendChild(swatches('hero-colour-', D.colour));
     var price = el('div', 'lc-price');
@@ -1530,12 +1526,9 @@
     save.setAttribute('data-tone', 'success');
     price.appendChild(save);
     buy.appendChild(price);
-    var actions = el('div', 'lc-actions');
-    actions.appendChild(
-      recipe(T.preorder, 'hero', function (ev) {
-        goTo('order', ev);
-      })
-    );
+    var preorderKey = recipe(T.preorder, 'hero', function (ev) {
+      goTo('order', ev);
+    });
     var film = b('lc-film lc-reset', null, 'film', function (ev) {
       opening(ev, function (s) {
         s.dialog = 'video';
@@ -1546,8 +1539,6 @@
     filmIcon.appendChild(ctx.icon('play'));
     film.appendChild(filmIcon);
     film.appendChild(el('span', null, T.film));
-    actions.appendChild(film);
-    buy.appendChild(actions);
 
     // The countdown: its numbers change in place every second while the example is on screen.
     var cd = el('div', 'lc-count');
@@ -1598,9 +1589,28 @@
     if (intro) heroProduct.style.animationDelay = 60 - since + 'ms';
     art.appendChild(heroProduct);
     art.appendChild(picked());
-    hero.appendChild(art);
-    hero.appendChild(buy);
-    page.appendChild(hero);
+    page.appendChild(
+      ctx.hero({
+        cls: 'lc-hero',
+        kicker: badgeLine,
+        title: h1,
+        lead: T.lead,
+        actions: [preorderKey, film],
+        media: art,
+        extra: [buy],
+        // The video layout's poster plays the film.
+        video: {
+          label: T.film,
+          onPlay: function (ev) {
+            opening(ev, function (s) {
+              s.dialog = 'video';
+              s.drawer = false;
+            });
+          }
+        },
+        form: { button: T.preorder }
+      })
+    );
 
     // ---------- Design: turn it, pick its colour ----------
     var design = section('design');
@@ -1858,6 +1868,25 @@
     cbox.appendChild(table);
     cbox.appendChild(el('p', 'lc-note', M.note));
     compare.appendChild(cbox);
+    // With the identity's before-and-after comparison: the first generation and Sada Pro one over the other, and a
+    // slider (the arrow keys move it) between them.
+    if (ctx.site && ctx.site.sections && ctx.site.sections.compare === 'before-after') {
+      var baArt = function (tone, o) {
+        var box = el('div', 'lc-ba-art');
+        box.setAttribute('data-tone', String(tone));
+        box.appendChild(product('view', tone, o));
+        return box;
+      };
+      compare.appendChild(
+        ctx.section('compare', {
+          id: 'compare-slider',
+          reveal: 'none',
+          columns: [M.models[1], M.models[0]],
+          before: { label: M.models[1], art: baArt(1, { turn: -24, tilt: -10 }) },
+          after: { label: M.models[0], art: baArt(S.tint, { buds: true, glow: true, turn: -24, tilt: -10 }) }
+        })
+      );
+    }
     page.appendChild(compare);
 
     // ---------- Specs ----------
