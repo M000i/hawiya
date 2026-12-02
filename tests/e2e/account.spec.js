@@ -258,7 +258,8 @@ test('a draft and saved identities from before the element reopen unchanged, and
     'sections',
     'commerce',
     'mobile-shell',
-    'app-icon'
+    'app-icon',
+    'app-flows'
   ]);
   // Its export has no account screens section.
   expect(await page.evaluate(() => window.Hawiya.generate.designMd(window.Hawiya.state.identity()))).not.toContain(

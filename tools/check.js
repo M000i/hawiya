@@ -98,6 +98,9 @@
  *                   template exists
  *   app-icon        (in schema) an app icon template is a setting whose four parts (tokens.appIcon: icon, splash,
  *                   notification, glyph) are values the identity can hold; the default template exists
+ *   app-flows       (in schema) an app flows template is a setting whose seven parts (tokens.flows: welcome,
+ *                   permissions, biometric, paywall, rating, offline, update) are values the identity can hold; the
+ *                   default template exists
  *   axes            (task 3.3, R-063) every two templates of one element differ in at least two of the element's
  *                   axes (library/axes.json); an axis may weigh 2 (the icon library: each library draws every
  *                   icon differently); an element whose axes weigh less than 2 in all (modes) needs every axis to
@@ -955,7 +958,8 @@ function check({
     'sections',
     'commerce',
     'mobile-shell',
-    'app-icon'
+    'app-icon',
+    'app-flows'
   ]) {
     if (!hasFile.has(element)) continue;
     const hit = byId.get(resolve.DEFAULTS[element]);
@@ -1042,6 +1046,10 @@ function check({
       );
     if (t.element === 'app-icon')
       partedSettingProblems(t, 'app-icon', 'appIcon', resolve.APP_ICON_PARTS, 'mobile app icon').forEach((m) =>
+        say('schema', m)
+      );
+    if (t.element === 'app-flows')
+      partedSettingProblems(t, 'app-flows', 'flows', resolve.FLOWS_PARTS, 'mobile app flows').forEach((m) =>
         say('schema', m)
       );
     if (t.element === 'hero')

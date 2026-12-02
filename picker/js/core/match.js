@@ -7,7 +7,7 @@
  *     What the other choices say about the identity: the tags of the templates chosen for every OTHER element
  *     (settings such as mode and direction excluded, and the add-on elements in ADDONS: status, motion, inputs,
  *     alerts, locale, account, chart-colors, charts, kpi, header, footer, site-extras, hero, sections, commerce,
- *     mobile-shell, app-icon, which do not vote for now, so the older elements' suggestions stay as they were; weight = how many
+ *     mobile-shell, app-icon, app-flows, which do not vote for now, so the older elements' suggestions stay as they were; weight = how many
  *     of them carry the tag) and the mean of
  *     their three values; plus the session's tags (what the user asked for, R-033). The element being scored is
  *     left out, so its own current choice does not vote for itself. A value of 0 means "not applicable" in the
@@ -51,7 +51,8 @@
     'sections',
     'commerce',
     'mobile-shell',
-    'app-icon'
+    'app-icon',
+    'app-flows'
   ];
   var TAGS_SHARE = 0.6;
 

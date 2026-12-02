@@ -220,5 +220,14 @@
     { "id": "splash", "name": { "ar": "شاشة البداية", "en": "Splash" }, "path": "/tokens/appIcon/splash/$value", "compare": "exact" },
     { "id": "notification", "name": { "ar": "الإشعار", "en": "Notification" }, "path": "/tokens/appIcon/notification/$value", "compare": "exact" },
     { "id": "glyph", "name": { "ar": "الرمز", "en": "Glyph" }, "path": "/tokens/appIcon/glyph/$value", "compare": "exact" }
+  ],
+  "app-flows": [
+    { "id": "welcome", "name": { "ar": "الترحيب", "en": "Welcome" }, "path": "/tokens/flows/welcome/$value", "compare": "exact" },
+    { "id": "permissions", "name": { "ar": "طلب الأذونات", "en": "Permissions" }, "path": "/tokens/flows/permissions/$value", "compare": "exact" },
+    { "id": "biometric", "name": { "ar": "الدخول الحيوي", "en": "Biometric sign-in" }, "path": "/tokens/flows/biometric/$value", "compare": "exact" },
+    { "id": "paywall", "name": { "ar": "شاشة الاشتراك", "en": "Paywall" }, "path": "/tokens/flows/paywall/$value", "compare": "exact" },
+    { "id": "rating", "name": { "ar": "طلب التقييم", "en": "Rating prompt" }, "path": "/tokens/flows/rating/$value", "compare": "exact" },
+    { "id": "offline", "name": { "ar": "دون اتصال", "en": "Offline" }, "path": "/tokens/flows/offline/$value", "compare": "exact" },
+    { "id": "update", "name": { "ar": "طلب التحديث", "en": "Update prompt" }, "path": "/tokens/flows/update/$value", "compare": "exact" }
   ]
  }

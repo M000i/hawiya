@@ -11,6 +11,9 @@
  *                    swipe: on | off, refresh: on | off, haptics: none | light | rich, touch: 44 | 48 }
  *   ctx.app.icon   { icon: gradient | flat | glyph-on-color | letter | outline, splash: logo | brand-fill | shapes,
  *                    notification: standard | rich, glyph: check | home | bell | clock | play | user }
+ *   ctx.app.flows  { welcome: swipe | single | video, permissions: pre-prompt | inline, biometric: face | fingerprint |
+ *                    both, paywall: plans | compare | single, rating: stars | thumbs, offline: banner | screen,
+ *                    update: soft | forced }   (part B: the app's core screens)
  * unified is the identity's own look inside the iPhone: the Material blocks' structure (.md-*) with the identity's
  * radii, borders and fills (.un-screen), neither Apple's nor Google's.
  *
@@ -55,7 +58,31 @@
  *                     the app icon from the identity (its colors, a glyph of its icon set or its first letter; the iOS
  *                     squircle or Android's circle), the splash screen, the home screen with the icon and a widget, and
  *                     the lock screen with a notification (rich: a picture and actions).
- * The kit keeps its own state in ctx.state (keys starting with «app»): appDrawer, appSwipe, appSheetFull,
+ * The app's core screens (part B, the app flows element; each draws as ctx.app.flows says unless o.style names one;
+ * a flow fills the screen, .app-flow, and its main key is o.button(label, k, run) when given: the identity's button):
+ *   app.welcome({ pages: [{ title, body, art }], page, onPage, onDone, onSkip, playing, onPlay, poster, k })
+ *                     swipe (pages turned by a drag, the arrow keys or the dots; skip), single, or video (a poster with
+ *                     a play key and a time bar: no file plays)
+ *   app.prePrompt({ glyph, title, body, points, allow, later, onAllow, onLater, k })   the card before the system asks
+ *   app.systemAsk('location' | 'notifications', { app, reason, onAnswer(answer), k })   the system's dialog, true to
+ *                     the platform's shape (iOS's alert, Android's dialog with its icon and stacked keys), no OS logo;
+ *                     answers once | while | deny (location), allow | deny (notifications). → .app-overlay
+ *   app.bioSignIn({ name, greeting, onStart(method), onFallback, k })   the sign-in with face or fingerprint (both: the
+ *                     platform's usual one, and the other), always with «Use passcode»; app.bioMethod(), bioOther()
+ *   app.biometric({ method, phase: scan | ok | fail, name, onCancel, onFallback, onTouch, k })   the system's check:
+ *                     iOS's panel in the middle, Android's bottom sheet. → .app-overlay
+ *   app.passcode({ value, length, title, error, onDigit, onErase, onCancel, k })   the fallback's number pad
+ *   app.paywall({ title, sub, name, plans: [{ id, name, price, period: month | year, note, badge }], features:
+ *                     [{ label, free, paid }], chosen, onChoose, onBuy, onRestore, onTerms, onClose, cta, k })
+ *                     plans, compare or single; the price and period, how to cancel in the platform's store (named in
+ *                     words: app.storeName()), restore purchases and the terms always show
+ *   app.ratePrompt({ stage: ask | store | feedback | thanks, value, title, text, onRate, onSubmit, onStore, onLater,
+ *                     textValue, onText, onSend, k })   stars or thumbs in the app first; a good answer leads to «Rate
+ *                     us in the store» (the store's own prompt, named in words), a poor one to what to improve
+ *   app.offline({ onRetry, busy, title, body, k })   banner (under the bar, over what was saved) or screen
+ *   app.updatePrompt({ version, notes, onUpdate, onLater, k })   soft (a card sheet) or forced (a blocking screen)
+ *   app.glyph(name)   a neutral glyph from the installed Lucide pack (appKit.PACK: face, fingerprint, offline, ...)
+ * The kit keeps its own state in ctx.state (keys starting with «app»): appDrawer, appSwipe, appSheetFull, appRateSeen,
  * appRefreshing, appPulse.
  *
  *   (The icon's colors come from ctx.brandColors, the light mode's colors, and ctx.ramps: the same in both modes.)
@@ -91,7 +118,101 @@
       splash: 'شاشة البداية',
       picture: 'صورة',
       widget: 'أداة {name}',
-      icon: 'أيقونة {name}'
+      icon: 'أيقونة {name}',
+      flows: {
+        skip: 'تخطَّ',
+        next: 'التالي',
+        start: 'ابدأ',
+        page: 'الصفحة {n} من {total}',
+        pagesKind: 'صفحات ترحيب',
+        video: 'مقطع تعريفي، صورة الغلاف فقط',
+        play: 'شغّل المقطع التعريفي',
+        pause: 'أوقف المقطع التعريفي',
+        continue: 'متابعة',
+        notNow: 'ليس الآن',
+        later: 'لاحقًا',
+        ok: 'حسنًا',
+        close: 'إغلاق',
+        cancel: 'إلغاء',
+        appStore: 'App Store',
+        playStore: 'Google Play',
+        system: {
+          location: {
+            ios: {
+              title: 'السماح لـ «{app}» باستخدام موقعك؟',
+              keys: ['السماح مرة واحدة', 'السماح أثناء استخدام التطبيق', 'عدم السماح']
+            },
+            android: {
+              title: 'هل تريد السماح لتطبيق {app} بالوصول إلى الموقع الجغرافي لهذا الجهاز؟',
+              keys: ['أثناء استخدام التطبيق', 'هذه المرة فقط', 'عدم السماح']
+            }
+          },
+          notifications: {
+            ios: {
+              title: '«{app}» يودّ أن يرسل إليك إشعارات',
+              body: 'قد تشمل الإشعارات تنبيهات وأصواتًا وشارات على الأيقونة، وتُضبط من الإعدادات.',
+              keys: ['عدم السماح', 'السماح']
+            },
+            android: { title: 'هل تريد السماح لتطبيق {app} بإرسال إشعارات إليك؟', keys: ['السماح', 'عدم السماح'] }
+          }
+        },
+        bio: {
+          face: 'الوجه',
+          fingerprint: 'البصمة',
+          lead: 'ادخل بأمان وسرعة ب{method}.',
+          with: 'الدخول ب{method}',
+          instead: 'أو الدخول ب{method}',
+          passcode: 'استخدم رمز الدخول',
+          title: 'تسجيل الدخول إلى {app}',
+          look: 'انظر إلى الشاشة',
+          touch: 'المس مستشعر البصمة',
+          scan: 'جارٍ التحقق…',
+          ok: 'تم التحقق',
+          fail: 'لم يُتعرّف عليك، حاول مجددًا',
+          enter: 'أدخل رمز الدخول',
+          typed: '{n} من {total} أرقام',
+          erase: 'احذف رقمًا'
+        },
+        pay: {
+          feature: 'الميزة',
+          free: 'مجاني',
+          yes: 'متاح',
+          no: 'غير متاح',
+          choose: 'اختر الخطة',
+          month: 'شهريًا',
+          year: 'سنويًا',
+          subscribe: 'اشترك',
+          cancel: 'يتجدّد الاشتراك تلقائيًا. ألغِه متى شئت من {store} قبل التجديد بيوم على الأقل.',
+          restore: 'استعادة المشتريات',
+          terms: 'الشروط والخصوصية'
+        },
+        rate: {
+          stars: '{n} من ٥ نجوم',
+          up: 'نعم، أعجبني',
+          down: 'ليس كثيرًا',
+          storeTitle: 'سعيدون بذلك!',
+          storeNote: 'يفتح {store} لتكتب تقييمك هناك، بنافذة المتجر نفسه.',
+          storeKey: 'قيّمنا في المتجر',
+          feedback: 'شكرًا لك. ماذا نحسّن؟',
+          send: 'أرسل',
+          thanks: 'شكرًا على رأيك'
+        },
+        off: {
+          title: 'لا يوجد اتصال بالإنترنت',
+          body: 'تحقّق من الواي فاي أو بيانات الجوال ثم حاول مجددًا.',
+          banner: 'أنت غير متصل. نعرض آخر ما حُفظ.',
+          retry: 'حاول مجددًا',
+          busy: 'جارٍ الاتصال…'
+        },
+        upd: {
+          soft: 'إصدار جديد متاح',
+          forced: 'حدّث التطبيق للمتابعة',
+          forcedBody: 'هذا الإصدار لم يعد مدعومًا، ويلزم الإصدار الجديد لمتابعة الاستخدام.',
+          version: 'الإصدار {v}',
+          opens: 'يفتح {store} لتنزيل التحديث.',
+          now: 'حدّث الآن'
+        }
+      }
     },
     en: {
       close: 'Close',
@@ -110,7 +231,101 @@
       splash: 'Splash screen',
       picture: 'Picture',
       widget: '{name} widget',
-      icon: '{name} icon'
+      icon: '{name} icon',
+      flows: {
+        skip: 'Skip',
+        next: 'Next',
+        start: 'Get started',
+        page: 'Page {n} of {total}',
+        pagesKind: 'welcome pages',
+        video: 'Intro video, poster only',
+        play: 'Play the intro video',
+        pause: 'Pause the intro video',
+        continue: 'Continue',
+        notNow: 'Not now',
+        later: 'Later',
+        ok: 'OK',
+        close: 'Close',
+        cancel: 'Cancel',
+        appStore: 'App Store',
+        playStore: 'Google Play',
+        system: {
+          location: {
+            ios: {
+              title: 'Allow “{app}” to use your location?',
+              keys: ['Allow Once', 'Allow While Using App', 'Don’t Allow']
+            },
+            android: {
+              title: 'Allow {app} to access this device’s location?',
+              keys: ['While using the app', 'Only this time', 'Don’t allow']
+            }
+          },
+          notifications: {
+            ios: {
+              title: '“{app}” Would Like to Send You Notifications',
+              body: 'Notifications may include alerts, sounds and icon badges. These can be set in Settings.',
+              keys: ['Don’t Allow', 'Allow']
+            },
+            android: { title: 'Allow {app} to send you notifications?', keys: ['Allow', 'Don’t allow'] }
+          }
+        },
+        bio: {
+          face: 'your face',
+          fingerprint: 'your fingerprint',
+          lead: 'Sign in safely and quickly with {method}.',
+          with: 'Sign in with {method}',
+          instead: 'Or sign in with {method}',
+          passcode: 'Use passcode',
+          title: 'Sign in to {app}',
+          look: 'Look at the screen',
+          touch: 'Touch the fingerprint sensor',
+          scan: 'Checking…',
+          ok: 'Verified',
+          fail: 'Not recognized, try again',
+          enter: 'Enter your passcode',
+          typed: '{n} of {total} digits',
+          erase: 'Delete a digit'
+        },
+        pay: {
+          feature: 'Feature',
+          free: 'Free',
+          yes: 'Included',
+          no: 'Not included',
+          choose: 'Choose a plan',
+          month: 'a month',
+          year: 'a year',
+          subscribe: 'Subscribe',
+          cancel: 'Renews automatically. Cancel any time in {store} at least a day before it renews.',
+          restore: 'Restore purchases',
+          terms: 'Terms and privacy'
+        },
+        rate: {
+          stars: '{n} of 5 stars',
+          up: 'Yes, I like it',
+          down: 'Not really',
+          storeTitle: 'Glad to hear it!',
+          storeNote: '{store} opens for your review, in the store’s own window.',
+          storeKey: 'Rate us in the store',
+          feedback: 'Thank you. What should we improve?',
+          send: 'Send',
+          thanks: 'Thanks for your feedback'
+        },
+        off: {
+          title: 'No internet connection',
+          body: 'Check Wi-Fi or mobile data, then try again.',
+          banner: 'You’re offline. Showing what was saved last.',
+          retry: 'Try again',
+          busy: 'Connecting…'
+        },
+        upd: {
+          soft: 'A new version is available',
+          forced: 'Update to continue',
+          forcedBody: 'This version is no longer supported; the new one is needed to keep using the app.',
+          version: 'Version {v}',
+          opens: '{store} opens to download the update.',
+          now: 'Update now'
+        }
+      }
     }
   };
 
@@ -128,6 +343,174 @@
     touch: '44'
   };
   var ICON_DEFAULT = { icon: 'gradient', splash: 'logo', notification: 'standard', glyph: 'check' };
+  // The app flows' default template (flows-standard), for an identity made before the element.
+  var FLOWS_DEFAULT = {
+    welcome: 'swipe',
+    permissions: 'pre-prompt',
+    biometric: 'both',
+    paywall: 'plans',
+    rating: 'stars',
+    offline: 'banner',
+    update: 'soft'
+  };
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  // Neutral glyphs for the core screens, copied unchanged from the installed Lucide pack (@iconify-json/lucide
+  // 1.2.155, ISC; the icons element's source): scan-face, fingerprint-pattern, wifi-off, star, thumbs-up, thumbs-down,
+  // map-pin, bell-ring, circle-arrow-up, crown, rotate-ccw, coffee, key-round, delete, circle-check, play, pause,
+  // refresh-cw, shield-check, gift, timer, store; rebuilt node by node (never parsed as markup). No Apple or Google
+  // asset: the sign-in shows a face or a fingerprint, never a system's own symbol.
+  var PACK = {
+    face: [
+      [
+        'path',
+        {
+          d: 'M3 7V5a2 2 0 0 1 2-2h2m10 0h2a2 2 0 0 1 2 2v2m0 10v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2m5-3s1.5 2 4 2s4-2 4-2M9 9h.01M15 9h.01'
+        }
+      ]
+    ],
+    fingerprint: [
+      [
+        'path',
+        {
+          d: 'M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4M14 13.12c0 2.38 0 6.38-1 8.88m4.29-.98c.12-.6.43-2.3.5-3.02M2 12a10 10 0 0 1 18-6M2 16h.01m19.79 0c.2-2 .131-5.354 0-6'
+        }
+      ],
+      ['path', { d: 'M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2m2.31 12c.21-.66.45-1.32.57-2M9 6.8a6 6 0 0 1 9 5.2v2' }]
+    ],
+    offline: [
+      [
+        'path',
+        {
+          d: 'M12 20h.01M8.5 16.429a5 5 0 0 1 7 0M5 12.859a10 10 0 0 1 5.17-2.69m8.83 2.69a10 10 0 0 0-2.007-1.523M2 8.82a15 15 0 0 1 4.177-2.643M22 8.82a15 15 0 0 0-11.288-3.764M2 2l20 20'
+        }
+      ]
+    ],
+    star: [
+      [
+        'path',
+        {
+          d: 'M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z'
+        }
+      ]
+    ],
+    up: [
+      [
+        'path',
+        {
+          d: 'M15 5.88L14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88M7 10v12'
+        }
+      ]
+    ],
+    down: [
+      [
+        'path',
+        {
+          d: 'M9 18.12L10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88M17 14V2'
+        }
+      ]
+    ],
+    pin: [
+      [
+        'path',
+        { d: 'M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0' }
+      ],
+      ['circle', { cx: '12', cy: '10', r: '3' }]
+    ],
+    bell: [
+      [
+        'path',
+        {
+          d: 'M10.268 21a2 2 0 0 0 3.464 0M22 8c0-2.3-.8-4.3-2-6M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326M4 2C2.8 3.7 2 5.7 2 8'
+        }
+      ]
+    ],
+    update: [
+      ['circle', { cx: '12', cy: '12', r: '10' }],
+      ['path', { d: 'm16 12l-4-4l-4 4m4 4V8' }]
+    ],
+    crown: [
+      [
+        'path',
+        {
+          d: 'M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294zM5 21h14'
+        }
+      ]
+    ],
+    restore: [
+      ['path', { d: 'M3 12a9 9 0 1 0 9-9a9.75 9.75 0 0 0-6.74 2.74L3 8' }],
+      ['path', { d: 'M3 3v5h5' }]
+    ],
+    coffee: [
+      [
+        'path',
+        {
+          d: 'M10 2v2m4-2v2m2 4a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1M6 2v2'
+        }
+      ]
+    ],
+    key: [
+      [
+        'path',
+        {
+          d: 'M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z'
+        }
+      ],
+      ['circle', { cx: '16.5', cy: '7.5', r: '.5', fill: 'currentColor' }]
+    ],
+    erase: [
+      [
+        'path',
+        {
+          d: 'M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm2 4l6 6m0-6l-6 6'
+        }
+      ]
+    ],
+    done: [
+      ['circle', { cx: '12', cy: '12', r: '10' }],
+      ['path', { d: 'm16 9l-5.5 5.5L8 12' }]
+    ],
+    play: [['path', { d: 'M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z' }]],
+    pause: [
+      ['rect', { width: '5', height: '18', x: '14', y: '3', rx: '1' }],
+      ['rect', { width: '5', height: '18', x: '5', y: '3', rx: '1' }]
+    ],
+    retry: [
+      ['path', { d: 'M3 12a9 9 0 0 1 9-9a9.75 9.75 0 0 1 6.74 2.74L21 8' }],
+      ['path', { d: 'M21 3v5h-5m5 4a9 9 0 0 1-9 9a9.75 9.75 0 0 1-6.74-2.74L3 16' }],
+      ['path', { d: 'M8 16H3v5' }]
+    ],
+    shield: [
+      [
+        'path',
+        {
+          d: 'M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z'
+        }
+      ],
+      ['path', { d: 'm9 12l2 2l4-4' }]
+    ],
+    gift: [
+      [
+        'path',
+        {
+          d: 'M12 7v14m8-10v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8m3.5-4a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5a1 1 0 0 1 0 5'
+        }
+      ],
+      ['rect', { width: '18', height: '4', x: '3', y: '7', rx: '1' }]
+    ],
+    timer: [
+      ['path', { d: 'M10 2h4m-2 12l3-3' }],
+      ['circle', { cx: '12', cy: '14', r: '8' }]
+    ],
+    store: [
+      [
+        'path',
+        {
+          d: 'M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5m8.774-10.69a1.12 1.12 0 0 0-1.549 0a2.5 2.5 0 0 1-3.451 0a1.12 1.12 0 0 0-1.548 0a2.5 2.5 0 0 1-3.452 0a1.12 1.12 0 0 0-1.549 0a2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244'
+        }
+      ],
+      ['path', { d: 'M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05' }]
+    ]
+  };
   var GLYPHS = ['check', 'home', 'bell', 'clock', 'play', 'user'];
   // Haptic patterns (ms) for navigator.vibrate, and which kinds each level plays.
   var PATTERN = { selection: 8, success: [10, 40, 12], impact: 16, warning: [20, 60, 20] };
@@ -294,6 +677,7 @@
     parts = parts || {};
     var shell = {};
     var icon = {};
+    var flows = {};
     Object.keys(SHELL_DEFAULT).forEach(function (k) {
       shell[k] = parts.shell && parts.shell[k] != null ? String(parts.shell[k]) : SHELL_DEFAULT[k];
     });
@@ -303,7 +687,12 @@
     // Whether the identity's files carry them (an identity made before the elements: the defaults, not present).
     shell.present = !!(parts.shell && parts.shell.present);
     icon.present = !!(parts.icon && parts.icon.present);
+    Object.keys(FLOWS_DEFAULT).forEach(function (k) {
+      flows[k] = parts.flows && parts.flows[k] != null ? String(parts.flows[k]) : FLOWS_DEFAULT[k];
+    });
+    flows.present = !!(parts.flows && parts.flows.present);
     var T = TEXT[ctx.lang] || TEXT.ar;
+    var F = T.flows;
     var P = shell.platform;
     var md = P !== 'ios'; // Android and the unified look draw Material's structure
     var st = ctx.state || {};
@@ -397,6 +786,7 @@
     var app = {
       shell: shell,
       icon: icon,
+      flows: flows,
       platform: P,
       text: T,
       tones: function () {
@@ -858,6 +1248,12 @@
       box.setAttribute('aria-modal', 'true');
       box.setAttribute('aria-labelledby', ak + '-title');
       if (body) box.setAttribute('aria-describedby', ak + '-text');
+      if (o.icon) {
+        var hero = el('span', 'app-alert-icon');
+        hero.appendChild(o.icon);
+        box.appendChild(hero);
+      }
+      if (o.system) box.setAttribute('data-system', 'true');
       var h = el('h2', null, title);
       h.id = ak + '-title';
       box.appendChild(h);
@@ -867,6 +1263,7 @@
         box.appendChild(p);
       }
       var row = el('div', md ? 'md-dialog-actions' : 'ios-alert-actions');
+      if (o.stack) row.setAttribute('data-stack', 'true');
       var cancel = null;
       (actions || []).forEach(function (a, i) {
         var cls = md
@@ -1379,6 +1776,871 @@
       return w;
     };
 
+    /* ---- the app's core screens (part B: the app flows element) ---- */
+
+    // A neutral glyph from the installed Lucide pack (PACK): face, fingerprint, offline, star...
+    app.glyph = function (name, cls) {
+      var span = el('span', 'app-glyph' + (cls ? ' ' + cls : ''));
+      span.setAttribute('aria-hidden', 'true');
+      var svg = document.createElementNS(SVG_NS, 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '2');
+      svg.setAttribute('stroke-linecap', 'round');
+      svg.setAttribute('stroke-linejoin', 'round');
+      (PACK[name] || PACK.done).forEach(function (s) {
+        var n = document.createElementNS(SVG_NS, s[0]);
+        Object.keys(s[1]).forEach(function (a) {
+          n.setAttribute(a, s[1][a]);
+        });
+        svg.appendChild(n);
+      });
+      span.appendChild(svg);
+      return span;
+    };
+    // The method a sign-in shows first: face or fingerprint as chosen, or for both the platform's usual one (an
+    // iPhone's face, an Android phone's fingerprint); other() is the second one, only for both.
+    app.bioMethod = function () {
+      if (flows.biometric === 'face' || flows.biometric === 'fingerprint') return flows.biometric;
+      return P === 'android' ? 'fingerprint' : 'face';
+    };
+    app.bioOther = function () {
+      if (flows.biometric !== 'both') return null;
+      return app.bioMethod() === 'face' ? 'fingerprint' : 'face';
+    };
+    // The store, named in words only (never a logo): the App Store on an iPhone, Google Play on Android.
+    app.storeName = function () {
+      return P === 'android' ? F.playStore : F.appStore;
+    };
+    // The main key of a flow: the caller's own (the identity's button, o.button(label, k, run)), else the kit's.
+    function mainKey(o, label, k, run) {
+      if (typeof o.button === 'function') {
+        var b = o.button(label, k, run);
+        if (b) return b;
+      }
+      return app.button(label, { kind: 'filled', wide: true, k: k, run: run });
+    }
+    function flowBox(cls, o) {
+      var box = el('div', 'app-flow ' + cls);
+      box.setAttribute('data-platform', P);
+      if (o && o.k) box.setAttribute('data-k-flow', o.k);
+      return box;
+    }
+    function art(name, cls) {
+      var a = el('span', 'app-flow-art' + (cls ? ' ' + cls : ''));
+      a.appendChild(typeof name === 'object' && name ? name : app.glyph(name || 'sparkles'));
+      return a;
+    }
+    function skipKey(o, k) {
+      var s = button('app-flow-skip', F.skip, k);
+      s.addEventListener('click', function () {
+        if (typeof o.onSkip === 'function') o.onSkip();
+      });
+      return s;
+    }
+
+    /* The welcome pages (flows.welcome, or o.style): swipe (pages with dots and a skip key; a drag or the arrow keys
+       turn them), single (one page) or video (a poster with a play key: no file plays, a bar shows the time).
+       o: { pages: [{ title, body, art }], page, onPage(i), onDone(), onSkip(), playing, onPlay(on), poster: { title,
+       length }, secondary: { label, run }, button(label, k, run), k } → .app-flow.app-welcome */
+    app.welcome = function (o) {
+      o = o || {};
+      var style = o.style || flows.welcome;
+      var k = o.k || 'welcome';
+      var pages = o.pages || [];
+      var box = flowBox('app-welcome', o);
+      box.setAttribute('data-welcome', style);
+      var top = el('div', 'app-flow-top');
+      if (style !== 'single') top.appendChild(skipKey(o, k + '-skip'));
+      box.appendChild(top);
+      var at = style === 'swipe' ? Math.max(0, Math.min(pages.length - 1, o.page || 0)) : 0;
+      var page = pages[at] || {};
+      var stage = el('div', 'app-welcome-stage');
+      if (style === 'video') {
+        var poster = el('div', 'app-welcome-poster');
+        poster.setAttribute('data-playing', String(!!o.playing));
+        poster.appendChild(art(page.art || 'play', 'app-welcome-poster-art'));
+        var play = button('app-welcome-play', null, k + '-play');
+        play.setAttribute('aria-label', o.playing ? F.pause : F.play);
+        play.setAttribute('aria-pressed', String(!!o.playing));
+        play.appendChild(app.glyph(o.playing ? 'pause' : 'play'));
+        play.addEventListener('click', function () {
+          if (typeof o.onPlay === 'function') o.onPlay(!o.playing);
+        });
+        poster.appendChild(play);
+        var time = el('span', 'app-welcome-time');
+        var bar = el('span', 'app-welcome-bar');
+        bar.appendChild(el('span'));
+        time.appendChild(bar);
+        var p = o.poster || {};
+        time.appendChild(el('span', 'app-welcome-length', p.length || ''));
+        poster.appendChild(time);
+        if (p.title) poster.appendChild(el('span', 'app-welcome-caption', p.title));
+        // No file: a still poster that says what the clip would show.
+        poster.setAttribute('role', 'group');
+        poster.setAttribute('aria-label', F.video + (p.title ? ': ' + p.title : ''));
+        stage.appendChild(poster);
+      } else stage.appendChild(art(page.art, 'app-welcome-art'));
+      var words = el('div', 'app-welcome-words');
+      var h = el('h1', null, page.title || '');
+      h.id = 'app-' + k + '-title';
+      words.appendChild(h);
+      if (page.body) words.appendChild(el('p', null, page.body));
+      stage.appendChild(words);
+      box.appendChild(stage);
+      box.setAttribute('role', 'group');
+      box.setAttribute('aria-labelledby', h.id);
+      var foot = el('div', 'app-flow-foot');
+      if (style === 'swipe' && pages.length > 1) {
+        box.setAttribute('aria-roledescription', F.pagesKind);
+        var dots = el('div', 'app-welcome-dots');
+        pages.forEach(function (pg, i) {
+          var d = button('app-welcome-dot', null, k + '-dot-' + i);
+          d.setAttribute(
+            'aria-label',
+            fill(F.page, { n: ctx.num ? ctx.num(i + 1) : i + 1, total: ctx.num ? ctx.num(pages.length) : pages.length })
+          );
+          if (i === at) d.setAttribute('aria-current', 'step');
+          d.addEventListener('click', function () {
+            turn(i);
+          });
+          dots.appendChild(d);
+        });
+        foot.appendChild(dots);
+        stage.tabIndex = 0;
+        stage.setAttribute('data-k', k + '-pages');
+        stage.setAttribute(
+          'aria-label',
+          fill(F.page, { n: ctx.num ? ctx.num(at + 1) : at + 1, total: ctx.num ? ctx.num(pages.length) : pages.length })
+        );
+        stage.addEventListener('keydown', function (e) {
+          var fwd = rtl ? 'ArrowLeft' : 'ArrowRight';
+          var bwd = rtl ? 'ArrowRight' : 'ArrowLeft';
+          if (e.key === fwd && at < pages.length - 1) {
+            e.preventDefault();
+            turn(at + 1);
+          } else if (e.key === bwd && at > 0) {
+            e.preventDefault();
+            turn(at - 1);
+          }
+        });
+        dragPages(stage, at, pages.length, turn);
+      }
+      var last = style !== 'swipe' || at >= pages.length - 1;
+      foot.appendChild(
+        mainKey(o, last ? o.start || F.start : F.next, k + '-next', function () {
+          if (last) {
+            app.haptic('success', k + '-next');
+            if (typeof o.onDone === 'function') o.onDone();
+          } else turn(at + 1);
+        })
+      );
+      if (o.secondary)
+        foot.appendChild(app.button(o.secondary.label, { kind: 'text', k: k + '-secondary', run: o.secondary.run }));
+      box.appendChild(foot);
+      function turn(i) {
+        if (i === at || i < 0 || i >= pages.length) return;
+        app.haptic('selection', k + '-pages');
+        if (typeof o.onPage === 'function') o.onPage(i);
+      }
+      return box;
+    };
+    // Dragging the welcome pages sideways turns them (toward the start: the next page).
+    function dragPages(stage, at, count, turn) {
+      var x0 = null;
+      var dx = 0;
+      stage.addEventListener('pointerdown', function (e) {
+        if (e.target.closest('button')) return;
+        x0 = e.clientX;
+        dx = 0;
+        if (stage.setPointerCapture) stage.setPointerCapture(e.pointerId);
+      });
+      stage.addEventListener('pointermove', function (e) {
+        if (x0 === null) return;
+        dx = e.clientX - x0;
+        if (Math.abs(dx) > 6) stage.style.translate = dx * 0.4 + 'px 0';
+      });
+      function end() {
+        if (x0 === null) return;
+        x0 = null;
+        stage.style.translate = '';
+        if (Math.abs(dx) > 50) {
+          dragAt = Date.now();
+          var next = (rtl ? dx > 0 : dx < 0) ? at + 1 : at - 1;
+          if (next >= 0 && next < count) turn(next);
+        }
+      }
+      stage.addEventListener('pointerup', end);
+      stage.addEventListener('pointercancel', end);
+    }
+
+    /* The card that explains a permission before the system asks (flows.permissions pre-prompt).
+       o: { glyph, title, body, points: [text], allow, later, onAllow(), onLater(), button, k } → .app-flow */
+    app.prePrompt = function (o) {
+      o = o || {};
+      var k = o.k || 'pre';
+      var box = flowBox('app-preprompt', o);
+      box.setAttribute('role', 'group');
+      var stage = el('div', 'app-welcome-stage');
+      stage.appendChild(art(o.glyph || 'pin', 'app-pre-art'));
+      var words = el('div', 'app-welcome-words');
+      var h = el('h1', null, o.title || '');
+      h.id = 'app-' + k + '-title';
+      box.setAttribute('aria-labelledby', h.id);
+      words.appendChild(h);
+      if (o.body) words.appendChild(el('p', null, o.body));
+      stage.appendChild(words);
+      if (o.points && o.points.length) {
+        var ul = el('ul', 'app-pre-points');
+        o.points.forEach(function (x) {
+          var li = el('li');
+          li.appendChild(app.glyph('done'));
+          li.appendChild(el('span', null, x));
+          ul.appendChild(li);
+        });
+        stage.appendChild(ul);
+      }
+      box.appendChild(stage);
+      var foot = el('div', 'app-flow-foot');
+      foot.appendChild(mainKey(o, o.allow || F.continue, k + '-allow', o.onAllow));
+      foot.appendChild(app.button(o.later || F.notNow, { kind: 'text', k: k + '-later', run: o.onLater }));
+      box.appendChild(foot);
+      return box;
+    };
+
+    /* The system's permission dialog, drawn true to the platform's shape (no OS logo): kind 'location' |
+       'notifications'. o: { app, reason, onAnswer(answer), k }; answers: location once | while | deny, notifications
+       allow | deny. → an .app-overlay node (app.alert) */
+    app.systemAsk = function (kind, o) {
+      o = o || {};
+      var name = o.app || ctx.brand || '';
+      var S = F.system[kind] || F.system.location;
+      var droid = P === 'android';
+      var words = droid ? S.android : S.ios;
+      var ids =
+        kind === 'notifications'
+          ? droid
+            ? ['allow', 'deny']
+            : ['deny', 'allow']
+          : droid
+            ? ['while', 'once', 'deny']
+            : ['once', 'while', 'deny'];
+      var actions = ids.map(function (id, i) {
+        return {
+          label: words.keys[i],
+          tone: id === 'deny' ? 'cancel' : 'default',
+          k: (o.k || 'sys') + '-' + id,
+          run: function () {
+            if (typeof o.onAnswer === 'function') o.onAnswer(id);
+          }
+        };
+      });
+      var body = kind === 'location' ? o.reason || '' : droid ? '' : words.body;
+      return app.alert(fill(words.title, { app: name }), body, actions, {
+        k: o.k || 'sys',
+        stack: ids.length > 2 || droid,
+        icon: droid ? app.glyph(kind === 'notifications' ? 'bell' : 'pin') : null,
+        system: true,
+        onClose: function () {
+          if (typeof o.onAnswer === 'function') o.onAnswer('deny');
+        }
+      });
+    };
+
+    /* The sign-in screen with the biometric key (flows.biometric) and its fallback, always there.
+       o: { name, greeting, onStart(method), onFallback(), button, k } → .app-flow */
+    app.bioSignIn = function (o) {
+      o = o || {};
+      var k = o.k || 'bio';
+      var m = app.bioMethod();
+      var other = app.bioOther();
+      var box = flowBox('app-signin', o);
+      box.setAttribute('role', 'group');
+      var stage = el('div', 'app-welcome-stage');
+      stage.appendChild(app.appIcon({ size: 84, name: o.name }));
+      var words = el('div', 'app-welcome-words');
+      var h = el('h1', null, o.greeting || '');
+      h.id = 'app-' + k + '-title';
+      box.setAttribute('aria-labelledby', h.id);
+      words.appendChild(h);
+      words.appendChild(el('p', null, fill(F.bio.lead, { method: F.bio[m] })));
+      stage.appendChild(words);
+      var big = button('app-bio-key', null, k + '-start');
+      big.setAttribute('aria-label', fill(F.bio.with, { method: F.bio[m] }));
+      big.appendChild(app.glyph(m));
+      big.addEventListener('click', function () {
+        if (typeof o.onStart === 'function') o.onStart(m);
+      });
+      stage.appendChild(big);
+      box.appendChild(stage);
+      var foot = el('div', 'app-flow-foot');
+      foot.appendChild(
+        mainKey(o, fill(F.bio.with, { method: F.bio[m] }), k + '-main', function () {
+          if (typeof o.onStart === 'function') o.onStart(m);
+        })
+      );
+      if (other)
+        foot.appendChild(
+          app.button(fill(F.bio.instead, { method: F.bio[other] }), {
+            kind: 'tonal',
+            wide: true,
+            k: k + '-other',
+            run: function () {
+              if (typeof o.onStart === 'function') o.onStart(other);
+            }
+          })
+        );
+      foot.appendChild(app.button(F.bio.passcode, { kind: 'text', k: k + '-fallback', run: o.onFallback }));
+      box.appendChild(foot);
+      return box;
+    };
+
+    /* The system's biometric check over the app: on an iPhone a small panel in the middle with the face (or finger)
+       glyph; on Android (and the unified look) the bottom sheet with the app's name, the glyph, a passcode key and
+       cancel. o: { method, phase: 'scan' | 'ok' | 'fail', name, onCancel(), onFallback(), onTouch(), k }
+       → an .app-overlay node */
+    app.biometric = function (o) {
+      o = o || {};
+      var k = o.k || 'bio-sys';
+      var m = o.method || app.bioMethod();
+      var phase = o.phase || 'scan';
+      var wrap = el('div', 'app-overlay');
+      var state = phase === 'ok' ? F.bio.ok : phase === 'fail' ? F.bio.fail : F.bio.scan;
+      if (!md) {
+        var hud = el('div', 'app-bio-hud');
+        hud.setAttribute('data-phase', phase);
+        hud.setAttribute('role', 'status');
+        hud.appendChild(app.glyph(phase === 'ok' ? 'done' : m));
+        hud.appendChild(el('span', 'app-bio-state', state));
+        wrap.appendChild(hud);
+        return wrap;
+      }
+      var scrim = el('div', 'md-scrim');
+      scrim.setAttribute('aria-hidden', 'true');
+      wrap.appendChild(scrim);
+      var box = el('div', 'md-sheet app-sheet app-bio-sheet');
+      box.setAttribute('role', 'dialog');
+      box.setAttribute('aria-modal', 'true');
+      box.setAttribute('aria-labelledby', k + '-title');
+      box.setAttribute('data-phase', phase);
+      var head = el('div', 'app-bio-head');
+      head.appendChild(app.appIcon({ size: 36, name: o.name }));
+      var h = el('h2', null, fill(F.bio.title, { app: o.name || ctx.brand || '' }));
+      h.id = k + '-title';
+      head.appendChild(h);
+      box.appendChild(head);
+      box.appendChild(el('p', 'app-bio-sub', m === 'face' ? F.bio.look : F.bio.touch));
+      var sensor = button('app-bio-sensor', null, k + '-sensor');
+      sensor.setAttribute('aria-label', m === 'face' ? F.bio.look : F.bio.touch);
+      sensor.appendChild(app.glyph(phase === 'ok' ? 'done' : m));
+      sensor.addEventListener('click', function () {
+        if (typeof o.onTouch === 'function') o.onTouch();
+      });
+      box.appendChild(sensor);
+      var live = el('p', 'app-bio-state', state);
+      live.setAttribute('role', 'status');
+      box.appendChild(live);
+      var row = el('div', 'md-dialog-actions app-bio-actions');
+      var fb = button('md-text-btn', F.bio.passcode, k + '-fallback');
+      fb.addEventListener('click', function () {
+        if (typeof o.onFallback === 'function') o.onFallback();
+      });
+      row.appendChild(fb);
+      var cancel = button('md-text-btn', F.cancel, k + '-cancel');
+      cancel.setAttribute('data-tone', 'cancel');
+      cancel.addEventListener('click', function () {
+        if (typeof o.onCancel === 'function') o.onCancel();
+      });
+      row.appendChild(cancel);
+      box.appendChild(row);
+      trap(box);
+      wrap.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' || e.defaultPrevented) return;
+        e.preventDefault();
+        if (typeof o.onCancel === 'function') o.onCancel();
+      });
+      wrap.appendChild(box);
+      focusFirst(box, '[data-k="' + k + '-sensor"]');
+      return wrap;
+    };
+
+    /* The passcode pad (the biometric's fallback). o: { value, length, title, error, onDigit(d), onErase(),
+       onCancel(), k } → .app-flow */
+    app.passcode = function (o) {
+      o = o || {};
+      var k = o.k || 'pass';
+      var n = o.length || 6;
+      var v = String(o.value || '');
+      var box = flowBox('app-passcode', o);
+      box.setAttribute('role', 'group');
+      var h = el('h1', null, o.title || F.bio.enter);
+      h.id = 'app-' + k + '-title';
+      box.setAttribute('aria-labelledby', h.id);
+      box.appendChild(h);
+      var dots = el('div', 'app-pass-dots');
+      dots.setAttribute('role', 'img');
+      dots.setAttribute(
+        'aria-label',
+        fill(F.bio.typed, { n: ctx.num ? ctx.num(v.length) : v.length, total: ctx.num ? ctx.num(n) : n })
+      );
+      for (var i = 0; i < n; i++) {
+        var d = el('span', 'app-pass-dot');
+        if (i < v.length) d.setAttribute('data-on', 'true');
+        dots.appendChild(d);
+      }
+      box.appendChild(dots);
+      var err = el('p', 'app-pass-error', o.error || '');
+      err.setAttribute('role', 'alert');
+      box.appendChild(err);
+      var pad = el('div', 'app-pass-pad');
+      pad.setAttribute('dir', 'ltr');
+      ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'erase'].forEach(function (x) {
+        if (!x) {
+          pad.appendChild(el('span'));
+          return;
+        }
+        var b = button('app-pass-key', null, k + '-' + x);
+        if (x === 'erase') {
+          b.setAttribute('aria-label', F.bio.erase);
+          b.appendChild(app.glyph('erase'));
+          b.addEventListener('click', function () {
+            if (typeof o.onErase === 'function') o.onErase();
+          });
+        } else {
+          b.textContent = ctx.num ? ctx.num(Number(x)) : x;
+          b.addEventListener('click', function () {
+            if (v.length < n && typeof o.onDigit === 'function') o.onDigit(x);
+          });
+        }
+        pad.appendChild(b);
+      });
+      box.appendChild(pad);
+      box.appendChild(app.button(F.cancel, { kind: 'text', k: k + '-cancel', run: o.onCancel }));
+      // Digits typed on a keyboard count too.
+      box.addEventListener('keydown', function (e) {
+        if (/^[0-9]$/.test(e.key) && v.length < n && typeof o.onDigit === 'function') {
+          e.preventDefault();
+          o.onDigit(e.key);
+        } else if (e.key === 'Backspace' && typeof o.onErase === 'function') {
+          e.preventDefault();
+          o.onErase();
+        }
+      });
+      return box;
+    };
+
+    /* The paywall (flows.paywall, or o.style): plans (a choice of periods), compare (free and paid, feature by
+       feature) or single (one offer). Always the price and the period, how to cancel, restore purchases and the terms.
+       o: { title, sub, name, plans: [{ id, name, price (node or text), period: 'month' | 'year', note, badge }],
+       features: [{ label, free, paid }], chosen, onChoose(id), onBuy(plan), onRestore(), onClose(), onTerms(),
+       cta, button, k } → .app-flow.app-paywall */
+    app.paywall = function (o) {
+      o = o || {};
+      var style = o.style || flows.paywall;
+      var k = o.k || 'paywall';
+      var plans = o.plans || [];
+      var chosen = plans.filter(function (p) {
+        return p.id === o.chosen;
+      })[0];
+      if (style === 'single' || !chosen) chosen = style === 'single' ? plans[plans.length - 1] || {} : plans[0] || {};
+      var box = flowBox('app-paywall', o);
+      box.setAttribute('data-paywall', style);
+      box.setAttribute('role', 'dialog');
+      box.setAttribute('aria-modal', 'true');
+      var top = el('div', 'app-flow-top');
+      var close = round(F.close, iconOf('close'), k + '-close', o.onClose);
+      top.appendChild(close);
+      box.appendChild(top);
+      var body = el('div', 'app-paywall-body');
+      body.setAttribute('data-scroll', k + '-body');
+      body.appendChild(art('crown', 'app-paywall-art'));
+      var h = el('h1', null, o.title || '');
+      h.id = 'app-' + k + '-title';
+      box.setAttribute('aria-labelledby', h.id);
+      body.appendChild(h);
+      if (o.sub) body.appendChild(el('p', 'app-paywall-sub', o.sub));
+      var feats = o.features || [];
+      if (style === 'compare') {
+        var table = el('table', 'app-compare');
+        var cap = el('caption', 'hw-sr', o.title || '');
+        table.appendChild(cap);
+        var thead = el('thead');
+        var tr = el('tr');
+        [F.pay.feature, F.pay.free, o.name || ''].forEach(function (x, i) {
+          var th = el('th', null, x);
+          th.setAttribute('scope', 'col');
+          if (i === 2) th.setAttribute('data-paid', 'true');
+          tr.appendChild(th);
+        });
+        thead.appendChild(tr);
+        table.appendChild(thead);
+        var tb = el('tbody');
+        feats.forEach(function (f) {
+          var r = el('tr');
+          var th = el('th', null, f.label);
+          th.setAttribute('scope', 'row');
+          r.appendChild(th);
+          [f.free, f.paid].forEach(function (yes, i) {
+            var td = el('td');
+            if (i === 1) td.setAttribute('data-paid', 'true');
+            var mark = yes ? app.glyph('done') : glyph('minus');
+            mark.classList.add(yes ? 'app-yes' : 'app-no');
+            td.appendChild(mark);
+            td.appendChild(el('span', 'hw-sr', yes ? F.pay.yes : F.pay.no));
+            r.appendChild(td);
+          });
+          tb.appendChild(r);
+        });
+        table.appendChild(tb);
+        body.appendChild(table);
+      } else if (feats.length) {
+        var ul = el('ul', 'app-pre-points app-paywall-feats');
+        feats.forEach(function (f) {
+          if (!f.paid) return;
+          var li = el('li');
+          li.appendChild(app.glyph('done'));
+          li.appendChild(el('span', null, f.label));
+          ul.appendChild(li);
+        });
+        body.appendChild(ul);
+      }
+      if (style === 'plans' || style === 'compare') {
+        var group = el('div', 'app-plans');
+        group.setAttribute('role', 'radiogroup');
+        group.setAttribute('aria-label', F.pay.choose);
+        plans.forEach(function (p, i) {
+          var b = button('app-plan', null, k + '-plan-' + p.id);
+          b.setAttribute('role', 'radio');
+          var on = p.id === chosen.id;
+          b.setAttribute('aria-checked', String(on));
+          b.tabIndex = on ? 0 : -1;
+          var mark = el('span', 'app-plan-mark');
+          mark.setAttribute('aria-hidden', 'true');
+          b.appendChild(mark);
+          var w = el('span', 'app-plan-words');
+          w.appendChild(el('strong', null, p.name));
+          if (p.note) w.appendChild(el('span', 'app-plan-note', p.note));
+          b.appendChild(w);
+          b.appendChild(priceLine(p, 'app-plan-price'));
+          if (p.badge) b.appendChild(el('span', 'app-plan-badge', p.badge));
+          b.addEventListener('click', function () {
+            app.haptic('selection', k + '-plan-' + p.id);
+            if (typeof o.onChoose === 'function') o.onChoose(p.id);
+          });
+          b.addEventListener(
+            'keydown',
+            radioKeys(plans, i, function (to) {
+              focusLater(group, k + '-plan-' + plans[to].id);
+              if (typeof o.onChoose === 'function') o.onChoose(plans[to].id);
+            })
+          );
+          group.appendChild(b);
+        });
+        body.appendChild(group);
+      } else {
+        var offer = el('div', 'app-offer');
+        offer.appendChild(el('strong', 'app-offer-name', chosen.name || ''));
+        offer.appendChild(priceLine(chosen, 'app-offer-price'));
+        if (chosen.note) offer.appendChild(el('span', 'app-plan-note', chosen.note));
+        body.appendChild(offer);
+      }
+      box.appendChild(body);
+      var foot = el('div', 'app-flow-foot app-paywall-foot');
+      foot.appendChild(
+        mainKey(o, o.cta || F.pay.subscribe, k + '-buy', function () {
+          app.haptic('success', k + '-buy');
+          if (typeof o.onBuy === 'function') o.onBuy(chosen);
+        })
+      );
+      // How to cancel, where: the platform's store, in words.
+      foot.appendChild(el('p', 'app-paywall-cancel', fill(F.pay.cancel, { store: app.storeName() })));
+      var links = el('div', 'app-paywall-links');
+      var restore = button('app-link', F.pay.restore, k + '-restore');
+      restore.addEventListener('click', function () {
+        if (typeof o.onRestore === 'function') o.onRestore();
+      });
+      links.appendChild(restore);
+      var terms = button('app-link', F.pay.terms, k + '-terms');
+      terms.addEventListener('click', function () {
+        if (typeof o.onTerms === 'function') o.onTerms();
+      });
+      links.appendChild(terms);
+      foot.appendChild(links);
+      box.appendChild(foot);
+      trap(box);
+      box.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' || e.defaultPrevented) return;
+        e.preventDefault();
+        if (typeof o.onClose === 'function') o.onClose();
+      });
+      return box;
+    };
+    // A plan's price and its period («٢٩ ر.س شهريًا»): the caller's node or text, then the period's word.
+    function priceLine(p, cls) {
+      var s = el('span', cls);
+      if (p.price && typeof p.price === 'object') s.appendChild(p.price);
+      else if (p.price != null) s.appendChild(document.createTextNode(String(p.price)));
+      if (p.period) s.appendChild(el('span', 'app-period', ' ' + (F.pay[p.period] || p.period)));
+      return s;
+    }
+
+    /* The in-app rating prompt (flows.rating, or o.style): stars or thumbs. A good answer leads to the store's own
+       prompt (named in words, «Rate us in the store»); a poor one asks what to improve, in the app.
+       o: { stage: 'ask' | 'store' | 'feedback' | 'thanks', value, title, text, onRate(v), onSubmit() (stars: the send
+       key once a star is chosen), onStore(), onLater(), textValue, onText(t), onSend(), k } → an .app-overlay node */
+    app.ratePrompt = function (o) {
+      o = o || {};
+      var style = o.style || flows.rating;
+      var k = o.k || 'rate';
+      var stage = o.stage || 'ask';
+      var wrap = el('div', 'app-overlay');
+      var scrim = el('div', md ? 'md-scrim' : 'ios-dim');
+      scrim.setAttribute('aria-hidden', 'true');
+      wrap.appendChild(scrim);
+      var box = el('div', (md ? 'md-dialog' : 'ios-alert') + ' app-alert app-rate');
+      box.setAttribute('data-rating', style);
+      box.setAttribute('data-stage', stage);
+      box.setAttribute('role', 'dialog');
+      box.setAttribute('aria-modal', 'true');
+      box.setAttribute('aria-labelledby', k + '-title');
+      box.appendChild(app.appIcon({ size: 52 }));
+      var title =
+        stage === 'store'
+          ? F.rate.storeTitle
+          : stage === 'feedback'
+            ? F.rate.feedback
+            : stage === 'thanks'
+              ? F.rate.thanks
+              : o.title || '';
+      var h = el('h2', null, title);
+      h.id = k + '-title';
+      box.appendChild(h);
+      var v = o.value || 0;
+      if (stage === 'ask') {
+        if (o.text) box.appendChild(el('p', null, o.text));
+        if (style === 'stars') {
+          var stars = el('div', 'app-stars');
+          stars.setAttribute('role', 'radiogroup');
+          stars.setAttribute('aria-label', title);
+          [1, 2, 3, 4, 5].forEach(function (n, i, all) {
+            var s = button('app-star', null, k + '-star-' + n);
+            s.setAttribute('role', 'radio');
+            s.setAttribute('aria-checked', String(n === v));
+            s.setAttribute('aria-label', fill(F.rate.stars, { n: ctx.num ? ctx.num(n) : n }));
+            s.tabIndex = n === (v || 1) ? 0 : -1;
+            if (n <= v) s.setAttribute('data-on', 'true');
+            s.appendChild(app.glyph('star'));
+            s.addEventListener('click', function () {
+              app.haptic('selection', k + '-star-' + n);
+              if (typeof o.onRate === 'function') o.onRate(n);
+            });
+            s.addEventListener(
+              'keydown',
+              radioKeys(all, i, function (to) {
+                focusLater(stars, k + '-star-' + (to + 1));
+                if (typeof o.onRate === 'function') o.onRate(to + 1);
+              })
+            );
+            stars.appendChild(s);
+          });
+          box.appendChild(stars);
+        } else {
+          var thumbs = el('div', 'app-thumbs');
+          [
+            ['up', F.rate.up, 5],
+            ['down', F.rate.down, 1]
+          ].forEach(function (x) {
+            var b = button('app-thumb', null, k + '-' + x[0]);
+            b.setAttribute('data-thumb', x[0]);
+            b.appendChild(app.glyph(x[0]));
+            b.appendChild(el('span', null, x[1]));
+            b.addEventListener('click', function () {
+              app.haptic('selection', k + '-' + x[0]);
+              if (typeof o.onRate === 'function') o.onRate(x[2]);
+            });
+            thumbs.appendChild(b);
+          });
+          box.appendChild(thumbs);
+        }
+      } else if (stage === 'store') {
+        box.appendChild(el('p', null, fill(F.rate.storeNote, { store: app.storeName() })));
+      } else if (stage === 'feedback') {
+        var field = el('textarea', 'app-rate-field');
+        field.setAttribute('aria-label', F.rate.feedback);
+        field.setAttribute('data-k', k + '-text');
+        field.rows = 3;
+        field.value = o.textValue || '';
+        field.addEventListener('input', function () {
+          if (typeof o.onText === 'function') o.onText(field.value);
+        });
+        box.appendChild(field);
+      }
+      var row = el('div', (md ? 'md-dialog-actions' : 'ios-alert-actions') + ' app-rate-actions');
+      function act(label, tone, kk, run, primary) {
+        var b = button(md ? 'md-text-btn' : 'ios-btn' + (primary ? '' : ' app-alert-cancel'), label, kk);
+        b.setAttribute('data-tone', tone);
+        b.addEventListener('click', function () {
+          if (typeof run === 'function') run();
+        });
+        row.appendChild(b);
+      }
+      if (stage === 'store') {
+        act(F.later, 'cancel', k + '-later', o.onLater);
+        act(F.rate.storeKey, 'default', k + '-store', o.onStore, true);
+      } else if (stage === 'feedback') {
+        act(F.later, 'cancel', k + '-later', o.onLater);
+        act(F.rate.send, 'default', k + '-send', o.onSend, true);
+      } else if (stage === 'thanks') {
+        act(F.ok, 'cancel', k + '-later', o.onLater, true);
+      } else {
+        act(F.notNow, 'cancel', k + '-later', o.onLater);
+        // Stars: a star chooses, the send key answers (thumbs answer at once).
+        if (style === 'stars') {
+          act(F.rate.send, 'default', k + '-send', o.onSubmit, true);
+          if (!v) row.lastChild.disabled = true;
+        }
+      }
+      box.appendChild(row);
+      trap(box);
+      wrap.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' || e.defaultPrevented) return;
+        e.preventDefault();
+        if (typeof o.onLater === 'function') o.onLater();
+      });
+      wrap.appendChild(box);
+      var prefer = stage === 'store' ? '[data-k="' + k + '-store"]' : stage === 'feedback' ? 'textarea' : null;
+      // A new stage takes the focus to its main control, even over the key that led to it.
+      if (st.appRateSeen !== k + ':' + stage) {
+        keep({ appRateSeen: k + ':' + stage });
+        if (prefer)
+          Promise.resolve().then(function () {
+            var n = box.isConnected ? box.querySelector(prefer) : null;
+            if (n) n.focus({ preventScroll: true });
+          });
+      }
+      focusFirst(box, prefer);
+      return wrap;
+    };
+
+    /* No connection (flows.offline, or o.style): banner (a strip under the bar, over what was saved) or screen (a
+       full screen with a retry key). o: { onRetry(), busy, title, body, k } → .app-offline-banner or .app-flow */
+    app.offline = function (o) {
+      o = o || {};
+      var style = o.style || flows.offline;
+      var k = o.k || 'offline';
+      var retry = function () {
+        if (typeof o.onRetry === 'function') o.onRetry();
+      };
+      if (style === 'banner') {
+        var b = el('div', 'app-offline-banner');
+        b.setAttribute('role', 'status');
+        b.appendChild(app.glyph('offline'));
+        b.appendChild(el('span', 'app-offline-words', o.body || F.off.banner));
+        var key = button('app-offline-retry', o.busy ? F.off.busy : F.off.retry, k + '-retry');
+        key.disabled = !!o.busy;
+        key.addEventListener('click', retry);
+        b.appendChild(key);
+        return b;
+      }
+      var box = flowBox('app-offline', o);
+      box.setAttribute('role', 'group');
+      var stage = el('div', 'app-welcome-stage');
+      stage.appendChild(art('offline', 'app-offline-art'));
+      var words = el('div', 'app-welcome-words');
+      var h = el('h1', null, o.title || F.off.title);
+      h.id = 'app-' + k + '-title';
+      box.setAttribute('aria-labelledby', h.id);
+      words.appendChild(h);
+      words.appendChild(el('p', null, o.body || F.off.body));
+      stage.appendChild(words);
+      box.appendChild(stage);
+      var foot = el('div', 'app-flow-foot');
+      var status = el('p', 'app-flow-status', o.busy ? F.off.busy : '');
+      status.setAttribute('role', 'status');
+      foot.appendChild(status);
+      var r = app.button(F.off.retry, { kind: 'filled', wide: true, k: k + '-retry', icon: null, run: retry });
+      r.disabled = !!o.busy;
+      foot.appendChild(r);
+      box.appendChild(foot);
+      return box;
+    };
+
+    /* A new version (flows.update, or o.style): soft (a sheet that can wait) or forced (a screen that blocks until
+       the update). o: { version, notes: [text], onUpdate(), onLater(), k } → .app-overlay (soft) or .app-flow */
+    app.updatePrompt = function (o) {
+      o = o || {};
+      var style = o.style || flows.update;
+      var k = o.k || 'update';
+      var ver = fill(F.upd.version, { v: o.version || '' });
+      var content = [];
+      var lead = el('div', 'app-update-lead');
+      lead.appendChild(art('update', 'app-update-art'));
+      lead.appendChild(el('span', 'app-update-ver', ver));
+      content.push(lead);
+      if (o.notes && o.notes.length) {
+        var ul = el('ul', 'app-pre-points');
+        o.notes.forEach(function (x) {
+          var li = el('li');
+          li.appendChild(app.glyph('sparkles'));
+          li.appendChild(el('span', null, x));
+          ul.appendChild(li);
+        });
+        content.push(ul);
+      }
+      var note = el('p', 'app-update-note', fill(F.upd.opens, { store: app.storeName() }));
+      content.push(note);
+      if (style === 'soft') {
+        var keys = el('div', 'app-update-keys');
+        keys.appendChild(app.button(F.upd.now, { kind: 'filled', wide: true, k: k + '-now', run: o.onUpdate }));
+        keys.appendChild(app.button(F.later, { kind: 'text', wide: true, k: k + '-later', run: o.onLater }));
+        content.push(keys);
+        return app.sheet(content, { title: F.upd.soft, k: k, kind: 'card', onClose: o.onLater });
+      }
+      var box = flowBox('app-update', o);
+      box.setAttribute('role', 'alertdialog');
+      box.setAttribute('aria-modal', 'true');
+      var stage = el('div', 'app-welcome-stage');
+      var words = el('div', 'app-welcome-words');
+      var h = el('h1', null, F.upd.forced);
+      h.id = 'app-' + k + '-title';
+      box.setAttribute('aria-labelledby', h.id);
+      words.appendChild(h);
+      words.appendChild(el('p', null, F.upd.forcedBody));
+      content.forEach(function (n, i) {
+        if (i === 0) stage.appendChild(n);
+      });
+      stage.appendChild(words);
+      content.slice(1).forEach(function (n) {
+        stage.appendChild(n);
+      });
+      box.appendChild(stage);
+      var foot = el('div', 'app-flow-foot');
+      foot.appendChild(app.button(F.upd.now, { kind: 'filled', wide: true, k: k + '-now', run: o.onUpdate }));
+      box.appendChild(foot);
+      trap(box);
+      focusFirst(box, '[data-k="' + k + '-now"]');
+      return box;
+    };
+
+    // Arrow keys move a radio group's choice (up and down too, for a column of plans), Home and End its ends.
+    function radioKeys(keys, i, pickAt) {
+      return function (e) {
+        var by = {
+          ArrowRight: rtl ? -1 : 1,
+          ArrowLeft: rtl ? 1 : -1,
+          ArrowDown: 1,
+          ArrowUp: -1,
+          Home: 'first',
+          End: 'last'
+        }[e.key];
+        if (!by) return;
+        e.preventDefault();
+        var to = by === 'first' ? 0 : by === 'last' ? keys.length - 1 : (i + by + keys.length) % keys.length;
+        pickAt(to);
+      };
+    }
+
     return app;
   }
 
@@ -1579,7 +2841,161 @@
     '.app-note-pic { display: block; flex: none; inline-size: 64px; block-size: 64px; border-radius: 12px; overflow: hidden; background: radial-gradient(60% 60% at 30% 30%, var(--color-primary-300), transparent 70%), linear-gradient(140deg, var(--color-secondary-400), var(--color-primary-600)); }',
     '.app-note-actions { display: flex; gap: 8px; }',
     '.app-note-action { flex: 1; min-block-size: 40px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--color-on-surface) 9%, transparent); color: var(--color-on-surface); font: inherit; font-size: 14px; font-weight: 600; }',
-    '.app-note[data-platform="android"] .app-note-action { flex: none; border-radius: 20px; padding-inline: 14px; background: none; color: var(--md-p-text, var(--color-accent-text)); }'
+    '.app-note[data-platform="android"] .app-note-action { flex: none; border-radius: 20px; padding-inline: 14px; background: none; color: var(--md-p-text, var(--color-accent-text)); }',
+    // The app's core screens (part B): a flow fills the screen (welcome, permission, sign-in, passcode, paywall,
+    // offline, forced update); its keys sit at the foot, over the home indicator
+    '.app-flow { position: absolute; z-index: 50; inset: 0; display: flex; flex-direction: column; padding: var(--dv-top) 0 calc(var(--dv-bottom) + 10px); overflow: hidden; background: var(--color-background); color: var(--color-on-surface); text-align: center; }',
+    '.app-flow-top { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: 8px; min-block-size: 52px; padding-inline: 16px; }',
+    '.app-flow-skip { min-block-size: 44px; padding-inline: 16px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); font-size: 15px; font-weight: 600; }',
+    '.app-welcome-stage { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 20px; min-block-size: 0; padding: 8px 28px 16px; overflow-y: auto; scrollbar-width: none; touch-action: pan-y; transition: translate 0.2s ease-out; }',
+    '.app-welcome-stage:focus-visible { outline-offset: -4px; }',
+    '.app-flow-art { display: grid; flex: none; place-items: center; inline-size: 148px; block-size: 148px; border-radius: 40px; background: color-mix(in srgb, var(--color-primary) 14%, var(--color-background)); color: var(--color-accent-text); }',
+    '.md-screen .app-flow-art { border-radius: 50%; background: var(--md-pc); color: var(--md-on-pc); }',
+    '.un-screen .app-flow-art { border-radius: var(--radius-lg); }',
+    '.app-flow-art .app-glyph { inline-size: 64px; block-size: 64px; }',
+    '.app-glyph { display: inline-grid; flex: none; place-items: center; inline-size: 24px; block-size: 24px; }',
+    '.app-glyph svg { inline-size: 100%; block-size: 100%; }',
+    '.app-welcome-words { display: grid; gap: 10px; max-inline-size: 330px; }',
+    '.app-welcome-words h1, .app-passcode h1, .app-paywall-body h1 { margin: 0; font-family: var(--font-heading); font-size: 28px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }',
+    '.md-screen .app-welcome-words h1, .md-screen .app-paywall-body h1 { font-weight: 400; }',
+    '.un-screen .app-welcome-words h1, .un-screen .app-paywall-body h1 { font-weight: 700; }',
+    '.app-welcome-words p { margin: 0; font-size: 16px; color: var(--color-muted-text); }',
+    '.md-screen .app-welcome-words p { color: var(--md-on-sv); }',
+    '.app-flow-foot { display: grid; flex: none; gap: 10px; padding: 8px 16px 0; }',
+    '.app-flow-foot > :is(button, a) { inline-size: 100%; margin-inline: 0; justify-content: center; }',
+    '.app-welcome-dots { display: flex; justify-content: center; gap: 2px; }',
+    '.app-welcome-dot { display: grid; place-items: center; inline-size: 24px; block-size: 24px; padding: 0; border: 0; background: none; }',
+    '.app-welcome-dot::before { content: ""; inline-size: 8px; block-size: 8px; border-radius: 4px; background: color-mix(in srgb, var(--color-on-surface) 28%, transparent); transition: inline-size 0.2s; }',
+    '.app-welcome-dot[aria-current="step"]::before { inline-size: 22px; background: var(--color-primary); }',
+    // The intro video: a poster (no file), its play key and its time bar
+    '.app-welcome-poster { position: relative; display: grid; flex: none; place-items: center; inline-size: 100%; max-inline-size: 320px; aspect-ratio: 4 / 5; max-block-size: 52%; overflow: hidden; border-radius: 28px; color: #fff; background: radial-gradient(80% 60% at 70% 20%, var(--color-primary-400), transparent 65%), linear-gradient(160deg, var(--color-primary-700), var(--color-secondary-900)); }',
+    '.app-welcome-poster .app-flow-art { inline-size: 120px; block-size: 120px; background: rgb(255 255 255 / 0.14); color: #fff; }',
+    '.app-welcome-poster[data-playing="true"] .app-flow-art { animation: app-breathe 2.4s ease-in-out infinite; }',
+    '@keyframes app-breathe { 50% { transform: scale(1.08); } }',
+    '.app-welcome-play { position: absolute; display: grid; place-items: center; inline-size: 64px; block-size: 64px; border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.92); color: #161616 !important; box-shadow: 0 8px 24px rgb(0 0 0 / 0.3); }',
+    '.app-welcome-play .app-glyph { inline-size: 28px; block-size: 28px; }',
+    '.app-welcome-poster[data-playing="true"] .app-welcome-play { inset-block-end: 40px; inset-inline-end: 14px; inline-size: 44px; block-size: 44px; }',
+    '.app-welcome-poster[data-playing="true"] .app-welcome-play .app-glyph { inline-size: 20px; block-size: 20px; }',
+    '.app-welcome-caption { position: absolute; inset-block-start: 12px; inset-inline-start: 12px; padding: 4px 10px; border-radius: 999px; background: rgb(0 0 0 / 0.58); color: #fff; font-size: 13px; font-weight: 600; }',
+    '.app-welcome-time { position: absolute; inset-inline: 14px; inset-block-end: 12px; display: flex; align-items: center; gap: 10px; padding: 4px 10px; border-radius: 999px; background: rgb(0 0 0 / 0.58); color: #fff; font-family: var(--font-numerals); font-size: 13px; }',
+    '.app-welcome-bar { display: block; flex: 1; block-size: 4px; overflow: hidden; border-radius: 2px; background: rgb(255 255 255 / 0.35); }',
+    '.app-welcome-bar > span { display: block; block-size: 100%; inline-size: 0; border-radius: inherit; background: #fff; }',
+    '.app-welcome-poster[data-playing="true"] .app-welcome-bar > span { animation: app-play 14s linear forwards; }',
+    '@keyframes app-play { to { inline-size: 100%; } }',
+    // A permission's card before the system asks, and the points it lists
+    '.app-pre-points { display: grid; gap: 10px; inline-size: 100%; max-inline-size: 330px; margin: 0; padding: 0; list-style: none; text-align: start; font-size: 15px; }',
+    '.app-pre-points li { display: flex; align-items: flex-start; gap: 10px; }',
+    '.app-pre-points .app-glyph { inline-size: 20px; block-size: 20px; margin-block-start: 2px; color: var(--color-accent-text); }',
+    '.md-screen .app-pre-points .app-glyph { color: var(--md-p-text); }',
+    // The system's dialogs: Material's hero icon, keys stacked when there are three or on Android
+    '.app-alert-icon { display: grid; justify-items: center; margin-block-end: 16px; color: var(--md-p-text, var(--color-accent-text)); }',
+    '.ios-alert-actions[data-stack="true"] { flex-direction: column; }',
+    '.ios-alert-actions[data-stack="true"] > * { flex: none; }',
+    '.md-dialog[data-system="true"] { text-align: center; }',
+    '.md-dialog[data-system="true"] h2 { font-size: 20px; line-height: 28px; }',
+    '.md-dialog-actions[data-stack="true"] { flex-direction: column; flex-wrap: nowrap; gap: 4px; }',
+    '.md-dialog-actions[data-stack="true"] > * { inline-size: 100%; min-block-size: 48px; justify-content: center; border-radius: 20px; background: var(--md-s4); }',
+    // The biometric sign-in: the key, the iPhone's panel in the middle, Android's sheet
+    '.app-bio-key { display: grid; flex: none; place-items: center; inline-size: 88px; block-size: 88px; padding: 0; border: 0; border-radius: 28px; background: color-mix(in srgb, var(--color-primary) 12%, transparent); color: var(--color-accent-text); }',
+    '.md-screen .app-bio-key { border-radius: 50%; background: var(--md-pc); color: var(--md-on-pc); }',
+    '.app-bio-key .app-glyph { inline-size: 48px; block-size: 48px; }',
+    '.app-bio-hud { position: absolute; z-index: 70; inset-inline: 0; inset-block-start: 50%; translate: 0 -50%; display: grid; place-items: center; align-content: center; gap: 12px; inline-size: 168px; aspect-ratio: 1; margin-inline: auto; border-radius: 34px; background: color-mix(in srgb, var(--color-background) 84%, transparent); -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); box-shadow: 0 20px 50px -12px rgb(0 0 0 / 0.35); color: var(--color-on-surface); animation: dv-pop 0.25s ease-out; }',
+    '.app-bio-hud .app-glyph { inline-size: 64px; block-size: 64px; }',
+    '.app-bio-state { margin: 0; font-size: 15px; font-weight: 600; }',
+    ':is(.app-bio-hud, .app-bio-sheet)[data-phase="scan"] .app-glyph { animation: app-scan 1s ease-in-out infinite; }',
+    '@keyframes app-scan { 50% { opacity: 0.45; transform: scale(0.94); } }',
+    ':is(.app-bio-hud, .app-bio-sheet)[data-phase="ok"] .app-glyph { color: var(--color-success); animation: dv-pop 0.3s ease-out; }',
+    '.app-bio-sheet { align-items: center; gap: 4px; padding: 8px 24px calc(var(--dv-bottom) + 12px); text-align: center; }',
+    '.app-bio-head { display: flex; align-items: center; justify-content: center; gap: 12px; margin-block-start: 8px; }',
+    '.app-bio-head h2 { margin: 0; font-size: 22px; font-weight: 400; line-height: 28px; }',
+    '.app-bio-sub { margin: 4px 0 0; color: var(--md-on-sv); font-size: 14px; }',
+    '.app-bio-sensor { display: grid; place-items: center; inline-size: 72px; block-size: 72px; margin-block: 18px 4px; padding: 0; border: 0; border-radius: 50%; background: var(--md-pc); color: var(--md-on-pc); }',
+    '.app-bio-sensor .app-glyph { inline-size: 40px; block-size: 40px; }',
+    '.app-bio-sheet .app-bio-state { min-block-size: 1.5em; color: var(--md-on-sv); font-size: 14px; font-weight: 500; }',
+    '.app-bio-actions { inline-size: 100%; justify-content: space-between; margin-block-start: 8px; }',
+    // The passcode pad
+    '.app-passcode { align-items: center; justify-content: center; gap: 16px; padding-inline: 24px; }',
+    '.app-passcode h1 { font-size: 22px; }',
+    '.app-pass-dots { display: flex; gap: 14px; }',
+    '.app-pass-dot { inline-size: 14px; block-size: 14px; border-radius: 50%; border: 1.5px solid currentColor; }',
+    '.app-pass-dot[data-on="true"] { background: currentColor; }',
+    '.app-pass-error { min-block-size: 1.4em; margin: 0; color: var(--color-danger); font-size: 14px; }',
+    '.app-pass-pad { display: grid; grid-template-columns: repeat(3, 72px); gap: 14px 24px; justify-content: center; }',
+    '.app-pass-key { display: grid; place-items: center; inline-size: 72px; block-size: 72px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--color-on-surface) 9%, transparent); font-family: var(--font-numerals); font-size: 28px; }',
+    '.md-screen .app-pass-key { background: var(--md-s2); }',
+    '.app-pass-key[data-k$="-erase"] { background: none; }',
+    // The paywall: its plans (a radio group), the comparison, the single offer, the foot with how to cancel
+    '.app-paywall { padding-block-end: calc(var(--dv-bottom) + 6px); }',
+    '.app-paywall .app-flow-top { position: absolute; inset-block-start: var(--dv-top); inset-inline: 0; z-index: 2; }',
+    '.app-paywall-body { display: flex; flex: 1; flex-direction: column; align-items: center; gap: 14px; min-block-size: 0; padding: 20px 20px 16px; overflow-y: auto; scrollbar-width: none; }',
+    '.app-paywall-body .app-flow-art { inline-size: 92px; block-size: 92px; border-radius: 28px; }',
+    '.app-paywall-body .app-flow-art .app-glyph { inline-size: 44px; block-size: 44px; }',
+    '.app-paywall-body h1 { font-size: 26px; }',
+    '.app-paywall-sub { margin: 0; color: var(--color-muted-text); font-size: 15px; }',
+    '.app-compare { inline-size: 100%; border-collapse: collapse; font-size: 14px; }',
+    '.app-compare th, .app-compare td { padding: 9px 6px; border-block-end: 1px solid var(--color-border); text-align: center; }',
+    '.app-compare thead th { font-size: 13px; color: var(--color-muted-text); }',
+    '.app-compare tbody th { font-weight: 500; text-align: start; }',
+    '.app-compare [data-paid="true"] { background: color-mix(in srgb, var(--color-primary) 8%, transparent); color: var(--color-on-surface); }',
+    '.app-compare .app-glyph, .app-compare .dv-glyph { inline-size: 20px; block-size: 20px; }',
+    '.app-yes { color: var(--color-accent-text); }',
+    '.md-screen .app-yes { color: var(--md-p-text); }',
+    '.app-no { color: var(--color-muted-text); }',
+    '.app-plans { display: grid; gap: 12px; inline-size: 100%; padding-block-start: 6px; }',
+    '.app-plan { position: relative; display: flex; align-items: center; gap: 12px; min-block-size: 64px; padding: 12px 14px; border: 1.5px solid var(--color-border); border-radius: 18px; background: var(--color-background); text-align: start; }',
+    '.md-screen .app-plan { border-color: var(--md-outline); border-radius: 16px; }',
+    '.un-screen .app-plan { border-radius: var(--radius-md); }',
+    '.app-plan[aria-checked="true"] { border-color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 8%, var(--color-background)); }',
+    '.app-plan-mark { flex: none; inline-size: 22px; block-size: 22px; border-radius: 50%; border: 2px solid var(--color-control-border); }',
+    '.app-plan[aria-checked="true"] .app-plan-mark { border: 7px solid var(--color-primary); }',
+    '.app-plan-words { display: grid; flex: 1; min-inline-size: 0; }',
+    '.app-plan-note { font-size: 13px; color: var(--color-muted-text); }',
+    '.app-plan-price { flex: none; font-size: 15px; font-weight: 700; white-space: nowrap; }',
+    '.app-period { font-size: 13px; font-weight: 400; color: var(--color-muted-text); }',
+    '.app-plan-badge { position: absolute; inset-block-start: -11px; inset-inline-end: 14px; padding: 1px 10px; border-radius: 999px; background: var(--color-primary); color: var(--color-on-primary); font-size: 12px; font-weight: 700; }',
+    '.app-offer { display: grid; justify-items: center; gap: 4px; inline-size: 100%; padding: 16px; border-radius: 22px; background: color-mix(in srgb, var(--color-primary) 8%, var(--color-background)); }',
+    '.app-offer-name { font-size: 16px; }',
+    '.app-offer-price { font-size: 26px; font-weight: 700; }',
+    '.app-paywall-foot { padding-block-start: 10px; border-block-start: 1px solid var(--color-border); background: var(--color-background); }',
+    '.app-paywall-cancel { margin: 0; font-size: 12px; color: var(--color-muted-text); }',
+    '.app-paywall-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }',
+    '.app-link { min-block-size: 44px; padding-inline: 10px; border: 0; background: none; color: var(--color-accent-text) !important; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }',
+    '.md-screen .app-link { color: var(--md-p-text) !important; }',
+    // The rating prompt: stars or thumbs, the store's key, a few words to improve
+    '.app-rate { display: grid; justify-items: center; }',
+    '.app-rate .app-icon { margin-block-end: 12px; }',
+    '.app-stars { display: flex; justify-content: center; gap: 2px; margin-block: 2px 16px; }',
+    '.app-star { display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; background: none; color: var(--color-control-border); }',
+    '.app-star .app-glyph { inline-size: 30px; block-size: 30px; }',
+    '.app-star[data-on="true"] { color: var(--color-warning); }',
+    '.app-star[data-on="true"] svg { fill: currentColor; }',
+    '.app-thumbs { display: flex; gap: 10px; inline-size: 100%; margin-block: 2px 16px; }',
+    '.app-thumb { display: grid; flex: 1; justify-items: center; gap: 6px; padding: 12px 8px; border: 1px solid var(--color-border); border-radius: 18px; background: none; font-size: 14px; font-weight: 600; }',
+    '.app-thumb .app-glyph { inline-size: 28px; block-size: 28px; color: var(--color-accent-text); }',
+    '.md-screen .app-thumb .app-glyph { color: var(--md-p-text); }',
+    '.app-rate-field { inline-size: 100%; margin-block: 2px 16px; padding: 10px 12px; border: 1px solid var(--color-control-border); border-radius: 14px; background: var(--color-background); color: var(--color-on-surface); font: inherit; font-size: 15px; resize: none; }',
+    '.app-rate-actions { inline-size: 100%; }',
+    // Offline: the banner under the bar, or the screen
+    '.app-offline-banner { position: absolute; z-index: 35; inset-inline: 10px; inset-block-start: calc(var(--app-head) + 4px); display: flex; align-items: center; gap: 10px; padding-block: 6px; padding-inline: 12px 6px; border-radius: 14px; background: var(--color-on-surface); color: var(--color-background); font-size: 14px; box-shadow: 0 6px 18px -6px rgb(0 0 0 / 0.3); }',
+    '.md-screen .app-offline-banner { border-radius: 8px; background: var(--md-inv); color: var(--md-on-inv); }',
+    '.app-screen:has(> .app-offline-banner) .app-body:not(.app-body--bare) { padding-block-start: calc(var(--app-head) + 56px); }',
+    '.md-screen .app-flow ~ .md-snackbar { inset-block-end: calc(var(--dv-bottom) + 96px); }',
+    '.app-offline-banner .app-glyph { inline-size: 20px; block-size: 20px; }',
+    '.app-offline-words { flex: 1; min-inline-size: 0; }',
+    '.app-offline-retry { flex: none; min-block-size: 36px; padding-inline: 12px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--color-background) 18%, transparent); color: inherit !important; font-size: 13px; font-weight: 600; }',
+    '.md-screen .app-offline-retry { background: none; color: var(--md-inv-p) !important; }',
+    '.app-offline .app-flow-art { background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); color: var(--color-muted-text); }',
+    '.app-flow-status { min-block-size: 1.4em; margin: 0; font-size: 14px; color: var(--color-muted-text); }',
+    // A new version: the lead (glyph and version), the notes, the keys
+    '.app-update-lead { display: grid; justify-items: center; gap: 8px; }',
+    '.app-update-lead .app-flow-art { inline-size: 96px; block-size: 96px; border-radius: 28px; }',
+    '.app-update-lead .app-flow-art .app-glyph { inline-size: 48px; block-size: 48px; }',
+    '.app-update-ver { font-family: var(--font-numerals); font-size: 13px; color: var(--color-muted-text); }',
+    '.app-update-note { margin: 0; font-size: 13px; color: var(--color-muted-text); text-align: center; }',
+    '.app-sheet :is(.app-update-lead, .app-pre-points, .app-update-note) { margin-inline: auto; margin-block-end: 14px; padding-inline: 20px; }',
+    '.app-update-keys { display: grid; gap: 8px; padding: 0 16px 12px; }',
+    '.app-update-keys > * { inline-size: 100%; margin-inline: 0; justify-content: center; }',
+    '@media (prefers-reduced-motion: reduce) { .app-welcome-poster .app-flow-art, :is(.app-bio-hud, .app-bio-sheet) .app-glyph { animation: none !important; } .app-welcome-bar > span { animation-duration: 0.01s !important; } }'
   ].join('\n');
 
   H.appKit = {
@@ -1590,6 +3006,8 @@
     text: TEXT,
     SHELL_DEFAULT: JSON.parse(JSON.stringify(SHELL_DEFAULT)),
     ICON_DEFAULT: JSON.parse(JSON.stringify(ICON_DEFAULT)),
+    FLOWS_DEFAULT: JSON.parse(JSON.stringify(FLOWS_DEFAULT)),
+    PACK: Object.keys(PACK),
     GLYPHS: GLYPHS.slice(),
     vibrations: function () {
       return vibrations;

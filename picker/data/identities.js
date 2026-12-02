@@ -62,7 +62,8 @@
       "sections": "sections-bold",
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-gradient"
+      "app-icon": "icon-gradient",
+      "app-flows": "flows-premium"
     }
   },
   {
@@ -115,7 +116,8 @@
       "sections": "sections-elegant",
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-letter"
+      "app-icon": "icon-letter",
+      "app-flows": "flows-standard"
     }
   },
   {
@@ -169,7 +171,8 @@
       "sections": "sections-elegant",
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-letter"
+      "app-icon": "icon-letter",
+      "app-flows": "flows-standard"
     }
   },
   {
@@ -220,7 +223,8 @@
       "sections": "sections-bold",
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-flat"
+      "app-icon": "icon-flat",
+      "app-flows": "flows-standard"
     }
   },
   {
@@ -273,7 +277,8 @@
       "sections": "sections-warm",
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-gradient"
+      "app-icon": "icon-gradient",
+      "app-flows": "flows-standard"
     }
   },
   {
@@ -326,7 +331,8 @@
       "sections": "sections-bold",
       "commerce": "commerce-catalog",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-flat"
+      "app-icon": "icon-flat",
+      "app-flows": "flows-quick"
     }
   },
   {
@@ -378,7 +384,8 @@
       "sections": "sections-technical",
       "commerce": "commerce-marketplace",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-gradient"
+      "app-icon": "icon-gradient",
+      "app-flows": "flows-quick"
     }
   },
   {
@@ -433,7 +440,8 @@
       "sections": "sections-simple",
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-gradient"
+      "app-icon": "icon-gradient",
+      "app-flows": "flows-standard"
     }
   },
   {
@@ -485,7 +493,8 @@
       "sections": "sections-bold",
       "commerce": "commerce-marketplace",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-gradient"
+      "app-icon": "icon-gradient",
+      "app-flows": "flows-standard"
     }
   },
   {
@@ -540,7 +549,8 @@
       "sections": "sections-elegant",
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-letter"
+      "app-icon": "icon-letter",
+      "app-flows": "flows-standard"
     }
   },
   {
@@ -592,7 +602,8 @@
       "sections": "sections-elegant",
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-letter"
+      "app-icon": "icon-letter",
+      "app-flows": "flows-standard"
     }
   },
   {
@@ -645,7 +656,8 @@
       "sections": "sections-warm",
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-glyph"
+      "app-icon": "icon-glyph",
+      "app-flows": "flows-standard"
     }
   },
   {
@@ -698,7 +710,8 @@
       "sections": "sections-simple",
       "commerce": "commerce-saudi",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-flat"
+      "app-icon": "icon-flat",
+      "app-flows": "flows-quick"
     }
   },
   {
@@ -751,7 +764,8 @@
       "sections": "sections-warm",
       "commerce": "commerce-minimal",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-glyph"
+      "app-icon": "icon-glyph",
+      "app-flows": "flows-standard"
     }
   },
   {
@@ -802,7 +816,8 @@
       "sections": "sections-technical",
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-letter"
+      "app-icon": "icon-letter",
+      "app-flows": "flows-quick"
     }
   },
   {
@@ -854,7 +869,8 @@
       "sections": "sections-technical",
       "commerce": "commerce-catalog",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-flat"
+      "app-icon": "icon-flat",
+      "app-flows": "flows-quick"
     }
   },
   {
@@ -906,7 +922,8 @@
       "sections": "sections-elegant",
       "commerce": "commerce-boutique",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-outline"
+      "app-icon": "icon-outline",
+      "app-flows": "flows-premium"
     }
   },
   {
@@ -959,7 +976,8 @@
       "sections": "sections-technical",
       "commerce": "commerce-catalog",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-flat"
+      "app-icon": "icon-flat",
+      "app-flows": "flows-quick"
     }
   },
   {
@@ -1013,7 +1031,8 @@
       "sections": "sections-warm",
       "commerce": "commerce-minimal",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-glyph"
+      "app-icon": "icon-glyph",
+      "app-flows": "flows-standard"
     }
   },
   {
@@ -1066,7 +1085,8 @@
       "sections": "sections-elegant",
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-letter"
+      "app-icon": "icon-letter",
+      "app-flows": "flows-quick"
     }
   },
   {
@@ -1119,7 +1139,8 @@
       "sections": "sections-bold",
       "commerce": "commerce-saudi",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-gradient"
+      "app-icon": "icon-gradient",
+      "app-flows": "flows-quick"
     }
   },
   {
@@ -1172,7 +1193,8 @@
       "sections": "sections-technical",
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-flat"
+      "app-icon": "icon-flat",
+      "app-flows": "flows-secure"
     }
   },
   {
@@ -1225,7 +1247,8 @@
       "sections": "sections-simple",
       "commerce": "commerce-saudi",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-glyph"
+      "app-icon": "icon-glyph",
+      "app-flows": "flows-standard"
     }
   },
   {
@@ -1277,7 +1300,8 @@
       "sections": "sections-warm",
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-gradient"
+      "app-icon": "icon-gradient",
+      "app-flows": "flows-standard"
     }
   },
   {
@@ -1331,7 +1355,8 @@
       "sections": "sections-simple",
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-flat"
+      "app-icon": "icon-flat",
+      "app-flows": "flows-secure"
     }
   },
   {
@@ -1384,7 +1409,8 @@
       "sections": "sections-warm",
       "commerce": "commerce-minimal",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-glyph"
+      "app-icon": "icon-glyph",
+      "app-flows": "flows-standard"
     }
   },
   {
@@ -1437,7 +1463,8 @@
       "sections": "sections-elegant",
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-letter"
+      "app-icon": "icon-letter",
+      "app-flows": "flows-secure"
     }
   },
   {
@@ -1489,7 +1516,8 @@
       "sections": "sections-elegant",
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-letter"
+      "app-icon": "icon-letter",
+      "app-flows": "flows-standard"
     }
   },
   {
@@ -1540,7 +1568,8 @@
       "sections": "sections-elegant",
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-letter"
+      "app-icon": "icon-letter",
+      "app-flows": "flows-secure"
     }
   },
   {
@@ -1594,7 +1623,8 @@
       "sections": "sections-elegant",
       "commerce": "commerce-boutique",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-letter"
+      "app-icon": "icon-letter",
+      "app-flows": "flows-premium"
     }
   },
   {
@@ -1646,7 +1676,8 @@
       "sections": "sections-simple",
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-flat"
+      "app-icon": "icon-flat",
+      "app-flows": "flows-secure"
     }
   },
   {
@@ -1699,7 +1730,8 @@
       "sections": "sections-elegant",
       "commerce": "commerce-minimal",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-outline"
+      "app-icon": "icon-outline",
+      "app-flows": "flows-quick"
     }
   },
   {
@@ -1752,7 +1784,8 @@
       "sections": "sections-simple",
       "commerce": "commerce-classic",
       "mobile-shell": "shell-android",
-      "app-icon": "icon-flat"
+      "app-icon": "icon-flat",
+      "app-flows": "flows-secure"
     }
   },
   {
@@ -1804,7 +1837,8 @@
       "sections": "sections-elegant",
       "commerce": "commerce-boutique",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-letter"
+      "app-icon": "icon-letter",
+      "app-flows": "flows-premium"
     }
   },
   {
@@ -1856,7 +1890,8 @@
       "sections": "sections-warm",
       "commerce": "commerce-boutique",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-glyph"
+      "app-icon": "icon-glyph",
+      "app-flows": "flows-premium"
     }
   },
   {
@@ -1910,7 +1945,8 @@
       "sections": "sections-bold",
       "commerce": "commerce-marketplace",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-gradient"
+      "app-icon": "icon-gradient",
+      "app-flows": "flows-standard"
     }
   },
   {
@@ -1963,7 +1999,8 @@
       "sections": "sections-bold",
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-gradient"
+      "app-icon": "icon-gradient",
+      "app-flows": "flows-premium"
     }
   },
   {
@@ -2015,7 +2052,8 @@
       "sections": "sections-elegant",
       "commerce": "commerce-boutique",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-letter"
+      "app-icon": "icon-letter",
+      "app-flows": "flows-premium"
     }
   },
   {
@@ -2068,7 +2106,8 @@
       "sections": "sections-simple",
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-gradient"
+      "app-icon": "icon-gradient",
+      "app-flows": "flows-premium"
     }
   },
   {
@@ -2123,7 +2162,8 @@
       "sections": "sections-simple",
       "commerce": "commerce-minimal",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-outline"
+      "app-icon": "icon-outline",
+      "app-flows": "flows-quick"
     }
   },
   {
@@ -2176,7 +2216,8 @@
       "sections": "sections-technical",
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-flat"
+      "app-icon": "icon-flat",
+      "app-flows": "flows-secure"
     }
   },
   {
@@ -2229,7 +2270,8 @@
       "sections": "sections-simple",
       "commerce": "commerce-catalog",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-flat"
+      "app-icon": "icon-flat",
+      "app-flows": "flows-standard"
     }
   },
   {
@@ -2284,7 +2326,8 @@
       "sections": "sections-warm",
       "commerce": "commerce-saudi",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-glyph"
+      "app-icon": "icon-glyph",
+      "app-flows": "flows-quick"
     }
   },
   {
@@ -2336,7 +2379,8 @@
       "sections": "sections-warm",
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-gradient"
+      "app-icon": "icon-gradient",
+      "app-flows": "flows-standard"
     }
   },
   {
@@ -2389,7 +2433,8 @@
       "sections": "sections-warm",
       "commerce": "commerce-minimal",
       "mobile-shell": "shell-ios",
-      "app-icon": "icon-glyph"
+      "app-icon": "icon-glyph",
+      "app-flows": "flows-standard"
     }
   }
 ]);

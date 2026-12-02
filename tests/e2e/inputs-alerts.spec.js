@@ -287,7 +287,8 @@ test('a draft and saved identities from before the two elements still open, with
     'sections',
     'commerce',
     'mobile-shell',
-    'app-icon'
+    'app-icon',
+    'app-flows'
   ]);
   await expect(page.locator('[data-element="inputs"] [data-auto-filled]')).toHaveCount(1);
   expect(await page.evaluate(() => window.Hawiya.state.chosen())).not.toContain('alerts');

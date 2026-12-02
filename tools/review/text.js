@@ -50,6 +50,8 @@
       shellInfo:
         'المنصة: {platform} · التنقل: {nav} · العنوان: {header} · الورقة: {sheet} · القوائم: {list} · السحب: {swipe} · السحب للتحديث: {refresh} · اللمس الاهتزازي: {haptics} · أصغر هدف لمس: {touch}',
       appIconInfo: 'الأيقونة: {icon} · شاشة البداية: {splash} · الإشعار: {notification} · الرمز: {glyph}',
+      flowsInfo:
+        'الترحيب: {welcome} · الأذونات: {permissions} · الدخول الحيوي: {biometric} · الاشتراك: {paywall} · التقييم: {rating} · دون اتصال: {offline} · التحديث: {update}',
       commerceInfo:
         'بطاقة المنتج: {productCard} · التقييم: {rating} · السلة: {cart} · إتمام الطلب: {checkout} · الدفع: {payments} · الدفع لاحقًا: {installments} · الفاتورة: {invoice}',
       sectionsInfo:
@@ -135,7 +137,8 @@
       'element.sections': 'الأقسام الجاهزة',
       'element.commerce': 'المتجر والدفع',
       'element.mobile-shell': 'شكل تطبيق الجوال',
-      'element.app-icon': 'أيقونة التطبيق والبداية'
+      'element.app-icon': 'أيقونة التطبيق والبداية',
+      'element.app-flows': 'شاشات التطبيق الأساسية'
     },
     en: {
       title: 'Hawiya library review',
@@ -182,6 +185,8 @@
       shellInfo:
         'Platform: {platform} · Navigation: {nav} · Header: {header} · Sheet: {sheet} · Lists: {list} · Swipe: {swipe} · Pull to refresh: {refresh} · Haptics: {haptics} · Smallest touch target: {touch}',
       appIconInfo: 'Icon: {icon} · Splash: {splash} · Notification: {notification} · Glyph: {glyph}',
+      flowsInfo:
+        'Welcome: {welcome} · Permissions: {permissions} · Biometric: {biometric} · Paywall: {paywall} · Rating: {rating} · Offline: {offline} · Update: {update}',
       commerceInfo:
         'Product card: {productCard} · Rating: {rating} · Cart: {cart} · Checkout: {checkout} · Payment: {payments} · Pay later: {installments} · Invoice: {invoice}',
       sectionsInfo:
@@ -266,7 +271,8 @@
       'element.sections': 'Ready sections',
       'element.commerce': 'Store and payment',
       'element.mobile-shell': 'Mobile app shell',
-      'element.app-icon': 'App icon and splash'
+      'element.app-icon': 'App icon and splash',
+      'element.app-flows': 'Core app screens'
     }
   };
 })();

@@ -54,7 +54,8 @@
     sections: 'element.sections',
     commerce: 'element.commerce',
     'mobile-shell': 'element.mobileShell',
-    'app-icon': 'element.appIcon'
+    'app-icon': 'element.appIcon',
+    'app-flows': 'element.appFlows'
   };
   var TYPE = {
     landing: 'describe.type.landing',

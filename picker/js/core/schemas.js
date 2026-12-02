@@ -971,7 +971,7 @@
             }
           },
           "app": {
-            "description": "Optional (add-ons batch 6, written by the picker only for what was chosen): a phone app. shell = the app shell (mobile shell template); icon = the app icon, the splash screen and the notification (app icon template).",
+            "description": "Optional (add-ons batch 6, written by the picker only for what was chosen): a phone app. shell = the app shell (mobile shell template); icon = the app icon, the splash screen and the notification (app icon template); flows = the app's core screens (app flows template).",
             "type": "object",
             "additionalProperties": false,
             "minProperties": 1,
@@ -1107,6 +1107,73 @@
                       "clock",
                       "play",
                       "user"
+                    ]
+                  }
+                }
+              },
+              "flows": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "welcome",
+                  "permissions",
+                  "biometric",
+                  "paywall",
+                  "rating",
+                  "offline",
+                  "update"
+                ],
+                "properties": {
+                  "welcome": {
+                    "description": "the first-launch pages: swipe (three pages with dots and a skip key), single (one page) or video (a poster with a play key)",
+                    "enum": [
+                      "swipe",
+                      "single",
+                      "video"
+                    ]
+                  },
+                  "permissions": {
+                    "description": "how a permission is asked: pre-prompt (a card that explains why before the system dialog) or inline (asked in context, when the feature is first used)",
+                    "enum": [
+                      "pre-prompt",
+                      "inline"
+                    ]
+                  },
+                  "biometric": {
+                    "description": "the biometric sign-in: face, fingerprint or both (the platform's usual one first); always with a passcode or password fallback",
+                    "enum": [
+                      "face",
+                      "fingerprint",
+                      "both"
+                    ]
+                  },
+                  "paywall": {
+                    "description": "the paywall: plans (a choice of periods), compare (free against paid, feature by feature) or single (one offer); always the price, the period, how to cancel and restore purchases",
+                    "enum": [
+                      "plans",
+                      "compare",
+                      "single"
+                    ]
+                  },
+                  "rating": {
+                    "description": "the in-app rating prompt before the store's own: stars or thumbs (up or down), asked after a good moment",
+                    "enum": [
+                      "stars",
+                      "thumbs"
+                    ]
+                  },
+                  "offline": {
+                    "description": "no connection: banner (a strip over the last saved content) or screen (a full screen with a retry key)",
+                    "enum": [
+                      "banner",
+                      "screen"
+                    ]
+                  },
+                  "update": {
+                    "description": "a new version: soft (a prompt that can wait) or forced (a screen that blocks until the update)",
+                    "enum": [
+                      "soft",
+                      "forced"
                     ]
                   }
                 }
@@ -1423,7 +1490,8 @@
           "sections",
           "commerce",
           "mobile-shell",
-          "app-icon"
+          "app-icon",
+          "app-flows"
         ]
       },
       "motionDuration": {
@@ -1822,7 +1890,8 @@
           "sections",
           "commerce",
           "mobile-shell",
-          "app-icon"
+          "app-icon",
+          "app-flows"
         ]
       },
       "tag": {
@@ -1950,7 +2019,8 @@
           "sections",
           "commerce",
           "mobile-shell",
-          "app-icon"
+          "app-icon",
+          "app-flows"
         ]
       },
       "sector": {

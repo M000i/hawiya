@@ -1,0 +1,262 @@
+[
+  {
+    "id": "flows-standard",
+    "element": "app-flows",
+    "kind": "setting",
+    "name": {
+      "ar": "الأساسي",
+      "en": "Standard"
+    },
+    "tags": [
+      "soft",
+      "minimal"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.6,
+      "density": 0.5,
+      "intensity": 0.5
+    },
+    "tokens": {
+      "flows": {
+        "welcome": {
+          "$value": "swipe"
+        },
+        "permissions": {
+          "$value": "pre-prompt"
+        },
+        "biometric": {
+          "$value": "both"
+        },
+        "paywall": {
+          "$value": "plans"
+        },
+        "rating": {
+          "$value": "stars"
+        },
+        "offline": {
+          "$value": "banner"
+        },
+        "update": {
+          "$value": "soft"
+        }
+      }
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-02"
+    }
+  },
+  {
+    "id": "flows-quick",
+    "element": "app-flows",
+    "kind": "setting",
+    "name": {
+      "ar": "سريع ومباشر",
+      "en": "Quick and direct"
+    },
+    "tags": [
+      "minimal",
+      "cupertino"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.4,
+      "intensity": 0.4
+    },
+    "tokens": {
+      "flows": {
+        "welcome": {
+          "$value": "single"
+        },
+        "permissions": {
+          "$value": "inline"
+        },
+        "biometric": {
+          "$value": "fingerprint"
+        },
+        "paywall": {
+          "$value": "single"
+        },
+        "rating": {
+          "$value": "thumbs"
+        },
+        "offline": {
+          "$value": "banner"
+        },
+        "update": {
+          "$value": "soft"
+        }
+      }
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-02"
+    }
+  },
+  {
+    "id": "flows-premium",
+    "element": "app-flows",
+    "kind": "setting",
+    "name": {
+      "ar": "اشتراك مميز",
+      "en": "Premium subscription"
+    },
+    "tags": [
+      "luxury",
+      "vivid"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.7,
+      "density": 0.5,
+      "intensity": 0.7
+    },
+    "tokens": {
+      "flows": {
+        "welcome": {
+          "$value": "video"
+        },
+        "permissions": {
+          "$value": "pre-prompt"
+        },
+        "biometric": {
+          "$value": "face"
+        },
+        "paywall": {
+          "$value": "compare"
+        },
+        "rating": {
+          "$value": "stars"
+        },
+        "offline": {
+          "$value": "banner"
+        },
+        "update": {
+          "$value": "soft"
+        }
+      }
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-02"
+    }
+  },
+  {
+    "id": "flows-secure",
+    "element": "app-flows",
+    "kind": "setting",
+    "name": {
+      "ar": "آمن وصارم",
+      "en": "Secure and strict"
+    },
+    "tags": [
+      "corporate",
+      "technical"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.4,
+      "density": 0.6,
+      "intensity": 0.4
+    },
+    "tokens": {
+      "flows": {
+        "welcome": {
+          "$value": "single"
+        },
+        "permissions": {
+          "$value": "pre-prompt"
+        },
+        "biometric": {
+          "$value": "both"
+        },
+        "paywall": {
+          "$value": "plans"
+        },
+        "rating": {
+          "$value": "thumbs"
+        },
+        "offline": {
+          "$value": "screen"
+        },
+        "update": {
+          "$value": "forced"
+        }
+      }
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-02"
+    }
+  }
+]

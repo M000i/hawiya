@@ -651,7 +651,8 @@ test('add-ons: the elements list ends with the add-ons, and each has a published
     'sections',
     'commerce',
     'mobile-shell',
-    'app-icon'
+    'app-icon',
+    'app-flows'
   ]);
   assert.deepEqual(resolve.DEFAULTS, {
     status: 'status-classic',
@@ -670,7 +671,8 @@ test('add-ons: the elements list ends with the add-ons, and each has a published
     sections: 'sections-simple',
     commerce: 'commerce-classic',
     'mobile-shell': 'shell-ios',
-    'app-icon': 'icon-gradient'
+    'app-icon': 'icon-gradient',
+    'app-flows': 'flows-standard'
   });
   for (const [e, id] of Object.entries(resolve.DEFAULTS)) {
     assert.ok(E.includes(e), e);
@@ -1741,9 +1743,9 @@ test('mobile apps: each app shell template gives its nine parts in extensions.ap
     assert.equal(validate.check('identity', id).valid, true, tpl);
     assert.deepEqual(Object.keys(id.extensions.app.shell), resolve.SHELL_PARTS, tpl);
     assert.deepEqual(Object.values(id.extensions.app.shell), parts, tpl);
-    // After the website parts, before the right-to-left notes; the shell before the icon.
+    // After the website parts, before the right-to-left notes; the shell before the icon, then the flows (part B).
     assert.deepEqual(Object.keys(id.extensions).slice(-3), ['site', 'app', 'rtl'], tpl);
-    assert.deepEqual(Object.keys(id.extensions.app), ['shell', 'icon'], tpl);
+    assert.deepEqual(Object.keys(id.extensions.app), ['shell', 'icon', 'flows'], tpl);
   }
   for (const part of resolve.SHELL_PARTS)
     for (const v of resolve.SHELL[part]) {
@@ -1811,8 +1813,9 @@ test('mobile apps: choices without them take the defaults, filled automatically,
   const c = fromIdentity('calm-corporate');
   delete c.selections['mobile-shell'];
   delete c.selections['app-icon'];
+  delete c.selections['app-flows'];
   const id = resolve.resolve(c, FROZEN);
-  assert.deepEqual(id.autoFilled, ['mobile-shell', 'app-icon']);
+  assert.deepEqual(id.autoFilled, ['mobile-shell', 'app-icon', 'app-flows']);
   assert.deepEqual(id.selections['mobile-shell'], { template: 'shell-ios' });
   assert.deepEqual(id.selections['app-icon'], { template: 'icon-gradient' });
   assert.equal('app' in id.extensions, false);
@@ -1822,6 +1825,7 @@ test('mobile apps: choices without them take the defaults, filled automatically,
   const old = JSON.parse(JSON.stringify(id));
   delete old.selections['mobile-shell'];
   delete old.selections['app-icon'];
+  delete old.selections['app-flows'];
   old.autoFilled = [];
   const before = bundle.build(old).files;
   for (const f of ['tokens.css', 'theme.css', 'style-guide.html']) assert.equal(now[f], before[f], f);
@@ -1829,7 +1833,80 @@ test('mobile apps: choices without them take the defaults, filled automatically,
   // Each on its own: an identity that chose only the icon carries only the icon.
   const one = fromIdentity('calm-corporate');
   delete one.selections['mobile-shell'];
+  delete one.selections['app-flows'];
   const onlyIcon = resolve.resolve(one, FROZEN);
   assert.deepEqual(Object.keys(onlyIcon.extensions.app), ['icon']);
-  assert.deepEqual(onlyIcon.autoFilled, ['mobile-shell']);
+  assert.deepEqual(onlyIcon.autoFilled, ['mobile-shell', 'app-flows']);
+});
+
+/* ---------- mobile apps part B (add-ons batch 6): the app flows ---------- */
+
+test('mobile apps part B: each app flows template gives its seven parts in extensions.app.flows, each adjustable', () => {
+  const expected = {
+    'flows-standard': ['swipe', 'pre-prompt', 'both', 'plans', 'stars', 'banner', 'soft'],
+    'flows-quick': ['single', 'inline', 'fingerprint', 'single', 'thumbs', 'banner', 'soft'],
+    'flows-premium': ['video', 'pre-prompt', 'face', 'compare', 'stars', 'banner', 'soft'],
+    'flows-secure': ['single', 'pre-prompt', 'both', 'plans', 'thumbs', 'screen', 'forced']
+  };
+  assert.deepEqual(
+    DATA.templates['app-flows'].map((t) => t.id),
+    Object.keys(expected)
+  );
+  for (const [tpl, parts] of Object.entries(expected)) {
+    const c = fromIdentity('calm-corporate');
+    c.selections['app-flows'] = { template: tpl };
+    const id = resolve.resolve(c, FROZEN);
+    assert.equal(validate.check('identity', id).valid, true, tpl);
+    assert.deepEqual(Object.keys(id.extensions.app.flows), resolve.FLOWS_PARTS, tpl);
+    assert.deepEqual(Object.values(id.extensions.app.flows), parts, tpl);
+    // The flows come after the shell and the icon.
+    assert.deepEqual(Object.keys(id.extensions.app), ['shell', 'icon', 'flows'], tpl);
+  }
+  for (const part of resolve.FLOWS_PARTS)
+    for (const v of resolve.FLOWS[part]) {
+      const c = fromIdentity('calm-corporate');
+      c.selections['app-flows'] = { template: 'flows-standard', overrides: { [part]: v } };
+      const id = resolve.resolve(c, FROZEN);
+      assert.equal(id.extensions.app.flows[part], v, `${part} ${v}`);
+      assert.equal(validate.check('identity', id).valid, true, `${part} ${v}`);
+    }
+  for (const [k, v] of [
+    ['welcome', 'carousel'],
+    ['permissions', 'never'],
+    ['biometric', 'iris'],
+    ['paywall', 'trial'],
+    ['rating', 5],
+    ['offline', 'none'],
+    ['update', true]
+  ]) {
+    const bad = fromIdentity('calm-corporate');
+    bad.selections['app-flows'] = { template: 'flows-standard', overrides: { [k]: v } };
+    refused(() => resolve.resolve(bad, FROZEN), /app-flows/);
+  }
+  const broken = JSON.parse(JSON.stringify(DATA.templates['app-flows'][0]));
+  broken.tokens.flows.paywall.$value = 'trial';
+  assert.match(resolve.partsOf('app-flows', broken).problems.join(), /no paywall \(tokens\.flows\.paywall: plans/);
+});
+
+test('mobile apps part B: choices without the app flows take the default, filled automatically, and gain nothing', () => {
+  const c = fromIdentity('calm-corporate');
+  delete c.selections['app-flows'];
+  const id = resolve.resolve(c, FROZEN);
+  assert.deepEqual(id.autoFilled, ['app-flows']);
+  assert.deepEqual(id.selections['app-flows'], { template: 'flows-standard' });
+  assert.deepEqual(Object.keys(id.extensions.app), ['shell', 'icon']);
+  const now = bundle.build(id).files;
+  const old = JSON.parse(JSON.stringify(id));
+  delete old.selections['app-flows'];
+  old.autoFilled = [];
+  const before = bundle.build(old).files;
+  for (const f of ['tokens.css', 'theme.css', 'style-guide.html']) assert.equal(now[f], before[f], f);
+  assert.doesNotMatch(now['DESIGN.md'], /App flows/);
+  // Only the flows chosen: the app carries only them.
+  const only = fromIdentity('calm-corporate');
+  delete only.selections['mobile-shell'];
+  delete only.selections['app-icon'];
+  const flows = resolve.resolve(only, FROZEN);
+  assert.deepEqual(Object.keys(flows.extensions.app), ['flows']);
+  assert.deepEqual(flows.autoFilled, ['mobile-shell', 'app-icon']);
 });

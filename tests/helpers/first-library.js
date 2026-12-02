@@ -50,9 +50,10 @@ const FIRST = {
   sections: ['sections-simple', 'sections-warm'],
   // The store and payment: the default and warm-friendly's own template.
   commerce: ['commerce-classic', 'commerce-saudi'],
-  // The app shell and the app icon: the defaults and warm-friendly's own templates.
+  // The app shell, the app icon and the app flows: the defaults and warm-friendly's own templates.
   'mobile-shell': ['shell-ios'],
-  'app-icon': ['icon-gradient', 'icon-glyph']
+  'app-icon': ['icon-gradient', 'icon-glyph'],
+  'app-flows': ['flows-standard', 'flows-quick']
 };
 const FIRST_IDENTITIES = ['calm-corporate', 'warm-friendly'];
 

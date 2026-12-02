@@ -14,6 +14,12 @@
  *   sizes, the home screen with the icon and a widget, the splash, and a notification on the lock screen, in the
  *   identity's platform (an iPhone for iOS and unified).
  *
+ * - Core app screens (part B): each card draws the preset's welcome and paywall in small phones; a row per part
+ *   (welcome, permissions, biometric sign-in, paywall, rating, offline, update); then a choice of screen and a live phone
+ *   in the identity's platform that works: the welcome pages turn, the permission card leads to the system's dialog,
+ *   the sign-in checks the face or the finger (or the passcode), the plans choose, the rating answers, offline retries,
+ *   the update prompt waits or blocks.
+ *
  * Every sample is drawn with the app kit the examples use (scenes/app-kit.js), in a shadow root in the identity's
  * variables. An identity made before an element has nothing of it in its files (resolve.js, Mobile apps): the panel
  * shows what its template gives, says so, and the first choice made here writes the element into the choices. Every
@@ -149,7 +155,68 @@
       ]
     }
   ];
-  var GROUP = { 'mobile-shell': 'shell', 'app-icon': 'appIcon' };
+  var FLOWS_ROWS = [
+    {
+      id: 'welcome',
+      key: 'gallery.flows.welcome.label',
+      items: [
+        { id: 'swipe', key: 'gallery.flows.welcome.swipe' },
+        { id: 'single', key: 'gallery.flows.welcome.single' },
+        { id: 'video', key: 'gallery.flows.welcome.video' }
+      ]
+    },
+    {
+      id: 'permissions',
+      key: 'gallery.flows.permissions.label',
+      items: [
+        { id: 'pre-prompt', key: 'gallery.flows.permissions.prePrompt' },
+        { id: 'inline', key: 'gallery.flows.permissions.inline' }
+      ]
+    },
+    {
+      id: 'biometric',
+      key: 'gallery.flows.biometric.label',
+      items: [
+        { id: 'face', key: 'gallery.flows.biometric.face' },
+        { id: 'fingerprint', key: 'gallery.flows.biometric.fingerprint' },
+        { id: 'both', key: 'gallery.flows.biometric.both' }
+      ]
+    },
+    {
+      id: 'paywall',
+      key: 'gallery.flows.paywall.label',
+      items: [
+        { id: 'plans', key: 'gallery.flows.paywall.plans' },
+        { id: 'compare', key: 'gallery.flows.paywall.compare' },
+        { id: 'single', key: 'gallery.flows.paywall.single' }
+      ]
+    },
+    {
+      id: 'rating',
+      key: 'gallery.flows.rating.label',
+      items: [
+        { id: 'stars', key: 'gallery.flows.rating.stars' },
+        { id: 'thumbs', key: 'gallery.flows.rating.thumbs' }
+      ]
+    },
+    {
+      id: 'offline',
+      key: 'gallery.flows.offline.label',
+      items: [
+        { id: 'banner', key: 'gallery.flows.offline.banner' },
+        { id: 'screen', key: 'gallery.flows.offline.screen' }
+      ]
+    },
+    {
+      id: 'update',
+      key: 'gallery.flows.update.label',
+      items: [
+        { id: 'soft', key: 'gallery.flows.update.soft' },
+        { id: 'forced', key: 'gallery.flows.update.forced' }
+      ]
+    }
+  ];
+  var GROUP = { 'mobile-shell': 'shell', 'app-icon': 'appIcon', 'app-flows': 'flows' };
   // Each panel's notes: the older-identity note, the sample's title, the note under it.
   var NOTES = {
     'mobile-shell': {
@@ -161,9 +228,14 @@
       older: { key: 'gallery.appIcon.older' },
       sample: { key: 'gallery.appIcon.sample' },
       note: { key: 'gallery.appIcon.note' }
+    },
+    'app-flows': {
+      older: { key: 'gallery.flows.older' },
+      sample: { key: 'gallery.flows.sample' },
+      note: { key: 'gallery.flows.note' }
     }
   };
-  var PREFIX = { 'mobile-shell': 'shell', 'app-icon': 'icon' };
+  var PREFIX = { 'mobile-shell': 'shell', 'app-icon': 'icon', 'app-flows': 'flows' };
 
   function t(key, values) {
     return H.i18n.t(key, values);
@@ -238,6 +310,7 @@
     '.st-icon-cards{display:flex;justify-content:center;align-items:center;gap:14px;padding:10px 4px}' +
     '.st-phones .dv-phone-stage{padding:0;background:none;min-block-size:0}' +
     '.st-phones .dv-phone{zoom:.42}' +
+    '.st-flow-cards{flex-wrap:nowrap;gap:6px}.st-flow-cards .dv-phone{zoom:.21}' +
     '@media (prefers-reduced-motion: reduce){.st-stage *{transition:none!important;animation:none!important}}';
 
   function stage(root, identity, cls) {
@@ -823,6 +896,403 @@
     );
   }
 
+  /* ---------- the core app screens (part B) ---------- */
+
+  // The sample app's words for the core screens (the dictionaries'), and its plans' prices in the identity's money.
+  function flowWords(identity) {
+    var L = uiLang();
+    var lp = H.galleryParts.locale && H.galleryParts.locale.current ? H.galleryParts.locale.current(identity) : null;
+    if (!lp && H.locale) lp = H.locale.of(identity.extensions);
+    var money = function (n) {
+      return H.locale && lp
+        ? H.locale.moneyNode(document, n, L, lp.numerals, lp.currency)
+        : el('span', null, String(n));
+    };
+    return {
+      app: t('gallery.flows.demo.app'),
+      pages: [
+        {
+          title: t('gallery.flows.demo.pageOneTitle'),
+          body: t('gallery.flows.demo.pageOneBody'),
+          art: 'coffee'
+        },
+        { title: t('gallery.flows.demo.pageTwoTitle'), body: t('gallery.flows.demo.pageTwoBody'), art: 'gift' },
+        { title: t('gallery.flows.demo.pageThreeTitle'), body: t('gallery.flows.demo.pageThreeBody'), art: 'timer' }
+      ],
+      plans: function () {
+        return [
+          { id: 'month', name: t('gallery.flows.demo.planMonth'), price: money(29), period: 'month' },
+          {
+            id: 'year',
+            name: t('gallery.flows.demo.planYear'),
+            price: money(279),
+            period: 'year',
+            note: t('gallery.flows.demo.planYearNote'),
+            badge: t('gallery.flows.demo.best')
+          }
+        ];
+      },
+      features: [
+        { label: t('gallery.flows.demo.featOrder'), free: true, paid: true },
+        { label: t('gallery.flows.demo.featHalf'), free: false, paid: true },
+        { label: t('gallery.flows.demo.featDelivery'), free: false, paid: true },
+        { label: t('gallery.flows.demo.featStamps'), free: false, paid: true }
+      ]
+    };
+  }
+
+  /* One core screen of the sample app, drawn with the kit: what = a part of the app flows (FLOWS_ROWS). S is the drawing's state (the
+     live phone's, or a card's empty one); still: a card's small drawing (nothing opens over it). */
+  function flowScreen(app, ctx, identity, what, still) {
+    var W = flowWords(identity);
+    var S = ctx.state;
+    var screen = app.screen({});
+    var toast = null;
+    function done(text) {
+      return function () {
+        ctx.set({ flowToast: text });
+        ctx.later(2600, function (s) {
+          s.flowToast = null;
+        });
+      };
+    }
+    if (what === 'welcome') {
+      screen.appendChild(
+        app.welcome({
+          pages: W.pages,
+          page: S.flowPage || 0,
+          playing: !!S.flowPlaying,
+          poster: { title: t('gallery.flows.demo.videoTitle'), length: ctx.num(0) + ':' + ctx.num(30) },
+          k: 'fw',
+          onPage: function (i) {
+            ctx.set({ flowPage: i });
+          },
+          onPlay: function (on) {
+            ctx.set({ flowPlaying: on });
+          },
+          onSkip: done(t('gallery.flows.demo.signedIn')),
+          onDone: done(t('gallery.flows.demo.signedIn'))
+        })
+      );
+    } else if (what === 'permissions') {
+      var answer = function (a) {
+        ctx.set({
+          flowAsk: false,
+          flowToast: a === 'deny' ? t('gallery.flows.demo.denied') : t('gallery.flows.demo.allowed')
+        });
+        ctx.later(2600, function (s) {
+          s.flowToast = null;
+        });
+      };
+      if (app.flows.permissions === 'pre-prompt')
+        screen.appendChild(
+          app.prePrompt({
+            glyph: 'pin',
+            title: t('gallery.flows.demo.preTitle'),
+            body: t('gallery.flows.demo.preBody'),
+            points: [
+              t('gallery.flows.demo.prePointBranch'),
+              t('gallery.flows.demo.prePointTime'),
+              t('gallery.flows.demo.prePointSettings')
+            ],
+            allow: t('gallery.flows.demo.preAllow'),
+            k: 'fp',
+            onAllow: function () {
+              ctx.set({ flowAsk: true });
+            },
+            onLater: function () {
+              answer('deny');
+            }
+          })
+        );
+      else {
+        // Asked in context: the branch card asks when its key is pressed.
+        var body = app.body(
+          [
+            app.list(
+              [
+                {
+                  title: t('gallery.flows.demo.inlineTitle'),
+                  sub: t('gallery.flows.demo.inlineBody'),
+                  icon: 'home',
+                  k: 'fp-branch'
+                }
+              ],
+              { k: 'fp-list' }
+            ),
+            app.button(t('gallery.flows.demo.inlineKey'), {
+              kind: 'tonal',
+              wide: true,
+              k: 'fp-inline',
+              run: function () {
+                ctx.set({ flowAsk: true });
+              }
+            })
+          ],
+          { title: W.app, k: 'fp-body' }
+        );
+        screen.appendChild(body);
+        screen.appendChild(app.header(W.app, {}));
+      }
+      if (!still && S.flowAsk)
+        screen.appendChild(
+          app.systemAsk('location', {
+            app: W.app,
+            reason: t('gallery.flows.demo.reason'),
+            k: 'fp-sys',
+            onAnswer: answer
+          })
+        );
+    } else if (what === 'biometric') {
+      if (S.flowPass != null)
+        screen.appendChild(
+          app.passcode({
+            value: S.flowPass,
+            k: 'fb-pass',
+            onDigit: function (d) {
+              var v = S.flowPass + d;
+              if (v.length >= 6) {
+                ctx.set({ flowPass: null });
+                done(t('gallery.flows.demo.signedIn'))();
+              } else ctx.set({ flowPass: v });
+            },
+            onErase: function () {
+              ctx.set({ flowPass: S.flowPass.slice(0, -1) });
+            },
+            onCancel: function () {
+              ctx.set({ flowPass: null });
+            }
+          })
+        );
+      else
+        screen.appendChild(
+          app.bioSignIn({
+            name: W.app,
+            greeting: t('gallery.flows.demo.hello'),
+            k: 'fb',
+            onStart: function (m) {
+              ctx.set({ flowBio: { method: m, phase: 'scan' } });
+              ctx.later(900, function (s) {
+                if (s.flowBio) s.flowBio.phase = 'ok';
+              });
+              ctx.later(1700, function (s) {
+                if (!s.flowBio) return;
+                s.flowBio = null;
+                s.flowToast = t('gallery.flows.demo.signedIn');
+              });
+            },
+            onFallback: function () {
+              ctx.set({ flowPass: '', flowBio: null });
+            }
+          })
+        );
+      if (!still && S.flowBio)
+        screen.appendChild(
+          app.biometric({
+            method: S.flowBio.method,
+            phase: S.flowBio.phase,
+            name: W.app,
+            k: 'fb-sys',
+            onCancel: function () {
+              ctx.set({ flowBio: null });
+            },
+            onFallback: function () {
+              ctx.set({ flowBio: null, flowPass: '' });
+            }
+          })
+        );
+    } else if (what === 'paywall') {
+      screen.appendChild(
+        app.paywall({
+          title: t('gallery.flows.demo.payTitle'),
+          sub: t('gallery.flows.demo.paySub'),
+          name: t('gallery.flows.demo.payTitle'),
+          plans: W.plans(),
+          features: W.features,
+          chosen: S.flowPlan || 'year',
+          k: 'fy',
+          onChoose: function (id) {
+            ctx.set({ flowPlan: id });
+          },
+          onBuy: done(t('gallery.flows.demo.subscribed')),
+          onRestore: done(t('gallery.flows.demo.restored')),
+          onTerms: function () {},
+          onClose: function () {}
+        })
+      );
+    } else if (what === 'rating' || what === 'offline' || what === 'update') {
+      // The app behind: a list of saved orders under its bar.
+      var rows = [
+        [t('gallery.shell.demo.rowCoffee'), t('gallery.shell.demo.rowCoffeeSub'), 'check'],
+        [t('gallery.shell.demo.rowRenew'), t('gallery.shell.demo.rowRenewSub'), 'clock'],
+        [t('gallery.shell.demo.rowVisit'), t('gallery.shell.demo.rowVisitSub'), 'home']
+      ];
+      var offlineScreen = what === 'offline' && app.flows.offline === 'screen' && !S.flowOnline;
+      if (offlineScreen)
+        screen.appendChild(
+          app.offline({
+            k: 'fo',
+            busy: !!S.flowRetry,
+            onRetry: function () {
+              ctx.set({ flowRetry: true });
+              ctx.later(1200, function (s) {
+                s.flowRetry = false;
+              });
+            }
+          })
+        );
+      else {
+        screen.appendChild(
+          app.body(
+            [
+              app.list(
+                rows.map(function (r, i) {
+                  return { title: r[0], sub: r[1], icon: r[2], k: 'fr-row-' + i };
+                }),
+                { k: 'fr-list', caption: t('gallery.flows.demo.saved') }
+              )
+            ],
+            { title: W.app, k: 'fr-body' }
+          )
+        );
+        screen.appendChild(app.header(W.app, {}));
+      }
+      if (what === 'offline' && !offlineScreen && !S.flowOnline)
+        screen.appendChild(
+          app.offline({
+            k: 'fo',
+            busy: !!S.flowRetry,
+            onRetry: function () {
+              ctx.set({ flowRetry: true });
+              ctx.later(1200, function (s) {
+                s.flowRetry = false;
+              });
+            }
+          })
+        );
+      if (what === 'rating' && !still && S.flowRate !== 'closed')
+        screen.appendChild(
+          app.ratePrompt({
+            stage: S.flowRate || 'ask',
+            value: S.flowStars || 0,
+            title: t('gallery.flows.demo.rateTitle'),
+            text: t('gallery.flows.demo.rateText'),
+            textValue: S.flowText || '',
+            k: 'fr',
+            onRate: function (v) {
+              if (app.flows.rating === 'stars') ctx.set({ flowStars: v });
+              else ctx.set({ flowStars: v, flowRate: v >= 4 ? 'store' : 'feedback' });
+            },
+            onStore: function () {
+              ctx.set({ flowRate: 'closed', flowToast: t('gallery.flows.demo.storeOpened') });
+            },
+            onText: function (v) {
+              ctx.keep({ flowText: v });
+            },
+            onSend: function () {
+              ctx.set({ flowRate: 'thanks' });
+            },
+            onLater: function () {
+              ctx.set({ flowRate: 'closed' });
+            },
+            onSubmit: function () {
+              ctx.set({ flowRate: (S.flowStars || 0) >= 4 ? 'store' : 'feedback' });
+            }
+          })
+        );
+      if (what === 'update' && !still && S.flowUpdate !== 'closed')
+        screen.appendChild(
+          app.updatePrompt({
+            version: '2.4',
+            notes: [t('gallery.flows.demo.updNoteFast'), t('gallery.flows.demo.updNoteWidget')],
+            k: 'fu',
+            onUpdate: function () {
+              ctx.set({
+                flowUpdate: app.flows.update === 'forced' ? null : 'closed',
+                flowToast: t('gallery.flows.demo.updated')
+              });
+              ctx.later(2600, function (s) {
+                s.flowToast = null;
+              });
+            },
+            onLater: function () {
+              ctx.set({ flowUpdate: 'closed' });
+            }
+          })
+        );
+    }
+    if (!still && S.flowToast) toast = app.toast(S.flowToast, { title: W.app });
+    if (toast) screen.appendChild(toast);
+    return screen;
+  }
+
+  function drawFlowsCard(host, identity) {
+    var tpl = H.library.find('app-flows', host.getAttribute('data-app-template'));
+    var root = host.shadowRoot || host.attachShadow({ mode: 'open' });
+    var box = stage(root, identity, 'st-mini st-flow-cards');
+    box.setAttribute('inert', '');
+    if (!tpl || !H.appKit) return;
+    var parts = partsOfTpl('app-flows', tpl);
+    ['welcome', 'paywall'].forEach(function (what) {
+      var ctx = kitCtx(identity, {}, null);
+      var app = kitFor(ctx, identity, { flows: parts });
+      box.appendChild(app.frame({ screen: flowScreen(app, ctx, identity, what, true), label: tpl.id }));
+    });
+  }
+
+  // The live phone: the screen chosen above it, working; what the visitor did stays while the page is open.
+  var flowDemo = { state: {}, show: 'welcome' };
+  function drawFlowsLive(host, identity) {
+    var root = host.shadowRoot || host.attachShadow({ mode: 'open' });
+    function redraw() {
+      if (!host.isConnected) return;
+      var ph = root.querySelector('.st-phone');
+      var r = ph && ph.shadowRoot;
+      var a = r && r.activeElement;
+      var keepK = a && a.getAttribute('data-k');
+      paint();
+      ph = root.querySelector('.st-phone');
+      if (keepK && ph) {
+        var n = ph.shadowRoot.querySelector('[data-k="' + keepK + '"]');
+        if (n) n.focus({ preventScroll: true });
+      }
+    }
+    function paint() {
+      var id = H.state.identity();
+      var row = root.querySelector('.st-phones-row');
+      if (!row) {
+        var style = document.createElement('style');
+        var css = ':host{display:block}.st-phones-row{display:flex;justify-content:center}.st-phone{flex:none}';
+        style.textContent = css;
+        root.appendChild(style);
+        row = el('div', 'st-phones-row');
+        root.appendChild(row);
+        var ph0 = el('div', 'st-phone');
+        ph0.attachShadow({ mode: 'open' });
+        row.appendChild(ph0);
+      }
+      var ph = row.firstChild;
+      ph.setAttribute('data-flow', flowDemo.show);
+      var box = stage(ph.shadowRoot, id, 'st-live');
+      var ctx = kitCtx(id, flowDemo.state, redraw);
+      var app = kitFor(ctx, id, null);
+      box.appendChild(
+        app.frame({ screen: flowScreen(app, ctx, id, flowDemo.show, false), label: t('gallery.flows.demo.app') })
+      );
+    }
+    paint();
+  }
+  // A new screen chosen above the phone starts from its beginning.
+  function showFlow(panel, what) {
+    flowDemo.show = what;
+    flowDemo.state = {};
+    Array.prototype.forEach.call(panel.querySelectorAll('[data-flows-show]'), function (b) {
+      H.choice.mark(b, b.getAttribute('data-flows-show') === what);
+    });
+    var host = panel.querySelector('[data-flows-sample]');
+    if (host) drawFlowsLive(host, H.state.identity());
+  }
+
   /* ---------- the parts ---------- */
 
   var shown = {};
@@ -848,15 +1318,29 @@
     var host = panel.querySelector('[data-icon-sample]');
     if (host) drawIconSample(host, identity);
   }
+  function drawFlows(panel, identity) {
+    Array.prototype.forEach.call(panel.querySelectorAll('[data-app-template]'), function (host) {
+      drawFlowsCard(host, identity);
+    });
+    var flows = H.preview.appOf(identity).flows;
+    var older = panel.querySelector('[data-app-older]');
+    if (older) older.hidden = flows.present;
+    mark(panel, FLOWS_ROWS, flows);
+    Array.prototype.forEach.call(panel.querySelectorAll('[data-flows-show]'), function (b) {
+      H.choice.mark(b, b.getAttribute('data-flows-show') === flowDemo.show);
+    });
+    var host = panel.querySelector('[data-flows-sample]');
+    if (host) drawFlowsLive(host, identity);
+  }
   function mark(panel, defs, parts) {
-    var prefix = defs === SHELL_ROWS ? 'shell' : 'icon';
+    var prefix = defs === SHELL_ROWS ? 'shell' : defs === FLOWS_ROWS ? 'flows' : 'icon';
     defs.forEach(function (row) {
       Array.prototype.forEach.call(panel.querySelectorAll('[data-' + prefix + '-' + row.id + ']'), function (b) {
         H.choice.mark(b, b.getAttribute('data-' + prefix + '-' + row.id) === String(parts[row.id]));
       });
     });
   }
-  var DRAW = { 'mobile-shell': drawShell, 'app-icon': drawIcon };
+  var DRAW = { 'mobile-shell': drawShell, 'app-icon': drawIcon, 'app-flows': drawFlows };
   document.addEventListener('hawiya:preview', function () {
     if (!H.state) return;
     Object.keys(shown).forEach(function (e) {
@@ -915,6 +1399,23 @@
     return box;
   }
 
+  // The core screens' sample: which screen the live phone shows (not a choice of the identity's).
+  function showRow(ctx) {
+    var r = H.gallery.segment(ctx, {
+      key: 'gallery.flows.show',
+      items: FLOWS_ROWS.map(function (row) {
+        return { id: row.id, key: row.key };
+      }),
+      attr: 'data-flows-show',
+      pick: function (v) {
+        var panel = r.closest('.g-panel') || document;
+        showFlow(panel, v);
+      }
+    });
+    r.setAttribute('data-flows-chooser', '');
+    return r;
+  }
+
   function sample(tpl, ctx) {
     var host = ctx.el('span', 'g-sample c-sample app-card');
     host.setAttribute('data-app-template', tpl.id);
@@ -934,6 +1435,7 @@
         var box = ctx.el('div', 'c-custom');
         box.appendChild(note(ctx, NOTES[element].older.key, 'data-app-older'));
         box.appendChild(rows(ctx, element, defs));
+        if (element === 'app-flows') box.appendChild(showRow(ctx));
         box.appendChild(result(ctx, NOTES[element].sample.key, sampleAttr, live));
         box.appendChild(note(ctx, NOTES[element].note.key));
         return box;
@@ -947,6 +1449,9 @@
 
   H.galleryParts['mobile-shell'] = part('mobile-shell', SHELL_ROWS, 'data-shell-sample', true);
   H.galleryParts['app-icon'] = part('app-icon', ICON_ROWS, 'data-icon-sample', false);
+  H.galleryParts['app-flows'] = part('app-flows', FLOWS_ROWS, 'data-flows-sample', true);
+  // For the tests: the core screens' sample (the screen shown and its state).
+  H.galleryParts['app-flows'].demo = flowDemo;
   // For the tests: the sample app's state, which the live phones share.
   H.galleryParts['mobile-shell'].demo = demo;
 })();

@@ -48,7 +48,8 @@
  *   same, for an identity without extensions.site.hero or extensions.site.sections; and the store and payment (part C)
  *   for one without extensions.site.commerce.
  *   Mobile apps (the app shell, the app icon; add-ons batch 6): the same, each on its own, for an identity without
- *   extensions.app.shell or extensions.app.icon.
+ *   extensions.app.shell or extensions.app.icon; and the core app screens (part B) for one without
+ *   extensions.app.flows.
  * - Entries in another format version, or damaged, stay in the list exactly as they were and cannot be opened.
  * - A list or draft that cannot be read at all is copied to a backup key before anything new is written there.
  */
@@ -149,8 +150,8 @@
   }
 
   // The mobile app elements and the part each writes in extensions.app (add-ons batch 6).
-  var APP = ['mobile-shell', 'app-icon'];
-  var APP_PART = { 'mobile-shell': 'shell', 'app-icon': 'icon' };
+  var APP = ['mobile-shell', 'app-icon', 'app-flows'];
+  var APP_PART = { 'mobile-shell': 'shell', 'app-icon': 'icon', 'app-flows': 'flows' };
   function olderApp(identity, element) {
     var ext = identity.extensions || {};
     return !(isObj(ext.app) && hasOwn(ext.app, APP_PART[element]));

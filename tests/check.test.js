@@ -2413,3 +2413,42 @@ test('mobile apps: older choices are built with their defaults, so a missing one
     clean(d);
   }
 });
+
+test('mobile apps part B: the app flows are a setting whose parts the identity can hold', () => {
+  const c = copy();
+  try {
+    c.edit('elements/app-flows.json', (l) => {
+      c.find(l, 'flows-quick').kind = 'curated';
+      c.find(l, 'flows-premium').tokens.flows.paywall.$value = 'trial';
+      // A copy of the secure flows with only its rating changed: one axis apart, and a part it cannot hold.
+      const twin = JSON.parse(JSON.stringify(c.find(l, 'flows-secure')));
+      twin.id = 'flows-twin';
+      twin.tokens.flows.rating.$value = 'stars';
+      twin.tokens.flows.tour = { $value: 'on' };
+      l.push(twin);
+    });
+    const p = c.run().problems;
+    assert.ok(has(p, 'schema', 'flows-quick', /a mobile app flows template is a setting/), show(p));
+    assert.ok(
+      has(p, 'schema', 'flows-premium', /no paywall \(tokens\.flows\.paywall: plans, compare, single\)/),
+      show(p)
+    );
+    assert.ok(has(p, 'schema', 'flows-twin', /tokens\.flows has no part tour/), show(p));
+    assert.ok(has(p, 'axes', 'flows-twin', /flows-secure/), show(p));
+  } finally {
+    clean(c);
+  }
+});
+
+test('mobile apps part B: older choices are built with the default flows, so a missing one is named', () => {
+  const d = copy();
+  try {
+    d.edit('elements/app-flows.json', (l) => l.filter((t) => t.id !== 'flows-standard'));
+    for (const f of fs.readdirSync(path.join(d.lib, 'identities')))
+      d.edit(`identities/${f}`, (i) => ({ ...i, templates: { ...i.templates, 'app-flows': 'flows-quick' } }));
+    const p = d.run().problems;
+    assert.ok(has(p, 'schema', null, /"flows-standard" is missing: older choices/), show(p));
+  } finally {
+    clean(d);
+  }
+});

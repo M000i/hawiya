@@ -11,7 +11,7 @@
  *     selections: { <element>: { template: id, overrides?: { key: value } } }   every element; an add-on element
  *                                                      (DEFAULTS: status, motion, inputs, alerts, locale, account,
  *                                                      chart-colors, charts, kpi, header, footer, site-extras, hero,
- *                                                      sections, commerce, mobile-shell, app-icon) may be left out
+ *                                                      sections, commerce, mobile-shell, app-icon, app-flows) may be left out
  *     project?: { type?: 'web-app' | ..., contrast?: 'AA' | 'AAA' },            defaults web-app, AA
  *                                                      (mobile-app, desktop-app, browser-extension: owner's request, 2026-11-30)
  *     motion?: 'none' | 'subtle' | 'medium' | 'strong',                        the level, as written before the
@@ -56,6 +56,8 @@
  *               refresh (on|off), haptics (none|light|rich), touch (44|48, as text)
  *   app-icon    icon (gradient|flat|glyph-on-color|letter|outline), splash (logo|brand-fill|shapes),
  *               notification (standard|rich), glyph (check|home|bell|clock|play|user)
+ *   app-flows   welcome (swipe|single|video), permissions (pre-prompt|inline), biometric (face|fingerprint|both),
+ *               paywall (plans|compare|single), rating (stars|thumbs), offline (banner|screen), update (soft|forced)
  *               (an adjustment's name is written in lowercase with hyphens; the identity names the part mobileMenu,
  *               toTop, stickyCta, exitOffer, productCard)
  *
@@ -116,6 +118,9 @@
  * the navigation, the header, sheets, lists, swipe actions, pull to refresh, haptics, the touch target) →
  * extensions.app.shell; app icon and splash (four parts in tokens.appIcon) → extensions.app.icon. The same: only for a
  * chosen template; choices that do not name them take the defaults (shell-ios, icon-gradient) and gain nothing.
+ * Part B: one setting. The app's core screens (seven parts in tokens.flows: the welcome pages, how permissions are
+ * asked, the biometric sign-in, the paywall, the rating prompt, offline and the update prompt) → extensions.app.flows,
+ * the same way (default flows-standard).
  *
  * The language and direction come from the direction template; colors are derived by modes.derive (both
  * modes, text at the project's contrast level); the type scale by scale.generate. The result is checked with the identity checker before it
@@ -164,7 +169,8 @@
     'sections',
     'commerce',
     'mobile-shell',
-    'app-icon'
+    'app-icon',
+    'app-flows'
   ];
   // The default template of each add-on element, used when the choices do not name the element at all.
   var DEFAULTS = {
@@ -184,7 +190,8 @@
     sections: 'sections-simple',
     commerce: 'commerce-classic',
     'mobile-shell': 'shell-ios',
-    'app-icon': 'icon-gradient'
+    'app-icon': 'icon-gradient',
+    'app-flows': 'flows-standard'
   };
   // The locale element's parts (add-ons batch 2) and their values; numerals and calendar were the direction's.
   var LOCALE = {
@@ -303,6 +310,17 @@
     glyph: ['check', 'home', 'bell', 'clock', 'play', 'user']
   };
   var APP_ICON_PARTS = ['icon', 'splash', 'notification', 'glyph'];
+  // The app's core screens (add-ons batch 6, part B) and their values.
+  var FLOWS = {
+    welcome: ['swipe', 'single', 'video'],
+    permissions: ['pre-prompt', 'inline'],
+    biometric: ['face', 'fingerprint', 'both'],
+    paywall: ['plans', 'compare', 'single'],
+    rating: ['stars', 'thumbs'],
+    offline: ['banner', 'screen'],
+    update: ['soft', 'forced']
+  };
+  var FLOWS_PARTS = ['welcome', 'permissions', 'biometric', 'paywall', 'rating', 'offline', 'update'];
   // An adjustment's name for a part (adjustments are named in lowercase with hyphens): mobileMenu → mobile-menu.
   function kebab(part) {
     return part.replace(/[A-Z]/g, function (c) {
@@ -317,7 +335,8 @@
     sections: { parts: SECTION_PARTS, values: SECTIONS, group: 'sections' },
     commerce: { parts: COMMERCE_PARTS, values: COMMERCE, group: 'commerce', lists: { payments: PAYMENTS } },
     'mobile-shell': { parts: SHELL_PARTS, values: SHELL, group: 'shell' },
-    'app-icon': { parts: APP_ICON_PARTS, values: APP_ICON, group: 'appIcon' }
+    'app-icon': { parts: APP_ICON_PARTS, values: APP_ICON, group: 'appIcon' },
+    'app-flows': { parts: FLOWS_PARTS, values: FLOWS, group: 'flows' }
   };
   var STATUS = ['success', 'warning', 'danger', 'info'];
   var GENERIC = ['system-ui', 'sans-serif', 'serif', 'monospace', 'ui-sans-serif', 'ui-serif', 'ui-monospace'];
@@ -505,6 +524,13 @@
       var out = {};
       APP_ICON_PARTS.forEach(function (p) {
         out[p] = [oneOf(APP_ICON[p]), APP_ICON[p].join(', ')];
+      });
+      return out;
+    })(),
+    'app-flows': (function () {
+      var out = {};
+      FLOWS_PARTS.forEach(function (p) {
+        out[p] = [oneOf(FLOWS[p]), FLOWS[p].join(', ')];
       });
       return out;
     })()
@@ -955,7 +981,7 @@
     var chartLegacy = {};
     // Websites (add-ons batch 5): the same, each of header, footer and site extras on its own.
     var siteLegacy = {};
-    // Mobile apps (add-ons batch 6): the same, each of the app shell and the app icon on its own.
+    // Mobile apps (add-ons batch 6): the same, each of the app shell, the app icon and the app flows on its own.
     var appLegacy = {};
     ELEMENTS.forEach(function (element) {
       var s = sel[element];
@@ -979,7 +1005,7 @@
         if (element === 'chart-colors' || element === 'charts' || element === 'kpi') chartLegacy[element] = true;
         if (['header', 'footer', 'site-extras', 'hero', 'sections', 'commerce'].indexOf(element) !== -1)
           siteLegacy[element] = true;
-        if (element === 'mobile-shell' || element === 'app-icon') appLegacy[element] = true;
+        if (element === 'mobile-shell' || element === 'app-icon' || element === 'app-flows') appLegacy[element] = true;
         defaulted.push(element);
       }
       if (!s || typeof s !== 'object' || typeof s.template !== 'string') {
@@ -1117,6 +1143,8 @@
       ? null
       : partsOf('mobile-shell', T['mobile-shell'], O['mobile-shell'], problems);
     var iconParts = appLegacy['app-icon'] ? null : partsOf('app-icon', T['app-icon'], O['app-icon'], problems);
+    // The app's core screens (part B): the same.
+    var flowsParts = appLegacy['app-flows'] ? null : partsOf('app-flows', T['app-flows'], O['app-flows'], problems);
 
     var identity = {
       schemaVersion: 1,
@@ -1180,10 +1208,11 @@
       if (commerceParts) site.commerce = commerceParts;
     }
     var appExt = null;
-    if (shellParts || iconParts) {
+    if (shellParts || iconParts || flowsParts) {
       appExt = {};
       if (shellParts) appExt.shell = shellParts;
       if (iconParts) appExt.icon = iconParts;
+      if (flowsParts) appExt.flows = flowsParts;
     }
     if (loc || account || chart || site || appExt) {
       var ext = identity.extensions;
@@ -1245,9 +1274,11 @@
     SHELL_PARTS: SHELL_PARTS.slice(),
     APP_ICON: JSON.parse(JSON.stringify(APP_ICON)),
     APP_ICON_PARTS: APP_ICON_PARTS.slice(),
+    FLOWS: JSON.parse(JSON.stringify(FLOWS)),
+    FLOWS_PARTS: FLOWS_PARTS.slice(),
     // A part's adjustment name (mobileMenu → mobile-menu).
     adjustment: kebab,
-    // A header, site extras, first screen, ready sections, store and payment, app shell or app icon template's parts
+    // A header, site extras, first screen, ready sections, store and payment, app shell, app icon or app flows template's parts
     // (each adjusted or its own) and what keeps them from being read.
     partsOf: function (element, template, overrides) {
       var problems = [];

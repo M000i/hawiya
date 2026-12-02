@@ -154,7 +154,8 @@ test('a draft and saved identities from before the status element still open, wi
     'sections',
     'commerce',
     'mobile-shell',
-    'app-icon'
+    'app-icon',
+    'app-flows'
   ]);
   // Filled automatically: the status entry carries the mark, and is not counted as chosen.
   await expect(page.locator('[data-element="status"] [data-auto-filled]')).toHaveCount(1);

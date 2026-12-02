@@ -33,6 +33,7 @@ Every element in the page suits the web, so a web project gets all of them.
 | Store and payment (product card, rating, cart, checkout, payment methods, pay-later line, invoice) | `commerce` | yes |
 | Mobile app shell (iOS, Android or unified; navigation, header, sheets, lists, swipe, pull to refresh, haptics, touch size) | `mobile-shell` | yes |
 | App icon and splash (the icon's style, the splash screen, notifications) | `app-icon` | yes |
+| Core app screens (welcome, permissions, biometric sign-in, paywall, rating, offline, update) | `app-flows` | yes |
 
 In the session file write `"platform": "web"` and `"elements"` with every name above, in this order.
 

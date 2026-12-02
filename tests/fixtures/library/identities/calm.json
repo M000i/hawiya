@@ -40,6 +40,7 @@
     "sections": "sections-simple",
     "commerce": "commerce-classic",
     "mobile-shell": "shell-ios",
-    "app-icon": "icon-gradient"
+    "app-icon": "icon-gradient",
+    "app-flows": "flows-standard"
   }
 }

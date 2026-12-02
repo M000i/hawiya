@@ -698,7 +698,8 @@ test('the app kit: words in both languages with the same shape, text-only DOM, l
   // The defaults are the default templates' parts (shell-ios, icon-gradient: today's look).
   for (const [e, key] of [
     ['mobile-shell', 'SHELL_DEFAULT'],
-    ['app-icon', 'ICON_DEFAULT']
+    ['app-icon', 'ICON_DEFAULT'],
+    ['app-flows', 'FLOWS_DEFAULT']
   ])
     assert.deepEqual(
       JSON.parse(JSON.stringify(K[key])),
@@ -872,7 +873,7 @@ test("the app kit: ctx.app draws iOS, Android or the unified look as the identit
     };
 
     // An identity made before the elements: the default shell, today's iPhone look, and the default icon.
-    const older = own('calm-corporate', { 'mobile-shell': null, 'app-icon': null });
+    const older = own('calm-corporate', { 'mobile-shell': null, 'app-icon': null, 'app-flows': null });
     assert.equal('app' in older.extensions, false);
     let p = await appProbe(c, older, 'ar');
     assert.ok(p.hasKit);
@@ -1038,4 +1039,55 @@ test("the app kit: ctx.app draws iOS, Android or the unified look as the identit
   } finally {
     await c.close();
   }
+});
+
+test('the app kit part B: the core screens draw neutral glyphs copied unchanged from the installed Lucide pack', () => {
+  const H = appKit();
+  const K = H.appKit;
+  const lucide = require('@iconify-json/lucide/icons.json');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'picker/scenes/app-kit.js'), 'utf8');
+  const NAMES = {
+    face: 'scan-face',
+    fingerprint: 'fingerprint-pattern',
+    offline: 'wifi-off',
+    star: 'star',
+    up: 'thumbs-up',
+    down: 'thumbs-down',
+    pin: 'map-pin',
+    bell: 'bell-ring',
+    update: 'circle-arrow-up',
+    crown: 'crown',
+    restore: 'rotate-ccw',
+    coffee: 'coffee',
+    key: 'key-round',
+    erase: 'delete',
+    done: 'circle-check',
+    play: 'play',
+    pause: 'pause',
+    retry: 'refresh-cw',
+    shield: 'shield-check',
+    gift: 'gift',
+    timer: 'timer',
+    store: 'store'
+  };
+  assert.deepEqual(JSON.parse(JSON.stringify(K.PACK)), Object.keys(NAMES));
+  for (const [name, icon] of Object.entries(NAMES)) {
+    // Every path, circle and rect of the pack's icon, with its geometry, is in the kit's table as it was.
+    const body = lucide.icons[icon].body;
+    for (const m of body.matchAll(/<(path|circle|rect)\s([^>]*?)\/>/g))
+      for (const a of m[2].matchAll(/(?:^|\s)(d|cx|cy|r|x|y|width|height|rx)="([^"]*)"/g))
+        assert.ok(src.includes(`${a[1]}: '${a[2]}'`), `${name}: ${a[1]}=${a[2]}`);
+  }
+  // No system's own symbol, no logo, no picture from outside.
+  assert.doesNotMatch(src, /apple-logo|google-logo|faceid|face-id|touchid|touch-id|android-logo/i);
+  // Every part of the flows has words in both languages, the store named in words.
+  for (const L of ['ar', 'en']) {
+    const F = K.text[L].flows;
+    assert.equal(F.appStore, 'App Store');
+    assert.equal(F.playStore, 'Google Play');
+    assert.match(F.pay.cancel, /\{store\}/);
+    assert.ok(F.pay.restore && F.rate.storeKey && F.bio.passcode, L);
+  }
+  assert.equal(K.text.ar.flows.rate.storeKey, 'قيّمنا في المتجر');
+  assert.equal(K.text.en.flows.rate.storeKey, 'Rate us in the store');
 });

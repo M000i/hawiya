@@ -42,7 +42,8 @@
     'sections',
     'commerce',
     'mobile-shell',
-    'app-icon'
+    'app-icon',
+    'app-flows'
   ];
   var STATES = [
     { lang: 'ar', mode: 'light', key: 'stateArLight' },
@@ -515,14 +516,16 @@
       var pays = tpl.extras && Array.isArray(tpl.extras.payments) ? tpl.extras.payments : [];
       cv.payments = pays.length ? pays.join(', ') : '—';
       box.appendChild(el('span', 'r-meta', t('commerceInfo', cv)));
-    } else if (element === 'mobile-shell' || element === 'app-icon') {
-      // The app shell's nine parts, or the app icon's four (add-ons batch 6).
-      var ag = (tpl.tokens && tpl.tokens[element === 'mobile-shell' ? 'shell' : 'appIcon']) || {};
+    } else if (element === 'mobile-shell' || element === 'app-icon' || element === 'app-flows') {
+      // The app shell's nine parts, the app icon's four or the app flows' seven (add-ons batch 6).
+      var appGroup = { 'mobile-shell': 'shell', 'app-icon': 'appIcon', 'app-flows': 'flows' }[element];
+      var ag = (tpl.tokens && tpl.tokens[appGroup]) || {};
       var av = {};
       Object.keys(ag).forEach(function (k) {
         av[k] = ag[k] && ag[k].$value != null ? String(ag[k].$value) : '?';
       });
-      box.appendChild(el('span', 'r-meta', t(element === 'mobile-shell' ? 'shellInfo' : 'appIconInfo', av)));
+      var info = { 'mobile-shell': 'shellInfo', 'app-icon': 'appIconInfo', 'app-flows': 'flowsInfo' }[element];
+      box.appendChild(el('span', 'r-meta', t(info, av)));
     } else if (element === 'footer') {
       var fl = tpl.tokens && tpl.tokens.footer && tpl.tokens.footer.layout;
       box.appendChild(

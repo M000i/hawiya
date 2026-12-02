@@ -48,6 +48,7 @@
     "sections": "sections-technical",
     "commerce": "commerce-catalog",
     "mobile-shell": "shell-ios",
-    "app-icon": "icon-flat"
+    "app-icon": "icon-flat",
+    "app-flows": "flows-quick"
   }
 }

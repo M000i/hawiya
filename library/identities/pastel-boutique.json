@@ -47,6 +47,7 @@
     "sections": "sections-warm",
     "commerce": "commerce-boutique",
     "mobile-shell": "shell-ios",
-    "app-icon": "icon-glyph"
+    "app-icon": "icon-glyph",
+    "app-flows": "flows-premium"
   }
 }

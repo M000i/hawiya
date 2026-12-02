@@ -115,6 +115,7 @@ test('ready identities: the marked template is the expected one for each element
       commerce: null, // and the store and payment
       'mobile-shell': null, // and the app shell and the app icon
       'app-icon': null,
+      'app-flows': null,
       modes: null,
       motion: null, // a setting, like modes and direction: nothing is marked
       radius: 'radius-medium',
@@ -177,7 +178,8 @@ test('add-ons (status...) do not vote: the profile, the marks and the ranking of
     'sections',
     'commerce',
     'mobile-shell',
-    'app-icon'
+    'app-icon',
+    'app-flows'
   ]);
   for (const id of data.identities.map((i) => i.id)) {
     const sel = selectionsOf(id);

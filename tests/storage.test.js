@@ -468,7 +468,8 @@ const ADDONS = [
   'sections',
   'commerce',
   'mobile-shell',
-  'app-icon'
+  'app-icon',
+  'app-flows'
 ];
 // The charts elements (add-ons batch 4) and the defaults older data is built with (filled automatically, nothing in
 // its files).
@@ -490,9 +491,14 @@ const SITE_DEFAULTS = {
   sections: { template: 'sections-simple' },
   commerce: { template: 'commerce-classic' }
 };
-// The mobile app elements (add-ons batch 6) came after them all: older data has none of them either.
-const APP = ['mobile-shell', 'app-icon'];
-const APP_DEFAULTS = { 'mobile-shell': { template: 'shell-ios' }, 'app-icon': { template: 'icon-gradient' } };
+// The mobile app elements (add-ons batch 6) came after them all: older data has none of them either (part B's app
+// flows came after part A's shell and icon).
+const APP = ['mobile-shell', 'app-icon', 'app-flows'];
+const APP_DEFAULTS = {
+  'mobile-shell': { template: 'shell-ios' },
+  'app-icon': { template: 'icon-gradient' },
+  'app-flows': { template: 'flows-standard' }
+};
 const LATER = [...CHARTS, ...SITE, ...APP];
 const LATER_DEFAULTS = { ...CHART_DEFAULTS, ...SITE_DEFAULTS, ...APP_DEFAULTS };
 // Extensions without the form fields and alerts styles (components.input and .alert), which only identities made
@@ -1561,4 +1567,87 @@ test('mobile apps: the app shell and the app icon chosen are kept with their par
   const again = s.open(appItems()[0].id).choices;
   assert.equal('mobile-shell' in again.selections, false);
   assert.deepEqual(again.selections['app-icon'], { template: 'icon-outline' });
+});
+
+/* ---------- mobile apps part B (add-ons batch 6): the app flows ---------- */
+
+// A draft and two saved identities written by the page after part A (made with the code and library of commit
+// cc0e084): mobile apps that chose the app shell or the app icon, and have no app flows.
+const BEFORE_FLOWS = require('./fixtures/storage/before-flows.json');
+const flowItems = () => JSON.parse(BEFORE_FLOWS[KEYS.saved]).items;
+const flowDraft = () => JSON.parse(BEFORE_FLOWS[KEYS.draft]).identity;
+
+test('mobile apps part B: the fixture really is from after the app shell and icon, before the app flows', () => {
+  const all = [flowDraft(), ...flowItems().map((i) => i.identity)];
+  assert.equal(all.length, 3);
+  for (const id of all) {
+    assert.equal('app-flows' in id.selections, false, id.name);
+    assert.equal(id.autoFilled.includes('app-flows'), false, id.name);
+    assert.deepEqual(Object.keys(id.extensions.app), ['shell', 'icon'], id.name);
+    assert.equal(id.project.type, 'mobile-app', id.name);
+  }
+  // The draft adjusted its shell's navigation: it must come back as it was.
+  assert.deepEqual(flowDraft().selections['mobile-shell'], { template: 'shell-android', overrides: { nav: 'drawer' } });
+});
+
+test('mobile apps part B: an old draft and old saved identities reopen unchanged, with no app flows', () => {
+  const store = new FakeStore(BEFORE_FLOWS);
+  const s = make(store);
+  const d = s.readDraft();
+  assert.equal(d.status, 'ok');
+  const entries = [[d.choices, flowDraft()]];
+  for (const item of flowItems()) {
+    const r = s.open(item.id);
+    assert.equal(r.ok, true, item.id);
+    entries.push([r.choices, item.identity]);
+  }
+  for (const [choices, old] of entries) {
+    assert.equal('app-flows' in choices.selections, false, old.name);
+    for (const e of ['mobile-shell', 'app-icon'])
+      assert.deepEqual(choices.selections[e], old.selections[e], `${old.name} ${e}`);
+    assert.deepEqual(choices.autoFilled, [...old.autoFilled, 'app-flows'], old.name);
+    const rebuilt = identity(choices);
+    assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), old.name);
+    assert.equal(JSON.stringify(rebuilt.extensions), JSON.stringify(old.extensions), old.name);
+    assert.deepEqual(rebuilt.selections, { ...old.selections, 'app-flows': { template: 'flows-standard' } }, old.name);
+    const now = bundle.build(rebuilt).files;
+    const before = bundle.build(old).files;
+    for (const f of ['tokens.css', 'theme.css', 'style-guide.html'])
+      assert.equal(now[f], before[f], `${old.name} ${f}`);
+    const lines = (t) => t.split('\n');
+    const added = lines(now['DESIGN.md']).filter((l) => !lines(before['DESIGN.md']).includes(l));
+    assert.deepEqual(
+      added.filter((l) => !l.startsWith('- Filled in automatically')),
+      [],
+      old.name
+    );
+    assert.doesNotMatch(now['DESIGN.md'], /App flows|paywall|Paywall/, old.name);
+  }
+  assert.equal(store.map.get(KEYS.draft), BEFORE_FLOWS[KEYS.draft]);
+  assert.equal(store.map.get(KEYS.saved), BEFORE_FLOWS[KEYS.saved]);
+});
+
+test('mobile apps part B: the app flows chosen are kept with their parts through save and open', () => {
+  const store = new FakeStore(BEFORE_FLOWS);
+  const s = make(store);
+  const id = flowItems()[1].id;
+  const r = s.open(id);
+  const c = r.choices;
+  c.selections['app-flows'] = { template: 'flows-premium', overrides: { offline: 'screen', update: 'forced' } };
+  const chosen = identity(c);
+  assert.deepEqual(Object.keys(chosen.extensions).slice(-3), ['site', 'app', 'rtl']);
+  assert.deepEqual(Object.keys(chosen.extensions.app), ['shell', 'icon', 'flows']);
+  assert.deepEqual(chosen.extensions.app.flows, {
+    welcome: 'video',
+    permissions: 'pre-prompt',
+    biometric: 'face',
+    paywall: 'compare',
+    rating: 'stars',
+    offline: 'screen',
+    update: 'forced'
+  });
+  assert.equal(s.save(chosen, id, r.updatedAt, true).ok, true);
+  const back = s.open(id);
+  assert.deepEqual(back.choices.selections['app-flows'], c.selections['app-flows']);
+  assert.deepEqual(identity(back.choices), chosen);
 });

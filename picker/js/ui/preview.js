@@ -116,8 +116,10 @@
  *                     styles, and is drawn again when the window's height changes (the full-screen key)
  *   ctx.app           the app kit (add-ons batch 6, scenes/app-kit.js): a phone app's screens written once and drawn as
  *                     iOS, Android (Material Design 3) or the identity's own look, as the identity's app shell says;
- *                     ctx.app.shell and ctx.app.icon are the identity's app shell and app icon (its own, or for an
- *                     identity made before the elements the ones their default templates give). Its styles come with
+ *                     ctx.app.shell, ctx.app.icon and ctx.app.flows are the identity's app shell, app icon and core app
+ *                     screens (its own, or for an identity made before the elements the ones their default templates
+ *                     give); the core screens are drawn by ctx.app.welcome, prePrompt, systemAsk, bioSignIn,
+ *                     biometric, passcode, paywall, ratePrompt, offline and updatePrompt. Its styles come with
  *                     the device frames'. ctx.ramps: the identity's three color ramps (tokens.color.ramps); ctx.brandColors: its
  *                     light mode's colors (the app icon's, the same in both modes)
  *
@@ -699,15 +701,19 @@
       );
       if (!read.problems.length) out = read.parts;
     }
-    if (!out && H.appKit)
-      out = JSON.parse(JSON.stringify(H.appKit[key === 'shell' ? 'SHELL_DEFAULT' : 'ICON_DEFAULT']));
+    var fallback = { shell: 'SHELL_DEFAULT', icon: 'ICON_DEFAULT', flows: 'FLOWS_DEFAULT' }[key];
+    if (!out && H.appKit && H.appKit[fallback]) out = JSON.parse(JSON.stringify(H.appKit[fallback]));
     out = out || {};
     out.present = !!own;
     return out;
   }
-  /* The identity's app shell and app icon. → { shell: {...}, icon: {...} } */
+  /* The identity's app shell, app icon and app flows. → { shell: {...}, icon: {...}, flows: {...} } */
   function appOf(id) {
-    return { shell: appPart(id, 'mobile-shell', 'shell'), icon: appPart(id, 'app-icon', 'icon') };
+    return {
+      shell: appPart(id, 'mobile-shell', 'shell'),
+      icon: appPart(id, 'app-icon', 'icon'),
+      flows: appPart(id, 'app-flows', 'flows')
+    };
   }
 
   /* Scene sizes picked from the type scale around the base size (the names vary with the number of steps). */

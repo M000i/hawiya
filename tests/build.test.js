@@ -61,7 +61,7 @@ test('drafts never reach the output; reviewed templates arrive unchanged', () =>
     for (const banned of ['radius-sharp', 'button-ghost', '"draft"', 'draft)'])
       assert.ok(!text.includes(banned), `${f} contains ${banned}`);
   }
-  assert.deepEqual(summary.totals, { published: 50, drafts: 2 });
+  assert.deepEqual(summary.totals, { published: 52, drafts: 2 });
   assert.deepEqual(summary.elements.radius, { published: 1, drafts: 1, file: true });
   assert.deepEqual(summary.elements.buttons, { published: 1, drafts: 1, file: true });
 });
@@ -85,7 +85,7 @@ test('one data file per element plus identities.js, starter.js and font-faces.js
   assert.deepEqual(fs.readdirSync(out).sort(), expectedFiles);
   // The first eleven elements, then the add-ons (status, motion, inputs, alerts, locale, account, the charts:
   // chart-colors, charts, kpi, the websites: header, footer, site-extras, hero, sections, commerce, and the mobile
-  // apps: mobile-shell, app-icon), in the schema's order.
+  // apps: mobile-shell, app-icon, app-flows), in the schema's order.
   assert.deepEqual(builder.ELEMENTS.slice(11), [
     'status',
     'motion',
@@ -103,7 +103,8 @@ test('one data file per element plus identities.js, starter.js and font-faces.js
     'sections',
     'commerce',
     'mobile-shell',
-    'app-icon'
+    'app-icon',
+    'app-flows'
   ]);
   const data = loadData(out);
   assert.deepEqual(plain(data.templates.colors), []);
@@ -183,7 +184,8 @@ test('starter.js always holds each add-on default template (resolve.DEFAULTS), e
     'sections',
     'commerce',
     'mobile-shell',
-    'app-icon'
+    'app-icon',
+    'app-flows'
   ]);
   const lib = copyFixture();
   // A second reviewed status template that the ready identity uses instead of the default.
@@ -533,7 +535,7 @@ test('command line: counts printed, --dry-run writes nothing, problems exit 1, b
   let r = spawnSync(process.execPath, [TOOL, '--library', FIXTURE, '--out', out, '--dry-run'], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /radius\s+published\s+1\s+drafts left out\s+1/);
-  assert.match(r.stdout, /total: 50 templates published, 2 drafts left out; 1 identities published, 2 left out/);
+  assert.match(r.stdout, /total: 52 templates published, 2 drafts left out; 1 identities published, 2 left out/);
   assert.match(r.stdout, /left out uses-draft\.json: radius: "radius-sharp" is a draft/);
   assert.equal(fs.existsSync(out), false);
 
