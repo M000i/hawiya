@@ -105,7 +105,7 @@ test('the countdown ticks by itself; «Add to calendar» confirms a choice; the 
   await expect(k(page, 'cal')).toBeFocused();
   // A click anywhere else closes it too.
   await k(page, 'cal').click();
-  await scene(page, '.ev-lead').click();
+  await scene(page, '.ev-hero .hw-hero-lead').click();
   await expect(scene(page, '.ev-menu')).toHaveCount(0);
 
   // A header link scrolls the window (never the page) to its section and marks it.
@@ -493,6 +493,43 @@ test('a phone: the links fold into a drawer; the opened states fit, in both lang
     await page.keyboard.press('Escape');
     await expect(scene(page, '[role="dialog"]')).toHaveCount(0);
     await page.evaluate(() => window.Hawiya.preview.reset('event'));
+  }
+  expect(errors).toEqual([]);
+});
+
+// Sets one element's choice as the gallery does (the identity is rebuilt and the example drawn again).
+const choose = (page, element, selection) =>
+  page.evaluate(([e, s]) => window.Hawiya.state.change((c) => (c.selections[e] = s), [e]), [element, selection]);
+
+test('the first screen takes the identity’s layout on the dark stage, and every layout fits a phone', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  for (const t of [
+    'hero-split',
+    'hero-centered',
+    'hero-overlay',
+    'hero-product',
+    'hero-form',
+    'hero-type',
+    'hero-video'
+  ]) {
+    await choose(page, 'hero', { template: t });
+    await expect(scene(page, '.ev-hero')).toHaveAttribute('data-layout', t.replace('hero-', ''));
+    await expect(scene(page, '.ev-hero [role="timer"]')).toBeVisible();
+    await expect(k(page, 'hero-tickets')).toBeVisible();
+  }
+  // The questions take the identity's look: every answer shown in two columns.
+  await choose(page, 'sections', { template: 'sections-technical' });
+  await expect(scene(page, '.hw-faq-cols dd')).toHaveCount(ar.faq.length);
+  await page.setViewportSize({ width: 375, height: 800 });
+  for (const lang of ['ar', 'en']) {
+    await page.locator(`[data-preview-lang="${lang}"]`).click();
+    for (const t of ['hero-split', 'hero-overlay', 'hero-form', 'hero-video']) {
+      await choose(page, 'hero', { template: t });
+      expect([lang, t, await fits(page)]).toEqual([lang, t, 0]);
+    }
   }
   expect(errors).toEqual([]);
 });

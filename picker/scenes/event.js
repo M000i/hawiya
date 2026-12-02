@@ -21,6 +21,9 @@
  * always counts down. Styles use only the identity's CSS variables and logical properties. Under «reduce motion»
  * (and on the library review page) nothing moves: no drifting light, no count-up, the partners stand in a list, and
  * nothing waits to be revealed.
+ * Add-ons batch 5, part B: the first screen is the identity's (ctx.hero), on the conference's dark stage with its
+ * moving light (the stage's colors stand in for the page's, so every layout reads on it); the questions are the
+ * identity's ready section inside the page's own section.
  */
 (function (root) {
   'use strict';
@@ -868,7 +871,11 @@
     '.ev-mark { flex: none; display: grid; place-items: center; inline-size: 1.7rem; block-size: 1.7rem; border-radius: var(--radius-sm); color: var(--color-on-primary); background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); font-family: var(--font-numerals); font-size: 0.72rem; font-weight: 700; }',
     '.ev-pill { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-muted-text); font-size: var(--sc-small); }',
     // The hero over its moving light and grid.
-    '.ev-hero { position: relative; z-index: 2; isolation: isolate; padding-block: var(--space-8) var(--space-7); padding-inline: var(--space-5); color: var(--color-neutral-50); background: color-mix(in srgb, var(--color-primary) 22%, var(--color-neutral-950)); }',
+    // The first screen is the identity's (ctx.hero) on the conference's dark stage: the stage's own colors stand in for
+    // the page's, so every layout reads on it (an overlay keeps the primary color).
+    '.ev-hero { position: relative; z-index: 2; padding-inline: var(--space-5); --color-background: color-mix(in srgb, var(--color-primary) 22%, var(--color-neutral-950)); --color-surface: color-mix(in srgb, var(--color-neutral-50) 12%, var(--color-neutral-950)); --color-on-surface: var(--color-neutral-50); --color-accent-text: color-mix(in srgb, var(--color-primary) 35%, var(--color-neutral-50)); --color-muted-text: color-mix(in srgb, var(--color-neutral-50) 78%, var(--color-neutral-950)); --color-border: color-mix(in srgb, var(--color-neutral-50) 30%, var(--color-neutral-950)); --color-control-border: color-mix(in srgb, var(--color-neutral-50) 60%, var(--color-neutral-950)); color: var(--color-on-surface); background: var(--color-background); }',
+    '.ev-hero .hw-hero-in { max-inline-size: 72rem; margin-inline: auto; }',
+    '.ev-hero[data-layout="overlay"] .ev-bg { display: none; }',
     '.ev-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }',
     '.ev-bg::before, .ev-bg::after, .ev-orbs::before { content: ""; position: absolute; aspect-ratio: 1; border-radius: 50%; filter: blur(56px); opacity: 0.55; }',
     '.ev-bg::before { inline-size: 55%; inset-block-start: -30%; inset-inline-end: -12%; background: radial-gradient(circle, var(--color-primary), transparent 68%); animation: ev-drift-a 18s ease-in-out infinite alternate; }',
@@ -876,12 +883,11 @@
     '.ev-orbs { position: absolute; inset: 0; }',
     '.ev-orbs::before { inline-size: 34%; inset-block-start: 10%; inset-inline-start: -8%; opacity: 0.4; background: radial-gradient(circle, color-mix(in srgb, var(--color-primary) 60%, var(--color-neutral-50)), transparent 66%); animation: ev-drift-c 26s ease-in-out infinite alternate; }',
     '.ev-grid { position: absolute; inset: 0; background-image: linear-gradient(color-mix(in srgb, var(--color-neutral-50) 9%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--color-neutral-50) 9%, transparent) 1px, transparent 1px); background-size: 2.5rem 2.5rem; mask-image: radial-gradient(ellipse at 50% 35%, var(--color-neutral-950) 15%, transparent 72%); animation: ev-grid-move 12s linear infinite; }',
-    '.ev-hero-in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); max-inline-size: 72rem; margin-inline: auto; }',
-    '.ev-edition { justify-self: start; display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding-block: var(--space-1); padding-inline: var(--space-1) var(--space-3); font-size: var(--sc-small); border: 1px solid color-mix(in srgb, var(--color-neutral-50) 25%, transparent); border-radius: var(--radius-full); background: color-mix(in srgb, var(--color-neutral-50) 8%, transparent); backdrop-filter: blur(6px); }',
+    '.ev-edition { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }',
+    '.ev-section > .hw-sec { padding-block: 0; }',
     '.ev-edition > b { padding-inline: var(--space-2); border-radius: var(--radius-full); color: var(--color-on-primary); background: var(--color-primary); }',
-    '.ev-hero h1 { margin: 0; max-inline-size: 18em; font-family: var(--font-heading); font-size: calc(var(--sc-h1) * 1.35); line-height: 1.2; overflow-wrap: anywhere; }',
-    '.ev-hero h1 > span { display: block; color: color-mix(in srgb, var(--color-primary) 45%, var(--color-neutral-50)); }',
-    '.ev-lead { margin: 0; max-inline-size: 40rem; color: color-mix(in srgb, var(--color-neutral-50) 80%, transparent); }',
+    '.ev-hero h1 { max-inline-size: 18em; }',
+    '.ev-title > span { display: block; color: color-mix(in srgb, var(--color-primary) 45%, var(--color-neutral-50)); }',
     '.ev-facts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0; padding: 0; list-style: none; font-weight: 700; }',
     '.ev-facts > li { display: inline-flex; align-items: center; gap: var(--space-2); min-inline-size: 0; overflow-wrap: anywhere; }',
     '.ev-count-box { display: grid; gap: var(--space-2); margin-block-start: var(--space-2); }',
@@ -1092,14 +1098,6 @@
     '.ev-pane > p { margin: 0; color: var(--color-muted-text); font-size: var(--sc-small); }',
     '.ev-pane > .ev-tag { justify-self: start; }',
     // Questions.
-    '.ev-faq { display: grid; gap: var(--space-2); inline-size: 100%; max-inline-size: 48rem; }',
-    '.ev-q { display: grid; background: var(--color-background); border: 1px solid var(--color-border); border-radius: var(--radius-md); transition: background-color 0.2s; }',
-    '.ev-q[data-open="true"] { background: var(--color-surface); }',
-    '.ev-q h3 { margin: 0; font-size: inherit; }',
-    '.ev-q-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); inline-size: 100%; padding-block: var(--space-3); padding-inline: var(--space-4); font-weight: 700; text-align: start; border-radius: inherit; }',
-    '.ev-q-head:hover { color: var(--color-accent-text); }',
-    '.ev-q-head .hw-icon { color: var(--color-accent-text); }',
-    '.ev-q p { margin: 0; padding-inline: var(--space-4); padding-block-end: var(--space-3); color: var(--color-muted-text); font-size: var(--sc-small); }',
     // The newsletter.
     '.ev-news { position: relative; isolation: isolate; overflow: hidden; display: grid; gap: var(--space-3); justify-items: center; padding-block: var(--space-7); padding-inline: var(--space-5); text-align: center; color: var(--color-neutral-50); background: color-mix(in srgb, var(--color-primary) 30%, var(--color-neutral-950)); border-radius: var(--radius-lg); }',
     '.ev-news > p { margin: 0; color: color-mix(in srgb, var(--color-neutral-50) 80%, transparent); }',
@@ -1660,25 +1658,17 @@
     page.appendChild(top);
 
     // ---------- The hero ----------
-    var hero = el('section', 'ev-hero');
-    hero.setAttribute('data-spy', '-1');
-    hero.setAttribute('aria-labelledby', 'ev-h-hero');
-    spied.push(hero);
+    // The first screen in the identity's layout (ctx.hero), on the conference's dark stage with its moving light: the
+    // page's own edition, title, facts, countdown and keys.
     var bg = el('div', 'ev-bg');
     bg.setAttribute('aria-hidden', 'true');
     bg.appendChild(el('span', 'ev-orbs'));
     bg.appendChild(el('span', 'ev-grid'));
-    hero.appendChild(bg);
-    var heroIn = el('div', 'ev-hero-in');
     var edition = el('span', 'ev-edition');
     edition.appendChild(el('b', null, T.edition));
     edition.appendChild(el('span', null, T.city));
-    heroIn.appendChild(edition);
-    var h1 = el('h1', null, T.title[0] + ' ');
-    h1.id = 'ev-h-hero';
+    var h1 = el('span', 'ev-title', T.title[0] + ' ');
     h1.appendChild(el('span', null, T.title[1]));
-    heroIn.appendChild(h1);
-    heroIn.appendChild(el('p', 'ev-lead', T.lead));
     var facts = el('ul', 'ev-facts');
     [
       ['calendar', whenText],
@@ -1689,7 +1679,6 @@
       li.appendChild(el('span', null, f[1]));
       facts.appendChild(li);
     });
-    heroIn.appendChild(facts);
 
     // The countdown: its numbers are text nodes that a timer updates every second while they are on screen.
     var cdNodes = [];
@@ -1716,7 +1705,6 @@
       });
       cdBox.appendChild(cd);
     }
-    heroIn.appendChild(cdBox);
     if (ctx.live) {
       if (ticker) window.clearInterval(ticker);
       ticker = null;
@@ -1736,14 +1724,9 @@
       }
     }
 
-    var actions = el('div', 'ev-actions');
-    actions.appendChild(
-      inverse(
-        recipe(T.tickets, 'hero-tickets', function (ev) {
-          goTo(2, ev);
-        })
-      )
-    );
+    var ticketsKey = recipe(T.tickets, 'hero-tickets', function (ev) {
+      goTo(2, ev);
+    });
     var cal = el('div', 'ev-cal');
     var calKey = b('ev-ghost', null, 'cal', function (ev) {
       var shadow = rootOf(ev);
@@ -1792,9 +1775,21 @@
       });
       cal.appendChild(list);
     }
-    actions.appendChild(cal);
-    heroIn.appendChild(actions);
-    hero.appendChild(heroIn);
+    var hero = ctx.hero({
+      cls: 'ev-hero',
+      kicker: edition,
+      title: h1,
+      lead: T.lead,
+      actions: [ticketsKey, cal],
+      extra: [facts, cdBox],
+      form: { button: T.tickets },
+      video: { label: T.title[1] }
+    });
+    hero.insertBefore(bg, hero.firstChild);
+    hero.querySelector('h1').id = 'ev-h-hero';
+    hero.setAttribute('aria-labelledby', 'ev-h-hero');
+    hero.setAttribute('data-spy', '-1');
+    spied.push(hero);
     page.appendChild(hero);
 
     // ---------- The numbers and the partners ----------
@@ -2356,30 +2351,18 @@
     fh2.id = 'ev-h-faq';
     fh.appendChild(fh2);
     fqSec.appendChild(fh);
-    var qs = el('div', 'ev-faq');
-    T.faq.forEach(function (item, i) {
-      var open = !!S.faq[i];
-      var box = el('div', 'ev-q');
-      box.setAttribute('data-open', String(open));
-      var h = el('h3');
-      var k = b('ev-q-head', null, 'faq-' + i, function () {
+    // The questions are the identity's ready section, inside the page's own section (its anchor and reveal).
+    var qs = ctx.section('faq', {
+      id: 'faq-list',
+      reveal: 'none',
+      items: T.faq,
+      open: S.faq,
+      onToggle: function (i) {
         ctx.set(function (s) {
           s.faq = s.faq.slice();
           s.faq[i] = !s.faq[i];
         });
-      });
-      k.setAttribute('aria-expanded', String(open));
-      k.setAttribute('aria-controls', 'ev-faq-' + i);
-      k.appendChild(el('span', null, item[0]));
-      k.appendChild(ctx.icon(open ? 'close' : 'plus'));
-      h.appendChild(k);
-      box.appendChild(h);
-      var ans = el('p', null, item[1]);
-      ans.id = 'ev-faq-' + i;
-      ans.hidden = !open;
-      if (open && prev && prev.faq && !prev.faq[i]) ans.setAttribute('data-enter', 'true');
-      box.appendChild(ans);
-      qs.appendChild(box);
+      }
     });
     fqSec.appendChild(qs);
     main.appendChild(fqSec);
