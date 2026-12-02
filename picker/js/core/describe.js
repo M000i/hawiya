@@ -119,6 +119,24 @@
     word: 'describe.currency.word'
   };
   var ADDRESS = { short: 'describe.address.short', full: 'describe.address.full' };
+  var ACCOUNT_LAYOUT = {
+    card: 'describe.account.layout.card',
+    split: 'describe.account.layout.split',
+    plain: 'describe.account.layout.plain',
+    phone: 'describe.account.layout.phone',
+    steps: 'describe.account.layout.steps'
+  };
+  var ACCOUNT_METHOD = {
+    password: 'describe.account.method.password',
+    otp: 'describe.account.method.otp',
+    link: 'describe.account.method.link'
+  };
+  var PROVIDER = {
+    google: 'describe.account.provider.google',
+    apple: 'describe.account.provider.apple',
+    nafath: 'describe.account.provider.nafath'
+  };
+  var SIGNUP = { short: 'describe.account.signup.short', full: 'describe.account.signup.full' };
   var SHADOW = { light: 'describe.shadow.light', dark: 'describe.shadow.dark' };
   // The formats of numbers, dates and phone numbers (core/locale.js), read when needed.
   function localeFormats() {
@@ -330,6 +348,27 @@
       );
       line(t('describe.locale.address', { address: word(ADDRESS, ext.address) }));
       line(t('describe.locale.mixed'));
+    }
+
+    // The account screens (add-ons batch 3), one line, only for an identity that chose them.
+    var acc = ext.account;
+    if (acc && typeof acc === 'object') {
+      head(t(ELEMENT.account), 'account');
+      line(
+        t('describe.account', {
+          layout: word(ACCOUNT_LAYOUT, acc.layout),
+          method: word(ACCOUNT_METHOD, acc.method),
+          providers:
+            Array.isArray(acc.providers) && acc.providers.length
+              ? list(
+                  acc.providers.map(function (p) {
+                    return word(PROVIDER, p);
+                  })
+                )
+              : t('describe.account.provider.none'),
+          signup: word(SIGNUP, acc.signup)
+        })
+      );
     }
 
     var auto = identity.autoFilled || [];

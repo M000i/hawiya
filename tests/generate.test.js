@@ -1351,3 +1351,103 @@ test('locale: the calendar «both» is written as Hijri then Gregorian, with bot
   assert.ok(md.includes('ar-u-ca-islamic-umalqura-nu-latn') && md.includes('ar-u-ca-gregory-nu-latn'));
   assert.doesNotMatch(md, /-u-ca-both/);
 });
+
+/* ---------- account screens (add-ons batch 3) ---------- */
+
+const withAccount = (base, account, template = 'account-card') => {
+  const id = structuredClone(base);
+  const rtl = id.extensions.rtl;
+  delete id.extensions.rtl;
+  Object.assign(id.extensions, { account }, { rtl });
+  id.selections.account = { template };
+  return id;
+};
+const CARD = { layout: 'card', method: 'password', providers: ['google', 'apple'], signup: 'short' };
+
+test('account: DESIGN.md gains an Account screens section only for an identity that chose them; the rest stays', () => {
+  for (const [f, base] of IDENTITIES) {
+    assert.equal('account' in base.extensions, false, `${f}: from before`);
+    const before = generate.designMd(base);
+    assert.doesNotMatch(before, /Account screens|one-time-code/, f);
+    const id = withAccount(base, CARD);
+    assert.equal(validateMod.check('identity', id).valid, true, f);
+    const after = generate.designMd(id);
+    // Everything before the new section is the same, and it sits before the Arabic section.
+    const at = after.indexOf('## Account screens\n');
+    assert.ok(at > after.indexOf('## Numbers & Calendar') && at < after.indexOf('## Arabic & Direction'), f);
+    assert.equal(after.slice(0, at), before.slice(0, at), f);
+    assert.equal(
+      after.slice(after.indexOf('## Arabic & Direction')),
+      before.slice(before.indexOf('## Arabic & Direction'))
+    );
+    const a = generate.valueFiles(base);
+    const b = generate.valueFiles(id);
+    for (const name of ['tokens.css', 'theme.css']) assert.equal(b[name], a[name], `${f} ${name}`);
+    assert.equal(generate.styleGuide(id), generate.styleGuide(base), `${f}: style guide`);
+    const r = lint(after);
+    assert.equal(r.summary.errors, 0, `${f}: ${JSON.stringify(r.findings)}`);
+    assert.equal(r.summary.warnings, 0, `${f}: ${JSON.stringify(r.findings)}`);
+  }
+});
+
+test('account: the section names the screens, the chosen parts, the provider guidelines, security and accessibility', () => {
+  const [, base] = IDENTITIES[0];
+  const md = generate.designMd(withAccount(base, CARD));
+  const section = md.slice(md.indexOf('## Account screens'), md.indexOf('## Arabic & Direction'));
+  assert.match(section, /\(account `account-card`\)/);
+  for (const screen of [
+    'sign in',
+    'sign up',
+    'forgot password',
+    'verification code (OTP)',
+    'profile',
+    'subscription and invoices',
+    'delete account'
+  ])
+    assert.ok(section.includes(screen), screen);
+  assert.match(section, /\*\*Layout:\*\* a \*\*centered card\*\*/);
+  assert.match(section, /\*\*Sign-in method:\*\* \*\*email and password\*\*/);
+  assert.match(section, /\*\*Sign-up form:\*\* \*\*short\*\*/);
+  assert.match(section, /\*\*Outside sign-in:\*\* Continue with Google, Continue with Apple,/);
+  assert.match(section, /official button guidelines/);
+  assert.match(section, /Sign in with Apple/);
+  assert.match(section, /Google Identity/);
+  assert.match(section, /Nafath integration guide/);
+  // Security basics.
+  assert.match(section, /never say whether an email or phone has an account/);
+  assert.match(section, /rate-limit sign-in attempts, code requests and code checks/);
+  assert.match(section, /again before deleting the account/);
+  // Accessibility basics: the autocomplete values and errors next to their fields.
+  for (const ac of ['`one-time-code`', '`email`', '`tel`', '`current-password`', '`new-password`'])
+    assert.ok(section.includes(ac), ac);
+  assert.match(section, /each error next to its field/);
+  // The other parts, and no provider at all.
+  const other = generate.designMd(
+    withAccount(base, { layout: 'steps', method: 'otp', providers: ['nafath'], signup: 'full' }, 'account-steps')
+  );
+  assert.match(other, /\*\*one question per step\*\*/);
+  assert.match(other, /\*\*phone number and a 6-digit code\*\*/);
+  assert.match(other, /\*\*full\*\*: the name/);
+  assert.match(other, /Sign in with Nafath \(`الدخول عبر نفاذ`\)/);
+  const none = generate.designMd(
+    withAccount(base, { layout: 'plain', method: 'link', providers: [], signup: 'short' }, 'account-plain')
+  );
+  assert.match(none, /\*\*Outside sign-in:\*\* none; the sign-in method only\./);
+  assert.doesNotMatch(none, /official button guidelines/);
+  assert.match(none, /\*\*email link\*\*/);
+  assert.match(none, /\*\*plain page\*\*/);
+});
+
+test('account: a ready identity built through resolve carries the section, and one built without it does not', () => {
+  const resolveMod = require('../picker/js/core/resolve.js');
+  const build = require('../tools/build.js');
+  const DATA = build.select(build.load(path.join(__dirname, '..', 'library'))).data;
+  const ready = DATA.identities.find((i) => i.id === 'government');
+  const selections = {};
+  for (const e of resolveMod.ELEMENTS) selections[e] = { template: ready.templates[e] };
+  const md = generate.designMd(resolveMod.resolve({ name: ready.name.ar, selections }, DATA));
+  assert.match(md, /\(account `account-phone`\)/);
+  assert.match(md, /\*\*phone first\*\*/);
+  delete selections.account;
+  assert.doesNotMatch(generate.designMd(resolveMod.resolve({ name: ready.name.ar, selections }, DATA)), /## Account/);
+});

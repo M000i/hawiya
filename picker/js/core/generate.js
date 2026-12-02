@@ -1204,6 +1204,12 @@
       b.push(l);
     });
 
+    // Add-ons batch 3: the account screens, only for an identity that chose them (it carries extensions.account); an
+    // identity made before the element keeps its bytes.
+    if (ext.account) accountSection(id).forEach(function (l) {
+      b.push(l);
+    });
+
     b.push('## ' + AR_SECTION, '');
     if (id.project.language === 'ar') b.push('- Pages: `<html lang="ar" dir="rtl">`.');
     else if (id.project.language === 'en') b.push('- Pages: `<html lang="en" dir="ltr">`; Arabic passages inside get `lang="ar" dir="rtl"`.');
@@ -1216,6 +1222,49 @@
     b.push('');
 
     return y.join('\n') + '\n\n' + b.join('\n').replace(/\n+$/, '') + '\n';
+  }
+
+  /* ---------- Account screens (add-ons batch 3) ---------- */
+
+  var NAFATH_AR = cp(0x627, 0x644, 0x62f, 0x62e, 0x648, 0x644, 0x20, 0x639, 0x628, 0x631, 0x20, 0x646, 0x641, 0x627, 0x630); // "Sign in with Nafath" in Arabic
+  var ACCOUNT_LAYOUT = {
+    card: 'a **centered card** on a soft background (the surface color), the form inside it',
+    split: '**two halves**: a brand panel (the primary color, a headline and a few points) beside the form; on a phone the panel stacks above the form',
+    plain: 'a **plain page** with no card: one narrow column with generous whitespace',
+    phone: '**phone first**: a compact card that asks for the phone number, then the code',
+    steps: '**one question per step** with a progress line (step n of total) and Back / Next keys'
+  };
+  var ACCOUNT_METHOD = {
+    password: '**email and password**, with a show / hide key, a "remember me" checkbox and a "forgot your password?" link',
+    otp: '**phone number and a 6-digit code** sent by SMS: six boxes that move on as digits come, take a pasted code and go back with Backspace, and a resend key after a countdown',
+    link: '**email link**: the email only, then a single-use sign-in link sent to it, with a resend key after a countdown'
+  };
+  var ACCOUNT_SIGNUP = {
+    short: '**short**: the name, and the phone number (code sign-in) or the email',
+    full: '**full**: the name, the phone number or the email, a password with a strength meter, its confirmation, and the terms checkbox with a link to the terms'
+  };
+  var PROVIDER_NAME = { google: 'Continue with Google', apple: 'Continue with Apple', nafath: 'Sign in with Nafath (`' + NAFATH_AR + '`)' };
+
+  function accountSection(id) {
+    var a = id.extensions.account;
+    var tpl = id.selections.account && id.selections.account.template;
+    var out = ['## Account screens', ''];
+    out.push('Sign-in, sign-up and account pages' + (tpl ? ' (account `' + tpl + '`)' : '') + ', built with the form field, button and alert styles above.');
+    out.push('');
+    out.push('- **Screens to build:** sign in; sign up; forgot password; verification code (OTP); profile (photo, name, email, phone, national address, language, appearance); subscription and invoices (the plan with its renewal date, change plan, the payment method, the invoices with date, number, amount, status and download; a list on phones); delete account (a danger zone and a confirmation).');
+    out.push('- **Layout:** ' + (ACCOUNT_LAYOUT[a.layout] || a.layout) + '.');
+    out.push('- **Sign-in method:** ' + (ACCOUNT_METHOD[a.method] || a.method) + '.');
+    out.push('- **Sign-up form:** ' + (ACCOUNT_SIGNUP[a.signup] || a.signup) + '.');
+    if (a.providers.length) {
+      out.push('- **Outside sign-in:** ' + a.providers.map(function (p) {
+        return PROVIDER_NAME[p] || p;
+      }).join(', ') + ', under the form after an "or" divider.');
+      out.push('- **Provider buttons:** follow each provider\'s official button guidelines in the real product (Sign in with Apple in Apple\'s Human Interface Guidelines: a black or white button; Google Identity\'s sign-in branding guidelines: a white button with a border or a dark one; the Nafath integration guide of the National Information Center). Use their official marks only, never a redrawn look-alike or an invented brand color; Nafath gets its words beside a neutral icon until its official asset is used.');
+    } else out.push('- **Outside sign-in:** none; the sign-in method only.');
+    out.push('- **Security:** never say whether an email or phone has an account (the same message on sign in, sign up and forgot password); rate-limit sign-in attempts, code requests and code checks (a resend countdown in the page, limits on the server), and let codes and links expire after one use; ask for the password or a fresh code again before deleting the account or changing the email, phone or password; deleting needs a typed confirmation and says what will be lost.');
+    out.push('- **Accessibility:** give every field its `autocomplete`: `name`, `email`, `tel`, `current-password` on sign in, `new-password` on sign up and reset, `one-time-code` on the code (with `inputmode="numeric"`); write each error next to its field (`aria-describedby`, `aria-invalid="true"`) and move the focus to the first one; the show / hide key has `aria-pressed`; dialogs are modal, hold the focus and close with Esc; a code and a phone number stay left to right in Arabic text.');
+    out.push('');
+    return out;
   }
 
   /* ---------- Locale (add-ons batch 2) ---------- */

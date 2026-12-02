@@ -274,3 +274,35 @@ test('numbers, dates and currency: one line per part for a chosen locale; an old
     if (lang === 'en') assert.doesNotMatch(s.split(id.name).join(''), ARABIC);
   }
 });
+
+test('account screens: one line (layout, method, providers, sign-up) only for an identity that chose them', () => {
+  for (const lang of ['ar', 'en']) {
+    const D = DICT[lang];
+    const chosen = calm(lang);
+    const s = text(chosen, lang);
+    const lines = s.split('\n');
+    const at = lines.indexOf(`${D['element.account']} — ${nameOf(lang)('account', 'account-card')}:`);
+    assert.ok(at > 0, `${lang}: the account part`);
+    // One line, then the part ends.
+    assert.equal(lines[at + 2], '', lang);
+    const want = D['describe.account']
+      .replace('{layout}', D['describe.account.layout.card'])
+      .replace('{method}', D['describe.account.method.password'])
+      .replace(
+        '{providers}',
+        [D['describe.account.provider.google'], D['describe.account.provider.apple']].join(D['export.listSeparator'])
+      )
+      .replace('{signup}', D['describe.account.signup.short']);
+    assert.equal(lines[at + 1], '- ' + want, lang);
+    // No provider: said so.
+    const none = structuredClone(chosen);
+    none.extensions.account.providers = [];
+    assert.ok(text(none, lang).includes(D['describe.account.provider.none']), lang);
+    // An identity made before the element: no account part, and the rest of the text as it was.
+    const old = structuredClone(chosen);
+    delete old.extensions.account;
+    const before = text(old, lang);
+    assert.ok(!before.includes(D['element.account'] + ' — '), lang);
+    assert.equal(before, s.replace(lines[at - 1] + '\n' + lines[at] + '\n' + lines[at + 1] + '\n', ''), lang);
+  }
+});
