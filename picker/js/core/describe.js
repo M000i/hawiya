@@ -188,6 +188,47 @@
     toTop: { none: 'describe.extras.none', button: 'describe.extras.toTop.button' },
     stickyCta: { none: 'describe.extras.none', mobile: 'describe.extras.stickyCta.mobile' }
   };
+  // The first screen's and the ready sections' values (part B), in the gallery's words for them.
+  var VALUE_WORDS = {
+    split: 'gallery.v.split',
+    centered: 'gallery.v.centered',
+    overlay: 'gallery.v.overlay',
+    product: 'gallery.v.product',
+    form: 'gallery.v.form',
+    type: 'gallery.v.type',
+    video: 'gallery.v.video',
+    start: 'gallery.v.start',
+    center: 'gallery.v.center',
+    shot: 'gallery.v.shot',
+    shapes: 'gallery.v.shapes',
+    none: 'gallery.v.none',
+    one: 'gallery.v.one',
+    two: 'gallery.v.two',
+    logos: 'gallery.v.logos',
+    rating: 'gallery.v.rating',
+    grid: 'gallery.v.grid',
+    list: 'gallery.v.list',
+    alternating: 'gallery.v.alternating',
+    cards: 'gallery.v.cards',
+    quote: 'gallery.v.quote',
+    accordion: 'gallery.v.accordion',
+    'two-column': 'gallery.v.twoColumn',
+    table: 'gallery.v.table',
+    toggle: 'gallery.v.toggle',
+    counters: 'gallery.v.counters',
+    inline: 'gallery.v.inline',
+    strip: 'gallery.v.strip',
+    marquee: 'gallery.v.marquee',
+    band: 'gallery.v.band',
+    card: 'gallery.v.card',
+    masonry: 'gallery.v.masonry',
+    'before-after': 'gallery.v.beforeAfter',
+    badge: 'gallery.v.badge',
+    banner: 'gallery.v.banner',
+    fade: 'gallery.v.fade',
+    rise: 'gallery.v.rise'
+  };
+  var EXIT_WORDS = { none: 'describe.sections.exit.none', once: 'describe.sections.exit.once' };
   var SHADOW = { light: 'describe.shadow.light', dark: 'describe.shadow.dark' };
   // The formats of numbers, dates and phone numbers (core/locale.js), read when needed.
   function localeFormats() {
@@ -466,7 +507,7 @@
     var site = ext.site && typeof ext.site === 'object' ? ext.site : {};
     var headerName = comp.header ? chosenName('header') : null;
     var footerName = comp.footer ? chosenName('footer') : null;
-    if (headerName || footerName || site.extras) head(t('describe.site'));
+    if (headerName || footerName || site.extras || site.hero || site.sections) head(t('describe.site'));
     if (headerName && site.header)
       line(
         t('describe.header', {
@@ -482,6 +523,21 @@
         xw[k] = word(EXTRAS_WORDS[k], site.extras[k]);
       });
       line(t('describe.siteExtras', xw));
+    }
+    // Part B: the first screen and the ready sections, one line each, only for an identity that chose them.
+    if (site.hero) {
+      var hw = { name: chosenName('hero') };
+      ['layout', 'align', 'media', 'cta', 'trust'].forEach(function (k) {
+        hw[k] = word(VALUE_WORDS, site.hero[k]);
+      });
+      line(t('describe.hero', hw));
+    }
+    if (site.sections) {
+      var sw = { name: chosenName('sections') };
+      Object.keys(site.sections).forEach(function (k) {
+        sw[k] = k === 'exitOffer' ? word(EXIT_WORDS, site.sections[k]) : word(VALUE_WORDS, site.sections[k]);
+      });
+      line(t('describe.sections', sw));
     }
 
     var auto = identity.autoFilled || [];

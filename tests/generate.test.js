@@ -1762,3 +1762,94 @@ test('websites: the DESIGN.md with every part passes the official check', () => 
     );
   }
 });
+
+/* ---------- websites, part B: the first screen and the ready sections ---------- */
+
+const HERO_PARTS = { layout: 'overlay', align: 'center', media: 'shapes', cta: 'one', trust: 'logos' };
+const SECTION_PARTS = {
+  features: 'alternating',
+  testimonials: 'video',
+  faq: 'two-column',
+  pricing: 'toggle',
+  stats: 'counters',
+  logos: 'marquee',
+  cta: 'band',
+  team: 'list',
+  gallery: 'masonry',
+  contact: 'split',
+  compare: 'before-after',
+  guarantee: 'banner',
+  reveal: 'rise',
+  exitOffer: 'once'
+};
+// An identity from before part B with the first screen and / or the ready sections chosen (written where resolve
+// writes them: after the site extras).
+const withPartB = (base, { hero = HERO_PARTS, sections = SECTION_PARTS } = {}) => {
+  const id = structuredClone(base);
+  const rtl = id.extensions.rtl;
+  delete id.extensions.rtl;
+  const site = id.extensions.site || {};
+  if (hero) {
+    site.hero = hero;
+    id.selections.hero = { template: 'hero-overlay' };
+  }
+  if (sections) {
+    site.sections = sections;
+    id.selections.sections = { template: 'sections-bold' };
+  }
+  id.extensions.site = site;
+  id.extensions.rtl = rtl;
+  return id;
+};
+
+test('websites part B: the Website section gains the first screen and the ready sections only when chosen', () => {
+  for (const [f, base] of IDENTITIES) {
+    const before = generate.designMd(base);
+    const id = withPartB(base);
+    assert.equal(validateMod.check('identity', id).valid, true, f);
+    const after = generate.designMd(id);
+    const at = after.indexOf('## Website\n');
+    assert.ok(at > 0 && at < after.indexOf('## Arabic & Direction'), f);
+    assert.equal(after.slice(0, at), before.slice(0, at), f);
+    const section = after.slice(at, after.indexOf('## Arabic & Direction'));
+    // Only part B chosen: no header, footer or extras parts.
+    assert.doesNotMatch(section, /### Header and menu|### Footer|### Site extras/);
+    assert.match(section, /### First screen \(`hero-overlay`\)/);
+    assert.match(section, /\*\*the picture behind the text\*\*/);
+    assert.match(section, /keeps the identity's contrast level/);
+    assert.match(section, /aligned to the \*\*center\*\*/);
+    assert.match(section, /\*\*one\*\* main action/);
+    assert.match(section, /a strip of customers' names/);
+    assert.match(section, /### Ready sections \(`sections-bold`\)/);
+    assert.match(section, /- \*\*Testimonials \(`video`\):\*\* video reviews/);
+    assert.match(section, /- \*\*Compare \(`before-after`\):\*\* .*range input the arrow keys move/);
+    assert.match(section, /- \*\*Pricing \(`toggle`\):\*\* .*`aria-pressed`/);
+    assert.match(section, /fades in and rises/);
+    assert.match(section, /never under reduced motion/);
+    assert.match(section, /shown \*\*once\*\* per visit/);
+    for (const c of ['.hw-hero', '.hw-hero-text', '.hw-hero-media', '.hw-secnav'])
+      assert.ok(section.includes('`' + c), c);
+  }
+  // Each alone, and the quiet values.
+  const [, base] = IDENTITIES[0];
+  const heroOnly = generate.designMd(withPartB(base, { sections: null }));
+  assert.match(heroOnly, /### First screen/);
+  assert.doesNotMatch(heroOnly, /### Ready sections/);
+  const quiet = generate.designMd(
+    withPartB(base, { hero: null, sections: { ...SECTION_PARTS, reveal: 'none', exitOffer: 'none' } })
+  );
+  assert.doesNotMatch(quiet, /### First screen/);
+  assert.match(quiet, /\*\*Coming into view:\*\* sections are simply there/);
+  assert.match(quiet, /\*\*Exit offer:\*\* none\./);
+});
+
+test('websites part B: the DESIGN.md with every part passes the official check', () => {
+  for (const [f, base] of IDENTITIES.slice(0, 2)) {
+    const r = lint(generate.designMd(withPartB(withSite(base))));
+    assert.deepEqual(
+      r.findings.filter((x) => x.severity === 'error' || x.severity === 'warning'),
+      [],
+      f
+    );
+  }
+});

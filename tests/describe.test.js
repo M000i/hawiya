@@ -418,7 +418,15 @@ test('websites: one line each for the header, the footer and the site extras, on
     delete old.extensions.components.footer;
     const before = text(old, lang);
     assert.ok(!before.includes(D['describe.site']), lang);
-    assert.equal(before, s.replace([lines[at], headerLine, footerLine, extrasLine, '', ''].join('\n'), ''), lang);
+    // (Part B's first screen and ready sections follow, in their own lines: see below.)
+    const partB = lines.slice(at + 4, at + 6);
+    assert.ok(partB[0].startsWith('- ' + D['describe.hero'].split('{')[0]), lang);
+    assert.ok(partB[1].startsWith('- ' + D['describe.sections'].split('{')[0]), lang);
+    assert.equal(
+      before,
+      s.replace([lines[at], headerLine, footerLine, extrasLine, ...partB, '', ''].join('\n'), ''),
+      lang
+    );
     // The extras alone: only their line, the parts set to none said so.
     const extrasOnly = structuredClone(old);
     extrasOnly.extensions.site = {
@@ -447,5 +455,60 @@ test('websites: one line each for the header, the footer and the site extras, on
       lang
     );
     assert.ok(!e[ea + 2] || !e[ea + 2].startsWith('- ' + D['describe.header'].split('{')[0]), lang);
+  }
+});
+
+test('websites part B: one line each for the first screen and the ready sections, only when chosen', () => {
+  for (const lang of ['ar', 'en']) {
+    const D = DICT[lang];
+    const fill = (str, v) => str.replace(/\{([a-zA-Z]+)\}/g, (all, k) => (k in v ? v[k] : all));
+    const ready = DATA.identities.find((i) => i.id === 'calm-corporate');
+    const selections = {};
+    for (const e of resolve.ELEMENTS) selections[e] = { template: ready.templates[e] };
+    selections.hero = { template: 'hero-overlay', overrides: { cta: 'two' } };
+    selections.sections = { template: 'sections-bold' };
+    const chosen = resolve.resolve({ name: ready.name[lang], selections }, DATA);
+    const lines = text(chosen, lang).split('\n');
+    const at = lines.indexOf(D['describe.site'] + ':');
+    const heroLine =
+      '- ' +
+      fill(D['describe.hero'], {
+        name: nameOf(lang)('hero', 'hero-overlay'),
+        layout: D['gallery.v.overlay'],
+        align: D['gallery.v.start'],
+        media: D['gallery.v.shapes'],
+        cta: D['gallery.v.two'],
+        trust: D['gallery.v.none']
+      });
+    assert.equal(lines[at + 4], heroLine, lang);
+    const sec = lines[at + 5];
+    assert.ok(
+      sec.startsWith(
+        '- ' + fill(D['describe.sections'], { name: nameOf(lang)('sections', 'sections-bold') }).split('{')[0]
+      ),
+      lang
+    );
+    for (const w of [
+      D['gallery.v.beforeAfter'],
+      D['gallery.v.marquee'],
+      D['gallery.v.rise'],
+      D['describe.sections.exit.once']
+    ])
+      assert.ok(sec.includes(w), `${lang} ${w}`);
+    assert.doesNotMatch(sec, /\{/, lang);
+    // Without them (an identity made before part B): no such lines.
+    const old = structuredClone(chosen);
+    delete old.extensions.site.hero;
+    delete old.extensions.site.sections;
+    const t2 = text(old, lang);
+    assert.ok(!t2.includes(D['describe.hero'].split('{')[0]), lang);
+    assert.ok(!t2.includes(D['describe.sections'].split('{')[0]), lang);
+    // The first screen alone still opens the website part.
+    const heroOnly = structuredClone(old);
+    heroOnly.extensions.site = { hero: chosen.extensions.site.hero };
+    delete heroOnly.extensions.components.header;
+    delete heroOnly.extensions.components.footer;
+    const h = text(heroOnly, lang).split('\n');
+    assert.equal(h[h.indexOf(D['describe.site'] + ':') + 1], heroLine, lang);
   }
 });

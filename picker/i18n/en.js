@@ -890,6 +890,12 @@
   'describe.footer': 'Footer: {name}.',
   'describe.siteExtras':
     'WhatsApp key: {whatsapp}. Announcement bar: {announce}. Cookie notice: {cookies}. Language key: {language}. Back to top: {toTop}. Action bar on phones: {stickyCta}.',
+  'describe.hero':
+    'First screen: {name}; layout: {layout}, text {align}, picture: {media}, keys: {cta}, and under the keys: {trust}.',
+  'describe.sections':
+    'Ready sections: {name}; features: {features}, testimonials: {testimonials}, questions: {faq}, prices: {pricing}, numbers: {stats}, logos: {logos}, call to action: {cta}, team: {team}, gallery: {gallery}, contact: {contact}, comparison: {compare}, guarantee: {guarantee}; sections coming into view: {reveal}; and {exitOffer}.',
+  'describe.sections.exit.none': 'no exit offer',
+  'describe.sections.exit.once': 'an exit offer shown once',
   'describe.extras.none': 'none',
   'describe.extras.whatsapp.circle': 'a circle at the bottom on the end side of reading',
   'describe.extras.whatsapp.pill': 'a key with “Chat with us” at the bottom on the end side of reading',

@@ -866,6 +866,12 @@
   'describe.footer': 'تذييل الصفحة: {name}.',
   'describe.siteExtras':
     'زر واتساب: {whatsapp}. شريط الإعلان: {announce}. تنبيه ملفات تعريف الارتباط: {cookies}. زر اللغة: {language}. زر الصعود للأعلى: {toTop}. شريط إجراء أسفل الجوال: {stickyCta}.',
+  'describe.hero':
+    'الواجهة الأولى: {name}؛ الترتيب: {layout}، والنص {align}، والصورة: {media}، والأزرار: {cta}، وتحت الأزرار: {trust}.',
+  'describe.sections':
+    'الأقسام الجاهزة: {name}؛ المزايا: {features}، الآراء: {testimonials}، الأسئلة: {faq}، الأسعار: {pricing}، الأرقام: {stats}، الشعارات: {logos}، الدعوة إلى الإجراء: {cta}، الفريق: {team}، المعرض: {gallery}، التواصل: {contact}، المقارنة: {compare}، الضمان: {guarantee}؛ ظهور الأقسام عند التمرير: {reveal}؛ و{exitOffer}.',
+  'describe.sections.exit.none': 'بلا عرض عند المغادرة',
+  'describe.sections.exit.once': 'عرض عند المغادرة يظهر مرة واحدة',
   'describe.extras.none': 'بلا',
   'describe.extras.whatsapp.circle': 'دائرة أسفل جهة نهاية القراءة',
   'describe.extras.whatsapp.pill': 'زر مع «تواصل معنا» أسفل جهة نهاية القراءة',

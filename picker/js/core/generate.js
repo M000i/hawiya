@@ -1262,7 +1262,8 @@
 
     // Add-ons batch 5: the header and menu, the footer and the site extras, only for an identity that chose them (it
     // carries components.header / .footer or site.extras); an identity made before the elements keeps its bytes.
-    if (ext.components.header || ext.components.footer || (ext.site && ext.site.extras))
+    // Part B adds the first screen and the ready sections (site.hero, site.sections), the same way.
+    if (ext.components.header || ext.components.footer || (ext.site && (ext.site.extras || ext.site.hero || ext.site.sections)))
       websiteSection(id).forEach(function (l) {
         b.push(l);
       });
@@ -1401,6 +1402,71 @@
     card: 'a **small card** in the bottom corner on the start side'
   };
 
+  // The first screen (part B) in words.
+  var HERO_LAYOUT_TEXT = {
+    split: '**text and picture side by side** (the text first in the reading direction, the picture at the end side; stacked on a phone)',
+    centered: '**centered**: the text in one narrow centered column, the picture under it',
+    overlay: '**the picture behind the text**: a band in the primary color with the picture under a veil of the primary color, the text in the on-primary color; make the veil strong enough that the text keeps the identity\'s contrast level over the lightest and the darkest parts of the picture (the picker checks it against white and black and uses at most a 0.35 opacity for the picture)',
+    product: '**a big product shot** on a soft stage in the surface color with a floor shadow, beside a narrower text column',
+    form: '**a form in the first screen**: a card with an email field and the main action beside the text; the field is checked on sending and says what is wrong',
+    type: '**big type only**: a very large headline with no picture, the keys under it',
+    video: '**video**: a 16:9 poster frame (a still of the video) with a round play key in the middle and its length in a corner; the key opens the player (a dialog with play and pause) and never plays on its own'
+  };
+  var HERO_MEDIA_TEXT = {
+    shot: 'the page\'s own picture (a product shot, a screen of the app)',
+    shapes: 'decorative shapes in the identity\'s primary and secondary colors (no photo)',
+    none: 'no picture'
+  };
+  var HERO_TRUST_TEXT = {
+    none: 'nothing',
+    logos: 'a strip of customers\' names under a short title, in muted text',
+    rating: 'a rating line: five stars (with a name for a screen reader) and the score with the number of reviews'
+  };
+  // The ready sections (part B): each block's variant in words.
+  var SECTION_TEXT = {
+    features: { grid: 'cards in a grid, each with an icon, a title and a line', list: 'a two-column list with an icon beside each title and line', alternating: 'rows whose text and picture change sides from one row to the next' },
+    testimonials: { cards: 'quote cards in a grid (the quote, the name and the role, an initial)', quote: 'one quote at a time, large, with previous and next keys and a dot for each (the current one `aria-current`)', video: 'video reviews: poster frames with a play key each and the name under them (the key opens the player)' },
+    faq: { accordion: 'an accordion: each question a button with `aria-expanded` and `aria-controls`, its answer hidden until opened', 'two-column': 'two columns with every answer shown (a definition list)' },
+    pricing: { cards: 'plan cards (the featured one marked) with the monthly price and, under it, the price when paid yearly', table: 'a table with the plans as columns, the price row, a row per feature (a check or a dash, with words for a screen reader) and the keys', toggle: 'plan cards with a monthly / yearly switch (two buttons with `aria-pressed`) that changes the prices, the old price struck through' },
+    stats: { counters: 'big numbers that count up the first time they come into view (shown at their value at once under reduced motion; a screen reader hears the final value)', inline: 'one line of numbers and their labels between two rules' },
+    logos: { strip: 'a still row of names', marquee: 'a strip that moves its names slowly in a loop, with a pause key, stopping on hover and focus and standing still under reduced motion' },
+    cta: { band: 'a full-width band in the primary color, its text and keys in the band\'s colors', card: 'a centered card in the surface color' },
+    team: { grid: 'cards with a round avatar, the name and the role', list: 'a list of rows: avatar, name and role' },
+    gallery: { grid: 'equal tiles in a grid with a caption under each', masonry: 'tiles of varied heights in columns (masonry)' },
+    contact: { form: 'the form (name, email, message, checked on sending) with the contact details under it', split: 'the details, a map placeholder and the opening hours beside the form' },
+    compare: { table: 'a comparison table (a check or a dash with words for a screen reader)', 'before-after': 'two pictures one over the other with a slider between them: a range input the arrow keys move, named for what it compares; the after picture shows from the line to the end side of the reading direction' },
+    guarantee: { badge: 'a round seal with the number of days beside the promise', banner: 'a banner with a shield icon, the promise and its line, a stripe on the start side in the success color' }
+  };
+
+  function heroSection(id) {
+    var h = id.extensions.site.hero;
+    var tpl = id.selections.hero && id.selections.hero.template;
+    var out = ['### First screen (`' + tpl + '`)', ''];
+    out.push('- **Classes:** `.hw-hero` with `data-layout`, `data-align`, `data-media`, `data-cta`, `data-trust`; inside, `.hw-hero-text` (`.hw-hero-kicker`, the `<h1>` `.hw-hero-title`, `.hw-hero-lead`, `.hw-hero-actions`, `.hw-hero-trust`) and `.hw-hero-media`.');
+    out.push('- **Layout:** ' + HERO_LAYOUT_TEXT[h.layout] + '.');
+    out.push('- **Text:** aligned ' + (h.align === 'center' ? 'to the **center**' : 'to the **start** of the reading direction') + '. **Picture:** ' + HERO_MEDIA_TEXT[h.media] + '.');
+    out.push('- **Keys:** ' + (h.cta === 'one' ? '**one** main action (the identity\'s button)' : '**two**: the main action (the identity\'s button) and a quieter second one (a link or a secondary button)') + '. **Under the keys:** ' + HERO_TRUST_TEXT[h.trust] + '.');
+    out.push('- The page has one `<h1>`, in the first screen; it stacks into one column on a phone and nothing in it scrolls sideways.');
+    out.push('');
+    return out;
+  }
+
+  function sectionsSection(id) {
+    var x = id.extensions.site.sections;
+    var tpl = id.selections.sections && id.selections.sections.template;
+    var out = ['### Ready sections (`' + tpl + '`)', ''];
+    out.push('Blocks a page uses where it has the content for them; each is a `<section class="hw-sec hw-sec--<block>">` with an `<h2>` that names it.');
+    out.push('');
+    Object.keys(SECTION_TEXT).forEach(function (k) {
+      out.push('- **' + k.charAt(0).toUpperCase() + k.slice(1) + ' (`' + x[k] + '`):** ' + SECTION_TEXT[k][x[k]] + '.');
+    });
+    out.push('- **Coming into view:** ' + (x.reveal === 'none' ? 'sections are simply there (no reveal).' : 'each section ' + (x.reveal === 'rise' ? 'fades in and rises by a few `--motion-distance`' : 'fades in') + ' once, the first time it comes into view, with `--motion-duration-slow` and `--motion-ease-enter`; never under reduced motion, and never hiding content from a screen reader.'));
+    out.push('- **Exit offer:** ' + (x.exitOffer === 'once' ? 'a dialog (`role="dialog"`, `aria-modal="true"`, a title, a discount code, a main key and a quiet "No, thanks") shown **once** per visit when the pointer leaves the page through its top edge; Esc and a click outside close it, the focus goes to its main key and stays inside. Never on a phone page load, never over another dialog.' : 'none.'));
+    out.push('- A long page may add a sticky in-page nav under the header (`.hw-secnav`, a `<nav aria-label>` of buttons) that scrolls to each section and marks the one being read with `aria-current="true"`.');
+    out.push('');
+    return out;
+  }
+
   function websiteSection(id) {
     var ext = id.extensions;
     var comp = ext.components;
@@ -1440,6 +1506,8 @@
       out.push('- Floating keys sit in the page\'s layer above the content and below dialogs; while the cookie notice asks, the floating keys wait behind it.');
       out.push('');
     }
+    if (site.hero) out = out.concat(heroSection(id));
+    if (site.sections) out = out.concat(sectionsSection(id));
     return out;
   }
 
