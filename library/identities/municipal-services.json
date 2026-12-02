@@ -37,6 +37,9 @@
     "inputs": "input-filled",
     "alerts": "alert-banner",
     "locale": "locale-sa-modern",
-    "account": "account-phone"
+    "account": "account-phone",
+    "chart-colors": "chart-okabe-ito",
+    "charts": "charts-clean",
+    "kpi": "kpi-edge"
   }
 }

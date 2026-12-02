@@ -1,0 +1,357 @@
+[
+  {
+    "id": "charts-clean",
+    "element": "charts",
+    "kind": "setting",
+    "name": {
+      "ar": "نظيف",
+      "en": "Clean"
+    },
+    "tags": [
+      "minimal",
+      "corporate"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.3,
+      "density": 0.5,
+      "intensity": 0.4
+    },
+    "tokens": {
+      "charts": {
+        "bars": {
+          "$value": "rounded"
+        },
+        "lines": {
+          "$value": "straight"
+        },
+        "weight": {
+          "$value": "thin"
+        },
+        "area": {
+          "$value": "none"
+        },
+        "grid": {
+          "$value": "light"
+        },
+        "labels": {
+          "$value": "axis"
+        },
+        "numbers": {
+          "$value": "full"
+        },
+        "delta": {
+          "$value": "arrow-color"
+        },
+        "live": {
+          "$value": "dot"
+        }
+      }
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-02"
+    }
+  },
+  {
+    "id": "charts-soft",
+    "element": "charts",
+    "kind": "setting",
+    "name": {
+      "ar": "ناعم ومستدير",
+      "en": "Soft and rounded"
+    },
+    "tags": [
+      "soft",
+      "playful"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.9,
+      "density": 0.4,
+      "intensity": 0.5
+    },
+    "tokens": {
+      "charts": {
+        "bars": {
+          "$value": "rounded"
+        },
+        "lines": {
+          "$value": "smooth"
+        },
+        "weight": {
+          "$value": "bold"
+        },
+        "area": {
+          "$value": "soft"
+        },
+        "grid": {
+          "$value": "none"
+        },
+        "labels": {
+          "$value": "direct"
+        },
+        "numbers": {
+          "$value": "compact"
+        },
+        "delta": {
+          "$value": "arrow-color"
+        },
+        "live": {
+          "$value": "pulse"
+        }
+      }
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-02"
+    }
+  },
+  {
+    "id": "charts-technical",
+    "element": "charts",
+    "kind": "setting",
+    "name": {
+      "ar": "تقني بشبكة",
+      "en": "Technical with a grid"
+    },
+    "tags": [
+      "technical",
+      "data-dense"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0,
+      "density": 0.9,
+      "intensity": 0.5
+    },
+    "tokens": {
+      "charts": {
+        "bars": {
+          "$value": "square"
+        },
+        "lines": {
+          "$value": "straight"
+        },
+        "weight": {
+          "$value": "thin"
+        },
+        "area": {
+          "$value": "none"
+        },
+        "grid": {
+          "$value": "full"
+        },
+        "labels": {
+          "$value": "axis"
+        },
+        "numbers": {
+          "$value": "full"
+        },
+        "delta": {
+          "$value": "text"
+        },
+        "live": {
+          "$value": "badge"
+        }
+      }
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-02"
+    }
+  },
+  {
+    "id": "charts-bold",
+    "element": "charts",
+    "kind": "setting",
+    "name": {
+      "ar": "جريء",
+      "en": "Bold"
+    },
+    "tags": [
+      "vivid",
+      "brutalist"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0,
+      "density": 0.5,
+      "intensity": 0.9
+    },
+    "tokens": {
+      "charts": {
+        "bars": {
+          "$value": "square"
+        },
+        "lines": {
+          "$value": "straight"
+        },
+        "weight": {
+          "$value": "bold"
+        },
+        "area": {
+          "$value": "soft"
+        },
+        "grid": {
+          "$value": "light"
+        },
+        "labels": {
+          "$value": "direct"
+        },
+        "numbers": {
+          "$value": "compact"
+        },
+        "delta": {
+          "$value": "color"
+        },
+        "live": {
+          "$value": "badge"
+        }
+      }
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-02"
+    }
+  },
+  {
+    "id": "charts-minimal",
+    "element": "charts",
+    "kind": "setting",
+    "name": {
+      "ar": "بسيط جدًا",
+      "en": "Very minimal"
+    },
+    "tags": [
+      "minimal",
+      "editorial"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.3,
+      "intensity": 0.2
+    },
+    "tokens": {
+      "charts": {
+        "bars": {
+          "$value": "rounded"
+        },
+        "lines": {
+          "$value": "smooth"
+        },
+        "weight": {
+          "$value": "thin"
+        },
+        "area": {
+          "$value": "none"
+        },
+        "grid": {
+          "$value": "none"
+        },
+        "labels": {
+          "$value": "direct"
+        },
+        "numbers": {
+          "$value": "compact"
+        },
+        "delta": {
+          "$value": "text"
+        },
+        "live": {
+          "$value": "dot"
+        }
+      }
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-02"
+    }
+  }
+]

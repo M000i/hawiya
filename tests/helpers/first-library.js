@@ -36,7 +36,11 @@ const FIRST = {
   // Every locale template: older choices take the one that holds their numerals and calendar (resolve.js, Locale).
   locale: ['locale-sa-modern', 'locale-sa-official', 'locale-sa-classic', 'locale-gulf', 'locale-arab'],
   // The account screens: the default (both identities' own) and one with other parts.
-  account: ['account-card', 'account-phone']
+  account: ['account-card', 'account-phone'],
+  // The charts elements: each default and the two identities' own templates.
+  'chart-colors': ['chart-brand', 'chart-calm'],
+  charts: ['charts-clean', 'charts-soft'],
+  kpi: ['kpi-plain', 'kpi-edge', 'kpi-soft']
 };
 const FIRST_IDENTITIES = ['calm-corporate', 'warm-friendly'];
 

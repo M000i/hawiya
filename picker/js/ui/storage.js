@@ -39,6 +39,9 @@
  *   nothing, until the user chooses a locale (resolve.js, Locale).
  *   Account screens: such an identity has no extensions.account; the element stays out of its choices, so it reopens
  *   with the default, filled automatically, and gains nothing, until the user chooses account screens.
+ *   Charts (chart colors, chart and number style, number cards): the same, each on its own: an identity without
+ *   extensions.chart.colors, extensions.chart.style or extensions.components.kpi keeps that element out of its
+ *   choices, and gains nothing until the user chooses it.
  * - Entries in another format version, or damaged, stay in the list exactly as they were and cannot be opened.
  * - A list or draft that cannot be read at all is copied to a backup key before anything new is written there.
  */
@@ -91,6 +94,10 @@
     if (olderLocale(identity)) delete c.selections.locale;
     // No account screens of its own (made before the element, or rebuilt from such an identity): left out the same way.
     if (olderAccount(identity)) delete c.selections.account;
+    // The charts elements (add-ons batch 4): each one the identity has nothing of, left out the same way.
+    CHARTS.forEach(function (e) {
+      if (olderChart(identity, e)) delete c.selections[e];
+    });
     c.autoFilled = identity.autoFilled.slice();
     c.leaveToAI = identity.leaveToAI.slice();
     return c;
@@ -107,6 +114,15 @@
     return !hasOwn(identity.extensions || {}, 'account');
   }
 
+  // The charts elements and what an identity that chose them carries (add-ons batch 4).
+  var CHARTS = ['chart-colors', 'charts', 'kpi'];
+  function olderChart(identity, element) {
+    var ext = identity.extensions || {};
+    if (element === 'kpi') return !(isObj(ext.components) && hasOwn(ext.components, 'kpi'));
+    var chart = isObj(ext.chart) ? ext.chart : {};
+    return !hasOwn(chart, element === 'charts' ? 'style' : 'colors');
+  }
+
   /* The elements the rebuild filled with their default (stored before they existed): named in the choices too, and
      the autoFilled list taken from the rebuilt identity, which lists them. The locale of an older identity is the
      exception, and so are the account screens of an identity without them: they stay out of the choices (see
@@ -116,6 +132,7 @@
     Object.keys(built.selections).forEach(function (e) {
       if (e === 'locale' && olderLocale(built)) return;
       if (e === 'account' && olderAccount(built)) return;
+      if (CHARTS.indexOf(e) !== -1 && olderChart(built, e)) return;
       if (!hasOwn(choices.selections, e)) choices.selections[e] = { template: built.selections[e].template };
     });
     if (Array.isArray(built.autoFilled)) choices.autoFilled = built.autoFilled.slice();

@@ -132,3 +132,177 @@ for (const name of SCENES) {
     for (const m of scene.css.matchAll(/var\((--[a-z0-9-]+)\)/g)) assert.ok(known.has(m[1]), `${name}: ${m[1]}`);
   });
 }
+
+/* ---------- charts helpers (add-ons batch 4): ctx.chart, ctx.kpi, ctx.compact, ctx.delta, ctx.liveMark ---------- */
+
+const { launch } = require('./helpers/chrome.js');
+const { pathToFileURL } = require('url');
+
+// A probe scene registered in the real page: it records what the charts helpers give, in a language and a mode.
+const PROBE = `(function () {
+  var H = window.Hawiya;
+  H.scenes.probe = {
+    css: '',
+    render: function (ctx) {
+      var root = document.createElement('div');
+      var kpi = ctx.kpi('Revenue', 1250000, 12.4, { spark: [1, 3, 2, 5], target: 0.5, icon: 'plus' });
+      var plain = ctx.kpi('Orders', 'n/a', null);
+      var fall = ctx.kpi('Costs', 900, -4, { inverse: true });
+      root.appendChild(kpi);
+      window.__probe = {
+        chart: ctx.chart,
+        live: ctx.live,
+        compact: ctx.compact(1250000),
+        small: ctx.compact(950),
+        up: ctx.delta(12.4).outerHTML,
+        down: ctx.delta(-3.1).outerHTML,
+        flat: ctx.delta(0).outerHTML,
+        good: ctx.delta(-3.1, { inverse: true }).className,
+        text: ctx.deltaText(5),
+        mark: ctx.liveMark().outerHTML,
+        named: ctx.liveMark({ label: 'Now' }).textContent,
+        kpi: kpi.outerHTML,
+        kpiParts: [].map.call(kpi.children, function (n) { return n.className; }),
+        plainParts: [].map.call(plain.children, function (n) { return n.className; }),
+        fallDelta: fall.querySelector('.hw-kpi-delta').className
+      };
+      return root;
+    }
+  };
+})();`;
+
+async function probe(c, ident, lang, mode) {
+  return c
+    .eval(
+      `(function () {
+    var H = window.Hawiya;
+    var nodes = H.preview.sceneNodes(${JSON.stringify(ident)}, '${lang}', '${mode}', 'probe', false);
+    var p = window.__probe;
+    p.style = nodes[0].textContent;
+    p.vars = [1, 2, 8].map(function (i) { return nodes[1].style.getPropertyValue('--color-chart-' + i); })
+      .concat([nodes[1].style.getPropertyValue('--color-chart-seq-5'), nodes[1].style.getPropertyValue('--color-chart-div-mid')]);
+    return JSON.stringify(p);
+  })()`
+    )
+    .then(JSON.parse);
+}
+
+test('charts helpers: ctx.chart, ctx.compact, ctx.delta, ctx.liveMark and ctx.kpi follow the identity', async (t) => {
+  const c = await launch();
+  if (!c) return t.skip('Chrome not installed');
+  try {
+    await c.open(pathToFileURL(path.join(__dirname, '..', 'picker', 'index.html')).href + '?welcome');
+    for (
+      let i = 0;
+      i < 100 && !(await c.eval('!!(window.Hawiya && window.Hawiya.state && window.Hawiya.library)'));
+      i++
+    )
+      await new Promise((r) => setTimeout(r, 50));
+    await c.eval(PROBE);
+    // A ready identity that chose all three: its own colors and style.
+    const own = (name, patch) => {
+      const r = DATA.identities.find((i) => i.id === name);
+      const selections = {};
+      for (const e of resolve.ELEMENTS) selections[e] = { template: r.templates[e] };
+      Object.assign(selections, patch || {});
+      return resolve.resolve({ name: r.name.ar, selections }, DATA);
+    };
+    // (Intl adds direction marks around a percent sign, and may space with a no-break space: not compared.)
+    const bare = (x) => x.replace(/[\u200e\u200f\u061c]/g, '').replace(/[\u00a0\u202f]/g, ' ');
+    const calm = own('calm-corporate');
+    let p = await probe(c, calm, 'ar', 'light');
+    assert.deepEqual(p.chart.colors, calm.extensions.chart.colors.light);
+    assert.deepEqual(p.chart.style, calm.extensions.chart.style);
+    assert.deepEqual(p.chart.present, { colors: true, style: true });
+    assert.equal(p.live, false); // still the boolean: nothing is clickable here
+    assert.deepEqual(p.vars, [
+      calm.extensions.chart.colors.light.categorical[0],
+      calm.extensions.chart.colors.light.categorical[1],
+      calm.extensions.chart.colors.light.categorical[7],
+      calm.extensions.chart.colors.light.sequential[4],
+      calm.extensions.chart.colors.light.diverging[1]
+    ]);
+    // charts-clean: numbers in full, an arrow and the status color, the words a screen reader says, a dot.
+    assert.equal(bare(p.compact), '1,250,000');
+    assert.match(p.up, /class="hw-delta hw-delta--up"/);
+    assert.match(p.up, /aria-hidden="true">▲</);
+    assert.match(bare(p.up), /class="hw-sr">ارتفاع 12\.4%/);
+    assert.match(p.down, /hw-delta--down/);
+    assert.match(p.down, /▼/);
+    assert.match(p.flat, /class="hw-delta" data-dir="flat"/);
+    assert.equal(p.good, 'hw-delta hw-delta--up'); // a fall that is good news
+    assert.deepEqual(
+      { ...p.text, text: bare(p.text.text), label: bare(p.text.label) },
+      {
+        dir: 'up',
+        arrow: '▲',
+        text: '5%',
+        colored: true,
+        label: 'ارتفاع 5%'
+      }
+    );
+    assert.match(
+      p.mark,
+      /^<span class="hw-live" data-live="dot"><span class="hw-live-dot" aria-hidden="true"><\/span><span>مباشر<\/span><\/span>$/
+    );
+    assert.equal(p.named, 'Now');
+    // The card: the class contract the recipes style, in order; a plain card has only what it was given.
+    assert.deepEqual(p.kpiParts, [
+      'hw-kpi-icon',
+      'hw-kpi-label',
+      'hw-kpi-value',
+      'hw-kpi-delta hw-kpi-delta--up',
+      'hw-kpi-spark',
+      'hw-kpi-target'
+    ]);
+    assert.deepEqual(p.plainParts, ['hw-kpi-label', 'hw-kpi-value']);
+    assert.equal(p.fallDelta, 'hw-kpi-delta hw-kpi-delta--up');
+    assert.match(p.kpi, /<strong class="hw-kpi-value">1,250,000<\/strong>/);
+    assert.match(p.kpi, /class="hw-kpi-target" role="img" aria-label="50/);
+    assert.match(p.kpi, /<svg viewBox="0 0 100 32" preserveAspectRatio="none" aria-hidden="true"/);
+    const kpiCss = DATA.templates.kpi.find((x) => x.id === calm.extensions.components.kpi).recipe.css;
+    assert.ok(p.style.includes(kpiCss), 'the scene holds the number cards recipe');
+
+    // The style's other parts: compact numbers (the identity's digits in Arabic), a sign only, a badge.
+    const soft = own('calm-corporate', {
+      charts: { template: 'charts-clean', overrides: { numbers: 'compact', delta: 'text', live: 'badge' } },
+      locale: { template: 'locale-sa-official' }
+    });
+    p = await probe(c, soft, 'ar', 'dark');
+    assert.equal(bare(p.compact), '١٫٢٥ مليون');
+    assert.equal(bare(p.small), '٩٥٠');
+    assert.match(
+      bare(p.up),
+      /^<span class="hw-delta" data-dir="up" data-style="text"><span aria-hidden="true">\+١٢٫٤٪/
+    );
+    assert.match(p.mark, /data-live="badge"/);
+    assert.deepEqual(p.chart.colors, soft.extensions.chart.colors.dark);
+    p = await probe(c, soft, 'en', 'light');
+    assert.equal(bare(p.compact), '1.25M');
+    assert.match(p.mark, /<span>Live<\/span>/);
+
+    // An identity made before the elements: the defaults it is built with (brand colors from its primary, the clean
+    // style, the plain cards), as CSS variables too, though its files have none of them.
+    const older = resolve.resolve({ ...withoutCharts('warm-friendly'), name: 'old' }, DATA);
+    assert.equal('chart' in older.extensions, false);
+    p = await probe(c, older, 'ar', 'light');
+    assert.deepEqual(p.chart.present, { colors: false, style: false });
+    const modes = require('../picker/js/core/modes.js');
+    const brand = DATA.templates['chart-colors'].find((x) => x.id === 'chart-brand');
+    assert.deepEqual(p.chart.colors, modes.chart(resolve.chartSpec(brand).spec, older.tokens.color).light);
+    assert.equal(p.chart.style.grid, 'light');
+    assert.equal(p.vars[0], p.chart.colors.categorical[0]);
+    assert.ok(p.style.includes(DATA.templates.kpi.find((x) => x.id === 'kpi-plain').recipe.css));
+    assert.deepEqual(c.errors(), []);
+  } finally {
+    c.close();
+  }
+});
+
+function withoutCharts(name) {
+  const r = DATA.identities.find((i) => i.id === name);
+  const selections = {};
+  for (const e of resolve.ELEMENTS)
+    if (!['chart-colors', 'charts', 'kpi'].includes(e)) selections[e] = { template: r.templates[e] };
+  return { name: r.name.ar, selections };
+}

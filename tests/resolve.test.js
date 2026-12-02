@@ -68,7 +68,8 @@ test('both starter identities resolve to identities that pass the checker', () =
       button: choices.selections.buttons.template,
       card: choices.selections.cards.template,
       input: choices.selections.inputs.template,
-      alert: choices.selections.alerts.template
+      alert: choices.selections.alerts.template,
+      kpi: choices.selections.kpi.template
     });
     assert.deepEqual(identity.autoFilled, []);
     assert.deepEqual(identity.leaveToAI, []);
@@ -631,14 +632,27 @@ test('add-ons: the elements list ends with the add-ons, and each has a published
     'spacing',
     'direction'
   ]);
-  assert.deepEqual(E.slice(11), ['status', 'motion', 'inputs', 'alerts', 'locale', 'account']);
+  assert.deepEqual(E.slice(11), [
+    'status',
+    'motion',
+    'inputs',
+    'alerts',
+    'locale',
+    'account',
+    'chart-colors',
+    'charts',
+    'kpi'
+  ]);
   assert.deepEqual(resolve.DEFAULTS, {
     status: 'status-classic',
     motion: 'motion-subtle',
     inputs: 'input-outline',
     alerts: 'alert-edge',
     locale: 'locale-sa-modern',
-    account: 'account-card'
+    account: 'account-card',
+    'chart-colors': 'chart-brand',
+    charts: 'charts-clean',
+    kpi: 'kpi-plain'
   });
   for (const [e, id] of Object.entries(resolve.DEFAULTS)) {
     assert.ok(E.includes(e), e);
@@ -903,14 +917,16 @@ test('locale: each template gives its five parts, and each part can be adjusted 
     const id = resolve.resolve(c, FROZEN);
     assert.deepEqual(partsOf(id), parts, tpl);
     assert.equal(validate.check('identity', id).valid, true, tpl);
-    // The three new parts sit after the calendar, in the identity schema's order (then the account screens).
-    assert.deepEqual(Object.keys(id.extensions).slice(-7), [
+    // The three new parts sit after the calendar, in the identity schema's order (then the account screens and the
+    // charts).
+    assert.deepEqual(Object.keys(id.extensions).slice(-8), [
       'numerals',
       'calendar',
       'currency',
       'phone',
       'address',
       'account',
+      'chart',
       'rtl'
     ]);
   }
@@ -1007,7 +1023,7 @@ test('account: each template gives its four parts, in extensions.account, after 
     assert.deepEqual(accountOf(id), parts, tpl);
     assert.deepEqual(Object.keys(accountOf(id)), ['layout', 'method', 'providers', 'signup'], tpl);
     assert.equal(validate.check('identity', id).valid, true, tpl);
-    assert.deepEqual(Object.keys(id.extensions).slice(-2), ['account', 'rtl'], tpl);
+    assert.deepEqual(Object.keys(id.extensions).slice(-3), ['account', 'chart', 'rtl'], tpl);
     assert.deepEqual(id.selections.account, { template: tpl });
   }
 });
@@ -1096,4 +1112,201 @@ test('account: an older identity built without the element exports exactly what 
     assert.equal('account' in JSON.parse(files['identity.json']).extensions, false, ready);
     assert.doesNotMatch(files['tokens.json'], /"layout"/, ready);
   }
+});
+
+/* ---------- charts (add-ons batch 4): chart colors, chart and number style, number cards ---------- */
+
+const CHART_ELEMENTS = ['chart-colors', 'charts', 'kpi'];
+const withoutCharts = (id) => {
+  const c = fromIdentity(id);
+  for (const e of CHART_ELEMENTS) delete c.selections[e];
+  return c;
+};
+
+test('chart colors: a chosen template gives each mode 8 categorical, 5 sequential and 3 diverging colors', () => {
+  for (const t of DATA.templates['chart-colors']) {
+    const c = fromIdentity('calm-corporate');
+    c.selections['chart-colors'] = { template: t.id };
+    const id = resolve.resolve(c, FROZEN);
+    assert.equal(validate.check('identity', id).valid, true, t.id);
+    const colors = id.extensions.chart.colors;
+    assert.deepEqual(Object.keys(colors), ['light', 'dark'], t.id);
+    for (const mode of ['light', 'dark']) {
+      assert.deepEqual(Object.keys(colors[mode]), ['categorical', 'sequential', 'diverging'], t.id);
+      assert.deepEqual(
+        [colors[mode].categorical.length, colors[mode].sequential.length, colors[mode].diverging.length],
+        [8, 5, 3]
+      );
+      // What modes.chart derives from the template's seeds and the identity's colors, and nothing else.
+      const derived = modes.chart(resolve.chartSpec(t).spec, id.tokens.color);
+      assert.deepEqual(colors[mode], derived[mode], `${t.id} ${mode}`);
+      assert.deepEqual(modes.chartProblems(colors[mode], id.tokens.color[mode], mode).problems, [], `${t.id} ${mode}`);
+    }
+  }
+  // Chart colors are not adjusted one by one (curated, like the status colors).
+  const bad = fromIdentity('calm-corporate');
+  bad.selections['chart-colors'] = { template: 'chart-brand', overrides: { 1: '#ff0000' } };
+  refused(() => resolve.resolve(bad, FROZEN), /chart-colors: "1" cannot be adjusted/);
+});
+
+test('chart colors "brand": the identity primary leads the series and the sequential hue', () => {
+  const color = require('../picker/js/core/color.js');
+  const hueGap = (a, b) => {
+    const d = Math.abs(color.toOklch(a).H - color.toOklch(b).H) % 360;
+    return d > 180 ? 360 - d : d;
+  };
+  const c = fromIdentity('calm-corporate');
+  c.selections['chart-colors'] = { template: 'chart-brand' };
+  const own = (primary, secondary) => {
+    const ov = { primary };
+    if (secondary) ov.secondary = secondary;
+    c.selections.colors = { template: c.selections.colors.template, overrides: ov };
+    return resolve.resolve(c, FROZEN);
+  };
+  // A clear primary: the first series is one of its own steps, in both modes; the sequential steps are its hue.
+  for (const p of ['#2563eb', '#b91c1c', '#7c3aed', '#c2410c']) {
+    const id = own(p);
+    for (const mode of ['light', 'dark']) {
+      const set = id.extensions.chart.colors[mode];
+      assert.ok(id.tokens.color.ramps.primary.includes(set.categorical[0]), `${p} ${mode} → ${set.categorical[0]}`);
+      assert.ok(hueGap(set.sequential[4 * (mode === 'light')], p) < 12, `${p} ${mode} sequential`);
+    }
+  }
+  // A muted teal keeps its hue, made chart-ready (it would read as gray as it is).
+  const teal = own('#0f766e').extensions.chart.colors.light.categorical[0];
+  assert.notEqual(teal, '#0f766e');
+  assert.ok(hueGap(teal, '#0f766e') < 12, teal);
+  // A gray primary gives the secondary's hue; with both gray, the template's own seeds in their order.
+  const fromSecondary = own('#6b7280', '#ea580c').extensions.chart.colors.light.categorical[0];
+  assert.ok(hueGap(fromSecondary, '#ea580c') < 12, fromSecondary);
+  const gray = own('#6b7280', '#71717a');
+  const spec = resolve.chartSpec(DATA.templates['chart-colors'].find((t) => t.id === 'chart-brand')).spec;
+  assert.deepEqual(gray.extensions.chart.colors, modes.chart({ ...spec, derive: undefined }, gray.tokens.color));
+  // A fixed set does not follow the primary.
+  c.selections['chart-colors'] = { template: 'chart-okabe-ito' };
+  assert.deepEqual(
+    own('#0f766e').extensions.chart.colors.light.categorical,
+    own('#b91c1c').extensions.chart.colors.light.categorical
+  );
+});
+
+test('chart and number style: each template gives its nine parts, and each part can be adjusted on its own', () => {
+  const expected = {
+    'charts-clean': ['rounded', 'straight', 'thin', 'none', 'light', 'axis', 'full', 'arrow-color', 'dot'],
+    'charts-soft': ['rounded', 'smooth', 'bold', 'soft', 'none', 'direct', 'compact', 'arrow-color', 'pulse'],
+    'charts-technical': ['square', 'straight', 'thin', 'none', 'full', 'axis', 'full', 'text', 'badge'],
+    'charts-bold': ['square', 'straight', 'bold', 'soft', 'light', 'direct', 'compact', 'color', 'badge'],
+    'charts-minimal': ['rounded', 'smooth', 'thin', 'none', 'none', 'direct', 'compact', 'text', 'dot']
+  };
+  assert.deepEqual(resolve.CHART_PARTS, [
+    'bars',
+    'lines',
+    'weight',
+    'area',
+    'grid',
+    'labels',
+    'numbers',
+    'delta',
+    'live'
+  ]);
+  assert.deepEqual(
+    DATA.templates.charts.map((t) => t.id),
+    Object.keys(expected)
+  );
+  for (const [tpl, parts] of Object.entries(expected)) {
+    const c = fromIdentity('calm-corporate');
+    c.selections.charts = { template: tpl };
+    const id = resolve.resolve(c, FROZEN);
+    assert.deepEqual(Object.values(id.extensions.chart.style), parts, tpl);
+    assert.deepEqual(Object.keys(id.extensions.chart.style), resolve.CHART_PARTS, tpl);
+    assert.equal(validate.check('identity', id).valid, true, tpl);
+  }
+  const c = fromIdentity('calm-corporate');
+  c.selections.charts = { template: 'charts-clean', overrides: { numbers: 'compact', delta: 'text', grid: 'none' } };
+  const id = resolve.resolve(c, FROZEN);
+  assert.deepEqual(
+    [id.extensions.chart.style.numbers, id.extensions.chart.style.delta, id.extensions.chart.style.grid],
+    ['compact', 'text', 'none']
+  );
+  assert.equal(validate.check('identity', id).valid, true);
+  for (const [k, v] of [
+    ['bars', 'round'],
+    ['grid', 'dotted'],
+    ['delta', 'arrows'],
+    ['numbers', 1],
+    ['legend', 'top']
+  ]) {
+    const bad = fromIdentity('calm-corporate');
+    bad.selections.charts = { template: 'charts-clean', overrides: { [k]: v } };
+    refused(() => resolve.resolve(bad, FROZEN), /charts/);
+  }
+});
+
+test('number cards: a chosen template is named in extensions.components.kpi, after the alerts', () => {
+  for (const t of DATA.templates.kpi) {
+    const c = fromIdentity('calm-corporate');
+    c.selections.kpi = { template: t.id };
+    const id = resolve.resolve(c, FROZEN);
+    assert.deepEqual(Object.keys(id.extensions.components), ['button', 'card', 'input', 'alert', 'kpi'], t.id);
+    assert.equal(id.extensions.components.kpi, t.id);
+  }
+});
+
+test('charts: older choices (none of the three) take the defaults, filled automatically, and gain nothing', () => {
+  for (const ready of ['calm-corporate', 'warm-friendly', 'government']) {
+    const c = withoutCharts(ready);
+    const id = resolve.resolve(c, FROZEN);
+    assert.equal(validate.check('identity', id).valid, true, ready);
+    assert.deepEqual(id.autoFilled, CHART_ELEMENTS, ready);
+    assert.deepEqual(
+      CHART_ELEMENTS.map((e) => id.selections[e]),
+      [{ template: 'chart-brand' }, { template: 'charts-clean' }, { template: 'kpi-plain' }],
+      ready
+    );
+    assert.equal('chart' in id.extensions, false, ready);
+    assert.equal('kpi' in id.extensions.components, false, ready);
+    // The same identity as choosing them, apart from the charts and the automatic list.
+    const chosen = resolve.resolve(fromIdentity(ready), FROZEN);
+    assert.ok(chosen.extensions.chart.colors && chosen.extensions.chart.style, ready);
+    assert.ok(chosen.extensions.components.kpi, ready);
+    const expected = JSON.parse(JSON.stringify(chosen.extensions));
+    delete expected.chart;
+    delete expected.components.kpi;
+    assert.equal(JSON.stringify(id.extensions), JSON.stringify(expected), ready);
+    assert.equal(JSON.stringify(id.tokens), JSON.stringify(chosen.tokens), ready);
+    // Its files are those of the identity made before, byte for byte, apart from the selections and the list.
+    const now = bundle.build(id).files;
+    const old = JSON.parse(JSON.stringify(id));
+    for (const e of CHART_ELEMENTS) delete old.selections[e];
+    old.autoFilled = [];
+    const before = bundle.build(old).files;
+    for (const f of ['tokens.css', 'theme.css', 'style-guide.html']) assert.equal(now[f], before[f], `${ready} ${f}`);
+  }
+  // Each one on its own: only what is chosen is written.
+  const c = withoutCharts('calm-corporate');
+  c.selections.charts = { template: 'charts-soft' };
+  const id = resolve.resolve(c, FROZEN);
+  assert.deepEqual(Object.keys(id.extensions.chart), ['style']);
+  assert.deepEqual(id.autoFilled, ['chart-colors', 'kpi']);
+  // A key that is there but names nothing is still an error, and so is a template of another element.
+  const d = fromIdentity('calm-corporate');
+  d.selections.kpi = { template: undefined };
+  refused(() => resolve.resolve(d, FROZEN), /kpi: no template chosen/);
+  d.selections.kpi = { template: 'charts-clean' };
+  refused(() => resolve.resolve(d, FROZEN), /kpi: "charts-clean" is a charts template/);
+});
+
+test('chart colors: a template whose seeds cannot be read is refused', () => {
+  const data = JSON.parse(JSON.stringify(DATA));
+  const t = data.templates['chart-colors'].find((x) => x.id === 'chart-calm');
+  delete t.tokens.chart.diverging.mid;
+  t.extras = { derive: 'primary' };
+  const c = fromIdentity('calm-corporate');
+  c.selections['chart-colors'] = { template: 'chart-calm' };
+  refused(() => resolve.resolve(c, deepFreeze(data)), /diverging\.mid .*extras\.derive|extras\.derive|diverging\.mid/);
+  const read = resolve.chartSpec(t);
+  assert.deepEqual(read.problems, [
+    'chart-colors: the template has no diverging.mid color (#rrggbb)',
+    'chart-colors: extras.derive must be "brand" (or left out)'
+  ]);
 });

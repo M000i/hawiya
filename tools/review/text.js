@@ -40,6 +40,17 @@
         'الأرقام: {numerals} · التقويم: {calendar} · العملة: {currency} · الجوال: {phone} · العنوان: {address}',
       accountInfo: 'التخطيط: {layout} · الدخول: {method} · عبر: {providers} · إنشاء الحساب: {signup}',
       accountNone: 'لا شيء',
+      chartColorsInfo: 'السلاسل: {series} · التدرج: {start} ← {end} · التباعد: {low} / {mid} / {high}',
+      chartColorsBrand: 'السلسلة الأولى والتدرج من اللون الأساسي للهوية (تتغير مع كل هوية).',
+      chartsInfo:
+        'الأعمدة: {bars} · الخط: {lines}، {weight} · تحت الخط: {area} · الشبكة: {grid} · القيم: {labels} · الأرقام: {numbers} · التغيّر: {delta} · مباشر: {live}',
+      // The number cards sample: a rise and a fall.
+      'kpi.label': 'الإيرادات',
+      'kpi.value': '١٬٢٥٠٬٠٠٠',
+      'kpi.delta': '▲ ١٢٫٤٪',
+      'kpi.name': 'المرتجعات',
+      'kpi.amount': '٣٤٢',
+      'kpi.change': '▼ ٣٫١٪',
       // The sample a form fields or alerts template is drawn with, in each state's language.
       'sample.label': 'الاسم',
       'sample.value': 'سارة أحمد',
@@ -101,7 +112,10 @@
       'element.inputs': 'حقول الإدخال',
       'element.alerts': 'التنبيهات',
       'element.locale': 'الأرقام والتاريخ والعملة',
-      'element.account': 'شاشات الحساب'
+      'element.account': 'شاشات الحساب',
+      'element.chart-colors': 'ألوان الرسوم البيانية',
+      'element.charts': 'أسلوب الرسوم والأرقام',
+      'element.kpi': 'بطاقات الأرقام'
     },
     en: {
       title: 'Hawiya library review',
@@ -137,6 +151,17 @@
         'Numerals: {numerals} · Calendar: {calendar} · Currency: {currency} · Phone: {phone} · Address: {address}',
       accountInfo: 'Layout: {layout} · Sign-in: {method} · With: {providers} · Sign-up: {signup}',
       accountNone: 'none',
+      chartColorsInfo: 'Series: {series} · Sequential: {start} → {end} · Diverging: {low} / {mid} / {high}',
+      chartColorsBrand:
+        "The first series and the sequential scale come from the identity's primary color (they change with each identity).",
+      chartsInfo:
+        'Bars: {bars} · Line: {lines}, {weight} · Under the line: {area} · Grid: {grid} · Values: {labels} · Numbers: {numbers} · Change: {delta} · Live: {live}',
+      'kpi.label': 'Revenue',
+      'kpi.value': '1,250,000',
+      'kpi.delta': '▲ 12.4%',
+      'kpi.name': 'Returns',
+      'kpi.amount': '342',
+      'kpi.change': '▼ 3.1%',
       'sample.label': 'Name',
       'sample.value': 'Sara Ahmed',
       'sample.choose': 'City',
@@ -198,7 +223,10 @@
       'element.inputs': 'Form fields',
       'element.alerts': 'Alerts',
       'element.locale': 'Numbers, dates and currency',
-      'element.account': 'Account screens'
+      'element.account': 'Account screens',
+      'element.chart-colors': 'Chart colors',
+      'element.charts': 'Chart and number style',
+      'element.kpi': 'Number cards'
     }
   };
 })();

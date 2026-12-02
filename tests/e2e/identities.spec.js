@@ -23,7 +23,10 @@ const ELEMENTS = [
   'inputs',
   'alerts',
   'locale',
-  'account'
+  'account',
+  'chart-colors',
+  'charts',
+  'kpi'
 ];
 
 function watchErrors(page) {

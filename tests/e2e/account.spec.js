@@ -245,7 +245,7 @@ test('a draft and saved identities from before the element reopen unchanged, and
   expect(id.extensions).toEqual(old.extensions);
   expect(id.tokens).toEqual(old.tokens);
   expect('account' in (await choices(page)).selections).toBe(false);
-  expect(id.autoFilled).toEqual([...old.autoFilled, 'account']);
+  expect(id.autoFilled).toEqual([...old.autoFilled, 'account', 'chart-colors', 'charts', 'kpi']);
   // Its export has no account screens section.
   expect(await page.evaluate(() => window.Hawiya.generate.designMd(window.Hawiya.state.identity()))).not.toContain(
     'Account screens'

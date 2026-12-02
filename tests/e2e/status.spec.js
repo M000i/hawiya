@@ -134,9 +134,20 @@ test('a draft and saved identities from before the status element still open, wi
   expect(c.selections.status).toEqual({ template: 'status-classic' });
   const id = await identity(page);
   expect(id.tokens).toEqual(old.tokens);
-  // (motion, inputs, alerts, locale and account too: that draft is from before those elements as well; its level
+  // (motion, inputs, alerts, locale, account and the charts too: that draft is from before those elements as well; its level
   // stays: motion.spec.js; its numerals and calendar stay: locale.spec.js)
-  expect(id.autoFilled).toEqual([...old.autoFilled, 'status', 'motion', 'inputs', 'alerts', 'locale', 'account']);
+  expect(id.autoFilled).toEqual([
+    ...old.autoFilled,
+    'status',
+    'motion',
+    'inputs',
+    'alerts',
+    'locale',
+    'account',
+    'chart-colors',
+    'charts',
+    'kpi'
+  ]);
   // Filled automatically: the status entry carries the mark, and is not counted as chosen.
   await expect(page.locator('[data-element="status"] [data-auto-filled]')).toHaveCount(1);
   expect(await page.evaluate(() => window.Hawiya.state.chosen())).not.toContain('status');

@@ -9,7 +9,8 @@
  * template's own is dropped. The "ready identity" entry shows the ready identity cards.
  * Specific galleries (colors, fonts, icons, buttons, cards, modes, direction) are filled in tasks 2.10 to 2.13;
  * status colors in elements/status.js; motion in elements/motion.js; inputs and alerts in elements/components.js;
- * numbers, dates and currency in elements/locale.js; account screens in elements/account.js.
+ * numbers, dates and currency in elements/locale.js; account screens in elements/account.js; chart colors, chart and
+ * number style and number cards in elements/charts.js.
  */
 (function () {
   'use strict';
@@ -35,7 +36,10 @@
     { id: 'inputs', key: 'element.inputs' },
     { id: 'alerts', key: 'element.alerts' },
     { id: 'locale', key: 'element.locale' },
-    { id: 'account', key: 'element.account' }
+    { id: 'account', key: 'element.account' },
+    { id: 'chart-colors', key: 'element.chartColors' },
+    { id: 'charts', key: 'element.charts' },
+    { id: 'kpi', key: 'element.kpi' }
   ];
 
   var els = {};

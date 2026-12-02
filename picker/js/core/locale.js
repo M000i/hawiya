@@ -27,6 +27,9 @@
  *                                   written: «RRRD2929»), full = building number and street, district, city with
  *                                   the postal code and the additional number → { short: boolean, lines, text }
  *   SAMPLE                        the gallery's samples: a number, a price, a day, a phone number, an address
+ *   compact(n, lang, numerals, numbers [, opts])   a chart number: numbers "compact" (1.25M, «١٫٢٥ مليون») or "full"
+ *   delta(pct, lang, numerals, style)    a change in percent as the chart style writes it (▲ 12% / +12%), with the
+ *                                   words a screen reader says; words(lang): up, down, flat, live
  *   intlLocale(lang, numerals, calendar)   the Intl locale string ("ar-u-nu-arab-ca-islamic-umalqura"); "both" gives
  *                                   the Hijri one (the first of the two dates)
  *
@@ -324,6 +327,59 @@
     );
   }
 
+  /* ---------- chart numbers (add-ons batch 4, the chart and number style) ---------- */
+
+  // The words of a change and of the live marker, in each language (said by a screen reader, or shown).
+  var WORDS = {
+    ar: { up: 'ارتفاع', down: 'انخفاض', flat: 'بلا تغيير', live: 'مباشر' },
+    en: { up: 'up', down: 'down', flat: 'no change', live: 'Live' }
+  };
+  var ARROWS = { up: '\u25b2', down: '\u25bc', flat: '' };
+  var NUMBERS = ['full', 'compact'];
+  var DELTAS = ['arrow-color', 'color', 'text'];
+
+  function words(lang) {
+    return WORDS[langOf(lang)];
+  }
+
+  // A number as the chart and number style writes it: compact (1.25M, «١٫٢٥ مليون», Intl notation "compact", up to two
+  // decimals) or full (1,250,000), in the identity's digits; opts go to Intl.NumberFormat.
+  function compact(n, lang, numerals, numbers, opts) {
+    var o = {};
+    if (numbers === 'compact') {
+      o.notation = 'compact';
+      o.maximumFractionDigits = 2;
+    }
+    Object.keys(opts || {}).forEach(function (k) {
+      o[k] = opts[k];
+    });
+    return number(n, lang, numerals, o);
+  }
+
+  /* A change in percent (12.5 = +12.5%) as the chart and number style writes it:
+       arrow-color  ▲ 12.5%  (the arrow and the status color: green up, red down)
+       color        +12.5%   (the status color, a sign, no arrow)
+       text         +12.5%   (a sign, in the text color)
+     → { dir: 'up' | 'down' | 'flat', arrow: '▲' | '▼' | '', text, colored: boolean, label } where label is what a
+     screen reader says («ارتفاع ١٢٫٥٪», "up 12.5%"), so the meaning never rests on the color or the arrow alone. */
+  function delta(pct, lang, numerals, style) {
+    var kind = DELTAS.indexOf(style) === -1 ? 'arrow-color' : style;
+    var v = typeof pct === 'number' && isFinite(pct) ? pct : 0;
+    var dir = v > 0 ? 'up' : v < 0 ? 'down' : 'flat';
+    var size = number(Math.abs(v) / 100, lang, numerals, { style: 'percent', maximumFractionDigits: 1 });
+    var signed =
+      kind === 'arrow-color'
+        ? size
+        : number(v / 100, lang, numerals, { style: 'percent', maximumFractionDigits: 1, signDisplay: 'exceptZero' });
+    return {
+      dir: dir,
+      arrow: kind === 'arrow-color' ? ARROWS[dir] : '',
+      text: signed,
+      colored: kind !== 'text' && dir !== 'flat',
+      label: words(lang)[dir] + ' ' + size
+    };
+  }
+
   // The fixed sample day in an identity's calendar (the description and DESIGN.md show it; never today).
   function sampleDate(lang, numerals, calendar) {
     return date(new Date(SAMPLE.date), lang, numerals, calendar, { dateStyle: 'long', timeZone: 'UTC' });
@@ -349,6 +405,11 @@
     moneyNode: moneyNode,
     phoneNode: phoneNode,
     addressNode: addressNode,
-    riyalSvgText: riyalSvgText
+    riyalSvgText: riyalSvgText,
+    NUMBERS: NUMBERS.slice(),
+    DELTAS: DELTAS.slice(),
+    words: words,
+    compact: compact,
+    delta: delta
   };
 });

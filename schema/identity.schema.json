@@ -332,6 +332,10 @@
             "alert": {
               "description": "The alerts template (add-ons batch 1). Optional: identities made before it have none.",
               "$ref": "#/$defs/id"
+            },
+            "kpi": {
+              "description": "The number cards template (add-ons batch 4). Optional: written only when a number cards template is chosen; identities made before it have none.",
+              "$ref": "#/$defs/id"
             }
           }
         },
@@ -483,6 +487,113 @@
                 "short",
                 "full"
               ]
+            }
+          }
+        },
+        "chart": {
+          "description": "Optional (add-ons batch 4, written by the picker only for what was chosen): charts. colors = the chart colors of each mode (chart colors template: 8 categorical colors in a fixed order, 5 sequential steps from low to high values, and the diverging low, mid and high), each mark color 3:1 against the background and surface of its mode; style = how charts and numbers are drawn (chart and number style template).",
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "colors": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "light",
+                "dark"
+              ],
+              "properties": {
+                "light": {
+                  "$ref": "#/$defs/chartSet"
+                },
+                "dark": {
+                  "$ref": "#/$defs/chartSet"
+                }
+              }
+            },
+            "style": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "bars",
+                "lines",
+                "weight",
+                "area",
+                "grid",
+                "labels",
+                "numbers",
+                "delta",
+                "live"
+              ],
+              "properties": {
+                "bars": {
+                  "description": "square, or rounded at the value end",
+                  "enum": [
+                    "square",
+                    "rounded"
+                  ]
+                },
+                "lines": {
+                  "description": "straight segments, or a smooth curve",
+                  "enum": [
+                    "straight",
+                    "smooth"
+                  ]
+                },
+                "weight": {
+                  "description": "line and mark weight: thin (2px lines) or bold (3px)",
+                  "enum": [
+                    "thin",
+                    "bold"
+                  ]
+                },
+                "area": {
+                  "description": "none, or a soft fill under lines",
+                  "enum": [
+                    "none",
+                    "soft"
+                  ]
+                },
+                "grid": {
+                  "description": "none, light (horizontal hairlines) or full (both directions)",
+                  "enum": [
+                    "none",
+                    "light",
+                    "full"
+                  ]
+                },
+                "labels": {
+                  "description": "axis (values read from the axis and tooltips) or direct (values written on bars and line ends)",
+                  "enum": [
+                    "axis",
+                    "direct"
+                  ]
+                },
+                "numbers": {
+                  "description": "full (1,250,000) or compact (1.25M; in Arabic with the identity digits)",
+                  "enum": [
+                    "full",
+                    "compact"
+                  ]
+                },
+                "delta": {
+                  "description": "arrow-color (an arrow and the status color), color (the status color, no arrow) or text (+12%, in the text color)",
+                  "enum": [
+                    "arrow-color",
+                    "color",
+                    "text"
+                  ]
+                },
+                "live": {
+                  "description": "the live marker: dot, pulse (a dot that pulses, still under reduced motion) or badge",
+                  "enum": [
+                    "dot",
+                    "pulse",
+                    "badge"
+                  ]
+                }
+              }
             }
           }
         },
@@ -648,6 +759,45 @@
         }
       }
     },
+    "chartSet": {
+      "description": "The chart colors of one mode (add-ons batch 4).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "categorical",
+        "sequential",
+        "diverging"
+      ],
+      "properties": {
+        "categorical": {
+          "description": "8 series colors in their fixed order (assigned in order, never cycled).",
+          "type": "array",
+          "minItems": 8,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/hex"
+          }
+        },
+        "sequential": {
+          "description": "5 steps from the lowest value to the highest (light to dark in light mode, dark to light in dark mode).",
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "$ref": "#/$defs/hex"
+          }
+        },
+        "diverging": {
+          "description": "low, mid (a near-page neutral) and high.",
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/hex"
+          }
+        }
+      }
+    },
     "fontRef": {
       "description": "One font role. Bilingual pairs set both arabic and latin (R-043); which ones the project language needs is a rule checked by the rules engine (R-026).",
       "type": "object",
@@ -746,7 +896,10 @@
         "inputs",
         "alerts",
         "locale",
-        "account"
+        "account",
+        "chart-colors",
+        "charts",
+        "kpi"
       ]
     },
     "motionDuration": {

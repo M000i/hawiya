@@ -1560,6 +1560,74 @@
     border: var(--pk-border-hairline) solid var(--pk-color-border);
   }
 
+  /* Charts (elements/charts.js): chart colors cards show the eight series as this identity draws them; the chart
+     style cards a small drawing of bars and a line in the tool's own colors; number cards the real recipe. The live
+     samples under the choices are the identity's own colors and recipes, in a shadow root. */
+  #g-panel-chart-colors .g-cards,
+  #g-panel-charts .g-cards {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
+  }
+
+  #g-panel-kpi .g-cards {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  }
+
+  .cg-dots {
+    flex-wrap: wrap;
+    min-block-size: var(--pk-size-dot-md);
+  }
+
+  .c-ramp[data-chart-kind='categorical'] .c-steps {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  .c-ramp[data-chart-kind='sequential'] .c-steps {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .c-ramp[data-chart-kind='diverging'] .c-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .cg-sample {
+    max-inline-size: 640px;
+    border: var(--pk-border-hairline) solid var(--pk-color-border);
+  }
+
+  .cs-mini {
+    inline-size: 100%;
+    block-size: calc(var(--pk-size-sample) * 1.5);
+    padding: var(--pk-space-1);
+    border-radius: var(--pk-radius-sm);
+    background: var(--pk-color-surface-sunken);
+  }
+
+  .cs-svg {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .cs-svg .cg-grid {
+    stroke: var(--pk-color-border);
+    stroke-width: 1;
+  }
+
+  .cs-bar {
+    fill: var(--pk-color-control-border);
+  }
+
+  .cs-line {
+    fill: none;
+    stroke: var(--pk-color-primary);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .cs-area {
+    fill: var(--pk-color-primary);
+    fill-opacity: 0.12;
+  }
+
   /* Blocking and warning messages (rules-ui.js): stay in view while the galleries scroll. */
   .rules {
     display: grid;

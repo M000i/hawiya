@@ -9,8 +9,8 @@
  *   choices = {
  *     name: string,                                    the identity's display name
  *     selections: { <element>: { template: id, overrides?: { key: value } } }   every element; an add-on element
- *                                                      (DEFAULTS: status, motion, inputs, alerts, locale, account) may
- *                                                      be left out
+ *                                                      (DEFAULTS: status, motion, inputs, alerts, locale, account,
+ *                                                      chart-colors, charts, kpi) may be left out
  *     project?: { type?: 'web-app' | ..., contrast?: 'AA' | 'AAA' },            defaults web-app, AA
  *                                                      (mobile-app, desktop-app, browser-extension: owner's request, 2026-11-30)
  *     motion?: 'none' | 'subtle' | 'medium' | 'strong',                        the level, as written before the
@@ -34,6 +34,9 @@
  *   account     layout (card|split|plain|phone|steps), method (password|otp|link), signup (short|full),
  *               providers ("google,apple": google, apple and nafath, each once, comma-separated, "" for none;
  *               written in that order; an adjustment holds one plain value, so the list is a text)
+ *   charts      bars (square|rounded), lines (straight|smooth), weight (thin|bold), area (none|soft),
+ *               grid (none|light|full), labels (axis|direct), numbers (full|compact), delta (arrow-color|color|text),
+ *               live (dot|pulse|badge)
  *
  * Add-on elements (added after the first eleven) have a default template (DEFAULTS). An add-on whose key is absent
  * from the selections gets it, is written into the identity's selections and is added to autoFilled, so choices and
@@ -67,6 +70,14 @@
  * (tokens.account.layout, method, signup and extras.providers), each adjustable, become the optional
  * extensions.account. Choices without selections.account (made before the element) take the default template,
  * filled automatically, and gain no extensions.account, so their exports stay byte for byte.
+ *
+ * Charts (add-ons batch 4, «لوحات المعلومات»): three elements. Chart colors (curated): the template's seeds
+ * (tokens.chart, extras.derive "brand" to start from the primary) go to modes.chart, which derives each mode's
+ * categorical, sequential and diverging colors → extensions.chart.colors. Chart and number style (a setting): nine
+ * parts (tokens.charts: bars, lines, weight, area, grid, labels, numbers, delta, live), each adjustable →
+ * extensions.chart.style. Number cards (composite): the template id → extensions.components.kpi. Choices that do not
+ * name one of them (made before it) take its default template, filled automatically, and gain nothing in their
+ * files, so their exports stay byte for byte.
  *
  * The language and direction come from the direction template; colors are derived by modes.derive (both
  * modes, text at the project's contrast level); the type scale by scale.generate. The result is checked with the identity checker before it
@@ -104,7 +115,10 @@
     'inputs',
     'alerts',
     'locale',
-    'account'
+    'account',
+    'chart-colors',
+    'charts',
+    'kpi'
   ];
   // The default template of each add-on element, used when the choices do not name the element at all.
   var DEFAULTS = {
@@ -113,7 +127,10 @@
     inputs: 'input-outline',
     alerts: 'alert-edge',
     locale: 'locale-sa-modern',
-    account: 'account-card'
+    account: 'account-card',
+    'chart-colors': 'chart-brand',
+    charts: 'charts-clean',
+    kpi: 'kpi-plain'
   };
   // The locale element's parts (add-ons batch 2) and their values; numerals and calendar were the direction's.
   var LOCALE = {
@@ -131,6 +148,19 @@
     signup: ['short', 'full']
   };
   var PROVIDERS = ['google', 'apple', 'nafath'];
+  // The chart and number style element's parts (add-ons batch 4) and their values (first = the listing order).
+  var CHARTS = {
+    bars: ['square', 'rounded'],
+    lines: ['straight', 'smooth'],
+    weight: ['thin', 'bold'],
+    area: ['none', 'soft'],
+    grid: ['none', 'light', 'full'],
+    labels: ['axis', 'direct'],
+    numbers: ['full', 'compact'],
+    delta: ['arrow-color', 'color', 'text'],
+    live: ['dot', 'pulse', 'badge']
+  };
+  var CHART_PARTS = ['bars', 'lines', 'weight', 'area', 'grid', 'labels', 'numbers', 'delta', 'live'];
   var STATUS = ['success', 'warning', 'danger', 'info'];
   var GENERIC = ['system-ui', 'sans-serif', 'serif', 'monospace', 'ui-sans-serif', 'ui-serif', 'ui-monospace'];
   var FONT_KEYS = ['arabic', 'latin', 'numeralsFont', 'headingArabic', 'headingLatin']; // a fonts template's families
@@ -243,7 +273,14 @@
       method: [oneOf(ACCOUNT.method), 'password, otp or link'],
       providers: [providerText, 'google, apple and nafath, each once, separated by commas ("" for none)'],
       signup: [oneOf(ACCOUNT.signup), 'short or full']
-    }
+    },
+    charts: (function () {
+      var out = {};
+      CHART_PARTS.forEach(function (p) {
+        out[p] = [oneOf(CHARTS[p]), CHARTS[p].join(', ')];
+      });
+      return out;
+    })()
   };
 
   /* ---------- reading template values (DTCG) ---------- */
@@ -506,6 +543,52 @@
     return out;
   }
 
+  /* A chart colors template's seeds (tokens.chart: categorical "1".."8", sequential start / end, diverging low / mid /
+     high, each a #rrggbb color; extras.derive "brand" or nothing) as modes.chart takes them; a missing or unreadable
+     seed is a problem. */
+  function chartSpec(t, problems) {
+    var c = (t && t.tokens && t.tokens.chart) || {};
+    var seed = function (group, key) {
+      var g = c[group];
+      var v = g && g[key] && g[key].$value && hexValue(g[key].$value.hex);
+      if (!v) problems.push('chart-colors: the template has no ' + group + '.' + key + ' color (#rrggbb)');
+      return v;
+    };
+    var spec = { categorical: [], sequential: {}, diverging: {} };
+    for (var i = 1; i <= 8; i++) spec.categorical.push(seed('categorical', String(i)));
+    var extra = c.categorical
+      ? Object.keys(c.categorical).filter(function (k) {
+          return !/^[1-8]$/.test(k);
+        })
+      : [];
+    if (extra.length)
+      problems.push('chart-colors: the categorical colors are "1" to "8" (not ' + extra.join(', ') + ')');
+    spec.sequential.start = seed('sequential', 'start');
+    spec.sequential.end = seed('sequential', 'end');
+    spec.diverging.low = seed('diverging', 'low');
+    spec.diverging.mid = seed('diverging', 'mid');
+    spec.diverging.high = seed('diverging', 'high');
+    var derive = t && t.extras ? t.extras.derive : undefined;
+    if (derive !== undefined && derive !== 'brand')
+      problems.push('chart-colors: extras.derive must be "brand" (or left out)');
+    if (derive === 'brand') spec.derive = 'brand';
+    return spec;
+  }
+
+  // A chart and number style template's nine parts (each adjusted or the template's own); a value the identity cannot
+  // hold is refused.
+  function chartStyle(t, ov, problems) {
+    var a = (t && t.tokens && t.tokens.charts) || {};
+    var out = {};
+    CHART_PARTS.forEach(function (p) {
+      var v = hasOwn(ov, p) ? ov[p] : a[p] && typeof a[p] === 'object' ? a[p].$value : undefined;
+      if (CHARTS[p].indexOf(v) === -1)
+        problems.push('charts: the template has no ' + p + ' (tokens.charts.' + p + ': ' + CHARTS[p].join(', ') + ')');
+      else out[p] = v;
+    });
+    return out;
+  }
+
   // The choices' list, plus the add-ons that took their default (each once, in element order).
   function autoFilled(given, defaulted) {
     if (given !== undefined && !Array.isArray(given)) return given; // the identity checker names it
@@ -599,6 +682,8 @@
     var defaulted = [];
     var localeLegacy = false;
     var accountLegacy = false;
+    // Charts (add-ons batch 4): an element the choices do not name gains nothing in the identity's files.
+    var chartLegacy = {};
     ELEMENTS.forEach(function (element) {
       var s = sel[element];
       // An add-on the choices do not name at all (made before it existed): its default, filled automatically.
@@ -618,6 +703,7 @@
         }
         // Account screens: the default, with no extensions.account (an identity made before the element).
         if (element === 'account') accountLegacy = true;
+        if (element === 'chart-colors' || element === 'charts' || element === 'kpi') chartLegacy[element] = true;
         defaulted.push(element);
       }
       if (!s || typeof s !== 'object' || typeof s.template !== 'string') {
@@ -649,6 +735,12 @@
       if (secondary) deriveOpts.secondary = secondary;
       var d = modes.derive(primary, deriveOpts);
       colorTokens = { light: d.light, dark: d.dark, ramps: d.ramps };
+    }
+    // Chart colors: each mode's, from the template's seeds (and the primary, for "brand"), only when chosen.
+    var chartColors = null;
+    if (!chartLegacy['chart-colors']) {
+      var spec = chartSpec(T['chart-colors'], problems);
+      if (colorTokens && !problems.length) chartColors = modes.chart(spec, colorTokens);
     }
 
     var fonts = fontRoles(T.fonts, O.fonts, problems);
@@ -732,6 +824,8 @@
 
     // Account screens: only for a chosen account template (older choices gain nothing).
     var account = accountLegacy ? null : accountParts(T.account, O.account, problems);
+    // Chart and number style: only for a chosen template.
+    var style = chartLegacy.charts ? null : chartStyle(T.charts, O.charts, problems);
 
     var identity = {
       schemaVersion: 1,
@@ -772,9 +866,17 @@
           : choices.leaveToAI
     };
     if (problems.length) throw ResolveError(problems);
+    // Number cards: only for a chosen template (after the alerts, the schema's order).
+    if (!chartLegacy.kpi) identity.extensions.components.kpi = T.kpi.id;
     // The three new parts sit after the calendar (the identity schema's order), only for a chosen locale; the account
-    // screens after them, only for a chosen account template.
-    if (loc || account) {
+    // screens after them, only for a chosen account template; then the charts, only for what was chosen.
+    var chart = null;
+    if (chartColors || style) {
+      chart = {};
+      if (chartColors) chart.colors = chartColors;
+      if (style) chart.style = style;
+    }
+    if (loc || account || chart) {
       var ext = identity.extensions;
       var rtl = ext.rtl;
       delete ext.rtl;
@@ -784,6 +886,7 @@
         ext.address = loc.address;
       }
       if (account) ext.account = account;
+      if (chart) ext.chart = chart;
       ext.rtl = rtl;
     }
 
@@ -814,6 +917,14 @@
     OVERRIDES: Object.keys(OVERRIDES),
     LOCALE: JSON.parse(JSON.stringify(LOCALE)),
     ACCOUNT: JSON.parse(JSON.stringify(ACCOUNT)),
+    CHARTS: JSON.parse(JSON.stringify(CHARTS)),
+    CHART_PARTS: CHART_PARTS.slice(),
+    // A chart colors template's seeds as modes.chart takes them, and what keeps them from being read.
+    chartSpec: function (template) {
+      var problems = [];
+      var spec = chartSpec(template || {}, problems);
+      return { spec: spec, problems: problems };
+    },
     PROVIDERS: PROVIDERS.slice(),
     // A list of sign-in providers as the identity holds it (known ones, each once, in PROVIDERS' order), or undefined.
     providerList: providerList,

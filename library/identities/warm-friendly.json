@@ -39,6 +39,9 @@
     "inputs": "input-soft",
     "alerts": "alert-floating",
     "locale": "locale-sa-modern",
-    "account": "account-card"
+    "account": "account-card",
+    "chart-colors": "chart-brand",
+    "charts": "charts-soft",
+    "kpi": "kpi-soft"
   }
 }

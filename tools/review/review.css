@@ -268,6 +268,21 @@ body {
     background: CanvasText;
   }
 }
+/* Chart colors: each template's eight series seeds as chips (set by review.js from the template's own colors). */
+.r-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pk-space-1);
+}
+
+.r-chip {
+  display: block;
+  inline-size: var(--pk-size-dot-md);
+  block-size: var(--pk-size-dot-md);
+  border-radius: var(--pk-radius-full);
+  box-shadow: 0 0 0 var(--pk-border-hairline) var(--pk-color-control-border);
+}
+
 .r-extra {
   display: flex;
   flex-wrap: wrap;

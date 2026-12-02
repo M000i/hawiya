@@ -20685,5 +20685,2117 @@
         "reviewedAt": "2026-12-01"
       }
     }
+  ],
+  "chart-colors": [
+    {
+      "id": "chart-brand",
+      "element": "chart-colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0645\u0646 \u0644\u0648\u0646 \u0647\u0648\u064a\u062a\u0643",
+        "en": "From your brand"
+      },
+      "tags": [
+        "corporate",
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "chart": {
+          "categorical": {
+            "1": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.1647,
+                  0.4706,
+                  0.8392
+                ],
+                "hex": "#2a78d6"
+              }
+            },
+            "2": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.9216,
+                  0.4078,
+                  0.2039
+                ],
+                "hex": "#eb6834"
+              }
+            },
+            "3": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.1059,
+                  0.6863,
+                  0.4784
+                ],
+                "hex": "#1baf7a"
+              }
+            },
+            "4": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.9294,
+                  0.6314,
+                  0
+                ],
+                "hex": "#eda100"
+              }
+            },
+            "5": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.9098,
+                  0.4824,
+                  0.6431
+                ],
+                "hex": "#e87ba4"
+              }
+            },
+            "6": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0,
+                  0.5137,
+                  0
+                ],
+                "hex": "#008300"
+              }
+            },
+            "7": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.3843,
+                  0.3137,
+                  0.8392
+                ],
+                "hex": "#6250d6"
+              }
+            },
+            "8": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.8902,
+                  0.2863,
+                  0.2824
+                ],
+                "hex": "#e34948"
+              }
+            }
+          },
+          "sequential": {
+            "start": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.8039,
+                  0.8863,
+                  0.9843
+                ],
+                "hex": "#cde2fb"
+              }
+            },
+            "end": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.0627,
+                  0.2588,
+                  0.5059
+                ],
+                "hex": "#104281"
+              }
+            }
+          },
+          "diverging": {
+            "low": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.1647,
+                  0.4706,
+                  0.8392
+                ],
+                "hex": "#2a78d6"
+              }
+            },
+            "mid": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.6588,
+                  0.6549,
+                  0.6353
+                ],
+                "hex": "#a8a7a2"
+              }
+            },
+            "high": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.8902,
+                  0.2863,
+                  0.2824
+                ],
+                "hex": "#e34948"
+              }
+            }
+          }
+        }
+      },
+      "extras": {
+        "derive": "brand",
+        "palette": "The identity's primary color first, in place of the seed nearest its hue; the other seven follow in the order that keeps neighbours apart for color-blind readers. Seeds: the reference palette of the data-visualization method Hawiya follows (blue, orange, aqua, yellow, magenta, green, violet, red); its sequential hue is the primary's."
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-02"
+      }
+    },
+    {
+      "id": "chart-okabe-ito",
+      "element": "chart-colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0623\u0648\u0643\u0627\u0628\u064a \u0648\u0625\u064a\u062a\u0648 (\u0622\u0645\u0646\u0629 \u0644\u0639\u0645\u0649 \u0627\u0644\u0623\u0644\u0648\u0627\u0646)",
+        "en": "Okabe\u2013Ito (color-blind safe)"
+      },
+      "tags": [
+        "editorial",
+        "corporate"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0,
+        "intensity": 0.6
+      },
+      "tokens": {
+        "chart": {
+          "categorical": {
+            "1": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0,
+                  0.4471,
+                  0.698
+                ],
+                "hex": "#0072b2"
+              }
+            },
+            "2": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.902,
+                  0.6235,
+                  0
+                ],
+                "hex": "#e69f00"
+              }
+            },
+            "3": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.8,
+                  0.4745,
+                  0.6549
+                ],
+                "hex": "#cc79a7"
+              }
+            },
+            "4": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.8353,
+                  0.3686,
+                  0
+                ],
+                "hex": "#d55e00"
+              }
+            },
+            "5": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.3373,
+                  0.7059,
+                  0.9137
+                ],
+                "hex": "#56b4e9"
+              }
+            },
+            "6": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0,
+                  0.6196,
+                  0.451
+                ],
+                "hex": "#009e73"
+              }
+            },
+            "7": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.4118,
+                  0.2549,
+                  0.6314
+                ],
+                "hex": "#6941a1"
+              }
+            },
+            "8": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.9412,
+                  0.8941,
+                  0.2588
+                ],
+                "hex": "#f0e442"
+              }
+            }
+          },
+          "sequential": {
+            "start": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.8392,
+                  0.9255,
+                  0.9804
+                ],
+                "hex": "#d6ecfa"
+              }
+            },
+            "end": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0,
+                  0.4471,
+                  0.698
+                ],
+                "hex": "#0072b2"
+              }
+            }
+          },
+          "diverging": {
+            "low": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0,
+                  0.4471,
+                  0.698
+                ],
+                "hex": "#0072b2"
+              }
+            },
+            "mid": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.6392,
+                  0.6392,
+                  0.6392
+                ],
+                "hex": "#a3a3a3"
+              }
+            },
+            "high": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.8353,
+                  0.3686,
+                  0
+                ],
+                "hex": "#d55e00"
+              }
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "Okabe & Ito (2008), Color Universal Design: its seven colors (its black is left out: it is not a hue and disappears in dark mode) and an eighth, a violet Hawiya generated (OKLCH 0.47 0.15 300). The order is Hawiya's, chosen for the most distinct neighbours."
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-02"
+      }
+    },
+    {
+      "id": "chart-calm",
+      "element": "chart-colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0647\u0627\u062f\u0626\u0629",
+        "en": "Calm"
+      },
+      "tags": [
+        "soft",
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0,
+        "intensity": 0.3
+      },
+      "tokens": {
+        "chart": {
+          "categorical": {
+            "1": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.2275,
+                  0.4588,
+                  0.6863
+                ],
+                "hex": "#3a75af"
+              }
+            },
+            "2": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.7137,
+                  0.4588,
+                  0.2314
+                ],
+                "hex": "#b6753b"
+              }
+            },
+            "3": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.5843,
+                  0.3451,
+                  0.5647
+                ],
+                "hex": "#955890"
+              }
+            },
+            "4": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.5412,
+                  0.549,
+                  0.2039
+                ],
+                "hex": "#8a8c34"
+              }
+            },
+            "5": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0,
+                  0.5647,
+                  0.6353
+                ],
+                "hex": "#0090a2"
+              }
+            },
+            "6": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.698,
+                  0.3686,
+                  0.349
+                ],
+                "hex": "#b25e59"
+              }
+            },
+            "7": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.4118,
+                  0.3529,
+                  0.6706
+                ],
+                "hex": "#695aab"
+              }
+            },
+            "8": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.0863,
+                  0.5608,
+                  0.4392
+                ],
+                "hex": "#168f70"
+              }
+            }
+          },
+          "sequential": {
+            "start": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.8667,
+                  0.902,
+                  0.9333
+                ],
+                "hex": "#dde6ee"
+              }
+            },
+            "end": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.1843,
+                  0.3725,
+                  0.5412
+                ],
+                "hex": "#2f5f8a"
+              }
+            }
+          },
+          "diverging": {
+            "low": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.2275,
+                  0.4588,
+                  0.6863
+                ],
+                "hex": "#3a75af"
+              }
+            },
+            "mid": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.651,
+                  0.6392,
+                  0.6196
+                ],
+                "hex": "#a6a39e"
+              }
+            },
+            "high": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.698,
+                  0.3686,
+                  0.349
+                ],
+                "hex": "#b25e59"
+              }
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "Generated by Hawiya: eight hues at OKLCH chroma 0.11 to 0.125 (just above the floor where a hue still reads as a color), lightness 0.52 to 0.62, in the order that keeps neighbours apart for color-blind readers."
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-02"
+      }
+    },
+    {
+      "id": "chart-vivid",
+      "element": "chart-colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0632\u0627\u0647\u064a\u0629",
+        "en": "Vivid"
+      },
+      "tags": [
+        "vivid",
+        "playful"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0,
+        "intensity": 0.9
+      },
+      "tokens": {
+        "chart": {
+          "categorical": {
+            "1": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0,
+                  0.4902,
+                  0.949
+                ],
+                "hex": "#007df2"
+              }
+            },
+            "2": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.9294,
+                  0.4824,
+                  0
+                ],
+                "hex": "#ed7b00"
+              }
+            },
+            "3": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.9294,
+                  0.1098,
+                  0.502
+                ],
+                "hex": "#ed1c80"
+              }
+            },
+            "4": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.8471,
+                  0.7098,
+                  0
+                ],
+                "hex": "#d8b500"
+              }
+            },
+            "5": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0,
+                  0.6667,
+                  0.7765
+                ],
+                "hex": "#00aac6"
+              }
+            },
+            "6": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.9333,
+                  0.2118,
+                  0.1843
+                ],
+                "hex": "#ee362f"
+              }
+            },
+            "7": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.502,
+                  0.2784,
+                  0.8824
+                ],
+                "hex": "#8047e1"
+              }
+            },
+            "8": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0,
+                  0.6745,
+                  0.4902
+                ],
+                "hex": "#00ac7d"
+              }
+            }
+          },
+          "sequential": {
+            "start": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.851,
+                  0.9216,
+                  1
+                ],
+                "hex": "#d9ebff"
+              }
+            },
+            "end": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0,
+                  0.3137,
+                  0.6588
+                ],
+                "hex": "#0050a8"
+              }
+            }
+          },
+          "diverging": {
+            "low": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0,
+                  0.4902,
+                  0.949
+                ],
+                "hex": "#007df2"
+              }
+            },
+            "mid": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.6392,
+                  0.6392,
+                  0.6392
+                ],
+                "hex": "#a3a3a3"
+              }
+            },
+            "high": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.9333,
+                  0.2118,
+                  0.1843
+                ],
+                "hex": "#ee362f"
+              }
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "Generated by Hawiya: eight hues at OKLCH chroma 0.13 to 0.24, lightness 0.55 to 0.78, in the order that keeps neighbours apart for color-blind readers."
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-02"
+      }
+    },
+    {
+      "id": "chart-desert",
+      "element": "chart-colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0635\u062d\u0631\u0627\u0648\u064a\u0629",
+        "en": "Desert"
+      },
+      "tags": [
+        "editorial",
+        "luxury"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0,
+        "intensity": 0.55
+      },
+      "tokens": {
+        "chart": {
+          "categorical": {
+            "1": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.7137,
+                  0.3216,
+                  0.1765
+                ],
+                "hex": "#b6522d"
+              }
+            },
+            "2": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.2588,
+                  0.2941,
+                  0.6118
+                ],
+                "hex": "#424b9c"
+              }
+            },
+            "3": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0,
+                  0.5647,
+                  0.4392
+                ],
+                "hex": "#009070"
+              }
+            },
+            "4": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.8157,
+                  0.6431,
+                  0.2275
+                ],
+                "hex": "#d0a43a"
+              }
+            },
+            "5": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.7647,
+                  0.3725,
+                  0.5725
+                ],
+                "hex": "#c35f92"
+              }
+            },
+            "6": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.451,
+                  0.6078,
+                  0.2
+                ],
+                "hex": "#739b33"
+              }
+            },
+            "7": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.3176,
+                  0.6235,
+                  0.8667
+                ],
+                "hex": "#519fdd"
+              }
+            },
+            "8": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.5686,
+                  0.3176,
+                  0
+                ],
+                "hex": "#915100"
+              }
+            }
+          },
+          "sequential": {
+            "start": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.9647,
+                  0.9059,
+                  0.8275
+                ],
+                "hex": "#f6e7d3"
+              }
+            },
+            "end": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.5412,
+                  0.2902,
+                  0.1098
+                ],
+                "hex": "#8a4a1c"
+              }
+            }
+          },
+          "diverging": {
+            "low": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.1843,
+                  0.4275,
+                  0.6902
+                ],
+                "hex": "#2f6db0"
+              }
+            },
+            "mid": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.6588,
+                  0.6353,
+                  0.6039
+                ],
+                "hex": "#a8a29a"
+              }
+            },
+            "high": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.7137,
+                  0.3216,
+                  0.1765
+                ],
+                "hex": "#b6522d"
+              }
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "Generated by Hawiya: terracotta, night indigo, oasis green, sand, rose, palm, sky and date brown (OKLCH chroma 0.12 to 0.14), warm and cool hues taking turns so neighbours stay apart for color-blind readers."
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-02"
+      }
+    },
+    {
+      "id": "chart-red-sea",
+      "element": "chart-colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0627\u0644\u0628\u062d\u0631 \u0627\u0644\u0623\u062d\u0645\u0631",
+        "en": "Red Sea"
+      },
+      "tags": [
+        "vivid",
+        "soft"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0,
+        "intensity": 0.7
+      },
+      "tokens": {
+        "chart": {
+          "categorical": {
+            "1": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.1569,
+                  0.3882,
+                  0.6706
+                ],
+                "hex": "#2863ab"
+              }
+            },
+            "2": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.7255,
+                  0.349,
+                  0.1373
+                ],
+                "hex": "#b95923"
+              }
+            },
+            "3": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.4824,
+                  0.2824,
+                  0.6196
+                ],
+                "hex": "#7b489e"
+              }
+            },
+            "4": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.8275,
+                  0.6863,
+                  0.3647
+                ],
+                "hex": "#d3af5d"
+              }
+            },
+            "5": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.0039,
+                  0.6118,
+                  0.6902
+                ],
+                "hex": "#019cb0"
+              }
+            },
+            "6": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.9569,
+                  0.5176,
+                  0.4667
+                ],
+                "hex": "#f48477"
+              }
+            },
+            "7": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.3529,
+                  0.6588,
+                  0.8314
+                ],
+                "hex": "#5aa8d4"
+              }
+            },
+            "8": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.3647,
+                  0.5647,
+                  0.2706
+                ],
+                "hex": "#5d9045"
+              }
+            }
+          },
+          "sequential": {
+            "start": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.8627,
+                  0.9451,
+                  0.9529
+                ],
+                "hex": "#dcf1f3"
+              }
+            },
+            "end": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.0431,
+                  0.3608,
+                  0.4
+                ],
+                "hex": "#0b5c66"
+              }
+            }
+          },
+          "diverging": {
+            "low": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.1569,
+                  0.3882,
+                  0.6706
+                ],
+                "hex": "#2863ab"
+              }
+            },
+            "mid": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.6275,
+                  0.651,
+                  0.6667
+                ],
+                "hex": "#a0a6aa"
+              }
+            },
+            "high": {
+              "$type": "color",
+              "$value": {
+                "colorSpace": "srgb",
+                "components": [
+                  0.7255,
+                  0.349,
+                  0.1373
+                ],
+                "hex": "#b95923"
+              }
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "Generated by Hawiya: deep blue, coral orange, urchin purple, sand, turquoise, coral, sky and seagrass (OKLCH chroma 0.10 to 0.14), tuned so neighbours stay apart for color-blind readers."
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-02"
+      }
+    }
+  ],
+  "charts": [
+    {
+      "id": "charts-clean",
+      "element": "charts",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0646\u0638\u064a\u0641",
+        "en": "Clean"
+      },
+      "tags": [
+        "minimal",
+        "corporate"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.3,
+        "density": 0.5,
+        "intensity": 0.4
+      },
+      "tokens": {
+        "charts": {
+          "bars": {
+            "$value": "rounded"
+          },
+          "lines": {
+            "$value": "straight"
+          },
+          "weight": {
+            "$value": "thin"
+          },
+          "area": {
+            "$value": "none"
+          },
+          "grid": {
+            "$value": "light"
+          },
+          "labels": {
+            "$value": "axis"
+          },
+          "numbers": {
+            "$value": "full"
+          },
+          "delta": {
+            "$value": "arrow-color"
+          },
+          "live": {
+            "$value": "dot"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-02"
+      }
+    },
+    {
+      "id": "charts-soft",
+      "element": "charts",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0646\u0627\u0639\u0645 \u0648\u0645\u0633\u062a\u062f\u064a\u0631",
+        "en": "Soft and rounded"
+      },
+      "tags": [
+        "soft",
+        "playful"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.9,
+        "density": 0.4,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "charts": {
+          "bars": {
+            "$value": "rounded"
+          },
+          "lines": {
+            "$value": "smooth"
+          },
+          "weight": {
+            "$value": "bold"
+          },
+          "area": {
+            "$value": "soft"
+          },
+          "grid": {
+            "$value": "none"
+          },
+          "labels": {
+            "$value": "direct"
+          },
+          "numbers": {
+            "$value": "compact"
+          },
+          "delta": {
+            "$value": "arrow-color"
+          },
+          "live": {
+            "$value": "pulse"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-02"
+      }
+    },
+    {
+      "id": "charts-technical",
+      "element": "charts",
+      "kind": "setting",
+      "name": {
+        "ar": "\u062a\u0642\u0646\u064a \u0628\u0634\u0628\u0643\u0629",
+        "en": "Technical with a grid"
+      },
+      "tags": [
+        "technical",
+        "data-dense"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0.9,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "charts": {
+          "bars": {
+            "$value": "square"
+          },
+          "lines": {
+            "$value": "straight"
+          },
+          "weight": {
+            "$value": "thin"
+          },
+          "area": {
+            "$value": "none"
+          },
+          "grid": {
+            "$value": "full"
+          },
+          "labels": {
+            "$value": "axis"
+          },
+          "numbers": {
+            "$value": "full"
+          },
+          "delta": {
+            "$value": "text"
+          },
+          "live": {
+            "$value": "badge"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-02"
+      }
+    },
+    {
+      "id": "charts-bold",
+      "element": "charts",
+      "kind": "setting",
+      "name": {
+        "ar": "\u062c\u0631\u064a\u0621",
+        "en": "Bold"
+      },
+      "tags": [
+        "vivid",
+        "brutalist"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0.5,
+        "intensity": 0.9
+      },
+      "tokens": {
+        "charts": {
+          "bars": {
+            "$value": "square"
+          },
+          "lines": {
+            "$value": "straight"
+          },
+          "weight": {
+            "$value": "bold"
+          },
+          "area": {
+            "$value": "soft"
+          },
+          "grid": {
+            "$value": "light"
+          },
+          "labels": {
+            "$value": "direct"
+          },
+          "numbers": {
+            "$value": "compact"
+          },
+          "delta": {
+            "$value": "color"
+          },
+          "live": {
+            "$value": "badge"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-02"
+      }
+    },
+    {
+      "id": "charts-minimal",
+      "element": "charts",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0628\u0633\u064a\u0637 \u062c\u062f\u064b\u0627",
+        "en": "Very minimal"
+      },
+      "tags": [
+        "minimal",
+        "editorial"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.3,
+        "intensity": 0.2
+      },
+      "tokens": {
+        "charts": {
+          "bars": {
+            "$value": "rounded"
+          },
+          "lines": {
+            "$value": "smooth"
+          },
+          "weight": {
+            "$value": "thin"
+          },
+          "area": {
+            "$value": "none"
+          },
+          "grid": {
+            "$value": "none"
+          },
+          "labels": {
+            "$value": "direct"
+          },
+          "numbers": {
+            "$value": "compact"
+          },
+          "delta": {
+            "$value": "text"
+          },
+          "live": {
+            "$value": "dot"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-02"
+      }
+    }
+  ],
+  "kpi": [
+    {
+      "id": "kpi-plain",
+      "element": "kpi",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0628\u0633\u064a\u0637\u0629",
+        "en": "Plain"
+      },
+      "tags": [
+        "minimal",
+        "corporate"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.4
+      },
+      "tokens": {
+        "kpi": {
+          "padding": {
+            "$type": "dimension",
+            "$value": {
+              "value": 16,
+              "unit": "px"
+            }
+          },
+          "valueSize": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1.75,
+              "unit": "rem"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cdiv class=\"hw-kpis\">\u003cdiv class=\"hw-kpi\">\u003cspan class=\"hw-kpi-icon\">\u003c/span>\u003cspan class=\"hw-kpi-label\">{label}\u003c/span>\u003cstrong class=\"hw-kpi-value\">{value}\u003c/strong>\u003cspan class=\"hw-kpi-delta hw-kpi-delta--up\">{delta}\u003c/span>\u003cspan class=\"hw-kpi-spark\">\u003c/span>\u003cspan class=\"hw-kpi-target\">\u003cspan>\u003c/span>\u003c/span>\u003c/div>\u003cdiv class=\"hw-kpi\">\u003cspan class=\"hw-kpi-icon\">\u003c/span>\u003cspan class=\"hw-kpi-label\">{name}\u003c/span>\u003cstrong class=\"hw-kpi-value\">{amount}\u003c/strong>\u003cspan class=\"hw-kpi-delta hw-kpi-delta--down\">{change}\u003c/span>\u003cspan class=\"hw-kpi-spark\">\u003c/span>\u003cspan class=\"hw-kpi-target\">\u003cspan>\u003c/span>\u003c/span>\u003c/div>\u003c/div>",
+        "css": ".hw-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(10rem,100%),1fr));gap:var(--space-3);inline-size:100%}.hw-kpi-label{min-inline-size:0;font-size:var(--font-size-sm,.875rem);font-weight:400;color:var(--color-muted-text);overflow-wrap:anywhere}.hw-kpi-value{min-inline-size:0;font-family:var(--font-numerals);font-size:var(--font-size-2xl,1.75rem);font-weight:700;line-height:1.15;color:var(--color-on-surface);overflow-wrap:anywhere}.hw-kpi-delta{display:inline-flex;align-items:center;gap:.25em;font-size:var(--font-size-sm,.875rem);font-weight:600;color:var(--color-muted-text);font-variant-numeric:tabular-nums}.hw-kpi-delta--up{color:var(--color-success)}.hw-kpi-delta--down{color:var(--color-danger)}.hw-kpi-spark{display:block;min-inline-size:0;block-size:28px;color:var(--color-accent-text)}.hw-kpi-spark>svg{display:block;inline-size:100%;block-size:100%;overflow:visible}.hw-kpi-target{display:block;margin-block-start:var(--space-1);border:3px solid var(--color-border);border-radius:var(--radius-full)}.hw-kpi-target>span{display:block;inline-size:60%;max-inline-size:calc(100% + 3px);margin-block:-3px;margin-inline-start:-3px;border:3px solid var(--color-primary);border-radius:inherit}.hw-kpi{display:grid;align-content:start;gap:var(--space-1);min-inline-size:0;padding:var(--space-4);background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm)}.hw-kpi-icon{display:none}.hw-kpi-spark{margin-block-start:var(--space-2)}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-02"
+      }
+    },
+    {
+      "id": "kpi-edge",
+      "element": "kpi",
+      "kind": "composite",
+      "name": {
+        "ar": "\u062d\u0627\u0641\u0629 \u0645\u0644\u0648\u0651\u0646\u0629",
+        "en": "Accent edge"
+      },
+      "tags": [
+        "corporate",
+        "editorial"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.3,
+        "density": 0.5,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "kpi": {
+          "padding": {
+            "$type": "dimension",
+            "$value": {
+              "value": 16,
+              "unit": "px"
+            }
+          },
+          "valueSize": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1.75,
+              "unit": "rem"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cdiv class=\"hw-kpis\">\u003cdiv class=\"hw-kpi\">\u003cspan class=\"hw-kpi-icon\">\u003c/span>\u003cspan class=\"hw-kpi-label\">{label}\u003c/span>\u003cstrong class=\"hw-kpi-value\">{value}\u003c/strong>\u003cspan class=\"hw-kpi-delta hw-kpi-delta--up\">{delta}\u003c/span>\u003cspan class=\"hw-kpi-spark\">\u003c/span>\u003cspan class=\"hw-kpi-target\">\u003cspan>\u003c/span>\u003c/span>\u003c/div>\u003cdiv class=\"hw-kpi\">\u003cspan class=\"hw-kpi-icon\">\u003c/span>\u003cspan class=\"hw-kpi-label\">{name}\u003c/span>\u003cstrong class=\"hw-kpi-value\">{amount}\u003c/strong>\u003cspan class=\"hw-kpi-delta hw-kpi-delta--down\">{change}\u003c/span>\u003cspan class=\"hw-kpi-spark\">\u003c/span>\u003cspan class=\"hw-kpi-target\">\u003cspan>\u003c/span>\u003c/span>\u003c/div>\u003c/div>",
+        "css": ".hw-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(10rem,100%),1fr));gap:var(--space-3);inline-size:100%}.hw-kpi-label{min-inline-size:0;font-size:var(--font-size-sm,.875rem);font-weight:400;color:var(--color-muted-text);overflow-wrap:anywhere}.hw-kpi-value{min-inline-size:0;font-family:var(--font-numerals);font-size:var(--font-size-2xl,1.75rem);font-weight:700;line-height:1.15;color:var(--color-on-surface);overflow-wrap:anywhere}.hw-kpi-delta{display:inline-flex;align-items:center;gap:.25em;font-size:var(--font-size-sm,.875rem);font-weight:600;color:var(--color-muted-text);font-variant-numeric:tabular-nums}.hw-kpi-delta--up{color:var(--color-success)}.hw-kpi-delta--down{color:var(--color-danger)}.hw-kpi-spark{display:block;min-inline-size:0;block-size:28px;color:var(--color-accent-text)}.hw-kpi-spark>svg{display:block;inline-size:100%;block-size:100%;overflow:visible}.hw-kpi-target{display:block;margin-block-start:var(--space-1);border:3px solid var(--color-border);border-radius:var(--radius-full)}.hw-kpi-target>span{display:block;inline-size:60%;max-inline-size:calc(100% + 3px);margin-block:-3px;margin-inline-start:-3px;border:3px solid var(--color-primary);border-radius:inherit}.hw-kpi{display:grid;align-content:start;gap:var(--space-1);min-inline-size:0;padding:var(--space-4);background:var(--color-background);border:1px solid var(--color-border);border-inline-start:4px solid var(--color-primary);border-radius:var(--radius-md)}.hw-kpi-icon{display:none}.hw-kpi-spark{margin-block-start:var(--space-2)}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-02"
+      }
+    },
+    {
+      "id": "kpi-big",
+      "element": "kpi",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0631\u0642\u0645 \u0643\u0628\u064a\u0631",
+        "en": "Big number"
+      },
+      "tags": [
+        "editorial",
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0.3,
+        "intensity": 0.7
+      },
+      "tokens": {
+        "kpi": {
+          "padding": {
+            "$type": "dimension",
+            "$value": {
+              "value": 8,
+              "unit": "px"
+            }
+          },
+          "valueSize": {
+            "$type": "dimension",
+            "$value": {
+              "value": 2.75,
+              "unit": "rem"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cdiv class=\"hw-kpis\">\u003cdiv class=\"hw-kpi\">\u003cspan class=\"hw-kpi-icon\">\u003c/span>\u003cspan class=\"hw-kpi-label\">{label}\u003c/span>\u003cstrong class=\"hw-kpi-value\">{value}\u003c/strong>\u003cspan class=\"hw-kpi-delta hw-kpi-delta--up\">{delta}\u003c/span>\u003cspan class=\"hw-kpi-spark\">\u003c/span>\u003cspan class=\"hw-kpi-target\">\u003cspan>\u003c/span>\u003c/span>\u003c/div>\u003cdiv class=\"hw-kpi\">\u003cspan class=\"hw-kpi-icon\">\u003c/span>\u003cspan class=\"hw-kpi-label\">{name}\u003c/span>\u003cstrong class=\"hw-kpi-value\">{amount}\u003c/strong>\u003cspan class=\"hw-kpi-delta hw-kpi-delta--down\">{change}\u003c/span>\u003cspan class=\"hw-kpi-spark\">\u003c/span>\u003cspan class=\"hw-kpi-target\">\u003cspan>\u003c/span>\u003c/span>\u003c/div>\u003c/div>",
+        "css": ".hw-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr));gap:var(--space-5);inline-size:100%}.hw-kpi-label{min-inline-size:0;font-size:var(--font-size-sm,.875rem);font-weight:400;color:var(--color-muted-text);overflow-wrap:anywhere}.hw-kpi-value{min-inline-size:0;font-family:var(--font-numerals);font-size:var(--font-size-4xl,2.75rem);font-weight:800;line-height:1.15;color:var(--color-on-surface);overflow-wrap:anywhere}.hw-kpi-delta{display:inline-flex;align-items:center;gap:.25em;font-size:var(--font-size-sm,.875rem);font-weight:600;color:var(--color-muted-text);font-variant-numeric:tabular-nums}.hw-kpi-delta--up{color:var(--color-success)}.hw-kpi-delta--down{color:var(--color-danger)}.hw-kpi-spark{display:block;min-inline-size:0;block-size:36px;color:var(--color-accent-text)}.hw-kpi-spark>svg{display:block;inline-size:100%;block-size:100%;overflow:visible}.hw-kpi-target{display:block;margin-block-start:var(--space-1);border:3px solid var(--color-border);border-radius:var(--radius-full)}.hw-kpi-target>span{display:block;inline-size:60%;max-inline-size:calc(100% + 3px);margin-block:-3px;margin-inline-start:-3px;border:3px solid var(--color-primary);border-radius:inherit}.hw-kpi{display:grid;align-content:start;gap:var(--space-2);min-inline-size:0;padding-block:var(--space-2);border-block-start:2px solid var(--color-on-surface)}.hw-kpi-icon{display:none}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-02"
+      }
+    },
+    {
+      "id": "kpi-icon",
+      "element": "kpi",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0628\u0623\u064a\u0642\u0648\u0646\u0629",
+        "en": "With an icon"
+      },
+      "tags": [
+        "material",
+        "playful"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.6,
+        "density": 0.5,
+        "intensity": 0.6
+      },
+      "tokens": {
+        "kpi": {
+          "padding": {
+            "$type": "dimension",
+            "$value": {
+              "value": 16,
+              "unit": "px"
+            }
+          },
+          "valueSize": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1.5,
+              "unit": "rem"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cdiv class=\"hw-kpis\">\u003cdiv class=\"hw-kpi\">\u003cspan class=\"hw-kpi-icon\">\u003c/span>\u003cspan class=\"hw-kpi-label\">{label}\u003c/span>\u003cstrong class=\"hw-kpi-value\">{value}\u003c/strong>\u003cspan class=\"hw-kpi-delta hw-kpi-delta--up\">{delta}\u003c/span>\u003cspan class=\"hw-kpi-spark\">\u003c/span>\u003cspan class=\"hw-kpi-target\">\u003cspan>\u003c/span>\u003c/span>\u003c/div>\u003cdiv class=\"hw-kpi\">\u003cspan class=\"hw-kpi-icon\">\u003c/span>\u003cspan class=\"hw-kpi-label\">{name}\u003c/span>\u003cstrong class=\"hw-kpi-value\">{amount}\u003c/strong>\u003cspan class=\"hw-kpi-delta hw-kpi-delta--down\">{change}\u003c/span>\u003cspan class=\"hw-kpi-spark\">\u003c/span>\u003cspan class=\"hw-kpi-target\">\u003cspan>\u003c/span>\u003c/span>\u003c/div>\u003c/div>",
+        "css": ".hw-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr));gap:var(--space-3);inline-size:100%}.hw-kpi-label{min-inline-size:0;font-size:var(--font-size-sm,.875rem);font-weight:400;color:var(--color-muted-text);overflow-wrap:anywhere}.hw-kpi-value{min-inline-size:0;font-family:var(--font-numerals);font-size:var(--font-size-xl,1.5rem);font-weight:700;line-height:1.15;color:var(--color-on-surface);overflow-wrap:anywhere}.hw-kpi-delta{display:inline-flex;align-items:center;gap:.25em;font-size:var(--font-size-sm,.875rem);font-weight:600;color:var(--color-muted-text);font-variant-numeric:tabular-nums}.hw-kpi-delta--up{color:var(--color-success)}.hw-kpi-delta--down{color:var(--color-danger)}.hw-kpi-spark{display:block;min-inline-size:0;block-size:28px;color:var(--color-accent-text)}.hw-kpi-spark>svg{display:block;inline-size:100%;block-size:100%;overflow:visible}.hw-kpi-target{display:block;margin-block-start:var(--space-1);border:3px solid var(--color-border);border-radius:var(--radius-full)}.hw-kpi-target>span{display:block;inline-size:60%;max-inline-size:calc(100% + 3px);margin-block:-3px;margin-inline-start:-3px;border:3px solid var(--color-primary);border-radius:inherit}.hw-kpi{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;column-gap:var(--space-3);row-gap:var(--space-1);min-inline-size:0;padding:var(--space-4);background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg)}.hw-kpi>*{grid-column:2}.hw-kpi-icon{grid-column:1;grid-row:1 / span 3;display:inline-flex;align-items:center;justify-content:center;align-self:start;inline-size:2.5rem;block-size:2.5rem;border-radius:var(--radius-md);background:var(--color-primary);color:var(--color-on-primary)}.hw-kpi-icon .hw-icon{inline-size:1.25rem;block-size:1.25rem}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-02"
+      }
+    },
+    {
+      "id": "kpi-soft",
+      "element": "kpi",
+      "kind": "composite",
+      "name": {
+        "ar": "\u062a\u0639\u0628\u0626\u0629 \u0646\u0627\u0639\u0645\u0629",
+        "en": "Soft fill"
+      },
+      "tags": [
+        "soft",
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.9,
+        "density": 0.4,
+        "intensity": 0.3
+      },
+      "tokens": {
+        "kpi": {
+          "padding": {
+            "$type": "dimension",
+            "$value": {
+              "value": 20,
+              "unit": "px"
+            }
+          },
+          "valueSize": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1.75,
+              "unit": "rem"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cdiv class=\"hw-kpis\">\u003cdiv class=\"hw-kpi\">\u003cspan class=\"hw-kpi-icon\">\u003c/span>\u003cspan class=\"hw-kpi-label\">{label}\u003c/span>\u003cstrong class=\"hw-kpi-value\">{value}\u003c/strong>\u003cspan class=\"hw-kpi-delta hw-kpi-delta--up\">{delta}\u003c/span>\u003cspan class=\"hw-kpi-spark\">\u003c/span>\u003cspan class=\"hw-kpi-target\">\u003cspan>\u003c/span>\u003c/span>\u003c/div>\u003cdiv class=\"hw-kpi\">\u003cspan class=\"hw-kpi-icon\">\u003c/span>\u003cspan class=\"hw-kpi-label\">{name}\u003c/span>\u003cstrong class=\"hw-kpi-value\">{amount}\u003c/strong>\u003cspan class=\"hw-kpi-delta hw-kpi-delta--down\">{change}\u003c/span>\u003cspan class=\"hw-kpi-spark\">\u003c/span>\u003cspan class=\"hw-kpi-target\">\u003cspan>\u003c/span>\u003c/span>\u003c/div>\u003c/div>",
+        "css": ".hw-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(10rem,100%),1fr));gap:var(--space-3);inline-size:100%}.hw-kpi-label{min-inline-size:0;font-size:var(--font-size-sm,.875rem);font-weight:600;color:var(--color-muted-text);overflow-wrap:anywhere}.hw-kpi-value{min-inline-size:0;font-family:var(--font-numerals);font-size:var(--font-size-2xl,1.75rem);font-weight:700;line-height:1.15;color:var(--color-on-surface);overflow-wrap:anywhere}.hw-kpi-delta{display:inline-flex;align-items:center;gap:.25em;font-size:var(--font-size-sm,.875rem);font-weight:600;color:var(--color-muted-text);font-variant-numeric:tabular-nums}.hw-kpi-delta--up{color:var(--color-success)}.hw-kpi-delta--down{color:var(--color-danger)}.hw-kpi-spark{display:block;min-inline-size:0;block-size:28px;color:var(--color-accent-text)}.hw-kpi-spark>svg{display:block;inline-size:100%;block-size:100%;overflow:visible}.hw-kpi-target{display:block;margin-block-start:var(--space-1);border:3px solid var(--color-border);border-radius:var(--radius-full)}.hw-kpi-target>span{display:block;inline-size:60%;max-inline-size:calc(100% + 3px);margin-block:-3px;margin-inline-start:-3px;border:3px solid var(--color-primary);border-radius:inherit}.hw-kpi{display:grid;align-content:start;gap:var(--space-2);min-inline-size:0;padding:var(--space-5);background:var(--color-surface);border-radius:var(--radius-lg)}.hw-kpi-icon{display:none}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-02"
+      }
+    },
+    {
+      "id": "kpi-outline",
+      "element": "kpi",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0645\u062d\u062f\u0651\u062f\u0629",
+        "en": "Outlined"
+      },
+      "tags": [
+        "technical",
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.3,
+        "density": 0.6,
+        "intensity": 0.4
+      },
+      "tokens": {
+        "kpi": {
+          "padding": {
+            "$type": "dimension",
+            "$value": {
+              "value": 12,
+              "unit": "px"
+            }
+          },
+          "valueSize": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1.5,
+              "unit": "rem"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cdiv class=\"hw-kpis\">\u003cdiv class=\"hw-kpi\">\u003cspan class=\"hw-kpi-icon\">\u003c/span>\u003cspan class=\"hw-kpi-label\">{label}\u003c/span>\u003cstrong class=\"hw-kpi-value\">{value}\u003c/strong>\u003cspan class=\"hw-kpi-delta hw-kpi-delta--up\">{delta}\u003c/span>\u003cspan class=\"hw-kpi-spark\">\u003c/span>\u003cspan class=\"hw-kpi-target\">\u003cspan>\u003c/span>\u003c/span>\u003c/div>\u003cdiv class=\"hw-kpi\">\u003cspan class=\"hw-kpi-icon\">\u003c/span>\u003cspan class=\"hw-kpi-label\">{name}\u003c/span>\u003cstrong class=\"hw-kpi-value\">{amount}\u003c/strong>\u003cspan class=\"hw-kpi-delta hw-kpi-delta--down\">{change}\u003c/span>\u003cspan class=\"hw-kpi-spark\">\u003c/span>\u003cspan class=\"hw-kpi-target\">\u003cspan>\u003c/span>\u003c/span>\u003c/div>\u003c/div>",
+        "css": ".hw-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(10rem,100%),1fr));gap:var(--space-3);inline-size:100%}.hw-kpi-label{min-inline-size:0;font-size:var(--font-size-sm,.875rem);font-weight:400;color:var(--color-muted-text);overflow-wrap:anywhere}.hw-kpi-value{min-inline-size:0;font-family:var(--font-numerals);font-size:var(--font-size-xl,1.5rem);font-weight:600;line-height:1.15;color:var(--color-on-surface);overflow-wrap:anywhere}.hw-kpi-delta{display:inline-flex;align-items:center;gap:.25em;font-size:var(--font-size-sm,.875rem);font-weight:600;color:var(--color-muted-text);font-variant-numeric:tabular-nums}.hw-kpi-delta--up{color:var(--color-success)}.hw-kpi-delta--down{color:var(--color-danger)}.hw-kpi-spark{display:block;min-inline-size:0;block-size:28px;color:var(--color-accent-text)}.hw-kpi-spark>svg{display:block;inline-size:100%;block-size:100%;overflow:visible}.hw-kpi-target{display:block;margin-block-start:var(--space-1);border:3px solid var(--color-border);border-radius:var(--radius-full)}.hw-kpi-target>span{display:block;inline-size:60%;max-inline-size:calc(100% + 3px);margin-block:-3px;margin-inline-start:-3px;border:3px solid var(--color-primary);border-radius:inherit}.hw-kpi{display:grid;align-content:start;gap:var(--space-1);min-inline-size:0;padding:var(--space-3);background:transparent;border:1.5px solid var(--color-control-border);border-radius:var(--radius-md)}.hw-kpi-icon{display:none}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-02"
+      }
+    },
+    {
+      "id": "kpi-row",
+      "element": "kpi",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0635\u0641 \u0645\u0636\u063a\u0648\u0637",
+        "en": "Compact row"
+      },
+      "tags": [
+        "data-dense",
+        "technical"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0.9,
+        "intensity": 0.3
+      },
+      "tokens": {
+        "kpi": {
+          "padding": {
+            "$type": "dimension",
+            "$value": {
+              "value": 8,
+              "unit": "px"
+            }
+          },
+          "valueSize": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1.125,
+              "unit": "rem"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cdiv class=\"hw-kpis\">\u003cdiv class=\"hw-kpi\">\u003cspan class=\"hw-kpi-icon\">\u003c/span>\u003cspan class=\"hw-kpi-label\">{label}\u003c/span>\u003cstrong class=\"hw-kpi-value\">{value}\u003c/strong>\u003cspan class=\"hw-kpi-delta hw-kpi-delta--up\">{delta}\u003c/span>\u003cspan class=\"hw-kpi-spark\">\u003c/span>\u003cspan class=\"hw-kpi-target\">\u003cspan>\u003c/span>\u003c/span>\u003c/div>\u003cdiv class=\"hw-kpi\">\u003cspan class=\"hw-kpi-icon\">\u003c/span>\u003cspan class=\"hw-kpi-label\">{name}\u003c/span>\u003cstrong class=\"hw-kpi-value\">{amount}\u003c/strong>\u003cspan class=\"hw-kpi-delta hw-kpi-delta--down\">{change}\u003c/span>\u003cspan class=\"hw-kpi-spark\">\u003c/span>\u003cspan class=\"hw-kpi-target\">\u003cspan>\u003c/span>\u003c/span>\u003c/div>\u003c/div>",
+        "css": ".hw-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr));gap:0;inline-size:100%}.hw-kpi-label{min-inline-size:0;font-size:var(--font-size-sm,.875rem);font-weight:400;color:var(--color-muted-text);overflow-wrap:anywhere}.hw-kpi-value{min-inline-size:0;font-family:var(--font-numerals);font-size:var(--font-size-lg,1.125rem);font-weight:700;line-height:1.15;color:var(--color-on-surface);overflow-wrap:anywhere}.hw-kpi-delta{display:inline-flex;align-items:center;gap:.25em;font-size:var(--font-size-sm,.875rem);font-weight:600;color:var(--color-muted-text);font-variant-numeric:tabular-nums}.hw-kpi-delta--up{color:var(--color-success)}.hw-kpi-delta--down{color:var(--color-danger)}.hw-kpi-spark{display:block;min-inline-size:0;block-size:20px;color:var(--color-accent-text)}.hw-kpi-spark>svg{display:block;inline-size:100%;block-size:100%;overflow:visible}.hw-kpi-target{display:block;margin-block-start:var(--space-1);border:3px solid var(--color-border);border-radius:var(--radius-full)}.hw-kpi-target>span{display:block;inline-size:60%;max-inline-size:calc(100% + 3px);margin-block:-3px;margin-inline-start:-3px;border:3px solid var(--color-primary);border-radius:inherit}.hw-kpi{display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--space-3);row-gap:var(--space-1);min-inline-size:0;padding-block:var(--space-2);padding-inline:var(--space-1);border-block-end:1px solid var(--color-border)}.hw-kpi-icon{display:none}.hw-kpi-label{flex:1 1 6rem}.hw-kpi-spark{flex:0 0 4rem}.hw-kpi-target{flex:1 1 100%}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-02"
+      }
+    },
+    {
+      "id": "kpi-split",
+      "element": "kpi",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0645\u0642\u0633\u0648\u0645\u0629 \u0645\u0639 \u062e\u0637 \u0635\u063a\u064a\u0631",
+        "en": "Split with a sparkline"
+      },
+      "tags": [
+        "corporate",
+        "data-dense"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.6,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "kpi": {
+          "padding": {
+            "$type": "dimension",
+            "$value": {
+              "value": 16,
+              "unit": "px"
+            }
+          },
+          "valueSize": {
+            "$type": "dimension",
+            "$value": {
+              "value": 1.75,
+              "unit": "rem"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cdiv class=\"hw-kpis\">\u003cdiv class=\"hw-kpi\">\u003cspan class=\"hw-kpi-icon\">\u003c/span>\u003cspan class=\"hw-kpi-label\">{label}\u003c/span>\u003cstrong class=\"hw-kpi-value\">{value}\u003c/strong>\u003cspan class=\"hw-kpi-delta hw-kpi-delta--up\">{delta}\u003c/span>\u003cspan class=\"hw-kpi-spark\">\u003c/span>\u003cspan class=\"hw-kpi-target\">\u003cspan>\u003c/span>\u003c/span>\u003c/div>\u003cdiv class=\"hw-kpi\">\u003cspan class=\"hw-kpi-icon\">\u003c/span>\u003cspan class=\"hw-kpi-label\">{name}\u003c/span>\u003cstrong class=\"hw-kpi-value\">{amount}\u003c/strong>\u003cspan class=\"hw-kpi-delta hw-kpi-delta--down\">{change}\u003c/span>\u003cspan class=\"hw-kpi-spark\">\u003c/span>\u003cspan class=\"hw-kpi-target\">\u003cspan>\u003c/span>\u003c/span>\u003c/div>\u003c/div>",
+        "css": ".hw-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(14rem,100%),1fr));gap:var(--space-3);inline-size:100%}.hw-kpi-label{min-inline-size:0;font-size:var(--font-size-sm,.875rem);font-weight:400;color:var(--color-muted-text);overflow-wrap:anywhere}.hw-kpi-value{min-inline-size:0;font-family:var(--font-numerals);font-size:var(--font-size-2xl,1.75rem);font-weight:700;line-height:1.15;color:var(--color-on-surface);overflow-wrap:anywhere}.hw-kpi-delta{display:inline-flex;align-items:center;gap:.25em;font-size:var(--font-size-sm,.875rem);font-weight:600;color:var(--color-muted-text);font-variant-numeric:tabular-nums}.hw-kpi-delta--up{color:var(--color-success)}.hw-kpi-delta--down{color:var(--color-danger)}.hw-kpi-spark{display:block;min-inline-size:0;block-size:100%;color:var(--color-accent-text)}.hw-kpi-spark>svg{display:block;inline-size:100%;block-size:100%;overflow:visible}.hw-kpi-target{display:block;margin-block-start:var(--space-1);border:3px solid var(--color-border);border-radius:var(--radius-full)}.hw-kpi-target>span{display:block;inline-size:60%;max-inline-size:calc(100% + 3px);margin-block:-3px;margin-inline-start:-3px;border:3px solid var(--color-primary);border-radius:inherit}.hw-kpi{display:grid;grid-template-columns:minmax(0,1fr) minmax(3.5rem,34%);grid-template-areas:\"label spark\" \"value spark\" \"delta spark\" \"target target\";align-content:start;column-gap:var(--space-4);row-gap:var(--space-1);min-inline-size:0;padding:var(--space-4);background:var(--color-background);border:1px solid var(--color-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm)}.hw-kpi-icon{display:none}.hw-kpi-label{grid-area:label}.hw-kpi-value{grid-area:value}.hw-kpi-delta{grid-area:delta;justify-self:start}.hw-kpi-spark{grid-area:spark;align-self:stretch;min-block-size:44px}.hw-kpi-target{grid-area:target}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-02"
+      }
+    }
   ]
 });

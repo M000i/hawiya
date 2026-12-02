@@ -22,6 +22,9 @@ Every element in the page suits the web, so a web project gets all of them.
 | Alerts and toasts | `alerts` | yes |
 | Numbers, dates and currency (Saudi and Arab formats) | `locale` | yes |
 | Account screens (sign in, sign up, profile, subscription) | `account` | yes |
+| Chart colors (series, scales, positive and negative) | `chart-colors` | yes |
+| Chart and number style (bars, lines, grid, number format, change marks) | `charts` | yes |
+| Number cards (KPI cards with change and sparkline) | `kpi` | yes |
 
 In the session file write `"platform": "web"` and `"elements"` with every name above, in this order.
 

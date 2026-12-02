@@ -65,6 +65,18 @@
  *   account         (in schema) an account screens template is a setting whose four parts (layout, method, signup
  *                   in tokens.account, the providers list in extras.providers: known ones, each once) are values the
  *                   identity can hold; the default template exists
+ *   chart-colors    (schema) a chart colors template is curated and holds 8 categorical seeds ("1".."8"), a
+ *                   sequential start and end and the diverging low, mid and high (extras.derive "brand" or nothing);
+ *                   (contrast) it declares "n/a" (its
+ *                   colors are graphics, not text), and with 24 primaries around the circle and a gray, in light and
+ *                   dark, the colors modes.chart derives keep 3:1 against the background and surface, the lightness
+ *                   band and the chroma floor, and adjacent series stay apart under simulated protanopia and
+ *                   deuteranopia (ΔE ≥ 6) and for normal vision (ΔE ≥ 15); the sequential steps run in order and the
+ *                   diverging midpoint is a neutral (modes.chartProblems); the default template exists
+ *   charts          (in schema) a chart and number style template is a setting whose nine parts (tokens.charts) are
+ *                   values the identity can hold; the default template exists
+ *   kpi             (recipe) a number cards template is a composite with a recipe that has and styles every class of
+ *                   its contract (CONTRACT below); the default template exists
  *   axes            (task 3.3, R-063) every two templates of one element differ in at least two of the element's
  *                   axes (library/axes.json); an axis may weigh 2 (the icon library: each library draws every
  *                   icon differently); an element whose axes weigh less than 2 in all (modes) needs every axis to
@@ -542,9 +554,21 @@ const CONTRACT = {
     'hw-toast-icon',
     'hw-toast-text',
     'hw-toast-action'
+  ],
+  // Number cards (add-ons batch 4): ctx.kpi builds a card with these classes (the icon only when a scene gives one).
+  kpi: [
+    'hw-kpi',
+    'hw-kpi-icon',
+    'hw-kpi-label',
+    'hw-kpi-value',
+    'hw-kpi-delta',
+    'hw-kpi-delta--up',
+    'hw-kpi-delta--down',
+    'hw-kpi-spark',
+    'hw-kpi-target'
   ]
 };
-const COMPOSITE = ['buttons', 'cards', 'inputs', 'alerts'];
+const COMPOSITE = ['buttons', 'cards', 'inputs', 'alerts', 'kpi'];
 // "a button", "an input", ... (the element's name, singular).
 const one = (element) => {
   const name = element.replace(/s$/, '');
@@ -645,6 +669,47 @@ function accountProblems(t) {
   if (!Array.isArray(p) || resolve.providerList(p) === undefined)
     out.push(`extras.providers must be a list of ${resolve.PROVIDERS.join(', ')}, each once (it may be empty)`);
   return out;
+}
+
+// A chart and number style template: a setting whose nine parts (tokens.charts) are values the identity can hold.
+function chartsProblems(t) {
+  const out = [];
+  if (t.kind !== 'setting') out.push(`a chart and number style template is a setting (kind is "${t.kind}")`);
+  const a = isObject(t.tokens) && isObject(t.tokens.charts) ? t.tokens.charts : {};
+  for (const [part, values] of Object.entries(resolve.CHARTS)) {
+    const v = isObject(a[part]) ? a[part].$value : undefined;
+    if (!values.includes(v)) out.push(`tokens.charts.${part} must be one of ${values.join(', ')}`);
+  }
+  const extra = Object.keys(a).filter((k) => !resolve.CHART_PARTS.includes(k));
+  if (extra.length) out.push(`tokens.charts has no part ${extra.join(', ')}`);
+  return out;
+}
+
+// A chart colors template: curated, its seeds readable (resolve.chartSpec), and the colors modes.chart derives from
+// them do their job in light and dark with every primary tried (modes.chartProblems). One line per problem, with
+// the first primary that shows it.
+function chartColorProblems(t, counts) {
+  const read = resolve.chartSpec(t);
+  if (read.problems.length) return []; // named with the template's shape (chartShapeProblems)
+  const seen = new Map();
+  for (const primary of STATUS_PRIMARIES) {
+    const sets = modes.derive(primary);
+    const derived = modes.chart(read.spec, sets);
+    counts.pairs++;
+    for (const mode of ['light', 'dark'])
+      for (const p of modes.chartProblems(derived[mode], sets[mode], mode).problems) {
+        const key = p.replace(/#[0-9a-f]{6}/g, '#').replace(/\(.*\)$/, '');
+        if (!seen.has(key)) seen.set(key, `${p} (primary ${primary})`);
+      }
+  }
+  return [...seen.values()];
+}
+
+// A chart colors template's shape: curated, with every seed resolve.chartSpec reads.
+function chartShapeProblems(t) {
+  const out = [];
+  if (t.kind !== 'curated') out.push(`a chart colors template is curated (kind is "${t.kind}")`);
+  return out.concat(resolve.chartSpec(t).problems.map((p) => p.replace(/^chart-colors: /, '')));
 }
 
 function statusProblems(t, counts) {
@@ -798,6 +863,20 @@ function check({
       );
   }
 
+  // Choices made before the chart colors, chart and number style and number cards elements are built with their
+  // default templates.
+  for (const element of ['chart-colors', 'charts', 'kpi']) {
+    if (!hasFile.has(element)) continue;
+    const hit = byId.get(resolve.DEFAULTS[element]);
+    if (!hit || hit.element !== element)
+      add(
+        'schema',
+        `${element}.json`,
+        null,
+        `"${resolve.DEFAULTS[element]}" is missing: older choices (made before the element) are built with it`
+      );
+  }
+
   // Choices made before the account screens element are built with its default template.
   if (hasFile.has('account')) {
     const hit = byId.get(resolve.DEFAULTS.account);
@@ -853,6 +932,8 @@ function check({
     if (t.element === 'motion') motionProblems(t).forEach((m) => say('schema', m));
     if (t.element === 'locale') localeProblems(t).forEach((m) => say('schema', m));
     if (t.element === 'account') accountProblems(t).forEach((m) => say('schema', m));
+    if (t.element === 'charts') chartsProblems(t).forEach((m) => say('schema', m));
+    if (t.element === 'chart-colors') chartShapeProblems(t).forEach((m) => say('schema', m));
 
     const tok = tokenProblems(t.tokens);
     tok.problems.forEach((m) => say('tokens', m));
@@ -923,6 +1004,10 @@ function check({
           )
         );
       }
+    } else if (t.element === 'chart-colors') {
+      if (declared !== 'n/a') say('contrast', 'chart colors are graphics (3:1), not text: declare "n/a"');
+      if (tok.problems.length) return; // a color that cannot be read is already a tokens problem
+      chartColorProblems(t, counts).forEach((m) => say('contrast', m));
     } else if (t.element === 'status') {
       if (declared === 'n/a') say('contrast', 'status colors are text colors: declare "AA" or "AAA"');
       if (tok.problems.length) return; // a color that cannot be read is already a tokens problem

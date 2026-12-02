@@ -111,5 +111,36 @@
     { "id": "method", "name": { "ar": "طريقة الدخول", "en": "Sign-in method" }, "path": "/tokens/account/method/$value", "compare": "exact" },
     { "id": "providers", "name": { "ar": "الدخول عبر", "en": "Sign in with" }, "path": "/extras/providers", "compare": "set" },
     { "id": "signup", "name": { "ar": "إنشاء الحساب", "en": "Sign-up" }, "path": "/tokens/account/signup/$value", "compare": "exact" }
+  ],
+  "chart-colors": [
+    { "id": "series-1", "name": { "ar": "السلسلة الأولى", "en": "Series 1" }, "path": "/tokens/chart/categorical/1/$value/hex", "compare": "color", "tolerance": 0.02 },
+    { "id": "series-2", "name": { "ar": "السلسلة الثانية", "en": "Series 2" }, "path": "/tokens/chart/categorical/2/$value/hex", "compare": "color", "tolerance": 0.02 },
+    { "id": "series-3", "name": { "ar": "السلسلة الثالثة", "en": "Series 3" }, "path": "/tokens/chart/categorical/3/$value/hex", "compare": "color", "tolerance": 0.02 },
+    { "id": "series-4", "name": { "ar": "السلسلة الرابعة", "en": "Series 4" }, "path": "/tokens/chart/categorical/4/$value/hex", "compare": "color", "tolerance": 0.02 },
+    { "id": "sequential", "name": { "ar": "التدرج (الطرف الداكن)", "en": "Sequential (dark end)" }, "path": "/tokens/chart/sequential/end/$value/hex", "compare": "color", "tolerance": 0.02 },
+    { "id": "diverging-low", "name": { "ar": "التباعد (الطرف المنخفض)", "en": "Diverging (low end)" }, "path": "/tokens/chart/diverging/low/$value/hex", "compare": "color", "tolerance": 0.02 },
+    { "id": "diverging-high", "name": { "ar": "التباعد (الطرف المرتفع)", "en": "Diverging (high end)" }, "path": "/tokens/chart/diverging/high/$value/hex", "compare": "color", "tolerance": 0.02 },
+    { "id": "derive", "name": { "ar": "من لون الهوية", "en": "From the brand color" }, "path": "/extras/derive", "compare": "exact" }
+  ],
+  "charts": [
+    { "id": "bars", "name": { "ar": "نهايات الأعمدة", "en": "Bar ends" }, "path": "/tokens/charts/bars/$value", "compare": "exact" },
+    { "id": "lines", "name": { "ar": "شكل الخط", "en": "Line shape" }, "path": "/tokens/charts/lines/$value", "compare": "exact" },
+    { "id": "weight", "name": { "ar": "سماكة الخط", "en": "Line weight" }, "path": "/tokens/charts/weight/$value", "compare": "exact" },
+    { "id": "area", "name": { "ar": "التعبئة تحت الخط", "en": "Area fill" }, "path": "/tokens/charts/area/$value", "compare": "exact" },
+    { "id": "grid", "name": { "ar": "الشبكة", "en": "Grid" }, "path": "/tokens/charts/grid/$value", "compare": "exact" },
+    { "id": "labels", "name": { "ar": "القيم", "en": "Value labels" }, "path": "/tokens/charts/labels/$value", "compare": "exact" },
+    { "id": "numbers", "name": { "ar": "صيغة الأرقام", "en": "Number format" }, "path": "/tokens/charts/numbers/$value", "compare": "exact" },
+    { "id": "delta", "name": { "ar": "علامة التغيّر", "en": "Change mark" }, "path": "/tokens/charts/delta/$value", "compare": "exact" },
+    { "id": "live", "name": { "ar": "علامة «مباشر»", "en": "Live marker" }, "path": "/tokens/charts/live/$value", "compare": "exact" }
+  ],
+  "kpi": [
+    { "id": "fill", "name": { "ar": "التعبئة", "en": "Fill" }, "css": { "selector": ".hw-kpi", "properties": ["background", "background-color"], "states": false }, "compare": "exact" },
+    { "id": "border", "name": { "ar": "الحد", "en": "Border" }, "css": { "selector": ".hw-kpi", "properties": ["border", "border-color", "border-width", "border-style"], "states": false }, "compare": "exact" },
+    { "id": "edge", "name": { "ar": "الحافة المميزة", "en": "Accent edge" }, "css": { "selector": ".hw-kpi", "properties": ["border-inline-start", "border-block-start", "border-inline-end", "border-block-end", "border-inline-start-width", "border-inline-start-style", "border-inline-start-color", "border-block-start-width", "border-block-start-style", "border-block-start-color", "border-inline-end-width", "border-inline-end-style", "border-inline-end-color", "border-block-end-width", "border-block-end-style", "border-block-end-color"], "states": false }, "compare": "exact" },
+    { "id": "radius", "name": { "ar": "الزوايا", "en": "Corners" }, "css": { "selector": ".hw-kpi", "properties": ["border-radius"], "states": false }, "compare": "exact" },
+    { "id": "shadow", "name": { "ar": "الظل", "en": "Shadow" }, "css": { "selector": ".hw-kpi", "properties": ["box-shadow"], "states": false }, "compare": "exact" },
+    { "id": "padding", "name": { "ar": "الحشوة", "en": "Padding" }, "css": { "selector": ".hw-kpi", "properties": ["padding", "padding-block", "padding-inline"], "states": false }, "compare": "exact" },
+    { "id": "layout", "name": { "ar": "الترتيب", "en": "Layout" }, "css": { "selector": ".hw-kpi", "properties": ["display", "grid-template-columns", "grid-template-areas", "flex-wrap"], "states": false }, "compare": "exact" },
+    { "id": "value", "name": { "ar": "حجم الرقم", "en": "Number size" }, "css": { "selector": ".hw-kpi-value", "properties": ["font-size"], "states": false }, "compare": "exact" }
   ]
  }

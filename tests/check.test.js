@@ -2052,3 +2052,108 @@ test('account: a setting whose four parts the identity can hold, providers known
     clean(d);
   }
 });
+
+/* ---------- charts (add-ons batch 4) ---------- */
+
+test('chart colors: curated, every seed readable, "n/a" declared, and the derived colors pass in both modes', () => {
+  const c = copy();
+  try {
+    c.edit('elements/chart-colors.json', (l) => {
+      c.find(l, 'chart-calm').kind = 'setting';
+      c.find(l, 'chart-vivid').a11y.contrast = 'AA';
+      delete c.find(l, 'chart-desert').tokens.chart.categorical['8'];
+      c.find(l, 'chart-red-sea').extras.derive = 'primary';
+      // Eight blues one step apart: neighbours look alike, also for full color vision.
+      const blues = ['#1d4ed8', '#1e40af', '#2563eb', '#1e3a8a', '#1d4ed8', '#1e40af', '#2563eb', '#1e3a8a'];
+      const t = c.find(l, 'chart-okabe-ito');
+      blues.forEach((h, i) => (t.tokens.chart.categorical[String(i + 1)].$value = hex(h)));
+      // A colored midpoint: the middle of a diverging scale must read as "nothing".
+      c.find(l, 'chart-brand').tokens.chart.diverging.mid.$value = hex('#e11d48');
+    });
+    const p = c.run().problems;
+    assert.ok(has(p, 'schema', 'chart-calm', /a chart colors template is curated/), show(p));
+    assert.ok(
+      has(p, 'contrast', 'chart-vivid', /chart colors are graphics \(3:1\), not text: declare "n\/a"/),
+      show(p)
+    );
+    assert.ok(has(p, 'schema', 'chart-desert', /no categorical\.8 color/), show(p));
+    assert.ok(has(p, 'schema', 'chart-red-sea', /extras\.derive must be "brand"/), show(p));
+    assert.ok(has(p, 'contrast', 'chart-okabe-ito', /look alike with a red-green deficiency/), show(p));
+    assert.ok(has(p, 'contrast', 'chart-okabe-ito', /too close for normal vision/), show(p));
+    // The primary each problem was first seen with is named.
+    assert.ok(has(p, 'contrast', 'chart-okabe-ito', /\(primary #[0-9a-f]{6}\)$/), show(p));
+    assert.ok(has(p, 'contrast', 'chart-brand', /the diverging midpoint is not a neutral/), show(p));
+  } finally {
+    clean(c);
+  }
+});
+
+test('chart and number style: a setting whose nine parts the identity can hold', () => {
+  const c = copy();
+  try {
+    c.edit('elements/charts.json', (l) => {
+      c.find(l, 'charts-soft').kind = 'curated';
+      c.find(l, 'charts-technical').tokens.charts.grid.$value = 'dotted';
+      delete c.find(l, 'charts-bold').tokens.charts.live;
+      c.find(l, 'charts-minimal').tokens.charts.legend = { $value: 'top' };
+      // A copy of the clean style with only its delta changed: one axis apart.
+      const twin = JSON.parse(JSON.stringify(c.find(l, 'charts-clean')));
+      twin.id = 'charts-twin';
+      twin.tokens.charts.delta.$value = 'text';
+      l.push(twin);
+    });
+    const p = c.run().problems;
+    assert.ok(has(p, 'schema', 'charts-soft', /a chart and number style template is a setting/), show(p));
+    assert.ok(has(p, 'schema', 'charts-technical', /tokens\.charts\.grid must be one of none, light, full/), show(p));
+    assert.ok(has(p, 'schema', 'charts-bold', /tokens\.charts\.live must be one of dot, pulse, badge/), show(p));
+    assert.ok(has(p, 'schema', 'charts-minimal', /tokens\.charts has no part legend/), show(p));
+    assert.ok(has(p, 'axes', 'charts-twin', /differs from "charts-clean" .* only in Change mark/), show(p));
+  } finally {
+    clean(c);
+  }
+});
+
+test('number cards: a composite whose recipe holds and styles its class contract, text on checked pairs only', () => {
+  const c = copy();
+  try {
+    c.edit('elements/kpi.json', (l) => {
+      const edge = c.find(l, 'kpi-edge');
+      edge.recipe.html = edge.recipe.html.replace(/ hw-kpi-delta--down/g, '');
+      const soft = c.find(l, 'kpi-soft');
+      soft.recipe.css = soft.recipe.css.split('.hw-kpi-spark').join('.hw-kpi-sparkline');
+      // A delta in the primary color: not a text color the contrast rule checks.
+      const big = c.find(l, 'kpi-big');
+      big.recipe.css = big.recipe.css.replace(
+        '.hw-kpi-delta--up{color:var(--color-success)}',
+        '.hw-kpi-delta--up{color:var(--color-primary)}'
+      );
+      delete c.find(l, 'kpi-row').recipe;
+    });
+    const p = c.run().problems;
+    assert.ok(has(p, 'recipe', 'kpi-edge', /no element with the class "hw-kpi-delta--down"/), show(p));
+    assert.ok(has(p, 'recipe', 'kpi-soft', /does not style "\.hw-kpi-spark"/), show(p));
+    assert.ok(has(p, 'contrast', 'kpi-big', /primary on .* is not a pair the contrast rule checks/), show(p));
+    assert.ok(has(p, 'schema', 'kpi-row'), show(p));
+  } finally {
+    clean(c);
+  }
+});
+
+test('charts: older choices are built with the three defaults, so a missing one is named', () => {
+  const d = copy();
+  try {
+    d.edit('elements/chart-colors.json', (l) => l.filter((t) => t.id !== 'chart-brand'));
+    d.edit('elements/charts.json', (l) => l.filter((t) => t.id !== 'charts-clean'));
+    d.edit('elements/kpi.json', (l) => l.filter((t) => t.id !== 'kpi-plain'));
+    for (const f of fs.readdirSync(path.join(d.lib, 'identities')))
+      d.edit(`identities/${f}`, (i) => ({
+        ...i,
+        templates: { ...i.templates, 'chart-colors': 'chart-calm', charts: 'charts-soft', kpi: 'kpi-edge' }
+      }));
+    const p = d.run().problems;
+    for (const id of ['chart-brand', 'charts-clean', 'kpi-plain'])
+      assert.ok(has(p, 'schema', null, new RegExp(`"${id}" is missing: older choices`)), show(p));
+  } finally {
+    clean(d);
+  }
+});

@@ -43,7 +43,10 @@
     inputs: 'element.inputs',
     alerts: 'element.alerts',
     locale: 'element.locale',
-    account: 'element.account'
+    account: 'element.account',
+    'chart-colors': 'element.chartColors',
+    charts: 'element.charts',
+    kpi: 'element.kpi'
   };
   var TYPE = {
     landing: 'describe.type.landing',

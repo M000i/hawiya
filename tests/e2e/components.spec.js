@@ -132,7 +132,8 @@ test('choosing a button and a card changes them in every scene', async ({ page }
     button: 'button-outline',
     card: 'card-elevated',
     input: 'input-outline',
-    alert: 'alert-edge'
+    alert: 'alert-edge',
+    kpi: 'kpi-edge'
   });
   const sampleCard = await inSample(page, 'cards', 'card-elevated', '.hw-card', ['boxShadow', 'borderTopColor']);
   expect(sampleCard.boxShadow).not.toBe('none');

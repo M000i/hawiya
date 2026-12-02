@@ -180,3 +180,92 @@ test('loads as a plain browser script after color, contrast and ramp; refuses to
   vm.runInNewContext(read('color.js'), partial);
   assert.throws(() => vm.runInNewContext(read('modes.js'), partial), /load color\.js, contrast\.js and ramp\.js first/);
 });
+
+/* ---------- chart colors (add-ons batch 4) ---------- */
+
+const REFERENCE = {
+  categorical: ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#6250d6', '#e34948'],
+  sequential: { start: '#cde2fb', end: '#104281' },
+  diverging: { low: '#2a78d6', mid: '#a8a7a2', high: '#e34948' }
+};
+
+test('chart: ΔE in OKLab ×100, for normal vision and simulated protanopia and deuteranopia', () => {
+  assert.equal(modes.deltaE('#2a78d6', '#2a78d6'), 0);
+  assert.ok(Math.abs(modes.deltaE('#000000', '#ffffff') - 100) < 0.01);
+  // Red and green, far apart for normal vision, come close for a red-green deficiency.
+  const normal = modes.deltaE('#d62728', '#2ca02c');
+  const cvd = modes.cvdDelta('#d62728', '#2ca02c');
+  assert.ok(normal > 25 && cvd < normal / 2, `${normal} ${cvd}`);
+  assert.equal(cvd, Math.min(modes.deltaE('#d62728', '#2ca02c', 'protan'), modes.deltaE('#d62728', '#2ca02c', 'deutan')));
+  assert.equal(modes.deltaE('#d62728', '#2ca02c', 'protan'), modes.deltaE('#2ca02c', '#d62728', 'protan'));
+});
+
+test('chart: each mode takes, per seed, the nearest step that reaches 3:1 in the band; sequential flips in dark', () => {
+  for (const primary of ['#3b82f6', '#0f766e', '#facc15', '#6b7280', '#111827']) {
+    const sets = modes.derive(primary);
+    const c = modes.chart(REFERENCE, sets);
+    for (const mode of ['light', 'dark']) {
+      const set = sets[mode];
+      const cm = c[mode];
+      assert.deepEqual([cm.categorical.length, cm.sequential.length, cm.diverging.length], [8, 5, 3]);
+      cm.categorical.forEach((h, i) => {
+        assert.ok(ramp.generate(REFERENCE.categorical[i]).steps.includes(h), `${primary} ${mode} ${i}: from its seed's ramp`);
+        for (const bg of ['background', 'surface'])
+          assert.ok(contrast.ratio(h, set[bg]) >= 3, `${primary} ${mode} ${i} on ${bg}`);
+      });
+      assert.deepEqual(modes.chartProblems(cm, set, mode).problems, [], `${primary} ${mode}`);
+    }
+    assert.deepEqual(c.dark.sequential, c.light.sequential.slice().reverse());
+    // A seed that already reaches 3:1 in the band is kept as it is.
+    assert.equal(c.light.categorical[0], '#2a78d6');
+    // Same input, same output.
+    assert.deepEqual(modes.chart(REFERENCE, sets), c);
+  }
+  // A light seed is darkened in light mode, to reach 3:1 on white.
+  const sets = modes.derive('#3b82f6');
+  const yellow = modes.chart(REFERENCE, sets).light.categorical[3];
+  assert.notEqual(yellow, '#eda100');
+  assert.ok(contrast.ratio('#eda100', '#ffffff') < 3 && contrast.ratio(yellow, '#ffffff') >= 3);
+  assert.throws(() => modes.chart({ ...REFERENCE, categorical: REFERENCE.categorical.slice(1) }, sets), /8 categorical/);
+});
+
+test('chart "brand": the primary (or its chart-ready hue) leads; the rest keep neighbours apart', () => {
+  const brand = { ...REFERENCE, derive: 'brand' };
+  for (const primary of ['#3b82f6', '#be123c', '#15803d', '#a16207', '#7c3aed', '#0e7490', '#164e63']) {
+    const sets = modes.derive(primary);
+    const c = modes.chart(brand, sets);
+    const lead = color.toOklch(c.light.categorical[0]).H;
+    const gap = Math.min(Math.abs(lead - color.toOklch(primary).H), 360 - Math.abs(lead - color.toOklch(primary).H));
+    assert.ok(gap < 12, `${primary} → ${c.light.categorical[0]}`);
+    for (const mode of ['light', 'dark']) {
+      const r = modes.chartProblems(c[mode], sets[mode], mode);
+      assert.deepEqual(r.problems, [], `${primary} ${mode}`);
+      assert.ok(r.cvd >= modes.CHART.cvdFloor && r.normal >= modes.CHART.normalFloor, `${primary} ${mode}`);
+    }
+    // Every reference seed but the one nearest the primary's hue is there, once.
+    assert.equal(new Set(c.light.categorical).size, 8);
+  }
+});
+
+test('chartProblems names what keeps chart colors from their job', () => {
+  const sets = modes.derive('#3b82f6');
+  const good = modes.chart(REFERENCE, sets).light;
+  const bad = {
+    categorical: ['#9ca3af', '#fde68a'].concat(good.categorical.slice(2)),
+    sequential: good.sequential.slice().reverse(),
+    diverging: [good.diverging[0], '#e11d48', '#fecaca']
+  };
+  const p = modes.chartProblems(bad, sets.light, 'light').problems.join('\n');
+  assert.match(p, /series 1 #9ca3af is below 3:1/);
+  assert.match(p, /series 1 #9ca3af reads as gray/);
+  assert.match(p, /series 2 #fde68a is outside the light lightness band/);
+  assert.match(p, /the sequential steps do not run light to dark/);
+  assert.match(p, /the strongest sequential step is below 3:1/);
+  assert.match(p, /a diverging end is below 3:1/);
+  assert.match(p, /the diverging midpoint is not a neutral/);
+  const twins = { ...good, categorical: ['#2a78d6', '#2b79d8'].concat(good.categorical.slice(2)) };
+  const q = modes.chartProblems(twins, sets.light, 'light');
+  assert.match(q.problems.join('\n'), /series 1 and 2 look alike with a red-green deficiency/);
+  assert.match(q.problems.join('\n'), /series 1 and 2 are too close for normal vision/);
+  assert.ok(q.cvd < 1 && q.normal < 1);
+});

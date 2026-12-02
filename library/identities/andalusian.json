@@ -37,6 +37,9 @@
     "inputs": "input-underline",
     "alerts": "alert-line",
     "locale": "locale-sa-modern",
-    "account": "account-card"
+    "account": "account-card",
+    "chart-colors": "chart-desert",
+    "charts": "charts-clean",
+    "kpi": "kpi-plain"
   }
 }

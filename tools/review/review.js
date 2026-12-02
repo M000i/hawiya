@@ -31,7 +31,10 @@
     'inputs',
     'alerts',
     'locale',
-    'account'
+    'account',
+    'chart-colors',
+    'charts',
+    'kpi'
   ];
   var STATES = [
     { lang: 'ar', mode: 'light', key: 'stateArLight' },
@@ -216,7 +219,9 @@
 
   // Form fields and alerts do not show in the landing scene: their recipe's own sample is drawn instead, in the
   // state's language and mode, with the identity's variables (as the page's gallery draws it, elements/components.js).
-  var SAMPLED = ['inputs', 'alerts'];
+  var SAMPLED = ['inputs', 'alerts', 'kpi'];
+  // Which component of the identity each sampled element names.
+  var COMPONENT = { inputs: 'input', alerts: 'alert', kpi: 'kpi' };
   var SAMPLE_CSS =
     ':host{all:initial;display:block}' +
     '.r-sample{box-sizing:border-box;display:grid;padding:16px;font-family:var(--font-body);font-size:16px;' +
@@ -232,9 +237,18 @@
     });
     return out;
   }
+  // A number cards sample: a rise and a fall, in the state's language (two cards, as the page's gallery draws them).
+  function kpiValues(lang) {
+    var table = R.text[lang] || R.text.ar;
+    var out = {};
+    Object.keys(table).forEach(function (k) {
+      if (k.indexOf('kpi.') === 0) out[k.slice(4)] = table[k];
+    });
+    return out;
+  }
   function drawSample(root, identity, s, element) {
     var c = identity.extensions.components;
-    var tpl = H.library.find(element, element === 'inputs' ? c.input : c.alert);
+    var tpl = H.library.find(element, c[COMPONENT[element]]);
     if (!tpl || !tpl.recipe || H.recipe.check(tpl.recipe).length) return false;
     var style = el('style');
     style.textContent = SAMPLE_CSS + '\n' + tpl.recipe.css;
@@ -248,7 +262,7 @@
       wrap.style.setProperty(p[0], p[1]);
     });
     wrap.style.setProperty('--line-height', String(identity.tokens.font.lineHeight[s.lang]));
-    var node = H.preview.fromRecipe(tpl.recipe, sampleValues(s.lang));
+    var node = H.preview.fromRecipe(tpl.recipe, element === 'kpi' ? kpiValues(s.lang) : sampleValues(s.lang));
     if (element === 'alerts') H.preview.alertIcons(node, identity);
     wrap.appendChild(node);
     root.appendChild(style);
@@ -389,6 +403,62 @@
             currency: part('currency'),
             phone: part('phone'),
             address: part('address')
+          })
+        )
+      );
+    } else if (element === 'chart-colors') {
+      var ch = (tpl.tokens && tpl.tokens.chart) || {};
+      var hex = function (g, k) {
+        var v = ch[g] && ch[g][k] && ch[g][k].$value;
+        return v && typeof v.hex === 'string' ? v.hex : '?';
+      };
+      var row = el('div', 'r-chips');
+      ['1', '2', '3', '4', '5', '6', '7', '8'].forEach(function (k) {
+        var chip = el('span', 'r-chip');
+        var h = hex('categorical', k);
+        if (/^#[0-9a-f]{6}$/.test(h)) chip.style.backgroundColor = h;
+        chip.setAttribute('title', h);
+        row.appendChild(chip);
+      });
+      box.appendChild(row);
+      box.appendChild(
+        el(
+          'span',
+          'r-meta',
+          t('chartColorsInfo', {
+            series: ['1', '2', '3', '4', '5', '6', '7', '8']
+              .map(function (k) {
+                return hex('categorical', k);
+              })
+              .join(' '),
+            start: hex('sequential', 'start'),
+            end: hex('sequential', 'end'),
+            low: hex('diverging', 'low'),
+            mid: hex('diverging', 'mid'),
+            high: hex('diverging', 'high')
+          })
+        )
+      );
+      if (ex.derive === 'brand') box.appendChild(el('span', 'r-meta', t('chartColorsBrand')));
+    } else if (element === 'charts') {
+      var cs = (tpl.tokens && tpl.tokens.charts) || {};
+      var cp = function (k) {
+        return cs[k] ? String(cs[k].$value) : '?';
+      };
+      box.appendChild(
+        el(
+          'span',
+          'r-meta',
+          t('chartsInfo', {
+            bars: cp('bars'),
+            lines: cp('lines'),
+            weight: cp('weight'),
+            area: cp('area'),
+            grid: cp('grid'),
+            labels: cp('labels'),
+            numbers: cp('numbers'),
+            delta: cp('delta'),
+            live: cp('live')
           })
         )
       );

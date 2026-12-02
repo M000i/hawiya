@@ -62,6 +62,24 @@
  *   ctx.account       the identity's account screens (add-ons batch 3): { layout, method, providers, signup }, its own
  *                     or, for an identity made before the element, the ones the template it is built with gives
  *   ctx.provider(p)   a sign-in provider's glyph (google, apple, nafath; core/providers.js) for the identity's icons
+ *   ctx.chart         the identity's charts (add-ons batch 4): { colors: { categorical: [8], sequential: [5],
+ *                     diverging: [low, mid, high] } of the scene's mode, style: { bars, lines, weight, area, grid,
+ *                     labels, numbers, delta, live } } (its own, or for an identity made before the elements the
+ *                     defaults', as the galleries show). The scene also gets them as CSS variables: --color-chart-1..8,
+ *                     --color-chart-seq-1..5, --color-chart-div-low / -mid / -high
+ *   ctx.compact(n [, opts]) a number as the chart style writes numbers: compact (1.25M, «١٫٢٥ مليون») when its numbers
+ *                     part says so, else in full; in the identity's digits (core/locale.js)
+ *   ctx.delta(pct [, o]) a change in percent (12.5 = 12.5%) as the chart style marks it: <span class="hw-delta"> with
+ *                     ▲ / ▼ and the status color (arrow-color), a sign and the color (color) or a sign only (text), and
+ *                     hidden words for a screen reader («ارتفاع ١٢٫٥٪»); o.inverse: a fall is the good news (costs).
+ *                     ctx.deltaText(pct) gives { dir, arrow, text, colored, label } as text
+ *   ctx.kpi(label, value, delta, opts) a number card in the identity's number cards template (class contract .hw-kpi,
+ *                     -label, -value, -delta --up/--down, -spark, -target, -icon): value a number (ctx.compact), a text
+ *                     or a node (ctx.money); delta a percent or null; opts.icon a meaning (ctx.icon), opts.spark a list of
+ *                     numbers (a small line in the chart style), opts.target 0..1 (a bar to the target, with
+ *                     opts.targetLabel), opts.inverse as for ctx.delta
+ *   ctx.liveMark([o]) the «مباشر» / "Live" marker as the chart style draws it (dot, pulse or badge): <span
+ *                     class="hw-live" data-live>; o.label replaces the word. (ctx.live stays the boolean above.)
  *   ctx.phone(o), ctx.mac(o), ctx.macWindow(o), ctx.browser(o)
  *                     device frames (scenes/devices.js: an iPhone, a computer's desktop and window, a browser) for a
  *                     scene that says scene.device ('phone', 'mac' or 'browser'): it then gets their styles, and is
@@ -101,6 +119,19 @@
     // The layer for dialogs, side panels and toasts: it takes no room and stays at the top of the stage's window.
     '.sc-layer { position: sticky; inset-block-start: 0; z-index: 30; block-size: 0; }',
     '.sc-layer > * { position: absolute; inset-inline: 0; inset-block-start: 0; block-size: var(--sc-view); }',
+    // Charts (add-ons batch 4): a change mark (ctx.delta), the live marker (ctx.liveMark) and text only a screen reader
+    // says. Colors for meaning are the status colors, which read as text on the page in both modes.
+    '.hw-sr { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }',
+    '.hw-delta { display: inline-flex; align-items: center; gap: 0.2em; font-variant-numeric: tabular-nums; white-space: nowrap; }',
+    '.hw-delta-arrow { font-size: 0.75em; }',
+    '.hw-delta--up { color: var(--color-success); }',
+    '.hw-delta--down { color: var(--color-danger); }',
+    '.hw-live { display: inline-flex; align-items: center; gap: 0.4em; font-size: 0.85em; font-weight: 600; color: var(--color-on-surface); white-space: nowrap; }',
+    '.hw-live-dot { position: relative; flex: none; inline-size: 0.55em; block-size: 0.55em; border-radius: 50%; background: var(--color-success); }',
+    '.hw-live[data-live="pulse"] .hw-live-dot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--color-success); animation: hw-live-pulse 1.6s ease-out infinite; }',
+    '@keyframes hw-live-pulse { from { transform: scale(1); opacity: 0.6; } to { transform: scale(2.6); opacity: 0; } }',
+    '.hw-live[data-live="badge"] { padding-block: 0.1em; padding-inline: 0.55em; color: var(--color-danger); border: 1px solid currentColor; border-radius: var(--radius-full); text-transform: none; }',
+    '.hw-live[data-live="badge"] .hw-live-dot { background: currentColor; }',
     // The page's own «reduce motion» rule does not reach inside this shadow root: the scene repeats it.
     '@media (prefers-reduced-motion: reduce) { .scene *, .scene *::before, .scene *::after { transition: none !important; animation: none !important; } }'
   ].join('\n');
@@ -321,6 +352,226 @@
     return tpl && tpl.recipe && H.recipe && !H.recipe.check(tpl.recipe).length ? tpl.recipe.css : '';
   }
 
+  /* ---------- charts (add-ons batch 4) ---------- */
+
+  var CHART_STYLE = {
+    bars: 'rounded',
+    lines: 'straight',
+    weight: 'thin',
+    area: 'none',
+    grid: 'light',
+    labels: 'axis',
+    numbers: 'full',
+    delta: 'arrow-color',
+    live: 'dot'
+  };
+  function chartTemplate(id, element) {
+    var s = id.selections && id.selections[element];
+    var t = s ? template(element, s.template) : null;
+    if (!t && H.resolve && H.resolve.DEFAULTS) t = template(element, H.resolve.DEFAULTS[element]);
+    return t;
+  }
+  /* The identity's charts in a mode: its own colors and style (extensions.chart), or for an identity made before the
+     elements the ones its templates would give (the defaults, with any adjustments), as the galleries show them.
+     → { colors: { categorical, sequential, diverging }, style: {...}, present: { colors, style } } */
+  function chartOf(id, M) {
+    var own = (id.extensions && id.extensions.chart) || {};
+    var out = { present: { colors: !!own.colors, style: !!own.style } };
+    var colors = own.colors;
+    if (!colors && H.modes && H.resolve && H.resolve.chartSpec) {
+      var t = chartTemplate(id, 'chart-colors');
+      var read = t ? H.resolve.chartSpec(t) : null;
+      try {
+        if (read && !read.problems.length) colors = H.modes.chart(read.spec, id.tokens.color);
+      } catch (e) {
+        colors = null;
+      }
+    }
+    out.colors = colors ? JSON.parse(JSON.stringify(colors[M === 'dark' ? 'dark' : 'light'])) : null;
+    var style = own.style;
+    if (!style) {
+      style = {};
+      var st = chartTemplate(id, 'charts');
+      var tok = (st && st.tokens && st.tokens.charts) || {};
+      var ov = (id.selections && id.selections.charts && id.selections.charts.overrides) || {};
+      Object.keys(CHART_STYLE).forEach(function (k) {
+        style[k] = Object.prototype.hasOwnProperty.call(ov, k)
+          ? ov[k]
+          : tok[k] && tok[k].$value !== undefined
+            ? tok[k].$value
+            : CHART_STYLE[k];
+      });
+    }
+    out.style = JSON.parse(JSON.stringify(style));
+    return out;
+  }
+
+  // The chart colors as CSS variables (a scene draws with var(--color-chart-1) ...).
+  function chartVars(chart) {
+    var out = [];
+    if (!chart.colors) return out;
+    chart.colors.categorical.forEach(function (c, i) {
+      out.push(['--color-chart-' + (i + 1), c]);
+    });
+    chart.colors.sequential.forEach(function (c, i) {
+      out.push(['--color-chart-seq-' + (i + 1), c]);
+    });
+    ['low', 'mid', 'high'].forEach(function (k, i) {
+      out.push(['--color-chart-div-' + k, chart.colors.diverging[i]]);
+    });
+    return out;
+  }
+
+  var SVG = 'http://www.w3.org/2000/svg';
+  // A small line of values (a sparkline) in the chart style: straight or smooth, thin or bold, a soft area under it
+  // or none; drawn in currentColor, decorative (the card says the number).
+  function sparkline(values, style) {
+    var svg = document.createElementNS(SVG, 'svg');
+    svg.setAttribute('viewBox', '0 0 100 32');
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+    var list = (values || []).filter(function (v) {
+      return typeof v === 'number' && isFinite(v);
+    });
+    if (list.length < 2) return svg;
+    var lo = Math.min.apply(null, list);
+    var hi = Math.max.apply(null, list);
+    var span = hi - lo || 1;
+    var pts = list.map(function (v, i) {
+      return [(i / (list.length - 1)) * 100, 29 - ((v - lo) / span) * 26];
+    });
+    var d = 'M' + pts[0][0].toFixed(2) + ' ' + pts[0][1].toFixed(2);
+    for (var i = 1; i < pts.length; i++) {
+      if (style.lines === 'smooth') {
+        var p0 = pts[i - 1];
+        var p1 = pts[i];
+        var mx = ((p0[0] + p1[0]) / 2).toFixed(2);
+        d +=
+          ' C' +
+          mx +
+          ' ' +
+          p0[1].toFixed(2) +
+          ' ' +
+          mx +
+          ' ' +
+          p1[1].toFixed(2) +
+          ' ' +
+          p1[0].toFixed(2) +
+          ' ' +
+          p1[1].toFixed(2);
+      } else d += ' L' + pts[i][0].toFixed(2) + ' ' + pts[i][1].toFixed(2);
+    }
+    if (style.area === 'soft') {
+      var area = document.createElementNS(SVG, 'path');
+      area.setAttribute('d', d + ' L100 32 L0 32 Z');
+      area.setAttribute('fill', 'currentColor');
+      area.setAttribute('fill-opacity', '0.14');
+      area.setAttribute('stroke', 'none');
+      svg.appendChild(area);
+    }
+    var line = document.createElementNS(SVG, 'path');
+    line.setAttribute('d', d);
+    line.setAttribute('fill', 'none');
+    line.setAttribute('stroke', 'currentColor');
+    line.setAttribute('stroke-width', style.weight === 'bold' ? '2.5' : '1.75');
+    line.setAttribute('stroke-linecap', 'round');
+    line.setAttribute('stroke-linejoin', 'round');
+    line.setAttribute('vector-effect', 'non-scaling-stroke');
+    line.setAttribute('data-spark', style.lines);
+    svg.appendChild(line);
+    return svg;
+  }
+
+  // A change as text (core/locale.js), in a language and the identity's digits, as the chart style writes it.
+  function deltaText(pct, L, numerals, style) {
+    return H.locale
+      ? H.locale.delta(pct, L, numerals, style.delta)
+      : { dir: 'flat', arrow: '', text: String(pct) + '%', colored: false, label: String(pct) + '%' };
+  }
+
+  // A change mark (ctx.delta): the arrow is decoration; the words a screen reader says carry the meaning.
+  function deltaNode(pct, L, numerals, style, o) {
+    o = o || {};
+    var d = deltaText(pct, L, numerals, style);
+    var node = el('span', 'hw-delta');
+    node.setAttribute('data-dir', d.dir);
+    node.setAttribute('data-style', style.delta);
+    // A fall that is good news (costs, errors) takes the success color, a rise the danger color.
+    var tone = d.dir === 'flat' ? null : (d.dir === 'up') !== !!o.inverse ? 'up' : 'down';
+    if (d.colored && tone) node.className += ' hw-delta--' + tone;
+    if (d.arrow) {
+      var a = el('span', 'hw-delta-arrow', d.arrow);
+      a.setAttribute('aria-hidden', 'true');
+      node.appendChild(a);
+    }
+    var text = el('span', null, d.text);
+    text.setAttribute('aria-hidden', 'true');
+    node.appendChild(text);
+    node.appendChild(el('span', 'hw-sr', d.label));
+    return node;
+  }
+
+  // The «مباشر» marker (ctx.liveMark): a dot, a pulsing dot (still under reduced motion) or a badge.
+  function liveNode(L, style, o) {
+    o = o || {};
+    var node = el('span', 'hw-live');
+    node.setAttribute('data-live', style.live);
+    var dot = el('span', 'hw-live-dot');
+    dot.setAttribute('aria-hidden', 'true');
+    node.appendChild(dot);
+    node.appendChild(el('span', null, o.label != null ? o.label : H.locale ? H.locale.words(L).live : 'Live'));
+    return node;
+  }
+
+  /* A number card (ctx.kpi), built from the class contract the number cards recipes style. tools: { L, numerals,
+     style, icon(meaning) }. */
+  function kpiNode(label, value, delta, opts, tools) {
+    opts = opts || {};
+    var card = el('div', 'hw-kpi');
+    if (opts.icon && tools.icon) {
+      var ic = el('span', 'hw-kpi-icon');
+      ic.setAttribute('aria-hidden', 'true');
+      ic.appendChild(tools.icon(opts.icon));
+      card.appendChild(ic);
+    }
+    card.appendChild(el('span', 'hw-kpi-label', label == null ? '' : label));
+    var v = el('strong', 'hw-kpi-value');
+    if (value && typeof value === 'object' && value.nodeType) v.appendChild(value);
+    else v.textContent = typeof value === 'number' ? tools.compact(value) : value == null ? '' : String(value);
+    card.appendChild(v);
+    if (typeof delta === 'number' && isFinite(delta)) {
+      var dn = deltaNode(delta, tools.L, tools.numerals, tools.style, { inverse: opts.inverse });
+      // The card's own delta classes: the recipe colors --up / --down (only when the style colors a change).
+      var mark = / hw-delta--(up|down)/.exec(dn.className);
+      dn.className = 'hw-kpi-delta' + (mark ? ' hw-kpi-delta--' + mark[1] : '');
+      card.appendChild(dn);
+    }
+    if (opts.spark) {
+      var sp = el('span', 'hw-kpi-spark');
+      sp.appendChild(sparkline(opts.spark, tools.style));
+      card.appendChild(sp);
+    }
+    if (typeof opts.target === 'number' && isFinite(opts.target)) {
+      var share = Math.max(0, Math.min(1, opts.target));
+      var tg = el('span', 'hw-kpi-target');
+      tg.setAttribute('role', 'img');
+      tg.setAttribute(
+        'aria-label',
+        opts.targetLabel != null
+          ? String(opts.targetLabel)
+          : H.locale
+            ? H.locale.number(share, tools.L, tools.numerals, { style: 'percent' })
+            : Math.round(share * 100) + '%'
+      );
+      var bar = el('span');
+      bar.style.inlineSize = 'calc(' + (share * 100).toFixed(1) + '% + 3px)';
+      tg.appendChild(bar);
+      card.appendChild(tg);
+    }
+    return card;
+  }
+
   /* Scene sizes picked from the type scale around the base size (the names vary with the number of steps). */
   function sizes(id) {
     var ts = id.tokens.typeScale;
@@ -366,6 +617,8 @@
     var card = template('cards', identity.extensions.components.card);
     var inputs = addon(identity, 'inputs', 'input');
     var alerts = addon(identity, 'alerts', 'alert');
+    var kpis = addon(identity, 'kpi', 'kpi');
+    var chart = chartOf(identity, M);
 
     var style = el('style');
     // A scene in a device (scene.device: phone, mac or browser) gets the frames' styles too (scenes/devices.js), and
@@ -378,6 +631,7 @@
       recipeCss(card),
       recipeCss(inputs),
       recipeCss(alerts),
+      recipeCss(kpis),
       scene.css
     ].join('\n');
 
@@ -388,6 +642,9 @@
     wrap.setAttribute('data-scene', name);
     wrap.style.colorScheme = M;
     H.generate.cssVariables(identity, M).forEach(function (p) {
+      wrap.style.setProperty(p[0], p[1]);
+    });
+    chartVars(chart).forEach(function (p) {
       wrap.style.setProperty(p[0], p[1]);
     });
     // The stacks start with the size-adjusted Latin family (task 6.3, R-103): declare its @font-face rules in the
@@ -470,6 +727,19 @@
       },
       rich: rich,
       account: accountParts(identity),
+      chart: chart,
+      compact: function (n, opts) {
+        return H.locale ? H.locale.compact(n, L, parts.numerals, chart.style.numbers, opts) : String(n);
+      },
+      delta: function (pct, o) {
+        return deltaNode(pct, L, parts.numerals, chart.style, o);
+      },
+      deltaText: function (pct) {
+        return deltaText(pct, L, parts.numerals, chart.style);
+      },
+      liveMark: function (o) {
+        return liveNode(L, chart.style, o);
+      },
       provider: function (p) {
         return H.providers ? H.providers.glyph(document, p, identity.extensions.icons) : el('span', 'hw-icon');
       },
@@ -506,6 +776,23 @@
         return alertNode(identity, kind, title, body, o);
       },
       view: view
+    };
+    ctx.kpi = function (label, value, delta, opts) {
+      return kpiNode(label, value, delta, opts, {
+        L: L,
+        numerals: parts.numerals,
+        style: chart.style,
+        compact: ctx.compact,
+        icon: function (meaning) {
+          var tpl = template('icons', identity.selections.icons && identity.selections.icons.template);
+          var ext = identity.extensions;
+          var node =
+            tpl && H.icons
+              ? H.icons.render(tpl, meaning, { fill: ext.icons.fill, container: 'none', mirror: ext.rtl.mirror })
+              : null;
+          return node || el('span', 'hw-icon');
+        }
+      });
     };
     // The device frames (scenes/devices.js): an iPhone, a computer's desktop and window, a browser.
     ['phone', 'mac', 'macWindow', 'browser'].forEach(function (name) {
@@ -672,6 +959,14 @@
     // A form control and a message as ctx.input and ctx.alert build them (the account panel's sample).
     input: inputNode,
     alert: alertNode,
+    // The charts helpers (the charts galleries' samples): the identity's charts in a mode, a sparkline, a change mark,
+    // the live marker and a number card, as the scenes get them.
+    chartOf: chartOf,
+    chartVars: chartVars,
+    sparkline: sparkline,
+    delta: deltaNode,
+    live: liveNode,
+    kpi: kpiNode,
     sceneNodes: sceneNodes,
     hasControls: function () {
       return !!(shadow && shadow.querySelector(FOCUSABLE));

@@ -51,7 +51,10 @@
       "inputs": "input-raised",
       "alerts": "alert-floating",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-brand",
+      "charts": "charts-technical",
+      "kpi": "kpi-split"
     }
   },
   {
@@ -93,7 +96,10 @@
       "inputs": "input-underline",
       "alerts": "alert-line",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-desert",
+      "charts": "charts-clean",
+      "kpi": "kpi-plain"
     }
   },
   {
@@ -136,7 +142,10 @@
       "inputs": "input-outline",
       "alerts": "alert-edge",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-desert",
+      "charts": "charts-clean",
+      "kpi": "kpi-plain"
     }
   },
   {
@@ -176,7 +185,10 @@
       "inputs": "input-bold",
       "alerts": "alert-bold",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-vivid",
+      "charts": "charts-bold",
+      "kpi": "kpi-plain"
     }
   },
   {
@@ -218,7 +230,10 @@
       "inputs": "input-pill",
       "alerts": "alert-pill",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-vivid",
+      "charts": "charts-soft",
+      "kpi": "kpi-icon"
     }
   },
   {
@@ -260,7 +275,10 @@
       "inputs": "input-bold",
       "alerts": "alert-bold",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-brand",
+      "charts": "charts-bold",
+      "kpi": "kpi-outline"
     }
   },
   {
@@ -301,7 +319,10 @@
       "inputs": "input-minimal",
       "alerts": "alert-banner",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-vivid",
+      "charts": "charts-bold",
+      "kpi": "kpi-row"
     }
   },
   {
@@ -345,7 +366,10 @@
       "inputs": "input-outline",
       "alerts": "alert-edge",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-calm",
+      "charts": "charts-clean",
+      "kpi": "kpi-edge"
     }
   },
   {
@@ -386,7 +410,10 @@
       "inputs": "input-pill",
       "alerts": "alert-pill",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-vivid",
+      "charts": "charts-soft",
+      "kpi": "kpi-icon"
     }
   },
   {
@@ -430,7 +457,10 @@
       "inputs": "input-underline",
       "alerts": "alert-line",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-desert",
+      "charts": "charts-clean",
+      "kpi": "kpi-plain"
     }
   },
   {
@@ -471,7 +501,10 @@
       "inputs": "input-outline",
       "alerts": "alert-banner",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-okabe-ito",
+      "charts": "charts-clean",
+      "kpi": "kpi-plain"
     }
   },
   {
@@ -513,7 +546,10 @@
       "inputs": "input-soft",
       "alerts": "alert-outline",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-calm",
+      "charts": "charts-clean",
+      "kpi": "kpi-soft"
     }
   },
   {
@@ -555,7 +591,10 @@
       "inputs": "input-outline",
       "alerts": "alert-minimal",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-brand",
+      "charts": "charts-clean",
+      "kpi": "kpi-plain"
     }
   },
   {
@@ -597,7 +636,10 @@
       "inputs": "input-soft",
       "alerts": "alert-edge",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-desert",
+      "charts": "charts-clean",
+      "kpi": "kpi-plain"
     }
   },
   {
@@ -637,7 +679,10 @@
       "inputs": "input-underline",
       "alerts": "alert-banner",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-okabe-ito",
+      "charts": "charts-minimal",
+      "kpi": "kpi-big"
     }
   },
   {
@@ -678,7 +723,10 @@
       "inputs": "input-minimal",
       "alerts": "alert-edge",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-brand",
+      "charts": "charts-technical",
+      "kpi": "kpi-row"
     }
   },
   {
@@ -719,7 +767,10 @@
       "inputs": "input-roomy",
       "alerts": "alert-floating",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-desert",
+      "charts": "charts-clean",
+      "kpi": "kpi-plain"
     }
   },
   {
@@ -761,7 +812,10 @@
       "inputs": "input-minimal",
       "alerts": "alert-minimal",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-brand",
+      "charts": "charts-technical",
+      "kpi": "kpi-outline"
     }
   },
   {
@@ -804,7 +858,10 @@
       "inputs": "input-soft",
       "alerts": "alert-edge",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-desert",
+      "charts": "charts-clean",
+      "kpi": "kpi-plain"
     }
   },
   {
@@ -846,7 +903,10 @@
       "inputs": "input-underline",
       "alerts": "alert-line",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-brand",
+      "charts": "charts-minimal",
+      "kpi": "kpi-big"
     }
   },
   {
@@ -888,7 +948,10 @@
       "inputs": "input-pill",
       "alerts": "alert-pill",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-vivid",
+      "charts": "charts-bold",
+      "kpi": "kpi-icon"
     }
   },
   {
@@ -930,7 +993,10 @@
       "inputs": "input-filled",
       "alerts": "alert-card",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-brand",
+      "charts": "charts-technical",
+      "kpi": "kpi-split"
     }
   },
   {
@@ -972,7 +1038,10 @@
       "inputs": "input-soft",
       "alerts": "alert-outline",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-brand",
+      "charts": "charts-clean",
+      "kpi": "kpi-plain"
     }
   },
   {
@@ -1013,7 +1082,10 @@
       "inputs": "input-filled",
       "alerts": "alert-card",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-brand",
+      "charts": "charts-soft",
+      "kpi": "kpi-icon"
     }
   },
   {
@@ -1056,7 +1128,10 @@
       "inputs": "input-outline",
       "alerts": "alert-banner",
       "locale": "locale-sa-modern",
-      "account": "account-phone"
+      "account": "account-phone",
+      "chart-colors": "chart-okabe-ito",
+      "charts": "charts-clean",
+      "kpi": "kpi-edge"
     }
   },
   {
@@ -1098,7 +1173,10 @@
       "inputs": "input-soft",
       "alerts": "alert-outline",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-brand",
+      "charts": "charts-clean",
+      "kpi": "kpi-plain"
     }
   },
   {
@@ -1140,7 +1218,10 @@
       "inputs": "input-outline",
       "alerts": "alert-edge",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-calm",
+      "charts": "charts-clean",
+      "kpi": "kpi-edge"
     }
   },
   {
@@ -1181,7 +1262,10 @@
       "inputs": "input-underline",
       "alerts": "alert-minimal",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-brand",
+      "charts": "charts-minimal",
+      "kpi": "kpi-big"
     }
   },
   {
@@ -1221,7 +1305,10 @@
       "inputs": "input-underline",
       "alerts": "alert-edge",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-calm",
+      "charts": "charts-clean",
+      "kpi": "kpi-edge"
     }
   },
   {
@@ -1264,7 +1351,10 @@
       "inputs": "input-roomy",
       "alerts": "alert-line",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-brand",
+      "charts": "charts-minimal",
+      "kpi": "kpi-big"
     }
   },
   {
@@ -1305,7 +1395,10 @@
       "inputs": "input-outline",
       "alerts": "alert-banner",
       "locale": "locale-sa-modern",
-      "account": "account-phone"
+      "account": "account-phone",
+      "chart-colors": "chart-okabe-ito",
+      "charts": "charts-clean",
+      "kpi": "kpi-edge"
     }
   },
   {
@@ -1347,7 +1440,10 @@
       "inputs": "input-minimal",
       "alerts": "alert-minimal",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-brand",
+      "charts": "charts-minimal",
+      "kpi": "kpi-big"
     }
   },
   {
@@ -1389,7 +1485,10 @@
       "inputs": "input-filled",
       "alerts": "alert-banner",
       "locale": "locale-sa-modern",
-      "account": "account-phone"
+      "account": "account-phone",
+      "chart-colors": "chart-okabe-ito",
+      "charts": "charts-clean",
+      "kpi": "kpi-edge"
     }
   },
   {
@@ -1430,7 +1529,10 @@
       "inputs": "input-roomy",
       "alerts": "alert-floating",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-red-sea",
+      "charts": "charts-clean",
+      "kpi": "kpi-plain"
     }
   },
   {
@@ -1471,7 +1573,10 @@
       "inputs": "input-pill",
       "alerts": "alert-pill",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-brand",
+      "charts": "charts-soft",
+      "kpi": "kpi-soft"
     }
   },
   {
@@ -1514,7 +1619,10 @@
       "inputs": "input-pill",
       "alerts": "alert-pill",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-vivid",
+      "charts": "charts-soft",
+      "kpi": "kpi-icon"
     }
   },
   {
@@ -1556,7 +1664,10 @@
       "inputs": "input-raised",
       "alerts": "alert-card",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-red-sea",
+      "charts": "charts-clean",
+      "kpi": "kpi-plain"
     }
   },
   {
@@ -1597,7 +1708,10 @@
       "inputs": "input-roomy",
       "alerts": "alert-line",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-brand",
+      "charts": "charts-minimal",
+      "kpi": "kpi-soft"
     }
   },
   {
@@ -1639,7 +1753,10 @@
       "inputs": "input-raised",
       "alerts": "alert-card",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-brand",
+      "charts": "charts-clean",
+      "kpi": "kpi-split"
     }
   },
   {
@@ -1683,7 +1800,10 @@
       "inputs": "input-minimal",
       "alerts": "alert-outline",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-brand",
+      "charts": "charts-minimal",
+      "kpi": "kpi-outline"
     }
   },
   {
@@ -1725,7 +1845,10 @@
       "inputs": "input-minimal",
       "alerts": "alert-edge",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-calm",
+      "charts": "charts-technical",
+      "kpi": "kpi-row"
     }
   },
   {
@@ -1767,7 +1890,10 @@
       "inputs": "input-outline",
       "alerts": "alert-card",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-calm",
+      "charts": "charts-clean",
+      "kpi": "kpi-plain"
     }
   },
   {
@@ -1811,7 +1937,10 @@
       "inputs": "input-soft",
       "alerts": "alert-floating",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-brand",
+      "charts": "charts-soft",
+      "kpi": "kpi-soft"
     }
   },
   {
@@ -1852,7 +1981,10 @@
       "inputs": "input-filled",
       "alerts": "alert-floating",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-brand",
+      "charts": "charts-clean",
+      "kpi": "kpi-plain"
     }
   },
   {
@@ -1894,7 +2026,10 @@
       "inputs": "input-soft",
       "alerts": "alert-floating",
       "locale": "locale-sa-modern",
-      "account": "account-card"
+      "account": "account-card",
+      "chart-colors": "chart-calm",
+      "charts": "charts-soft",
+      "kpi": "kpi-soft"
     }
   }
 ]);

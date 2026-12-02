@@ -125,3 +125,43 @@ test('of(): an identity made before the element reads with the default template 
     address: 'full'
   });
 });
+
+/* ---------- chart numbers (add-ons batch 4) ---------- */
+
+// Intl puts direction marks around signs and percent signs, and may space with a no-break space: not compared here.
+const bare = (x) => x.replace(/[\u200e\u200f\u061c]/g, '').replace(/[\u00a0\u202f]/g, ' ');
+
+test('compact: Intl compact notation in the identity digits, or the number in full', () => {
+  assert.equal(bare(L.compact(1250000, 'ar', 'arab', 'compact')), '١٫٢٥ مليون');
+  assert.equal(bare(L.compact(1250000, 'ar', 'latn', 'compact')), '1.25 مليون');
+  assert.equal(L.compact(1250000, 'en', 'arab', 'compact'), '1.25M'); // English pages write Latin digits
+  assert.equal(L.compact(12500000000, 'en', 'latn', 'compact'), '12.5B');
+  assert.equal(L.compact(950, 'en', 'latn', 'compact'), '950');
+  assert.equal(L.compact(1250000, 'ar', 'arab', 'full'), '١٬٢٥٠٬٠٠٠');
+  assert.equal(L.compact(1250000, 'en', 'latn', 'full'), '1,250,000');
+  // Options pass through to Intl.NumberFormat.
+  assert.equal(L.compact(1234567, 'en', 'latn', 'compact', { maximumFractionDigits: 0 }), '1M');
+  assert.deepEqual(L.NUMBERS, ['full', 'compact']);
+});
+
+test('delta: a change as the chart style writes it, with the words a screen reader says', () => {
+  const d = (pct, lang, style) => {
+    const r = L.delta(pct, lang, 'latn', style);
+    return { ...r, text: bare(r.text), label: bare(r.label) };
+  };
+  assert.deepEqual(d(12.4, 'en', 'arrow-color'), { dir: 'up', arrow: '▲', text: '12.4%', colored: true, label: 'up 12.4%' });
+  assert.deepEqual(d(-3, 'en', 'arrow-color'), { dir: 'down', arrow: '▼', text: '3%', colored: true, label: 'down 3%' });
+  assert.deepEqual(d(12.4, 'en', 'color'), { dir: 'up', arrow: '', text: '+12.4%', colored: true, label: 'up 12.4%' });
+  assert.deepEqual(d(-3, 'en', 'text'), { dir: 'down', arrow: '', text: '-3%', colored: false, label: 'down 3%' });
+  assert.deepEqual(d(0, 'en', 'color'), { dir: 'flat', arrow: '', text: '0%', colored: false, label: 'no change 0%' });
+  assert.deepEqual(d(5, 'ar', 'arrow-color'), { dir: 'up', arrow: '▲', text: '5%', colored: true, label: 'ارتفاع 5%' });
+  assert.equal(bare(L.delta(-12.4, 'ar', 'arab', 'text').text), '-١٢٫٤٪');
+  assert.equal(bare(L.delta(-12.4, 'ar', 'arab', 'text').label), 'انخفاض ١٢٫٤٪');
+  // An unknown style reads as the default (arrow and color); a value that is not a number as no change.
+  assert.equal(L.delta(1, 'en', 'latn', 'sparkle').arrow, '▲');
+  assert.equal(L.delta(NaN, 'en', 'latn', 'text').dir, 'flat');
+  assert.deepEqual(L.DELTAS, ['arrow-color', 'color', 'text']);
+  assert.equal(L.words('ar').live, 'مباشر');
+  assert.equal(L.words('en').live, 'Live');
+  assert.equal(L.words('fr').live, 'مباشر'); // any language but English is Arabic, as everywhere in this file
+});

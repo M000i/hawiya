@@ -1,0 +1,421 @@
+[
+  {
+    "id": "chart-brand",
+    "element": "chart-colors",
+    "kind": "curated",
+    "name": {
+      "ar": "من لون هويتك",
+      "en": "From your brand"
+    },
+    "tags": [
+      "corporate",
+      "minimal"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0,
+      "density": 0,
+      "intensity": 0.5
+    },
+    "tokens": {
+      "chart": {
+        "categorical": {
+          "1": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.1647,
+                0.4706,
+                0.8392
+              ],
+              "hex": "#2a78d6"
+            }
+          },
+          "2": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9216,
+                0.4078,
+                0.2039
+              ],
+              "hex": "#eb6834"
+            }
+          },
+          "3": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.1059,
+                0.6863,
+                0.4784
+              ],
+              "hex": "#1baf7a"
+            }
+          },
+          "4": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9294,
+                0.6314,
+                0
+              ],
+              "hex": "#eda100"
+            }
+          },
+          "5": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9098,
+                0.4824,
+                0.6431
+              ],
+              "hex": "#e87ba4"
+            }
+          },
+          "6": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0,
+                0.5137,
+                0
+              ],
+              "hex": "#008300"
+            }
+          },
+          "7": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.3843,
+                0.3137,
+                0.8392
+              ],
+              "hex": "#6250d6"
+            }
+          },
+          "8": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8902,
+                0.2863,
+                0.2824
+              ],
+              "hex": "#e34948"
+            }
+          }
+        },
+        "sequential": {
+          "start": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8039,
+                0.8863,
+                0.9843
+              ],
+              "hex": "#cde2fb"
+            }
+          },
+          "end": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0627,
+                0.2588,
+                0.5059
+              ],
+              "hex": "#104281"
+            }
+          }
+        },
+        "diverging": {
+          "low": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.1647,
+                0.4706,
+                0.8392
+              ],
+              "hex": "#2a78d6"
+            }
+          },
+          "mid": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.6588,
+                0.6549,
+                0.6353
+              ],
+              "hex": "#a8a7a2"
+            }
+          },
+          "high": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8902,
+                0.2863,
+                0.2824
+              ],
+              "hex": "#e34948"
+            }
+          }
+        }
+      }
+    },
+    "extras": {
+      "derive": "brand",
+      "palette": "The identity's primary color first, in place of the seed nearest its hue; the other seven follow in the order that keeps neighbours apart for color-blind readers. Seeds: the reference palette of the data-visualization method Hawiya follows (blue, orange, aqua, yellow, magenta, green, violet, red); its sequential hue is the primary's."
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-02"
+    }
+  },
+  {
+    "id": "chart-okabe-ito",
+    "element": "chart-colors",
+    "kind": "curated",
+    "name": {
+      "ar": "أوكابي وإيتو (آمنة لعمى الألوان)",
+      "en": "Okabe–Ito (color-blind safe)"
+    },
+    "tags": [
+      "editorial",
+      "corporate"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0,
+      "density": 0,
+      "intensity": 0.6
+    },
+    "tokens": {
+      "chart": {
+        "categorical": {
+          "1": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0,
+                0.4471,
+                0.698
+              ],
+              "hex": "#0072b2"
+            }
+          },
+          "2": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.902,
+                0.6235,
+                0
+              ],
+              "hex": "#e69f00"
+            }
+          },
+          "3": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8,
+                0.4745,
+                0.6549
+              ],
+              "hex": "#cc79a7"
+            }
+          },
+          "4": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8353,
+                0.3686,
+                0
+              ],
+              "hex": "#d55e00"
+            }
+          },
+          "5": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.3373,
+                0.7059,
+                0.9137
+              ],
+              "hex": "#56b4e9"
+            }
+          },
+          "6": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0,
+                0.6196,
+                0.451
+              ],
+              "hex": "#009e73"
+            }
+          },
+          "7": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.4118,
+                0.2549,
+                0.6314
+              ],
+              "hex": "#6941a1"
+            }
+          },
+          "8": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9412,
+                0.8941,
+                0.2588
+              ],
+              "hex": "#f0e442"
+            }
+          }
+        },
+        "sequential": {
+          "start": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8392,
+                0.9255,
+                0.9804
+              ],
+              "hex": "#d6ecfa"
+            }
+          },
+          "end": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0,
+                0.4471,
+                0.698
+              ],
+              "hex": "#0072b2"
+            }
+          }
+        },
+        "diverging": {
+          "low": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0,
+                0.4471,
+                0.698
+              ],
+              "hex": "#0072b2"
+            }
+          },
+          "mid": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.6392,
+                0.6392,
+                0.6392
+              ],
+              "hex": "#a3a3a3"
+            }
+          },
+          "high": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8353,
+                0.3686,
+                0
+              ],
+              "hex": "#d55e00"
+            }
+          }
+        }
+      }
+    },
+    "extras": {
+      "palette": "Okabe & Ito (2008), Color Universal Design: its seven colors (its black is left out: it is not a hue and disappears in dark mode) and an eighth, a violet Hawiya generated (OKLCH 0.47 0.15 300). The order is Hawiya's, chosen for the most distinct neighbours."
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-02"
+    }
+  }
+]
