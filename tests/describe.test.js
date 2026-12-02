@@ -306,3 +306,73 @@ test('account screens: one line (layout, method, providers, sign-up) only for an
     assert.equal(before, s.replace(lines[at - 1] + '\n' + lines[at] + '\n' + lines[at + 1] + '\n', ''), lang);
   }
 });
+
+test('charts: one line each for the chart colors, the chart style and the number cards, only when chosen', () => {
+  for (const lang of ['ar', 'en']) {
+    const D = DICT[lang];
+    const chosen = calm(lang);
+    const s = text(chosen, lang);
+    const lines = s.split('\n');
+    const ch = chosen.extensions.chart;
+    // Chart colors: the series in order, the sequential ends and the diverging colors, in light mode.
+    const at = lines.indexOf(
+      `${D['element.chartColors']} — ${nameOf(lang)('chart-colors', chosen.selections['chart-colors'].template)}:`
+    );
+    assert.ok(at > 0, `${lang}: the chart colors part`);
+    assert.equal(lines[at + 2], '', lang);
+    const cl = ch.colors.light;
+    assert.equal(
+      lines[at + 1],
+      '- ' +
+        D['describe.chartColors']
+          .replace('{series}', cl.categorical.join(D['export.listSeparator']))
+          .replace('{low}', cl.sequential[0])
+          .replace('{high}', cl.sequential[4])
+          .replace('{divLow}', cl.diverging[0])
+          .replace('{divMid}', cl.diverging[1])
+          .replace('{divHigh}', cl.diverging[2]),
+      lang
+    );
+    // The chart and number style: its nine parts in words.
+    const st = lines.indexOf(`${D['element.charts']} — ${nameOf(lang)('charts', chosen.selections.charts.template)}:`);
+    assert.ok(st > at, `${lang}: the chart style part`);
+    assert.equal(
+      lines[st + 1],
+      '- ' +
+        D['describe.charts']
+          .replace('{bars}', D['describe.charts.bars.rounded'])
+          .replace('{lines}', D['describe.charts.lines.straight'])
+          .replace('{weight}', D['describe.charts.weight.thin'])
+          .replace('{area}', D['describe.charts.area.none'])
+          .replace('{grid}', D['describe.charts.grid.light'])
+          .replace('{labels}', D['describe.charts.labels.axis'])
+          .replace('{numbers}', D['describe.charts.numbers.full'])
+          .replace('{delta}', D['describe.charts.delta.arrowColor'])
+          .replace('{live}', D['describe.charts.live.dot']),
+      lang
+    );
+    // Number cards: a line among the components.
+    const kpiLine = '- ' + D['describe.kpi'].replace('{name}', nameOf(lang)('kpi', chosen.extensions.components.kpi));
+    assert.ok(lines.includes(kpiLine), lang);
+    assert.doesNotMatch(s, CONTROLS, lang);
+    if (lang === 'en') assert.doesNotMatch(s.split(chosen.name).join(''), ARABIC);
+    // An identity made before the elements: none of the three, and the rest of the text as it was.
+    const old = structuredClone(chosen);
+    delete old.extensions.chart;
+    delete old.extensions.components.kpi;
+    const before = text(old, lang);
+    assert.ok(!before.includes(D['element.chartColors'] + ' — '), lang);
+    assert.ok(!before.includes(D['element.charts'] + ' — '), lang);
+    assert.ok(!before.includes(kpiLine), lang);
+    const without = lines
+      .filter((l, i) => !(i >= at - 1 && i <= at + 1) && !(i >= st - 1 && i <= st + 1) && l !== kpiLine)
+      .join('\n');
+    assert.equal(before, without, lang);
+    // Each one alone: only the style chosen gives only its part.
+    const styleOnly = structuredClone(chosen);
+    delete styleOnly.extensions.chart.colors;
+    const t2 = text(styleOnly, lang);
+    assert.ok(!t2.includes(D['element.chartColors'] + ' — '), lang);
+    assert.ok(t2.includes(D['element.charts'] + ' — '), lang);
+  }
+});

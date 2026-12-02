@@ -261,6 +261,28 @@
       g['control-border'] = { $value: dtcgColor(ui.controlBorder), $description: 'Boundaries of inputs and secondary buttons (not the decorative border).' };
       color[mode] = g;
     });
+    // Charts (add-ons batch 4): only for an identity that chose chart colors.
+    var chartColors = id.extensions.chart && id.extensions.chart.colors;
+    if (chartColors) {
+      color.chart = {
+        $description:
+          'Chart colors of each mode (light and dark have the same names): series-1..8 in this order, never cycled; sequential-1..5 from the lowest value to the highest; diverging-low, -mid (the baseline) and -high. Each mark color reaches 3:1 against the background and surface of its mode.'
+      };
+      ['light', 'dark'].forEach(function (mode) {
+        var set = chartColors[mode];
+        var g = {};
+        set.categorical.forEach(function (hex, i) {
+          g['series-' + (i + 1)] = { $value: dtcgColor(hex) };
+        });
+        set.sequential.forEach(function (hex, i) {
+          g['sequential-' + (i + 1)] = { $value: dtcgColor(hex) };
+        });
+        DIVERGING.forEach(function (k, i) {
+          g['diverging-' + k] = { $value: dtcgColor(set.diverging[i]) };
+        });
+        color.chart[mode] = g;
+      });
+    }
     color.ramp = { $description: 'Eleven-step ramps (50 lightest, 950 darkest), shared by both modes.' };
     RAMPS.forEach(function (r) {
       var g = {};
@@ -551,6 +573,28 @@
   }
   var REDUCED_MEDIA = '@media (prefers-reduced-motion: reduce)';
 
+  /* Charts (add-ons batch 4): the chart colors of a mode, only for an identity that chose them (it carries
+     extensions.chart.colors; identities made before have none, and their files stay byte for byte the same). The
+     series in their fixed order, the sequential steps from the lowest value to the highest, the diverging ends and
+     midpoint. */
+  var DIVERGING = ['low', 'mid', 'high'];
+  function chartPairs(id, mode) {
+    var c = id.extensions.chart && id.extensions.chart.colors;
+    if (!c) return [];
+    var set = c[mode];
+    var out = [{ comment: 'chart colors (' + mode + '): series in this order, never cycled; sequential low to high; diverging' }];
+    set.categorical.forEach(function (hex, i) {
+      out.push(['--color-chart-' + (i + 1), hex]);
+    });
+    set.sequential.forEach(function (hex, i) {
+      out.push(['--color-chart-seq-' + (i + 1), hex]);
+    });
+    DIVERGING.forEach(function (k, i) {
+      out.push(['--color-chart-div-' + k, set.diverging[i]]);
+    });
+    return out;
+  }
+
   // Mode-independent variables shared by tokens.css and style-guide.html: fonts, line heights, type scale, radius, spacing.
   function basePairs(id) {
     var t = id.tokens;
@@ -585,10 +629,10 @@
 
   function tokensCss(id) {
     var t = id.tokens;
-    var root = [['color-scheme', 'light']].concat(modePairs(t, 'light'), rampPairs(t));
+    var root = [['color-scheme', 'light']].concat(modePairs(t, 'light'), chartPairs(id, 'light'), rampPairs(t));
     root = root.concat(basePairs(id));
 
-    var dark = [['color-scheme', 'dark']].concat(modePairs(t, 'dark'));
+    var dark = [['color-scheme', 'dark']].concat(modePairs(t, 'dark'), chartPairs(id, 'dark'));
     var lines = [
       '/*',
       ' * Hawiya design tokens: CSS variables for the light and dark modes.',
@@ -626,7 +670,7 @@
 
   function themeCss(id) {
     var t = id.tokens;
-    var theme = colorPairs(t, 'light').concat(rampPairs(t));
+    var theme = colorPairs(t, 'light').concat(chartPairs(id, 'light'), rampPairs(t));
     theme.push({ comment: 'shadows: Tailwind copies @theme shadow values into each utility at build time, so they point at' });
     theme.push({ comment: 'runtime variables (set below) that switch with the mode' });
     SIZES.forEach(function (sz) {
@@ -653,7 +697,7 @@
 
     var light = [['color-scheme', 'light']].concat(shadowPairs(t, 'light', SHADOW_VAR), motionPairs(id));
     var still = motionStillPairs(id);
-    var dark = [['color-scheme', 'dark']].concat(colorPairs(t, 'dark'), shadowPairs(t, 'dark', SHADOW_VAR));
+    var dark = [['color-scheme', 'dark']].concat(colorPairs(t, 'dark'), chartPairs(id, 'dark'), shadowPairs(t, 'dark', SHADOW_VAR));
     var lines = [
       '/*',
       ' * Hawiya theme for Tailwind CSS v4. Import it after Tailwind:',
@@ -1210,6 +1254,12 @@
       b.push(l);
     });
 
+    // Add-ons batch 4: charts, only for an identity that chose chart colors, a chart style or number cards (it carries
+    // extensions.chart or components.kpi); an identity made before the elements keeps its bytes.
+    if (ext.chart || ext.components.kpi) chartsSection(id).forEach(function (l) {
+      b.push(l);
+    });
+
     b.push('## ' + AR_SECTION, '');
     if (id.project.language === 'ar') b.push('- Pages: `<html lang="ar" dir="rtl">`.');
     else if (id.project.language === 'en') b.push('- Pages: `<html lang="en" dir="ltr">`; Arabic passages inside get `lang="ar" dir="rtl"`.');
@@ -1222,6 +1272,99 @@
     b.push('');
 
     return y.join('\n') + '\n\n' + b.join('\n').replace(/\n+$/, '') + '\n';
+  }
+
+  /* ---------- Charts (add-ons batch 4) ---------- */
+
+  var CHART_STYLE_TEXT = {
+    bars: { square: 'square value ends', rounded: 'value ends rounded (4px), the baseline end square' },
+    lines: { straight: 'straight segments', smooth: 'a smooth curve (monotone, never overshooting the data)' },
+    weight: { thin: '2px lines', bold: '3px lines' },
+    area: { none: 'no fill under lines', soft: 'a soft fill under lines (the series color at about 12% opacity)' },
+    grid: { none: 'no gridlines', light: 'horizontal hairlines in the border color', full: 'hairlines in both directions' },
+    labels: {
+      axis: 'values read from the axis and the tooltip',
+      direct: 'values written on the chart, selectively (bar ends, line ends, the highlighted point; never on every point)'
+    }
+  };
+  var LIVE_TEXT = {
+    dot: 'a small dot in the success color beside the word',
+    pulse: 'a dot in the success color that pulses gently (still under prefers-reduced-motion)',
+    badge: 'a rounded badge with a border, the word and a dot, in the danger color'
+  };
+
+  function chartsSection(id) {
+    var ext = id.extensions;
+    var chart = ext.chart || {};
+    var L = deps().locale;
+    var sel = function (e) {
+      return id.selections[e] && id.selections[e].template;
+    };
+    var out = ['## Charts', ''];
+    out.push('Charts, numbers and number cards for dashboards and reports. A chart starts from what the data does (a magnitude, a share, a change over time, a single headline), and some answers are a number card, not a chart.');
+    out.push('');
+    if (chart.colors) {
+      var c = chart.colors;
+      out.push('### Chart colors' + (sel('chart-colors') ? ' (`' + sel('chart-colors') + '`)' : ''));
+      out.push('');
+      out.push('Use them by role; each mark color reaches 3:1 against the background and the surface in its mode (`--color-chart-*` in tokens.css and theme.css switch with the mode).');
+      out.push('');
+      out.push('| Role | Light | Dark | Variable |', '|---|---|---|---|');
+      c.light.categorical.forEach(function (hex, i) {
+        out.push('| Series ' + (i + 1) + ' | ' + hex + ' | ' + c.dark.categorical[i] + ' | `--color-chart-' + (i + 1) + '` |');
+      });
+      c.light.sequential.forEach(function (hex, i) {
+        out.push('| Sequential ' + (i + 1) + (i === 0 ? ' (lowest)' : i === 4 ? ' (highest)' : '') + ' | ' + hex + ' | ' + c.dark.sequential[i] + ' | `--color-chart-seq-' + (i + 1) + '` |');
+      });
+      DIVERGING.forEach(function (k, i) {
+        out.push('| Diverging ' + k + (k === 'mid' ? ' (the baseline)' : '') + ' | ' + c.light.diverging[i] + ' | ' + c.dark.diverging[i] + ' | `--color-chart-div-' + k + '` |');
+      });
+      out.push('');
+      out.push('- **Series (identity):** assign the colors in this order, one per series, and keep a series on its color when filters change the others; never cycle: a ninth series goes into "Other" or a small multiple. Where any two marks can sit side by side (scatter plots, maps, small multiples) use the first three only.');
+      out.push('- **Sequential (magnitude):** one hue, from the lowest value to the highest; in dark mode the low end is the dark one. For heat maps and choropleths.');
+      out.push('- **Diverging (above and below a baseline):** the two ends for the two sides, the midpoint for the baseline itself.');
+      out.push('- **Status colors keep their meaning:** a series that means good or bad (errors, pass and fail) takes the success and danger colors with an icon and a label; an ordinary series never does.');
+      out.push('');
+    }
+    if (chart.style) {
+      var st = chart.style;
+      out.push('### Chart and number style' + (sel('charts') ? ' (`' + sel('charts') + '`)' : ''));
+      out.push('');
+      out.push('- **Marks:** bars with ' + CHART_STYLE_TEXT.bars[st.bars] + ', anchored to the baseline, a 2px gap between neighbours; lines in ' + CHART_STYLE_TEXT.lines[st.lines] + ', ' + CHART_STYLE_TEXT.weight[st.weight] + ', ' + CHART_STYLE_TEXT.area[st.area] + '; points at least 8px, ringed with the surface color where marks overlap.');
+      out.push('- **Grid and axes:** ' + CHART_STYLE_TEXT.grid[st.grid] + '; one value axis (never two scales on one chart: two measures get two charts); axis text in the muted text color; ' + CHART_STYLE_TEXT.labels[st.labels] + '.');
+      var full = L ? L.compact(1250000, 'en', 'latn', 'full') : '1,250,000';
+      if (st.numbers === 'compact')
+        out.push('- **Numbers:** compact in charts and cards (`' + (L ? L.compact(1250000, 'en', 'latn', 'compact') : '1.25M') + '`; in Arabic `' + (L ? L.compact(1250000, 'ar', ext.numerals, 'compact') : '') + '`), with `new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 2 })` and the identity digits; tooltips and tables give the full value (`' + full + '`).');
+      else
+        out.push('- **Numbers:** in full everywhere (`' + full + '`; in Arabic `' + (L ? L.compact(1250000, 'ar', ext.numerals, 'full') : '') + '`), with `Intl.NumberFormat` and the identity digits; tabular figures in tables and axes.');
+      var up = L ? L.delta(12.4, 'en', 'latn', st.delta) : { arrow: '', text: '12.4%' };
+      var down = L ? L.delta(-3.1, 'en', 'latn', st.delta) : { arrow: '', text: '3.1%' };
+      var mark = function (d) {
+        return (d.arrow ? d.arrow + ' ' : '') + d.text;
+      };
+      var DELTA_TEXT = {
+        'arrow-color': 'an arrow and the status color: `' + mark(up) + '` in the success color, `' + mark(down) + '` in the danger color',
+        color: 'a sign and the status color, no arrow: `' + mark(up) + '` in the success color, `' + mark(down) + '` in the danger color',
+        text: 'a sign only, in the text color: `' + mark(up) + '`, `' + mark(down) + '`'
+      };
+      out.push('- **Changes:** ' + DELTA_TEXT[st.delta] + '. A fall that is good news (costs, errors, wait times) takes the success color, a rise the danger color. The arrow is `aria-hidden`; the words are said (a visually hidden "up 12.4%", "' + (L ? L.words('ar').up : '') + ' ...").');
+      out.push('- **Live data:** the "Live" marker (`' + (L ? L.words('ar').live : '') + '` in Arabic) is ' + LIVE_TEXT[st.live] + '.');
+      out.push('');
+    }
+    if (ext.components.kpi) {
+      out.push('### Number cards (`' + ext.components.kpi + '`)');
+      out.push('');
+      out.push('- Build each card with the classes of its recipe: `.hw-kpi` (the card), `.hw-kpi-label`, `.hw-kpi-value` (the number, in the numerals font), `.hw-kpi-delta` with `--up` or `--down` (the change, as above), `.hw-kpi-spark` (a small line of recent values, `aria-hidden="true"`: the number is written), `.hw-kpi-target` (an optional bar to a target, `role="img"` with its percent as `aria-label`) and `.hw-kpi-icon` (an optional icon, decorative).');
+      out.push('- Group cards in a responsive grid (`repeat(auto-fit, minmax(10rem, 1fr))`); a card never shows two numbers of the same weight.');
+      out.push('');
+    }
+    out.push('### Reading a chart');
+    out.push('');
+    out.push('- **Tooltips:** on hover and on keyboard focus (every mark or point reachable with Tab or the arrow keys); a crosshair on line and area charts; the series name, the category or date and the full value; a hit target larger than the mark; Esc closes it.');
+    out.push('- **Legends:** for two series or more, in the series order, above or beside the chart; up to four series are also labelled at their ends. One series needs no legend: the title names it. Filters sit in one row above the charts and never repaint the series that stay.');
+    out.push('- **Accessibility:** never color alone: names in the legend or on the chart, an arrow or sign with every change, the status icon with every state; every chart has a text alternative (a short summary) and a table of its data one click away (or visually hidden); text keeps the text colors, never a series color; motion stops under `prefers-reduced-motion`; in Arabic the time axis runs right to left and numbers keep the identity digits.');
+    out.push('');
+    return out;
   }
 
   /* ---------- Account screens (add-ons batch 3) ---------- */
@@ -1588,7 +1731,7 @@
   generate.cssVariables = function (id, mode) {
     if (mode !== 'light' && mode !== 'dark') fail('mode must be light or dark');
     return modePairs(id.tokens, mode)
-      .concat(rampPairs(id.tokens), basePairs(id))
+      .concat(chartPairs(id, mode), rampPairs(id.tokens), basePairs(id))
       .filter(function (p) {
         return Array.isArray(p);
       });

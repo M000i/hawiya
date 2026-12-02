@@ -140,6 +140,22 @@
     nafath: 'describe.account.provider.nafath'
   };
   var SIGNUP = { short: 'describe.account.signup.short', full: 'describe.account.signup.full' };
+  // The chart and number style's parts (add-ons batch 4), in words.
+  var CHART_WORDS = {
+    bars: { square: 'describe.charts.bars.square', rounded: 'describe.charts.bars.rounded' },
+    lines: { straight: 'describe.charts.lines.straight', smooth: 'describe.charts.lines.smooth' },
+    weight: { thin: 'describe.charts.weight.thin', bold: 'describe.charts.weight.bold' },
+    area: { none: 'describe.charts.area.none', soft: 'describe.charts.area.soft' },
+    grid: { none: 'describe.charts.grid.none', light: 'describe.charts.grid.light', full: 'describe.charts.grid.full' },
+    labels: { axis: 'describe.charts.labels.axis', direct: 'describe.charts.labels.direct' },
+    numbers: { full: 'describe.charts.numbers.full', compact: 'describe.charts.numbers.compact' },
+    delta: {
+      'arrow-color': 'describe.charts.delta.arrowColor',
+      color: 'describe.charts.delta.color',
+      text: 'describe.charts.delta.text'
+    },
+    live: { dot: 'describe.charts.live.dot', pulse: 'describe.charts.live.pulse', badge: 'describe.charts.live.badge' }
+  };
   var SHADOW = { light: 'describe.shadow.light', dark: 'describe.shadow.dark' };
   // The formats of numbers, dates and phone numbers (core/locale.js), read when needed.
   function localeFormats() {
@@ -303,6 +319,9 @@
       var name = chosenName(element);
       if (name) pair(t(ELEMENT[element]), name);
     });
+    // Number cards (add-ons batch 4): only for an identity that chose them (older ones are described as before).
+    var kpiName = ext.components && ext.components.kpi ? chosenName('kpi') : null;
+    if (kpiName) line(t('describe.kpi', { name: kpiName }));
     line(t('describe.motion', { motion: word(MOTION, ext.motion) }));
 
     head(t(ELEMENT.direction), 'direction');
@@ -370,6 +389,41 @@
                 )
               : t('describe.account.provider.none'),
           signup: word(SIGNUP, acc.signup)
+        })
+      );
+    }
+
+    // The charts (add-ons batch 4): one line each for the chart colors and the chart and number style, only for an
+    // identity that chose them.
+    var chart = ext.chart && typeof ext.chart === 'object' ? ext.chart : {};
+    if (chart.colors) {
+      var cl = chart.colors.light;
+      head(t(ELEMENT['chart-colors']), 'chart-colors');
+      line(
+        t('describe.chartColors', {
+          series: list(cl.categorical),
+          low: cl.sequential[0],
+          high: cl.sequential[cl.sequential.length - 1],
+          divLow: cl.diverging[0],
+          divMid: cl.diverging[1],
+          divHigh: cl.diverging[2]
+        })
+      );
+    }
+    if (chart.style) {
+      var cs = chart.style;
+      head(t(ELEMENT.charts), 'charts');
+      line(
+        t('describe.charts', {
+          bars: word(CHART_WORDS.bars, cs.bars),
+          lines: word(CHART_WORDS.lines, cs.lines),
+          weight: word(CHART_WORDS.weight, cs.weight),
+          area: word(CHART_WORDS.area, cs.area),
+          grid: word(CHART_WORDS.grid, cs.grid),
+          labels: word(CHART_WORDS.labels, cs.labels),
+          numbers: word(CHART_WORDS.numbers, cs.numbers),
+          delta: word(CHART_WORDS.delta, cs.delta),
+          live: word(CHART_WORDS.live, cs.live)
         })
       );
     }

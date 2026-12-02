@@ -1451,3 +1451,191 @@ test('account: a ready identity built through resolve carries the section, and o
   delete selections.account;
   assert.doesNotMatch(generate.designMd(resolveMod.resolve({ name: ready.name.ar, selections }, DATA)), /## Account/);
 });
+
+/* ---------- charts (add-ons batch 4) ---------- */
+
+const resolveCharts = require('../picker/js/core/resolve.js');
+const modesCharts = require('../picker/js/core/modes.js');
+const buildCharts = require('../tools/build.js');
+const DATA_CHARTS = buildCharts.select(buildCharts.load(path.join(__dirname, '..', 'library'))).data;
+const STYLE_CLEAN = {
+  bars: 'rounded',
+  lines: 'straight',
+  weight: 'thin',
+  area: 'none',
+  grid: 'light',
+  labels: 'axis',
+  numbers: 'full',
+  delta: 'arrow-color',
+  live: 'dot'
+};
+// A golden identity with the charts chosen: the colors a template gives its own palette, a style, number cards.
+const withCharts = (base, { colors = 'chart-okabe-ito', style = STYLE_CLEAN, kpi = 'kpi-plain' } = {}) => {
+  const id = structuredClone(base);
+  const rtl = id.extensions.rtl;
+  delete id.extensions.rtl;
+  const chart = {};
+  if (colors) {
+    const tpl = DATA_CHARTS.templates['chart-colors'].find((t) => t.id === colors);
+    chart.colors = modesCharts.chart(resolveCharts.chartSpec(tpl).spec, id.tokens.color);
+    id.selections['chart-colors'] = { template: colors };
+  }
+  if (style) {
+    chart.style = style;
+    id.selections.charts = { template: 'charts-clean' };
+  }
+  if (Object.keys(chart).length) id.extensions.chart = chart;
+  id.extensions.rtl = rtl;
+  if (kpi) {
+    id.extensions.components = { ...id.extensions.components, kpi };
+    id.selections.kpi = { template: kpi };
+  }
+  return id;
+};
+
+test('charts: DESIGN.md gains a Charts section only for an identity that chose them; the rest stays', () => {
+  for (const [f, base] of IDENTITIES) {
+    assert.equal('chart' in base.extensions, false, `${f}: from before`);
+    const before = generate.designMd(base);
+    assert.doesNotMatch(before, /## Charts|--color-chart|hw-kpi/, f);
+    const id = withCharts(base);
+    assert.equal(validateMod.check('identity', id).valid, true, f);
+    const after = generate.designMd(id);
+    const at = after.indexOf('## Charts\n');
+    assert.ok(at > after.indexOf('## Numbers & Calendar') && at < after.indexOf('## Arabic & Direction'), f);
+    assert.equal(after.slice(0, at), before.slice(0, at), f);
+    assert.equal(
+      after.slice(after.indexOf('## Arabic & Direction')),
+      before.slice(before.indexOf('## Arabic & Direction'))
+    );
+    assert.equal(generate.styleGuide(id), generate.styleGuide(base), `${f}: style guide`);
+    const r = lint(after);
+    assert.equal(r.summary.errors, 0, `${f}: ${JSON.stringify(r.findings)}`);
+    assert.equal(r.summary.warnings, 0, `${f}: ${JSON.stringify(r.findings)}`);
+  }
+});
+
+test('charts: tokens.css, theme.css and tokens.json carry the chart colors of each mode, only when chosen', () => {
+  for (const [f, base] of IDENTITIES) {
+    const a = generate.valueFiles(base);
+    for (const name of ['tokens.css', 'theme.css', 'tokens.json'])
+      assert.doesNotMatch(a[name], /chart/, `${f} ${name}`);
+    // Only a style or number cards: no colors in the files.
+    const noColors = generate.valueFiles(withCharts(base, { colors: null }));
+    for (const name of ['tokens.css', 'theme.css']) assert.equal(noColors[name], a[name], `${f} ${name}`);
+    const id = withCharts(base);
+    const b = generate.valueFiles(id);
+    const c = id.extensions.chart.colors;
+    const css = b['tokens.css'];
+    const root = css.slice(css.indexOf(':root {'), css.indexOf('}', css.indexOf(':root {')));
+    const forced = css.slice(css.lastIndexOf('{', css.lastIndexOf('}')), css.lastIndexOf('}'));
+    for (const [block, mode] of [
+      [root, 'light'],
+      [forced, 'dark']
+    ]) {
+      c[mode].categorical.forEach((hex, i) =>
+        assert.ok(block.includes(`--color-chart-${i + 1}: ${hex};`), `${f} ${mode}`)
+      );
+      c[mode].sequential.forEach((hex, i) => assert.ok(block.includes(`--color-chart-seq-${i + 1}: ${hex};`)));
+      assert.ok(block.includes(`--color-chart-div-mid: ${c[mode].diverging[1]};`), `${f} ${mode}`);
+    }
+    // Every line of the earlier file is still there, in its order.
+    const lines = css.split('\n');
+    let k = 0;
+    for (const l of a['tokens.css'].split('\n')) {
+      while (k < lines.length && lines[k] !== l) k++;
+      assert.ok(k < lines.length, `${f}: kept "${l}"`);
+    }
+    // Tailwind: in @theme (bg-chart-1 ...) and in the dark block.
+    const theme = b['theme.css'];
+    assert.ok(
+      theme
+        .slice(theme.indexOf('@theme {'), theme.indexOf('}', theme.indexOf('@theme {')))
+        .includes(`--color-chart-1: ${c.light.categorical[0]};`)
+    );
+    assert.ok(theme.includes(`--color-chart-1: ${c.dark.categorical[0]};`), f);
+    // tokens.json: a chart group under color, both modes with the same names.
+    const json = JSON.parse(b['tokens.json']);
+    assert.deepEqual(Object.keys(json.color.chart.light), Object.keys(json.color.chart.dark));
+    assert.equal(json.color.chart.light['series-1'].$value.hex, c.light.categorical[0]);
+    assert.equal(json.color.chart.dark['diverging-high'].$value.hex, c.dark.diverging[2]);
+    assert.equal(json.color.$type, 'color');
+    // The preview's variables are exactly those of tokens.css (preview.test.js checks the rest).
+    const vars = new Map(generate.cssVariables(id, 'dark'));
+    assert.equal(vars.get('--color-chart-8'), c.dark.categorical[7]);
+  }
+});
+
+test('charts: the section gives the colors by role, the style, numbers, changes, cards, tooltips and accessibility', () => {
+  const [, base] = IDENTITIES[0];
+  const id = withCharts(base);
+  const md = generate.designMd(id);
+  const section = md.slice(md.indexOf('## Charts'), md.indexOf('## Arabic & Direction'));
+  assert.match(section, /### Chart colors \(`chart-okabe-ito`\)/);
+  id.extensions.chart.colors.light.categorical.forEach((hex, i) =>
+    assert.ok(section.includes(`| Series ${i + 1} | ${hex} | ${id.extensions.chart.colors.dark.categorical[i]} |`))
+  );
+  assert.match(section, /\| Diverging mid \(the baseline\) \|/);
+  assert.match(section, /never cycle/);
+  assert.match(section, /use the first three only/);
+  assert.match(section, /Status colors keep their meaning/);
+  assert.match(section, /### Chart and number style \(`charts-clean`\)/);
+  assert.match(section, /value ends rounded/);
+  assert.match(section, /never two scales on one chart/);
+  assert.match(section, /\*\*Numbers:\*\* in full everywhere \(`1,250,000`/);
+  assert.match(section, /`▲ 12\.4%` in the success color, `▼ 3\.1%` in the danger color/);
+  assert.match(section, /A fall that is good news/);
+  assert.match(section, /### Number cards \(`kpi-plain`\)/);
+  for (const c of ['.hw-kpi', '.hw-kpi-label', '.hw-kpi-value', '.hw-kpi-delta', '.hw-kpi-spark', '.hw-kpi-target'])
+    assert.ok(section.includes('`' + c + '`'), c);
+  assert.match(section, /\*\*Tooltips:\*\* on hover and on keyboard focus/);
+  assert.match(section, /\*\*Legends:\*\* for two series or more/);
+  assert.match(section, /never color alone/);
+  assert.match(section, /a table of its data/);
+  // The other parts.
+  const other = generate.designMd(
+    withCharts(base, {
+      colors: null,
+      kpi: null,
+      style: {
+        bars: 'square',
+        lines: 'smooth',
+        weight: 'bold',
+        area: 'soft',
+        grid: 'full',
+        labels: 'direct',
+        numbers: 'compact',
+        delta: 'text',
+        live: 'badge'
+      }
+    })
+  );
+  const o = other.slice(other.indexOf('## Charts'), other.indexOf('## Arabic & Direction'));
+  assert.doesNotMatch(o, /### Chart colors|### Number cards/);
+  assert.match(o, /square value ends/);
+  assert.match(o, /a smooth curve/);
+  assert.match(o, /3px lines/);
+  assert.match(o, /a soft fill under lines/);
+  assert.match(o, /hairlines in both directions/);
+  assert.match(o, /values written on the chart, selectively/);
+  assert.match(o, /\*\*Numbers:\*\* compact in charts and cards \(`1\.25M`/);
+  assert.match(o, /notation: "compact"/);
+  assert.match(o, /a sign only, in the text color: `\+12\.4%`, `-3\.1%`/);
+  assert.match(o, /a rounded badge/);
+  const r = lint(other);
+  assert.equal(r.summary.errors + r.summary.warnings, 0, JSON.stringify(r.findings));
+});
+
+test('charts: every ready identity built through resolve carries the section; one built without them does not', () => {
+  for (const ready of ['calm-corporate', 'government', 'dark-tech']) {
+    const r = DATA_CHARTS.identities.find((i) => i.id === ready);
+    const selections = {};
+    for (const e of resolveCharts.ELEMENTS) selections[e] = { template: r.templates[e] };
+    const id = resolveCharts.resolve({ name: r.name.ar, selections }, DATA_CHARTS);
+    assert.match(generate.designMd(id), /## Charts\n/, ready);
+    for (const e of ['chart-colors', 'charts', 'kpi']) delete selections[e];
+    const old = resolveCharts.resolve({ name: r.name.ar, selections }, DATA_CHARTS);
+    assert.doesNotMatch(generate.designMd(old), /## Charts/, ready);
+    assert.doesNotMatch(generate.valueFiles(old)['tokens.css'], /chart/, ready);
+  }
+});
