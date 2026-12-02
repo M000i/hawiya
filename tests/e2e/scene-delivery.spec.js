@@ -51,7 +51,16 @@ const k = (page, key) => page.locator(`#preview [data-k="${key}"]`);
 const scene = (page, css) => page.locator(`#preview .scene ${css}`);
 // The page on screen (for half a second after a push or a pop, the page that leaves is still drawn under it).
 const cur = (page, css) => page.locator(`#preview .dl-page:not(.dl-leave) ${css}`);
-const sheet = (page) => scene(page, '.ios-sheet[role="dialog"]');
+// A sheet: iOS's, or Material's bottom sheet (the app shell's platform).
+const sheet = (page) => scene(page, ':is(.ios-sheet, .md-sheet)[role="dialog"]');
+// The identity's app shell (add-ons batch 6): a preset of «شكل تطبيق الجوال» (its templates load on demand).
+async function useShell(page, shell) {
+  const ok = await page.evaluate(async (s) => {
+    await window.Hawiya.library.load('mobile-shell');
+    return window.Hawiya.state.change((c) => (c.selections['mobile-shell'] = { template: s }), ['mobile-shell']);
+  }, shell);
+  expect(ok).toBe(true);
+}
 const focused = (page) =>
   page.evaluate(() => {
     const a = document.getElementById('preview').shadowRoot.activeElement;
@@ -585,77 +594,186 @@ test('what the user did survives a new identity and a language switch; English r
   expect(errors).toEqual([]);
 });
 
-test('at phone width the open states fit, in both languages', async ({ page }) => {
-  test.setTimeout(120000);
+for (const shell of [null, 'shell-android', 'shell-unified'])
+  test(`at phone width the open states fit, in both languages${shell ? ': ' + shell : ''}`, async ({ page }) => {
+    test.setTimeout(120000);
+    const errors = watchErrors(page);
+    await page.clock.install();
+    await open(page, 375, 800);
+    if (shell) await useShell(page, shell);
+    const seen = [];
+    for (const lang of ['ar', 'en']) {
+      await page.locator(`[data-preview-lang="${lang}"]`).click();
+      await page.evaluate(() => window.Hawiya.preview.reset('delivery'));
+      seen.push([lang, 'home', await fits(page)]);
+      await k(page, 'search').fill(lang === 'ar' ? 'شاورما' : 'shawarma');
+      seen.push([lang, 'search', await fits(page)]);
+      await k(page, 'search-cancel').click();
+      await k(page, 'addr').click();
+      seen.push([lang, 'addresses', await fits(page)]);
+      await k(page, 'addr-new').click();
+      await k(page, 'addr-save').click();
+      seen.push([lang, 'new address', await fits(page)]);
+      await page.keyboard.press('Escape');
+      await k(page, 'near-next').click();
+      await page.clock.runFor(800);
+      seen.push([lang, 'near, next', await fits(page)]);
+      await k(page, 'rest-3').click();
+      await page.clock.runFor(800);
+      await expect(k(page, 'dish-3-0')).toBeVisible();
+      seen.push([lang, 'restaurant', await fits(page)]);
+      await k(page, 'dish-3-0').click();
+      await k(page, 'extra-1').click();
+      await k(page, 'qty-plus').click();
+      seen.push([lang, 'dish', await fits(page)]);
+      await k(page, 'dish-add').click();
+      await k(page, 'back').click();
+      await k(page, 'rest-0').click();
+      await page.clock.runFor(800);
+      await k(page, 'add-0-0').click();
+      seen.push([lang, 'new cart alert', await fits(page)]);
+      await k(page, 'newcart-cancel').click();
+      await k(page, 'cartbar').click();
+      await k(page, 'promo').fill('X');
+      await k(page, 'promo-apply').click();
+      seen.push([lang, 'cart', await fits(page)]);
+      await k(page, 'cart-pay').click();
+      seen.push([lang, 'payment', await fits(page)]);
+      await k(page, 'pay-1').click();
+      await k(page, 'place').click();
+      await page.clock.runFor(1000);
+      seen.push([lang, 'tracking', await fits(page)]);
+      await page.clock.runFor(10000);
+      await k(page, 'track-details').click();
+      seen.push([lang, 'on the way', await fits(page)]);
+      await k(page, 'chat').click();
+      await k(page, 'quick-1').click();
+      seen.push([lang, 'chat', await fits(page)]);
+      await page.keyboard.press('Escape');
+      await page.clock.runFor(17000);
+      await expect(sheet(page)).toBeVisible();
+      seen.push([lang, 'rating', await fits(page)]);
+      await page.keyboard.press('Escape');
+      await k(page, 'track-home').click();
+      await k(page, 'tab-1').click();
+      seen.push([lang, 'orders', await fits(page)]);
+      await k(page, 'tab-2').click();
+      seen.push([lang, 'favourites', await fits(page)]);
+      await k(page, 'tab-3').click();
+      seen.push([lang, 'account', await fits(page)]);
+      await k(page, 'signout').click();
+      seen.push([lang, 'sign out', await fits(page)]);
+      await k(page, 'out-ok').click();
+      seen.push([lang, 'signed out', await fits(page)]);
+      await k(page, 'signin').click();
+    }
+    expect(seen.filter((s) => s[2].outside > 0 || s[2].sideways > 1)).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+// Add-ons batch 6, part C: the example follows the identity's app shell («شكل تطبيق الجوال»).
+test('on Android: a Material 3 delivery app, its top app bar, navigation bar, bottom sheets, a dialog, snackbars', async ({
+  page
+}) => {
   const errors = watchErrors(page);
   await page.clock.install();
-  await open(page, 375, 800);
-  const seen = [];
-  for (const lang of ['ar', 'en']) {
-    await page.locator(`[data-preview-lang="${lang}"]`).click();
-    await page.evaluate(() => window.Hawiya.preview.reset('delivery'));
-    seen.push([lang, 'home', await fits(page)]);
-    await k(page, 'search').fill(lang === 'ar' ? 'شاورما' : 'shawarma');
-    seen.push([lang, 'search', await fits(page)]);
-    await k(page, 'search-cancel').click();
-    await k(page, 'addr').click();
-    seen.push([lang, 'addresses', await fits(page)]);
-    await k(page, 'addr-new').click();
-    await k(page, 'addr-save').click();
-    seen.push([lang, 'new address', await fits(page)]);
-    await page.keyboard.press('Escape');
-    await k(page, 'near-next').click();
-    await page.clock.runFor(800);
-    seen.push([lang, 'near, next', await fits(page)]);
-    await k(page, 'rest-3').click();
-    await page.clock.runFor(800);
-    await expect(k(page, 'dish-3-0')).toBeVisible();
-    seen.push([lang, 'restaurant', await fits(page)]);
-    await k(page, 'dish-3-0').click();
-    await k(page, 'extra-1').click();
-    await k(page, 'qty-plus').click();
-    seen.push([lang, 'dish', await fits(page)]);
-    await k(page, 'dish-add').click();
-    await k(page, 'back').click();
-    await k(page, 'rest-0').click();
-    await page.clock.runFor(800);
-    await k(page, 'add-0-0').click();
-    seen.push([lang, 'new cart alert', await fits(page)]);
-    await k(page, 'newcart-cancel').click();
-    await k(page, 'cartbar').click();
-    await k(page, 'promo').fill('X');
-    await k(page, 'promo-apply').click();
-    seen.push([lang, 'cart', await fits(page)]);
-    await k(page, 'cart-pay').click();
-    seen.push([lang, 'payment', await fits(page)]);
-    await k(page, 'pay-1').click();
-    await k(page, 'place').click();
-    await page.clock.runFor(1000);
-    seen.push([lang, 'tracking', await fits(page)]);
-    await page.clock.runFor(10000);
-    await k(page, 'track-details').click();
-    seen.push([lang, 'on the way', await fits(page)]);
-    await k(page, 'chat').click();
-    await k(page, 'quick-1').click();
-    seen.push([lang, 'chat', await fits(page)]);
-    await page.keyboard.press('Escape');
-    await page.clock.runFor(17000);
-    await expect(sheet(page)).toBeVisible();
-    seen.push([lang, 'rating', await fits(page)]);
-    await page.keyboard.press('Escape');
-    await k(page, 'track-home').click();
-    await k(page, 'tab-1').click();
-    seen.push([lang, 'orders', await fits(page)]);
-    await k(page, 'tab-2').click();
-    seen.push([lang, 'favourites', await fits(page)]);
-    await k(page, 'tab-3').click();
-    seen.push([lang, 'account', await fits(page)]);
-    await k(page, 'signout').click();
-    seen.push([lang, 'sign out', await fits(page)]);
-    await k(page, 'out-ok').click();
-    seen.push([lang, 'signed out', await fits(page)]);
-    await k(page, 'signin').click();
-  }
-  expect(seen.filter((s) => s[2].outside > 0 || s[2].sideways > 1)).toEqual([]);
+  await open(page);
+  await useShell(page, 'shell-android');
+  await expect(scene(page, '.dv-phone.dv-droid .md-screen.dl-screen')).toHaveCount(1);
+  await expect(scene(page, '.ios-screen, .ios-tabbar, .ios-nav, .ios-sheet')).toHaveCount(0);
+  await expect(scene(page, '.md-navbar [aria-current="page"]')).toHaveAttribute('data-k', 'tab-0');
+  // The greeting stays in Home's page; the search is Material's search bar.
+  await expect(cur(page, '.md-large-title')).toHaveText(AR.home.hello);
+  await expect(scene(page, '.md-search.dl-search')).toHaveCount(1);
+  // A dish opens a full bottom sheet; adding it says so in a snackbar, with the cart's floating bar over the nav bar.
+  await k(page, 'rest-0').click();
+  await page.clock.runFor(800);
+  await expect(k(page, 'back')).toHaveClass(/md-icon-btn/);
+  await k(page, 'dish-0-0').click();
+  await expect(sheet(page)).toHaveAttribute('data-kind', 'full');
+  await k(page, 'dish-add').click();
+  await expect(sheet(page)).toHaveCount(0);
+  await expect(scene(page, '.md-snackbar')).toBeVisible();
+  // Another restaurant's dish asks in a Material dialog.
+  await k(page, 'back').click();
+  await k(page, 'rest-1').click();
+  await page.clock.runFor(800);
+  await k(page, 'add-1-0').click();
+  const dialog = scene(page, '.md-dialog');
+  await expect(dialog).toHaveAttribute('role', 'alertdialog');
+  await expect(dialog.locator('.md-text-btn')).toHaveCount(2);
+  await k(page, 'newcart-cancel').click();
+  await expect(dialog).toHaveCount(0);
+  // The payment sheet is a half bottom sheet with its handle; the switches in Account are Material's.
+  await k(page, 'cartbar').click();
+  await k(page, 'cart-pay').click();
+  await expect(sheet(page)).toHaveAttribute('data-kind', 'half');
+  await expect(sheet(page).locator('.md-handle')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await k(page, 'back').click();
+  await k(page, 'back').click();
+  await k(page, 'tab-3').click();
+  await expect(scene(page, '.md-switch .md-switch-thumb').first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('the unified look: the identity’s own shapes in the iPhone, a centered header, card sheets', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await useShell(page, 'shell-unified');
+  await expect(scene(page, '.dv-phone:not(.dv-droid) .md-screen.un-screen')).toHaveCount(1);
+  await k(page, 'tab-1').click();
+  await expect(cur(page, '.md-topbar[data-size="center"] h1')).toHaveText(AR.orders.title);
+  await k(page, 'tab-0').click();
+  await k(page, 'addr').click();
+  await expect(sheet(page)).toHaveAttribute('data-kind', 'card');
+  expect(errors).toEqual([]);
+});
+
+test('swipe and refresh follow the app shell: a past order’s actions by swipe or «⋯»; a pull or its key syncs', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await k(page, 'tab-1').click();
+  // «⋯» on an order that is not rated yet: order again, rate, hide.
+  await k(page, 'order-48191-more').click();
+  await expect(k(page, 'order-48191-more')).toHaveAttribute('aria-expanded', 'true');
+  expect(await focused(page)).toBe('order-48191-act-0');
+  await expect(k(page, 'order-48191-act-0')).toHaveText(AR.orders.reorder);
+  await expect(k(page, 'order-48191-act-1')).toHaveText(AR.orders.rate);
+  await expect(k(page, 'order-48191-act-2')).toHaveText(AR.orders.hide);
+  // Hiding it says so, with «Undo» that brings it back.
+  await k(page, 'order-48191-act-2').click();
+  await expect(cur(page, '.dl-orders > li')).toHaveCount(2);
+  await expect(scene(page, '.ios-banner')).toContainText(AR.banner.hidden.split('{name}')[0].trim());
+  await k(page, 'undo').click();
+  await expect(cur(page, '.dl-orders > li')).toHaveCount(3);
+  // A rated order: order again and hide only. A swipe toward the start shows them too.
+  const card = cur(page, '.dl-orders > li').first().locator('.dl-order');
+  const b = await card.boundingBox();
+  const y = b.y + 20;
+  await page.mouse.move(b.x + 40, y);
+  await page.mouse.down();
+  for (let i = 1; i <= 8; i++) await page.mouse.move(b.x + 40 + i * 25, y);
+  await page.mouse.up();
+  await expect(k(page, 'order-48207-more')).toHaveAttribute('aria-expanded', 'true');
+  await expect(k(page, 'order-48207-act-1')).toHaveText(AR.orders.hide);
+  await k(page, 'order-48207-act-0').click();
+  // Ordering it again opens the cart with it.
+  await expect(cur(page, '.ios-large')).toHaveText(AR.cart.title);
+  await k(page, 'back').click();
+  // Pulling the orders down (or the «Refresh» key) syncs them.
+  await k(page, 'tab-1').click();
+  await k(page, 'orders-refresh').focus();
+  await page.keyboard.press('Enter');
+  await expect(cur(page, '[data-scroll="orders"]')).toHaveAttribute('data-pull', 'busy');
+  await expect(scene(page, '.ios-banner')).toContainText(AR.banner.synced);
+  await expect(cur(page, '[data-scroll="orders"]')).toHaveAttribute('data-pull', 'idle');
+  // «بسيط»: no swipe and no refresh; the order's own keys stay.
+  await useShell(page, 'shell-simple');
+  await expect(k(page, 'order-48191-more')).toHaveCount(0);
+  await expect(k(page, 'orders-refresh')).toHaveCount(0);
+  await expect(k(page, 'reorder-48191')).toBeVisible();
   expect(errors).toEqual([]);
 });

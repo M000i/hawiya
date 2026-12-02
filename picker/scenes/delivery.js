@@ -3,7 +3,7 @@
  * least five examples», «the phone close to an iPhone in shape», «an experience close to 100%»).
  * Browser: window.Hawiya.scenes.delivery.
  *
- * One iPhone (ctx.phone, scenes/devices.js) holding «Sufra», a Saudi delivery app drawn as an iOS 26 app: large
+ * One iPhone (ctx.app.frame, scenes/devices.js) holding «Sufra», a Saudi delivery app drawn as an iOS 26 app: large
  * titles under glass round keys, the floating glass tab bar, sheets that rise with a grabber, iOS alerts,
  * notification banners, and screens that push and pop with a back key. Every overlay lives in the phone's screen.
  *   Home        the delivery address (a sheet: saved addresses, «add» with a checked form), a search that shows
@@ -22,6 +22,12 @@
  *   Orders, Favourites, Account: past orders (reorder, rate), the hearts, settings with switches, signing out
  *               after an alert and back in.
  * Rows that scroll sideways run from edge to edge of the screen, the next card peeking in, and snap card by card.
+ *
+ * It follows the identity's app shell (add-ons batch 6, part C: ctx.app, scenes/app-kit.js): the iPhone as above by
+ * default («آيفون أصلي», today's look), a Material 3 app on Android (the top app bar, the navigation bar, bottom
+ * sheets, dialogs, snackbars, Material's switches and segments), or the identity's own look in the iPhone (unified);
+ * its navigation, header, sheets (half, full, card), lists, swipe (a past order's actions: order again, rate, hide,
+ * by a swipe or «⋯»), refresh (Home and Orders sync when pulled down, or from their «Refresh» key) and haptics.
  *
  * The state, start(): Home with nothing pushed or open.
  *   tab    0 Home, 1 Orders, 2 Favourites, 3 Account
@@ -695,7 +701,8 @@
         rate: 'قيّم',
         track: 'تتبّع الطلب',
         days: ['اليوم', 'أمس', 'الخميس', 'الإثنين'],
-        empty: ['لا طلبات بعد', 'ستظهر طلباتك هنا بعد أول طلب.']
+        empty: ['لا طلبات بعد', 'ستظهر طلباتك هنا بعد أول طلب.'],
+        hide: 'إخفاء'
       },
       favs: {
         title: 'المفضلة',
@@ -757,7 +764,9 @@
         out: 'سجّلت خروجك',
         in: 'أهلًا بعودتك يا نورة',
         pay: 'ستدفع عبر {name}',
-        help: 'سيتواصل معك فريق الدعم خلال دقائق'
+        help: 'سيتواصل معك فريق الدعم خلال دقائق',
+        hidden: 'أُخفي طلب {name} من السجل',
+        synced: 'المطاعم وطلباتك محدّثة'
       }
     },
     en: {
@@ -1053,7 +1062,8 @@
         rate: 'Rate',
         track: 'Track the order',
         days: ['Today', 'Yesterday', 'Thursday', 'Monday'],
-        empty: ['No orders yet', 'Your orders will show here after the first one.']
+        empty: ['No orders yet', 'Your orders will show here after the first one.'],
+        hide: 'Hide'
       },
       favs: {
         title: 'Favourites',
@@ -1124,7 +1134,9 @@
         out: 'You signed out',
         in: 'Welcome back, Noura',
         pay: 'You will pay with {name}',
-        help: 'Our support team will contact you in a few minutes'
+        help: 'Our support team will contact you in a few minutes',
+        hidden: 'The order from {name} is hidden from your history',
+        synced: 'Restaurants and orders are up to date'
       }
     }
   };
@@ -1848,6 +1860,22 @@
     // The kit's overlays play their entrance whenever they are drawn: here only when they open.
     '.dl-screen > .ios-dim:not([data-enter]), .dl-screen > .ios-sheet:not([data-enter]), .dl-screen > .ios-alert:not([data-enter]), .dl-screen > .ios-banner:not([data-enter]) { animation: none; }',
     '.dl-screen > .ios-banner[data-leave] { animation: dl-banner-out 0.4s ease-in forwards; }',
+    '.dl-screen > .md-scrim:not([data-enter]), .dl-screen > .md-sheet:not([data-enter]), .dl-screen > .app-overlay > :not([data-enter]), .dl-screen > .md-snackbar:not([data-enter]) { animation: none; }',
+    '.dl-screen > .md-snackbar[data-leave] { animation: dl-snack-out 0.4s ease-in forwards; }',
+    '@keyframes dl-snack-out { to { transform: translateY(24px); opacity: 0; } }',
+    // On Android and in the unified look (Material's blocks): the glyphs' sizes, the floating bars over the navigation
+    // bar, the restaurant's and the tracking's bar over the picture, the pages' room at the foot
+    '.dl-screen :is(.md-nav-pill, .md-icon-btn, .md-item-lead, .md-fab) .dl-glyph { inline-size: 24px; block-size: 24px; }',
+    '.md-screen .dl-float { inset-block-end: calc(80px + var(--dv-bottom) + 12px); }',
+    '.app-screen:is([data-nav="drawer"], [data-nav="top-tabs"]) .dl-float, .md-screen .dl-float--low { inset-block-end: calc(var(--dv-bottom) + 12px); }',
+    '.dl-screen .app-body--notabs { padding-block-end: calc(var(--dv-bottom) + 24px); }',
+    '.dl-screen .md-scroll.dl-roomy { padding-block-end: calc(var(--dv-bottom) + 180px); }',
+    '.dl-screen .md-scroll.dl-roomy-low { padding-block-end: calc(var(--dv-bottom) + 96px); }',
+    '.md-topbar.dl-nav-wide { grid-template-columns: minmax(0, 1fr) 0 auto; }',
+    '.dl-rest .md-topbar { transition: background-color 0.2s; }',
+    '.dl-rest[data-solid="false"] .md-topbar, .dl-track .md-topbar { background: none; }',
+    '.dl-rest[data-solid="false"] .md-topbar-title { opacity: 0; }',
+    '.md-screen .dl-handle { margin-block-end: 4px; }',
     '@keyframes dl-banner-out { to { transform: translateY(-150%); opacity: 0; } }',
 
     // The nav bar: the address key, the account key
@@ -1867,7 +1895,7 @@
     '.dl-hits > li + li::before { inset-inline-start: 74px; }',
     '.dl-search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }',
     '.dl-find { display: flex; align-items: center; gap: 6px; margin: 0 16px 18px; }',
-    '.dl-find > .ios-search { flex: 1; min-inline-size: 0; margin: 0; }',
+    '.dl-find > :is(.ios-search, .md-search) { flex: 1; min-inline-size: 0; margin: 0; }',
     '.dl-screen .dl-cancel { flex: none; min-block-size: 44px; padding: 0 4px; border: 0; background: none; color: var(--color-accent-text); font-size: 17px; }',
     '.dl-screen .dl-clear { display: grid; place-items: center; flex: none; inline-size: 26px; block-size: 26px; margin-inline-end: -6px; padding: 0; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--color-on-surface) 14%, transparent); color: var(--color-muted-text); }',
     '.dl-clear .hw-icon { inline-size: 13px; block-size: 13px; }',
@@ -2235,6 +2263,13 @@
     '.dl-order { margin: 0 16px 14px; padding: 14px; border-radius: 22px; background: var(--color-background); }',
     '.scene[data-mode="dark"] .dl-order { background: var(--color-surface); }',
     '.dl-order-top { display: flex; align-items: center; gap: 12px; }',
+    // The past orders: each a row that a swipe (or its «⋯» key) slides to show its actions
+    '.dl-orders { margin: 0; padding: 0; list-style: none; }',
+    '.dl-orders > li { margin: 0 16px 14px; border-radius: 22px; }',
+    '.dl-orders .dl-order { margin: 0; }',
+    '.dl-orders .app-row-main { gap: 4px; background: none; }',
+    '.md-screen .dl-order { border-radius: 16px; background: var(--md-s1); }',
+    '.md-screen .dl-order[data-live] { box-shadow: inset 0 0 0 2px var(--color-primary); }',
     '.dl-order-top > .dl-logo { inline-size: 46px; block-size: 46px; border-radius: 14px; font-size: 19px; }',
     '.dl-order-text { display: grid; flex: 1; min-inline-size: 0; line-height: 1.3; }',
     '.dl-order-text > strong { font-size: 16px; overflow-wrap: anywhere; }',
@@ -2360,6 +2395,12 @@
     var reduce = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
     var now = Date.now();
     stopClocks();
+    // The app kit (scenes/app-kit.js): the identity's app shell decides the platform (iOS, Android, the unified
+    // look), the navigation, the header, the sheets, the lists, swipe, refresh and haptics; CL names the blocks' classes.
+    var kit = ctx.app;
+    var CL = kit.cls;
+    var md = kit.md;
+    var shell = kit.shell;
 
     /* ---------- helpers ---------- */
 
@@ -2412,16 +2453,23 @@
       return n;
     }
     function round(ic, label, k, onClick) {
-      var b = button('ios-round', null, k);
-      b.setAttribute('aria-label', label);
-      b.appendChild(ic);
-      if (onClick) b.addEventListener('click', onClick);
+      return kit.round(label, ic, onClick, { k: k });
+    }
+    // The back key: iOS's chevron, Material's arrow.
+    function backKey(onClick, k) {
+      var b = round(md && H.devices ? H.devices.glyph('back') : ctx.icon('chevron'), T.back, k || 'back', onClick);
+      if (!md) b.classList.add('dl-back');
       return b;
     }
-    function backKey(onClick, k) {
-      var b = round(ctx.icon('chevron'), T.back, k || 'back', onClick);
-      b.classList.add('dl-back');
-      return b;
+    // A tab's large title, in the page when the shell's header is large (else the bar shows the title).
+    function large(text) {
+      return shell.header === 'large' ? el('h1', CL.large, text) : el('span', 'dl-nolarge');
+    }
+    // A sheet's grabber: iOS's, or Material's drag handle.
+    function grabber() {
+      var g = el('div', md ? 'md-handle dl-handle' : 'ios-grabber');
+      g.setAttribute('aria-hidden', 'true');
+      return g;
     }
     function down() {
       var s = el('span', 'dl-down');
@@ -2429,8 +2477,9 @@
       s.appendChild(ctx.icon('chevron'));
       return s;
     }
+    // A list in the shell's style.
     function list(cls) {
-      return el('ul', 'ios-list' + (cls ? ' ' + cls : ''));
+      return kit.ul({ className: cls });
     }
     function item(ul, node) {
       var li = el('li');
@@ -2439,41 +2488,38 @@
       return li;
     }
     function caption(text, id) {
-      var c = el('p', 'ios-caption', text);
+      var c = el('p', CL.caption, text);
       if (id) c.id = id;
       return c;
     }
+    // iOS's chevron at the end of a row that opens something (Material's rows have none).
     function chev() {
-      var c = el('span', 'ios-chev');
+      if (!CL.chev) return document.createTextNode('');
+      var c = el('span', CL.chev);
       c.setAttribute('aria-hidden', 'true');
       c.appendChild(ctx.icon('chevron'));
       return c;
     }
     function tile(ic, tone) {
-      var t = el('span', 'ios-cell-icon');
+      var t = el('span', CL.lead);
       if (tone) t.setAttribute('data-tone', tone);
       t.setAttribute('aria-hidden', 'true');
       t.appendChild(ic);
       return t;
     }
     function cellMain(text, sub, id) {
-      var m = el('span', 'ios-cell-main');
-      var l = el('span', null, text);
+      var m = el('span', CL.main);
+      var l = el('span', md ? CL.title : null, text);
       if (id) l.id = id;
       m.appendChild(l);
-      if (sub) m.appendChild(holds('span', 'ios-cell-sub', sub));
+      if (sub) m.appendChild(holds('span', CL.sub, sub));
       return m;
     }
     function switchCell(on, label, sub, k, ic, tone, onFlip) {
-      var c = el('div', 'ios-cell');
+      var c = el('div', CL.cell);
       if (ic) c.appendChild(tile(ic, tone));
       c.appendChild(cellMain(label, sub, 'dl-l-' + k));
-      var sw = button('ios-switch', null, k);
-      sw.setAttribute('role', 'switch');
-      sw.setAttribute('aria-checked', String(!!on));
-      sw.setAttribute('aria-labelledby', 'dl-l-' + k);
-      sw.addEventListener('click', onFlip);
-      c.appendChild(sw);
+      c.appendChild(kit.switch(on, { labelledby: 'dl-l-' + k, k: k, onChange: onFlip }));
       return c;
     }
     function empty(words, action) {
@@ -2753,6 +2799,7 @@
       if (!u) return;
       go(function (s) {
         if (u.cart) s.cart = { rest: u.cart.rest, lines: copyLines(u.cart.lines) };
+        if (u.orders) s.orders = u.orders.slice();
         s.banner = 0;
         s.undo = null;
       });
@@ -3125,32 +3172,24 @@
 
     /* ---------- pages ---------- */
 
-    // A page: the nav bar (glass round keys over the content) and its scrolling content.
+    // A page: the shell's header (iOS's glass round keys over the content, its title in the bar; Material's top app
+    // bar, the title in the page when the shell's header is large) and its scrolling content (app.body: pull to refresh
+    // where o.onRefresh is given).
     function page(name, o) {
       o = o || {};
-      var p = el('div', 'dl-page' + (o.grouped ? ' ios-grouped' : '') + (o.cls ? ' ' + o.cls : ''));
-      var bar = el('div', 'ios-nav' + (o.wide ? ' dl-nav-wide' : ''));
-      var lead = el('div', 'ios-nav-side');
-      (o.lead || []).forEach(function (n) {
-        lead.appendChild(n);
+      var p = el('div', 'dl-page' + (o.grouped && !md ? ' ios-grouped' : '') + (o.cls ? ' ' + o.cls : ''));
+      var bar = kit.header(o.title || '', {
+        lead: o.lead,
+        trail: o.trail,
+        size: md ? shell.header : shell.header === 'large' ? 'inline' : shell.header
       });
-      var title = el('div', 'ios-nav-title', o.title || '');
-      var trail = el('div', 'ios-nav-side');
-      (o.trail || []).forEach(function (n) {
-        trail.appendChild(n);
-      });
-      bar.appendChild(lead);
-      bar.appendChild(title);
-      bar.appendChild(trail);
+      if (o.wide) bar.classList.add('dl-nav-wide');
+      var title = bar.querySelector('h1');
       p.appendChild(bar);
-      var sc = el(
-        'div',
-        'ios-scroll' +
-          (o.bare ? ' ios-scroll--bare' : '') +
-          (o.notabs ? ' ios-scroll--notabs' : '') +
-          (o.roomy ? ' ' + o.roomy : '')
-      );
-      sc.setAttribute('data-scroll', name);
+      var sc = kit.body(null, { k: name, bare: o.bare, notabs: o.notabs, onRefresh: o.onRefresh });
+      if (o.bare) sc.classList.add('ios-scroll--bare');
+      if (o.notabs) sc.classList.add('ios-scroll--notabs');
+      if (o.roomy) sc.classList.add(o.roomy);
       if (!quiet && ctx.live)
         sc.addEventListener(
           'scroll',
@@ -3280,14 +3319,15 @@
         switchTab(3);
       });
       me.classList.add('dl-me');
-      var p = page('home', { lead: [where], trail: [me], wide: true, roomy: roomFor(true) });
+      var p = page('home', { lead: [where], trail: [me], wide: true, roomy: roomFor(true), onRefresh: synced });
       var sc = p.scroll;
-      sc.appendChild(el('h1', 'ios-large', T.home.hello));
+      // Home's greeting stays in the page whatever the header (the bar holds the address).
+      sc.appendChild(el('h1', CL.large, T.home.hello));
       sc.appendChild(el('p', 'dl-sub', T.home.sub));
 
       // The search: results as it is typed.
       var find = el('div', 'dl-find');
-      var field = el('label', 'ios-search dl-search');
+      var field = el('label', CL.search + ' dl-search');
       field.appendChild(ctx.icon('search'));
       var q = el('input');
       q.type = 'search';
@@ -3449,7 +3489,7 @@
 
       // Every restaurant: a sort, the category's filter, the cards.
       sc.appendChild(head(T.home.all));
-      var seg = el('div', 'ios-seg dl-seg');
+      var seg = el('div', CL.seg + ' dl-seg');
       seg.setAttribute('role', 'radiogroup');
       seg.setAttribute('aria-label', T.home.sortLabel);
       var sortKeys = T.home.sorts.map(function (label, i) {
@@ -3518,7 +3558,7 @@
         box.appendChild(caption(T.results[0]));
         var ul = list('dl-hits');
         rests.forEach(function (ri) {
-          var b = button('ios-cell dl-hit', null, 'hit-rest-' + ri);
+          var b = button(CL.cell + ' dl-hit', null, 'hit-rest-' + ri);
           b.appendChild(logo(ri));
           var m = cellMain(T.rests[ri][0], null);
           m.appendChild(meta(ri));
@@ -3535,10 +3575,10 @@
         box.appendChild(caption(T.results[1]));
         var dl = list('dl-hits');
         dishes.forEach(function (x) {
-          var b = button('ios-cell dl-hit', null, 'hit-dish-' + x[0] + '-' + x[1]);
+          var b = button(CL.cell + ' dl-hit', null, 'hit-dish-' + x[0] + '-' + x[1]);
           b.appendChild(art(MENUS[x[0]][x[1]][3], RESTS[x[0]].tone));
           b.appendChild(cellMain(dishName(x[0], x[1]), T.rests[x[0]][0]));
-          b.appendChild(holds('span', 'ios-cell-value dl-num', price(MENUS[x[0]][x[1]][2])));
+          b.appendChild(holds('span', CL.value + ' dl-num', price(MENUS[x[0]][x[1]][2])));
           b.addEventListener('click', function (e) {
             openRest(x[0], e, x[1]);
           });
@@ -3789,10 +3829,10 @@
         roomy: 'dl-roomy-low'
       });
       var sc = p.scroll;
-      sc.appendChild(el('h1', 'ios-large', T.cart.title));
+      sc.appendChild(large(T.cart.title));
       var C2 = S.cart;
       if (!C2.lines.length) {
-        var browse = button('ios-btn', T.cart.empty[2], 'browse');
+        var browse = button(CL.btn, T.cart.empty[2], 'browse');
         browse.addEventListener('click', function () {
           home('tab-0');
         });
@@ -3817,7 +3857,7 @@
       sc.appendChild(top);
       var ul = list('dl-lines');
       C2.lines.forEach(function (l) {
-        var c = el('div', 'ios-cell dl-line');
+        var c = el('div', CL.cell + ' dl-line');
         c.appendChild(art(MENUS[ri][l.dish][3], RESTS[ri].tone));
         var m = el('span', 'dl-line-main');
         m.appendChild(el('strong', null, dishName(ri, l.dish)));
@@ -3836,7 +3876,7 @@
       sc.appendChild(caption(T.cart.deliver));
       var al = list();
       var a = addrOf(S.addr);
-      var ac = button('ios-cell', null, 'cart-addr');
+      var ac = button(CL.cell, null, 'cart-addr');
       ac.setAttribute('aria-haspopup', 'dialog');
       ac.appendChild(tile(addrIcon(a.kind), 'danger'));
       ac.appendChild(cellMain(a.name, a.line));
@@ -3859,7 +3899,7 @@
         on.appendChild(code);
         on.appendChild(holds('span', null, ctx.rich(T.cart.promo[3], { n: price(b.off) })));
         pr.appendChild(on);
-        var rm = button('ios-btn ios-btn--tinted', T.cart.promo[5], 'promo-remove');
+        var rm = button(CL.btn + ' ' + CL.tonal, T.cart.promo[5], 'promo-remove');
         rm.addEventListener('click', function () {
           go({ promoOn: false, promo: '' }, { focus: 'promo' });
         });
@@ -3892,7 +3932,7 @@
           }
         });
         pr.appendChild(input);
-        var ap = button('ios-btn ios-btn--tinted', T.cart.promo[2], 'promo-apply');
+        var ap = button(CL.btn + ' ' + CL.tonal, T.cart.promo[2], 'promo-apply');
         ap.addEventListener('click', applyPromo);
         pr.appendChild(ap);
         sc.appendChild(pr);
@@ -3910,7 +3950,7 @@
 
       // The tip
       sc.appendChild(caption(T.cart.tip[0], 'dl-tip-label'));
-      var seg = el('div', 'ios-seg dl-seg');
+      var seg = el('div', CL.seg + ' dl-seg');
       seg.setAttribute('role', 'radiogroup');
       seg.setAttribute('aria-labelledby', 'dl-tip-label');
       var tipKeys = TIPS.map(function (v, i) {
@@ -3927,12 +3967,12 @@
       }
       radios(tipKeys, S.tip, pickTip, false);
       sc.appendChild(seg);
-      sc.appendChild(el('p', 'ios-foot', T.cart.tip[1])).style.marginBlockStart = '-6px';
+      sc.appendChild(el('p', CL.foot, T.cart.tip[1])).style.marginBlockStart = '-6px';
 
       // Payment, options
       sc.appendChild(caption(T.cart.pay));
       var pl = list();
-      var pc = button('ios-cell', null, 'cart-pay');
+      var pc = button(CL.cell, null, 'cart-pay');
       pc.setAttribute('aria-haspopup', 'dialog');
       pc.appendChild(tile(payIcon(S.pay), 'info'));
       pc.appendChild(cellMain(T.pays[S.pay][0], paySub(S.pay)));
@@ -3977,12 +4017,12 @@
         sum.appendChild(li);
       });
       sc.appendChild(sum);
-      sc.appendChild(holds('p', 'ios-foot', ctx.rich(T.cart.summary[6], { n: price(b.vat) })));
+      sc.appendChild(holds('p', CL.foot, ctx.rich(T.cart.summary[6], { n: price(b.vat) })));
       var short = RESTS[ri].min - b.sub;
       if (short > 0) sc.appendChild(holds('p', 'dl-min', ctx.rich(T.cart.min, { n: price(short) })));
 
       var bar = el('div', 'dl-checkout');
-      var go2 = button('ios-btn dl-cta', null, 'place');
+      var go2 = button(CL.btn + ' dl-cta', null, 'place');
       if (S.placing) busy(go2, T.cart.placing);
       else {
         go2.appendChild(el('span', null, T.cart.place));
@@ -4166,7 +4206,7 @@
       var past = pastOrder(o.id);
       if (o.step === 3) {
         if (past && !past.rating) {
-          var rb = button('ios-btn ios-btn--wide', T.track.rate, 'track-rate');
+          var rb = button(CL.btn + ' ' + CL.wide, T.track.rate, 'track-rate');
           rb.addEventListener('click', function (ev) {
             openRate(o.id, ev);
           });
@@ -4176,7 +4216,7 @@
       }
       // The order's details
       var dl = list();
-      var dk = button('ios-cell dl-disclose', null, 'track-details');
+      var dk = button(CL.cell + ' dl-disclose', null, 'track-details');
       dk.setAttribute('aria-expanded', String(!!o.open));
       dk.setAttribute('aria-controls', 'dl-track-items');
       dk.appendChild(el('span', null, T.track.details));
@@ -4209,7 +4249,7 @@
         dl.appendChild(li);
       }
       card.appendChild(dl);
-      var bk = button('ios-btn ios-btn--tinted ios-btn--wide', T.track.home, 'track-home');
+      var bk = button(CL.btn + ' ' + CL.tonal + ' ' + CL.wide, T.track.home, 'track-home');
       bk.addEventListener('click', function () {
         home('tab-0');
       });
@@ -4231,10 +4271,56 @@
       }
       return s;
     }
+    // A past order's row actions (swipe on in the app shell; the keys order-<id>-more and order-<id>-act-N): order it
+    // again, rate it (once), hide it from the history (with «Undo»).
+    function orderActions(x) {
+      var from = { currentTarget: key(el('span'), 'order-' + x.id + '-more') };
+      var acts = [
+        {
+          label: T.orders.reorder,
+          icon: glyph('bag'),
+          tone: 'primary',
+          run: function () {
+            reorder(x.id, from);
+          }
+        }
+      ];
+      if (!x.rating)
+        acts.push({
+          label: T.orders.rate,
+          icon: glyph('star'),
+          run: function () {
+            openRate(x.id, from);
+          }
+        });
+      acts.push({
+        label: T.orders.hide,
+        icon: ctx.icon('close'),
+        tone: 'danger',
+        run: function () {
+          kit.haptic('warning');
+          go(
+            function (s) {
+              var was = s.orders.slice();
+              s.orders = s.orders.filter(function (y) {
+                return y.id !== x.id;
+              });
+              banner(s, 'hidden', { rest: x.rest }, { orders: was });
+            },
+            { focus: 'tab-1' }
+          );
+        }
+      });
+      return acts;
+    }
+    // Pulling Home or Orders down (or its «Refresh» key) brings them up to date.
+    function synced(s) {
+      banner(s, 'synced');
+    }
     function ordersPage() {
-      var p = page('orders', { title: T.orders.title, grouped: true, roomy: roomFor(true) });
+      var p = page('orders', { title: T.orders.title, grouped: true, roomy: roomFor(true), onRefresh: synced });
       var sc = p.scroll;
-      sc.appendChild(el('h1', 'ios-large', T.orders.title));
+      sc.appendChild(large(T.orders.title));
       var o = live();
       if (o) {
         sc.appendChild(caption(T.orders.active));
@@ -4255,7 +4341,7 @@
         card.appendChild(el('p', 'dl-order-items', linesText(o.rest, o.lines)));
         var keys = el('div', 'dl-order-keys');
         keys.appendChild(el('span', 'dl-done'));
-        var tr = button('ios-btn', T.orders.track, 'orders-track');
+        var tr = button(CL.btn, T.orders.track, 'orders-track');
         tr.addEventListener('click', function (e) {
           push({ to: 'track' }, opener(e));
         });
@@ -4265,6 +4351,8 @@
       }
       sc.appendChild(caption(T.orders.past));
       if (!S.orders.length) sc.appendChild(empty(T.orders.empty));
+      var past = el('ul', 'dl-orders');
+      past.setAttribute('aria-label', T.orders.past);
       S.orders.forEach(function (x) {
         var b = bill(x.rest, x.lines, x.tip, x.promo);
         var card = el('div', 'dl-order');
@@ -4284,28 +4372,31 @@
           done.appendChild(ctx.icon('check'));
           done.appendChild(el('span', null, T.orders.delivered));
           keys.appendChild(done);
-          var rt = button('ios-btn ios-btn--tinted', T.orders.rate, 'rate-' + x.id);
+          var rt = button(CL.btn + ' ' + CL.tonal, T.orders.rate, 'rate-' + x.id);
           rt.addEventListener('click', function (e) {
             openRate(x.id, e);
           });
           keys.appendChild(rt);
         }
-        var re = button('ios-btn', T.orders.reorder, 'reorder-' + x.id);
+        var re = button(CL.btn, T.orders.reorder, 'reorder-' + x.id);
         re.addEventListener('click', function (e) {
           reorder(x.id, e);
         });
         keys.appendChild(re);
         card.appendChild(keys);
-        sc.appendChild(card);
+        past.appendChild(
+          kit.swipeRow(card, { k: 'order-' + x.id, title: T.rests[x.rest][0], actions: orderActions(x) })
+        );
       });
+      if (S.orders.length) sc.appendChild(past);
       return p.node;
     }
     function favsPage() {
       var p = page('favs', { title: T.favs.title, roomy: roomFor(true) });
       var sc = p.scroll;
-      sc.appendChild(el('h1', 'ios-large', T.favs.title));
+      sc.appendChild(large(T.favs.title));
       if (!S.favs.length) {
-        var b = button('ios-btn', T.favs.empty[2], 'favs-browse');
+        var b = button(CL.btn, T.favs.empty[2], 'favs-browse');
         b.addEventListener('click', function () {
           switchTab(0);
         });
@@ -4323,15 +4414,15 @@
       var A = T.account;
       var p = page('account', { title: A.title, grouped: true, roomy: roomFor(true) });
       var sc = p.scroll;
-      sc.appendChild(el('h1', 'ios-large', A.title));
+      sc.appendChild(large(A.title));
       var pl = list();
-      var prof = el('div', 'ios-cell dl-profile');
+      var prof = el('div', CL.cell + ' dl-profile');
       prof.appendChild(el('span', 'dl-avatar', A.initial));
-      var pm = el('span', 'ios-cell-main');
+      var pm = el('span', CL.main);
       pm.appendChild(el('strong', null, A.name));
       var ph = el(
         'bdi',
-        'ios-cell-sub dl-num',
+        CL.sub + ' dl-num',
         '+' +
           num(966, { useGrouping: false }) +
           ' ' +
@@ -4371,10 +4462,10 @@
         ],
         [A.rows[2], price(CREDIT), glyph('wallet'), 'success', null, 'acc-credit']
       ].forEach(function (r) {
-        var c = button('ios-cell', null, r[5]);
+        var c = button(CL.cell, null, r[5]);
         c.appendChild(tile(r[2], r[3]));
         c.appendChild(cellMain(r[0]));
-        c.appendChild(holds('span', 'ios-cell-value', r[1]));
+        c.appendChild(holds('span', CL.value, r[1]));
         if (r[4]) {
           c.setAttribute('aria-haspopup', 'dialog');
           c.appendChild(chev());
@@ -4401,7 +4492,7 @@
       });
       sc.appendChild(prefs);
       var more = list();
-      var help = button('ios-cell', null, 'help');
+      var help = button(CL.cell, null, 'help');
       help.appendChild(tile(glyph('help'), 'secondary'));
       help.appendChild(cellMain(A.help));
       help.appendChild(chev());
@@ -4413,7 +4504,7 @@
       item(more, help);
       sc.appendChild(more);
       var outL = list();
-      var out = button('ios-cell dl-danger', A.signout, 'signout');
+      var out = button(CL.cell + ' dl-danger', A.signout, 'signout');
       out.addEventListener('click', function (e) {
         openAlert({ kind: 'signout' }, e, 'out-cancel');
       });
@@ -4429,7 +4520,7 @@
       var h = el('h1', null, T.out[0]);
       p.appendChild(h);
       p.appendChild(el('p', null, T.out[1]));
-      var b = button('ios-btn', T.out[2], 'signin');
+      var b = button(CL.btn, T.out[2], 'signin');
       b.addEventListener('click', function () {
         go(
           function (s) {
@@ -4447,8 +4538,20 @@
 
     /* ---------- sheets ---------- */
 
+    // A sheet in the shell's kind: iOS's (full when the sheet asks for it or the shell's sheets are full, a card),
+    // or Material's bottom sheet (data-kind).
     function sheetBox(titleId, cls) {
-      var box = el('div', 'ios-sheet' + (cls ? ' ' + cls : ''));
+      var full = / ios-sheet--full|^ios-sheet--full/.test(cls || '') || shell.sheet === 'full';
+      var rest = (cls || '').replace('ios-sheet--full', '').trim();
+      var box = md
+        ? el('div', 'md-sheet' + (rest ? ' ' + rest : ''))
+        : el(
+            'div',
+            'ios-sheet' +
+              (full ? ' ios-sheet--full' : shell.sheet === 'card' ? ' app-sheet--card' : '') +
+              (rest ? ' ' + rest : '')
+          );
+      if (md) box.setAttribute('data-kind', full ? 'full' : shell.sheet);
       box.setAttribute('role', 'dialog');
       box.setAttribute('aria-modal', 'true');
       box.setAttribute('aria-labelledby', titleId);
@@ -4456,11 +4559,11 @@
       return box;
     }
     function sheetHead(box, title, titleId, lead) {
-      box.appendChild(el('div', 'ios-grabber'));
-      var hd = el('div', 'ios-sheet-head');
+      box.appendChild(grabber());
+      var hd = el('div', md ? 'md-sheet-head' : 'ios-sheet-head');
       var l = el('div', 'ios-nav-side');
       if (lead) l.appendChild(lead);
-      hd.appendChild(l);
+      if (lead || !md) hd.appendChild(l);
       var h = el('h2', null, title);
       h.id = titleId;
       hd.appendChild(h);
@@ -4477,10 +4580,10 @@
       var t = T.menus[ri].dishes[sh.dish];
       var kind = d[1];
       var box = sheetBox('dl-dish-title', 'ios-sheet--full dl-dish-sheet');
-      var body = el('div', 'ios-sheet-body');
+      var body = el('div', md ? 'md-sheet-body' : 'ios-sheet-body');
       var hero = el('div', 'dl-dish-hero');
       hero.appendChild(art(d[3], RESTS[ri].tone, 'dl-art--cover'));
-      hero.appendChild(el('div', 'ios-grabber'));
+      hero.appendChild(grabber());
       var x = round(ctx.icon('close'), T.close, 'sheet-close', closeSheet);
       x.classList.add('dl-x');
       hero.appendChild(x);
@@ -4511,7 +4614,7 @@
           ul.setAttribute('role', 'radiogroup');
           ul.setAttribute('aria-labelledby', 'dl-size-label');
           var keys = O.sizes.map(function (label, i) {
-            var b = button('ios-cell dl-opt', null, 'size-' + i);
+            var b = button(CL.cell + ' dl-opt', null, 'size-' + i);
             var m = el('span', 'dl-mark');
             m.setAttribute('aria-hidden', 'true');
             b.appendChild(m);
@@ -4545,7 +4648,7 @@
         el2.setAttribute('role', 'group');
         el2.setAttribute('aria-labelledby', 'dl-extras-label');
         O.extras.forEach(function (label, i) {
-          var b = button('ios-cell dl-opt', null, 'extra-' + i);
+          var b = button(CL.cell + ' dl-opt', null, 'extra-' + i);
           b.setAttribute('role', 'checkbox');
           b.setAttribute('aria-checked', String(!!sh.extras[i]));
           var m = el('span', 'dl-mark');
@@ -4609,7 +4712,7 @@
       st.appendChild(out);
       st.appendChild(plus);
       foot.appendChild(st);
-      var add = button('ios-btn dl-cta', null, 'dish-add');
+      var add = button(CL.btn + ' dl-cta', null, 'dish-add');
       add.appendChild(el('span', null, T.dish.add));
       var total = holds('span', null, price(unitPrice(ri, line) * sh.qty));
       total.setAttribute('data-total', '');
@@ -4643,14 +4746,14 @@
           );
         }, 'addr-back');
         sheetHead(box, A.newTitle, 'dl-addr-title', bk);
-        var body = el('div', 'ios-sheet-body dl-sheet-body');
+        var body = el('div', (md ? 'md-sheet-body ' : 'ios-sheet-body ') + 'dl-sheet-body');
         var mm = el('div', 'dl-minimap');
         mm.setAttribute('aria-hidden', 'true');
         mm.appendChild(glyph('pin'));
         mm.appendChild(el('span', null, A.pin));
         body.appendChild(mm);
         body.appendChild(caption(A.kindLabel, 'dl-kind-label'));
-        var seg = el('div', 'ios-seg dl-seg');
+        var seg = el('div', CL.seg + ' dl-seg');
         seg.setAttribute('role', 'radiogroup');
         seg.setAttribute('aria-labelledby', 'dl-kind-label');
         var keys = A.kinds.map(function (label, i) {
@@ -4677,7 +4780,7 @@
           ['district', A.district, A.districtPh],
           ['details', A.details, A.detailsPh]
         ].forEach(function (f) {
-          var row = el('label', 'ios-cell dl-field');
+          var row = el('label', CL.cell + ' dl-field');
           if (f[0] === 'district' && bad) row.setAttribute('data-bad', 'true');
           row.appendChild(el('span', 'dl-field-label', f[1]));
           var input = el('input', 'dl-input');
@@ -4705,12 +4808,12 @@
         });
         body.appendChild(fl);
         if (bad) {
-          var err = el('p', 'ios-foot dl-error', A.need);
+          var err = el('p', CL.foot + ' dl-error', A.need);
           err.id = 'dl-addr-err';
           err.setAttribute('role', 'alert');
           body.appendChild(err);
         }
-        var sv = button('ios-btn ios-btn--wide', A.save, 'addr-save');
+        var sv = button(CL.btn + ' ' + CL.wide, A.save, 'addr-save');
         sv.addEventListener('click', save);
         body.appendChild(sv);
         box.appendChild(body);
@@ -4739,14 +4842,14 @@
       }
       var lb = sheetBox('dl-addr-title');
       sheetHead(lb, A.title, 'dl-addr-title');
-      var lbody = el('div', 'ios-sheet-body dl-sheet-body');
+      var lbody = el('div', (md ? 'md-sheet-body ' : 'ios-sheet-body ') + 'dl-sheet-body');
       lbody.appendChild(caption(A.saved, 'dl-saved-label'));
       var ul = list();
       ul.setAttribute('role', 'radiogroup');
       ul.setAttribute('aria-labelledby', 'dl-saved-label');
       var keys2 = S.addrs.map(function (x, i) {
         var a = addrOf(i);
-        var b = button('ios-cell', null, 'addr-' + i);
+        var b = button(CL.cell, null, 'addr-' + i);
         b.appendChild(tile(addrIcon(a.kind), a.kind === 0 ? 'danger' : a.kind === 1 ? 'info' : 'success'));
         b.appendChild(cellMain(a.name, a.line));
         var ck = el('span', 'dl-check');
@@ -4776,7 +4879,7 @@
       radios(keys2, S.addr, choose, true);
       lbody.appendChild(ul);
       var nl = list();
-      var add = button('ios-cell', null, 'addr-new');
+      var add = button(CL.cell, null, 'addr-new');
       add.appendChild(tile(ctx.icon('plus'), 'neutral'));
       add.appendChild(cellMain(A.add));
       add.appendChild(chev());
@@ -4797,12 +4900,12 @@
     function paySheet() {
       var box = sheetBox('dl-pay-title');
       sheetHead(box, T.payTitle, 'dl-pay-title');
-      var body = el('div', 'ios-sheet-body dl-sheet-body');
+      var body = el('div', (md ? 'md-sheet-body ' : 'ios-sheet-body ') + 'dl-sheet-body');
       var ul = list();
       ul.setAttribute('role', 'radiogroup');
       ul.setAttribute('aria-labelledby', 'dl-pay-title');
       var keys = T.pays.map(function (p, i) {
-        var b = button('ios-cell', null, 'pay-' + i);
+        var b = button(CL.cell, null, 'pay-' + i);
         b.appendChild(tile(payIcon(i), ['info', 'neutral', 'success', 'warning'][i]));
         b.appendChild(cellMain(p[0], paySub(i)));
         var ck = el('span', 'dl-check');
@@ -4840,12 +4943,12 @@
       var lead = el('span', 'dl-avatar', T.track.courier[2]);
       lead.setAttribute('aria-hidden', 'true');
       sheetHead(box, T.track.courier[0], 'dl-chat-title', lead);
-      var body = el('div', 'ios-sheet-body dl-sheet-body');
+      var body = el('div', (md ? 'md-sheet-body ' : 'ios-sheet-body ') + 'dl-sheet-body');
       body.setAttribute('data-scroll', 'chat');
       var ch = el('div', 'dl-chat');
       ch.setAttribute('role', 'log');
       ch.setAttribute('aria-label', T.chat.label);
-      ch.appendChild(el('p', 'ios-caption', T.chat.sub)).style.textAlign = 'center';
+      ch.appendChild(el('p', CL.caption, T.chat.sub)).style.textAlign = 'center';
       ch.appendChild(el('div', 'dl-msg', T.chat.first));
       (o ? o.chat : []).forEach(function (m) {
         var b = el(
@@ -4915,8 +5018,8 @@
       if (!x) return null;
       var R = T.rate;
       var box = sheetBox('dl-rate-title');
-      box.appendChild(el('div', 'ios-grabber'));
-      var body = el('div', 'ios-sheet-body dl-sheet-body');
+      box.appendChild(grabber());
+      var body = el('div', (md ? 'md-sheet-body ' : 'ios-sheet-body ') + 'dl-sheet-body');
       var hd = el('div', 'dl-rate-head');
       hd.appendChild(logo(x.rest));
       var h = el('h2', null, R.title);
@@ -4984,7 +5087,7 @@
       });
       body.appendChild(note);
       var keysBox = el('div', 'dl-rate-keys');
-      var send = button('ios-btn ios-btn--wide', R.send, 'rate-send');
+      var send = button(CL.btn + ' ' + CL.wide, R.send, 'rate-send');
       send.disabled = sh.stars < 1;
       send.addEventListener('click', function () {
         go(
@@ -5001,7 +5104,7 @@
         );
       });
       keysBox.appendChild(send);
-      var later = button('ios-btn ios-btn--plain ios-btn--wide', R.later, 'rate-later');
+      var later = button(CL.btn + ' ' + CL.text + ' ' + CL.wide, R.later, 'rate-later');
       later.addEventListener('click', closeSheet);
       keysBox.appendChild(later);
       body.appendChild(keysBox);
@@ -5023,6 +5126,24 @@
         ];
       else if (a.kind === 'call') words = T.call;
       else words = T.account.outAlert;
+      var prefix = a.kind === 'newcart' ? 'newcart' : a.kind === 'call' ? 'call' : 'out';
+      // Material: the kit's dialog (its scrim included).
+      if (md) {
+        var dialog = kit.alert(
+          words[0],
+          words[1],
+          [
+            { label: words[3], tone: 'cancel', k: prefix + '-cancel', run: closeAlert },
+            { label: words[2], tone: a.kind === 'signout' ? 'danger' : 'default', k: prefix + '-ok', run: yes }
+          ],
+          { k: 'dl-alert', onClose: closeAlert }
+        );
+        if (fx.alert)
+          Array.prototype.forEach.call(dialog.children, function (n) {
+            n.setAttribute('data-enter', 'true');
+          });
+        return dialog;
+      }
       var box = el('div', 'ios-alert');
       box.setAttribute('role', 'alertdialog');
       box.setAttribute('aria-modal', 'true');
@@ -5036,12 +5157,15 @@
       p.id = 'dl-alert-text';
       box.appendChild(p);
       var keys = el('div', 'ios-alert-actions');
-      var prefix = a.kind === 'newcart' ? 'newcart' : a.kind === 'call' ? 'call' : 'out';
       var cancel = button('ios-btn dl-gray', words[3], prefix + '-cancel');
       cancel.addEventListener('click', closeAlert);
       keys.appendChild(cancel);
-      var yes = button('ios-btn' + (a.kind === 'signout' ? ' ios-btn--danger' : ''), words[2], prefix + '-ok');
-      yes.addEventListener('click', function () {
+      var ok = button('ios-btn' + (a.kind === 'signout' ? ' ios-btn--danger' : ''), words[2], prefix + '-ok');
+      ok.addEventListener('click', yes);
+      keys.appendChild(ok);
+      box.appendChild(keys);
+      return box;
+      function yes() {
         if (a.kind === 'newcart')
           go(
             function (s) {
@@ -5075,10 +5199,7 @@
             },
             { page: 'fade', focus: 'signin' }
           );
-      });
-      keys.appendChild(yes);
-      box.appendChild(keys);
-      return box;
+      }
     }
     function bannerText() {
       var r = S.bannerRef || {};
@@ -5089,7 +5210,14 @@
       else if (r.pay !== undefined) name = T.pays[r.pay][0];
       return fill(T.banner[S.bannerKind] || '', { name: name, code: CODE });
     }
+    // What was done, said once: iOS's banner at the top (with «Undo» where it applies), Material's snackbar.
     function bannerNode() {
+      if (md) {
+        var snack = kit.toast(bannerText(), S.undo ? { action: { label: T.undo, k: 'undo', run: undo } } : {});
+        if (fx.banner) snack.setAttribute('data-enter', 'true');
+        else if (S.bannerOut) snack.setAttribute('data-leave', 'true');
+        return snack;
+      }
       var b = el('div', 'ios-banner');
       b.setAttribute('role', 'status');
       if (fx.banner) b.setAttribute('data-enter', 'true');
@@ -5131,19 +5259,24 @@
       }
       return b;
     }
+    // The shell's navigation: iOS's floating tab bar, Material's navigation bar, a drawer opened from the header, or
+    // tabs under it (the cart's floating bar is the app's main key: no floating action key).
     function tabBar() {
-      var nav = el('nav', 'ios-tabbar sc-tabs');
-      nav.setAttribute('aria-label', T.app);
       var icons = [ctx.icon('home'), glyph('receipt'), glyph('heart'), ctx.icon('user')];
-      T.tabs.forEach(function (label, i) {
-        var b = button('ios-tab', null, 'tab-' + i);
-        b.appendChild(icons[i]);
-        b.appendChild(el('span', null, label));
-        if (i === S.tab) b.setAttribute('aria-current', 'page');
-        b.addEventListener('click', function () {
+      var nav = kit.nav(
+        T.tabs.map(function (label, i) {
+          return { label: label, icon: icons[i], k: 'tab-' + i };
+        }),
+        S.tab,
+        function (i) {
           switchTab(i);
-        });
-        nav.appendChild(b);
+        },
+        { label: T.app, title: T.app }
+      );
+      // iOS's tab bar keeps this example's look: the icons stand alone in the key.
+      Array.prototype.forEach.call(nav.querySelectorAll('.ios-tab > .app-tab-icon'), function (ic) {
+        while (ic.firstChild) ic.parentNode.insertBefore(ic.firstChild, ic);
+        ic.parentNode.removeChild(ic);
       });
       return nav;
     }
@@ -5226,7 +5359,7 @@
 
     // A cart that empties itself of a restaurant that is gone, a sheet about a dish that is not there: back to sense.
     if (!S.cart.lines.length) S.cart.rest = -1;
-    var screen = el('div', 'ios-screen dl-screen');
+    var screen = kit.screen({ className: 'dl-screen' });
     var d = here();
     var cur = build(d);
     if (!cur) {
@@ -5278,7 +5411,7 @@
                   ? rateSheet()
                   : null;
       if (sheet) {
-        var dim = el('div', 'ios-dim');
+        var dim = el('div', CL.scrim);
         dim.setAttribute('aria-hidden', 'true');
         if (fx.sheet) dim.setAttribute('data-enter', 'true');
         dim.addEventListener('click', closeSheet);
@@ -5286,25 +5419,27 @@
         screen.appendChild(sheet);
       } else S.sheet = null;
     }
-    if (S.alert) {
+    if (S.alert && md) screen.appendChild(alertBox());
+    else if (S.alert) {
       var veil = el('div', 'ios-dim');
       veil.setAttribute('aria-hidden', 'true');
       if (fx.alert) veil.setAttribute('data-enter', 'true');
       screen.appendChild(veil);
       screen.appendChild(alertBox());
     }
-    if (S.banner) screen.appendChild(bannerNode());
+    // Material's snackbar waits while a sheet or a dialog covers the screen (iOS's banner shows over them).
+    if (S.banner && !(md && (S.sheet || S.alert))) screen.appendChild(bannerNode());
 
     // Esc closes the top overlay (the alert, then the sheet); the engine keeps it otherwise.
     screen.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape') return;
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
       if (S.alert) closeAlert();
       else if (S.sheet) closeSheet();
       else return;
       e.preventDefault();
     });
 
-    var out = ctx.phone({ screen: screen, label: T.app });
+    var out = kit.frame({ screen: screen, label: T.app });
 
     // Once the drawing is on screen: a page that comes back shows where it was left, the rows go back to where
     // they were, the focus moves, and the minutes left count down in place.
