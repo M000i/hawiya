@@ -22,6 +22,12 @@
  *
  * Sample content in both preview languages. Text-only DOM, logical properties, only the identity's CSS variables.
  * Numbers use ctx.num. The state holds indexes, ids, host names and what the user typed, never language text.
+ *
+ * Charts (add-ons batch 4): the four live lines take the identity's chart colors in order (--color-chart-1 … 4) and
+ * follow its chart and number style (straight or smooth, width, the soft area, grid lines: ctx.chartPath and the
+ * --chart-* variables; each chart already writes its current value over it), the numbers of the hour are its number
+ * cards (ctx.kpi, a colored dot by the label for how each stands), requests through ctx.compact and the «live» marker is
+ * ctx.liveMark.
  */
 (function (root) {
   'use strict';
@@ -890,6 +896,7 @@
     '.sv-live { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-muted-text); font-size: var(--sc-small); white-space: nowrap; }',
     '.sv-pulse { flex: none; inline-size: 0.5rem; block-size: 0.5rem; border-radius: 50%; background: var(--color-success); animation: sv-pulse 1.6s ease-out infinite; }',
     '.sv-live[data-on="false"] .sv-pulse { background: var(--color-muted-text); animation: none; }',
+    '.sv-live > .hw-live { font-size: inherit; }',
     '@keyframes sv-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-success) 55%, transparent); } 80%, 100% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-success) 0%, transparent); } }',
     '.sv-iconbtn { position: relative; display: inline-grid; place-items: center; flex: none; inline-size: 2.1rem; block-size: 2.1rem; color: var(--color-muted-text); background: var(--color-background); border: 1px solid var(--color-border); border-radius: var(--radius-md); transition: background-color 0.15s, color 0.15s; }',
     '.sv-iconbtn:hover, .sv-iconbtn[aria-expanded="true"] { color: var(--color-on-surface); background: color-mix(in srgb, var(--color-on-surface) 7%, var(--color-background)); }',
@@ -951,14 +958,14 @@
     '.sv-banner-icon .hw-icon { inline-size: 1.1rem; block-size: 1.1rem; padding: 0; color: inherit; background: none; border: 0; border-radius: 0; }',
     '.sv-banner > div { display: grid; gap: 2px; flex: 1 1 14rem; min-inline-size: 0; }',
     '.sv-banner small { color: var(--color-muted-text); font-size: var(--sc-small); overflow-wrap: anywhere; }',
-    '.sv-stats { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); }',
-    '.sv-stat { display: grid; align-content: start; gap: 2px; padding: var(--space-3); min-inline-size: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); animation: sv-rise 0.3s ease-out both; }',
-    '.sv-stat > span { color: var(--color-muted-text); font-size: var(--sc-small); }',
-    '.sv-stat strong { font-family: var(--font-numerals); font-size: var(--sc-h2); line-height: 1.15; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }',
-    '.sv-stat small { color: var(--color-muted-text); font-size: 0.75rem; }',
-    '.sv-stat[data-tone="danger"] strong { color: var(--color-danger); }',
-    '.sv-stat[data-tone="warn"] strong { color: var(--color-warning); }',
-    '.sv-stat[data-tone="ok"] strong { color: var(--color-success); }',
+    // The numbers of the hour are the identity's number cards (ctx.kpi); how each stands is a dot by its label (with
+    // the words under the number), the number itself stays in the text color.
+    '.sv-stat { animation: sv-rise 0.3s ease-out both; }',
+    '.sv-stat .hw-kpi-delta { font-weight: 400; }',
+    '.sv-stat small { font-size: 0.75rem; }',
+    '.sv-stat[data-tone] .hw-kpi-label::before { content: ""; display: inline-block; inline-size: 0.5rem; block-size: 0.5rem; margin-inline-end: 6px; border-radius: 50%; background: var(--color-success); vertical-align: 0.05em; }',
+    '.sv-stat[data-tone="danger"] .hw-kpi-label::before { background: var(--color-danger); }',
+    '.sv-stat[data-tone="warn"] .hw-kpi-label::before { background: var(--color-warning); }',
     // Panels.
     '.sv-panel { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-3); padding: var(--space-3); min-inline-size: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); animation: sv-rise 0.32s ease-out both; }',
     '@keyframes sv-rise { from { opacity: 0; transform: translateY(6px); } }',
@@ -977,18 +984,19 @@
     '.sv-value small { margin-inline-start: auto; color: var(--color-muted-text); font-size: 0.75rem; font-variant-numeric: tabular-nums; }',
     '.sv-plot { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px var(--space-2); }',
     '.sv-yaxis { display: grid; align-content: space-between; block-size: 6.5rem; color: var(--color-muted-text); font-size: 0.68rem; line-height: 1; text-align: end; font-variant-numeric: tabular-nums; }',
-    '.sv-canvas { position: relative; block-size: 6.5rem; min-inline-size: 0; border-block-end: 1px solid var(--color-control-border); }',
+    // A full grid draws the quarters across the time too.
+    '.sv-canvas { position: relative; block-size: 6.5rem; min-inline-size: 0; border-block-end: 1px solid var(--color-control-border); background: linear-gradient(90deg, var(--chart-grid-x) 1px, transparent 1px) 0 0 / 25% 100%; }',
     '.sv-svg { display: block; inline-size: 100%; block-size: 100%; overflow: hidden; }',
     '.scene[dir="rtl"] .sv-svg { transform: scaleX(-1); }',
-    '.sv-gridline { stroke: var(--color-border); stroke-width: 1; stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }',
-    '.sv-line { fill: none; stroke: var(--color-primary); stroke-width: 1.75; stroke-linejoin: round; vector-effect: non-scaling-stroke; }',
-    '.sv-area { fill: color-mix(in srgb, var(--color-primary) 15%, transparent); stroke: none; }',
-    '[data-metric="mem"] .sv-line { stroke: var(--color-secondary); }',
-    '[data-metric="mem"] .sv-area { fill: color-mix(in srgb, var(--color-secondary) 15%, transparent); }',
-    '[data-metric="rps"] .sv-line { stroke: var(--color-info); }',
-    '[data-metric="rps"] .sv-area { fill: color-mix(in srgb, var(--color-info) 13%, transparent); }',
-    '[data-metric="p95"] .sv-line { stroke: var(--color-warning); }',
-    '[data-metric="p95"] .sv-area { fill: color-mix(in srgb, var(--color-warning) 14%, transparent); }',
+    '.sv-gridline { stroke: var(--chart-grid); stroke-width: 1; stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }',
+    '.sv-line { fill: none; stroke: var(--color-chart-1); stroke-width: var(--chart-stroke); stroke-linejoin: round; vector-effect: non-scaling-stroke; }',
+    '.sv-area { fill: var(--color-chart-1); fill-opacity: var(--chart-area); stroke: none; }',
+    '[data-metric="mem"] .sv-line { stroke: var(--color-chart-2); }',
+    '[data-metric="mem"] .sv-area { fill: var(--color-chart-2); }',
+    '[data-metric="rps"] .sv-line { stroke: var(--color-chart-3); }',
+    '[data-metric="rps"] .sv-area { fill: var(--color-chart-3); }',
+    '[data-metric="p95"] .sv-line { stroke: var(--color-chart-4); }',
+    '[data-metric="p95"] .sv-area { fill: var(--color-chart-4); }',
     '.sv-limit { stroke: var(--color-danger); stroke-width: 1; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }',
     '.sv-slide { transition: transform 0.45s ease-out; }',
     '.sv-limit-tag { position: absolute; inset-inline-end: 0; transform: translateY(-100%); padding-inline: 4px; color: var(--color-danger); background: color-mix(in srgb, var(--color-surface) 82%, transparent); font-size: 0.66rem; font-weight: 700; line-height: 1.35; pointer-events: none; }',
@@ -1279,13 +1287,13 @@
     '@container (max-width: 34rem) {',
     '  .sv-head { position: relative; padding-inline: var(--space-3); }',
     '  .sv-head > .sv-menu { display: inline-grid; }',
-    '  .sv-tag, .sv-live > span:last-child { display: none; }',
+    '  .sv-tag, .sv-live > span:last-child:not(.hw-live), .sv-live .hw-live > span:last-child { display: none; }',
     '  .sv-tools { order: 2; }',
     '  .sv-envs { order: 3; }',
     '  .sv-body { grid-template-columns: minmax(0, 1fr); }',
     '  .sv-nav { display: none; }',
     '  .sv-main { gap: var(--space-3); padding: var(--space-3); }',
-    '  .sv-stat strong, .sv-value strong { font-size: var(--sc-h3); }',
+    '  .sv-stat .hw-kpi-value, .sv-value strong { font-size: var(--sc-h3); }',
     '  .sv-svc .sv-bar > span:nth-child(-n + 60) { display: none; }',
     '  .sv-ends > span:first-child { display: none; }',
     '  .sv-ends > span:nth-child(2) { display: inline; }',
@@ -2040,8 +2048,12 @@
     var tools = el('div', 'sv-tools');
     var liveTag = el('span', 'sv-live');
     liveTag.setAttribute('data-on', String(live));
-    liveTag.appendChild(el('span', 'sv-pulse'));
-    liveTag.appendChild(el('span', null, live ? U.live : U.paused));
+    // Live: the chart style's marker (ctx.liveMark); paused: a still gray dot and the word.
+    if (live) liveTag.appendChild(ctx.liveMark({ label: U.live }));
+    else {
+      liveTag.appendChild(el('span', 'sv-pulse'));
+      liveTag.appendChild(el('span', null, U.paused));
+    }
     tools.appendChild(liveTag);
 
     var unread = S.unread.filter(Boolean).length;
@@ -2216,10 +2228,11 @@
 
     function paths(values, top) {
       var step = W / (POINTS - 1);
-      var pts = values.map(function (y, j) {
-        return (j * step).toFixed(2) + ' ' + (HGT - 2 - (Math.min(y, top) / top) * (HGT - 6)).toFixed(2);
-      });
-      var line = 'M' + pts.join(' L');
+      var line = ctx.chartPath(
+        values.map(function (y, j) {
+          return [j * step, HGT - 2 - (Math.min(y, top) / top) * (HGT - 6)];
+        })
+      );
       return [line, line + ' L' + W + ' ' + HGT + ' L0 ' + HGT + ' Z'];
     }
     // A live line chart: its path shifts by one step on every refresh (nothing else is drawn again).
@@ -2385,10 +2398,10 @@
         limit: limit,
         unit: m === 2 ? T.units.rps : m === 3 ? T.units.ms : '',
         value: function (v) {
-          return m < 2 ? pct(v, 1) : ctx.num(Math.round(v));
+          return m < 2 ? pct(v, 1) : ctx.compact(Math.round(v));
         },
         axis: function (v) {
-          return m < 2 ? pct(v, 0) : ctx.num(v, { notation: 'compact', maximumFractionDigits: 1 });
+          return m < 2 ? pct(v, 0) : ctx.compact(v, { notation: 'compact', maximumFractionDigits: 1 });
         }
       });
     }
@@ -2502,16 +2515,17 @@
       main.appendChild(banner);
 
       // The numbers.
-      var stats = el('section', 'sv-stats');
+      var stats = el('section', 'hw-kpis sv-stats');
       function stat(label, value, sub, tone) {
-        var s = el('div', 'sv-stat');
+        var s = ctx.kpi(label, value, null);
+        s.classList.add('sv-stat');
         if (tone) s.setAttribute('data-tone', tone);
-        s.appendChild(el('span', null, label));
-        var strong = el('strong', null, value);
-        s.appendChild(strong);
-        s.appendChild(sub);
+        // The line under the number sits where the cards put a change.
+        var line = el('span', 'hw-kpi-delta');
+        line.appendChild(sub);
+        s.appendChild(line);
         stats.appendChild(s);
-        return { box: s, strong: strong };
+        return { box: s, strong: s.querySelector('.hw-kpi-value') };
       }
       var up30 =
         CODES.reduce(function (t, c, i) {

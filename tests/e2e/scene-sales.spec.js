@@ -266,7 +266,7 @@ test('money, dates and phone numbers follow the identity locale', async ({ page 
   const errors = watchErrors(page);
   await open(page);
   // The overview's three amounts count up in their number, with the sign beside it.
-  await expect(scene(page).locator('.sl-kpi-value .hw-money svg.hw-riyal')).toHaveCount(3);
+  await expect(scene(page).locator('.hw-kpi-value .hw-money svg.hw-riyal')).toHaveCount(3);
   await k(page, 'nav-pipeline').click();
   await expect(total(page, 'proposal').locator('.hw-money svg.hw-riyal')).toHaveCount(1);
   const when = cards(page, 'proposal').first().locator('.sl-when');
@@ -382,7 +382,7 @@ test('search, overview, contacts and the header work; what was done survives a n
   await page.keyboard.press('Escape');
   await expect(scene(page).locator('.sl-results')).toHaveCount(0);
   // The overview: the team tabs filter it (after a moment), a rep's name opens the board with their deals.
-  const won = scene(page).locator('.sl-kpi-value').nth(1);
+  const won = scene(page).locator('.hw-kpi-value').nth(1);
   const before = await won.textContent();
   await k(page, 'team-2').click();
   await expect(k(page, 'team-2')).toHaveAttribute('aria-selected', 'true');

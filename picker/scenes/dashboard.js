@@ -1000,6 +1000,7 @@
     // spacing of the identity does not eat the narrow width (a real page tightens its padding on a phone too).
     '  .sc-main { padding: var(--space-3); gap: var(--space-4); }',
     '  .sc-panel { padding: var(--space-3); }',
+    '  .hw-kpi-value { font-size: var(--sc-h3); }',
     '  .sc-table th, .sc-table td { padding-inline: var(--space-1); }',
     '  .sc-table [data-col="check"], .sc-table [data-col="amount"], .sc-table [data-col="city"], .sc-who .sc-avatar { display: none; }',
     '  .sc-modal { padding: var(--space-4); }',

@@ -22,6 +22,11 @@
  *
  * Sample content in both preview languages. Text-only DOM, logical properties, only the identity's CSS variables;
  * numbers through ctx.num. The state (scene.start) holds indexes, ids, booleans and what the user typed.
+ *
+ * Charts (add-ons batch 4): revenue, the quota arc, sources and the leaderboard take the identity's chart colors in
+ * order (--color-chart-1 …), the bars and grid follow its chart and number style (the --chart-* variables, direct labels
+ * over the months), and the five numbers are its number cards (ctx.kpi) with changes marked as the style marks them
+ * (ctx.delta; a shorter sales cycle is good news) and the style's sparklines.
  */
 (function (root) {
   'use strict';
@@ -940,32 +945,21 @@
     '.sl-muted { color: var(--color-muted-text); font-size: var(--sc-small); }',
     '.sl-grid2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }',
     // The numbers.
-    '.sl-kpis { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr)); }',
-    '.sl-kpi { position: relative; display: grid; align-content: start; gap: var(--space-1); padding: var(--space-4); min-inline-size: 0; overflow: hidden; background: var(--color-background); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); transition: transform 0.18s ease-out, box-shadow 0.18s ease-out; }',
-    '.sl-kpi:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }',
-    '.sl-kpi::before { content: ""; position: absolute; inset-block-start: 0; inset-inline: 0; block-size: 3px; background: linear-gradient(90deg, var(--color-primary), var(--color-secondary)); }',
-    '.sl-kpi-label { color: var(--color-muted-text); font-size: var(--sc-small); font-weight: 600; }',
-    '.sl-kpi-value { font-family: var(--font-numerals); font-size: var(--sc-h2); line-height: 1.2; font-variant-numeric: tabular-nums; }',
-    '.sl-kpi-value .hw-money > :not(.hw-money-n) { color: var(--color-muted-text); font-family: var(--font-body); font-size: var(--sc-small); font-weight: 600; }',
-    '.sl-kpi-sub { color: var(--color-muted-text); font-size: var(--sc-small); overflow-wrap: anywhere; }',
-    '.sl-kpi-foot { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-2); margin-block-start: var(--space-1); }',
-    '.sl-delta { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-1); font-size: var(--sc-small); font-weight: 700; font-variant-numeric: tabular-nums; }',
-    '.sl-delta[data-tone="up"] { color: var(--color-success); }',
-    '.sl-delta[data-tone="down"] { color: var(--color-danger); }',
-    '.sl-delta small { color: var(--color-muted-text); font-weight: 400; }',
-    '.sl-spark { flex: none; inline-size: 4.5rem; block-size: 1.6rem; overflow: visible; }',
-    '.scene[dir="rtl"] .sl-spark { transform: scaleX(-1); }',
-    '.sl-spark-line { fill: none; stroke: var(--color-primary); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }',
-    '.sl-spark-area { fill: color-mix(in srgb, var(--color-primary) 14%, transparent); stroke: none; }',
+    // The five numbers are the identity's number cards (ctx.kpi); an amount's unit stands smaller beside it.
+    '.hw-kpi-value .hw-money > :not(.hw-money-n) { color: var(--color-muted-text); font-family: var(--font-body); font-size: var(--sc-small); font-weight: 600; }',
+    // What a number is made of: a line of its own under the change.
+    '.sl-kpi-sub { flex: 1 1 100%; min-inline-size: 0; color: var(--color-muted-text); font-size: var(--sc-small); font-weight: 400; overflow-wrap: anywhere; }',
+    '.hw-kpi-delta { flex-wrap: wrap; }',
+    '.hw-kpi-delta small { margin-inline-start: var(--space-1); color: var(--color-muted-text); font-weight: 400; white-space: nowrap; }',
     '.sl-skel { display: block; min-block-size: 1em; border-radius: var(--radius-sm); background: linear-gradient(90deg, color-mix(in srgb, var(--color-on-surface) 6%, transparent) 30%, color-mix(in srgb, var(--color-on-surface) 13%, transparent) 50%, color-mix(in srgb, var(--color-on-surface) 6%, transparent) 70%); background-size: 300% 100%; animation: sl-shimmer 1.2s linear infinite; }',
-    '.sl-kpi-value > .sl-skel { inline-size: 70%; block-size: 1.1em; margin-block: 0.05em; }',
+    '.hw-kpi-value > .sl-skel { inline-size: 70%; block-size: 1.1em; margin-block: 0.05em; }',
     '@keyframes sl-shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }',
     // The quota arc.
     '.sl-gauge { position: relative; display: grid; justify-items: center; padding-block-start: var(--space-1); }',
     '.sl-gauge svg { inline-size: min(16rem, 100%); block-size: auto; overflow: visible; }',
     '.scene[dir="rtl"] .sl-gauge svg { transform: scaleX(-1); }',
     '.sl-arc-track { fill: none; stroke: color-mix(in srgb, var(--color-on-surface) 9%, transparent); stroke-width: 16; stroke-linecap: round; }',
-    '.sl-arc { fill: none; stroke: var(--color-primary); stroke-width: 16; stroke-linecap: round; transition: stroke-dasharray 0.6s ease-out; }',
+    '.sl-arc { fill: none; stroke: var(--color-chart-1); stroke-width: 16; stroke-linecap: round; transition: stroke-dasharray 0.6s ease-out; }',
     '.sl-arc[data-tone="success"] { stroke: var(--color-success); }',
     '.sl-pace { stroke: var(--color-on-surface); stroke-width: 3; stroke-linecap: round; }',
     '.sl-main[data-fx] .sl-arc { animation: sl-arc 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both; }',
@@ -982,15 +976,21 @@
     // Revenue by month.
     '.sl-legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); color: var(--color-muted-text); font-size: var(--sc-small); }',
     '.sl-legend > span { display: inline-flex; align-items: center; gap: var(--space-1); }',
-    '.sl-key { flex: none; inline-size: 0.75em; block-size: 0.75em; border-radius: 3px; background: var(--color-primary); }',
+    '.sl-key { flex: none; inline-size: 0.75em; block-size: 0.75em; border-radius: 3px; background: var(--color-chart-1); }',
     '.sl-key[data-line="true"] { inline-size: 1.1em; block-size: 0; border-block-start: 2px dashed var(--color-warning); border-radius: 0; background: none; }',
     '.sl-rev { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-1) var(--space-2); padding-block-start: var(--space-4); }',
     '.sl-axis { display: grid; align-content: space-between; block-size: 11rem; color: var(--color-muted-text); font-size: 0.72rem; line-height: 1; text-align: end; font-variant-numeric: tabular-nums; }',
-    '.sl-plot { position: relative; display: flex; align-items: end; gap: var(--space-2); block-size: 11rem; padding-inline: var(--space-1); border-block-end: 1px solid var(--color-control-border); background: repeating-linear-gradient(to top, color-mix(in srgb, var(--color-border) 55%, transparent) 0 1px, transparent 1px 50%); }',
-    '.sl-mcol { position: relative; flex: 1; display: flex; align-items: end; justify-content: center; block-size: 100%; min-inline-size: 0; border-radius: var(--radius-sm) var(--radius-sm) 0 0; transition: background-color 0.15s; }',
-    '.sl-mcol:hover { background: color-mix(in srgb, var(--color-primary) 7%, transparent); }',
-    '.sl-bar { inline-size: min(2.2rem, 64%); border-radius: var(--radius-sm) var(--radius-sm) 2px 2px; background: color-mix(in srgb, var(--color-primary) 40%, var(--color-background)); transform-origin: 50% 100%; transition: block-size 0.35s ease-out, background-color 0.2s; }',
-    '.sl-bar[data-hit="true"] { background: var(--color-primary); }',
+    '.sl-plot { position: relative; display: flex; align-items: end; gap: var(--space-2); block-size: 11rem; padding-inline: var(--space-1); border-block-end: 1px solid var(--color-control-border); background: repeating-linear-gradient(to top, var(--chart-grid) 0 1px, transparent 1px 50%); }',
+    // A full grid draws a line through every month too (behind its bar).
+    '.sl-mcol { position: relative; flex: 1; display: flex; align-items: end; justify-content: center; block-size: 100%; min-inline-size: 0; border-radius: var(--radius-sm) var(--radius-sm) 0 0; background: linear-gradient(var(--chart-grid-x), var(--chart-grid-x)) 50% 0 / 1px 100% no-repeat; transition: background-color 0.15s; }',
+    '.sl-mcol:hover { background-color: color-mix(in srgb, var(--color-primary) 7%, transparent); }',
+    // A month under the target is the series color softened; one that reached it, the full color.
+    '.sl-bar { position: relative; inline-size: min(2.2rem, 64%); border-radius: var(--chart-end) var(--chart-end) 0 0; background: color-mix(in srgb, var(--color-chart-1) 40%, var(--color-background)); transform-origin: 50% 100%; transition: block-size 0.35s ease-out, background-color 0.2s; }',
+    '.sl-bar[data-hit="true"] { background: var(--color-chart-1); }',
+    // Direct labels (the chart style): the month's amount over its bar.
+    '.sl-val { position: absolute; inset-block-end: calc(100% + 2px); inset-inline-start: 50%; transform: translateX(-50%); color: var(--color-on-surface); font-size: 0.7rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }',
+    '.scene[dir="rtl"] .sl-val { transform: translateX(50%); }',
+    '.scene[data-chart-labels="direct"] .sl-axis, .scene[data-chart-labels="direct"] .sl-target > span { visibility: hidden; }',
     '.sl-main[data-fx] .sl-bar { animation: sl-grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }',
     '.sl-main[data-fx] .sl-mcol:nth-child(2) .sl-bar { animation-delay: 0.05s; }',
     '.sl-main[data-fx] .sl-mcol:nth-child(3) .sl-bar { animation-delay: 0.1s; }',
@@ -1012,12 +1012,12 @@
     '.sl-line b { font-family: var(--font-numerals); font-variant-numeric: tabular-nums; }',
     '.sl-line small { color: var(--color-muted-text); font-weight: 400; }',
     '.sl-hbar { display: block; block-size: 0.55rem; overflow: hidden; border-radius: var(--radius-full); background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); }',
-    '.sl-hbar > span { display: block; block-size: 100%; border-radius: inherit; background: var(--color-primary); transform-origin: 0 50%; transition: inline-size 0.4s ease-out; }',
+    '.sl-hbar > span { display: block; block-size: 100%; border-radius: inherit; background: var(--color-chart-1); transform-origin: 0 50%; transition: inline-size 0.4s ease-out; }',
     '.scene[dir="rtl"] .sl-hbar > span { transform-origin: 100% 50%; }',
-    '.sl-hbar > span[data-tone="1"] { background: var(--color-secondary); }',
-    '.sl-hbar > span[data-tone="2"] { background: var(--color-info); }',
-    '.sl-hbar > span[data-tone="3"] { background: var(--color-success); }',
-    '.sl-hbar > span[data-tone="4"] { background: var(--color-warning); }',
+    '.sl-hbar > span[data-tone="1"] { background: var(--color-chart-2); }',
+    '.sl-hbar > span[data-tone="2"] { background: var(--color-chart-3); }',
+    '.sl-hbar > span[data-tone="3"] { background: var(--color-chart-4); }',
+    '.sl-hbar > span[data-tone="4"] { background: var(--color-chart-5); }',
     '.sl-hbar > span[data-tone="5"] { background: color-mix(in srgb, var(--color-on-surface) 45%, var(--color-background)); }',
     '.sl-hbar[data-done="true"] > span { background: var(--color-success); }',
     '.sl-main[data-fx] .sl-hbar > span { animation: sl-growx 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s both; }',
@@ -1332,8 +1332,7 @@
     '  .sl-tabs { gap: 0 var(--space-4); }',
     '  .sl-main { padding: var(--space-3); gap: var(--space-3); }',
     '  .sl-panel { padding: var(--space-3); }',
-    '  .sl-kpi { padding: var(--space-3); }',
-    '  .sl-kpi-value { font-size: var(--sc-h3); }',
+    '  .hw-kpi-value { font-size: var(--sc-h3); }',
     '  .sl-board { grid-auto-columns: 84%; scroll-snap-type: x mandatory; }',
     '  .sl-find { flex-basis: 100%; max-inline-size: none; }',
     '  .sl-toolbar .sl-select { flex: 1 1 8rem; }',
@@ -1565,7 +1564,7 @@
       return { notation: 'compact', maximumFractionDigits: v >= 1e6 ? 2 : 0 };
     }
     function compact(v) {
-      return ctx.num(v, compactOpts(v));
+      return ctx.compact(v, compactOpts(v));
     }
     function short(v) {
       return ctx.money(v, compactOpts(v));
@@ -2851,27 +2850,23 @@
       headNode = h;
     }
 
-    function spark(values) {
-      var max = Math.max.apply(null, values);
-      var min = Math.min.apply(null, values);
-      var pts = values.map(function (v, i) {
-        return [(i / (values.length - 1)) * 100, 29 - ((v - min) / (max - min || 1)) * 24];
-      });
-      var s = svg('svg', {
-        viewBox: '0 0 100 32',
-        preserveAspectRatio: 'none',
-        class: 'sl-spark',
-        'aria-hidden': 'true',
-        focusable: 'false'
-      });
-      var d = pts
-        .map(function (p, i) {
-          return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1);
-        })
-        .join(' ');
-      s.appendChild(svg('path', { d: d + ' L100 32 L0 32 Z', class: 'sl-spark-area' }));
-      s.appendChild(svg('path', { d: d, class: 'sl-spark-line' }));
-      return s;
+    /* A change that is not a percent (points of a rate, days of the cycle), marked as the chart style marks changes:
+       the arrow and the status color, or a sign; the words a screen reader says (ctx.deltaText). */
+    function unitDelta(d, text, inverse) {
+      var m = ctx.deltaText(d > 0 ? 1 : d < 0 ? -1 : 0);
+      var node = el('span', 'hw-kpi-delta');
+      var tone = m.dir === 'flat' ? null : (m.dir === 'up') !== !!inverse ? 'up' : 'down';
+      if (m.colored && tone) node.className += ' hw-kpi-delta--' + tone;
+      if (m.arrow) {
+        var a = el('span', 'hw-delta-arrow', m.arrow);
+        a.setAttribute('aria-hidden', 'true');
+        node.appendChild(a);
+      }
+      var shown = el('span', null, (m.arrow || m.dir === 'flat' ? '' : d > 0 ? '+' : '-') + text);
+      shown.setAttribute('aria-hidden', 'true');
+      node.appendChild(shown);
+      node.appendChild(el('span', 'hw-sr', m.label.slice(0, m.label.lastIndexOf(' ')) + ' ' + text));
+      return node;
     }
     function gauge(share, pace) {
       var O = T.overview;
@@ -2957,8 +2952,8 @@
       );
       if (S.loading) main.setAttribute('aria-busy', 'true');
 
-      // The five numbers.
-      var kp = el('section', 'sl-kpis');
+      // The five numbers: the identity's number cards (ctx.kpi).
+      var kp = el('section', 'hw-kpis');
       kp.setAttribute('aria-label', O.title);
       var team = S.team;
       var items = [
@@ -2978,43 +2973,35 @@
         ]
       ];
       items.forEach(function (k, n) {
-        var card = el('div', 'sl-kpi');
-        card.appendChild(el('span', 'sl-kpi-label', O.kpis[n]));
-        var v = el('strong', 'sl-kpi-value');
-        if (S.loading) v.appendChild(skel());
-        else {
-          // An amount counts up in its number; the identity's unit stands beside it (smaller, .sl-kpi-value .hw-money).
-          if (k[6]) {
-            var amt = ctx.money(k[0], compactOpts(k[0]));
-            counted(amt.querySelector('.hw-money-n'), k[0], k[1]);
-            v.appendChild(amt);
-          } else v.appendChild(counted(el('span'), k[0], k[1]));
-        }
-        card.appendChild(v);
-        var kSub = el('small', 'sl-kpi-sub');
-        kSub.appendChild(typeof k[2] === 'string' ? document.createTextNode(k[2]) : k[2]);
-        card.appendChild(S.loading ? skel('0.8em') : kSub);
-        var foot = el('div', 'sl-kpi-foot');
+        var v;
+        if (S.loading) v = skel();
+        else if (k[6]) {
+          // An amount counts up in its number; the identity's unit stands beside it (smaller, .hw-kpi-value .hw-money).
+          v = ctx.money(k[0], compactOpts(k[0]));
+          counted(v.querySelector('.hw-money-n'), k[0], k[1]);
+        } else v = counted(el('span'), k[0], k[1]);
         var d = k[3];
-        var delta = el('span', 'sl-delta');
-        delta.setAttribute('data-tone', d * k[5] >= 0 ? 'up' : 'down');
-        var amount =
-          k[4] === 'pct'
-            ? ctx.num(Math.abs(d), { style: 'percent', maximumFractionDigits: 0 })
-            : k[4] === 'pts'
+        var card = ctx.kpi(O.kpis[n], v, k[4] === 'pct' ? Math.round(d * 100) : null, {
+          spark: SPARKS[n].map(function (x, j) {
+            return x + ((j * (team + 1)) % 3) * 0.6;
+          }),
+          inverse: k[5] < 0
+        });
+        var kSub = el('span', 'sl-kpi-sub');
+        kSub.appendChild(typeof k[2] === 'string' ? document.createTextNode(k[2]) : k[2]);
+        var delta = card.querySelector('.hw-kpi-delta');
+        if (!delta) {
+          delta = unitDelta(
+            d,
+            k[4] === 'pts'
               ? plural(T.plural.points, Math.round(Math.abs(d) * 100))
-              : plural(T.plural.days, Math.abs(d));
-        delta.appendChild(el('b', null, (d >= 0 ? '▲ ' : '▼ ') + amount));
+              : plural(T.plural.days, Math.abs(d)),
+            k[5] < 0
+          );
+          card.insertBefore(delta, card.querySelector('.hw-kpi-spark'));
+        }
         delta.appendChild(el('small', null, U.vsLast));
-        foot.appendChild(delta);
-        foot.appendChild(
-          spark(
-            SPARKS[n].map(function (x, j) {
-              return x + ((j * (team + 1)) % 3) * 0.6;
-            })
-          )
-        );
-        card.appendChild(foot);
+        delta.appendChild(S.loading ? skel('0.8em') : kSub);
         kp.appendChild(card);
       });
       main.appendChild(kp);
@@ -3054,6 +3041,9 @@
         if (l[1]) key.setAttribute('data-line', 'true');
         s.appendChild(key);
         s.appendChild(el('span', null, l[0]));
+        // Direct labels: the target's amount stands in the legend (the line's own label would meet the bars').
+        if (l[1] && ctx.chart.style.labels === 'direct' && !S.loading)
+          s.appendChild(el('b', null, compact(stats(S.team).quota / 3)));
         legend.appendChild(s);
       });
       var rp = panel(R[0], legend);
@@ -3065,7 +3055,7 @@
         var axis = el('div', 'sl-axis');
         axis.setAttribute('aria-hidden', 'true');
         [topV, topV / 2, 0].forEach(function (v) {
-          axis.appendChild(el('span', null, ctx.num(v, { notation: 'compact', maximumFractionDigits: 1 })));
+          axis.appendChild(el('span', null, ctx.compact(v, { notation: 'compact', maximumFractionDigits: 1 })));
         });
         rev.appendChild(axis);
         var plot = el('div', 'sl-plot');
@@ -3077,6 +3067,11 @@
           var bar = el('span', 'sl-bar');
           bar.style.blockSize = ((v / topV) * 100).toFixed(1) + '%';
           if (v >= target) bar.setAttribute('data-hit', 'true');
+          if (ctx.chart.style.labels === 'direct') {
+            var val = el('b', 'sl-val', compact(v));
+            val.setAttribute('aria-hidden', 'true');
+            bar.appendChild(val);
+          }
           col.appendChild(bar);
           var tip = el('span', 'sl-tip', name + ' · ');
           tip.appendChild(short(v));
