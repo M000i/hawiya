@@ -19,6 +19,12 @@
  * it through new identities, languages and modes). Styles use only the identity's CSS variables and logical
  * properties. Transitions take the identity's motion (--motion-duration-fast / -base, --motion-ease-standard), with
  * the earlier timings as the fallback.
+ *
+ * Add-ons batch 5, part B: the first screen and the ready sections are the identity's (ctx.hero, ctx.section): the
+ * hero in its layout (the video layout's play key opens the player, the form layout's field checks an email), the
+ * customer names, features, numbers (counting up), customer quotes (one at a time, cards, or video reviews whose play
+ * key opens the player), prices (a monthly / yearly switch, cards or a table), questions and the closing call. The page
+ * gains a nav under the header that marks the section being read (ctx.sectionNav), and the identity's exit offer.
  */
 (function (root) {
   'use strict';
@@ -32,6 +38,8 @@
       // More announcements, shown in turn when the identity's bar rotates.
       announceMore: ['ندوة مباشرة كل خميس عن إدارة الفرق', 'تطبيق الجوال متاح الآن على iPhone وAndroid'],
       nav: ['المزايا', 'الأسعار', 'آراء العملاء', 'الأسئلة'],
+      // The nav that stays under the header: the page's sections in order.
+      sectionNav: ['المزايا', 'كيف يعمل', 'آراء العملاء', 'الأسعار', 'الأسئلة'],
       login: 'دخول',
       cta: 'جرّبه مجانًا',
       menu: ['القائمة', 'إغلاق القائمة'],
@@ -188,6 +196,7 @@
         'The mobile app is out now on iPhone and Android'
       ],
       nav: ['Features', 'Pricing', 'Customers', 'FAQ'],
+      sectionNav: ['Features', 'How it works', 'Customers', 'Pricing', 'FAQ'],
       login: 'Log in',
       cta: 'Try it free',
       menu: ['Menu', 'Close the menu'],
@@ -423,23 +432,11 @@
     // Where a link scrolls to: a little above the section, so the header does not cover its title.
     '.sc-anchor { position: absolute; inset-block-start: -5rem; }',
     // The hero and its picture.
-    '.sc-hero-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); align-items: center; }',
-    '.sc-hero { display: grid; gap: var(--space-3); max-inline-size: 40rem; }',
-    '.sc-badge { justify-self: start; display: inline-flex; align-items: center; gap: var(--space-2); padding-block: 2px; padding-inline: var(--space-1) var(--space-3); font-size: var(--sc-small); color: var(--color-accent-text); border: 1px solid var(--color-control-border); border-radius: var(--radius-full); }',
-    '.sc-badge b { padding-inline: var(--space-2); color: var(--color-on-primary); background: var(--color-primary); border-radius: var(--radius-full); }',
-    '.sc-hero h1 { margin: 0; font-family: var(--font-heading); font-size: var(--sc-h1); line-height: 1.25; color: var(--color-on-surface); }',
-    '.sc-lead { margin: 0; font-size: var(--sc-body); color: var(--color-muted-text); }',
-    '.sc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-block-start: var(--space-2); }',
     '.sc-link { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-accent-text); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }',
     '.sc-link:hover { text-decoration-thickness: 2px; }',
-    '.sc-points { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0; padding: 0; list-style: none; font-size: var(--sc-small); color: var(--color-muted-text); }',
-    '.sc-points li { display: inline-flex; align-items: center; gap: var(--space-1); }',
-    '.sc-points .hw-icon { color: var(--color-success); }',
-    '.sc-proof { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-block-start: var(--space-2); font-size: var(--sc-small); color: var(--color-muted-text); }',
     '.sc-people { display: flex; }',
     '.sc-people .sc-avatar { border: 2px solid var(--color-background); }',
     '.sc-people .sc-avatar + .sc-avatar { margin-inline-start: -0.6em; }',
-    '.sc-proof strong { color: var(--color-on-surface); font-family: var(--font-numerals); font-variant-numeric: tabular-nums; }',
     '.sc-avatar { display: inline-grid; place-items: center; flex: none; inline-size: 2.1em; block-size: 2.1em; border-radius: var(--radius-full); font-size: var(--sc-small); font-weight: 700; color: var(--color-accent-text); background: color-mix(in srgb, var(--color-primary) 16%, var(--color-background)); }',
     '.sc-mock { display: grid; gap: var(--space-3); padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }',
     '.sc-mock-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }',
@@ -454,68 +451,25 @@
     '.sc-tag[data-tone="success"] { color: var(--color-success); background: color-mix(in srgb, var(--color-success) 12%, var(--color-background)); }',
     '.sc-tag[data-tone="accent"] { color: var(--color-accent-text); background: color-mix(in srgb, var(--color-primary) 12%, var(--color-background)); }',
     // Logos, section heads, cards, numbers, steps.
-    '.sc-logos { display: grid; gap: var(--space-3); justify-items: center; text-align: center; color: var(--color-muted-text); font-size: var(--sc-small); }',
-    '.sc-logos > div { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-6); }',
-    '.sc-logos > div > span { font-family: var(--font-heading); font-weight: 700; font-size: var(--sc-h3); }',
     '.sc-head { display: grid; gap: var(--space-2); justify-items: center; max-inline-size: 36rem; margin-inline: auto; text-align: center; }',
     '.sc-kicker { color: var(--color-accent-text); font-weight: 700; font-size: var(--sc-small); }',
-    '.sc-head h2, .sc-final h2 { margin: 0; font-family: var(--font-heading); font-size: var(--sc-h2); line-height: 1.3; }',
-    '.sc-cards { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); }',
-    '.sc-stats { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); padding: var(--space-5); background: var(--color-surface); border-radius: var(--radius-lg); text-align: center; }',
-    '.sc-stats strong { display: block; font-family: var(--font-numerals); font-size: var(--sc-h1); line-height: 1.2; color: var(--color-accent-text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }',
-    '.sc-stats span { color: var(--color-muted-text); font-size: var(--sc-small); }',
+    '.sc-head h2 { margin: 0; font-family: var(--font-heading); font-size: var(--sc-h2); line-height: 1.3; }',
+    // The first screen and the ready sections are the identity's (ctx.hero, ctx.section): the page styles only its own
+    // content in them (the badge, the tasks board, the plan keys, the closing email field).
+    '.sc-page > .hw-sec { padding-block: 0; }',
+    '.sc-page > .hw-hero .hw-hero-in { padding-block: var(--space-3) var(--space-2); }',
+    '.sc-kick { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }',
+    '.sc-kick b { padding-inline: var(--space-2); color: var(--color-on-primary); background: var(--color-primary); border-radius: var(--radius-full); }',
+    '.hw-plan .sc-alt { inline-size: 100%; }',
+    '.sc-final .sc-subscribe { justify-self: center; }',
     '.sc-steps { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); margin: 0; padding: 0; list-style: none; }',
     '.sc-steps li { display: grid; gap: var(--space-2); align-content: start; }',
     '.sc-steps strong { font-family: var(--font-heading); font-size: var(--sc-h3); }',
     '.sc-steps p { margin: 0; color: var(--color-muted-text); font-size: var(--sc-small); }',
     '.sc-num { display: grid; place-items: center; inline-size: 2.2em; block-size: 2.2em; border-radius: var(--radius-full); color: var(--color-on-primary); background: var(--color-primary); font-weight: 700; font-family: var(--font-numerals); }',
-    // The quotes slider.
-    '.sc-quote { display: grid; gap: var(--space-4); justify-items: center; inline-size: 100%; max-inline-size: 42rem; margin: 0; margin-inline: auto; padding-block: var(--space-6); padding-inline: var(--space-5); text-align: center; background: color-mix(in srgb, var(--color-primary) 7%, var(--color-background)); border-radius: var(--radius-lg); }',
-    '.sc-quote blockquote { margin: 0; font-family: var(--font-heading); font-size: var(--sc-h3); line-height: 1.6; animation: sc-fade 0.35s ease-out; }',
-    '.sc-person { display: flex; align-items: center; gap: var(--space-3); text-align: start; font-size: var(--sc-small); }',
-    '.sc-person > span:last-child { display: grid; }',
-    '.sc-person small { color: var(--color-muted-text); }',
-    '.sc-slider { display: flex; align-items: center; justify-content: center; gap: var(--space-3); }',
-    '.sc-round { display: grid; place-items: center; flex: none; inline-size: 2.4rem; block-size: 2.4rem; border: 1px solid var(--color-control-border); border-radius: var(--radius-full); background: var(--color-background); transition: background-color var(--motion-duration-fast, 0.15s) var(--motion-ease-standard, ease); }',
-    '.sc-round:hover { background: var(--color-surface); }',
-    '.sc-back .hw-icon { transform: rotate(180deg); }',
-    '.sc-dots { display: flex; gap: var(--space-2); }',
-    '.sc-dot { inline-size: 0.6rem; block-size: 0.6rem; border-radius: var(--radius-full); background: var(--color-border); transition: inline-size var(--motion-duration-base, 0.2s) var(--motion-ease-standard, ease), background-color var(--motion-duration-base, 0.2s) var(--motion-ease-standard, ease); }',
-    '.sc-dot[aria-current="true"] { inline-size: 1.6rem; background: var(--color-primary); }',
-    // The prices.
-    '.sc-period { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-2) var(--space-3); }',
-    '.sc-seg { display: inline-flex; gap: 2px; padding: 3px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); }',
-    '.sc-seg > button { padding-block: var(--space-1); padding-inline: var(--space-4); border-radius: var(--radius-sm); color: var(--color-muted-text); font-size: var(--sc-small); transition: background-color var(--motion-duration-fast, 0.15s) var(--motion-ease-standard, ease), color var(--motion-duration-fast, 0.15s) var(--motion-ease-standard, ease); }',
-    '.sc-seg > button[aria-pressed="true"] { color: var(--color-on-surface); background: var(--color-background); font-weight: 700; box-shadow: var(--shadow-sm); }',
-    '.sc-plans { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); align-items: start; }',
-    '.sc-plan { position: relative; display: grid; gap: var(--space-3); padding: var(--space-5); background: var(--color-background); border: 1px solid var(--color-border); border-radius: var(--radius-lg); transition: box-shadow var(--motion-duration-base, 0.2s) var(--motion-ease-standard, ease), transform var(--motion-duration-base, 0.2s) var(--motion-ease-standard, ease); }',
-    '.sc-plan:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }',
-    '.sc-plan[data-featured="true"] { border: 2px solid var(--color-primary); box-shadow: var(--shadow-md); }',
-    '.sc-plan h3 { margin: 0; font-size: var(--sc-h3); }',
-    '.sc-plan p { margin: 0; color: var(--color-muted-text); font-size: var(--sc-small); }',
-    '.sc-plan .sc-tag { justify-self: start; }',
-    '.sc-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); }',
-    '.sc-price strong { font-family: var(--font-numerals); font-size: var(--sc-h1); line-height: 1.1; font-variant-numeric: tabular-nums; }',
-    '.sc-price > span, .sc-billed { color: var(--color-muted-text); font-size: var(--sc-small); }',
-    '.sc-price .sc-old { text-decoration: line-through; font-variant-numeric: tabular-nums; }',
-    '.sc-plan ul { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--sc-small); }',
-    '.sc-plan li { display: flex; align-items: center; gap: var(--space-2); }',
-    '.sc-plan li .hw-icon { color: var(--color-success); }',
-    '.sc-plan .hw-btn, .sc-plan .sc-alt { inline-size: 100%; }',
     '.sc-alt { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); padding-block: var(--space-2); padding-inline: var(--space-4); color: var(--color-on-surface); background: var(--color-background); border: 1px solid var(--color-control-border); border-radius: var(--radius-md); font-weight: 700; line-height: 1.3; text-align: center; transition: background-color var(--motion-duration-fast, 0.15s) var(--motion-ease-standard, ease); }',
     '.sc-alt:hover { background: var(--color-surface); }',
-    // The questions.
-    '.sc-faq { display: grid; gap: var(--space-2); inline-size: 100%; max-inline-size: 44rem; margin-inline: auto; }',
-    '.sc-q { display: grid; background: var(--color-background); border: 1px solid var(--color-border); border-radius: var(--radius-md); transition: background-color var(--motion-duration-base, 0.2s) var(--motion-ease-standard, ease); }',
-    '.sc-q[data-open="true"] { background: var(--color-surface); }',
-    '.sc-q h3 { margin: 0; font-size: inherit; }',
-    '.sc-q-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); inline-size: 100%; padding-block: var(--space-3); padding-inline: var(--space-4); font-weight: 700; text-align: start; border-radius: inherit; }',
-    '.sc-q-head:hover { color: var(--color-accent-text); }',
-    '.sc-q-head .hw-icon { color: var(--color-accent-text); }',
-    '.sc-q p { margin: 0; padding-inline: var(--space-4); padding-block-end: var(--space-3); color: var(--color-muted-text); font-size: var(--sc-small); animation: sc-fade 0.2s ease-out; }',
     // The closing call.
-    '.sc-final { display: grid; gap: var(--space-3); justify-items: center; padding-block: var(--space-6); padding-inline: var(--space-5); text-align: center; background: color-mix(in srgb, var(--color-primary) 10%, var(--color-background)); border: 1px solid color-mix(in srgb, var(--color-primary) 25%, var(--color-background)); border-radius: var(--radius-lg); }',
-    '.sc-final p { margin: 0; color: var(--color-muted-text); }',
     '.sc-subscribe { display: flex; flex-wrap: wrap; justify-content: center; align-items: start; gap: var(--space-2); inline-size: 100%; max-inline-size: 30rem; }',
     '.sc-subscribe .sc-input { flex: 1 1 12rem; }',
     '.sc-final small { color: var(--color-muted-text); font-size: var(--sc-small); }',
@@ -578,7 +532,6 @@
     '.sc-switch[aria-checked="true"]::after { inset-inline-start: calc(100% - 1.3em); }',
     '.sc-switch:disabled { opacity: 0.6; }',
     '.sc-toast { display: flex; align-items: center; gap: var(--space-2); max-inline-size: 100%; padding-block: var(--space-2); padding-inline: var(--space-3); color: var(--color-background); background: var(--color-on-surface); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); font-size: var(--sc-small); animation: sc-rise 0.25s ease-out; }',
-    '@container (min-width: 48rem) { .sc-hero-wrap { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }',
     // A narrow preview: the links fold into the menu key, as a phone page does.
     '@container (max-width: 44rem) {',
     '  .hw-header .sc-login { display: none; }',
@@ -586,9 +539,6 @@
     '@container (max-width: 34rem) {',
     '  .sc-page { padding-inline: var(--space-3); gap: var(--space-6); }',
     '  .hw-header-actions .hw-btn { display: none; }',
-    '  .sc-plan, .sc-quote, .sc-final, .sc-stats { padding-inline: var(--space-3); }',
-    '  .sc-stats { grid-template-columns: minmax(0, 1fr); }',
-    '  .sc-stats strong, .sc-price strong { font-size: var(--sc-h2); }',
     '  .sc-overlay { padding: var(--space-2); }',
     '  .sc-dialog-body { padding: var(--space-3); }',
     '}'
@@ -651,14 +601,6 @@
       h.appendChild(el('h2', null, title));
       return h;
     }
-    function section(name) {
-      var s = el('section', 'sc-section');
-      s.setAttribute('data-section', name);
-      var a = el('span', 'sc-anchor');
-      a.setAttribute('data-anchor', name);
-      s.appendChild(a);
-      return s;
-    }
     function rootOf(ev) {
       return ev && ev.currentTarget && ev.currentTarget.getRootNode ? ev.currentTarget.getRootNode() : null;
     }
@@ -675,9 +617,6 @@
       ctx.later(2600, function (s) {
         if (s.toastId === id) s.toast = null;
       });
-    }
-    function price(n) {
-      return S.yearly ? Math.round(n * 0.8) : n;
     }
 
     // Opening and closing the dialogs and the drawer: the focus goes in, and back to the key that opened them.
@@ -822,52 +761,27 @@
     );
 
     var page = el('div', 'sc-page');
-
-    // The hero.
-    var heroWrap = el('div', 'sc-hero-wrap');
-    var hero = el('section', 'sc-hero');
-    var badge = el('span', 'sc-badge');
-    badge.appendChild(el('b', null, T.badge));
-    badge.appendChild(el('span', null, T.badgeText));
-    hero.appendChild(badge);
-    hero.appendChild(el('h1', null, T.title));
-    hero.appendChild(el('p', 'sc-lead', T.lead));
-    var points = el('ul', 'sc-points');
-    T.points.forEach(function (p) {
-      var li = el('li');
-      li.appendChild(ctx.icon('check'));
-      li.appendChild(el('span', null, p));
-      points.appendChild(li);
-    });
-    hero.appendChild(points);
-    var actions = el('div', 'sc-actions');
-    actions.appendChild(recipe(T.primary, 'hero', signup(0)));
-    var watch = b('sc-link', null, 'watch', function (ev) {
+    // A link's place in a section: a little above it, so the header does not cover its title.
+    function anchored(node, name) {
+      var a = el('span', 'sc-anchor');
+      a.setAttribute('data-anchor', name);
+      node.appendChild(a);
+      return node;
+    }
+    function openVideo(ev) {
       opening(ev, function (s) {
         s.dialog = 'video';
       });
-    });
+    }
+
+    // The first screen, in the identity's layout: the page's own words, keys and picture (the tasks board).
+    var kicker = el('span', 'sc-kick');
+    kicker.appendChild(el('b', null, T.badge));
+    kicker.appendChild(el('span', null, T.badgeText));
+    var watch = b('sc-link', null, 'watch', openVideo);
     watch.setAttribute('data-next', 'true');
     watch.appendChild(el('span', null, T.secondary));
     watch.appendChild(ctx.icon('arrow'));
-    actions.appendChild(watch);
-    hero.appendChild(actions);
-    var proof = el('div', 'sc-proof');
-    var people = el('span', 'sc-people');
-    T.proof.people.forEach(function (p) {
-      people.appendChild(avatar(p));
-    });
-    proof.appendChild(people);
-    var teams = el('span');
-    teams.appendChild(el('strong', null, '+' + ctx.num(T.proof.teams)));
-    teams.appendChild(document.createTextNode(' ' + T.proof.text));
-    proof.appendChild(teams);
-    var rating = el('span');
-    rating.appendChild(el('strong', null, ctx.num(T.proof.rating, { minimumFractionDigits: 1 })));
-    rating.appendChild(document.createTextNode(' ' + T.proof.of));
-    proof.appendChild(rating);
-    hero.appendChild(proof);
-    heroWrap.appendChild(hero);
 
     var mock = el('div', 'sc-mock');
     var mh = el('div', 'sc-mock-head');
@@ -893,44 +807,77 @@
     mf.appendChild(few);
     mf.appendChild(el('span', null, T.mock.foot));
     mock.appendChild(mf);
-    heroWrap.appendChild(mock);
-    page.appendChild(heroWrap);
 
-    var logos = el('div', 'sc-logos');
-    logos.appendChild(el('span', null, T.logosTitle));
-    var names = el('div');
-    T.logos.forEach(function (n) {
-      names.appendChild(el('span', null, n));
+    var hero = ctx.hero({
+      cls: 'sc-hero',
+      kicker: kicker,
+      title: T.title,
+      lead: T.lead,
+      points: T.points,
+      actions: [recipe(T.primary, 'hero', signup(0)), watch],
+      media: mock,
+      trust: {
+        logos: T.logos,
+        logosTitle: T.logosTitle,
+        rating: {
+          value: T.proof.rating,
+          text: T.proof.of + ' · +' + ctx.num(T.proof.teams) + ' ' + T.proof.text
+        }
+      },
+      form: { button: T.primary },
+      video: { onPlay: openVideo, label: T.secondary, time: '1:30' }
     });
-    logos.appendChild(names);
-    page.appendChild(logos);
+    page.appendChild(hero);
+
+    // The page's sections in a nav that stays under the header and marks the one being read.
+    page.appendChild(
+      ctx.sectionNav(
+        T.sectionNav.map(function (label, i) {
+          return { id: ['features', 'how', 'customers', 'pricing', 'faq'][i], label: label };
+        })
+      )
+    );
+
+    // The customers' names (left out when the first screen already shows them under its keys).
+    if (!(ctx.site && ctx.site.hero && ctx.site.hero.trust === 'logos'))
+      page.appendChild(ctx.section('logos', { id: 'logos', kicker: T.logosTitle, items: T.logos }));
 
     // Features.
-    var features = section('features');
-    features.appendChild(head(T.featuresKicker, T.featuresTitle));
-    var cards = el('div', 'sc-cards');
-    T.cards.forEach(function (c) {
-      cards.appendChild(ctx.card(c[0], c[1]));
-    });
-    features.appendChild(cards);
-    page.appendChild(features);
+    page.appendChild(
+      anchored(
+        ctx.section('features', {
+          id: 'features',
+          kicker: T.featuresKicker,
+          title: T.featuresTitle,
+          items: T.cards.map(function (c, i) {
+            return { title: c[0], text: c[1], icon: ['check', 'clock', 'user'][i] };
+          })
+        }),
+        'features'
+      )
+    );
 
-    var stats = el('div', 'sc-stats');
-    T.stats.forEach(function (s) {
-      var box = el('div');
-      var value =
-        s[1] === 'percent'
-          ? ctx.num(s[0], { style: 'percent' })
-          : s[1] === 'count'
-            ? '+' + ctx.num(s[0])
-            : ctx.num(s[0], { minimumFractionDigits: 1 });
-      box.appendChild(el('strong', null, value));
-      box.appendChild(el('span', null, s[2]));
-      stats.appendChild(box);
-    });
-    page.appendChild(stats);
+    page.appendChild(
+      ctx.section('stats', {
+        id: 'stats',
+        items: T.stats.map(function (s) {
+          return {
+            value: s[0],
+            label: s[2],
+            show: function (v) {
+              return s[1] === 'percent'
+                ? ctx.num(v, { style: 'percent' })
+                : s[1] === 'count'
+                  ? '+' + ctx.num(Math.round(v))
+                  : ctx.num(v, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+            }
+          };
+        })
+      })
+    );
 
     var steps = el('section', 'sc-section');
+    steps.setAttribute('data-section', 'how');
     steps.appendChild(head('', T.stepsTitle));
     var list = el('ol', 'sc-steps');
     T.steps.forEach(function (s, i) {
@@ -943,144 +890,81 @@
     steps.appendChild(list);
     page.appendChild(steps);
 
-    // The quotes slider.
-    var customers = section('customers');
-    customers.appendChild(head(T.quotesKicker, T.quotesTitle));
-    var count = T.quotes.length;
-    var q = T.quotes[S.quote] || T.quotes[0];
-    var quote = el('figure', 'sc-quote');
-    quote.setAttribute('aria-live', 'polite');
-    quote.setAttribute('aria-label', fill(T.slider[2], { n: ctx.num(S.quote + 1), total: ctx.num(count) }));
-    quote.appendChild(el('blockquote', null, q[0]));
-    var person = el('figcaption', 'sc-person');
-    person.appendChild(avatar(q[3]));
-    var who = el('span');
-    who.appendChild(el('strong', null, q[1]));
-    who.appendChild(el('small', null, q[2]));
-    person.appendChild(who);
-    quote.appendChild(person);
-    customers.appendChild(quote);
-    var slider = el('div', 'sc-slider');
-    function moveQuote(d) {
-      ctx.set(function (s) {
-        s.quote = (s.quote + d + count) % count;
-      });
-    }
-    slider.appendChild(
-      iconKey('sc-round sc-back', 'arrow', T.slider[0], 'quote-prev', function () {
-        moveQuote(-1);
-      })
+    // The customers: one quote at a time with keys, cards, or video reviews whose play key opens the player.
+    page.appendChild(
+      anchored(
+        ctx.section('testimonials', {
+          id: 'customers',
+          k: 'quote',
+          kicker: T.quotesKicker,
+          title: T.quotesTitle,
+          items: T.quotes.map(function (q) {
+            return { quote: q[0], name: q[1], role: q[2], initial: q[3], time: '0:45' };
+          }),
+          at: S.quote,
+          onMove: function (i) {
+            ctx.set({ quote: i });
+          },
+          onPlay: function (i, ev) {
+            openVideo(ev);
+          }
+        }),
+        'customers'
+      )
     );
-    var dots = el('div', 'sc-dots');
-    T.quotes.forEach(function (x, i) {
-      var d = b('sc-dot', null, 'quote-' + i, function () {
-        ctx.set({ quote: i });
-      });
-      d.setAttribute('aria-label', fill(T.slider[2], { n: ctx.num(i + 1), total: ctx.num(count) }));
-      if (i === S.quote) d.setAttribute('aria-current', 'true');
-      dots.appendChild(d);
-    });
-    slider.appendChild(dots);
-    slider.appendChild(
-      iconKey('sc-round', 'arrow', T.slider[1], 'quote-next', function () {
-        moveQuote(1);
-      })
+
+    // The prices: a yearly plan costs a fifth less.
+    page.appendChild(
+      anchored(
+        ctx.section('pricing', {
+          id: 'pricing',
+          kicker: P.kicker,
+          title: P.title,
+          periods: P.periods,
+          save: P.save,
+          unit: P.unit,
+          popular: P.popular,
+          billed: [P.monthly, P.yearly],
+          yearly: S.yearly,
+          onPeriod: function (i) {
+            ctx.set({ yearly: i === 1 });
+          },
+          plans: P.plans.map(function (p, n) {
+            return {
+              name: p[0],
+              text: p[2],
+              monthly: p[1],
+              yearly: Math.round(p[1] * 0.8),
+              features: p[3],
+              featured: p[5],
+              action: p[5] ? recipe(p[4], 'plan-' + n, signup(n)) : b('sc-alt', p[4], 'plan-' + n, signup(n))
+            };
+          })
+        }),
+        'pricing'
+      )
     );
-    customers.appendChild(slider);
-    page.appendChild(customers);
 
-    // The prices.
-    var pricing = section('pricing');
-    pricing.appendChild(head(P.kicker, P.title));
-    var period = el('div', 'sc-period');
-    var seg = el('div', 'sc-seg');
-    seg.setAttribute('role', 'group');
-    seg.setAttribute('aria-label', P.kicker);
-    P.periods.forEach(function (p, i) {
-      var s = b(null, p, 'period-' + i, function () {
-        ctx.set({ yearly: i === 1 });
-      });
-      s.setAttribute('aria-pressed', String(S.yearly === (i === 1)));
-      seg.appendChild(s);
-    });
-    period.appendChild(seg);
-    var save = el('span', 'sc-tag', P.save);
-    save.setAttribute('data-tone', 'success');
-    period.appendChild(save);
-    pricing.appendChild(period);
-    var plans = el('div', 'sc-plans');
-    P.plans.forEach(function (p, n) {
-      var plan = el('div', 'sc-plan');
-      plan.setAttribute('data-plan', String(n));
-      if (p[5]) {
-        plan.setAttribute('data-featured', 'true');
-        var pop = el('span', 'sc-tag', P.popular);
-        pop.setAttribute('data-tone', 'accent');
-        plan.appendChild(pop);
-      }
-      plan.appendChild(el('h3', null, p[0]));
-      plan.appendChild(el('p', null, p[2]));
-      var pr = el('div', 'sc-price');
-      var now = el('strong');
-      now.appendChild(ctx.money(price(p[1])));
-      pr.appendChild(now);
-      if (S.yearly && p[1]) {
-        var old = el('span', 'sc-old');
-        old.appendChild(ctx.money(p[1]));
-        pr.appendChild(old);
-      }
-      pr.appendChild(el('span', null, P.unit));
-      plan.appendChild(pr);
-      if (p[1]) plan.appendChild(el('span', 'sc-billed', S.yearly ? P.yearly : P.monthly));
-      var ul = el('ul');
-      p[3].forEach(function (f) {
-        var li = el('li');
-        li.appendChild(ctx.icon('check'));
-        li.appendChild(el('span', null, f));
-        ul.appendChild(li);
-      });
-      plan.appendChild(ul);
-      plan.appendChild(p[5] ? recipe(p[4], 'plan-' + n, signup(n)) : b('sc-alt', p[4], 'plan-' + n, signup(n)));
-      plans.appendChild(plan);
-    });
-    pricing.appendChild(plans);
-    page.appendChild(pricing);
-
-    // The questions.
-    var faq = section('faq');
-    faq.appendChild(head('', T.faqTitle));
-    var qs = el('div', 'sc-faq');
-    T.faq.forEach(function (item, i) {
-      var open = !!S.faq[i];
-      var box = el('div', 'sc-q');
-      box.setAttribute('data-open', String(open));
-      var h = el('h3');
-      var k = b('sc-q-head', null, 'faq-' + i, function () {
-        ctx.set(function (s) {
-          s.faq = s.faq.slice();
-          s.faq[i] = !s.faq[i];
-        });
-      });
-      k.setAttribute('aria-expanded', String(open));
-      k.setAttribute('aria-controls', 'sc-faq-' + i);
-      k.appendChild(el('span', null, item[0]));
-      k.appendChild(ctx.icon(open ? 'close' : 'plus'));
-      h.appendChild(k);
-      box.appendChild(h);
-      var a = el('p', null, item[1]);
-      a.id = 'sc-faq-' + i;
-      a.hidden = !open;
-      box.appendChild(a);
-      qs.appendChild(box);
-    });
-    faq.appendChild(qs);
-    page.appendChild(faq);
+    page.appendChild(
+      anchored(
+        ctx.section('faq', {
+          id: 'faq',
+          title: T.faqTitle,
+          items: T.faq,
+          open: S.faq,
+          onToggle: function (i) {
+            ctx.set(function (s) {
+              s.faq = s.faq.slice();
+              s.faq[i] = !s.faq[i];
+            });
+          }
+        }),
+        'faq'
+      )
+    );
 
     // The closing call.
     var F = T.final;
-    var final = el('section', 'sc-final');
-    final.appendChild(el('h2', null, F.title));
-    final.appendChild(el('p', null, F.lead));
     var sub = el('div', 'sc-subscribe');
     var label = el('label', 'sc-hide', F.label);
     label.setAttribute('for', 'sc-sub-email');
@@ -1113,17 +997,24 @@
     });
     sub.appendChild(email);
     sub.appendChild(recipe(F.button, 'sub-send', submitSub));
-    final.appendChild(sub);
+    var msg = null;
     if (S.sub.status) {
-      var msg = el('span', 'sc-msg');
+      msg = el('span', 'sc-msg');
       msg.id = 'sc-sub-msg';
       msg.setAttribute('role', S.sub.status === 'done' ? 'status' : 'alert');
       msg.setAttribute('data-tone', S.sub.status === 'done' ? 'success' : 'danger');
       msg.appendChild(ctx.icon(S.sub.status === 'done' ? 'check' : 'close'));
       msg.appendChild(el('span', null, F[S.sub.status]));
-      final.appendChild(msg);
     }
-    final.appendChild(el('small', null, F.note));
+    // The closing call in the identity's call to action (a band or a card), with the page's own email field.
+    var final = ctx.section('cta', {
+      id: 'final',
+      cls: 'sc-final',
+      title: F.title,
+      lead: F.lead,
+      body: [sub, msg],
+      after: [el('small', null, F.note)]
+    });
     page.appendChild(final);
 
     // The footer, in the identity's footer: the product links go to their sections; the others are sample links.
@@ -1424,6 +1315,9 @@
       }
     });
     ctx.stickyCta(T.cta, { onClick: signup(1) });
+    // The exit offer, when the identity's sections ask for it: once, as the pointer heads out of the page (never over
+    // one of the page's own dialogs).
+    if (!S.dialog && !S.drawer) ctx.exitOffer();
     var bottom = el('div', 'sc-bottom');
     if (S.toast) {
       var tt = el('div', 'sc-toast');

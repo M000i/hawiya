@@ -17,7 +17,7 @@
  *   hero(ctx, c)      <section class="hw-hero" data-layout data-align data-media data-cta data-trust>. c: { kicker
  *                     (text or node), title, lead, points: [text], actions: [node] (the first is the main key; with
  *                     cta one only it is drawn), media (the page's own picture: shot), trust: { logos: [name], logosTitle,
- *                     rating: { value, count } }, form: { label, placeholder, button, note, onSubmit(value) } or a node
+ *                     rating: { value, count, text (the page's own words for it) } }, form: { label, placeholder, button, note, onSubmit(value) } or a node
  *                     (the form layout; the kit draws a checked email field when none is given), video: { label,
  *                     onPlay(ev) } (the video layout: a poster frame with a play key; there is no video file, so with
  *                     no onPlay the key says so), extra: [node] (the page's own: a countdown, a price), id, cls }.
@@ -32,7 +32,8 @@
  *                     testimonials { items: [{ quote, name, role, initial }], at, onMove(i), onPlay(i) }
  *                     faq { items: [[question, answer]], open: [bool], onToggle(i) }
  *                     pricing { plans: [{ name, text, monthly, yearly (a month's price when paid yearly), features:
- *                       [text], featured, action (node) }], periods, save, popular, unit, yearly, onPeriod(i) }
+ *                       [text], featured, action (node) }], periods, save, popular, unit, billed: [monthly, yearly],
+ *                       yearly, onPeriod(i), periodKey (the switch keys' data-k: <periodKey>-0 / -1, default period) }
  *                     stats { items: [{ value, show(v) (the text of a value), label }] } (counters count up the first
  *                       time they come into view; at once under reduced motion and on the review page)
  *                     logos { items: [name] } (the marquee moves its text only, pauses with a key, on hover and focus,
@@ -499,6 +500,7 @@
     '@container hw-sec (min-width: 44rem) { .hw-plans { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); } }',
     '.hw-plan { display: grid; align-content: start; gap: var(--space-3); padding: var(--space-5); background: var(--color-background); border: 1px solid var(--color-border); border-radius: var(--radius-lg); min-inline-size: 0; }',
     '.hw-plan[data-featured] { border: 2px solid var(--color-primary); box-shadow: var(--shadow-md); }',
+    '.hw-plan > .hw-tag { justify-self: start; }',
     '.hw-plan h3 { font-family: var(--font-heading); font-size: var(--sc-h3, 1.15rem); }',
     '.hw-plan > p { color: var(--color-muted-text); }',
     '.hw-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); }',
@@ -601,8 +603,8 @@
     '.hw-banner > div { display: grid; gap: var(--space-1); min-inline-size: 0; }',
     '.hw-banner p { color: var(--color-muted-text); }',
     // The section nav.
-    '.hw-secnav { position: sticky; inset-block-start: 0; z-index: 15; display: flex; gap: var(--space-1); overflow-x: auto; padding-block: var(--space-2); padding-inline: var(--space-3); background: var(--color-background); border-block-end: 1px solid var(--color-border); scrollbar-width: none; transition: inset-block-start var(--motion-duration-base, 0.2s) ease; }',
-    '.hw-secnav button { flex: none; padding-block: var(--space-1); padding-inline: var(--space-3); border-radius: var(--radius-full); color: var(--color-muted-text); font-weight: 600; font-size: var(--sc-small, 0.875rem); white-space: nowrap; }',
+    '.hw-secnav { position: sticky; inset-block-start: 0; z-index: 15; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-1); padding-block: var(--space-2); padding-inline: var(--space-3); background: var(--color-background); border-block-end: 1px solid var(--color-border); transition: inset-block-start var(--motion-duration-base, 0.2s) ease; }',
+    '.hw-secnav button { flex: none; padding-block: var(--space-1); padding-inline: var(--space-2); border-radius: var(--radius-full); color: var(--color-muted-text); font-weight: 600; font-size: var(--sc-small, 0.875rem); white-space: nowrap; }',
     '.hw-secnav button:hover { color: var(--color-on-surface); background: var(--color-surface); }',
     '.hw-secnav button[aria-current="true"] { color: var(--color-on-primary); background: var(--color-primary); }',
     // The exit offer.
@@ -921,7 +923,8 @@
       stars.setAttribute('role', 'img');
       stars.setAttribute('aria-label', fill(W.stars, { value: value }));
       line.appendChild(stars);
-      line.appendChild(ctx.el('span', null, fill(W.rating, { value: value, count: num(ctx, tr.rating.count || 0) })));
+      var said = tr.rating.text || fill(W.rating, { value: value, count: num(ctx, tr.rating.count || 0) });
+      line.appendChild(ctx.el('span', null, said));
       rb.appendChild(line);
       text.appendChild(rb);
     }
@@ -1316,7 +1319,7 @@
       price.appendChild(ctx.el('span', 'hw-price-note', unit));
       plan.appendChild(price);
       if (v === 'toggle' && p.monthly)
-        plan.appendChild(ctx.el('span', 'hw-billed', yearly ? W.billedYearly : W.billedMonthly));
+        plan.appendChild(ctx.el('span', 'hw-billed', (c.billed || [W.billedMonthly, W.billedYearly])[yearly ? 1 : 0]));
       if (v === 'cards' && p.monthly && p.yearly != null && p.yearly !== p.monthly) {
         var note = ctx.el('p', 'hw-price-note');
         note.appendChild(
