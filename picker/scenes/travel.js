@@ -2,10 +2,10 @@
  * Preview scene: a travel booking app in an iPhone (owner's request, 2026-11-30: five examples per project type,
  * «the phone close to an iPhone in shape … an experience close to 100%»). Browser: window.Hawiya.scenes.travel.
  *
- * «Rahhal» books flights and hotels, drawn as an iOS 26 app on the device kit (scenes/devices.js): large titles
- * under glass round keys, the floating glass tab bar, inset grouped lists, sheets that rise with a grabber, iOS
- * alerts, notification banners, and screens that push and pop with a back key. Every overlay lives in the phone's
- * own screen. Destination and hotel pictures are drawn with the identity's colors (gradients and shapes).
+ * «Rahhal» books flights and hotels, drawn as an iOS 26 app on the device kit (scenes/devices.js, ctx.app.frame):
+ * large titles under glass round keys, the floating glass tab bar, inset grouped lists, sheets that rise with a
+ * grabber, iOS alerts, notification banners, and screens that push and pop with a back key. Every overlay lives in
+ * the phone's own screen. Destination and hotel pictures are drawn with the identity's colors (gradients and shapes).
  *   Explore   the search card: flights or hotels; from / to with a swap key; the dates (a calendar sheet that picks
  *             a range, with the lowest fare under each day); travellers and class (a sheet of steppers); popular
  *             destinations (a carousel: its keys, a swipe); today's deals.
@@ -20,6 +20,13 @@
  *   Saved     the hearted hotels and the price alerts (switches); watching a route's price on the results brings a
  *             price-drop banner a moment later, and the fares drop.
  *   Account   currency (the prices follow it), the app's language, notification switches, signing out after an alert.
+ *
+ * It follows the identity's app shell (add-ons batch 6, part C: ctx.app, scenes/app-kit.js): the iPhone as above by
+ * default («آيفون أصلي», today's look), a Material 3 app on Android (the top app bar, the navigation bar and a
+ * floating search key on Explore, tonal cards, bottom sheets, dialogs, snackbars, Material's switches and segments),
+ * or the identity's own look in the iPhone (unified); its navigation, header, sheets (half, full, card), lists, swipe
+ * (a trip's actions: check in, cancel, book again, by a swipe or «⋯»), refresh (Explore and Trips are brought up to
+ * date when pulled down, or from their «Refresh» key) and haptics.
  *
  * The state, start(): Explore with nothing pushed or open.
  *   tab    0 Explore, 1 Trips, 2 Saved, 3 Account
@@ -341,7 +348,8 @@
           ['لا رحلات سابقة', 'تظهر هنا رحلاتك بعد عودتك.']
         ],
         explore: 'استكشف الوجهات',
-        out: ['سجّل الدخول لترى رحلاتك', 'حجوزاتك محفوظة في حسابك.']
+        out: ['سجّل الدخول لترى رحلاتك', 'حجوزاتك محفوظة في حسابك.'],
+        swipe: ['سجّل وصولك', 'ألغِ', 'احجز ثانية']
       },
       trip: {
         title: 'تفاصيل الحجز',
@@ -412,7 +420,8 @@
         unfav: 'أُزيل الفندق من «المحفوظة».',
         out: 'سجّلت خروجك. نراك قريبًا!',
         in: 'أهلًا بعودتك يا {name}.',
-        copied: 'نسخنا عنوان الفندق.'
+        copied: 'نسخنا عنوان الفندق.',
+        synced: 'رحلاتك والأسعار محدّثة.'
       }
     },
     en: {
@@ -709,7 +718,8 @@
           ['No past trips', 'Your trips show here after you come back.']
         ],
         explore: 'Explore destinations',
-        out: ['Sign in to see your trips', 'Your bookings are kept in your account.']
+        out: ['Sign in to see your trips', 'Your bookings are kept in your account.'],
+        swipe: ['Check in', 'Cancel', 'Book again']
       },
       trip: {
         title: 'Booking details',
@@ -788,7 +798,8 @@
         unfav: 'The hotel left Saved.',
         out: 'You signed out. See you soon!',
         in: 'Welcome back, {name}.',
-        copied: 'The hotel address is copied.'
+        copied: 'The hotel address is copied.',
+        synced: 'Your trips and fares are up to date.'
       }
     }
   };
@@ -1250,13 +1261,26 @@
     '.tv-screen > .ios-dim:not([data-enter]), .tv-screen > .ios-sheet:not([data-enter]), .tv-screen > .ios-alert:not([data-enter]), .tv-screen > .ios-banner:not([data-enter]) { animation: none; }',
     '.tv-screen > .ios-banner[data-leave] { animation: tv-banner-out 0.4s ease-in forwards; }',
     '@keyframes tv-banner-out { to { transform: translateY(-150%); opacity: 0; } }',
+    '.tv-screen > .app-overlay > :not([data-enter]), .tv-screen > .md-snackbar:not([data-enter]) { animation: none; }',
+    '.tv-screen > .md-snackbar[data-leave] { animation: tv-snack-out 0.4s ease-in forwards; }',
+    '@keyframes tv-snack-out { to { transform: translateY(24px); opacity: 0; } }',
+    '.tv-screen .app-body--notabs { padding-block-end: calc(var(--dv-bottom) + 24px); }',
+    // On Android and in the unified look (Material's blocks): the glyphs' sizes, the cards as tonal surfaces (the
+    // identity's own in the unified look), the sheets' fields
+    '.tv-screen :is(.md-nav-pill, .md-icon-btn, .md-fab) :is(.tv-glyph, .hw-icon) { inline-size: 24px; block-size: 24px; }',
+    '.scene .tv-screen.md-screen :is(.tv-search, .tv-deal, .tv-flight, .tv-skel, .tv-empty, .tv-hcard, .tv-about, .tv-amen, .tv-trip, .tv-clock, .tv-signin, .tv-trips .app-row-main) { border-radius: 16px; background: var(--md-s1); box-shadow: none; }',
+    '.scene .tv-screen.un-screen :is(.tv-search, .tv-deal, .tv-flight, .tv-skel, .tv-empty, .tv-hcard, .tv-about, .tv-amen, .tv-trip, .tv-clock, .tv-signin, .tv-trips .app-row-main) { border-radius: var(--radius-lg); background: var(--color-background); box-shadow: inset 0 0 0 1px var(--color-border); }',
+    '.scene .tv-screen.md-screen .tv-trips > .app-row { border-radius: 16px; box-shadow: none; }',
+    '.scene .tv-screen.un-screen .tv-trips > .app-row { border-radius: var(--radius-lg); box-shadow: none; }',
+    '.scene .tv-screen:is(.md-screen, .un-screen) .tv-trips .app-row .tv-trip { background: none; box-shadow: none; }',
+    '.tv-sheet-fields { display: grid; grid-template-columns: minmax(0, 1fr); }',
 
     // The nav bar
     '.tv-screen .tv-me { background: color-mix(in srgb, var(--color-primary) 16%, var(--color-background)); color: var(--color-accent-text); font-size: 17px; font-weight: 600; }',
     '.tv-ping { position: absolute; inset-block-start: 9px; inset-inline-end: 10px; inline-size: 9px; block-size: 9px; border-radius: 50%; background: var(--color-danger); box-shadow: 0 0 0 2px var(--color-background); }',
     '.tv-back .hw-icon { transform: rotate(180deg); }',
     '.tv-screen .ios-round[aria-pressed="true"] { background: color-mix(in srgb, var(--color-primary) 18%, var(--color-background)); color: var(--color-accent-text); }',
-    '.tv-title2 { display: grid; line-height: 1.25; }',
+    '.tv-title2 { display: grid; margin: 0; line-height: 1.25; }',
     '.tv-title2 > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
     '.tv-title2 > span + span { font-size: 13px; font-weight: 400; color: var(--color-muted-text); }',
     '.tv-scroll-bar { padding-block-end: calc(var(--dv-bottom) + 112px); }',
@@ -1590,6 +1614,13 @@
     '.tv-trip-text > span { font-size: 14px; color: var(--color-muted-text); overflow-wrap: anywhere; }',
     '.tv-trip-text .tv-tag { justify-self: start; }',
     '.tv-trip[data-new] { animation: tv-rise 0.45s ease-out; box-shadow: 0 0 0 2px var(--color-primary), var(--shadow-md); }',
+    // The trips: each a row that a swipe (or its «⋯» key) slides to show its actions; the card's face is the row's
+    '.tv-trips { padding: 0; list-style: none; }',
+    '.tv-trips > .app-row { border-radius: 24px; box-shadow: var(--shadow-sm); }',
+    '.tv-trips > .app-row:has(.tv-trip[data-new]) { box-shadow: 0 0 0 2px var(--color-primary), var(--shadow-md); }',
+    '.tv-trips .app-row-main { background: var(--color-background); }',
+    '.scene[data-mode="dark"] .tv-trips .app-row-main { background: var(--color-surface); }',
+    '.tv-screen .tv-trips .app-row .tv-trip { background: none; box-shadow: none; }',
     '.tv-hero { position: relative; isolation: isolate; display: grid; align-content: end; gap: 6px; min-block-size: 168px; margin: 0 16px 16px; padding: 16px; overflow: hidden; border-radius: 28px; color: var(--color-neutral-50); }',
     '.tv-hero > .tv-art { position: absolute; z-index: -2; inset: 0; }',
     '.tv-hero::after { content: ""; position: absolute; z-index: -1; inset: 30% 0 0; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--color-neutral-950) 75%, transparent)); }',
@@ -1707,6 +1738,12 @@
     var quiet = false; // true while the page that leaves is drawn: it keeps no memory of its own
     var after = []; // work for when the drawing is on screen
     if (ctx.live && !t0) t0 = Date.now();
+    // The app kit (scenes/app-kit.js): the identity's app shell decides the platform (iOS, Android, the unified
+    // look), the navigation, the header, the sheets, the lists, swipe, refresh and haptics; CL names the blocks' classes.
+    var kit = ctx.app;
+    var CL = kit.cls;
+    var md = kit.md;
+    var shell = kit.shell;
 
     /* ---------- helpers ---------- */
 
@@ -1754,15 +1791,12 @@
       return span;
     }
     function round(icon, label, k, onClick) {
-      var b = button('ios-round', null, k);
-      b.setAttribute('aria-label', label);
-      b.appendChild(icon);
-      if (onClick) b.addEventListener('click', onClick);
-      return b;
+      return kit.round(label, icon, onClick, { k: quiet ? null : k });
     }
+    // The back key: iOS's chevron, Material's arrow.
     function backKey(onClick, k) {
-      var b = round(ctx.icon('chevron'), T.back, k || 'back', onClick);
-      b.classList.add('tv-back');
+      var b = round(md && H.devices ? H.devices.glyph('back') : ctx.icon('chevron'), T.back, k || 'back', onClick);
+      if (!md) b.classList.add('tv-back');
       return b;
     }
     function fill(s, values) {
@@ -1835,8 +1869,13 @@
     function bdi(text) {
       return el('bdi', null, text);
     }
+    // A list in the shell's style; the lists that are plain on iOS (ios-list--plain) are plain on Material too.
     function list(cls) {
-      return el('ul', 'ios-list' + (cls ? ' ' + cls : ''));
+      var plain = /ios-list--plain/.test(cls || '');
+      return kit.ul({
+        className: md && plain ? cls.replace('ios-list--plain', '').trim() || null : cls,
+        style: md && plain ? 'plain' : null
+      });
     }
     function item(ul, node) {
       var li = el('li');
@@ -1845,28 +1884,30 @@
       return li;
     }
     function tile(icon, tone) {
-      var t = el('span', 'ios-cell-icon');
+      var t = el('span', CL.lead);
       if (tone) t.setAttribute('data-tone', tone);
       t.setAttribute('aria-hidden', 'true');
       t.appendChild(icon);
       return t;
     }
+    // iOS's chevron at the end of a row that opens something (Material's rows have none).
     function chev() {
-      var c = el('span', 'ios-chev');
+      if (!CL.chev) return document.createTextNode('');
+      var c = el('span', CL.chev);
       c.setAttribute('aria-hidden', 'true');
       c.appendChild(ctx.icon('chevron'));
       return c;
     }
     function cellMain(text, sub, id) {
-      var m = el('span', 'ios-cell-main');
-      var l = el('span', null, text);
+      var m = el('span', CL.main);
+      var l = el('span', md ? CL.title : null, text);
       if (id && !quiet) l.id = id;
       m.appendChild(l);
-      if (sub) m.appendChild(holds('span', 'ios-cell-sub', sub));
+      if (sub) m.appendChild(holds('span', CL.sub, sub));
       return m;
     }
     function caption(text, id) {
-      var c = el('p', 'ios-caption', text);
+      var c = el('p', CL.caption, text);
       if (id && !quiet) c.id = id;
       return c;
     }
@@ -1895,16 +1936,19 @@
       b.appendChild(el('span', null, text));
     }
     function switchCell(on, label, sub, k, icon, tone, onFlip) {
-      var c = el('div', 'ios-cell');
+      var c = el('div', CL.cell);
       if (icon) c.appendChild(tile(icon, tone));
       c.appendChild(cellMain(label, sub, 'tv-l-' + k));
-      var sw = button('ios-switch', null, k);
-      sw.setAttribute('role', 'switch');
-      sw.setAttribute('aria-checked', String(!!on));
-      if (!quiet) sw.setAttribute('aria-labelledby', 'tv-l-' + k);
-      else sw.setAttribute('aria-label', label);
-      sw.addEventListener('click', onFlip);
-      c.appendChild(sw);
+      c.appendChild(
+        kit.switch(on, {
+          labelledby: quiet ? null : 'tv-l-' + k,
+          label: label,
+          k: quiet ? null : k,
+          onChange: function () {
+            onFlip();
+          }
+        })
+      );
       return c;
     }
     // Keys in a radio group: one tab stop, the arrows move the choice.
@@ -1929,7 +1973,7 @@
       });
     }
     function segmented(labels, current, prefix, label, onPick, asRadio) {
-      var seg = el('div', 'ios-seg');
+      var seg = el('div', CL.seg);
       seg.setAttribute('role', asRadio ? 'radiogroup' : 'group');
       seg.setAttribute('aria-label', label);
       var keys = labels.map(function (l, i) {
@@ -2293,31 +2337,33 @@
     /* ---------- the pages ---------- */
 
     // A page: the nav bar (glass round keys over the content) and its scrolling content.
+    // A page: the shell's header (iOS's glass round keys over the content, Material's top app bar) and its scrolling
+    // content (app.body: pull to refresh where o.onRefresh is given). A tab's page (o.large) has its large title in the
+    // page when the shell's header is large (o.kicker above it), else the bar holds the title; a pushed page has its
+    // title in the bar (o.sub: a second line under it).
     function page(name, o) {
       o = o || {};
       var p = el('div', 'tv-page');
-      var bar = el('div', 'ios-nav');
-      var lead = el('div', 'ios-nav-side');
-      (o.lead || []).forEach(function (n) {
-        lead.appendChild(n);
+      var big = !!o.large && shell.header === 'large';
+      var bar = kit.header(o.sub ? '' : o.title || o.large || '', {
+        lead: o.lead,
+        trail: o.trail,
+        size: o.large ? shell.header : shell.header === 'large' ? 'inline' : shell.header
       });
-      var title = el('div', 'ios-nav-title');
+      var title = bar.querySelector('h1');
       if (o.sub) {
         title.classList.add('tv-title2');
         title.appendChild(el('span', null, o.title));
         title.appendChild(el('span', null, o.sub));
-      } else title.textContent = o.title || '';
+      }
       if (o.titleId && !quiet) title.id = o.titleId;
-      var trail = el('div', 'ios-nav-side');
-      (o.trail || []).forEach(function (n) {
-        trail.appendChild(n);
-      });
-      bar.appendChild(lead);
-      bar.appendChild(title);
-      bar.appendChild(trail);
       p.appendChild(bar);
-      var sc = el('div', 'ios-scroll' + (o.bar ? ' tv-scroll-bar' : o.notabs ? ' ios-scroll--notabs' : ''));
-      if (!quiet) sc.setAttribute('data-scroll', name);
+      var sc = kit.body(null, { k: name, notabs: !o.bar && o.notabs, onRefresh: quiet ? null : o.onRefresh });
+      if (o.bar) sc.classList.add('tv-scroll-bar');
+      else if (o.notabs) sc.classList.add('ios-scroll--notabs');
+      if (quiet) sc.removeAttribute('data-scroll');
+      if (o.kicker) sc.appendChild(el('p', 'tv-kicker', o.kicker));
+      if (big) sc.appendChild(el('h2', CL.large, o.large));
       if (!quiet && ctx.live)
         sc.addEventListener(
           'scroll',
@@ -2336,7 +2382,7 @@
       sum.appendChild(el('span', null, label));
       if (value) sum.appendChild(holds('strong', null, value));
       bar.appendChild(sum);
-      var b = button('ios-btn', cta, k);
+      var b = button(CL.btn, cta, k);
       if (disabled) b.disabled = true;
       b.addEventListener('click', onClick);
       bar.appendChild(b);
@@ -2345,7 +2391,7 @@
 
     function explorePage() {
       var E = T.explore;
-      var me = button('ios-round tv-me', myInitial(), 'me');
+      var me = button(CL.round + ' tv-me', myInitial(), 'me');
       me.setAttribute('aria-label', E.me);
       me.addEventListener('click', function () {
         switchTab(3, 'tab-3');
@@ -2359,10 +2405,14 @@
         return w.on && S.drop[routeKey(w.from, w.to)];
       });
       if (dropped && S.prefs.drops) bell.appendChild(el('span', 'tv-ping'));
-      var p = page('explore', { lead: [me], trail: [bell] });
+      var p = page('explore', {
+        lead: [me],
+        trail: [bell],
+        large: E.title,
+        kicker: fill(E.hello, { name: T.me.first }),
+        onRefresh: synced
+      });
       var sc = p.scroll;
-      sc.appendChild(el('p', 'tv-kicker', fill(E.hello, { name: T.me.first })));
-      sc.appendChild(el('h2', 'ios-large', E.title));
       sc.appendChild(searchCard());
       sc.appendChild(carousel());
       var head = el('div', 'tv-section');
@@ -2651,7 +2701,7 @@
         el('p', 'tv-count', fill(R.count[S.round ? 0 : 1], { flights: count(T.forms.flights, list.length) }))
       );
       if (!list.length) {
-        var clear = button('ios-btn ios-btn--tinted', R.empty[2], 'filters-clear');
+        var clear = button(CL.btn + ' ' + CL.tonal, R.empty[2], 'filters-clear');
         clear.addEventListener('click', function () {
           go({ filters: start().filters }, { focus: 'filters' });
         });
@@ -2821,12 +2871,12 @@
       }
       sc.appendChild(caption(D.baggage));
       var bl = list();
-      var cabinBag = el('div', 'ios-cell');
+      var cabinBag = el('div', CL.cell);
       cabinBag.appendChild(tile(glyph('bag'), 'info'));
       cabinBag.appendChild(cellMain(D.bags[0][0]));
-      cabinBag.appendChild(el('span', 'ios-cell-value', say(D.bags[0][1], 7)));
+      cabinBag.appendChild(el('span', CL.value, say(D.bags[0][1], 7)));
       item(bl, cabinBag);
-      var checked = el('div', 'ios-cell');
+      var checked = el('div', CL.cell);
       checked.appendChild(tile(glyph('suitcase'), S.fare ? 'success' : 'neutral'));
       checked.appendChild(cellMain(D.bags[1][0]));
       var bagText =
@@ -2835,7 +2885,7 @@
           : S.fare === 1
             ? say(D.bags[1][2], 23)
             : fill(D.bags[1][3], { c: ctx.num(2), n: ctx.num(23) });
-      checked.appendChild(el('span', 'ios-cell-value', bagText));
+      checked.appendChild(el('span', CL.value, bagText));
       item(bl, checked);
       sc.appendChild(bl);
       var cap = caption(D.fares, 'tv-fares-label');
@@ -2845,12 +2895,12 @@
       group.setAttribute('role', 'radiogroup');
       if (!quiet) group.setAttribute('aria-labelledby', 'tv-fares-label');
       var keys = D.fareList.map(function (fr, i) {
-        var c = button('ios-cell tv-radio-cell', null, 'fare-' + i);
+        var c = button(CL.cell + ' tv-radio-cell', null, 'fare-' + i);
         var dot = el('span', 'tv-radio');
         dot.setAttribute('aria-hidden', 'true');
         c.appendChild(dot);
         c.appendChild(cellMain(fr[0], say(fr[1], 23)));
-        c.appendChild(holds('span', 'ios-cell-value', i ? ctx.rich(D.add, { p: money(FARE_ADD[i]) }) : D.included));
+        c.appendChild(holds('span', CL.value, i ? ctx.rich(D.add, { p: money(FARE_ADD[i]) }) : D.included));
         c.addEventListener('click', function () {
           pick(i);
         });
@@ -2937,7 +2987,7 @@
         cabin.appendChild(row);
       }
       sc.appendChild(cabin);
-      sc.appendChild(el('p', 'ios-foot', X.foot));
+      sc.appendChild(el('p', CL.foot, X.foot));
       var cost = seatCost();
       p.node.appendChild(
         bottomBar(
@@ -2998,7 +3048,7 @@
       return bad;
     }
     function inputCell(label, k, value, o) {
-      var cell = el('label', 'ios-cell tv-input-cell');
+      var cell = el('label', CL.cell + ' tv-input-cell');
       cell.appendChild(el('span', 'tv-label', label));
       var input = key(el('input', 'tv-input'), k);
       input.type = o.type || 'text';
@@ -3027,7 +3077,7 @@
       return cell;
     }
     function errorLine(text, k) {
-      var e = el('p', 'ios-foot tv-error', text);
+      var e = el('p', CL.foot + ' tv-error', text);
       if (!quiet) e.id = 'tv-err-' + k;
       return e;
     }
@@ -3039,7 +3089,7 @@
       var sc = p.scroll;
       var bad = S.tried ? problems() : [];
       var fillRow = el('div', 'tv-fill');
-      var fillKey = button('ios-btn ios-btn--tinted', null, 'fill-me');
+      var fillKey = button(CL.btn + ' ' + CL.tonal, null, 'fill-me');
       fillKey.appendChild(ctx.icon('user'));
       fillKey.appendChild(el('span', null, P.fill));
       fillKey.addEventListener('click', function () {
@@ -3155,7 +3205,7 @@
       if (bad.indexOf('email') !== -1) sc.appendChild(errorLine(P.errors[1], 'email'));
       if (bad.indexOf('phone') !== -1)
         sc.appendChild(errorLine(fill(P.errors[2], { n: ctx.num(9), d: ctx.num(5) }), 'phone'));
-      sc.appendChild(el('p', 'ios-foot', P.foot));
+      sc.appendChild(el('p', CL.foot, P.foot));
       p.node.appendChild(
         bottomBar(
           fill(T.detail.total, { who: count(T.forms.travOf, travellers()) }),
@@ -3277,7 +3327,7 @@
     function walletKey(t) {
       var O = T.done;
       var inWallet = !!S.wallet[t.id];
-      var w = button('ios-btn ios-btn--wide tv-wallet tv-gap', null, 'wallet');
+      var w = button(CL.btn + ' ' + CL.wide + ' tv-wallet tv-gap', null, 'wallet');
       w.setAttribute('aria-pressed', String(inWallet));
       w.appendChild(inWallet ? ctx.icon('check') : glyph('wallet'));
       w.appendChild(el('span', null, O.wallet[inWallet ? 1 : 0]));
@@ -3325,7 +3375,7 @@
 
     function donePage(t) {
       var O = T.done;
-      var close = button('ios-pill', O.close, 'done-close');
+      var close = button(CL.pill, O.close, 'done-close');
       close.addEventListener('click', function () {
         go({ stack: [] }, { page: 'fade', focus: 'search-go' });
       });
@@ -3348,7 +3398,7 @@
         sc.appendChild(boardingPass(t));
         sc.appendChild(walletKey(t));
       } else sc.appendChild(voucher(t));
-      var trips = button('ios-btn ios-btn--wide ios-btn--tinted', O.trips, 'done-trips');
+      var trips = button(CL.btn + ' ' + CL.wide + ' ' + CL.tonal, O.trips, 'done-trips');
       trips.addEventListener('click', function () {
         switchTab(1, 'trip-' + t.id, function (s) {
           s.tseg = 0;
@@ -3556,7 +3606,7 @@
       sc.appendChild(caption(X.rooms));
       var rl = list();
       X.roomList.forEach(function (r, i) {
-        var c = el('div', 'ios-cell tv-room');
+        var c = el('div', CL.cell + ' tv-room');
         var m = cellMain(r[0], say(r[1], ROOM_SIZE[i]));
         ROOM_PERKS[i].forEach(function (k) {
           var perk = el('span', 'tv-perk', X.perks[k]);
@@ -3569,7 +3619,7 @@
         pr.appendChild(el('small', null, T.hotels.night));
         side.appendChild(pr);
         var on = S.room === i;
-        var sel = button('ios-btn ios-btn--tinted', null, 'room-' + i);
+        var sel = button(CL.btn + ' ' + CL.tonal, null, 'room-' + i);
         sel.setAttribute('aria-pressed', String(on));
         sel.setAttribute('aria-label', fill(X.pickRoom, { room: r[0] }));
         if (on) sel.appendChild(ctx.icon('check'));
@@ -3592,7 +3642,7 @@
       sc.appendChild(map);
       var mr = el('div', 'tv-map-row');
       mr.appendChild(el('span', null, T.hotelNames[h.id - 1][1] + T.sep + city(h.city) + T.sep + T.cities[h.city][2]));
-      var copy = button('ios-btn ios-btn--tinted', null, 'map-copy');
+      var copy = button(CL.btn + ' ' + CL.tonal, null, 'map-copy');
       copy.appendChild(glyph('copy'));
       copy.appendChild(el('span', null, X.copy));
       copy.addEventListener('click', function () {
@@ -3621,13 +3671,80 @@
       return p.node;
     }
 
+    // A trip's row actions (swipe on in the app shell; the keys trip-<id>-more and trip-<id>-act-N): an upcoming
+    // trip checks in (when it is open) or is cancelled after an alert; a past one is booked again.
+    function tripActions(t) {
+      var X = T.trips;
+      var rk = 'trip-' + t.id + '-more';
+      if (t.status !== 'up')
+        return [
+          {
+            label: X.swipe[2],
+            icon: glyph('plane'),
+            tone: 'primary',
+            run: function () {
+              bookAgain(t);
+            }
+          }
+        ];
+      var acts = [];
+      if (t.kind === 'flight' && !t.checked && soon(t))
+        acts.push({
+          label: X.swipe[0],
+          icon: glyph('plane'),
+          tone: 'primary',
+          run: function () {
+            openCheckin(t, rk);
+          }
+        });
+      acts.push({
+        label: X.swipe[1],
+        icon: ctx.icon('close'),
+        tone: 'danger',
+        run: function () {
+          openAlert({ kind: 'cancel', id: t.id }, rk, 'cancel-no');
+        }
+      });
+      return acts;
+    }
+    // Check-in, in two steps (a sheet): from the trip's page or its row.
+    function openCheckin(t, k) {
+      openSheet({ kind: 'checkin', id: t.id }, k, 'ci-who-0', function (s) {
+        s.checkin = {
+          step: 0,
+          who: namesOf(t).map(function () {
+            return true;
+          }),
+          agree: false,
+          busy: false,
+          tried: false
+        };
+      });
+    }
+    // The same trip again: Explore's search filled with it.
+    function bookAgain(t) {
+      switchTab(0, 'search-go', function (s) {
+        if (t.kind === 'flight') {
+          s.mode = 0;
+          s.from = t.from;
+          s.to = t.to;
+        } else {
+          s.mode = 1;
+          s.city = hotelOf(t.hotel).city;
+        }
+      });
+    }
+    // Pulling Explore or Trips down (or its «Refresh» key) brings the trips and the fares up to date.
+    function synced(s) {
+      banner(s, 'synced');
+    }
+
     function tripsPage() {
       var X = T.trips;
-      var p = page('trips', {});
+      var p = page('trips', { large: X.title, onRefresh: S.out ? null : synced });
       var sc = p.scroll;
-      sc.appendChild(el('h2', 'ios-large', X.title));
       if (S.out) {
-        var inKey = button('ios-btn', T.account.signIn[2], 'trips-signin');
+        var inKey = button(CL.btn, T.account.signIn[2], 'trips-signin');
         inKey.addEventListener('click', signIn);
         sc.appendChild(empty(X.out, inKey));
         return p.node;
@@ -3646,7 +3763,7 @@
       if (!shownTrips.length) {
         var exploreKey = null;
         if (S.tseg === 0) {
-          exploreKey = button('ios-btn ios-btn--tinted', X.explore, 'trips-explore');
+          exploreKey = button(CL.btn + ' ' + CL.tonal, X.explore, 'trips-explore');
           exploreKey.addEventListener('click', function () {
             switchTab(0, 'tab-0');
           });
@@ -3654,7 +3771,8 @@
         sc.appendChild(empty(X.empty[S.tseg], exploreKey));
         return p.node;
       }
-      var box = el('div', 'tv-cards');
+      var box = el('ul', 'tv-cards tv-trips');
+      box.setAttribute('aria-label', X.segs[S.tseg]);
       shownTrips.forEach(function (t) {
         var b = button('tv-trip', null, 'trip-' + t.id);
         if (S.fresh === t.id && fx.page === 'tab') b.setAttribute('data-new', 'true');
@@ -3671,7 +3789,7 @@
         b.addEventListener('click', function () {
           push({ to: 'trip', id: t.id }, 'trip-' + t.id);
         });
-        box.appendChild(b);
+        box.appendChild(kit.swipeRow(b, { k: 'trip-' + t.id, title: tripTitle(t), actions: tripActions(t) }));
       });
       sc.appendChild(box);
       return p.node;
@@ -3715,21 +3833,11 @@
         if (t.checked) return box;
         var open = soon(t);
         box.appendChild(el('p', null, open ? X.open : say(X.later, 24)));
-        var ck = button('ios-btn', X.checkin, 'trip-checkin');
+        var ck = button(CL.btn, X.checkin, 'trip-checkin');
         ck.disabled = !open;
         ck.setAttribute('aria-haspopup', 'dialog');
         ck.addEventListener('click', function () {
-          openSheet({ kind: 'checkin', id: t.id }, 'trip-checkin', 'ci-who-0', function (s) {
-            s.checkin = {
-              step: 0,
-              who: namesOf(t).map(function () {
-                return true;
-              }),
-              agree: false,
-              busy: false,
-              tried: false
-            };
-          });
+          openCheckin(t, 'trip-checkin');
         });
         box.appendChild(ck);
       }
@@ -3757,9 +3865,9 @@
       }
       var info = list();
       function row(label, value, isLtr) {
-        var c = el('div', 'ios-cell');
+        var c = el('div', CL.cell);
         c.appendChild(cellMain(label));
-        var v = el('span', 'ios-cell-value');
+        var v = el('span', CL.value);
         if (isLtr) v.appendChild(bdi(value));
         else v.append(value);
         c.appendChild(v);
@@ -3787,7 +3895,7 @@
       sc.appendChild(info);
       if (t.status === 'up') {
         var cl = list();
-        var cancel = button('ios-cell tv-danger', X.cancel, 'trip-cancel');
+        var cancel = button(CL.cell + ' tv-danger', X.cancel, 'trip-cancel');
         cancel.setAttribute('aria-haspopup', 'dialog');
         cancel.addEventListener('click', function () {
           openAlert({ kind: 'cancel', id: t.id }, 'trip-cancel', 'cancel-no');
@@ -3795,18 +3903,9 @@
         item(cl, cancel);
         sc.appendChild(cl);
       } else {
-        var again = button('ios-btn ios-btn--wide ios-btn--tinted', X.again, 'trip-again');
+        var again = button(CL.btn + ' ' + CL.wide + ' ' + CL.tonal, X.again, 'trip-again');
         again.addEventListener('click', function () {
-          switchTab(0, 'search-go', function (s) {
-            if (t.kind === 'flight') {
-              s.mode = 0;
-              s.from = t.from;
-              s.to = t.to;
-            } else {
-              s.mode = 1;
-              s.city = hotelOf(t.hotel).city;
-            }
-          });
+          bookAgain(t);
         });
         sc.appendChild(again);
       }
@@ -3815,9 +3914,8 @@
 
     function savedPage() {
       var X = T.saved;
-      var p = page('saved', {});
+      var p = page('saved', { large: X.title });
       var sc = p.scroll;
-      sc.appendChild(el('h2', 'ios-large', X.title));
       sc.appendChild(
         segmented(X.segs, S.sseg, 'sseg', X.title, function (i) {
           ctx.set({ sseg: i });
@@ -3833,19 +3931,19 @@
         }
         var ul = list();
         favs.forEach(function (h) {
-          var c = el('div', 'ios-cell tv-saved');
+          var c = el('div', CL.cell + ' tv-saved');
           var open = button('tv-cell-key', null, 'saved-' + h.id);
           open.appendChild(art(photos(h)[0], 'tv-thumb'));
-          var m = el('span', 'ios-cell-main');
+          var m = el('span', CL.main);
           m.appendChild(el('span', null, hotelName(h)));
           m.appendChild(
             el(
               'span',
-              'ios-cell-sub',
+              CL.sub,
               city(h.city) + ' · ' + ctx.num(h.rate, { minimumFractionDigits: 1 }) + ' ' + scoreWord(h.rate)
             )
           );
-          var sub = holds('span', 'ios-cell-sub', money(nightly(h)));
+          var sub = holds('span', CL.sub, money(nightly(h)));
           sub.append(' ' + T.hotels.night);
           m.appendChild(sub);
           open.appendChild(m);
@@ -3886,10 +3984,10 @@
         if (drop) {
           var tag = holds('span', 'tv-tag tv-drop', ctx.rich(X.dropped, { p: money(drop) }));
           tag.setAttribute('data-tone', 'success');
-          c.querySelector('.ios-cell-main').appendChild(tag);
+          c.querySelector('.' + CL.main).appendChild(tag);
         }
-        c.querySelector('.ios-switch').setAttribute('aria-label', fill(X.watch, { route: route(w.from, w.to) }));
-        c.querySelector('.ios-switch').removeAttribute('aria-labelledby');
+        c.querySelector('.app-switch').setAttribute('aria-label', fill(X.watch, { route: route(w.from, w.to) }));
+        c.querySelector('.app-switch').removeAttribute('aria-labelledby');
         item(wl, c);
       });
       sc.appendChild(wl);
@@ -3909,26 +4007,25 @@
     function accountPage() {
       var A = T.account;
       var P = S.prefs;
-      var p = page('account', {});
+      var p = page('account', { large: A.title });
       var sc = p.scroll;
-      sc.appendChild(el('h2', 'ios-large', A.title));
       if (S.out) {
         var box = el('div', 'tv-signin');
         box.appendChild(el('strong', null, A.signIn[0]));
         box.appendChild(el('span', null, A.signIn[1]));
-        var inKey = button('ios-btn', A.signIn[2], 'sign-in');
+        var inKey = button(CL.btn, A.signIn[2], 'sign-in');
         inKey.addEventListener('click', signIn);
         box.appendChild(inKey);
         sc.appendChild(box);
       } else {
         var pl = list();
-        var prof = el('div', 'ios-cell tv-profile');
+        var prof = el('div', CL.cell + ' tv-profile');
         var av = el('span', 'tv-avatar', myInitial());
         av.setAttribute('aria-hidden', 'true');
         prof.appendChild(av);
-        var pm = el('span', 'ios-cell-main');
+        var pm = el('span', CL.main);
         pm.appendChild(el('strong', null, T.me.first + ' ' + T.me.last));
-        var mail = el('span', 'ios-cell-sub');
+        var mail = el('span', CL.sub);
         mail.appendChild(bdi(T.me.email));
         pm.appendChild(mail);
         pm.appendChild(el('span', 'tv-tag', fill(A.member, { pts: count(T.forms.points, 12400) })));
@@ -3938,10 +4035,10 @@
       }
       sc.appendChild(caption(A.groups[0]));
       var gl = list();
-      var cur = button('ios-cell', null, 'pref-cur');
+      var cur = button(CL.cell, null, 'pref-cur');
       cur.appendChild(tile(glyph('coins'), 'success'));
       cur.appendChild(cellMain(A.rows[0]));
-      var cv = el('span', 'ios-cell-value');
+      var cv = el('span', CL.value);
       cv.appendChild(bdi(CUR[P.cur]));
       cur.appendChild(cv);
       cur.appendChild(chev());
@@ -3949,10 +4046,10 @@
         push({ to: 'currency' }, 'pref-cur');
       });
       item(gl, cur);
-      var lang = button('ios-cell', null, 'pref-lang');
+      var lang = button(CL.cell, null, 'pref-lang');
       lang.appendChild(tile(glyph('globe'), 'info'));
       lang.appendChild(cellMain(A.rows[1]));
-      lang.appendChild(el('span', 'ios-cell-value', A.langs[P.lang]));
+      lang.appendChild(el('span', CL.value, A.langs[P.lang]));
       lang.appendChild(chev());
       lang.addEventListener('click', function () {
         push({ to: 'lang' }, 'pref-lang');
@@ -3974,7 +4071,7 @@
       sc.appendChild(nl);
       if (!S.out) {
         var ol = list();
-        var out = button('ios-cell tv-danger', A.out, 'sign-out');
+        var out = button(CL.cell + ' tv-danger', A.out, 'sign-out');
         out.setAttribute('aria-haspopup', 'dialog');
         out.addEventListener('click', function () {
           openAlert({ kind: 'signout' }, 'sign-out', 'out-cancel');
@@ -3994,7 +4091,7 @@
       if (!quiet) group.setAttribute('aria-labelledby', 'tv-' + name + '-title');
       var ul = list('ios-list--plain');
       var keys = labels.map(function (l, i) {
-        var c = button('ios-cell', null, prefix + '-' + i);
+        var c = button(CL.cell, null, prefix + '-' + i);
         c.appendChild(cellMain(l, codes ? codes[i] : null));
         if (current === i) {
           var tick = el('span', 'tv-check');
@@ -4019,15 +4116,38 @@
       radios(keys, current, pick, true);
       group.appendChild(ul);
       sc.appendChild(group);
-      sc.appendChild(el('p', 'ios-foot', foot));
+      sc.appendChild(el('p', CL.foot, foot));
       return p.node;
     }
 
     /* ---------- the sheets ---------- */
 
+    // A sheet: on iOS this example's own (full where the sheet asks for it or the shell's sheets are full, a card), on
+    // Material the kit's bottom sheet (its handle, its scrim; o.trail in its head). → { box: what goes on the screen,
+    // sheet: the sheet itself (a foot goes at its end), body }
     function sheetBox(title, o) {
       o = o || {};
-      var box = el('div', 'ios-sheet' + (o.full ? ' ios-sheet--full' : ''));
+      var full = !!o.full || shell.sheet === 'full';
+      var scrollName = 'sheet-' + (S.sheet && S.sheet.kind);
+      if (md) {
+        var fields = el('div', 'tv-sheet-fields');
+        var overlay = kit.sheet(fields, {
+          title: title,
+          k: 'tv-sheet',
+          kind: full ? 'full' : shell.sheet,
+          closeK: o.closeKey || 'sheet-close',
+          closeLabel: T.close,
+          trail: o.trail ? [o.trail] : null,
+          onClose: closeSheet
+        });
+        overlay.querySelector('.md-sheet-body').setAttribute('data-scroll', scrollName);
+        if (fx.sheet)
+          Array.prototype.forEach.call(overlay.children, function (n) {
+            n.setAttribute('data-enter', 'true');
+          });
+        return { box: overlay, sheet: overlay.querySelector('.md-sheet'), body: fields };
+      }
+      var box = el('div', 'ios-sheet' + (full ? ' ios-sheet--full' : shell.sheet === 'card' ? ' app-sheet--card' : ''));
       box.setAttribute('role', 'dialog');
       box.setAttribute('aria-modal', 'true');
       box.setAttribute('aria-labelledby', 'tv-sheet-title');
@@ -4049,16 +4169,16 @@
       }
       box.appendChild(head);
       var body = el('div', 'ios-sheet-body');
-      body.setAttribute('data-scroll', 'sheet-' + (S.sheet && S.sheet.kind));
+      body.setAttribute('data-scroll', scrollName);
       box.appendChild(body);
-      return { box: box, body: body };
+      return { box: box, sheet: box, body: body };
     }
 
     function placeSheet() {
       var X = T.place;
       var field = S.sheet.field;
       var sh = sheetBox(X.titles[field === 'from' ? 0 : field === 'to' ? 1 : 2], { full: true });
-      var search = el('label', 'ios-search tv-sheet-search');
+      var search = el('label', CL.search + ' tv-sheet-search');
       search.appendChild(ctx.icon('search'));
       var q = key(el('input'), 'place-q');
       q.type = 'search';
@@ -4087,11 +4207,11 @@
       }
       var ul = list('ios-list--plain');
       found.forEach(function (i) {
-        var c = button('ios-cell', null, 'place-' + i);
+        var c = button(CL.cell, null, 'place-' + i);
         c.appendChild(tile(glyph(field === 'city' ? 'bed' : 'plane'), i === current ? null : 'neutral'));
         var m = cellMain(T.cities[i][0], T.cities[i][3] + T.sep + T.cities[i][2]);
         c.appendChild(m);
-        var code = el('span', 'ios-cell-value');
+        var code = el('span', CL.value);
         code.appendChild(bdi(T.cities[i][1]));
         c.appendChild(code);
         if (i === current) c.setAttribute('aria-current', 'true');
@@ -4124,7 +4244,7 @@
       var D = S.draft;
       var hotel = S.mode === 1;
       var labels = T.explore.dates[S.mode];
-      var trail = button('ios-btn ios-btn--plain', X.reset, 'dates-reset');
+      var trail = button(CL.btn + ' ' + CL.text, X.reset, 'dates-reset');
       trail.addEventListener('click', function () {
         go(
           function (s) {
@@ -4204,7 +4324,7 @@
       var ready = D.a !== null && (!D.round || D.b !== null);
       var foot = el('div', 'tv-sheet-foot');
       var apply = button(
-        'ios-btn ios-btn--wide',
+        CL.btn + ' ' + CL.wide,
         ready && D.round ? fill(X.applyN, { nights: count(T.forms.nights, D.b - D.a) }) : X.apply,
         'dates-apply'
       );
@@ -4226,7 +4346,7 @@
         );
       });
       foot.appendChild(apply);
-      sh.box.insertBefore(foot, null);
+      sh.sheet.appendChild(foot);
       foot.style.paddingBlockEnd = 'calc(var(--dv-bottom) + 6px)';
       body.style.paddingBlockEnd = '8px';
       return sh.box;
@@ -4290,7 +4410,7 @@
       var total = D.adults + D.kids;
       var rows = hotel ? ['adults', 'kids', 'rooms'] : ['adults', 'kids'];
       rows.forEach(function (name, i) {
-        var c = el('div', 'ios-cell');
+        var c = el('div', CL.cell);
         var sub =
           i === 0
             ? say(X.subs[0], 12)
@@ -4361,8 +4481,8 @@
           )
         );
       }
-      sh.body.appendChild(el('p', 'ios-foot', say(X.max, 9)));
-      var done = button('ios-btn ios-btn--wide', X.apply, 'pax-done');
+      sh.body.appendChild(el('p', CL.foot, say(X.max, 9)));
+      var done = button(CL.btn + ' ' + CL.wide, X.apply, 'pax-done');
       done.addEventListener('click', function () {
         go(
           function (s) {
@@ -4384,7 +4504,7 @@
     function filtersSheet() {
       var X = T.filters;
       var D = S.draft;
-      var reset = button('ios-btn ios-btn--plain', X.reset, 'filters-reset');
+      var reset = button(CL.btn + ' ' + CL.text, X.reset, 'filters-reset');
       reset.addEventListener('click', function () {
         go(
           function (s) {
@@ -4397,7 +4517,7 @@
       var body = sh.body;
       var all = flights();
       function checkCell(label, sub, on, k, onFlip, icon) {
-        var c = button('ios-cell', null, k);
+        var c = button(CL.cell, null, k);
         c.setAttribute('role', 'checkbox');
         c.setAttribute('aria-checked', String(on));
         if (icon) c.appendChild(icon);
@@ -4486,7 +4606,7 @@
       var n = shown(all, D).length;
       var foot = el('div', 'tv-sheet-foot');
       var apply = button(
-        'ios-btn ios-btn--wide',
+        CL.btn + ' ' + CL.wide,
         n ? fill(X.show, { flights: count(T.forms.flightsOf, n) }) : X.none,
         'filters-apply'
       );
@@ -4506,7 +4626,7 @@
       foot.appendChild(apply);
       foot.style.paddingBlockEnd = 'calc(var(--dv-bottom) + 6px)';
       body.style.paddingBlockEnd = '8px';
-      sh.box.appendChild(foot);
+      sh.sheet.appendChild(foot);
       return sh.box;
     }
 
@@ -4527,7 +4647,7 @@
       var icons = [glyph('ticket'), glyph('wallet'), glyph('coins'), glyph('star')];
       var tones = ['primary', null, 'secondary', 'warning'];
       var keys = X.methods.map(function (m, i) {
-        var c = button('ios-cell tv-radio-cell', null, 'pay-' + i);
+        var c = button(CL.cell + ' tv-radio-cell', null, 'pay-' + i);
         var dot = el('span', 'tv-radio');
         dot.setAttribute('aria-hidden', 'true');
         c.appendChild(dot);
@@ -4560,9 +4680,9 @@
       body.appendChild(caption(X.summary));
       var sl = list();
       function row(label, value, strong) {
-        var c = el('div', 'ios-cell' + (strong ? ' tv-total-row' : ''));
+        var c = el('div', CL.cell + (strong ? ' tv-total-row' : ''));
         c.appendChild(cellMain(label));
-        c.appendChild(holds('span', 'ios-cell-value', value));
+        c.appendChild(holds('span', CL.value, value));
         item(sl, c);
       }
       if (hotelPay) {
@@ -4585,7 +4705,7 @@
         row(X.rows[3], money(total), true);
       }
       body.appendChild(sl);
-      var payKey = button('ios-btn ios-btn--wide', null, 'pay-go');
+      var payKey = button(CL.btn + ' ' + CL.wide, null, 'pay-go');
       payKey.append(ctx.rich(X.go, { p: money(total) }));
       if (S.paying) busy(payKey, X.paying);
       payKey.addEventListener('click', function () {
@@ -4671,7 +4791,7 @@
         body.appendChild(caption(X.who));
         var ul = list();
         namesOf(t).forEach(function (name, j) {
-          var c = button('ios-cell', null, 'ci-who-' + j);
+          var c = button(CL.cell, null, 'ci-who-' + j);
           c.setAttribute('role', 'checkbox');
           c.setAttribute('aria-checked', String(!!C.who[j]));
           var box = el('span', 'tv-box');
@@ -4689,11 +4809,11 @@
         body.appendChild(ul);
         var none = !C.who.some(Boolean);
         if (none && C.tried) {
-          var err = el('p', 'ios-foot tv-error', X.pick);
+          var err = el('p', CL.foot + ' tv-error', X.pick);
           err.setAttribute('role', 'alert');
           body.appendChild(err);
         }
-        var nextKey = button('ios-btn ios-btn--wide', X.next, 'ci-next');
+        var nextKey = button(CL.btn + ' ' + CL.wide, X.next, 'ci-next');
         nextKey.addEventListener('click', function () {
           if (!S.checkin.who.some(Boolean)) {
             go(function (s) {
@@ -4724,7 +4844,7 @@
           })
         );
         body.appendChild(al);
-        var goKey = button('ios-btn ios-btn--wide', X.go, 'ci-go');
+        var goKey = button(CL.btn + ' ' + CL.wide, X.go, 'ci-go');
         goKey.disabled = !C.agree;
         if (C.busy) busy(goKey, X.busy);
         goKey.addEventListener('click', function () {
@@ -4760,6 +4880,28 @@
       var t = a.kind === 'cancel' ? trip(a.id) : null;
       if (a.kind === 'cancel' && !t) return null;
       var words = a.kind === 'signout' ? T.account.outAlert : T.cancel;
+      var out = a.kind === 'signout';
+      var text = t ? ctx.rich(words[1], { p: money(t.price), a: ctx.num(5), b: ctx.num(7) }) : words[1];
+      // Material: the kit's dialog (its scrim included).
+      if (md) {
+        var dialog = kit.alert(
+          words[0],
+          ' ',
+          [
+            { label: words[3], tone: 'cancel', k: out ? 'out-cancel' : 'cancel-no', run: closeAlert },
+            { label: words[2], tone: 'danger', k: out ? 'out-confirm' : 'cancel-yes', run: yes }
+          ],
+          { k: 'tv-alert', onClose: closeAlert }
+        );
+        var said = dialog.querySelector('#tv-alert-text');
+        said.textContent = '';
+        said.appendChild(holds('span', null, text));
+        if (fx.alert)
+          Array.prototype.forEach.call(dialog.children, function (n) {
+            n.setAttribute('data-enter', 'true');
+          });
+        return dialog;
+      }
       var box = el('div', 'ios-alert');
       box.setAttribute('role', 'alertdialog');
       box.setAttribute('aria-modal', 'true');
@@ -4769,16 +4911,19 @@
       var h = el('h3', null, words[0]);
       h.id = 'tv-alert-title';
       box.appendChild(h);
-      var p = holds('p', null, t ? ctx.rich(words[1], { p: money(t.price), a: ctx.num(5), b: ctx.num(7) }) : words[1]);
+      var p = holds('p', null, text);
       p.id = 'tv-alert-text';
       box.appendChild(p);
       var keys = el('div', 'ios-alert-actions');
-      var out = a.kind === 'signout';
       var no = button('ios-btn tv-gray', words[3], out ? 'out-cancel' : 'cancel-no');
       no.addEventListener('click', closeAlert);
       keys.appendChild(no);
-      var yes = button('ios-btn ios-btn--danger', words[2], out ? 'out-confirm' : 'cancel-yes');
-      yes.addEventListener('click', function () {
+      var ok = button('ios-btn ios-btn--danger', words[2], out ? 'out-confirm' : 'cancel-yes');
+      ok.addEventListener('click', yes);
+      keys.appendChild(ok);
+      box.appendChild(keys);
+      return box;
+      function yes() {
         if (out)
           go(
             function (s) {
@@ -4800,29 +4945,29 @@
               });
               banner(s, 'cancel');
             },
-            { page: 'pop', focus: 'tseg-1' }
+            // From the trip's page: back to Trips; from a trip's row in Trips: Trips stays.
+            S.stack.length ? { page: 'pop', focus: 'tseg-1' } : { focus: 'tseg-1' }
           );
-      });
-      keys.appendChild(yes);
-      box.appendChild(keys);
-      return box;
+      }
     }
 
+    // What was done, said once: iOS's notification banner at the top (a price drop with its «View» key), Material's
+    // snackbar (its action).
     function bannerNode() {
       var B = T.banner;
-      var b = el('div', 'ios-banner');
+      var b = el('div', md ? 'md-snackbar app-toast' : 'ios-banner');
       b.setAttribute('role', 'status');
       if (fx.banner) b.setAttribute('data-enter', 'true');
       else if (S.bannerOut) b.setAttribute('data-leave', 'true');
       var icon = el('span', 'tv-banner-icon');
       icon.setAttribute('aria-hidden', 'true');
       icon.appendChild(glyph(S.bannerKind === 'drop' || S.bannerKind === 'watch' ? 'tag' : 'plane'));
-      b.appendChild(icon);
-      var words = el('span', 'tv-banner-text');
+      if (!md) b.appendChild(icon);
+      var words = el('span', md ? 'md-snackbar-text' : 'tv-banner-text');
       var head = el('span', 'tv-banner-head');
       head.appendChild(el('strong', null, T.app));
       head.appendChild(el('span', null, B.now));
-      words.appendChild(head);
+      if (!md) words.appendChild(head);
       var d = S.bannerData;
       var text = B[S.bannerKind] || '';
       if (d && (S.bannerKind === 'drop' || S.bannerKind === 'watch'))
@@ -4846,11 +4991,11 @@
       b.appendChild(words);
       // A tap on the notification puts it away (its own key does what it says).
       b.addEventListener('click', function (e) {
-        if (e.target.closest && e.target.closest('.tv-banner-key')) return;
+        if (e.target.closest && e.target.closest('[data-k="banner-view"]')) return;
         go({ banner: 0 });
       });
       if (S.bannerKind === 'drop' && d) {
-        var view = button('tv-banner-key', B.view, 'banner-view');
+        var view = button(md ? 'md-snackbar-action' : 'tv-banner-key', B.view, 'banner-view');
         view.addEventListener('click', function () {
           var onResults = S.tab === 0 && here().to === 'flights' && S.from === d.from && S.to === d.to;
           if (onResults) {
@@ -4883,18 +5028,38 @@
       glyph.bind(null, 'heart'),
       ctx.icon.bind(null, 'user')
     ];
+    // The shell's navigation: iOS's floating tab bar, Material's navigation bar (with a floating key that searches
+    // flights, on Explore), a drawer opened from the header, or tabs under it.
     function tabBar() {
-      var nav = el('nav', 'ios-tabbar sc-tabs');
-      nav.setAttribute('aria-label', T.app);
-      T.tabs.forEach(function (label, i) {
-        var b = button('ios-tab', null, 'tab-' + i);
-        b.appendChild(TAB_ICONS[i]());
-        b.appendChild(el('span', null, label));
-        if (i === S.tab) b.setAttribute('aria-current', 'page');
-        b.addEventListener('click', function () {
+      var nav = kit.nav(
+        T.tabs.map(function (label, i) {
+          return { label: label, icon: TAB_ICONS[i](), k: 'tab-' + i };
+        }),
+        S.tab,
+        function (i) {
           switchTab(i);
-        });
-        nav.appendChild(b);
+        },
+        {
+          label: T.app,
+          title: T.app,
+          fab:
+            S.tab === 0 && !S.stack.length
+              ? {
+                  label: T.explore.search[S.mode],
+                  icon: ctx.icon('search'),
+                  k: 'fab-search',
+                  run: function () {
+                    if (S.mode) searchHotels('fab-search');
+                    else searchFlights('fab-search');
+                  }
+                }
+              : null
+        }
+      );
+      // iOS's tab bar keeps this example's look: the icons stand alone in the key.
+      Array.prototype.forEach.call(nav.querySelectorAll('.ios-tab > .app-tab-icon'), function (ic) {
+        while (ic.firstChild) ic.parentNode.insertBefore(ic.firstChild, ic);
+        ic.parentNode.removeChild(ic);
       });
       return nav;
     }
@@ -4954,7 +5119,7 @@
       });
     }
 
-    var screen = el('div', 'ios-screen ios-grouped tv-screen');
+    var screen = kit.screen({ grouped: true, className: 'tv-screen' });
     var cur = build(here());
     if (!cur) {
       S.stack = [];
@@ -4974,7 +5139,7 @@
       quiet = false;
       if (leave) {
         var ls = leave.getAttribute('data-name');
-        if (ls) leaveScroll = [leave.querySelector('.ios-scroll'), ls];
+        if (ls) leaveScroll = [leave.querySelector('.app-body'), ls];
         silence(leave);
         leave.classList.add('tv-leave');
         leave.setAttribute('data-leave', fx.page);
@@ -5005,7 +5170,8 @@
                   : kind === 'checkin'
                     ? checkinSheet()
                     : null;
-      if (sheet) {
+      if (sheet && sheet.classList.contains('app-overlay')) screen.appendChild(sheet);
+      else if (sheet) {
         var dim = el('div', 'ios-dim');
         dim.setAttribute('aria-hidden', 'true');
         if (fx.sheet) dim.setAttribute('data-enter', 'true');
@@ -5014,7 +5180,10 @@
         screen.appendChild(sheet);
       } else S.sheet = null;
     }
-    if (S.alert) {
+    if (S.alert && md) {
+      var dialog = alertBox();
+      if (dialog) screen.appendChild(dialog);
+    } else if (S.alert) {
       var box = alertBox();
       if (box) {
         var veil = el('div', 'ios-dim');
@@ -5024,18 +5193,20 @@
         screen.appendChild(box);
       }
     }
-    if (S.banner) screen.appendChild(bannerNode());
+    // Material's snackbar waits while a sheet or a dialog covers the screen (iOS's banner shows over them).
+    if (S.banner && !(md && (S.sheet || S.alert))) screen.appendChild(bannerNode());
 
-    // Esc closes the top overlay (the alert, then the sheet); the engine keeps it otherwise.
+    // Esc closes the top overlay (the alert, then the sheet); the engine keeps it otherwise. The kit's sheets and
+    // dialogs close themselves.
     screen.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape') return;
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
       if (S.alert) closeAlert();
       else if (S.sheet) closeSheet();
       else return;
       e.preventDefault();
     });
 
-    var out = ctx.phone({ screen: screen, label: T.app });
+    var out = kit.frame({ screen: screen, label: T.app });
 
     // Once the drawing is on screen: a page that comes back shows where it was left, the focus moves.
     if (ctx.live)

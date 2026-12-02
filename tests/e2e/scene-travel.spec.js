@@ -60,6 +60,16 @@ const dayIn = (page, day, numerals, calendar) =>
 const scene = (page, css) => page.locator(`#preview .scene ${css}`);
 // The page on screen (for half a second after a push or a pop, the page that leaves is still drawn under it).
 const cur = (page, css) => page.locator(`#preview .tv-page:not(.tv-leave) ${css}`);
+// A sheet: iOS's, or Material's bottom sheet (the app shell's platform).
+const sheetOf = (page) => scene(page, ':is(.ios-sheet, .md-sheet)[role="dialog"]');
+// The identity's app shell (add-ons batch 6): a preset of «شكل تطبيق الجوال» (its templates load on demand).
+async function useShell(page, shell) {
+  const ok = await page.evaluate(async (s) => {
+    await window.Hawiya.library.load('mobile-shell');
+    return window.Hawiya.state.change((c) => (c.selections['mobile-shell'] = { template: s }), ['mobile-shell']);
+  }, shell);
+  expect(ok).toBe(true);
+}
 const focused = (page) =>
   page.evaluate(() => {
     const a = document.getElementById('preview').shadowRoot.activeElement;
@@ -575,75 +585,204 @@ test('what the user did survives a new identity and a language switch; English r
   expect(errors).toEqual([]);
 });
 
-test('at phone width the open states fit, in both languages', async ({ page }) => {
-  test.setTimeout(120000);
-  await open(page, 375, 800);
-  const seen = [];
-  const note = async (lang, what) => seen.push([lang, what, await fits(page)]);
-  for (const lang of ['ar', 'en']) {
-    await page.locator(`[data-preview-lang="${lang}"]`).click();
-    await page.evaluate(() => window.Hawiya.preview.reset('travel'));
-    await note(lang, 'explore');
-    await k(page, 'field-dep').click();
-    await note(lang, 'dates');
-    await page.keyboard.press('Escape');
-    await k(page, 'field-pax').click();
-    await note(lang, 'travellers');
-    await page.keyboard.press('Escape');
-    await k(page, 'field-to').click();
-    await note(lang, 'place');
-    await page.keyboard.press('Escape');
-    await k(page, 'swap').click();
-    await note(lang, 'swapped');
-    await k(page, 'search-go').click();
-    await results(page);
-    await note(lang, 'results');
-    await k(page, 'filters').click();
-    await note(lang, 'filters');
-    await page.keyboard.press('Escape');
-    await cur(page, '.tv-flight').first().click();
-    await note(lang, 'details');
-    await k(page, 'to-seats').click();
-    await note(lang, 'seats');
-    await k(page, 'to-pax').click();
-    await k(page, 'pax-next').click();
-    await note(lang, 'form errors');
-    await k(page, 'p0-first').fill('Sara');
-    await k(page, 'p0-last').fill('Alotaibi');
-    await k(page, 'email').fill('sara@example.com');
-    await k(page, 'phone').fill('512345678');
-    await k(page, 'pax-next').click();
-    await note(lang, 'payment');
-    await k(page, 'pay-go').click();
-    await expect(cur(page, '.tv-pass')).toBeVisible();
-    await note(lang, 'boarding pass');
-    await k(page, 'done-trips').click();
-    await note(lang, 'trips');
-    await k(page, 'trip-1').click();
-    await note(lang, 'trip');
-    await k(page, 'trip-checkin').click();
-    await note(lang, 'check-in');
-    await page.keyboard.press('Escape');
-    await k(page, 'trip-cancel').click();
-    await note(lang, 'cancel alert');
-    await page.keyboard.press('Escape');
-    await k(page, 'tab-0').click();
-    await k(page, 'mode-1').click();
-    await k(page, 'search-go').click();
-    await expect(cur(page, '.tv-hcard').first()).toBeVisible();
-    await note(lang, 'hotels');
-    await cur(page, '.tv-hopen').first().click();
-    await k(page, 'room-2').click();
-    await note(lang, 'hotel');
-    await k(page, 'back').click();
-    await k(page, 'tab-2').click();
-    await note(lang, 'saved');
-    await k(page, 'sseg-1').click();
-    await note(lang, 'price alerts');
-    await k(page, 'tab-3').click();
-    await note(lang, 'account');
-    await k(page, 'sign-out').click();
-    await note(lang, 'sign-out alert');
-  }
-  expect(seen.filter((s) => s[2].outside > 0 || s[2].sideways > 1)).toEqual([]);
+for (const shell of [null, 'shell-android', 'shell-unified'])
+  test(`at phone width the open states fit, in both languages${shell ? ': ' + shell : ''}`, async ({ page }) => {
+    test.setTimeout(150000);
+    await open(page, 375, 800);
+    if (shell) await useShell(page, shell);
+    const seen = [];
+    const note = async (lang, what) => seen.push([lang, what, await fits(page)]);
+    for (const lang of ['ar', 'en']) {
+      await page.locator(`[data-preview-lang="${lang}"]`).click();
+      await page.evaluate(() => window.Hawiya.preview.reset('travel'));
+      await note(lang, 'explore');
+      await k(page, 'field-dep').click();
+      await note(lang, 'dates');
+      await page.keyboard.press('Escape');
+      await k(page, 'field-pax').click();
+      await note(lang, 'travellers');
+      await page.keyboard.press('Escape');
+      await k(page, 'field-to').click();
+      await note(lang, 'place');
+      await page.keyboard.press('Escape');
+      await k(page, 'swap').click();
+      await note(lang, 'swapped');
+      await k(page, 'search-go').click();
+      await results(page);
+      await note(lang, 'results');
+      await k(page, 'filters').click();
+      await note(lang, 'filters');
+      await page.keyboard.press('Escape');
+      await cur(page, '.tv-flight').first().click();
+      await note(lang, 'details');
+      await k(page, 'to-seats').click();
+      await note(lang, 'seats');
+      await k(page, 'to-pax').click();
+      await k(page, 'pax-next').click();
+      await note(lang, 'form errors');
+      await k(page, 'p0-first').fill('Sara');
+      await k(page, 'p0-last').fill('Alotaibi');
+      await k(page, 'email').fill('sara@example.com');
+      await k(page, 'phone').fill('512345678');
+      await k(page, 'pax-next').click();
+      await note(lang, 'payment');
+      await k(page, 'pay-go').click();
+      await expect(cur(page, '.tv-pass')).toBeVisible();
+      await note(lang, 'boarding pass');
+      await k(page, 'done-trips').click();
+      await note(lang, 'trips');
+      await k(page, 'trip-1').click();
+      await note(lang, 'trip');
+      await k(page, 'trip-checkin').click();
+      await note(lang, 'check-in');
+      await page.keyboard.press('Escape');
+      await k(page, 'trip-cancel').click();
+      await note(lang, 'cancel alert');
+      await page.keyboard.press('Escape');
+      await k(page, 'tab-0').click();
+      await k(page, 'mode-1').click();
+      await k(page, 'search-go').click();
+      await expect(cur(page, '.tv-hcard').first()).toBeVisible();
+      await note(lang, 'hotels');
+      await cur(page, '.tv-hopen').first().click();
+      await k(page, 'room-2').click();
+      await note(lang, 'hotel');
+      await k(page, 'back').click();
+      await k(page, 'tab-2').click();
+      await note(lang, 'saved');
+      await k(page, 'sseg-1').click();
+      await note(lang, 'price alerts');
+      await k(page, 'tab-3').click();
+      await note(lang, 'account');
+      await k(page, 'sign-out').click();
+      await note(lang, 'sign-out alert');
+    }
+    expect(seen.filter((s) => s[2].outside > 0 || s[2].sideways > 1)).toEqual([]);
+  });
+
+// Add-ons batch 6, part C: the example follows the identity's app shell («شكل تطبيق الجوال»).
+test('on Android: a Material 3 travel app, its top app bar, navigation bar, floating search, sheets, a dialog', async ({
+  page
+}) => {
+  test.setTimeout(60000);
+  const errors = watchErrors(page);
+  await open(page);
+  await useShell(page, 'shell-android');
+  await expect(scene(page, '.dv-phone.dv-droid .md-screen.tv-screen')).toHaveCount(1);
+  await expect(scene(page, '.ios-screen, .ios-tabbar, .ios-nav, .ios-sheet')).toHaveCount(0);
+  await expect(scene(page, '.md-navbar .md-nav-item')).toHaveCount(4);
+  await expect(scene(page, '.md-navbar [aria-current="page"]')).toHaveAttribute('data-k', 'tab-0');
+  // The shell's header is inline: Explore's title in the top app bar, the greeting under it.
+  await expect(cur(page, '.md-topbar h1')).toHaveText(AR.explore.title);
+  await expect(cur(page, '.tv-kicker')).toHaveText(AR.explore.hello.replace('{name}', AR.me.first));
+  // The sheets: the travellers in a half bottom sheet with its handle; a city in a full one.
+  await k(page, 'field-pax').click();
+  await expect(sheetOf(page)).toHaveAttribute('data-kind', 'half');
+  await expect(sheetOf(page).locator('.md-handle')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(sheetOf(page)).toHaveCount(0);
+  expect(await focused(page)).toBe('field-pax');
+  await k(page, 'field-to').click();
+  await expect(sheetOf(page)).toHaveAttribute('data-kind', 'full');
+  await page.keyboard.press('Escape');
+  // The floating key searches: the results with a Material back key and their filters, whose key sits in the sheet.
+  await expect(k(page, 'fab-search')).toHaveClass(/md-fab/);
+  await expect(k(page, 'fab-search')).toHaveAccessibleName(AR.explore.search[0]);
+  await k(page, 'fab-search').click();
+  await results(page);
+  await expect(cur(page, '.md-topbar h1')).toContainText(route(AR, 0, 3));
+  await expect(k(page, 'back')).toHaveClass(/md-icon-btn/);
+  await expect(k(page, 'fab-search')).toHaveCount(0);
+  await k(page, 'filters').click();
+  await expect(sheetOf(page).locator('[data-k="filters-apply"]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await k(page, 'back').click();
+  // Cancelling a trip asks in a Material dialog; it says so in a snackbar.
+  await k(page, 'tab-1').click();
+  await k(page, 'trip-2').click();
+  await k(page, 'trip-cancel').click();
+  const dialog = scene(page, '.md-dialog');
+  await expect(dialog).toHaveAttribute('role', 'alertdialog');
+  await expect(dialog.locator('.md-text-btn')).toHaveCount(2);
+  expect(await focused(page)).toBe('cancel-no');
+  await k(page, 'cancel-yes').click();
+  await expect(dialog).toHaveCount(0);
+  await expect(scene(page, '.md-snackbar')).toContainText(AR.banner.cancel);
+  // Account's switches are Material's.
+  await k(page, 'tab-3').click();
+  await expect(scene(page, '.md-switch .md-switch-thumb').first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('the unified look: the identity’s own shapes in the iPhone, a centered header, card sheets', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await useShell(page, 'shell-unified');
+  await expect(scene(page, '.dv-phone:not(.dv-droid) .md-screen.un-screen')).toHaveCount(1);
+  await k(page, 'tab-1').click();
+  await expect(cur(page, '.md-topbar[data-size="center"] h1')).toHaveText(AR.trips.title);
+  await k(page, 'tab-0').click();
+  await k(page, 'field-pax').click();
+  await expect(sheetOf(page)).toHaveAttribute('data-kind', 'card');
+  expect(errors).toEqual([]);
+});
+
+test('swipe and refresh follow the app shell: a trip’s actions by swipe or «⋯»; a pull or its key brings Trips up to date', async ({
+  page
+}) => {
+  test.setTimeout(60000);
+  const errors = watchErrors(page);
+  await open(page);
+  await k(page, 'tab-1').click();
+  // «⋯» on a flight whose check-in is open: check in, cancel.
+  await k(page, 'trip-1-more').click();
+  await expect(k(page, 'trip-1-more')).toHaveAttribute('aria-expanded', 'true');
+  expect(await focused(page)).toBe('trip-1-act-0');
+  await expect(k(page, 'trip-1-act-0')).toHaveText(AR.trips.swipe[0]);
+  await expect(k(page, 'trip-1-act-1')).toHaveText(AR.trips.swipe[1]);
+  // Check in opens its sheet; Esc gives the focus back to the row's «⋯».
+  await k(page, 'trip-1-act-0').click();
+  await expect(sheetOf(page).locator('h3')).toHaveText(AR.checkin.title);
+  expect(await focused(page)).toBe('ci-who-0');
+  await page.keyboard.press('Escape');
+  await expect(sheetOf(page)).toHaveCount(0);
+  expect(await focused(page)).toBe('trip-1-more');
+  // A hotel stay has no check-in: cancel only. A swipe toward the start shows it too; it asks first, Trips stays.
+  const row = k(page, 'trip-2');
+  const b = await row.boundingBox();
+  const y = b.y + b.height / 2;
+  await page.mouse.move(b.x + 40, y);
+  await page.mouse.down();
+  for (let i = 1; i <= 8; i++) await page.mouse.move(b.x + 40 + i * 25, y);
+  await page.mouse.up();
+  await expect(k(page, 'trip-2-more')).toHaveAttribute('aria-expanded', 'true');
+  await expect(k(page, 'trip-2-act-0')).toHaveText(AR.trips.swipe[1]);
+  await expect(k(page, 'trip-2-act-1')).toHaveCount(0);
+  await k(page, 'trip-2-act-0').click();
+  await expect(scene(page, '.ios-alert h3')).toHaveText(AR.cancel[0]);
+  await k(page, 'cancel-yes').click();
+  await expect(scene(page, '.ios-banner')).toContainText(AR.banner.cancel);
+  await expect(cur(page, '.ios-large')).toHaveText(AR.trips.title);
+  await expect(k(page, 'trip-2')).toHaveCount(0);
+  // A past trip: book it again, Explore's search filled with it.
+  await k(page, 'tseg-1').click();
+  await k(page, 'trip-3-more').click();
+  await expect(k(page, 'trip-3-act-0')).toHaveText(AR.trips.swipe[2]);
+  await k(page, 'trip-3-act-0').click();
+  await expect(k(page, 'tab-0')).toHaveAttribute('aria-current', 'page');
+  // Pulling Trips down (or its «Refresh» key) brings it up to date.
+  await k(page, 'tab-1').click();
+  await k(page, 'tseg-0').click();
+  await k(page, 'trips-refresh').focus();
+  await page.keyboard.press('Enter');
+  await expect(cur(page, '[data-scroll="trips"]')).toHaveAttribute('data-pull', 'busy');
+  await expect(scene(page, '.ios-banner')).toContainText(AR.banner.synced);
+  await expect(cur(page, '[data-scroll="trips"]')).toHaveAttribute('data-pull', 'idle');
+  // «بسيط»: no swipe and no refresh; the trip still opens.
+  await useShell(page, 'shell-simple');
+  await expect(k(page, 'trip-1-more')).toHaveCount(0);
+  await expect(k(page, 'trips-refresh')).toHaveCount(0);
+  await k(page, 'trip-1').click();
+  await expect(cur(page, '.ios-nav-title')).toHaveText(AR.trip.title);
+  expect(errors).toEqual([]);
 });
