@@ -29,10 +29,11 @@
  *                     cls (the page's own class), kicker, title, lead, head (a node in place of the kit's heading) and
  *                     k (the prefix of its keys' data-k, default the kind). Each block's content:
  *                     features { items: [{ title, text, icon (a meaning), media (node) }] }
- *                     testimonials { items: [{ quote, name, role, initial }], at, onMove(i), onPlay(i) }
+ *                     testimonials { items: [{ quote, name, role, initial, extra (node: a rating) }], at, onMove(i),
+ *                       onPlay(i) }
  *                     faq { items: [[question, answer]], open: [bool], onToggle(i) }
  *                     pricing { plans: [{ name, text, monthly, yearly (a month's price when paid yearly), features:
- *                       [text], featured, action (node) }], periods, save, popular, unit, billed: [monthly, yearly],
+ *                       [text], featured, action (node), billed (the plan's own line: text or a node) }], periods, save, popular, unit, billed: [monthly, yearly],
  *                       yearly, onPeriod(i), periodKey (the switch keys' data-k: <periodKey>-0 / -1, default period) }
  *                     stats { items: [{ value, show(v) (the text of a value), label }] } (counters count up the first
  *                       time they come into view; at once under reduced motion and on the review page)
@@ -1049,6 +1050,7 @@
 
   function sayCard(ctx, it) {
     var f = ctx.el('figure', 'hw-say');
+    if (it.extra) f.appendChild(it.extra);
     f.appendChild(ctx.el('blockquote', null, it.quote));
     var who = ctx.el('figcaption', 'hw-who');
     who.appendChild(avatar(ctx, it.initial || initial(it.name)));
@@ -1318,7 +1320,9 @@
       }
       price.appendChild(ctx.el('span', 'hw-price-note', unit));
       plan.appendChild(price);
-      if (v === 'toggle' && p.monthly)
+      // How it is paid: the page's own line for the plan (a node: an amount), or the kit's words with the switch.
+      if (p.billed != null) plan.appendChild(put(ctx.el('span', 'hw-billed'), p.billed));
+      else if (v === 'toggle' && p.monthly)
         plan.appendChild(ctx.el('span', 'hw-billed', (c.billed || [W.billedMonthly, W.billedYearly])[yearly ? 1 : 0]));
       if (v === 'cards' && p.monthly && p.yearly != null && p.yearly !== p.monthly) {
         var note = ctx.el('p', 'hw-price-note');

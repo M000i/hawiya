@@ -775,23 +775,19 @@
     '.pm-stagger > :nth-child(4) { transition-delay: 270ms, 270ms, 0s, 0s; }',
     '@media (prefers-reduced-motion: reduce) { .pm-reveal, .pm-reveal .pm-stagger > * { opacity: 1 !important; transform: none !important; } }',
     // The hero.
-    '.pm-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: var(--space-6); align-items: center; padding-block: var(--space-5) var(--space-6); }',
-    '.pm-copy { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); justify-items: start; }',
-    '.pm[data-enter] .pm-copy > * { animation: pm-rise 0.45s ease-out both; }',
-    '.pm[data-enter] .pm-copy > :nth-child(2) { animation-delay: 60ms; }',
-    '.pm[data-enter] .pm-copy > :nth-child(3) { animation-delay: 120ms; }',
-    '.pm[data-enter] .pm-copy > :nth-child(4) { animation-delay: 180ms; }',
-    '.pm[data-enter] .pm-copy > :nth-child(n + 5) { animation-delay: 240ms; }',
+    '.pm[data-enter] .pm-hero .hw-hero-text > * { animation: pm-rise 0.45s ease-out both; }',
+    '.pm[data-enter] .pm-hero .hw-hero-text > :nth-child(2) { animation-delay: 60ms; }',
+    '.pm[data-enter] .pm-hero .hw-hero-text > :nth-child(3) { animation-delay: 120ms; }',
+    '.pm[data-enter] .pm-hero .hw-hero-text > :nth-child(4) { animation-delay: 180ms; }',
+    '.pm[data-enter] .pm-hero .hw-hero-text > :nth-child(n + 5) { animation-delay: 240ms; }',
     '.pm[data-enter] .pm-art { animation: pm-fade 0.45s ease-out both 0.15s; }',
     '.pm-badge { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); max-inline-size: 100%; padding-block: 3px; padding-inline: 3px var(--space-3); font-size: var(--sc-small); color: var(--color-accent-text); background: color-mix(in srgb, var(--color-background) 70%, transparent); border: 1px solid color-mix(in srgb, var(--color-primary) 30%, var(--color-border)); border-radius: var(--radius-full); }',
     '.pm-badge b { padding-inline: var(--space-2); color: var(--color-on-primary); background: var(--color-primary); border-radius: var(--radius-full); }',
-    '.pm-hero h1 { display: grid; margin: 0; font-family: var(--font-heading); font-size: calc(var(--sc-h1) * 1.3); line-height: 1.22; color: var(--color-on-surface); overflow-wrap: anywhere; }',
+    '.pm-h1 { display: grid; }',
     '.pm-typed { display: block; min-block-size: 1.22em; }',
     '.pm-word { background: linear-gradient(90deg, var(--color-accent-text), color-mix(in srgb, var(--color-accent-text) 45%, var(--color-secondary))); -webkit-background-clip: text; background-clip: text; color: transparent; }',
     '.pm-caret { display: inline-block; inline-size: 3px; block-size: 0.85em; margin-inline-start: 4px; vertical-align: -0.08em; border-radius: 2px; background: var(--color-accent-text); animation: pm-blink 1s steps(1) infinite; }',
     '@media (prefers-reduced-motion: reduce) { .pm-caret { display: none; } }',
-    '.pm-lead { margin: 0; max-inline-size: 34rem; font-size: var(--sc-body); color: var(--color-muted-text); }',
-    '.pm-get { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }',
     '.pm-stores { display: flex; flex-wrap: wrap; gap: var(--space-3); }',
     // The store keys: dark, like the badges of the real stores, but without their marks.
     '.pm-store { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 3.2rem; padding-block: var(--space-2); padding-inline: var(--space-3) var(--space-4); border-radius: var(--radius-md); color: var(--color-neutral-50); background: var(--color-neutral-950); border: 1px solid color-mix(in srgb, var(--color-neutral-50) 22%, transparent); text-align: start; }',
@@ -897,47 +893,11 @@
     '.pm-dot { inline-size: 0.6rem; block-size: 0.6rem; border-radius: var(--radius-full); background: var(--color-border); transition: inline-size 0.2s ease-out, background-color 0.2s; }',
     '.pm-dot[aria-current="true"] { inline-size: 1.6rem; background: var(--color-primary); }',
     // Reviews.
-    '.pm-quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: var(--space-4); }',
-    '.pm-quote { display: grid; gap: var(--space-3); align-content: start; margin: 0; padding: var(--space-5); border-radius: var(--radius-lg); background: var(--color-background); border: 1px solid var(--color-border); box-shadow: var(--shadow-sm); }',
-    '.pm-quote blockquote { margin: 0; line-height: 1.7; overflow-wrap: anywhere; }',
-    '.pm-person { display: flex; align-items: center; gap: var(--space-3); font-size: var(--sc-small); }',
-    '.pm-person > span:last-child { display: grid; }',
-    '.pm-person small { color: var(--color-muted-text); }',
-    '.pm-avatar { display: inline-grid; place-items: center; flex: none; inline-size: 2.4em; block-size: 2.4em; border-radius: var(--radius-full); font-weight: 700; color: var(--color-accent-text); background: color-mix(in srgb, var(--color-primary) 16%, var(--color-background)); }',
     // Prices.
-    '.pm-period { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--space-2) var(--space-3); }',
-    '.pm-seg { display: inline-flex; gap: 2px; padding: 3px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-full); }',
-    '.pm-seg > button { padding-block: var(--space-1); padding-inline: var(--space-4); border-radius: var(--radius-full); color: var(--color-muted-text); font-size: var(--sc-small); transition: background-color 0.15s, color 0.15s; }',
-    '.pm-seg > button[aria-pressed="true"] { color: var(--color-on-surface); background: var(--color-background); font-weight: 700; box-shadow: var(--shadow-sm); }',
-    '.pm-tag { display: inline-flex; align-items: center; gap: var(--space-1); padding-block: 1px; padding-inline: var(--space-2); border-radius: var(--radius-full); font-size: var(--sc-small); font-weight: 700; }',
-    '.pm-tag[data-tone="success"] { color: var(--color-success); background: color-mix(in srgb, var(--color-success) 12%, var(--color-background)); }',
-    '.pm-tag[data-tone="accent"] { color: var(--color-on-primary); background: var(--color-primary); }',
-    '.pm-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: var(--space-4); inline-size: 100%; max-inline-size: 48rem; margin-inline: auto; align-items: stretch; }',
-    '.pm-plan { position: relative; display: grid; grid-template-rows: auto auto auto auto 1fr auto; gap: var(--space-3); padding: var(--space-5); border-radius: var(--radius-lg); background: var(--color-background); border: 1px solid var(--color-border); }',
-    '.pm-plan[data-featured="true"] { border: 2px solid var(--color-primary); box-shadow: var(--shadow-md); background: linear-gradient(180deg, color-mix(in srgb, var(--color-primary) 6%, var(--color-background)), var(--color-background) 45%); }',
-    '.pm-plan-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }',
-    '.pm-plan h3 { margin: 0; font-family: var(--font-heading); font-size: var(--sc-h3); }',
-    '.pm-plan p { margin: 0; color: var(--color-muted-text); font-size: var(--sc-small); }',
-    '.pm-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); }',
-    '.pm-price strong { font-family: var(--font-numerals); font-size: calc(var(--sc-h1) * 1.15); line-height: 1.1; font-variant-numeric: tabular-nums; }',
-    '.pm-price > span, .pm-billed { color: var(--color-muted-text); font-size: var(--sc-small); }',
-    '.pm-price .pm-old { text-decoration: line-through; font-variant-numeric: tabular-nums; }',
-    '.pm-plan ul { display: grid; gap: var(--space-2); align-content: start; margin: 0; padding: 0; list-style: none; font-size: var(--sc-small); }',
-    '.pm-plan li { display: flex; align-items: center; gap: var(--space-2); }',
-    '.pm-plan li .hw-icon { color: var(--color-success); inline-size: 1.1em; block-size: 1.1em; padding: 0; background: none; border: 0; border-radius: 0; }',
     '.pm-plan .hw-btn, .pm-plan .pm-alt { inline-size: 100%; }',
     '.pm-alt { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); padding-block: var(--space-2); padding-inline: var(--space-4); color: var(--color-on-surface); background: var(--color-background); border: 1px solid var(--color-control-border); border-radius: var(--radius-md); font-weight: 700; line-height: 1.3; text-align: center; transition: background-color 0.15s; }',
     '.pm-alt:hover { background: var(--color-surface); }',
     // Questions.
-    '.pm-faq { display: grid; gap: var(--space-2); inline-size: 100%; max-inline-size: 44rem; margin-inline: auto; }',
-    '.pm-q { display: grid; background: var(--color-background); border: 1px solid var(--color-border); border-radius: var(--radius-md); transition: background-color 0.2s, box-shadow 0.2s; }',
-    '.pm-q[data-open="true"] { background: var(--color-surface); box-shadow: var(--shadow-sm); }',
-    '.pm-q h3 { margin: 0; font-size: inherit; }',
-    '.pm-q-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); inline-size: 100%; padding-block: var(--space-3); padding-inline: var(--space-4); font-weight: 700; text-align: start; border-radius: inherit; }',
-    '.pm-q-head:hover { color: var(--color-accent-text); }',
-    '.pm-q-head .hw-icon { color: var(--color-accent-text); padding: 0; background: none; border: 0; border-radius: 0; transition: transform 0.2s ease-out; }',
-    '.pm-q[data-open="true"] .pm-q-head .hw-icon { transform: rotate(45deg); }',
-    '.pm-q p { margin: 0; padding-inline: var(--space-4); padding-block-end: var(--space-3); color: var(--color-muted-text); font-size: var(--sc-small); animation: pm-rise 0.25s ease-out; }',
     // The closing call and the «send me the link» field.
     '.pm-final { position: relative; overflow: hidden; display: grid; gap: var(--space-4); justify-items: center; padding-block: var(--space-7); padding-inline: var(--space-5); text-align: center; color: var(--color-on-primary); border-radius: var(--radius-lg); background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); }',
     '.pm-final::before, .pm-final::after { content: ""; position: absolute; border-radius: 50%; background: color-mix(in srgb, var(--color-on-primary) 10%, transparent); pointer-events: none; }',
@@ -1094,8 +1054,8 @@
 
     // Wide previews first; then what changes as the window narrows.
     '@container (max-width: 52rem) { .pm-about { grid-column: 1 / -1; } }',
-    '@container (max-width: 44rem) { .pm-hero, .pm-feat { grid-template-columns: minmax(0, 1fr); } .pm-hero { padding-block-start: var(--space-3); } .pm-qr { display: none; } .pm-steps { grid-template-columns: minmax(0, 1fr); } .pm-reel { grid-template-columns: minmax(0, 1fr); } .pm-slide--side { display: none; } .pm-tab:not([aria-selected="true"]) .pm-tab-text { display: none; } .pm-get-box { grid-template-columns: minmax(0, 1fr); } .pm-get-box .pm-code, .pm-wide { display: none; } .pm-narrow { display: block; } .pm-main { gap: var(--space-7); } }',
-    '@container (max-width: 34rem) { .hw-header-actions .hw-btn { display: none; } .pm-main { padding-inline: var(--space-3); gap: var(--space-6); } .pm-hero h1 { font-size: var(--sc-h1); } .pm-art .dv-phone { zoom: 0.5; } .pm-panel .dv-phone, .pm-slide--main .dv-phone { zoom: 0.48; } .pm-stats, .pm-plan, .pm-quote, .pm-final { padding-inline: var(--space-3); } .pm-stats strong, .pm-price strong { font-size: var(--sc-h2); } .pm-chip { max-inline-size: 44%; padding-inline: var(--space-1) var(--space-2); font-size: 0.75rem; } .pm-chip--a { inset-block-start: 3%; } .pm-chip--b { inset-block-end: 5%; } .pm-chip-icon { inline-size: 1.5rem; block-size: 1.5rem; } .pm-overlay { padding: var(--space-2); } .pm-dialog-body { padding: var(--space-3); } .pm-send { padding: var(--space-3); } }'
+    '@container (max-width: 44rem) { .pm-feat { grid-template-columns: minmax(0, 1fr); } .pm-qr { display: none; } .pm-steps { grid-template-columns: minmax(0, 1fr); } .pm-reel { grid-template-columns: minmax(0, 1fr); } .pm-slide--side { display: none; } .pm-tab:not([aria-selected="true"]) .pm-tab-text { display: none; } .pm-get-box { grid-template-columns: minmax(0, 1fr); } .pm-get-box .pm-code, .pm-wide { display: none; } .pm-narrow { display: block; } .pm-main { gap: var(--space-7); } }',
+    '@container (max-width: 34rem) { .hw-header-actions .hw-btn { display: none; } .pm-main { padding-inline: var(--space-3); gap: var(--space-6); } .pm-art .dv-phone { zoom: 0.5; } .pm-panel .dv-phone, .pm-slide--main .dv-phone { zoom: 0.48; } .pm-stats, .pm-plan, .pm-quote, .pm-final { padding-inline: var(--space-3); } .pm-stats strong, .pm-price strong { font-size: var(--sc-h2); } .pm-chip { max-inline-size: 44%; padding-inline: var(--space-1) var(--space-2); font-size: 0.75rem; } .pm-chip--a { inset-block-start: 3%; } .pm-chip--b { inset-block-end: 5%; } .pm-chip-icon { inline-size: 1.5rem; block-size: 1.5rem; } .pm-overlay { padding: var(--space-2); } .pm-dialog-body { padding: var(--space-3); } .pm-send { padding: var(--space-3); } }'
   ].join('\n');
 
   /* ---------------------------------------------------------------- the page */
@@ -1631,13 +1591,12 @@
 
     /* ------------------------------------------------------------ the hero */
 
-    var hero = el('section', 'pm-hero');
-    var copy = el('div', 'pm-copy');
+    // The first screen in the identity's layout (ctx.hero): the page's typed headline, store keys, code to scan,
+    // rating and floating phone.
     var badge = el('span', 'pm-badge');
     badge.appendChild(el('b', null, T.badge[0]));
     badge.appendChild(el('span', null, T.badge[1]));
-    copy.appendChild(badge);
-    var h1 = el('h1');
+    var h1 = el('span', 'pm-h1');
     h1.appendChild(el('span', null, T.title));
     var typed = el('span', 'pm-typed');
     typed.setAttribute('aria-hidden', 'true');
@@ -1651,7 +1610,6 @@
     typed.appendChild(el('span', 'pm-caret'));
     h1.appendChild(typed);
     h1.appendChild(el('span', 'pm-hide', ' ' + T.words[0]));
-    copy.appendChild(h1);
     if (live) {
       typer.node = word;
       typer.words = T.words;
@@ -1660,17 +1618,12 @@
         typer.timer = 0;
       } else if (!typer.timer) typer.timer = setTimeout(typeStep, 700);
     }
-    copy.appendChild(el('p', 'pm-lead', T.lead));
-    var get = el('div', 'pm-get');
-    get.appendChild(stores('store'));
     var qrBox = el('div', 'pm-qr');
     qrBox.appendChild(code());
     var qt = el('span');
     qt.appendChild(el('strong', null, T.qr[0]));
     qt.appendChild(el('small', null, T.qr[1]));
     qrBox.appendChild(qt);
-    get.appendChild(qrBox);
-    copy.appendChild(get);
     var proof = el('div', 'pm-proof');
     var rate = el('span');
     rate.appendChild(
@@ -1691,8 +1644,6 @@
     });
     how.appendChild(el('span', null, T.howLink));
     proof.appendChild(how);
-    copy.appendChild(proof);
-    hero.appendChild(copy);
 
     var art = el('div', 'pm-art');
     var float = steady(el('div', 'pm-float'), 6000);
@@ -1712,8 +1663,20 @@
       chip.appendChild(ct);
       art.appendChild(chip);
     });
-    hero.appendChild(art);
-    main.appendChild(hero);
+    main.appendChild(
+      ctx.hero({
+        cls: 'pm-hero',
+        kicker: badge,
+        title: h1,
+        lead: T.lead,
+        // The two store keys are one choice (their own rating and «how it works» line follow them).
+        actions: [stores('store')],
+        media: art,
+        extra: [qrBox, proof],
+        form: { button: T.download },
+        video: { label: T.howLink }
+      })
+    );
 
     /* ------------------------------------------------------------ numbers and the press strip */
 
@@ -1939,117 +1902,89 @@
 
     /* ------------------------------------------------------------ reviews */
 
+    // Reviews, prices and questions are the identity's ready sections (ctx.section), with the page's own words; an
+    // anchor keeps the header's links landing a little above them.
+    function anchored(node, name) {
+      var a = el('span', 'pm-anchor');
+      a.setAttribute('data-anchor', name);
+      node.appendChild(a);
+      return node;
+    }
     var Q = T.quotes;
-    var quotes = section('quotes');
-    quotes.appendChild(head(Q.kicker, Q.title));
-    var qs = el('div', 'pm-quotes pm-stagger');
-    Q.items.forEach(function (q) {
-      var fig = el('figure', 'pm-quote pm-lift');
-      fig.appendChild(stars(q[4], fill(T.rating.label, { n: ctx.num(q[4]), max: ctx.num(T.rating.max) })));
-      fig.appendChild(el('blockquote', null, q[0]));
-      var who = el('figcaption', 'pm-person');
-      who.appendChild(el('span', 'pm-avatar', q[3]));
-      var wt = el('span');
-      wt.appendChild(el('strong', null, q[1]));
-      wt.appendChild(el('small', null, q[2]));
-      who.appendChild(wt);
-      fig.appendChild(who);
-      qs.appendChild(fig);
-    });
-    quotes.appendChild(qs);
-    main.appendChild(quotes);
-
-    /* ------------------------------------------------------------ prices */
+    main.appendChild(
+      ctx.section('testimonials', {
+        id: 'quotes',
+        k: 'review',
+        kicker: Q.kicker,
+        title: Q.title,
+        items: Q.items.map(function (q) {
+          return {
+            quote: q[0],
+            name: q[1],
+            role: q[2],
+            initial: q[3],
+            extra: stars(q[4], fill(T.rating.label, { n: ctx.num(q[4]), max: ctx.num(T.rating.max) }))
+          };
+        }),
+        onPlay: function () {
+          ctx.reveal('[data-anchor="screens"]');
+        }
+      })
+    );
 
     var P = T.pricing;
-    var pricing = section('pricing', true);
-    pricing.appendChild(head(P.kicker, P.title));
-    var period = el('div', 'pm-period');
-    var seg = el('div', 'pm-seg');
-    seg.setAttribute('role', 'group');
-    seg.setAttribute('aria-label', P.label);
-    P.periods.forEach(function (p, i) {
-      var s = b(null, p, 'period-' + i, function () {
-        ctx.set({ yearly: i === 1 });
-      });
-      s.setAttribute('aria-pressed', String(S.yearly === (i === 1)));
-      seg.appendChild(s);
-    });
-    period.appendChild(seg);
-    var save = el('span', 'pm-tag', fill(P.save, { n: pct(P.saving) }));
-    save.setAttribute('data-tone', 'success');
-    period.appendChild(save);
-    pricing.appendChild(period);
-    var plans = el('div', 'pm-plans pm-stagger');
-    P.plans.forEach(function (p, n) {
-      var plan = el('div', 'pm-plan pm-lift');
-      plan.setAttribute('data-plan', String(n));
-      if (p[5]) plan.setAttribute('data-featured', 'true');
-      var ph = el('div', 'pm-plan-head');
-      ph.appendChild(el('h3', null, p[0]));
-      if (p[5]) {
-        var pop = el('span', 'pm-tag', P.popular);
-        pop.setAttribute('data-tone', 'accent');
-        ph.appendChild(pop);
-      }
-      plan.appendChild(ph);
-      plan.appendChild(el('p', null, p[2]));
-      var pr = el('div', 'pm-price');
-      var monthly = S.yearly ? Math.round(p[1] * (1 - P.saving)) : p[1];
-      var now = el('strong');
-      now.appendChild(ctx.money(monthly));
-      pr.appendChild(now);
-      if (S.yearly && p[1]) pr.appendChild(el('span', 'pm-old', ctx.num(p[1])));
-      pr.appendChild(el('span', null, P.unit));
-      plan.appendChild(pr);
-      var billed = el('span', 'pm-billed');
-      billed.append(!p[1] ? P.free : S.yearly ? ctx.rich(P.yearly, { n: ctx.money(monthly * 12) }) : P.monthly);
-      plan.appendChild(billed);
-      var ul = el('ul');
-      p[3].forEach(function (f) {
-        var li = el('li');
-        li.appendChild(ctx.icon('check'));
-        li.appendChild(el('span', null, f));
-        ul.appendChild(li);
-      });
-      plan.appendChild(ul);
-      var label = fill(p[4], { n: ctx.num(P.trial) });
-      plan.appendChild(p[5] ? recipe(label, 'plan-' + n, getApp) : b('pm-alt', label, 'plan-' + n, getApp));
-      plans.appendChild(plan);
-    });
-    pricing.appendChild(plans);
-    main.appendChild(pricing);
+    main.appendChild(
+      anchored(
+        ctx.section('pricing', {
+          id: 'pricing',
+          kicker: P.kicker,
+          title: P.title,
+          periods: P.periods,
+          periodLabel: P.label,
+          save: fill(P.save, { n: pct(P.saving) }),
+          popular: P.popular,
+          unit: P.unit,
+          yearly: S.yearly,
+          onPeriod: function (i) {
+            ctx.set({ yearly: i === 1 });
+          },
+          plans: P.plans.map(function (p, n) {
+            var yearly = Math.round(p[1] * (1 - P.saving));
+            var label = fill(p[4], { n: ctx.num(P.trial) });
+            return {
+              name: p[0],
+              text: p[2],
+              monthly: p[1],
+              yearly: yearly,
+              features: p[3],
+              featured: p[5],
+              // What is paid, as the page says it: free, monthly, or the year's amount in the identity's currency.
+              billed: !p[1] ? P.free : S.yearly ? ctx.rich(P.yearly, { n: ctx.money(yearly * 12) }) : P.monthly,
+              action: p[5] ? recipe(label, 'plan-' + n, getApp) : b('pm-alt', label, 'plan-' + n, getApp)
+            };
+          })
+        }),
+        'pricing'
+      )
+    );
 
-    /* ------------------------------------------------------------ questions */
-
-    var faq = section('faq', true);
-    faq.appendChild(head('', T.faq.title));
-    var list = el('div', 'pm-faq');
-    T.faq.items.forEach(function (item, i) {
-      var open = !!S.faq[i];
-      var box = el('div', 'pm-q');
-      box.setAttribute('data-open', String(open));
-      var h = el('h3');
-      var k = b('pm-q-head', null, 'faq-' + i, function () {
-        ctx.set(function (s) {
-          s.faq = s.faq.slice();
-          s.faq[i] = !s.faq[i];
-        });
-      });
-      k.setAttribute('aria-expanded', String(open));
-      k.setAttribute('aria-controls', 'pm-faq-' + i);
-      k.appendChild(el('span', null, item[0]));
-      k.appendChild(ctx.icon('plus'));
-      h.appendChild(k);
-      box.appendChild(h);
-      var a = el('p', null, item[1]);
-      a.id = 'pm-faq-' + i;
-      a.hidden = !open;
-      box.appendChild(a);
-      list.appendChild(box);
-    });
-    faq.appendChild(list);
-    main.appendChild(faq);
+    main.appendChild(
+      anchored(
+        ctx.section('faq', {
+          id: 'faq',
+          title: T.faq.title,
+          items: T.faq.items,
+          open: S.faq,
+          onToggle: function (i) {
+            ctx.set(function (s) {
+              s.faq = s.faq.slice();
+              s.faq[i] = !s.faq[i];
+            });
+          }
+        }),
+        'faq'
+      )
+    );
 
     /* ------------------------------------------------------------ the closing call */
 

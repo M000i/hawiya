@@ -134,15 +134,17 @@ test('with motion: numbers count up and sections rise when they come into view; 
   const percent = new Intl.NumberFormat('ar-u-nu-' + id, { style: 'percent' }).format(0.32);
   const last = page.locator('#preview .pm-stats strong').nth(3);
   await expect(last).not.toHaveText(percent);
-  const pricing = page.locator('#preview [data-reveal="pricing"]');
-  await expect(pricing).not.toHaveAttribute('data-shown', 'true');
+  // The prices are the identity's ready section: they come into view as its reveal says (fade, by default).
+  const pricing = page.locator('#preview .hw-sec[data-section="pricing"]');
+  await expect(pricing).toHaveAttribute('data-reveal', 'fade');
+  await expect(pricing).not.toHaveAttribute('data-in', '');
   await scrollTo(page, '.pm-stats');
   await expect(last).toHaveText(percent, { timeout: 4000 });
-  await scrollTo(page, '[data-reveal="pricing"]');
-  await expect(pricing).toHaveAttribute('data-shown', 'true');
+  await scrollTo(page, '.hw-sec[data-section="pricing"]');
+  await expect(pricing).toHaveAttribute('data-in', '');
   // Shown once: a new drawing (the price switch) keeps it shown and the numbers counted.
   await k(page, 'period-0').click();
-  await expect(pricing).toHaveAttribute('data-shown', 'true');
+  await expect(pricing).toHaveCSS('opacity', '1');
   await expect(last).toHaveText(percent);
 
   const playing = () =>
@@ -237,26 +239,26 @@ test('the screens carousel moves by its keys, its dots and the arrow keys, and w
 
 test('the price switch changes the prices; questions open and close', async ({ page }) => {
   await open(page);
-  const plus = page.locator('#preview .pm-plan[data-plan="1"]');
-  await expect(plus.locator('.pm-price strong')).toHaveText('15');
+  const plus = page.locator('#preview .hw-plan[data-plan="1"]');
+  await expect(plus.locator('.hw-price strong')).toHaveText('15');
   // The prices in the identity's currency: the riyal sign beside the amount.
   await expect(plus).toContainText('المجموع السنوي 180');
-  await expect(plus.locator('.pm-price strong svg.hw-riyal')).toHaveAttribute('aria-label', 'ريال سعودي');
-  await expect(plus.locator('.pm-billed svg.hw-riyal')).toHaveCount(1);
+  await expect(plus.locator('.hw-price strong svg.hw-riyal')).toHaveAttribute('aria-label', 'ريال سعودي');
+  await expect(plus.locator('.hw-billed svg.hw-riyal')).toHaveCount(1);
   await k(page, 'period-0').click();
   await expect(k(page, 'period-0')).toHaveAttribute('aria-pressed', 'true');
-  await expect(plus.locator('.pm-price strong')).toHaveText('20');
+  await expect(plus.locator('.hw-price strong')).toHaveText('20');
   await expect(plus).toContainText(ar.pricing.monthly);
-  await expect(plus.locator('.pm-old')).toHaveCount(0);
-  await expect(page.locator('#preview .pm-plan[data-plan="0"]')).toContainText(ar.pricing.free);
+  await expect(plus.locator('.hw-price-old')).toHaveCount(0);
+  await expect(page.locator('#preview .hw-plan[data-plan="0"]')).toContainText(ar.pricing.free);
 
   await expect(k(page, 'faq-0')).toHaveAttribute('aria-expanded', 'true');
   await k(page, 'faq-1').click();
   await expect(k(page, 'faq-1')).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator('#preview #pm-faq-1')).toHaveText(ar.faq.items[1][1]);
+  await expect(page.locator('#preview #hw-faq-1')).toHaveText(ar.faq.items[1][1]);
   await k(page, 'faq-0').click();
   await expect(k(page, 'faq-0')).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.locator('#preview #pm-faq-0')).toBeHidden();
+  await expect(page.locator('#preview #hw-faq-0')).toBeHidden();
 });
 
 test('«send me the link» says what is wrong, sends to a mobile number (Arabic digits too) or an email', async ({
@@ -404,6 +406,45 @@ test('a phone: the links fold into a drawer; the drawer, the dialog and every st
     expect([lang, 'opened', await fits(page)]).toEqual([lang, 'opened', 0]);
     await k(page, 'lang').click();
     await page.evaluate(() => window.Hawiya.preview.reset('promo'));
+  }
+  expect(errors).toEqual([]);
+});
+
+// Sets one element's choice as the gallery does (the identity is rebuilt and the example drawn again).
+const choose = (page, element, selection) =>
+  page.evaluate(([e, s]) => window.Hawiya.state.change((c) => (c.selections[e] = s), [e]), [element, selection]);
+
+test('the first screen follows the identity’s layout with the page’s own headline, stores and phone; it fits a phone', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  for (const t of [
+    'hero-split',
+    'hero-centered',
+    'hero-overlay',
+    'hero-product',
+    'hero-type',
+    'hero-video',
+    'hero-form'
+  ]) {
+    await choose(page, 'hero', { template: t });
+    await expect(page.locator('#preview .pm-hero')).toHaveAttribute('data-layout', t.replace('hero-', ''));
+    await expect(page.locator('#preview .pm-hero h1')).toContainText(ar.title);
+    await expect(k(page, 'store-0')).toBeVisible();
+  }
+  // The prices and questions take the identity's variants, with the page's own billing line.
+  await choose(page, 'sections', { template: 'sections-elegant' });
+  await expect(page.locator('#preview .hw-sec[data-section="pricing"]')).toHaveAttribute('data-variant', 'cards');
+  await expect(page.locator('#preview .hw-plan[data-plan="0"]')).toContainText(ar.pricing.free);
+  await expect(page.locator('#preview .hw-faq-cols dt')).toHaveCount(ar.faq.items.length);
+  await page.setViewportSize({ width: 375, height: 800 });
+  for (const lang of ['ar', 'en']) {
+    await page.locator(`[data-preview-lang="${lang}"]`).click();
+    for (const t of ['hero-split', 'hero-overlay', 'hero-video', 'hero-form']) {
+      await choose(page, 'hero', { template: t });
+      expect([lang, t, await fits(page)]).toEqual([lang, t, 0]);
+    }
   }
   expect(errors).toEqual([]);
 });
