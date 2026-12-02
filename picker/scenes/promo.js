@@ -5,7 +5,7 @@
  * it the device frames' styles, and ctx.phone draws each phone; the frame stays on a narrow preview too).
  *
  * The page sells a budgeting and saving app named after the identity. Everything on it works:
- *   - a header that stays at the top and turns solid with a shadow once the window scrolls; its links scroll the
+ *   - the identity's header (ctx.header: sticky, or turning solid once the window scrolls, as its template says); its links scroll the
  *     window to their sections and mark the one being read (also while the visitor scrolls); a menu key opens them in
  *     a side drawer on a narrow preview; «Get the app» opens a download dialog (a code to scan and the two stores);
  *   - the hero: a headline whose last words are typed and rotate, the store keys (drawn here, no brand marks), the
@@ -750,21 +750,12 @@
     '.pm-glyph svg { inline-size: 100%; block-size: 100%; }',
     '.pm-plain .hw-icon, .pa .hw-icon, .pm-tab-icon .hw-icon, .pm-round .hw-icon, .pm-chip .hw-icon { padding: 0; background: none; border: 0; border-radius: 0; }',
     '.pm-hide { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }',
-    // The header that stays at the top, clear over the hero and solid once the window scrolls.
-    '.pm-top { position: sticky; inset-block-start: 0; z-index: 10; padding-block: var(--space-3); padding-inline: var(--space-5); border-block-end: 1px solid transparent; transition: background-color 0.25s ease-out, box-shadow 0.25s ease-out, border-color 0.25s ease-out; }',
-    '.pm-top[data-solid="true"] { background: color-mix(in srgb, var(--color-background) 94%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: var(--shadow-md); border-block-end-color: var(--color-border); }',
-    '.pm-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); }',
+    // The header (and its phone menu) and the footer are the identity's (ctx.header, ctx.footer): the scene styles only
+    // its brand, its keys and its own footer parts in them.
     '.pm-brand { display: inline-flex; align-items: center; gap: var(--space-2); min-inline-size: 0; font-family: var(--font-heading); font-weight: 700; font-size: var(--sc-h3); color: var(--color-on-surface); }',
     '.pm-brand > span:last-child { overflow-wrap: anywhere; }',
     '.pm-mark { position: relative; display: grid; place-items: center; flex: none; inline-size: 1.9rem; block-size: 1.9rem; border-radius: var(--radius-md); color: var(--color-on-primary); background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); box-shadow: var(--shadow-sm); }',
     '.pm-mark .pm-glyph { inline-size: 1.1rem; block-size: 1.1rem; }',
-    '.pm-links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }',
-    '.pm-link-key { padding-block: var(--space-1); padding-inline: var(--space-3); border-radius: var(--radius-full); color: var(--color-muted-text); font-size: var(--sc-small); transition: color 0.15s, background-color 0.15s; }',
-    '.pm-link-key:hover { color: var(--color-on-surface); background: color-mix(in srgb, var(--color-on-surface) 6%, transparent); }',
-    '.pm-link-key[aria-current="true"] { color: var(--color-accent-text); font-weight: 700; background: color-mix(in srgb, var(--color-primary) 11%, transparent); }',
-    '.pm-end { display: flex; align-items: center; gap: var(--space-2); margin-inline-start: auto; }',
-    '.pm-menu { display: none; place-items: center; inline-size: 2.5rem; block-size: 2.5rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-background); }',
-    '.pm-menu:hover { background: var(--color-surface); }',
     '.pm-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); padding-block: var(--space-3) var(--space-6); padding-inline: var(--space-5); }',
     '.pm-section { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }',
     '.pm-anchor { position: absolute; inset-block-start: -5rem; }',
@@ -974,14 +965,8 @@
     '.pm-spinner { inline-size: 1em; block-size: 1em; border: 2px solid var(--color-border); border-block-start-color: var(--color-primary); border-radius: 50%; animation: pm-spin 0.8s linear infinite; }',
     '.pm-done { display: grid; gap: var(--space-2); justify-items: start; animation: pm-rise 0.3s ease-out; }',
     // The footer.
-    '.pm-foot { display: grid; gap: var(--space-5); grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); padding-block-start: var(--space-6); border-block-start: 1px solid var(--color-border); font-size: var(--sc-small); }',
-    '.pm-foot p { margin: 0; color: var(--color-muted-text); }',
-    '.pm-foot ul { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; color: var(--color-muted-text); }',
-    '.pm-foot ul button:hover { color: var(--color-accent-text); text-decoration: underline; }',
-    '.pm-foot strong { display: block; margin-block-end: var(--space-2); }',
     '.pm-about { display: grid; gap: var(--space-3); align-content: start; }',
     '.pm-socials { display: flex; flex-wrap: wrap; gap: var(--space-2); }',
-    '.pm-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); padding-block-start: var(--space-4); border-block-start: 1px solid var(--color-border); font-size: var(--sc-small); color: var(--color-muted-text); }',
     '.pm-tools { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }',
     '.pm-pill { display: inline-flex; align-items: center; gap: var(--space-1); padding-block: 3px; padding-inline: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-full); }',
     '.pm-pill:hover { color: var(--color-on-surface); background: var(--color-surface); }',
@@ -1005,14 +990,6 @@
     '.pm-get-box { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-4); align-items: center; }',
     '.pm-get-box .pm-code { inline-size: 8rem; block-size: 8rem; }',
     '.pm-get-box .pm-stores { display: grid; }',
-    '.pm-overlay[data-kind="drawer"] { place-items: stretch start; padding: 0; }',
-    '.pm-drawer { display: grid; grid-auto-rows: max-content; align-content: start; gap: var(--space-1); inline-size: min(18rem, 86%); block-size: 100%; padding: var(--space-3); overflow-y: auto; background: var(--color-background); box-shadow: var(--shadow-lg); animation: pm-in-ltr 0.25s ease-out; }',
-    '.scene[dir="rtl"] .pm-drawer { animation-name: pm-in-rtl; }',
-    '.pm-drawer .pm-dialog-head { padding-inline: var(--space-1); margin-block-end: var(--space-2); border: 0; }',
-    '.pm-drawer > button:not(.hw-btn) { padding-block: var(--space-2); padding-inline: var(--space-3); border-radius: var(--radius-md); font-weight: 700; text-align: start; }',
-    '.pm-drawer > button:not(.hw-btn):hover, .pm-drawer > button[aria-current="true"] { background: var(--color-surface); }',
-    '.pm-drawer > button[aria-current="true"] { color: var(--color-accent-text); }',
-    '.pm-drawer .hw-btn { margin-block-start: var(--space-3); }',
     '.pm-bottom { display: grid; align-content: end; justify-items: center; padding: var(--space-3); pointer-events: none; }',
     '.pm-toast { display: flex; align-items: center; gap: var(--space-2); max-inline-size: 100%; padding-block: var(--space-2); padding-inline: var(--space-3); color: var(--color-background); background: var(--color-on-surface); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); font-size: var(--sc-small); pointer-events: auto; animation: pm-rise 0.25s ease-out; }',
     '.pm-toast .hw-icon { padding: 0; background: none; border: 0; border-radius: 0; }',
@@ -1116,9 +1093,9 @@
     '.pa-share > span:nth-child(2) { font-family: var(--font-numerals); color: var(--color-muted-text); }',
 
     // Wide previews first; then what changes as the window narrows.
-    '@container (max-width: 52rem) { .pm-links { display: none; } .pm-menu { display: inline-grid; } .pm-foot { grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); } .pm-about { grid-column: 1 / -1; } }',
+    '@container (max-width: 52rem) { .pm-about { grid-column: 1 / -1; } }',
     '@container (max-width: 44rem) { .pm-hero, .pm-feat { grid-template-columns: minmax(0, 1fr); } .pm-hero { padding-block-start: var(--space-3); } .pm-qr { display: none; } .pm-steps { grid-template-columns: minmax(0, 1fr); } .pm-reel { grid-template-columns: minmax(0, 1fr); } .pm-slide--side { display: none; } .pm-tab:not([aria-selected="true"]) .pm-tab-text { display: none; } .pm-get-box { grid-template-columns: minmax(0, 1fr); } .pm-get-box .pm-code, .pm-wide { display: none; } .pm-narrow { display: block; } .pm-main { gap: var(--space-7); } }',
-    '@container (max-width: 34rem) { .pm-top { padding-inline: var(--space-3); } .pm-end .hw-btn { display: none; } .pm-main { padding-inline: var(--space-3); gap: var(--space-6); } .pm-hero h1 { font-size: var(--sc-h1); } .pm-art .dv-phone { zoom: 0.5; } .pm-panel .dv-phone, .pm-slide--main .dv-phone { zoom: 0.48; } .pm-stats, .pm-plan, .pm-quote, .pm-final { padding-inline: var(--space-3); } .pm-stats strong, .pm-price strong { font-size: var(--sc-h2); } .pm-chip { max-inline-size: 44%; padding-inline: var(--space-1) var(--space-2); font-size: 0.75rem; } .pm-chip--a { inset-block-start: 3%; } .pm-chip--b { inset-block-end: 5%; } .pm-chip-icon { inline-size: 1.5rem; block-size: 1.5rem; } .pm-overlay { padding: var(--space-2); } .pm-dialog-body { padding: var(--space-3); } .pm-send { padding: var(--space-3); } }'
+    '@container (max-width: 34rem) { .hw-header-actions .hw-btn { display: none; } .pm-main { padding-inline: var(--space-3); gap: var(--space-6); } .pm-hero h1 { font-size: var(--sc-h1); } .pm-art .dv-phone { zoom: 0.5; } .pm-panel .dv-phone, .pm-slide--main .dv-phone { zoom: 0.48; } .pm-stats, .pm-plan, .pm-quote, .pm-final { padding-inline: var(--space-3); } .pm-stats strong, .pm-price strong { font-size: var(--sc-h2); } .pm-chip { max-inline-size: 44%; padding-inline: var(--space-1) var(--space-2); font-size: 0.75rem; } .pm-chip--a { inset-block-start: 3%; } .pm-chip--b { inset-block-end: 5%; } .pm-chip-icon { inline-size: 1.5rem; block-size: 1.5rem; } .pm-overlay { padding: var(--space-2); } .pm-dialog-body { padding: var(--space-3); } .pm-send { padding: var(--space-3); } }'
   ].join('\n');
 
   /* ---------------------------------------------------------------- the page */
@@ -1321,7 +1298,7 @@
       return reveal(s, name);
     }
     function brand(k) {
-      var n = b('pm-brand', null, k, toTop);
+      var n = k ? b('pm-brand', null, k, toTop) : el('span', 'pm-brand');
       var m = el('span', 'pm-mark');
       m.appendChild(glyph('wallet'));
       n.appendChild(m);
@@ -1608,32 +1585,46 @@
 
     /* ------------------------------------------------------------ the header */
 
-    var top = el('header', 'pm-top');
-    top.setAttribute('data-solid', String(live && run.solid));
-    var bar = el('div', 'pm-bar');
-    bar.appendChild(brand('brand'));
-    var links = el('nav', 'pm-links');
-    links.setAttribute('aria-label', T.menu[0]);
-    T.nav.forEach(function (label, i) {
-      var a = b('pm-link-key', label, 'nav-' + i, function (ev) {
-        goTo(i, ev);
-      });
-      a.setAttribute('data-nav', String(i));
-      if (S.nav === i) a.setAttribute('aria-current', 'true');
-      links.appendChild(a);
+    // The header, in the identity's header and menu: its links scroll to their sections and mark the one being read;
+    // on a narrow window they fold into the menu key, which opens them as the identity's phone menu.
+    var top = ctx.header({
+      brand: brand(),
+      onBrand: toTop,
+      label: T.menu[0],
+      links: T.nav.map(function (label, i) {
+        return {
+          id: i,
+          label: label,
+          current: S.nav === i ? 'true' : false,
+          onClick: function (ev) {
+            goTo(i, ev);
+          }
+        };
+      }),
+      actions: [recipe(T.download, 'get', getApp)],
+      menu: {
+        open: !!(S.drawer && live),
+        label: T.menu,
+        onOpen: function (ev) {
+          opening(ev, function (s) {
+            s.drawer = true;
+          });
+        },
+        onClose: function (ev) {
+          closing(rootOf(ev));
+        },
+        extra: S.drawer && live ? [recipe(T.download, 'drawer-get', getApp)] : []
+      }
     });
-    bar.appendChild(links);
-    var end = el('div', 'pm-end');
-    end.appendChild(recipe(T.download, 'get', getApp));
-    var menu = iconKey('pm-menu pm-plain', ctx.icon('menu'), T.menu[0], 'menu', function (ev) {
-      opening(ev, function (s) {
-        s.drawer = true;
-      });
-    });
-    menu.setAttribute('aria-expanded', String(!!S.drawer));
-    end.appendChild(menu);
-    bar.appendChild(end);
-    top.appendChild(bar);
+    // The links that follow the section being read (the header's and the open menu's).
+    Array.prototype.forEach.call(
+      [top].concat(Array.prototype.slice.call(ctx.layer.querySelectorAll('.hw-drawer'))),
+      function (box) {
+        Array.prototype.forEach.call(box.querySelectorAll('.hw-nav-link'), function (n, i) {
+          n.setAttribute('data-nav', String(i));
+        });
+      }
+    );
     page.appendChild(top);
 
     var main = el('div', 'pm-main');
@@ -2184,10 +2175,6 @@
     /* ------------------------------------------------------------ the footer */
 
     var Fo = T.footer;
-    var foot = el('div', 'pm-foot');
-    var about = el('div', 'pm-about');
-    about.appendChild(brand('foot-brand'));
-    about.appendChild(el('p', null, Fo.about));
     var socials = el('div', 'pm-socials');
     socials.setAttribute('role', 'group');
     socials.setAttribute('aria-label', Fo.follow);
@@ -2198,29 +2185,6 @@
         })
       );
     });
-    about.appendChild(socials);
-    foot.appendChild(about);
-    Fo.columns.forEach(function (col, ci) {
-      var box = el('div');
-      box.appendChild(el('strong', null, col[0]));
-      var ul = el('ul');
-      col[1].forEach(function (x, xi) {
-        var li = el('li');
-        li.appendChild(
-          b(null, x, 'foot-' + ci + '-' + xi, function (ev) {
-            if (ci !== 0) return;
-            if (xi < 3) goTo(xi, ev);
-            else getApp(ev);
-          })
-        );
-        ul.appendChild(li);
-      });
-      box.appendChild(ul);
-      foot.appendChild(box);
-    });
-    main.appendChild(foot);
-
-    var footer = el('footer', 'pm-footer');
     var tools = el('div', 'pm-tools');
     var langKey = b('pm-pill', null, 'lang', function () {
       ctx.set({ langMenu: !S.langMenu });
@@ -2270,11 +2234,34 @@
     up.appendChild(glyph('up'));
     up.appendChild(el('span', null, Fo.top));
     tools.appendChild(up);
-    footer.appendChild(tools);
-    footer.appendChild(
-      el('span', null, fill(Fo.rights, { y: ctx.num(Fo.year, { useGrouping: false }), brand: ctx.brand }))
+    // The footer, in the identity's footer: the product links go to their sections (the last opens the download);
+    // the language menu and «back to top» are the page's own keys in its bottom row.
+    main.appendChild(
+      ctx.footer({
+        brand: brand('foot-brand'),
+        about: Fo.about,
+        aboutExtra: [socials],
+        columns: Fo.columns.map(function (col, ci) {
+          return {
+            title: col[0],
+            links: col[1].map(function (x, xi) {
+              return {
+                id: xi,
+                label: x,
+                onClick: function (ev) {
+                  if (ci !== 0) return;
+                  if (xi < 3) goTo(xi, ev);
+                  else getApp(ev);
+                }
+              };
+            })
+          };
+        }),
+        rights: fill(Fo.rights, { y: ctx.num(Fo.year, { useGrouping: false }), brand: ctx.brand }),
+        legal: [],
+        bottom: [tools]
+      })
     );
-    main.appendChild(footer);
     page.appendChild(main);
     // A click outside the language menu closes it, and so does Esc on its key.
     if (S.langMenu) {
@@ -2316,23 +2303,6 @@
       return d;
     }
 
-    if (S.drawer && live) {
-      var dw = overlay('drawer');
-      var drawer = dialogBox('pm-drawer', ctx.brand, 'drawer', T.menu[1]);
-      T.nav.forEach(function (label, i) {
-        var k = b(null, label, 'drawer-' + i, function (ev) {
-          goTo(i, ev);
-        });
-        k.setAttribute('data-nav', String(i));
-        if (i === 0) k.setAttribute('data-first', 'true');
-        if (S.nav === i) k.setAttribute('aria-current', 'true');
-        drawer.appendChild(k);
-      });
-      drawer.appendChild(recipe(T.download, 'drawer-get', getApp));
-      dw.appendChild(drawer);
-      ctx.layer.appendChild(dw);
-    }
-
     if (S.dialog && live) {
       var D = T.dialog;
       var dov = overlay('dialog');
@@ -2364,6 +2334,11 @@
       dov.appendChild(dlg);
       ctx.layer.appendChild(dov);
     }
+
+    // The site extras the identity chooses: the WhatsApp key, back to the top, and «Get the app» in a bar on a phone.
+    ctx.whatsapp();
+    ctx.toTop({ onClick: toTop });
+    ctx.stickyCta(T.download, { onClick: getApp });
 
     if (S.toast && live) {
       var bottom = el('div', 'pm-bottom');
@@ -2414,9 +2389,6 @@
     function spy() {
       var w = run.win;
       if (!w || !page.isConnected) return;
-      var solid = w.scrollTop > 4;
-      run.solid = solid;
-      top.setAttribute('data-solid', String(solid));
       var edge = w.getBoundingClientRect().top + 140;
       var cur = -1;
       SECTIONS.forEach(function (name, i) {

@@ -28,7 +28,8 @@
  *                     .hw-footer-links). o: { brand, about, columns: [{ title, links: [{ id, label, onClick }] }],
  *                     social: [{ label, onClick }], newsletter: { title, text, form (node) }, contact: { title,
  *                     phone, email, address, hours }, trust: { cr, vat, payments: [mada, applepay, stcpay, visa,
- *                     mastercard, cod] }, rights, legal: [{ label, onClick }], toTop: { label, onClick } }
+ *                     mastercard, cod] }, rights, legal: [{ label, onClick }] ([] for none), bottom: [node] (the page's own
+ *                     keys for the bottom row), aboutExtra: [node] (more for the about column), toTop: { label, onClick, k } }
  *   whatsapp(ctx, o)  the WhatsApp key (circle: the glyph; pill: the glyph and «تواصل معنا»), at the bottom on the end
  *                     side of the reading direction; o.onClick, or a note that it opens the chat. null for none
  *   announce(ctx, items, o)  the bar above the header: items [{ tag, text, link: { label, onClick } }] (or texts);
@@ -191,6 +192,7 @@
     '@keyframes hw-from-bottom { from { transform: translateY(100%); } }',
     // The footer's parts the recipes leave to the page.
     '.hw-footer { min-inline-size: 0; }',
+    '.hw-footer > * { min-inline-size: 0; }',
     '.hw-footer :where(h3, p, ul) { margin: 0; }',
     '.hw-footer :where(ul) { padding: 0; list-style: none; }',
     '.hw-footer-links button:hover { text-decoration: underline; text-underline-offset: 3px; }',
@@ -198,7 +200,10 @@
     '.hw-footer-social button { display: inline-flex; align-items: center; min-block-size: 2.25rem; padding-inline: var(--space-3); border: 1px solid currentColor; border-radius: var(--radius-full); font-size: 0.875em; }',
     '.hw-footer-news { display: grid; gap: var(--space-2); }',
     '.hw-footer-news-form { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-2); }',
+    '.hw-footer-news > * { min-inline-size: 0; }',
     '.hw-footer-news-form > .hw-field { flex: 1 1 12rem; min-inline-size: 0; }',
+    '.hw-footer-news-form .hw-input { inline-size: 100%; min-inline-size: 0; }',
+    '.hw-footer-news-form > .hw-btn { max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }',
     '.hw-footer-news-note { font-weight: 700; }',
     '.hw-footer-contact { display: grid; align-content: start; gap: var(--space-2); min-inline-size: 0; }',
     '.hw-footer-contact ul { display: grid; gap: var(--space-1); }',
@@ -207,7 +212,7 @@
     '.hw-footer-trust p { font-variant-numeric: tabular-nums; }',
     '.hw-footer-pay { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }',
     '.hw-pay { display: inline-flex; align-items: center; gap: 0.35em; min-block-size: 1.9rem; padding-inline: var(--space-2); border: 1px solid currentColor; border-radius: var(--radius-sm); font-size: 0.8em; font-weight: 700; white-space: nowrap; }',
-    '.hw-pay .hw-icon { inline-size: 2em; block-size: 1.5em; }',
+    '.hw-pay .hw-icon { inline-size: 2.6em; block-size: 1.7em; }',
     '.hw-footer-totop { display: inline-flex; align-items: center; gap: var(--space-1); font-weight: 700; }',
     // The announcement bar.
     '.hw-announce { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-1) var(--space-2); padding-block: var(--space-2); padding-inline: var(--space-4); color: var(--color-on-primary); background: var(--color-primary); font-size: var(--sc-small, 0.875rem); text-align: center; }',
@@ -223,6 +228,8 @@
     '.hw-dock { display: flex; flex-direction: column; justify-content: flex-end; pointer-events: none; }',
     '.hw-dock-float { display: flex; flex-direction: column; align-items: end; gap: var(--space-2); padding: var(--space-3); }',
     '.hw-dock-float > *, .hw-dock-cookie > *, .hw-dock-bar > * { pointer-events: auto; }',
+    // While the cookie notice asks, the floating keys wait behind it (a small window has no room for both).
+    '.hw-dock:has(.hw-cookie) .hw-dock-float { visibility: hidden; }',
     '.hw-whatsapp { position: relative; min-block-size: 3rem; padding-inline: var(--space-4); color: var(--color-on-surface); background: var(--color-background); border: 1px solid var(--color-border); border-radius: var(--radius-full); box-shadow: var(--shadow-lg); font-weight: 700; }',
     '.hw-whatsapp[data-whatsapp="circle"] { inline-size: 3.25rem; block-size: 3.25rem; padding: 0; }',
     '.hw-whatsapp .hw-icon { inline-size: 1.6em; block-size: 1.6em; }',
@@ -344,9 +351,11 @@
 
   /* ---------- the header ---------- */
 
+  // A link of the menu. current: true (the page shown: aria-current="page"), or the value itself ("true" for the
+  // section a one-page site is at).
   function navLink(ctx, cls, l, k, onClick) {
     var n = button(ctx, cls, l.label, k, onClick);
-    if (l.current) n.setAttribute('aria-current', 'page');
+    if (l.current) n.setAttribute('aria-current', l.current === true ? 'page' : String(l.current));
     return n;
   }
 
@@ -412,13 +421,16 @@
       dh.appendChild(put(ctx.el('span'), typeof o.brand === 'string' ? o.brand : ctx.brand));
       var x = button(ctx, 'hw-drawer-x', null, 'drawer-x', menu.onClose);
       x.setAttribute('aria-label', labels[1]);
-      x.setAttribute('data-first', '');
       x.appendChild(icon(ctx, 'close'));
       dh.appendChild(x);
       drawer.appendChild(dh);
-      links.forEach(function (l) {
-        drawer.appendChild(navLink(ctx, 'hw-nav-link', l, 'drawer-' + l.id, l.onClick));
+      // The focus goes to the first link when the menu opens (data-first: the scene moves it there).
+      links.forEach(function (l, i) {
+        var n = navLink(ctx, 'hw-nav-link', l, 'drawer-' + l.id, l.onClick);
+        if (i === 0) n.setAttribute('data-first', '');
+        drawer.appendChild(n);
       });
+      if (!links.length) x.setAttribute('data-first', '');
       if (menu.extra && menu.extra.length) {
         var more = ctx.el('div', 'hw-drawer-extra');
         menu.extra.forEach(function (n) {
@@ -607,7 +619,7 @@
       cols.appendChild(col);
       foot.appendChild(cols);
       if (wants('social', o.social && o.social.length)) bottom.appendChild(socialList(ctx, o.social, W.footer.social));
-      bottom.appendChild(linkList(ctx, legal, 'foot-legal-'));
+      if (legal.length) bottom.appendChild(linkList(ctx, legal, 'foot-legal-'));
     } else {
       var order = Object.keys(B).sort(function (a, b) {
         return B[a].at - B[b].at;
@@ -633,6 +645,10 @@
           if (o.about) about.appendChild(ctx.el('p', 'hw-footer-about', o.about));
           if (wants('social', o.social && o.social.length))
             about.appendChild(socialList(ctx, o.social, W.footer.social));
+          // The page's own additions to its about column (its social keys drawn its way, say).
+          (o.aboutExtra || []).forEach(function (n) {
+            if (n) about.appendChild(n);
+          });
           gridIn().appendChild(about);
         } else if (name === 'cols') {
           columns.forEach(function (c, ci) {
@@ -650,10 +666,14 @@
       // Social keys with no about column to hold them go in the bottom row.
       if (!B.about && wants('social', o.social && o.social.length))
         bottom.appendChild(socialList(ctx, o.social, W.footer.social));
-      bottom.appendChild(linkList(ctx, legal, 'foot-legal-'));
+      if (legal.length) bottom.appendChild(linkList(ctx, legal, 'foot-legal-'));
     }
+    // The page's own keys for the bottom row (a language key, say), then back to the top.
+    (o.bottom || []).forEach(function (n) {
+      if (n) bottom.appendChild(n);
+    });
     if (o.toTop) {
-      var up = button(ctx, 'hw-footer-totop', null, 'foot-top', o.toTop.onClick);
+      var up = button(ctx, 'hw-footer-totop', null, o.toTop.k || 'foot-top', o.toTop.onClick);
       up.appendChild(ctx.el('span', null, o.toTop.label || W.toTop));
       bottom.appendChild(up);
     }
@@ -713,7 +733,8 @@
       var it = list[at];
       if (it.tag) msg.appendChild(ctx.el('span', 'hw-announce-tag', it.tag));
       msg.appendChild(put(ctx.el('span', 'hw-announce-text'), it.text));
-      if (it.link) msg.appendChild(button(ctx, 'hw-announce-link', it.link.label, 'announce-link', it.link.onClick));
+      if (it.link)
+        msg.appendChild(button(ctx, 'hw-announce-link', it.link.label, it.link.k || 'announce-link', it.link.onClick));
       msg.setAttribute('data-at', String(at));
       count.textContent = num(ctx, at + 1) + ' / ' + num(ctx, list.length);
     }
@@ -786,7 +807,8 @@
       if (ctx.onScroll) {
         var asked = false;
         ctx.onScroll(function (now) {
-          if (asked || now < Math.min(240, (ctx.view || 480) * 0.4)) return;
+          // A little scroll (about 4rem), as the examples asked before the kit.
+          if (asked || now < 64) return;
           asked = true;
           if (o.onShow) o.onShow();
           else ctx.set({ hwCookies: 'ask' });
@@ -796,8 +818,9 @@
     }
     if (o.hidden) return null;
     var C = W.cookies;
+    // A notice, not a dialog: the page stays usable around it.
     var box = ctx.el('div', 'hw-cookie');
-    box.setAttribute('role', 'dialog');
+    box.setAttribute('role', 'region');
     box.setAttribute('aria-label', o.label || C.label);
     box.setAttribute('data-cookies', X.cookies);
     box.setAttribute('data-scroll', 'cookie');
@@ -832,13 +855,16 @@
     var X = part(ctx, 'extras');
     var W = words(ctx);
     var short = X.language === 'short';
-    var b = button(ctx, 'hw-lang', short ? W.language[1] : W.language[0], 'lang', function (e) {
+    var b = button(ctx, 'hw-lang', null, 'lang', function (e) {
       if (o.onClick) return o.onClick(e);
       // A real site's language key: it shows the site in the other language (the preview's own switch).
       if (ctx.live && H.preview && H.preview.setLang) H.preview.setLang(ctx.lang === 'ar' ? 'en' : 'ar');
     });
-    b.setAttribute('lang', ctx.lang === 'ar' ? 'en' : 'ar');
-    b.setAttribute('aria-label', W.language[2]);
+    // The key's words, then what it does for a screen reader (its name keeps the words seen: WCAG 2.5.3).
+    var seen = ctx.el('span', null, short ? W.language[1] : W.language[0]);
+    seen.setAttribute('lang', ctx.lang === 'ar' ? 'en' : 'ar');
+    b.appendChild(seen);
+    b.appendChild(ctx.el('span', 'hw-sr', ' – ' + W.language[2]));
     b.setAttribute('data-language', short ? 'short' : 'text');
     return b;
   }

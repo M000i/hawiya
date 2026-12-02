@@ -188,7 +188,7 @@ test('the cookie bar waits for a little scroll, then asks once: choosing opens s
   page
 }) => {
   await open(page);
-  const bar = page.locator('#preview .sc-cookie');
+  const bar = page.locator('#preview .hw-cookie');
   // The example opens with nothing over it; a new identity does not bring the bar either.
   await expect(page.locator('#preview .sc-landing')).toBeVisible();
   await expect(bar).toHaveCount(0);
@@ -223,7 +223,15 @@ test('what the user did stays through a new identity and the English preview, wh
   await expect(page.locator('#preview .sc-quote blockquote')).toHaveText(en.quotes[1][0]);
   await expect(page.locator('#preview .sc-plan[data-plan="1"]')).toContainText(en.pricing.monthly);
   const name = await page.evaluate(() => window.Hawiya.state.identity().name);
-  const text = (await inScene(page, "return root.querySelector('.scene').innerText;")).split(name).join('');
+  // (The language key names Arabic in Arabic, as a language key does: its words are left out.)
+  const text = (
+    await inScene(
+      page,
+      "const k = root.querySelector('.hw-lang'); const t = root.querySelector('.scene').innerText; return k ? t.split(k.innerText).join('') : t;"
+    )
+  )
+    .split(name)
+    .join('');
   expect(text).not.toMatch(/[؀-ۿ]/);
 });
 
@@ -232,18 +240,18 @@ test('a phone: the links fold into a drawer; the drawer and the dialogs fit, in 
   for (const lang of ['ar', 'en']) {
     await page.locator(`[data-preview-lang="${lang}"]`).click();
     // Nothing covers the small window when the example opens; the cookie bar rises after a little scroll.
-    await expect(page.locator('#preview .sc-cookie')).toHaveCount(0);
+    await expect(page.locator('#preview .hw-cookie')).toHaveCount(0);
     await scrollALittle(page);
     await k(page, 'cookie-custom').click();
     expect([lang, 'cookie', await fits(page)]).toEqual([lang, 'cookie', 0]);
     await k(page, 'cookie-save').click();
     await expect(k(page, 'nav-0')).toBeHidden();
     await k(page, 'menu').click();
-    await expect(page.locator('#preview .sc-drawer')).toBeVisible();
+    await expect(page.locator('#preview .hw-drawer')).toBeVisible();
     await expect(k(page, 'drawer-0')).toBeFocused();
     expect([lang, 'drawer', await fits(page)]).toEqual([lang, 'drawer', 0]);
     await k(page, 'drawer-3').click();
-    await expect(page.locator('#preview .sc-drawer')).toHaveCount(0);
+    await expect(page.locator('#preview .hw-drawer')).toHaveCount(0);
     await expect(k(page, 'menu')).toBeFocused();
     await k(page, 'plan-0').click();
     await k(page, 'su-send').click();

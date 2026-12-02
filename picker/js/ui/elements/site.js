@@ -190,6 +190,7 @@
     '.st-line:nth-child(3){inline-size:70%}' +
     '.st-page[data-state="scrolled"] .st-hero{display:none}' +
     '.st-page .hw-dock{position:absolute;inset:0;z-index:25;display:flex}' +
+    '.st-stage .st-page .hw-dock .hw-dock-float{visibility:visible}' +
     '.st-page.st-tall{block-size:600px}' +
     '@media (prefers-reduced-motion: reduce){.st-stage *{transition:none!important;animation:none!important}}';
 

@@ -62,7 +62,7 @@ function phone(page) {
         // Distance from the screen's left and right edges (the end side is the nearer one).
         sides: r ? [Math.round(r.left - box.left), Math.round(box.right - r.right)] : null,
         cookies: p.querySelector('.hw-cookie') ? p.querySelector('.hw-cookie').getAttribute('data-cookies') : null,
-        language: p.querySelector('.hw-lang').textContent,
+        language: p.querySelector('.hw-lang [lang]').textContent,
         toTop: shown('.hw-totop'),
         cta: shown('.hw-dock-bar .hw-sticky-cta')
       };

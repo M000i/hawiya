@@ -75,16 +75,17 @@ const fits = (page) =>
     return Math.round(Math.max(outside, wrap.scrollWidth - wrap.clientWidth, d.scrollWidth - d.clientWidth));
   });
 
-test('the header turns solid once the window scrolls; its links scroll to their sections and mark the one read', async ({
+test('the header knows the window scrolled; its links scroll to their sections and mark the one read', async ({
   page
 }) => {
   const errors = watchErrors(page);
   await open(page);
-  const header = page.locator('#preview .pm-top');
-  await expect(header).toHaveAttribute('data-solid', 'false');
+  // The identity's header (ctx.header): it is marked once the window scrolls (a transparent header turns solid).
+  const header = page.locator('#preview .hw-header');
+  await expect(header).not.toHaveAttribute('data-scrolled');
   await k(page, 'nav-2').click();
   await expect(k(page, 'nav-2')).toHaveAttribute('aria-current', 'true');
-  await expect(header).toHaveAttribute('data-solid', 'true');
+  await expect(header).toHaveAttribute('data-scrolled', '');
   const where = await inScene(
     page,
     "const w = root.host.closest('.stage-window'); const s = root.querySelector('[data-section=\"pricing\"]').getBoundingClientRect(); return { scrolled: w.scrollTop, offset: Math.round(s.top - w.getBoundingClientRect().top) };"
@@ -101,8 +102,8 @@ test('the header turns solid once the window scrolls; its links scroll to their 
   await expect(k(page, 'nav-0')).toHaveAttribute('aria-current', 'true');
   // The name goes back to the top, where nothing is marked and the header is clear again.
   await k(page, 'brand').click();
-  await expect(header).toHaveAttribute('data-solid', 'false');
-  await expect(page.locator('#preview .pm-top [aria-current="true"]')).toHaveCount(0);
+  await expect(header).not.toHaveAttribute('data-scrolled');
+  await expect(page.locator('#preview .hw-header [aria-current="true"]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -371,15 +372,15 @@ test('a phone: the links fold into a drawer; the drawer, the dialog and every st
     await expect(k(page, 'nav-0')).toBeHidden();
     await expect(k(page, 'get')).toBeHidden();
     await k(page, 'menu').click();
-    await expect(page.locator('#preview .pm-drawer')).toBeVisible();
+    await expect(page.locator('#preview .hw-drawer')).toBeVisible();
     await expect(k(page, 'drawer-0')).toBeFocused();
     expect([lang, 'drawer', await fits(page)]).toEqual([lang, 'drawer', 0]);
     await page.keyboard.press('Escape');
-    await expect(page.locator('#preview .pm-drawer')).toHaveCount(0);
+    await expect(page.locator('#preview .hw-drawer')).toHaveCount(0);
     await expect(k(page, 'menu')).toBeFocused();
     await k(page, 'menu').click();
     await k(page, 'drawer-2').click();
-    await expect(page.locator('#preview .pm-drawer')).toHaveCount(0);
+    await expect(page.locator('#preview .hw-drawer')).toHaveCount(0);
     await expect(k(page, 'menu')).toBeFocused();
     await expect(k(page, 'menu')).toHaveAttribute('aria-expanded', 'false');
     await k(page, 'menu').click();

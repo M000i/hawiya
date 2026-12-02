@@ -461,7 +461,8 @@ test('website kit: ctx.site, ctx.header, ctx.footer and the extras follow the id
     // The open menu is in the layer: a dialog with the links and a close key that takes the focus first.
     assert.match(p.layer, /class="hw-menu-layer" data-menu="drawer"/);
     assert.match(p.layer, /class="hw-drawer" role="dialog" aria-modal="true"/);
-    assert.match(p.layer, /data-k="drawer-x"[^>]*data-first/);
+    assert.match(p.layer, /data-k="drawer-x"/);
+    assert.match(p.layer, /data-k="drawer-home" aria-current="page" data-first/);
     assert.match(p.layer, /data-k="drawer-about"/);
     // The trust footer: columns, the registration and VAT lines in the identity's digits, the payment names, Visa and
     // Mastercard drawn from the packs and named for a screen reader.
@@ -497,7 +498,7 @@ test('website kit: ctx.site, ctx.header, ctx.footer and the extras follow the id
     p = await siteProbe(c, adjusted, 'en');
     assert.deepEqual(p.headerAttrs, ['hide-on-scroll', 'narrow', 'sheet']);
     assert.doesNotMatch(p.header, /hw-header-search/); // the classic header has no search field
-    assert.match(p.header, /data-language="short">AR</);
+    assert.match(p.header, /data-language="short"><span lang="ar">AR<\/span>/);
     assert.equal(p.whatsapp, null); // the simple extras have none
     assert.match(p.announce, /data-announce="static"/);
     assert.doesNotMatch(p.announce, /announce-next/);

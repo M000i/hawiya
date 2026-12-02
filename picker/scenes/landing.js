@@ -29,6 +29,8 @@
   var TEXT = {
     ar: {
       announce: ['عرض الإطلاق', 'خصم 20% على الباقة السنوية حتى نهاية الشهر', 'اعرف أكثر', 'إخفاء الإعلان'],
+      // More announcements, shown in turn when the identity's bar rotates.
+      announceMore: ['ندوة مباشرة كل خميس عن إدارة الفرق', 'تطبيق الجوال متاح الآن على iPhone وAndroid'],
       nav: ['المزايا', 'الأسعار', 'آراء العملاء', 'الأسئلة'],
       login: 'دخول',
       cta: 'جرّبه مجانًا',
@@ -133,7 +135,6 @@
         ['المساعدة', ['مركز المساعدة', 'الخصوصية', 'الشروط']]
       ],
       footer: 'جميع الحقوق محفوظة 2026',
-      language: 'العربية',
       top: 'إلى الأعلى',
       video: {
         title: 'كيف يعمل، في دقيقة ونصف',
@@ -181,6 +182,10 @@
         '20% off the yearly plan until the end of the month',
         'Learn more',
         'Hide the announcement'
+      ],
+      announceMore: [
+        'A live webinar on running teams, every Thursday',
+        'The mobile app is out now on iPhone and Android'
       ],
       nav: ['Features', 'Pricing', 'Customers', 'FAQ'],
       login: 'Log in',
@@ -320,7 +325,6 @@
         ['Help', ['Help center', 'Privacy', 'Terms']]
       ],
       footer: 'All rights reserved 2026',
-      language: 'English',
       top: 'Back to top',
       video: {
         title: 'How it works, in a minute and a half',
@@ -407,29 +411,13 @@
     '@keyframes sc-in-ltr { from { transform: translateX(-100%); } }',
     '@keyframes sc-spin { to { transform: rotate(360deg); } }',
     '.sc-landing { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }',
-    // A mark a little more than one window down: when it comes into view the visitor has scrolled, and the cookie bar rises.
-    '.sc-watch { position: absolute; inset-inline-start: 0; inset-block-start: calc(var(--sc-view) + 4rem); inline-size: 1px; block-size: 1px; pointer-events: none; }',
-    // The announcement bar.
-    '.sc-announce { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-1) var(--space-2); padding-block: var(--space-2); padding-inline: var(--space-4) var(--space-7); color: var(--color-on-primary); background: var(--color-primary); font-size: var(--sc-small); text-align: center; }',
-    '.sc-announce b { padding-inline: var(--space-2); border-radius: var(--radius-full); background: color-mix(in srgb, var(--color-on-primary) 20%, transparent); }',
-    '.sc-announce .sc-more { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }',
-    '.sc-announce .sc-x { position: absolute; inset-inline-end: var(--space-2); inset-block-start: 50%; transform: translateY(-50%); display: grid; place-items: center; inline-size: 1.8rem; block-size: 1.8rem; border-radius: var(--radius-full); }',
-    '.sc-announce .sc-x:hover { background: color-mix(in srgb, var(--color-on-primary) 18%, transparent); }',
-    // The header that stays at the top of the window.
-    '.sc-top { position: sticky; inset-block-start: 0; z-index: 10; padding-block: var(--space-3); padding-inline: var(--space-5); background: color-mix(in srgb, var(--color-background) 90%, transparent); backdrop-filter: blur(10px); border-block-end: 1px solid var(--color-border); }',
-    '.sc-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); }',
+    // The header, its phone menu, the announcement bar, the footer and the cookie notice are the identity's (ctx.header,
+    // ctx.announce, ctx.footer, ctx.cookies): the scene styles only its own content in them.
     '.sc-brand { display: inline-flex; align-items: center; gap: var(--space-2); min-inline-size: 0; }',
     '.sc-logo { font-family: var(--font-heading); font-weight: 700; font-size: var(--sc-h3); color: var(--color-on-surface); overflow-wrap: anywhere; }',
     '.sc-mark { flex: none; inline-size: 1.3rem; block-size: 1.3rem; border-radius: var(--radius-sm); background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); }',
-    '.sc-links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }',
-    '.sc-link-key { padding-block: var(--space-1); padding-inline: var(--space-2); border-radius: var(--radius-sm); color: var(--color-muted-text); font-size: var(--sc-small); transition: color var(--motion-duration-fast, 0.15s) var(--motion-ease-standard, ease), background-color var(--motion-duration-fast, 0.15s) var(--motion-ease-standard, ease); }',
-    '.sc-link-key:hover { color: var(--color-on-surface); background: var(--color-surface); }',
-    '.sc-link-key[aria-current="true"] { color: var(--color-accent-text); font-weight: 700; background: color-mix(in srgb, var(--color-primary) 10%, transparent); }',
-    '.sc-nav-end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-inline-start: auto; }',
     '.sc-login { color: var(--color-on-surface); font-weight: 700; font-size: var(--sc-small); }',
     '.sc-login:hover { color: var(--color-accent-text); }',
-    '.sc-menu { display: none; place-items: center; inline-size: 2.4rem; block-size: 2.4rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); }',
-    '.sc-menu:hover { background: var(--color-surface); }',
     '.sc-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-7); padding-block: var(--space-6) var(--space-5); padding-inline: var(--space-5); }',
     '.sc-section { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }',
     // Where a link scrolls to: a little above the section, so the header does not cover its title.
@@ -543,18 +531,6 @@
     '.sc-input:focus { outline: none; border-color: var(--color-focus-ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-focus-ring) 25%, transparent); }',
     '.sc-input[aria-invalid="true"] { border-color: var(--color-danger); }',
     '.sc-hint { color: var(--color-muted-text); font-size: var(--sc-small); }',
-    // The footer.
-    '.sc-foot { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); padding-block-start: var(--space-5); border-block-start: 1px solid var(--color-border); font-size: var(--sc-small); }',
-    '.sc-foot p { margin: 0; color: var(--color-muted-text); }',
-    '.sc-foot ul { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; color: var(--color-muted-text); }',
-    '.sc-foot ul button:hover { color: var(--color-accent-text); text-decoration: underline; }',
-    '.sc-foot strong { display: block; margin-block-end: var(--space-2); }',
-    '.sc-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2); padding-block-start: var(--space-3); border-block-start: 1px solid var(--color-border); font-size: var(--sc-small); color: var(--color-muted-text); }',
-    '.sc-footer > div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }',
-    '.sc-lang, .sc-up { display: inline-flex; align-items: center; gap: var(--space-1); padding-block: 2px; padding-inline: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-full); }',
-    '.sc-lang:hover, .sc-up:hover { color: var(--color-on-surface); background: var(--color-surface); }',
-    '.sc-up .hw-icon { transform: rotate(-90deg); }',
-    '.scene[dir="rtl"] .sc-up .hw-icon[data-mirror="true"] { transform: rotate(90deg); }',
     // The layer: dialogs, the drawer, the cookie bar and the toast stay in the window.
     '.sc-overlay { display: grid; place-items: center; padding: var(--space-4); background: color-mix(in srgb, var(--color-neutral-950) 55%, transparent); animation: sc-fade 0.2s ease-out; }',
     '.sc-dialog { display: grid; grid-template-rows: auto minmax(0, 1fr); inline-size: min(28rem, 100%); max-block-size: 100%; overflow: hidden; color: var(--color-on-surface); background: var(--color-background); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); animation: sc-rise 0.25s ease-out; }',
@@ -590,20 +566,9 @@
     '.sc-chapters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--sc-small); }',
     '.sc-chapters > li { padding-block: 2px; padding-inline: var(--space-2); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-muted-text); }',
     '.sc-chapters > li[data-on="true"] { color: var(--color-accent-text); font-weight: 700; }',
-    // The drawer.
-    '.sc-overlay[data-kind="drawer"] { place-items: stretch start; padding: 0; }',
-    '.sc-drawer { display: grid; grid-auto-rows: max-content; align-content: start; gap: var(--space-1); inline-size: min(18rem, 86%); block-size: 100%; padding: var(--space-3); overflow-y: auto; background: var(--color-background); box-shadow: var(--shadow-lg); animation: sc-in-ltr 0.25s ease-out; }',
-    '.scene[dir="rtl"] .sc-drawer { animation-name: sc-in-rtl; }',
-    '.sc-drawer .sc-dialog-head { padding-inline: var(--space-1); margin-block-end: var(--space-2); border: 0; }',
-    '.sc-drawer > button:not(.hw-btn) { padding-block: var(--space-2); padding-inline: var(--space-3); border-radius: var(--radius-md); font-weight: 700; text-align: start; }',
-    '.sc-drawer > button:not(.hw-btn):hover, .sc-drawer > button[aria-current="true"] { background: var(--color-surface); }',
-    '.sc-drawer .hw-btn { margin-block-start: var(--space-3); }',
-    // The cookie bar and the toast.
+    // The toast (and the cookie notice's choices).
     '.sc-bottom { display: grid; align-content: end; justify-items: center; gap: var(--space-2); padding: var(--space-3); pointer-events: none; }',
     '.sc-bottom > * { pointer-events: auto; }',
-    '.sc-cookie { display: grid; grid-auto-rows: max-content; gap: var(--space-3); inline-size: min(40rem, 100%); max-block-size: calc(var(--sc-view) - 2 * var(--space-3)); overflow-y: auto; padding: var(--space-4); background: var(--color-background); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); font-size: var(--sc-small); animation: sc-rise 0.3s ease-out; }',
-    '.sc-cookie p { margin: 0; }',
-    '.sc-cookie-keys { display: flex; flex-wrap: wrap; gap: var(--space-2); }',
     '.sc-kind { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-2); border-block-start: 1px solid var(--color-border); }',
     '.sc-kind > span { display: grid; }',
     '.sc-kind small { color: var(--color-muted-text); }',
@@ -616,24 +581,18 @@
     '@container (min-width: 48rem) { .sc-hero-wrap { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }',
     // A narrow preview: the links fold into the menu key, as a phone page does.
     '@container (max-width: 44rem) {',
-    '  .sc-links, .sc-login { display: none; }',
-    '  .sc-menu { display: inline-grid; }',
+    '  .hw-header .sc-login { display: none; }',
     '}',
     '@container (max-width: 34rem) {',
-    '  .sc-top { padding-inline: var(--space-3); }',
     '  .sc-page { padding-inline: var(--space-3); gap: var(--space-6); }',
-    '  .sc-nav-end .hw-btn { display: none; }',
+    '  .hw-header-actions .hw-btn { display: none; }',
     '  .sc-plan, .sc-quote, .sc-final, .sc-stats { padding-inline: var(--space-3); }',
     '  .sc-stats { grid-template-columns: minmax(0, 1fr); }',
     '  .sc-stats strong, .sc-price strong { font-size: var(--sc-h2); }',
-    '  .sc-announce { padding-inline-end: var(--space-6); }',
     '  .sc-overlay { padding: var(--space-2); }',
     '  .sc-dialog-body { padding: var(--space-3); }',
     '}'
   ].join('\n');
-
-  // The watch for the first scroll of the example on screen (one at a time: each drawing starts a new one).
-  var watcher = null;
 
   function render(ctx) {
     var T = TEXT[ctx.lang] || TEXT.ar;
@@ -797,52 +756,70 @@
       if (S.playing) playTick(S.tick);
     }
 
-    // The announcement bar.
-    if (S.announce) {
-      var announce = el('div', 'sc-announce');
-      announce.appendChild(el('b', null, T.announce[0]));
-      announce.appendChild(el('span', null, T.announce[1]));
-      announce.appendChild(
-        b('sc-more', T.announce[2], 'more', function (ev) {
-          goTo(1, ev);
-        })
-      );
-      announce.appendChild(
-        iconKey('sc-x', 'close', T.announce[3], 'announce-x', function (ev) {
+    // The announcement bar, as the identity draws it (one message, or these in turn).
+    var announceBar = ctx.announce(
+      [
+        {
+          tag: T.announce[0],
+          text: T.announce[1],
+          link: {
+            label: T.announce[2],
+            k: 'more',
+            onClick: function (ev) {
+              goTo(1, ev);
+            }
+          }
+        }
+      ].concat(T.announceMore),
+      {
+        closed: !S.announce,
+        closeLabel: T.announce[3],
+        onClose: function (ev) {
           var shadow = rootOf(ev);
           ctx.set({ announce: false });
           focusKey(shadow, 'nav-0');
-        })
-      );
-      root.appendChild(announce);
-    }
+        }
+      }
+    );
+    if (announceBar) root.appendChild(announceBar);
 
-    // The header.
-    var top = el('div', 'sc-top');
-    var nav = el('header', 'sc-nav');
-    nav.appendChild(brand());
-    var links = el('nav', 'sc-links');
-    T.nav.forEach(function (label, i) {
-      var a = b('sc-link-key', label, 'nav-' + i, function (ev) {
-        goTo(i, ev);
-      });
-      if (S.nav === i) a.setAttribute('aria-current', 'true');
-      links.appendChild(a);
-    });
-    nav.appendChild(links);
-    var end = el('div', 'sc-nav-end');
-    end.appendChild(b('sc-login', T.login, 'login', signup(0)));
-    end.appendChild(recipe(T.cta, 'cta', signup(1)));
-    var menu = iconKey('sc-menu', 'menu', T.menu[0], 'menu', function (ev) {
-      opening(ev, function (s) {
-        s.drawer = true;
-      });
-    });
-    menu.setAttribute('aria-expanded', String(S.drawer));
-    end.appendChild(menu);
-    nav.appendChild(end);
-    top.appendChild(nav);
-    root.appendChild(top);
+    // The header, in the identity's header and menu: the links scroll to their sections; on a narrow window they
+    // fold into the menu key, which opens them as the identity's phone menu.
+    root.appendChild(
+      ctx.header({
+        brand: brand(),
+        onBrand: function () {
+          ctx.set({ nav: -1 });
+          ctx.reveal(0);
+        },
+        links: T.nav.map(function (label, i) {
+          return {
+            id: i,
+            label: label,
+            current: S.nav === i ? 'true' : false,
+            onClick: function (ev) {
+              goTo(i, ev);
+            }
+          };
+        }),
+        actions: [b('sc-login', T.login, 'login', signup(0)), recipe(T.cta, 'cta', signup(1))],
+        menu: {
+          open: S.drawer,
+          label: T.menu,
+          onOpen: function (ev) {
+            opening(ev, function (s) {
+              s.drawer = true;
+            });
+          },
+          onClose: function (ev) {
+            closing(rootOf(ev));
+          },
+          extra: S.drawer
+            ? [b('sc-login', T.login, 'drawer-login', signup(0)), recipe(T.cta, 'drawer-cta', signup(1))]
+            : []
+        }
+      })
+    );
 
     var page = el('div', 'sc-page');
 
@@ -1149,47 +1126,38 @@
     final.appendChild(el('small', null, F.note));
     page.appendChild(final);
 
-    // The footer.
-    var foot = el('div', 'sc-foot');
-    var about = el('div');
-    about.appendChild(brand());
-    about.appendChild(el('p', null, T.about));
-    foot.appendChild(about);
-    T.columns.forEach(function (c, ci) {
-      var col = el('div');
-      col.appendChild(el('strong', null, c[0]));
-      var ul = el('ul');
-      c[1].forEach(function (x, xi) {
-        var li = el('li');
-        // The product links go to their sections; the others are sample links.
-        li.appendChild(
-          b(null, x, 'foot-' + ci + '-' + xi, function (ev) {
-            if (ci === 0 && xi < 2) goTo(xi, ev);
-          })
-        );
-        ul.appendChild(li);
-      });
-      col.appendChild(ul);
-      foot.appendChild(col);
-    });
-    page.appendChild(foot);
-
-    var footer = el('footer', 'sc-footer');
-    footer.appendChild(el('span', null, T.footer));
-    var tools = el('div');
-    var lang = b('sc-lang', null, 'lang', null);
-    lang.appendChild(el('span', null, T.language));
-    lang.appendChild(ctx.icon('chevron'));
-    tools.appendChild(lang);
-    var up = b('sc-up', null, 'up', function () {
-      ctx.set({ nav: -1 });
-      ctx.reveal(0);
-    });
-    up.appendChild(el('span', null, T.top));
-    up.appendChild(ctx.icon('arrow'));
-    tools.appendChild(up);
-    footer.appendChild(tools);
-    page.appendChild(footer);
+    // The footer, in the identity's footer: the product links go to their sections; the others are sample links.
+    page.appendChild(
+      ctx.footer({
+        brand: brand(),
+        about: T.about,
+        columns: T.columns.map(function (c, ci) {
+          return {
+            title: c[0],
+            links: c[1].map(function (x, xi) {
+              return {
+                id: xi,
+                label: x,
+                onClick: function (ev) {
+                  if (ci === 0 && xi < 2) goTo(xi, ev);
+                }
+              };
+            })
+          };
+        }),
+        rights: T.footer,
+        legal: [],
+        bottom: [ctx.langSwitch()],
+        toTop: {
+          label: T.top,
+          k: 'up',
+          onClick: function () {
+            ctx.set({ nav: -1 });
+            ctx.reveal(0);
+          }
+        }
+      })
+    );
 
     root.appendChild(page);
 
@@ -1219,23 +1187,6 @@
       );
       d.appendChild(hd);
       return d;
-    }
-
-    if (S.drawer) {
-      var dw = overlay('drawer');
-      var drawer = dialogBox('sc-drawer', ctx.brand, 'drawer', T.menu[1]);
-      T.nav.forEach(function (label, i) {
-        var k = b(null, label, 'drawer-' + i, function (ev) {
-          goTo(i, ev);
-        });
-        if (i === 0) k.setAttribute('data-first', 'true');
-        if (S.nav === i) k.setAttribute('aria-current', 'true');
-        drawer.appendChild(k);
-      });
-      drawer.appendChild(b(null, T.login, 'drawer-login', signup(0)));
-      drawer.appendChild(recipe(T.cta, 'drawer-cta', signup(1)));
-      dw.appendChild(drawer);
-      ctx.layer.appendChild(dw);
     }
 
     if (S.dialog === 'video') {
@@ -1397,96 +1348,83 @@
       ctx.layer.appendChild(so);
     }
 
-    // The cookie bar (only where the example can be used: not on the library review page) and the toast.
-    // It waits until the visitor scrolls a little (a browser without IntersectionObserver shows it at once).
-    if (watcher) watcher.disconnect();
-    watcher = null;
-    var waiting = S.cookie === 'wait' && typeof IntersectionObserver === 'function';
-    if (ctx.live && waiting) {
-      var mark = el('span', 'sc-watch');
-      mark.setAttribute('aria-hidden', 'true');
-      root.appendChild(mark);
-      var seen = new IntersectionObserver(function (entries) {
-        if (
-          !mark.isConnected ||
-          !entries.some(function (e) {
-            return e.isIntersecting;
-          })
-        )
-          return;
-        seen.disconnect();
+    // The cookie notice, in the identity's frame (a bar or a card, or none): it rises once the visitor scrolls a little,
+    // never on the library review page, and waits under an open dialog or drawer, as on a real site. The choices are
+    // the scene's: accept, decline, or choose with switches.
+    var C = T.cookie;
+    var answer = function (kinds, ev) {
+      var shadow = rootOf(ev);
+      ctx.set({ cookie: 'done', cookieKinds: kinds });
+      toast(C.saved);
+      focusKey(shadow, 'nav-0');
+    };
+    var kinds = [];
+    if (S.cookie === 'custom') {
+      C.kinds.forEach(function (k, i) {
+        var row = el('div', 'sc-kind');
+        var tx = el('span');
+        var nm = el('strong', null, k[0]);
+        nm.id = 'sc-kind-' + i;
+        tx.appendChild(nm);
+        tx.appendChild(el('small', null, k[1]));
+        row.appendChild(tx);
+        var sw = b('sc-switch', null, 'kind-' + i, function () {
+          ctx.set(function (s) {
+            s.cookieKinds = s.cookieKinds.slice();
+            s.cookieKinds[i] = !s.cookieKinds[i];
+          });
+        });
+        sw.setAttribute('role', 'switch');
+        sw.setAttribute('aria-checked', String(!!S.cookieKinds[i]));
+        sw.setAttribute('aria-labelledby', 'sc-kind-' + i);
+        sw.disabled = k[2];
+        row.appendChild(sw);
+        kinds.push(row);
+      });
+    }
+    var cookieKeys = [
+      recipe(C.accept, 'cookie-accept', function (ev) {
+        answer([true, true, true], ev);
+      })
+    ];
+    if (S.cookie === 'custom')
+      cookieKeys.push(
+        b('sc-alt', C.save, 'cookie-save', function (ev) {
+          answer(S.cookieKinds.slice(), ev);
+        })
+      );
+    else
+      cookieKeys.push(
+        b('sc-alt', C.decline, 'cookie-decline', function (ev) {
+          answer([true, false, false], ev);
+        }),
+        b('sc-alt', C.custom, 'cookie-custom', function () {
+          ctx.set({ cookie: 'custom' });
+        })
+      );
+    ctx.cookies({
+      phase: S.cookie === 'wait' ? 'wait' : S.cookie === 'done' ? 'done' : 'ask',
+      onShow: function () {
         ctx.set(function (s) {
           if (s.cookie === 'wait') s.cookie = 'ask';
         });
-      });
-      seen.observe(mark);
-      watcher = seen;
-    }
+      },
+      hidden: !!(S.dialog || S.drawer),
+      label: C.label,
+      text: C.text,
+      body: kinds,
+      keys: cookieKeys
+    });
+    // The site extras the identity chooses: the WhatsApp key, back to the top, and the action bar on a phone.
+    ctx.whatsapp();
+    ctx.toTop({
+      onClick: function () {
+        ctx.set({ nav: -1 });
+        ctx.reveal(0);
+      }
+    });
+    ctx.stickyCta(T.cta, { onClick: signup(1) });
     var bottom = el('div', 'sc-bottom');
-    // It waits under an open dialog or drawer, as on a real site.
-    if (ctx.live && !waiting && S.cookie !== 'done' && !S.dialog && !S.drawer) {
-      var C = T.cookie;
-      var cb = el('div', 'sc-cookie');
-      cb.setAttribute('role', 'region');
-      cb.setAttribute('aria-label', C.label);
-      cb.setAttribute('data-scroll', 'cookie');
-      cb.appendChild(el('p', null, C.text));
-      var answer = function (kinds, ev) {
-        var shadow = rootOf(ev);
-        ctx.set({ cookie: 'done', cookieKinds: kinds });
-        toast(C.saved);
-        focusKey(shadow, 'nav-0');
-      };
-      if (S.cookie === 'custom') {
-        C.kinds.forEach(function (k, i) {
-          var row = el('div', 'sc-kind');
-          var tx = el('span');
-          var nm = el('strong', null, k[0]);
-          nm.id = 'sc-kind-' + i;
-          tx.appendChild(nm);
-          tx.appendChild(el('small', null, k[1]));
-          row.appendChild(tx);
-          var sw = b('sc-switch', null, 'kind-' + i, function () {
-            ctx.set(function (s) {
-              s.cookieKinds = s.cookieKinds.slice();
-              s.cookieKinds[i] = !s.cookieKinds[i];
-            });
-          });
-          sw.setAttribute('role', 'switch');
-          sw.setAttribute('aria-checked', String(!!S.cookieKinds[i]));
-          sw.setAttribute('aria-labelledby', 'sc-kind-' + i);
-          sw.disabled = k[2];
-          row.appendChild(sw);
-          cb.appendChild(row);
-        });
-      }
-      var ck = el('div', 'sc-cookie-keys');
-      ck.appendChild(
-        recipe(C.accept, 'cookie-accept', function (ev) {
-          answer([true, true, true], ev);
-        })
-      );
-      if (S.cookie === 'custom') {
-        ck.appendChild(
-          b('sc-alt', C.save, 'cookie-save', function (ev) {
-            answer(S.cookieKinds.slice(), ev);
-          })
-        );
-      } else {
-        ck.appendChild(
-          b('sc-alt', C.decline, 'cookie-decline', function (ev) {
-            answer([true, false, false], ev);
-          })
-        );
-        ck.appendChild(
-          b('sc-alt', C.custom, 'cookie-custom', function () {
-            ctx.set({ cookie: 'custom' });
-          })
-        );
-      }
-      cb.appendChild(ck);
-      bottom.appendChild(cb);
-    }
     if (S.toast) {
       var tt = el('div', 'sc-toast');
       tt.setAttribute('role', 'status');
