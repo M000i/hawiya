@@ -1826,7 +1826,8 @@
         var s = Math.round(v);
         return ctx.num(Math.floor(s / 60)) + ':' + ctx.num(s % 60, { minimumIntegerDigits: 2 });
       }
-      return ctx.compact(Math.round(v), { notation: v >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 });
+      // Every tick the same way, as the chart style writes numbers: all short or all in full.
+      return ctx.compact(Math.round(v), { maximumFractionDigits: 1 });
     }
     function year(y) {
       return ctx.num(y, { useGrouping: false });

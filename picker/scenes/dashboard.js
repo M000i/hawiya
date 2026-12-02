@@ -1701,7 +1701,8 @@
       axis.setAttribute('aria-hidden', 'true');
       [top, top / 2, 0].forEach(function (a) {
         axis.appendChild(
-          el('span', null, ctx.compact(Math.round(a), { notation: a >= 10000 ? 'compact' : 'standard' }))
+          // One way for the whole axis, decided by its top: all short from 10,000 on, else all in full.
+          el('span', null, ctx.compact(Math.round(a), { notation: top >= 10000 ? 'compact' : 'standard' }))
         );
       });
       plot.appendChild(axis);
