@@ -1078,19 +1078,10 @@
     '.cr-clock[data-soft] > span { color: var(--color-on-surface); background: var(--color-background); border: 1px solid var(--color-border); }',
     '.cr-clock[data-soft] small { color: var(--color-muted-text); }',
     // The header that stays at the top of the window.
-    '.cr-top { position: sticky; inset-block-start: 0; z-index: 10; padding-block: var(--space-3); padding-inline: var(--space-5); background: color-mix(in srgb, var(--color-background) 90%, transparent); backdrop-filter: blur(10px); border-block-end: 1px solid var(--color-border); }',
-    '.cr-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); max-inline-size: 72rem; margin-inline: auto; }',
     '.cr-brand { display: inline-flex; align-items: center; gap: var(--space-2); min-inline-size: 0; }',
     '.cr-logo { font-family: var(--font-heading); font-weight: 700; font-size: var(--sc-h3); color: var(--color-on-surface); overflow-wrap: anywhere; }',
     '.cr-mark { position: relative; flex: none; inline-size: 1.4rem; block-size: 1.4rem; border-radius: var(--radius-sm); background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); }',
     '.cr-mark::after { content: ""; position: absolute; inset: 28%; border: 2px solid var(--color-on-primary); border-radius: var(--radius-full); }',
-    '.cr-links { display: flex; flex-wrap: wrap; gap: var(--space-1); }',
-    '.cr-link-key { padding-block: var(--space-1); padding-inline: var(--space-2); border-radius: var(--radius-sm); color: var(--color-muted-text); font-size: var(--sc-small); transition: color 0.15s, background-color 0.15s; }',
-    '.cr-link-key:hover { color: var(--color-on-surface); background: var(--color-surface); }',
-    '.cr-link-key[aria-current="true"] { color: var(--color-accent-text); font-weight: 700; background: color-mix(in srgb, var(--color-primary) 10%, transparent); }',
-    '.cr-nav-end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-inline-start: auto; }',
-    '.cr-menu { display: none; place-items: center; inline-size: 2.4rem; block-size: 2.4rem; border: 1px solid var(--color-border); border-radius: var(--radius-md); }',
-    '.cr-menu:hover { background: var(--color-surface); }',
     '.cr-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-7); inline-size: 100%; max-inline-size: 72rem; margin-inline: auto; padding-block: var(--space-6) var(--space-5); padding-inline: var(--space-5); }',
     '.cr-section { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }',
     '.cr-anchor { position: absolute; inset-block-start: -4.5rem; }',
@@ -1349,16 +1340,6 @@
     '.cr-final { display: grid; gap: var(--space-3); justify-items: center; padding-block: var(--space-6); padding-inline: var(--space-5); text-align: center; background: color-mix(in srgb, var(--color-primary) 10%, var(--color-background)); border: 1px solid color-mix(in srgb, var(--color-primary) 25%, var(--color-background)); border-radius: var(--radius-lg); }',
     '.cr-final p { margin: 0; color: var(--color-muted-text); }',
     // The footer.
-    '.cr-foot { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); padding-block-start: var(--space-5); border-block-start: 1px solid var(--color-border); font-size: var(--sc-small); }',
-    '.cr-foot p { margin: 0; margin-block-start: var(--space-2); color: var(--color-muted-text); }',
-    '.cr-foot ul { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; color: var(--color-muted-text); }',
-    '.cr-foot ul button:hover { color: var(--color-accent-text); text-decoration: underline; }',
-    '.cr-foot strong { display: block; margin-block-end: var(--space-2); }',
-    '.cr-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2); padding-block-start: var(--space-3); border-block-start: 1px solid var(--color-border); font-size: var(--sc-small); color: var(--color-muted-text); }',
-    '.cr-up { display: inline-flex; align-items: center; gap: var(--space-1); padding-block: 2px; padding-inline: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-full); }',
-    '.cr-up:hover { color: var(--color-on-surface); background: var(--color-surface); }',
-    '.cr-up .hw-icon { inline-size: 1em; block-size: 1em; padding: 0; background: none; border: 0; border-radius: 0; transform: rotate(-90deg); }',
-    '.scene[dir="rtl"] .cr-up .hw-icon[data-mirror="true"] { transform: rotate(90deg); }',
     // The layer: the drawer, the dialogs, the «Enroll» bar and the toast stay in the window.
     '.cr-overlay { display: grid; place-items: center; padding: var(--space-4); background: color-mix(in srgb, var(--color-neutral-950) 55%, transparent); }',
     '.cr-overlay[data-enter] { animation: cr-fade 0.2s ease-out; }',
@@ -1469,15 +1450,6 @@
     '.cr-pager { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); font-size: var(--sc-small); color: var(--color-muted-text); }',
     '.cr-back .hw-icon { transform: rotate(180deg); }',
     // The drawer.
-    '.cr-overlay[data-kind="drawer"] { place-items: stretch start; padding: 0; }',
-    '.cr-drawer { display: grid; grid-auto-rows: max-content; align-content: start; gap: var(--space-1); inline-size: min(18rem, 86%); block-size: 100%; padding: var(--space-3); overflow-y: auto; background: var(--color-background); box-shadow: var(--shadow-lg); }',
-    '.cr-drawer:focus { outline: none; }',
-    '[data-enter] > .cr-drawer { animation: cr-in-ltr 0.25s ease-out; }',
-    '.scene[dir="rtl"] [data-enter] > .cr-drawer { animation-name: cr-in-rtl; }',
-    '.cr-drawer .cr-dialog-head { padding-inline: var(--space-1); margin-block-end: var(--space-2); border: 0; }',
-    '.cr-drawer > button:not(.hw-btn) { padding-block: var(--space-2); padding-inline: var(--space-3); border-radius: var(--radius-md); font-weight: 700; text-align: start; }',
-    '.cr-drawer > button:not(.hw-btn):hover, .cr-drawer > button[aria-current="true"] { background: var(--color-surface); }',
-    '.cr-drawer .hw-btn { margin-block-start: var(--space-3); }',
     // The «Enroll» bar and the toast at the bottom of the window.
     '.cr-dock { display: grid; align-content: end; justify-items: center; gap: var(--space-2); padding: var(--space-3); pointer-events: none; overflow: hidden; }',
     '.cr-dock > * { pointer-events: auto; }',
@@ -1498,15 +1470,9 @@
     '  .cr-coach { grid-template-columns: auto minmax(0, 1fr); }',
     '  .cr-summary { position: sticky; inset-block-start: 5rem; }',
     '}',
-    // A narrow preview: the links fold into the menu key, as a phone page does.
-    '@container (max-width: 52rem) {',
-    '  .cr-links { display: none; }',
-    '  .cr-menu { display: inline-grid; }',
-    '}',
     '@container (max-width: 34rem) {',
-    '  .cr-top { padding-inline: var(--space-3); }',
     '  .cr-page { padding-inline: var(--space-3); gap: var(--space-6); }',
-    '  .cr-nav-end .hw-btn { display: none; }',
+    '  .hw-header-actions .hw-btn { display: none; }',
     '  .cr-promo { padding-inline: var(--space-2); }',
     '  .cr-learn, .cr-coach, .cr-plan, .cr-final, .cr-stats, .cr-cert { padding-inline: var(--space-3); }',
     '  .cr-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }',
@@ -1859,30 +1825,47 @@
     root.appendChild(promo);
 
     // ---------- The header ----------
-    var top = el('div', 'cr-top');
-    var nav = el('header', 'cr-nav');
-    nav.appendChild(brand());
-    var links = el('nav', 'cr-links');
-    T.nav.forEach(function (label, i) {
-      var a = b('cr-link-key', label, 'nav-' + i, function (ev) {
-        goTo(i, ev);
-      });
-      a.setAttribute('data-nav', String(i));
-      if (S.nav === i) a.setAttribute('aria-current', 'true');
-      links.appendChild(a);
+    // The identity's header and menu (ctx.header): the links scroll to their sections and mark the one being read; on
+    // a narrow window they fold into the menu key, which opens them as the identity's phone menu.
+    var top = ctx.header({
+      brand: brand(),
+      onBrand: function () {
+        ctx.set({ nav: -1 });
+        ctx.reveal(0);
+      },
+      links: T.nav.map(function (label, i) {
+        return {
+          id: i,
+          label: label,
+          current: S.nav === i ? 'true' : false,
+          onClick: function (ev) {
+            goTo(i, ev);
+          }
+        };
+      }),
+      actions: [S.enrolled ? continueKey(T.resume, 'cta') : recipe(T.enroll, 'cta', enroll('one'))],
+      menu: {
+        open: S.drawer,
+        label: T.menu,
+        onOpen: function (ev) {
+          opening(ev, function (s) {
+            s.drawer = true;
+          });
+        },
+        onClose: function (ev) {
+          closing(rootOf(ev));
+        },
+        extra: S.drawer
+          ? [S.enrolled ? continueKey(T.resume, 'drawer-enroll') : recipe(T.enroll, 'drawer-enroll', enroll('one'))]
+          : []
+      }
     });
-    nav.appendChild(links);
-    var end = el('div', 'cr-nav-end');
-    end.appendChild(S.enrolled ? continueKey(T.resume, 'cta') : recipe(T.enroll, 'cta', enroll('one')));
-    var menu = iconKey('cr-menu', 'menu', T.menu[0], 'menu', function (ev) {
-      opening(ev, function (s) {
-        s.drawer = true;
+    // The links that follow the section being read (the header's and the open menu's).
+    [top].concat(Array.prototype.slice.call(ctx.layer.querySelectorAll('.hw-drawer'))).forEach(function (box) {
+      Array.prototype.forEach.call(box.querySelectorAll('.hw-nav-link'), function (n, i) {
+        n.setAttribute('data-nav', String(i));
       });
     });
-    menu.setAttribute('aria-expanded', String(S.drawer));
-    end.appendChild(menu);
-    nav.appendChild(end);
-    top.appendChild(nav);
     root.appendChild(top);
 
     var page = el('div', 'cr-page');
@@ -2666,46 +2649,46 @@
     page.appendChild(final);
 
     // ---------- The footer ----------
-    var foot = el('div', 'cr-foot');
-    var about = el('div');
-    about.appendChild(brand());
-    about.appendChild(el('p', null, T.foot.about));
-    foot.appendChild(about);
+    // The identity's footer: the course's links go to their sections, «questions» to the questions; the others are
+    // sample links.
     var targets = [
       [1, 2, 4],
       [-1, -1, -1],
       [-2, -1, -1]
     ];
-    T.foot.columns.forEach(function (c, ci2) {
-      var col = el('div');
-      col.appendChild(el('strong', null, c[0]));
-      var ul = el('ul');
-      c[1].forEach(function (x, xi) {
-        var li = el('li');
-        // The course's links go to their sections, «questions» to the questions; the others are sample links.
-        li.appendChild(
-          b(null, x, 'foot-' + ci2 + '-' + xi, function (ev) {
-            var to = targets[ci2][xi];
-            if (to >= 0) goTo(to, ev);
-            else if (to === -2) ctx.reveal('[data-rv="faq"]');
-          })
-        );
-        ul.appendChild(li);
-      });
-      col.appendChild(ul);
-      foot.appendChild(col);
-    });
-    page.appendChild(foot);
-    var footer = el('footer', 'cr-footer');
-    footer.appendChild(el('span', null, T.foot.copy));
-    var up = b('cr-up', null, 'up', function () {
-      ctx.set({ nav: -1 });
-      ctx.reveal(0);
-    });
-    up.appendChild(el('span', null, T.foot.top));
-    up.appendChild(ctx.icon('arrow'));
-    footer.appendChild(up);
-    page.appendChild(footer);
+    page.appendChild(
+      ctx.footer({
+        brand: brand(),
+        about: T.foot.about,
+        columns: T.foot.columns.map(function (c, ci2) {
+          return {
+            title: c[0],
+            links: c[1].map(function (x, xi) {
+              return {
+                id: xi,
+                label: x,
+                onClick: function (ev) {
+                  var to = targets[ci2][xi];
+                  if (to >= 0) goTo(to, ev);
+                  else if (to === -2) ctx.reveal('[data-rv="faq"]');
+                }
+              };
+            })
+          };
+        }),
+        rights: T.foot.copy,
+        legal: [],
+        bottom: [ctx.langSwitch()],
+        toTop: {
+          label: T.foot.top,
+          k: 'up',
+          onClick: function () {
+            ctx.set({ nav: -1 });
+            ctx.reveal(0);
+          }
+        }
+      })
+    );
 
     root.appendChild(page);
 
@@ -2771,25 +2754,15 @@
       dock.appendChild(tt);
     }
     if (dock.firstChild) ctx.layer.appendChild(dock);
-
-    if (S.drawer) {
-      var dw = overlay('drawer', 'drawer');
-      var drawer = dialogBox('cr-drawer', ctx.brand, 'drawer', T.menu[1]);
-      T.nav.forEach(function (label, i) {
-        var k = b(null, label, 'drawer-' + i, function (ev) {
-          goTo(i, ev);
-        });
-        k.setAttribute('data-nav', String(i));
-        if (i === 0) k.setAttribute('data-first', 'true');
-        if (S.nav === i) k.setAttribute('aria-current', 'true');
-        drawer.appendChild(k);
-      });
-      drawer.appendChild(
-        S.enrolled ? continueKey(T.resume, 'drawer-enroll') : recipe(T.enroll, 'drawer-enroll', enroll('one'))
-      );
-      dw.appendChild(drawer);
-      ctx.layer.appendChild(dw);
-    }
+    // The site extras the identity chooses: the WhatsApp key and back to the top (the course keeps its own «Enroll»
+    // bar, so the identity's phone action bar is not added).
+    ctx.whatsapp();
+    ctx.toTop({
+      onClick: function () {
+        ctx.set({ nav: -1 });
+        ctx.reveal(0);
+      }
+    });
 
     // The player.
     var paintPlayer = null;

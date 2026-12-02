@@ -104,7 +104,7 @@ test('the countdown ticks in place every second; the header links scroll to thei
   await expect(k(page, 'nav-1')).not.toHaveAttribute('aria-current', 'true');
   // Back at the top, no section is marked.
   await scrollTo(page, 0);
-  await expect(page.locator('#preview .cr-links [aria-current="true"]')).toHaveCount(0);
+  await expect(page.locator('#preview .hw-nav [aria-current="true"]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -407,7 +407,15 @@ test('what the user did stays through a new identity and the English preview, wh
   const now = await timer.innerText();
   await expect.poll(() => timer.innerText(), { timeout: 4000 }).not.toBe(now);
   const name = await page.evaluate(() => window.Hawiya.state.identity().name);
-  const text = (await inScene(page, "return root.querySelector('.scene').innerText;")).split(name).join('');
+  // (The language key names Arabic in Arabic, as a language key does: its words are left out.)
+  const text = (
+    await inScene(
+      page,
+      "const k = root.querySelector('.hw-lang'); const t = root.querySelector('.scene').innerText; return k ? t.split(k.innerText).join('') : t;"
+    )
+  )
+    .split(name)
+    .join('');
   expect(text).not.toMatch(/[؀-ۿ]/);
 });
 
@@ -424,11 +432,11 @@ test('a phone: the links fold into a drawer; the drawer, the dialogs and the bar
     await expect(k(page, 'nav-0')).toBeHidden();
     expect([lang, 'page', await fits(page)]).toEqual([lang, 'page', 0]);
     await k(page, 'menu').click();
-    await expect(scene(page, '.cr-drawer')).toBeVisible();
+    await expect(scene(page, '.hw-drawer')).toBeVisible();
     await expect(k(page, 'drawer-0')).toBeFocused();
     expect([lang, 'drawer', await fits(page)]).toEqual([lang, 'drawer', 0]);
     await k(page, 'drawer-2').click();
-    await expect(scene(page, '.cr-drawer')).toHaveCount(0);
+    await expect(scene(page, '.hw-drawer')).toHaveCount(0);
     await expect(k(page, 'menu')).toBeFocused();
     await k(page, 'expand').click();
     await k(page, 'more').click();

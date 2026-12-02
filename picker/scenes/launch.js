@@ -690,21 +690,13 @@
     '.lc-solo .lc-bud { position: absolute; inset: 0; margin: auto; }',
 
     // ---------- The header ----------
-    '.lc-top { position: sticky; inset-block-start: 0; z-index: 10; padding-block: var(--space-3); padding-inline: var(--space-5); background: color-mix(in srgb, var(--color-background) 86%, transparent); backdrop-filter: blur(12px); border-block-end: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent); }',
-    '.lc-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-5); max-inline-size: 76rem; margin-inline: auto; }',
     '.lc-brand { display: inline-flex; align-items: center; gap: var(--space-2); min-inline-size: 0; }',
     '.lc-logo { font-family: var(--font-heading); font-weight: 700; font-size: var(--sc-h3); color: var(--color-on-surface); overflow-wrap: anywhere; }',
     '.lc-mk { flex: none; inline-size: 1.3rem; block-size: 1.3rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--color-primary-300), var(--color-primary-700)); box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--color-background) 35%, transparent); }',
-    '.lc-links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-1); }',
-    '.lc-link { padding-block: var(--space-1); padding-inline: var(--space-3); border-radius: var(--radius-full); color: var(--color-muted-text); font-size: var(--sc-small); transition: color 0.15s, background-color 0.15s; }',
-    '.lc-link:hover { color: var(--color-on-surface); background: var(--color-surface); }',
-    '.lc-link[aria-current="true"] { color: var(--color-accent-text); font-weight: 700; background: color-mix(in srgb, var(--color-primary) 10%, transparent); }',
-    '.lc-end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-inline-start: auto; }',
-    '.lc-end .hw-btn { font-size: var(--sc-small); }',
+    '.hw-header-actions .hw-btn { font-size: var(--sc-small); }',
     '.lc-round { position: relative; display: grid; place-items: center; flex: none; inline-size: 2.5rem; block-size: 2.5rem; color: var(--color-on-surface); border: 1px solid var(--color-border); border-radius: var(--radius-full); background: var(--color-background); transition: background-color 0.15s, transform 0.15s; }',
     '.lc-round:hover { background: var(--color-surface); }',
     '.lc-round:active { transform: scale(0.95); }',
-    '.lc-menu { display: none; }',
     '.lc-bag { position: relative; display: block; inline-size: 1.05rem; block-size: 0.9rem; margin-block-start: 0.3rem; border: 2px solid currentColor; border-radius: 2px 2px 5px 5px; }',
     '.lc-bag::before { content: ""; position: absolute; inset-inline: 0.16rem; inset-block-start: -0.5rem; block-size: 0.5rem; border: 2px solid currentColor; border-block-end: 0; border-radius: 0.5rem 0.5rem 0 0; }',
     '.lc-n { position: absolute; inset-block-start: -0.3rem; inset-inline-end: -0.3rem; display: grid; place-items: center; min-inline-size: 1.25rem; block-size: 1.25rem; padding-inline: 0.25rem; border-radius: var(--radius-full); color: var(--color-on-primary); background: var(--color-primary); font-family: var(--font-numerals); font-size: 0.7rem; font-weight: 700; line-height: 1; animation: lc-pop 0.3s ease-out; }',
@@ -921,16 +913,6 @@
     '.lc-msg[data-tone="success"] { color: var(--color-success); }',
 
     // ---------- The footer ----------
-    '.lc-foot { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); padding-block-start: var(--space-5); border-block-start: 1px solid var(--color-border); font-size: var(--sc-small); }',
-    '.lc-foot p { margin: 0; color: var(--color-muted-text); }',
-    '.lc-foot ul { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; color: var(--color-muted-text); }',
-    '.lc-foot ul button:hover { color: var(--color-accent-text); text-decoration: underline; }',
-    '.lc-foot strong { display: block; margin-block-end: var(--space-2); }',
-    '.lc-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding-block-start: var(--space-3); border-block-start: 1px solid var(--color-border); font-size: var(--sc-small); color: var(--color-muted-text); }',
-    '.lc-up { display: inline-flex; align-items: center; gap: var(--space-1); padding-block: 2px; padding-inline: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-full); }',
-    '.lc-up:hover { color: var(--color-on-surface); background: var(--color-surface); }',
-    '.lc-up .hw-icon { transform: rotate(-90deg); }',
-    '.scene[dir="rtl"] .lc-up .hw-icon[data-mirror="true"] { transform: rotate(90deg); }',
 
     // ---------- The layer: drawers, dialogs, the toast ----------
     '.lc-overlay { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; padding: var(--space-4); background: color-mix(in srgb, var(--color-neutral-950) 55%, transparent); animation: lc-fade 0.2s ease-out; }',
@@ -943,13 +925,6 @@
     '.lc-dialog-body { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; align-content: start; gap: var(--space-4); padding: var(--space-4); overflow-y: auto; }',
     '.lc-dialog-body .hw-btn { inline-size: 100%; }',
     // The nav drawer (from the start side) and the cart (from the end side).
-    '.lc-overlay[data-kind="drawer"] { place-items: stretch start; padding: 0; }',
-    '.lc-drawer { display: grid; grid-auto-rows: max-content; align-content: start; gap: var(--space-1); inline-size: min(18rem, 86%); block-size: 100%; padding: var(--space-3); overflow-y: auto; background: var(--color-background); box-shadow: var(--shadow-lg); animation: lc-from-neg 0.25s ease-out; }',
-    '.scene[dir="rtl"] .lc-drawer { animation-name: lc-from-pos; }',
-    '.lc-drawer .lc-dialog-head { padding-inline: var(--space-1); margin-block-end: var(--space-2); border: 0; }',
-    '.lc-drawer > button:not(.hw-btn) { padding-block: var(--space-2); padding-inline: var(--space-3); border-radius: var(--radius-md); font-weight: 700; text-align: start; }',
-    '.lc-drawer > button:not(.hw-btn):hover, .lc-drawer > button[aria-current="true"] { background: var(--color-surface); }',
-    '.lc-drawer .hw-btn { margin-block-start: var(--space-3); }',
     '.lc-overlay[data-kind="cart"] { place-items: stretch end; padding: 0; }',
     '.lc-cart { display: grid; grid-template-rows: auto minmax(max-content, 1fr) auto; inline-size: min(25rem, 94%); block-size: 100%; overflow-y: auto; color: var(--color-on-surface); background: var(--color-background); box-shadow: var(--shadow-lg); animation: lc-from-pos 0.3s ease-out; }',
     '.scene[dir="rtl"] .lc-cart { animation-name: lc-from-neg; }',
@@ -1027,17 +1002,13 @@
     '  .lc-rail { display: grid; }',
     '  .lc-order { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: var(--space-6); }',
     '}',
-    // A narrow preview: the links fold into the menu key, as a phone page does.
     '@container (max-width: 44rem) {',
-    '  .lc-links { display: none; }',
-    '  .lc-menu { display: grid; }',
     '  .lc-page { gap: var(--space-7); }',
     '  .lc-order-art { position: static; }',
     '}',
     '@container (max-width: 34rem) {',
-    '  .lc-top { padding-inline: var(--space-3); }',
     '  .lc-page { padding-inline: var(--space-3); gap: var(--space-6); }',
-    '  .lc-end .hw-btn { display: none; }',
+    '  .hw-header-actions .hw-btn { display: none; }',
     '  .lc-title { font-size: var(--sc-h1); }',
     '  .lc-big { font-size: var(--sc-h1); }',
     '  .lc-price > strong, .lc-unit strong { font-size: var(--sc-h3); }',
@@ -1463,27 +1434,14 @@
     }
 
     // ---------- The header ----------
-    var top = el('div', 'lc-top');
-    var nav = el('header', 'lc-nav');
-    var brand = el('span', 'lc-brand');
-    brand.appendChild(el('span', 'lc-mk'));
-    brand.appendChild(el('span', 'lc-logo', ctx.brand));
-    nav.appendChild(brand);
-    var links = el('nav', 'lc-links');
-    T.nav.forEach(function (label, i) {
-      var a = b('lc-link', label, 'nav-' + i, function (ev) {
-        goTo(SECTIONS[i], ev, i);
-      });
-      if (S.nav === i) a.setAttribute('aria-current', 'true');
-      links.appendChild(a);
-    });
-    nav.appendChild(links);
-    var end = el('div', 'lc-end');
-    end.appendChild(
-      recipe(T.preorder, 'top-order', function (ev) {
-        goTo('order', ev);
-      })
-    );
+    function brandMark() {
+      var n = el('span', 'lc-brand');
+      n.appendChild(el('span', 'lc-mk'));
+      n.appendChild(el('span', 'lc-logo', ctx.brand));
+      return n;
+    }
+    // The identity's header and menu (ctx.header): the links scroll to their places; «Pre-order», the bag and the
+    // menu key are its keys; on a narrow window the links fold into the identity's phone menu.
     var count = pieces();
     var cartKey = b('lc-round lc-reset', null, 'cart', openCart);
     cartKey.setAttribute('aria-label', fill(T.cartKey, { n: ctx.num(count) }));
@@ -1494,17 +1452,49 @@
       badge.setAttribute('aria-hidden', 'true');
       cartKey.appendChild(badge);
     }
-    end.appendChild(cartKey);
-    var menu = iconKey('lc-round lc-menu', 'menu', T.menu[0], 'menu', function (ev) {
-      opening(ev, function (s) {
-        s.drawer = true;
-      });
-    });
-    menu.setAttribute('aria-expanded', String(S.drawer));
-    end.appendChild(menu);
-    nav.appendChild(end);
-    top.appendChild(nav);
-    wrap.appendChild(top);
+    wrap.appendChild(
+      ctx.header({
+        brand: brandMark(),
+        onBrand: function (ev) {
+          goTo('', ev);
+        },
+        links: T.nav.map(function (label, i) {
+          return {
+            id: i,
+            label: label,
+            current: S.nav === i ? 'true' : false,
+            onClick: function (ev) {
+              goTo(SECTIONS[i], ev, i);
+            }
+          };
+        }),
+        actions: [
+          recipe(T.preorder, 'top-order', function (ev) {
+            goTo('order', ev);
+          }),
+          cartKey
+        ],
+        menu: {
+          open: S.drawer,
+          label: T.menu,
+          onOpen: function (ev) {
+            opening(ev, function (s) {
+              s.drawer = true;
+            });
+          },
+          onClose: function (ev) {
+            closing(rootOf(ev));
+          },
+          extra: S.drawer
+            ? [
+                recipe(T.preorder, 'drawer-order', function (ev) {
+                  goTo('order', ev);
+                })
+              ]
+            : []
+        }
+      })
+    );
 
     var page = el('div', 'lc-page');
 
@@ -2232,41 +2222,37 @@
     page.appendChild(faq);
 
     // ---------- The footer ----------
-    var foot = el('div', 'lc-foot');
-    var about = el('div');
-    var fb = el('span', 'lc-brand');
-    fb.appendChild(el('span', 'lc-mk'));
-    fb.appendChild(el('span', 'lc-logo', ctx.brand));
-    about.appendChild(fb);
-    about.appendChild(el('p', null, T.about));
-    foot.appendChild(about);
-    T.columns.forEach(function (c, ci) {
-      var col = el('div');
-      col.appendChild(el('strong', null, c[0]));
-      var ul = el('ul');
-      c[1].forEach(function (x, xi) {
-        var li = el('li');
-        // The product links go to their places; the others are sample links.
-        li.appendChild(
-          b(null, x, 'foot-' + ci + '-' + xi, function (ev) {
-            if (ci === 0) goTo(['', 'compare', 'specs'][xi], ev);
-          })
-        );
-        ul.appendChild(li);
-      });
-      col.appendChild(ul);
-      foot.appendChild(col);
-    });
-    page.appendChild(foot);
-    var footer = el('footer', 'lc-footer');
-    footer.appendChild(el('span', null, T.footer));
-    var up = b('lc-up lc-reset', null, 'up', function (ev) {
-      goTo('', ev);
-    });
-    up.appendChild(el('span', null, T.top));
-    up.appendChild(ctx.icon('arrow'));
-    footer.appendChild(up);
-    page.appendChild(footer);
+    // The identity's footer: the product links go to their places; the others are sample links.
+    page.appendChild(
+      ctx.footer({
+        brand: brandMark(),
+        about: T.about,
+        columns: T.columns.map(function (c, ci) {
+          return {
+            title: c[0],
+            links: c[1].map(function (x, xi) {
+              return {
+                id: xi,
+                label: x,
+                onClick: function (ev) {
+                  if (ci === 0) goTo(['', 'compare', 'specs'][xi], ev);
+                }
+              };
+            })
+          };
+        }),
+        rights: T.footer,
+        legal: [],
+        bottom: [ctx.langSwitch()],
+        toTop: {
+          label: T.top,
+          k: 'up',
+          onClick: function (ev) {
+            goTo('', ev);
+          }
+        }
+      })
+    );
     wrap.appendChild(page);
 
     // ---------- The layer: the drawer, the cart, the dialogs, the toast ----------
@@ -2293,26 +2279,6 @@
       hd.appendChild(x);
       d.appendChild(hd);
       return { box: d, close: x };
-    }
-
-    if (S.drawer) {
-      var dw = overlay('drawer');
-      var drawer = dialogBox('lc-drawer', ctx.brand, 'drawer', T.menu[1]).box;
-      T.nav.forEach(function (label, i) {
-        var k = b(null, label, 'drawer-' + i, function (ev) {
-          goTo(SECTIONS[i], ev, i);
-        });
-        if (i === 0) k.setAttribute('data-first', 'true');
-        if (S.nav === i) k.setAttribute('aria-current', 'true');
-        drawer.appendChild(k);
-      });
-      drawer.appendChild(
-        recipe(T.preorder, 'drawer-order', function (ev) {
-          goTo('order', ev);
-        })
-      );
-      dw.appendChild(drawer);
-      ctx.layer.appendChild(dw);
     }
 
     if (S.cart) {
@@ -2535,6 +2501,18 @@
       ctx.layer.appendChild(od);
     }
 
+    // The site extras the identity chooses: the WhatsApp key, back to the top, and «Pre-order» in a bar on a phone.
+    ctx.whatsapp();
+    ctx.toTop({
+      onClick: function (ev) {
+        goTo('', ev);
+      }
+    });
+    ctx.stickyCta(T.preorder, {
+      onClick: function (ev) {
+        goTo('order', ev);
+      }
+    });
     if (S.toast) {
       var bottom = el('div', 'lc-bottom');
       var tt = el('div', 'lc-toast');

@@ -426,7 +426,15 @@ test('what the user did stays through a new identity and the English preview, wh
   // The toast is kept as what it says, so it reads in English too.
   await expect(toast(page)).toHaveText(fill(en.calendar.done, { cal: en.calendar.options[2] }));
   const name = await page.evaluate(() => window.Hawiya.state.identity().name);
-  const text = (await inScene(page, "return root.querySelector('.scene').innerText;")).split(name).join('');
+  // (The language key names Arabic in Arabic, as a language key does: its words are left out.)
+  const text = (
+    await inScene(
+      page,
+      "const k = root.querySelector('.hw-lang'); const t = root.querySelector('.scene').innerText; return k ? t.split(k.innerText).join('') : t;"
+    )
+  )
+    .split(name)
+    .join('');
   expect(text).not.toMatch(/[؀-ۿ]/);
 });
 
@@ -439,11 +447,11 @@ test('a phone: the links fold into a drawer; the opened states fit, in both lang
     expect([lang, 'page', await fits(page)]).toEqual([lang, 'page', 0]);
     await expect(k(page, 'nav-0')).toBeHidden();
     await k(page, 'menu').click();
-    await expect(scene(page, '.ev-drawer')).toBeVisible();
+    await expect(scene(page, '.hw-drawer')).toBeVisible();
     await expect(k(page, 'drawer-0')).toBeFocused();
     expect([lang, 'drawer', await fits(page)]).toEqual([lang, 'drawer', 0]);
     await k(page, 'drawer-1').click();
-    await expect(scene(page, '.ev-drawer')).toHaveCount(0);
+    await expect(scene(page, '.hw-drawer')).toHaveCount(0);
     await expect(k(page, 'menu')).toBeFocused();
     await expect(k(page, 'nav-1')).toHaveAttribute('aria-current', 'true');
 

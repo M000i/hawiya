@@ -194,6 +194,8 @@
     '.hw-footer { min-inline-size: 0; }',
     '.hw-footer > * { min-inline-size: 0; }',
     '.hw-footer :where(h3, p, ul) { margin: 0; }',
+    // A page's own brand (a mark and its name) takes the footer's text color: a dark or a brand-colored footer too.
+    '.hw-footer .hw-footer-brand, .hw-footer .hw-footer-brand * { color: inherit; }',
     '.hw-footer :where(ul) { padding: 0; list-style: none; }',
     '.hw-footer-links button:hover { text-decoration: underline; text-underline-offset: 3px; }',
     '.hw-footer-social { display: flex; flex-wrap: wrap; gap: var(--space-2); }',
