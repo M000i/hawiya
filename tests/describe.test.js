@@ -376,3 +376,76 @@ test('charts: one line each for the chart colors, the chart style and the number
     assert.ok(t2.includes(D['element.charts'] + ' — '), lang);
   }
 });
+
+test('websites: one line each for the header, the footer and the site extras, only when chosen', () => {
+  for (const lang of ['ar', 'en']) {
+    const D = DICT[lang];
+    const fill = (s, v) => s.replace(/\{([a-zA-Z]+)\}/g, (all, k) => (k in v ? v[k] : all));
+    const ready = DATA.identities.find((i) => i.id === 'clean-store');
+    const selections = {};
+    for (const e of resolve.ELEMENTS) selections[e] = { template: ready.templates[e] };
+    selections.header = { template: 'header-pill', overrides: { sticky: 'hide-on-scroll' } };
+    const chosen = resolve.resolve({ name: ready.name[lang], selections }, DATA);
+    const s = text(chosen, lang);
+    const lines = s.split('\n');
+    const at = lines.indexOf(D['describe.site'] + ':');
+    assert.ok(at > 0, `${lang}: the website part`);
+    const headerLine =
+      '- ' +
+      fill(D['describe.header'], {
+        name: nameOf(lang)('header', 'header-pill'),
+        sticky: D['describe.header.sticky.hide'],
+        menu: D['describe.header.menu.sheet']
+      });
+    const footerLine = '- ' + fill(D['describe.footer'], { name: nameOf(lang)('footer', 'footer-trust') });
+    const extrasLine =
+      '- ' +
+      fill(D['describe.siteExtras'], {
+        whatsapp: D['describe.extras.whatsapp.pill'],
+        announce: D['describe.extras.announce.rotating'],
+        cookies: D['describe.extras.cookies.card'],
+        language: D['describe.extras.language.text'],
+        toTop: D['describe.extras.toTop.button'],
+        stickyCta: D['describe.extras.stickyCta.mobile']
+      });
+    assert.deepEqual(lines.slice(at + 1, at + 4), [headerLine, footerLine, extrasLine], lang);
+    assert.doesNotMatch(s, CONTROLS, lang);
+    if (lang === 'en') assert.doesNotMatch(s.split(chosen.name).join(''), ARABIC);
+    // An identity made before the elements: no website part, and the rest of the text as it was.
+    const old = structuredClone(chosen);
+    delete old.extensions.site;
+    delete old.extensions.components.header;
+    delete old.extensions.components.footer;
+    const before = text(old, lang);
+    assert.ok(!before.includes(D['describe.site']), lang);
+    assert.equal(before, s.replace([lines[at], headerLine, footerLine, extrasLine, '', ''].join('\n'), ''), lang);
+    // The extras alone: only their line, the parts set to none said so.
+    const extrasOnly = structuredClone(old);
+    extrasOnly.extensions.site = {
+      extras: {
+        whatsapp: 'none',
+        announce: 'none',
+        cookies: 'none',
+        language: 'short',
+        toTop: 'none',
+        stickyCta: 'none'
+      }
+    };
+    const e = text(extrasOnly, lang).split('\n');
+    const ea = e.indexOf(D['describe.site'] + ':');
+    assert.equal(
+      e[ea + 1],
+      '- ' +
+        fill(D['describe.siteExtras'], {
+          whatsapp: D['describe.extras.none'],
+          announce: D['describe.extras.none'],
+          cookies: D['describe.extras.none'],
+          language: D['describe.extras.language.short'],
+          toTop: D['describe.extras.none'],
+          stickyCta: D['describe.extras.none']
+        }),
+      lang
+    );
+    assert.ok(!e[ea + 2] || !e[ea + 2].startsWith('- ' + D['describe.header'].split('{')[0]), lang);
+  }
+});

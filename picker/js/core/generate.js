@@ -1260,6 +1260,13 @@
       b.push(l);
     });
 
+    // Add-ons batch 5: the header and menu, the footer and the site extras, only for an identity that chose them (it
+    // carries components.header / .footer or site.extras); an identity made before the elements keeps its bytes.
+    if (ext.components.header || ext.components.footer || (ext.site && ext.site.extras))
+      websiteSection(id).forEach(function (l) {
+        b.push(l);
+      });
+
     b.push('## ' + AR_SECTION, '');
     if (id.project.language === 'ar') b.push('- Pages: `<html lang="ar" dir="rtl">`.');
     else if (id.project.language === 'en') b.push('- Pages: `<html lang="en" dir="ltr">`; Arabic passages inside get `lang="ar" dir="rtl"`.');
@@ -1364,6 +1371,75 @@
     out.push('- **Legends:** for two series or more, in the series order, above or beside the chart; up to four series are also labelled at their ends. One series needs no legend: the title names it. Filters sit in one row above the charts and never repaint the series that stay.');
     out.push('- **Accessibility:** never color alone: names in the legend or on the chart, an arrow or sign with every change, the status icon with every state; every chart has a text alternative (a short summary) and a table of its data one click away (or visually hidden); text keeps the text colors, never a series color; motion stops under `prefers-reduced-motion`; in Arabic the time axis runs right to left and numbers keep the identity digits.');
     out.push('');
+    return out;
+  }
+
+  /* ---------- Websites: header and menu, footer, site extras (add-ons batch 5) ---------- */
+
+  var STICKY_TEXT = {
+    none: 'it **scrolls away** with the page',
+    sticky: 'it **stays at the top** of the window (`position: sticky; top: 0`)',
+    'hide-on-scroll':
+      'it **hides while the visitor scrolls down and comes back on the way up** (sticky, moved out with `transform: translateY(-100%)`; it also comes back when a key in it takes the focus, and never hides while its menu is open)'
+  };
+  var MENU_TEXT = {
+    drawer: 'a **drawer** that slides in from the start side (the right in Arabic, the left in English)',
+    fullscreen: 'a **full-screen** panel over the page',
+    sheet: 'a **sheet** that rises from the bottom, with rounded top corners'
+  };
+  var WHATSAPP_TEXT = {
+    circle: 'a **round key** with the WhatsApp glyph',
+    pill: 'a **key with the WhatsApp glyph and the words "Chat with us"**'
+  };
+  var ANNOUNCE_TEXT = {
+    static: '**one message** in the primary color above the header, with a key to hide it',
+    rotating:
+      '**messages in turn** above the header (every 5 seconds, with previous and next keys and a count; it pauses on hover and focus and stands still under `prefers-reduced-motion`), with a key to hide it'
+  };
+  var COOKIES_TEXT = {
+    bar: 'a **bar across the bottom**',
+    card: 'a **small card** in the bottom corner on the start side'
+  };
+
+  function websiteSection(id) {
+    var ext = id.extensions;
+    var comp = ext.components;
+    var site = ext.site || {};
+    var out = ['## Website', ''];
+    out.push('The header, the footer and the extras of a website or a landing page. Build them with the classes below; the look comes from the identity\'s tokens, and every part uses logical properties.');
+    out.push('');
+    if (comp.header) {
+      var hd = site.header || {};
+      out.push('### Header and menu (`' + comp.header + '`)');
+      out.push('');
+      out.push('- **Classes:** `.hw-header` (the bar), `.hw-brand` (the logo, a link home), `.hw-nav` with `.hw-nav-link` (the current page carries `aria-current="page"`; a section of a one-page site `aria-current="true"`), `.hw-header-actions` (search, language, account, cart, the main action), `.hw-menu-btn` (the menu key) and `.hw-drawer` (the menu on a phone).');
+      if (hd.sticky) out.push('- **While scrolling:** ' + STICKY_TEXT[hd.sticky] + '.');
+      if (hd.mobileMenu)
+        out.push('- **On a phone:** below about 44rem the links fold into the menu key, which opens ' + MENU_TEXT[hd.mobileMenu] + '. The menu is a modal dialog (`role="dialog"`, `aria-modal="true"`): the key says `aria-expanded`, the focus moves to the first link and stays inside, Esc and a tap outside close it and give the focus back to the key.');
+      out.push('- **Accessibility:** the header is a `<header>` with a `<nav aria-label>`; every key is a real button or link with a name; the menu key\'s icon is decorative; focus stays visible on every key.');
+      out.push('');
+    }
+    if (comp.footer) {
+      out.push('### Footer (`' + comp.footer + '`)');
+      out.push('');
+      out.push('- **Classes:** `.hw-footer`, `.hw-footer-cols` with one `.hw-footer-col` per column (a title and a `.hw-footer-links` list), and `.hw-footer-bottom` (the rights line, the legal links and back to top).');
+      out.push('- **Content:** keep the site\'s own columns and links; add a newsletter, contact and opening hours, or a trust row only where the template draws them. A trust row shows the commercial registration number and the VAT number as plain text lines, and the accepted payment methods: mada, Apple Pay and STC Pay as their names in neutral badges, Visa and Mastercard as the marks of the icon set; in the real product use each provider\'s official assets and guidelines, never a redrawn look-alike or an invented brand color.');
+      out.push('- **Accessibility:** the footer is a `<footer>`; each list has a heading; link text says where it goes; columns stack into one on a phone.');
+      out.push('');
+    }
+    var x = site.extras;
+    if (x) {
+      out.push('### Site extras (`' + (id.selections['site-extras'] && id.selections['site-extras'].template) + '`)');
+      out.push('');
+      out.push('- **WhatsApp key:** ' + (x.whatsapp === 'none' ? 'none.' : WHATSAPP_TEXT[x.whatsapp] + ', fixed at the bottom on the end side of the reading direction (the left in Arabic, the right in English), named "Chat with us on WhatsApp"; it opens the chat with the business\'s number (`https://wa.me/<number>`). Use WhatsApp\'s official brand assets and guidelines in the real product.'));
+      out.push('- **Announcement bar:** ' + (x.announce === 'none' ? 'none.' : ANNOUNCE_TEXT[x.announce] + '.'));
+      out.push('- **Cookie notice:** ' + (x.cookies === 'none' ? 'none.' : COOKIES_TEXT[x.cookies] + ', shown once the visitor scrolls a little (never covering the page when it opens), a region (`role="region"` with a name) with "Accept" and "Necessary only" keys of equal weight; the answer is kept and the notice does not come back.'));
+      out.push('- **Language key:** ' + (x.language === 'short' ? 'short: `EN` on an Arabic page, `AR` on an English page' : 'the language\'s own name: `English` on an Arabic page, `\u0627\u0644\u0639\u0631\u0628\u064a\u0629` on an English page') + ', with `lang` on the word and a visually hidden description; its accessible name keeps the visible words.');
+      out.push('- **Back to top:** ' + (x.toTop === 'button' ? 'a round floating key above the WhatsApp key, shown after the visitor scrolls about one screen, that scrolls back to the top.' : 'none (the footer may still have a "back to top" link).'));
+      out.push('- **Action bar on phones:** ' + (x.stickyCta === 'mobile' ? 'below about 40rem, a bar fixed at the bottom with the page\'s main action (the identity\'s button), above the safe area; it never covers a form field being typed into.' : 'none.'));
+      out.push('- Floating keys sit in the page\'s layer above the content and below dialogs; while the cookie notice asks, the floating keys wait behind it.');
+      out.push('');
+    }
     return out;
   }
 

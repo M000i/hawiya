@@ -159,6 +159,33 @@
     },
     live: { dot: 'describe.charts.live.dot', pulse: 'describe.charts.live.pulse', badge: 'describe.charts.live.badge' }
   };
+  // The website elements' parts (add-ons batch 5), in words.
+  var STICKY = {
+    none: 'describe.header.sticky.none',
+    sticky: 'describe.header.sticky.sticky',
+    'hide-on-scroll': 'describe.header.sticky.hide'
+  };
+  var MOBILE_MENU = {
+    drawer: 'describe.header.menu.drawer',
+    fullscreen: 'describe.header.menu.fullscreen',
+    sheet: 'describe.header.menu.sheet'
+  };
+  var EXTRAS_WORDS = {
+    whatsapp: {
+      none: 'describe.extras.none',
+      circle: 'describe.extras.whatsapp.circle',
+      pill: 'describe.extras.whatsapp.pill'
+    },
+    announce: {
+      none: 'describe.extras.none',
+      static: 'describe.extras.announce.static',
+      rotating: 'describe.extras.announce.rotating'
+    },
+    cookies: { none: 'describe.extras.none', bar: 'describe.extras.cookies.bar', card: 'describe.extras.cookies.card' },
+    language: { text: 'describe.extras.language.text', short: 'describe.extras.language.short' },
+    toTop: { none: 'describe.extras.none', button: 'describe.extras.toTop.button' },
+    stickyCta: { none: 'describe.extras.none', mobile: 'describe.extras.stickyCta.mobile' }
+  };
   var SHADOW = { light: 'describe.shadow.light', dark: 'describe.shadow.dark' };
   // The formats of numbers, dates and phone numbers (core/locale.js), read when needed.
   function localeFormats() {
@@ -429,6 +456,30 @@
           live: word(CHART_WORDS.live, cs.live)
         })
       );
+    }
+
+    // The website (add-ons batch 5): one line each for the header and menu, the footer and the site extras, only for
+    // an identity that chose them.
+    var comp = ext.components || {};
+    var site = ext.site && typeof ext.site === 'object' ? ext.site : {};
+    var headerName = comp.header ? chosenName('header') : null;
+    var footerName = comp.footer ? chosenName('footer') : null;
+    if (headerName || footerName || site.extras) head(t('describe.site'));
+    if (headerName && site.header)
+      line(
+        t('describe.header', {
+          name: headerName,
+          sticky: word(STICKY, site.header.sticky),
+          menu: word(MOBILE_MENU, site.header.mobileMenu)
+        })
+      );
+    if (footerName) line(t('describe.footer', { name: footerName }));
+    if (site.extras) {
+      var xw = {};
+      Object.keys(EXTRAS_WORDS).forEach(function (k) {
+        xw[k] = word(EXTRAS_WORDS[k], site.extras[k]);
+      });
+      line(t('describe.siteExtras', xw));
     }
 
     var auto = identity.autoFilled || [];
