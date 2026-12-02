@@ -47,20 +47,7 @@ const RAMP_STEPS = ['50', '100', '200', '300', '400', '500', '600', '700', '800'
 // with type scales from scale.generate (task 1.6). They must all pass the same checks.
 function derivedIdentities() {
   const out = [];
-  const colors = [
-    '#000000',
-    '#ffffff',
-    '#ff0000',
-    '#facc15',
-    '#0f766e',
-    '#7c3aed',
-    '#3b82f6',
-    '#808080',
-    '#f97316',
-    '#0ea5e9',
-    '#22c55e',
-    '#ec4899'
-  ];
+  const colors = ['#000000', '#ffffff', '#ff0000', '#facc15', '#0f766e', '#7c3aed', '#3b82f6', '#808080', '#f97316', '#0ea5e9', '#22c55e', '#ec4899'];
   colors.forEach((hex, i) => {
     const [f, base] = IDENTITIES[i % IDENTITIES.length];
     const doc = structuredClone(base);
@@ -102,10 +89,7 @@ function cssBlocks(css) {
       const decls = (b.body + buf).trim();
       buf = '';
       const vars = new Map();
-      for (const d of decls
-        .split(';')
-        .map((x) => x.trim())
-        .filter(Boolean)) {
+      for (const d of decls.split(';').map((x) => x.trim()).filter(Boolean)) {
         const m = /^(--[a-z0-9-]+|color-scheme)\s*:\s*([\s\S]+)$/.exec(d);
         if (m) vars.set(m[1], m[2].trim());
       }
@@ -134,34 +118,24 @@ const NUM = (x) => typeof x === 'number' && Number.isFinite(x);
 
 function checkColor(v, where) {
   assert.ok(v && typeof v === 'object' && !Array.isArray(v), `${where}: color value must be an object`);
-  for (const k of Object.keys(v))
-    assert.ok(['colorSpace', 'components', 'alpha', 'hex'].includes(k), `${where}: unknown color field ${k}`);
+  for (const k of Object.keys(v)) assert.ok(['colorSpace', 'components', 'alpha', 'hex'].includes(k), `${where}: unknown color field ${k}`);
   assert.equal(v.colorSpace, 'srgb', where);
   assert.ok(Array.isArray(v.components) && v.components.length === 3, `${where}: 3 components`);
   for (const c of v.components) assert.ok(NUM(c) && c >= 0 && c <= 1, `${where}: component ${c} outside 0..1`);
   if ('alpha' in v) assert.ok(NUM(v.alpha) && v.alpha >= 0 && v.alpha <= 1, `${where}: alpha`);
   if ('hex' in v) {
     assert.match(v.hex, /^#[0-9a-f]{6}$/, `${where}: hex must be 6-digit CSS hex`);
-    hexToComponents(v.hex).forEach((c, i) =>
-      assert.ok(Math.abs(c - v.components[i]) <= 0.5 / 255, `${where}: hex and components disagree`)
-    );
+    hexToComponents(v.hex).forEach((c, i) => assert.ok(Math.abs(c - v.components[i]) <= 0.5 / 255, `${where}: hex and components disagree`));
   }
 }
 
 function checkDimension(v, where) {
-  assert.ok(
-    v && typeof v === 'object' && NUM(v.value) && ['px', 'rem'].includes(v.unit) && Object.keys(v).length === 2,
-    `${where}: dimension ${JSON.stringify(v)}`
-  );
+  assert.ok(v && typeof v === 'object' && NUM(v.value) && ['px', 'rem'].includes(v.unit) && Object.keys(v).length === 2, `${where}: dimension ${JSON.stringify(v)}`);
 }
 
 function checkShadowLayer(v, where) {
   assert.ok(v && typeof v === 'object' && !Array.isArray(v), `${where}: shadow layer must be an object`);
-  for (const k of Object.keys(v))
-    assert.ok(
-      ['color', 'offsetX', 'offsetY', 'blur', 'spread', 'inset'].includes(k),
-      `${where}: unknown shadow field ${k}`
-    );
+  for (const k of Object.keys(v)) assert.ok(['color', 'offsetX', 'offsetY', 'blur', 'spread', 'inset'].includes(k), `${where}: unknown shadow field ${k}`);
   checkColor(v.color, `${where}.color`);
   for (const k of ['offsetX', 'offsetY', 'blur', 'spread']) checkDimension(v[k], `${where}.${k}`);
   if ('inset' in v) assert.equal(typeof v.inset, 'boolean', `${where}: inset`);
@@ -171,15 +145,8 @@ const CHECK_VALUE = {
   color: checkColor,
   dimension: checkDimension,
   number: (v, w) => assert.ok(NUM(v), `${w}: number`),
-  fontFamily: (v, w) =>
-    assert.ok(
-      typeof v === 'string' || (Array.isArray(v) && v.length > 0 && v.every((s) => typeof s === 'string' && s)),
-      `${w}: fontFamily`
-    ),
-  shadow: (v, w) =>
-    Array.isArray(v)
-      ? (assert.ok(v.length > 0, `${w}: empty shadow list`), v.forEach((l, i) => checkShadowLayer(l, `${w}[${i}]`)))
-      : checkShadowLayer(v, w)
+  fontFamily: (v, w) => assert.ok(typeof v === 'string' || (Array.isArray(v) && v.length > 0 && v.every((s) => typeof s === 'string' && s)), `${w}: fontFamily`),
+  shadow: (v, w) => (Array.isArray(v) ? (assert.ok(v.length > 0, `${w}: empty shadow list`), v.forEach((l, i) => checkShadowLayer(l, `${w}[${i}]`))) : checkShadowLayer(v, w))
 };
 
 // Returns Map("a.b.c" → { type, value }) of all tokens.
@@ -244,23 +211,14 @@ test('[1.8] identity.json: same identity, passes the checker, keys in schema ord
     const back = JSON.parse(text);
     assert.deepEqual(back, id, f);
     assert.equal(validateMod.checkText('identity', text).valid, true, f);
-    assert.deepEqual(
-      Object.keys(back),
-      Object.keys(require('../schema/identity.schema.json').properties),
-      `${f}: top-level order`
-    );
+    assert.deepEqual(Object.keys(back), Object.keys(require('../schema/identity.schema.json').properties), `${f}: top-level order`);
     assert.equal(generate.valueFiles(shuffle(id, true))['identity.json'], text, `${f}: reversed keys`);
     assert.equal(generate.valueFiles(shuffle(id, false))['identity.json'], text, `${f}: sorted keys`);
   }
   // selections follow the element order of the schema, overrides are sorted
   const id = structuredClone(IDENTITIES[0][1]);
   // schema element order is colors, modes, fonts, ..., radius — not alphabetical (fonts < modes)
-  id.selections = {
-    radius: { template: 'radius-soft', overrides: { md: 8, lg: 12, 'a-b': 1 } },
-    fonts: { template: 'pair-x' },
-    modes: { template: 'modes-auto' },
-    colors: { template: 'palette-blue' }
-  };
+  id.selections = { radius: { template: 'radius-soft', overrides: { md: 8, lg: 12, 'a-b': 1 } }, fonts: { template: 'pair-x' }, modes: { template: 'modes-auto' }, colors: { template: 'palette-blue' } };
   const out = JSON.parse(generate.valueFiles(id)['identity.json']);
   assert.deepEqual(Object.keys(out.selections), ['colors', 'modes', 'fonts', 'radius']);
   assert.deepEqual(Object.keys(out.selections.radius.overrides), ['a-b', 'lg', 'md']);
@@ -272,12 +230,7 @@ test('[1.8] refuses an identity the checker rejects, and says why', () => {
   const bases = Object.fromEntries(IDENTITIES);
   for (const c of cases) {
     const doc = applyCase(bases[c.base], c);
-    assert.throws(
-      () => generate.valueFiles(doc),
-      (e) =>
-        /Hawiya\.generate: identity is not valid/.test(e.message) && Array.isArray(e.errors) && e.errors.length > 0,
-      c.reason
-    );
+    assert.throws(() => generate.valueFiles(doc), (e) => /Hawiya\.generate: identity is not valid/.test(e.message) && Array.isArray(e.errors) && e.errors.length > 0, c.reason);
   }
   for (const bad of [null, 42, 'x', [], { ...IDENTITIES[0][1], schemaVersion: '0.1-prototype' }]) {
     assert.throws(() => generate.valueFiles(bad), /Hawiya\.generate/);
@@ -304,28 +257,20 @@ test('[1.8] tokens.json follows DTCG 2025.10 and carries every value of the iden
         assert.equal(t.get(`shadow.${mode}.${size}`).type, 'shadow');
         const list = Array.isArray(v) ? v : [v];
         if (layers.length === 0) {
-          assert.ok(
-            list.every((l) => l.color.alpha === 0),
-            `${f}: no shadow must be fully transparent`
-          );
+          assert.ok(list.every((l) => l.color.alpha === 0), `${f}: no shadow must be fully transparent`);
         } else {
           assert.equal(list.length, layers.length);
           list.forEach((l, i) => {
             assert.equal(l.color.hex, layers[i].color);
             assert.equal(l.color.alpha ?? 1, layers[i].alpha);
-            assert.deepEqual(
-              [l.offsetX.value, l.offsetY.value, l.blur.value, l.spread.value],
-              [layers[i].x, layers[i].y, layers[i].blur, layers[i].spread]
-            );
+            assert.deepEqual([l.offsetX.value, l.offsetY.value, l.blur.value, l.spread.value], [layers[i].x, layers[i].y, layers[i].blur, layers[i].spread]);
             assert.equal(l.inset === true, layers[i].inset === true);
           });
         }
       }
     }
     for (const ramp of ['primary', 'secondary', 'neutral']) {
-      RAMP_STEPS.forEach((s, i) =>
-        assert.equal(val(`color.ramp.${ramp}.${s}`).hex, id.tokens.color.ramps[ramp][i], `${f} ramp ${ramp} ${s}`)
-      );
+      RAMP_STEPS.forEach((s, i) => assert.equal(val(`color.ramp.${ramp}.${s}`).hex, id.tokens.color.ramps[ramp][i], `${f} ramp ${ramp} ${s}`));
     }
     for (const role of ['heading', 'body', 'numerals']) {
       const fam = val(`font.family.${role}`);
@@ -336,14 +281,9 @@ test('[1.8] tokens.json follows DTCG 2025.10 and carries every value of the iden
     assert.equal(val('font.line-height.ar'), id.tokens.font.lineHeight.ar);
     assert.equal(val('font.line-height.en'), id.tokens.font.lineHeight.en);
     const sizes = [...t.entries()].filter(([p]) => p.startsWith('font.size.')).map(([, x]) => x.value);
-    assert.deepEqual(
-      sizes.map((s) => (s.unit === 'rem' ? s.value * 16 : s.value)),
-      id.tokens.typeScale.steps,
-      `${f} type scale`
-    );
+    assert.deepEqual(sizes.map((s) => (s.unit === 'rem' ? s.value * 16 : s.value)), id.tokens.typeScale.steps, `${f} type scale`);
     assert.deepEqual(val('font.size.base'), { value: id.tokens.typeScale.base / 16, unit: 'rem' });
-    for (const r of ['sm', 'md', 'lg', 'full'])
-      assert.deepEqual(val(`radius.${r}`), { value: id.tokens.radius[r], unit: 'px' });
+    for (const r of ['sm', 'md', 'lg', 'full']) assert.deepEqual(val(`radius.${r}`), { value: id.tokens.radius[r], unit: 'px' });
     assert.deepEqual(val('space.unit'), { value: id.tokens.spacing.unit, unit: 'px' });
     id.tokens.spacing.scale.forEach((s, i) => assert.deepEqual(val(`space.scale.${i}`), { value: s, unit: 'px' }));
     // what DTCG has no type for travels in $extensions
@@ -360,9 +300,7 @@ test('[1.8] tokens.css: light values by default, the same names with dark values
   for (const [f, id] of ALL_IDENTITIES) {
     const blocks = cssBlocks(generate.valueFiles(id)['tokens.css']);
     const root = blocks.find((b) => b.head === ':root' && b.context.length === 0);
-    const media = blocks.find(
-      (b) => b.head === ':root:not([data-theme="light"])' && b.context[0] === '@media (prefers-color-scheme: dark)'
-    );
+    const media = blocks.find((b) => b.head === ':root:not([data-theme="light"])' && b.context[0] === '@media (prefers-color-scheme: dark)');
     const forced = blocks.find((b) => b.head === ':root[data-theme="dark"]' && b.context.length === 0);
     assert.ok(root && media && forced, `${f}: blocks ${blocks.map((b) => b.head)}`);
     assert.equal(root.vars.get('color-scheme'), 'light');
@@ -375,15 +313,12 @@ test('[1.8] tokens.css: light values by default, the same names with dark values
     }
     assert.deepEqual([...media.vars], [...forced.vars], 'both dark blocks are identical');
     for (const k of media.vars.keys()) assert.ok(root.vars.has(k), `${f}: dark sets ${k} that light does not`);
-    for (const ramp of ['primary', 'secondary', 'neutral'])
-      RAMP_STEPS.forEach((s, i) => assert.equal(root.vars.get(`--color-${ramp}-${s}`), id.tokens.color.ramps[ramp][i]));
-    for (const r of ['sm', 'md', 'lg', 'full'])
-      assert.equal(root.vars.get(`--radius-${r}`), `${id.tokens.radius[r]}px`);
+    for (const ramp of ['primary', 'secondary', 'neutral']) RAMP_STEPS.forEach((s, i) => assert.equal(root.vars.get(`--color-${ramp}-${s}`), id.tokens.color.ramps[ramp][i]));
+    for (const r of ['sm', 'md', 'lg', 'full']) assert.equal(root.vars.get(`--radius-${r}`), `${id.tokens.radius[r]}px`);
     for (const role of ['heading', 'body', 'numerals']) {
       const stack = root.vars.get(`--font-${role}`);
       const ref = id.tokens.font[role];
-      for (const n of [ref.latin, ref.arabic].filter(Boolean))
-        assert.ok(stack.includes(`"${n}"`), `${f}: font names are quoted: ${stack}`);
+      for (const n of [ref.latin, ref.arabic].filter(Boolean)) assert.ok(stack.includes(`"${n}"`), `${f}: font names are quoted: ${stack}`);
       assert.ok(stack.endsWith(ref.fallback.join(', ')), `${f}: generic fallbacks last and unquoted: ${stack}`);
     }
     assert.equal(root.vars.get('--line-height-ar'), String(id.tokens.font.lineHeight.ar));
@@ -391,10 +326,7 @@ test('[1.8] tokens.css: light values by default, the same names with dark values
     assert.equal(root.vars.get('--font-size-base'), `${id.tokens.typeScale.base / 16}rem`);
     id.tokens.spacing.scale.forEach((s, i) => assert.equal(root.vars.get(`--space-${i}`), `${s}px`));
     for (const size of ['sm', 'md', 'lg']) {
-      assert.ok(
-        root.vars.has(`--shadow-${size}`) && media.vars.has(`--shadow-${size}`),
-        `${f}: shadow ${size} in both modes`
-      );
+      assert.ok(root.vars.has(`--shadow-${size}`) && media.vars.has(`--shadow-${size}`), `${f}: shadow ${size} in both modes`);
       if (id.tokens.shadow.light[size].length === 0) assert.equal(root.vars.get(`--shadow-${size}`), '0 0 #0000');
     }
   }
@@ -408,32 +340,12 @@ test('[1.8] shadows are written exactly (offsets, blur, spread, color with alpha
   ];
   id.tokens.shadow.light.sm = [];
   const root = cssBlocks(generate.valueFiles(id)['tokens.css']).find((b) => b.head === ':root');
-  assert.equal(
-    root.vars.get('--shadow-md'),
-    '0px 4px 12px -2px rgb(31 41 55 / 0.08), inset 0px 1px 0px 1px rgb(0 0 0 / 1)'
-  );
-  assert.equal(
-    root.vars.get('--shadow-sm'),
-    '0 0 #0000',
-    'not "none": a shadow list containing none is invalid and would drop focus rings'
-  );
+  assert.equal(root.vars.get('--shadow-md'), '0px 4px 12px -2px rgb(31 41 55 / 0.08), inset 0px 1px 0px 1px rgb(0 0 0 / 1)');
+  assert.equal(root.vars.get('--shadow-sm'), '0 0 #0000', 'not "none": a shadow list containing none is invalid and would drop focus rings');
   const tok = JSON.parse(generate.valueFiles(id)['tokens.json']).shadow.light;
   assert.deepEqual(tok.md.$value, [
-    {
-      color: { colorSpace: 'srgb', components: [0.1216, 0.1608, 0.2157], alpha: 0.08, hex: '#1f2937' },
-      offsetX: { value: 0, unit: 'px' },
-      offsetY: { value: 4, unit: 'px' },
-      blur: { value: 12, unit: 'px' },
-      spread: { value: -2, unit: 'px' }
-    },
-    {
-      color: { colorSpace: 'srgb', components: [0, 0, 0], hex: '#000000' },
-      offsetX: { value: 0, unit: 'px' },
-      offsetY: { value: 1, unit: 'px' },
-      blur: { value: 0, unit: 'px' },
-      spread: { value: 1, unit: 'px' },
-      inset: true
-    }
+    { color: { colorSpace: 'srgb', components: [0.1216, 0.1608, 0.2157], alpha: 0.08, hex: '#1f2937' }, offsetX: { value: 0, unit: 'px' }, offsetY: { value: 4, unit: 'px' }, blur: { value: 12, unit: 'px' }, spread: { value: -2, unit: 'px' } },
+    { color: { colorSpace: 'srgb', components: [0, 0, 0], hex: '#000000' }, offsetX: { value: 0, unit: 'px' }, offsetY: { value: 1, unit: 'px' }, blur: { value: 0, unit: 'px' }, spread: { value: 1, unit: 'px' }, inset: true }
   ]);
   assert.equal(tok.sm.$value.color.alpha, 0, 'no shadow = fully transparent layer');
 });
@@ -441,19 +353,12 @@ test('[1.8] shadows are written exactly (offsets, blur, spread, color with alpha
 test('[1.8] theme.css is a Tailwind v4 theme: @theme with the documented namespaces, dark values switched by variables', () => {
   for (const [f, id] of ALL_IDENTITIES) {
     const css = generate.valueFiles(id)['theme.css'];
-    assert.doesNotMatch(
-      css.replace(/\/\*[\s\S]*?\*\//g, ''),
-      /@import/,
-      `${f}: a shared theme file does not import tailwindcss itself`
-    );
+    assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /@import/, `${f}: a shared theme file does not import tailwindcss itself`);
     const blocks = cssBlocks(css);
     const theme = blocks.find((b) => b.head === '@theme' && b.context.length === 0);
     assert.ok(theme, `${f}: @theme block`);
     for (const role of ROLES) assert.equal(theme.vars.get(`--color-${kebab(role)}`), id.tokens.color.light[role]);
-    for (const ramp of ['primary', 'secondary', 'neutral'])
-      RAMP_STEPS.forEach((s, i) =>
-        assert.equal(theme.vars.get(`--color-${ramp}-${s}`), id.tokens.color.ramps[ramp][i])
-      );
+    for (const ramp of ['primary', 'secondary', 'neutral']) RAMP_STEPS.forEach((s, i) => assert.equal(theme.vars.get(`--color-${ramp}-${s}`), id.tokens.color.ramps[ramp][i]));
     for (const role of ['heading', 'body', 'numerals']) assert.ok(theme.vars.has(`--font-${role}`));
     assert.equal(theme.vars.get('--font-sans'), theme.vars.get('--font-body'));
     const textSizes = [...theme.vars.keys()].filter((k) => /^--text-[a-z0-9]+$/.test(k));
@@ -462,41 +367,22 @@ test('[1.8] theme.css is a Tailwind v4 theme: @theme with the documented namespa
     assert.equal(theme.vars.get('--text-base'), `${id.tokens.typeScale.base / 16}rem`);
     assert.equal(theme.vars.get('--leading-ar'), String(id.tokens.font.lineHeight.ar));
     assert.equal(theme.vars.get('--leading-en'), String(id.tokens.font.lineHeight.en));
-    for (const r of ['sm', 'md', 'lg', 'full'])
-      assert.equal(theme.vars.get(`--radius-${r}`), `${id.tokens.radius[r]}px`);
+    for (const r of ['sm', 'md', 'lg', 'full']) assert.equal(theme.vars.get(`--radius-${r}`), `${id.tokens.radius[r]}px`);
     // Tailwind copies @theme shadow values into utilities at build time: they must point at runtime variables
     for (const s of ['sm', 'md', 'lg']) assert.equal(theme.vars.get(`--shadow-${s}`), `var(--hawiya-shadow-${s})`);
     assert.equal(theme.vars.get('--spacing'), `${id.tokens.spacing.unit}px`);
     const light = blocks.find((b) => b.head === ':root' && b.context.join('|') === '@layer theme');
-    const media = blocks.find(
-      (b) =>
-        b.head === ':root:not([data-theme="light"])' &&
-        b.context.join('|') === '@layer theme|@media (prefers-color-scheme: dark)'
-    );
+    const media = blocks.find((b) => b.head === ':root:not([data-theme="light"])' && b.context.join('|') === '@layer theme|@media (prefers-color-scheme: dark)');
     const forced = blocks.find((b) => b.head === ':root[data-theme="dark"]' && b.context.join('|') === '@layer theme');
     assert.ok(light && media && forced, `${f}: mode values inside @layer theme`);
     assert.equal(light.vars.get('color-scheme'), 'light');
     for (const b of [media, forced]) assert.equal(b.vars.get('color-scheme'), 'dark');
     const tokensRoot = cssBlocks(generate.valueFiles(id)['tokens.css']).find((b) => b.head === ':root');
-    const tokensDark = cssBlocks(generate.valueFiles(id)['tokens.css']).find(
-      (b) => b.head === ':root[data-theme="dark"]'
-    );
+    const tokensDark = cssBlocks(generate.valueFiles(id)['tokens.css']).find((b) => b.head === ':root[data-theme="dark"]');
     for (const s of ['sm', 'md', 'lg']) {
-      assert.equal(
-        light.vars.get(`--hawiya-shadow-${s}`),
-        tokensRoot.vars.get(`--shadow-${s}`),
-        `${f}: light shadow ${s}`
-      );
-      assert.equal(
-        media.vars.get(`--hawiya-shadow-${s}`),
-        tokensDark.vars.get(`--shadow-${s}`),
-        `${f}: dark shadow ${s}`
-      );
-      assert.equal(
-        forced.vars.get(`--hawiya-shadow-${s}`),
-        tokensDark.vars.get(`--shadow-${s}`),
-        `${f}: forced dark shadow ${s}`
-      );
+      assert.equal(light.vars.get(`--hawiya-shadow-${s}`), tokensRoot.vars.get(`--shadow-${s}`), `${f}: light shadow ${s}`);
+      assert.equal(media.vars.get(`--hawiya-shadow-${s}`), tokensDark.vars.get(`--shadow-${s}`), `${f}: dark shadow ${s}`);
+      assert.equal(forced.vars.get(`--hawiya-shadow-${s}`), tokensDark.vars.get(`--shadow-${s}`), `${f}: forced dark shadow ${s}`);
     }
     for (const role of ROLES) {
       assert.equal(media.vars.get(`--color-${kebab(role)}`), id.tokens.color.dark[role]);
@@ -504,23 +390,18 @@ test('[1.8] theme.css is a Tailwind v4 theme: @theme with the documented namespa
     }
     // the dark: variant follows the same rule as the variables
     const variant = blocks.filter((b) => b.context[0] === '@custom-variant dark').map((b) => b.head);
-    assert.deepEqual(
-      variant,
-      [
-        '&:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *)',
-        '@media (prefers-color-scheme: dark)',
-        '&:where([data-theme="dark"], [data-theme="dark"] *)'
-      ],
-      `${f}: @custom-variant dark`
-    );
+    assert.deepEqual(variant, [
+      '&:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *)',
+      '@media (prefers-color-scheme: dark)',
+      '&:where([data-theme="dark"], [data-theme="dark"] *)'
+    ], `${f}: @custom-variant dark`);
   }
 });
 
 test('[1.8] no left / right anywhere in the generated CSS or token names (logical properties only, R-092)', () => {
   for (const [f, id] of ALL_IDENTITIES) {
     const files = generate.valueFiles(id);
-    for (const name of ['tokens.css', 'theme.css'])
-      assert.doesNotMatch(files[name], /\b(left|right)\b/i, `${f} ${name}`);
+    for (const name of ['tokens.css', 'theme.css']) assert.doesNotMatch(files[name], /\b(left|right)\b/i, `${f} ${name}`);
     const keys = [];
     JSON.parse(files['tokens.json'], (k, v) => (keys.push(k), v));
     assert.ok(!keys.some((k) => /\b(left|right)\b/i.test(k)), `${f}: tokens.json key`);
@@ -532,8 +413,7 @@ test('[1.8] the identity name never reaches the CSS, and is escaped in JSON', ()
   id.name = 'X */ body { display: none } /* "quoted" \\ back';
   assert.equal(validateMod.check('identity', id).valid, true);
   const files = generate.valueFiles(id);
-  for (const name of ['tokens.css', 'theme.css'])
-    assert.ok(!files[name].includes('display: none') && !files[name].includes(id.name), name);
+  for (const name of ['tokens.css', 'theme.css']) assert.ok(!files[name].includes('display: none') && !files[name].includes(id.name), name);
   assert.ok(JSON.parse(files['tokens.json']).$description.includes(id.name));
   assert.equal(JSON.parse(files['identity.json']).name, id.name);
 });
@@ -577,22 +457,14 @@ test('[1.8] a test page colored only by tokens.css shows the light and dark valu
       border: id.tokens.color[mode].border
     });
     const pick = (r) => ({ bg: r.bg, text: r.text, btn: r.btn, btnText: r.btnText, card: r.card, border: r.border });
-    const setTheme = (v) =>
-      c.eval(
-        v
-          ? `document.documentElement.setAttribute('data-theme', '${v}')`
-          : `document.documentElement.removeAttribute('data-theme')`
-      );
+    const setTheme = (v) => c.eval(v ? `document.documentElement.setAttribute('data-theme', '${v}')` : `document.documentElement.removeAttribute('data-theme')`);
 
     await c.media([{ name: 'prefers-color-scheme', value: 'light' }]);
     let r = await read();
     assert.deepEqual(pick(r), expect('light'), 'system light');
     assert.equal(r.radius, `${id.tokens.radius.md}px`);
     assert.equal(r.pad, `${id.tokens.spacing.scale[4]}px`);
-    assert.equal(
-      r.size,
-      `${id.tokens.typeScale.steps[id.tokens.typeScale.steps.indexOf(id.tokens.typeScale.base) + 1]}px`
-    );
+    assert.equal(r.size, `${id.tokens.typeScale.steps[id.tokens.typeScale.steps.indexOf(id.tokens.typeScale.base) + 1]}px`);
     // CHG-4 (task 6.2): the fixture's pair has a Latin size adjustment (0.96), so the stack starts with the adjusted family.
     assert.match(r.font, /^"IBM Plex Sans Hawiya 96", "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif$/);
     assert.equal(r.scheme, 'light');
@@ -632,27 +504,15 @@ function exportDtcg(markdown) {
   const file = path.join(dir, 'DESIGN.md');
   fs.writeFileSync(file, markdown);
   try {
-    return JSON.parse(
-      execFileSync(process.execPath, [LINT_BIN, 'export', '--format', 'dtcg', file], { encoding: 'utf8' })
-    );
+    return JSON.parse(execFileSync(process.execPath, [LINT_BIN, 'export', '--format', 'dtcg', file], { encoding: 'utf8' }));
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 }
 
 const SECTIONS_1_9 = [
-  'Overview',
-  'Colors',
-  'Typography',
-  'Layout',
-  'Elevation & Depth',
-  'Shapes',
-  'Components',
-  "Do's and Don'ts",
-  'Iconography',
-  'Motion',
-  'Numbers & Calendar',
-  'Arabic & Direction (العربي والاتجاه)'
+  'Overview', 'Colors', 'Typography', 'Layout', 'Elevation & Depth', 'Shapes', 'Components', "Do's and Don'ts",
+  'Iconography', 'Motion', 'Numbers & Calendar', 'Arabic & Direction (العربي والاتجاه)'
 ];
 
 function sectionText(md, title) {
@@ -681,10 +541,7 @@ test('[1.9] DESIGN.md passes the official lint with 0 errors and 0 warnings for 
 test('[1.9] sections: the standard ones in order, then icons, motion, numbers & calendar, Arabic & direction', () => {
   for (const [f, id] of ALL_IDENTITIES) {
     const md = generate.designMd(id);
-    const headings = md
-      .split('\n')
-      .filter((l) => l.startsWith('## '))
-      .map((l) => l.slice(3));
+    const headings = md.split('\n').filter((l) => l.startsWith('## ')).map((l) => l.slice(3));
     assert.deepEqual(headings, SECTIONS_1_9, f);
     assert.match(md, /^---\nversion: alpha\nname: /, f);
     assert.ok(md.endsWith('\n') && !md.endsWith('\n\n'), `${f}: ends with one newline`);
@@ -704,40 +561,21 @@ test('[1.9] front matter (read back by the official tool) carries the identity v
       assert.equal(hex(`dark-${kebab(role)}`), id.tokens.color.dark[role], `${f} dark ${role}`);
     }
     const ui = generate.uiColors;
-    for (const [mode, prefix] of [
-      ['light', ''],
-      ['dark', 'dark-']
-    ]) {
+    for (const [mode, prefix] of [['light', ''], ['dark', 'dark-']]) {
       const c = ui(id.tokens.color[mode]);
       assert.equal(hex(`${prefix}focus-ring`), c.focusRing, `${f} ${mode} focus ring`);
       assert.equal(hex(`${prefix}control-border`), c.controlBorder, `${f} ${mode} control border`);
     }
     const fm = md.split('\n---\n')[0];
-    for (const r of ['sm', 'md', 'lg', 'full'])
-      assert.match(fm, new RegExp(`\\n  ${r}: "${id.tokens.radius[r]}px"\\n`), `${f} rounded ${r}`);
-    assert.match(
-      fm,
-      new RegExp(
-        `\\n  body-md:\\n    fontFamily: "${mainFont(id, 'body')}"\\n    fontSize: "${id.tokens.typeScale.base}px"\\n`
-      ),
-      `${f}: body-md`
-    );
-    const numFont =
-      id.extensions.numerals === 'arab'
-        ? id.tokens.font.numerals.arabic || id.tokens.font.numerals.latin
-        : id.tokens.font.numerals.latin || id.tokens.font.numerals.arabic;
-    assert.match(
-      fm,
-      new RegExp(`\\n  numeric-md:\\n    fontFamily: "${numFont}"\\n`),
-      `${f}: numeric-md uses the family that draws the digits`
-    );
+    for (const r of ['sm', 'md', 'lg', 'full']) assert.match(fm, new RegExp(`\\n  ${r}: "${id.tokens.radius[r]}px"\\n`), `${f} rounded ${r}`);
+    assert.match(fm, new RegExp(`\\n  body-md:\\n    fontFamily: "${mainFont(id, 'body')}"\\n    fontSize: "${id.tokens.typeScale.base}px"\\n`), `${f}: body-md`);
+    const numFont = id.extensions.numerals === 'arab' ? id.tokens.font.numerals.arabic || id.tokens.font.numerals.latin : id.tokens.font.numerals.latin || id.tokens.font.numerals.arabic;
+    assert.match(fm, new RegExp(`\\n  numeric-md:\\n    fontFamily: "${numFont}"\\n`), `${f}: numeric-md uses the family that draws the digits`);
     const lh = id.project.language === 'en' ? id.tokens.font.lineHeight.en : id.tokens.font.lineHeight.ar;
     assert.equal(out.typography['body-md'].$value.lineHeight, lh, `${f}: line height survives the official read-back`);
     assert.equal(out.typography['body-md'].$value.fontSize.value, id.tokens.typeScale.base);
     assert.match(fm, /\n {4}fontFeature: "\\"tnum\\" 1"\n/, `${f}: tabular numbers`);
-    id.tokens.spacing.scale.forEach((s, i) =>
-      assert.match(fm, new RegExp(`\\n  space-${i}: "${s}px"\\n`), `${f} space-${i}`)
-    );
+    id.tokens.spacing.scale.forEach((s, i) => assert.match(fm, new RegExp(`\\n  space-${i}: "${s}px"\\n`), `${f} space-${i}`));
     assert.match(fm, new RegExp(`\\n  unit: "${id.tokens.spacing.unit}px"\\n`));
     for (const size of id.tokens.typeScale.steps) assert.ok(fm.includes(`fontSize: "${size}px"`), `${f}: size ${size}`);
   }
@@ -753,8 +591,7 @@ test('[1.9] focus ring and control borders reach 3:1 against background and surf
     }
     return c;
   };
-  for (const [f, id] of ALL_IDENTITIES)
-    for (const mode of ['light', 'dark']) check(id.tokens.color[mode], `${f} ${mode}`);
+  for (const [f, id] of ALL_IDENTITIES) for (const mode of ['light', 'dark']) check(id.tokens.color[mode], `${f} ${mode}`);
   // every primary on a 17-level grid of sRGB (4,913 colors), through the real mode derivation
   let usedPrimary = 0;
   let replaced = 0;
@@ -782,8 +619,7 @@ test('[1.9] icons, motion, numbers, calendar, Arabic rules, mirroring and the La
     const md = generate.designMd(id);
     const ext = id.extensions;
     const icons = sectionText(md, 'Iconography');
-    for (const v of [ext.icons.library, ext.icons.weight, ext.icons.fill, ext.icons.container])
-      assert.ok(icons.includes(v), `${f}: icons ${v}`);
+    for (const v of [ext.icons.library, ext.icons.weight, ext.icons.fill, ext.icons.container]) assert.ok(icons.includes(v), `${f}: icons ${v}`);
     const motion = sectionText(md, 'Motion');
     assert.ok(motion.includes(`**${ext.motion}**`), `${f}: motion level`);
     assert.ok(motion.includes('prefers-reduced-motion'), `${f}: reduced motion`);
@@ -800,23 +636,16 @@ test('[1.9] icons, motion, numbers, calendar, Arabic rules, mirroring and the La
     for (const role of ['heading', 'body', 'numerals']) {
       const ref = id.tokens.font[role];
       if (ref.latinSizeAdjust !== undefined && ref.arabic && ref.latin) {
-        assert.ok(
-          sectionText(md, 'Typography').includes(`Latin size adjustment: **${ref.latinSizeAdjust}**`),
-          `${f}: latin size adjust for ${role}`
-        );
+        assert.ok(sectionText(md, 'Typography').includes(`Latin size adjustment: **${ref.latinSizeAdjust}**`), `${f}: latin size adjust for ${role}`);
         assert.ok(sectionText(md, 'Typography').includes('size-adjust'), `${f}: how to apply it`);
       }
     }
-    const lang = { ar: 'lang="ar" dir="rtl"', en: 'lang="en" dir="ltr"', 'ar+en': 'lang="ar" dir="rtl"' }[
-      id.project.language
-    ];
+    const lang = { ar: 'lang="ar" dir="rtl"', en: 'lang="en" dir="ltr"', 'ar+en': 'lang="ar" dir="rtl"' }[id.project.language];
     assert.ok(ar.includes(lang), `${f}: html lang/dir`);
     if (id.project.language === 'ar+en') assert.ok(ar.includes('lang="en" dir="ltr"'), `${f}: English pages`);
     // light and dark colors, and the shadows of both modes, are in the prose too
     const colors = sectionText(md, 'Colors');
-    for (const role of ROLES)
-      for (const mode of ['light', 'dark'])
-        assert.ok(colors.includes(id.tokens.color[mode][role]), `${f} prose ${mode} ${role}`);
+    for (const role of ROLES) for (const mode of ['light', 'dark']) assert.ok(colors.includes(id.tokens.color[mode][role]), `${f} prose ${mode} ${role}`);
     const elev = sectionText(md, 'Elevation & Depth');
     assert.ok(elev.includes('data-theme'), `${f}: modes explained`);
     for (const l of id.leaveToAI) assert.ok(sectionText(md, 'Overview').includes(l), `${f}: left to AI ${l}`);
@@ -829,41 +658,20 @@ test('[1.9] contrast figures in the prose are the measured ones, never rounded u
     for (const mode of ['light', 'dark']) {
       const s = id.tokens.color[mode];
       const shown = contrastMod.display(contrastMod.ratio(s.onPrimary, s.primary));
-      assert.ok(
-        sectionText(md, 'Colors').includes(`${s.onPrimary} on ${s.primary}: ${shown}:1`),
-        `${f} ${mode}: ${shown}`
-      );
+      assert.ok(sectionText(md, 'Colors').includes(`${s.onPrimary} on ${s.primary}: ${shown}:1`), `${f} ${mode}: ${shown}`);
     }
   }
 });
 
 test('[1.9] the identity name cannot break the front matter or the markdown', () => {
   const id = structuredClone(IDENTITIES[0][1]);
-  for (const name of [
-    '## Colors',
-    '"quoted" \\ name: x',
-    '---',
-    '*bold* _x_ [link](http://x) `code` | pipe',
-    'Right # name',
-    'هوية \u{1F3A8}'
-  ]) {
+  for (const name of ['## Colors', '"quoted" \\ name: x', '---', '*bold* _x_ [link](http://x) `code` | pipe', 'Right # name', 'هوية \u{1F3A8}']) {
     id.name = name;
     assert.equal(validateMod.check('identity', id).valid, true, name);
     const md = generate.designMd(id);
     const report = lint(md);
-    assert.deepEqual(
-      report.findings.filter((x) => x.severity !== 'info'),
-      [],
-      name
-    );
-    assert.deepEqual(
-      md
-        .split('\n')
-        .filter((l) => l.startsWith('## '))
-        .map((l) => l.slice(3)),
-      SECTIONS_1_9,
-      name
-    );
+    assert.deepEqual(report.findings.filter((x) => x.severity !== 'info'), [], name);
+    assert.deepEqual(md.split('\n').filter((l) => l.startsWith('## ')).map((l) => l.slice(3)), SECTIONS_1_9, name);
     assert.equal(md.split('\n').filter((l) => l === '---').length, 2, `${name}: exactly two front matter fences`);
     assert.ok(md.includes('\nname: ' + JSON.stringify(name) + '\n'), name);
   }
@@ -885,11 +693,7 @@ test('[1.9] a ratio just under 4.5 is shown as 4.49, never 4.50; the heading car
   assert.ok(md.includes('#ffffff on #6363f8: 4.49:1'), 'measured value, not rounded up');
   assert.ok(!md.includes('#ffffff on #6363f8: 4.5:1'));
   id.name = '[click](javascript:alert(1)) *x* `y` #z';
-  const heading = generate
-    .designMd(id)
-    .split('\n---\n')[1]
-    .split('\n')
-    .find((l) => l.startsWith('# '));
+  const heading = generate.designMd(id).split('\n---\n')[1].split('\n').find((l) => l.startsWith('# '));
   assert.doesNotMatch(heading.slice(2), /[[\]`*#<>|\\_]/, heading);
 });
 
@@ -903,20 +707,14 @@ test('[1.9] focus ring and control border are real variables in tokens.css, them
       const ui = generate.uiColors(id.tokens.color[mode]);
       const cssBlock = css.find((b) => b.head === (mode === 'light' ? ':root' : ':root[data-theme="dark"]'));
       const themeBlock = theme.find((b) => b.head === (mode === 'light' ? '@theme' : ':root[data-theme="dark"]'));
-      for (const [name, v] of [
-        ['focus-ring', ui.focusRing],
-        ['control-border', ui.controlBorder]
-      ]) {
+      for (const [name, v] of [['focus-ring', ui.focusRing], ['control-border', ui.controlBorder]]) {
         assert.equal(cssBlock.vars.get(`--color-${name}`), v, `${f} tokens.css ${mode} ${name}`);
         assert.equal(themeBlock.vars.get(`--color-${name}`), v, `${f} theme.css ${mode} ${name}`);
         assert.equal(tok.color[mode][name].$value.hex, v, `${f} tokens.json ${mode} ${name}`);
       }
     }
     const md = generate.designMd(id);
-    assert.ok(
-      md.includes('--color-focus-ring') && md.includes('outline-focus-ring') && md.includes('--color-control-border'),
-      `${f}: DESIGN.md names the variables`
-    );
+    assert.ok(md.includes('--color-focus-ring') && md.includes('outline-focus-ring') && md.includes('--color-control-border'), `${f}: DESIGN.md names the variables`);
   }
 });
 
@@ -926,10 +724,7 @@ test('[1.9] the text contrast target follows the project level (AAA = 7:1) and p
   let md = generate.designMd(id);
   const colors = sectionText(md, 'Colors');
   assert.ok(colors.includes('The AAA target is 7:1 for body text'), 'AAA target stated');
-  assert.ok(
-    colors.includes('#ffffff on #2563eb: 5.17:1` (below the 7:1 target: large text only)'),
-    'pair below 7:1 marked'
-  );
+  assert.ok(colors.includes('#ffffff on #2563eb: 5.17:1` (below the 7:1 target: large text only)'), 'pair below 7:1 marked');
   assert.ok(!/: [0-6]\.\d+:1` \(text allowed\)/.test(colors), 'no status color under 7:1 is allowed as text');
   assert.ok(sectionText(md, "Do's and Don'ts").includes('7:1 or more (WCAG AAA)'));
   id.project.contrast = 'AA';
@@ -944,10 +739,7 @@ test('[1.9] bilingual projects get per-language number and date formats; mirrori
     const nums = sectionText(md, 'Numbers & Calendar');
     const nu = id.extensions.numerals === 'arab' ? 'arab' : 'latn';
     assert.ok(nums.includes(`"ar-u-ca-${id.extensions.calendar}-nu-${nu}"`), `${f}: Arabic dates`);
-    assert.ok(
-      nums.includes(`"en-u-ca-${id.extensions.calendar}-nu-latn"`),
-      `${f}: English dates always use Western digits`
-    );
+    assert.ok(nums.includes(`"en-u-ca-${id.extensions.calendar}-nu-latn"`), `${f}: English dates always use Western digits`);
     assert.ok(nums.includes(`"ar-u-nu-${nu}"`) && nums.includes('"en-u-nu-latn"'), `${f}: number formats`);
     for (const loc of nums.match(/"(?:ar|en)-u-[a-z0-9-]+"/g)) {
       const tag = JSON.parse(loc);
@@ -957,10 +749,7 @@ test('[1.9] bilingual projects get per-language number and date formats; mirrori
     const layout = sectionText(md, 'Layout');
     id.tokens.spacing.scale.forEach((sp, k) => {
       const mult = sp / id.tokens.spacing.unit;
-      assert.ok(
-        layout.includes(`${sp}px (\`--space-${k}\`${Number.isInteger(mult) ? `, \`p-${mult}\`` : ''})`),
-        `${f}: step ${k}`
-      );
+      assert.ok(layout.includes(`${sp}px (\`--space-${k}\`${Number.isInteger(mult) ? `, \`p-${mult}\`` : ''})`), `${f}: step ${k}`);
     });
   }
 });
@@ -970,11 +759,7 @@ test('[1.9] the Latin size adjustment is applied to the font (@font-face size-ad
   const md = generate.designMd(id);
   const pctOf = (x) => `${Math.round(x * 10000) / 100}%`;
   assert.ok(md.includes(`size-adjust: ${pctOf(id.tokens.font.body.latinSizeAdjust)};`), 'percent form of the value');
-  assert.doesNotMatch(
-    md,
-    /\[lang="en"\][^`]*font-size/,
-    'no element font-size rule (it shrinks whole English headings)'
-  );
+  assert.doesNotMatch(md, /\[lang="en"\][^`]*font-size/, 'no element font-size rule (it shrinks whole English headings)');
 });
 
 test('[1.9] with Western digits and two families, the numbers font is the Latin one (it comes first in the stack)', () => {
@@ -983,10 +768,7 @@ test('[1.9] with Western digits and two families, the numbers font is the Latin 
   const fm = generate.designMd(id).split('\n---\n')[0];
   assert.match(fm, new RegExp(`\\n  numeric-md:\\n    fontFamily: "${id.tokens.font.numerals.latin}"\\n`));
   id.extensions.numerals = 'arab';
-  assert.match(
-    generate.designMd(id).split('\n---\n')[0],
-    new RegExp(`\\n  numeric-md:\\n    fontFamily: "${id.tokens.font.numerals.arabic}"\\n`)
-  );
+  assert.match(generate.designMd(id).split('\n---\n')[0], new RegExp(`\\n  numeric-md:\\n    fontFamily: "${id.tokens.font.numerals.arabic}"\\n`));
 });
 
 test('[1.9] an AAA project whose colors only reach AA gets an explicit warning; marks below 3:1 say do not use', () => {
@@ -994,15 +776,11 @@ test('[1.9] an AAA project whose colors only reach AA gets an explicit warning; 
   const m = modes.derive('#2563eb');
   id.tokens.color = { light: m.light, dark: m.dark, ramps: m.ramps };
   const colors = sectionText(generate.designMd(id), 'Colors');
-  assert.match(
-    colors,
-    /\*\*Warning:\*\* this identity does not meet the AAA target \(7:1\) for: light text on primary/
-  );
+  assert.match(colors, /\*\*Warning:\*\* this identity does not meet the AAA target \(7:1\) for: light text on primary/);
   id.project.contrast = 'AA';
   assert.doesNotMatch(sectionText(generate.designMd(id), 'Colors'), /does not meet the AA target/);
   const low = structuredClone(IDENTITIES[0][1]);
-  low.tokens.color.light.onPrimary =
-    low.tokens.color.light.primary === '#ffffff' ? '#eeeeee' : low.tokens.color.light.primary;
+  low.tokens.color.light.onPrimary = low.tokens.color.light.primary === '#ffffff' ? '#eeeeee' : low.tokens.color.light.primary;
   assert.ok(sectionText(generate.designMd(low), 'Colors').includes('(below 3:1: do not use)'));
 });
 
@@ -1034,46 +812,27 @@ test('[1.10] a standalone page: no scripts at all, a policy that forbids them, l
     }
     for (const role of ['heading', 'body', 'numerals']) {
       for (const fam of [id.tokens.font[role].arabic, id.tokens.font[role].latin].filter(Boolean)) {
-        assert.ok(
-          html.includes(`https://fonts.googleapis.com/css2?family=${fam.replace(/ /g, '+')}&amp;display=swap`),
-          `${f}: font link ${fam}`
-        );
+        assert.ok(html.includes(`https://fonts.googleapis.com/css2?family=${fam.replace(/ /g, '+')}&amp;display=swap`), `${f}: font link ${fam}`);
       }
     }
     assert.ok(html.endsWith('</html>\n'), f);
     assert.ok(html.includes('<h1 dir="auto">'), `${f}: the name keeps its own direction`);
     assert.doesNotMatch(css, /opacity/, `${f}: text color comes from identity roles, not transparency`);
-    assert.ok(
-      !/<span class="en">/.test(html) && html.includes('<span class="en" lang="en">'),
-      `${f}: English labels marked lang="en"`
-    );
-    assert.ok(
-      html.includes(`<code dir="ltr">${id.tokens.color.light.primary}</code>`),
-      `${f}: hex codes keep left-to-right order in RTL pages`
-    );
+    assert.ok(!/<span class="en">/.test(html) && html.includes('<span class="en" lang="en">'), `${f}: English labels marked lang="en"`);
+    assert.ok(html.includes(`<code dir="ltr">${id.tokens.color.light.primary}</code>`), `${f}: hex codes keep left-to-right order in RTL pages`);
     assert.equal(html, generate.styleGuide(structuredClone(id)), `${f}: same bytes`);
     assert.doesNotMatch(html, /20\d\d-\d\d-\d\d/, `${f}: no dates`);
   }
 });
 
 test('[1.10] text from the identity is escaped; a name with a script tag never reaches the page', () => {
-  assert.equal(
-    generate.escapeHtml(`<script>alert("x")</script> & 'q'`),
-    '&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; &#39;q&#39;'
-  );
+  assert.equal(generate.escapeHtml(`<script>alert("x")</script> & 'q'`), '&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; &#39;q&#39;');
   const id = structuredClone(IDENTITIES[0][1]);
   id.name = '<script>alert(1)</script>';
-  assert.throws(
-    () => generate.styleGuide(id),
-    /identity is not valid/,
-    'the identity checker refuses angle brackets in the name'
-  );
+  assert.throws(() => generate.styleGuide(id), /identity is not valid/, 'the identity checker refuses angle brackets in the name');
   id.name = '&lt;script&gt;alert(1)&lt;/script&gt; "x" \'y\'';
   const html = generate.styleGuide(id);
-  assert.ok(
-    html.includes('&amp;lt;script&amp;gt;alert(1)&amp;lt;/script&amp;gt; &quot;x&quot; &#39;y&#39;'),
-    'entities stay literal text'
-  );
+  assert.ok(html.includes('&amp;lt;script&amp;gt;alert(1)&amp;lt;/script&amp;gt; &quot;x&quot; &#39;y&#39;'), 'entities stay literal text');
   assert.doesNotMatch(html, /<script/i);
 });
 
@@ -1121,30 +880,16 @@ test('[1.10] in a real browser: no errors, the name shows as plain text, both mo
         assert.equal(m.sw['focus-ring'], ui.focusRing);
         assert.equal(m.sw['control-border'], ui.controlBorder);
         assert.deepEqual([m.bg, m.text], [set.background, set.onSurface], `${f} ${mode} panel`);
-        assert.deepEqual(
-          m.btn,
-          [set.primary, set.onPrimary, `${id.tokens.radius.md}px`],
-          `${f} ${mode} primary button`
-        );
+        assert.deepEqual(m.btn, [set.primary, set.onPrimary, `${id.tokens.radius.md}px`], `${f} ${mode} primary button`);
         assert.deepEqual(m.sec, [set.surface, set.accentText, ui.controlBorder], `${f} ${mode} secondary button`);
         assert.equal(m.card[0], set.surface);
         assert.equal(m.card[1], `${id.tokens.radius.lg}px`);
         const noShadow = m.card[2] === 'none' || /^rgba\(0, 0, 0, 0\) 0px 0px 0px 0px$/.test(m.card[2]);
         assert.equal(noShadow, id.tokens.shadow[mode].md.length === 0, `${f} ${mode} card shadow: ${m.card[2]}`);
-        assert.deepEqual(
-          m.sizes.map(([, px]) => parseFloat(px)).reverse(),
-          id.tokens.typeScale.steps,
-          `${f} ${mode} type scale (shown largest first)`
-        );
+        assert.deepEqual(m.sizes.map(([, px]) => parseFloat(px)).reverse(), id.tokens.typeScale.steps, `${f} ${mode} type scale (shown largest first)`);
       }
     }
-    const errs = c
-      .errors()
-      .filter(
-        (e) =>
-          !/fonts\.(googleapis|gstatic)\.com/.test(e.url + e.text) &&
-          !/ERR_INTERNET_DISCONNECTED|ERR_NAME_NOT_RESOLVED/.test(e.text)
-      );
+    const errs = c.errors().filter((e) => !/fonts\.(googleapis|gstatic)\.com/.test(e.url + e.text) && !/ERR_INTERNET_DISCONNECTED|ERR_NAME_NOT_RESOLVED/.test(e.text));
     assert.deepEqual(errs, [], 'no page errors (font downloads excepted)');
   } finally {
     c.close();
@@ -1175,17 +920,9 @@ test('[6.2] two families with the value 1: no rule and the stacks as before; an 
 
   const id = libraryIdentity('pair-amiri-eb-garamond');
   const css = generate.valueFiles(id)['tokens.css'];
-  const record = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'library', 'font-faces.json'), 'utf8')).families[
-    'EB Garamond'
-  ];
-  const blocks = [...css.matchAll(/@font-face \{([^}]*)\}/g)]
-    .map((m) => m[1])
-    .filter((b) => b.includes('"EB Garamond Hawiya 135"'));
-  assert.equal(
-    blocks.length,
-    record.faces.length,
-    'one adjusted rule per recorded face (3 weights × latin-ext, latin)'
-  );
+  const record = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'library', 'font-faces.json'), 'utf8')).families['EB Garamond'];
+  const blocks = [...css.matchAll(/@font-face \{([^}]*)\}/g)].map((m) => m[1]).filter((b) => b.includes('"EB Garamond Hawiya 135"'));
+  assert.equal(blocks.length, record.faces.length, 'one adjusted rule per recorded face (3 weights × latin-ext, latin)');
   record.faces.forEach((f, i) => {
     assert.ok(blocks[i].includes(`src: url(${f.url}) format("woff2");`), `face ${i}: file`);
     assert.ok(blocks[i].includes(`unicode-range: ${f.unicodeRange};`), `face ${i}: range`);
@@ -1193,10 +930,7 @@ test('[6.2] two families with the value 1: no rule and the stacks as before; an 
     assert.ok(blocks[i].includes('font-style: normal;') && blocks[i].includes('font-display: swap;'), `face ${i}`);
   });
   assert.ok(css.indexOf('@font-face') < css.indexOf(':root {'), 'the rules come before the variables');
-  assert.ok(
-    generate.valueFiles(id)['theme.css'].indexOf('@font-face') <
-      generate.valueFiles(id)['theme.css'].indexOf('@theme {')
-  );
+  assert.ok(generate.valueFiles(id)['theme.css'].indexOf('@font-face') < generate.valueFiles(id)['theme.css'].indexOf('@theme {'));
   // The Tailwind default text font follows too.
   assert.match(generate.valueFiles(id)['theme.css'], /--font-sans: "EB Garamond Hawiya 135", "EB Garamond", "Amiri", /);
   // tokens.json and identity.json are unchanged by the adjustment: the names and value stay as they were.
@@ -1205,10 +939,7 @@ test('[6.2] two families with the value 1: no rule and the stacks as before; an 
 
 test('[6.2] DESIGN.md says the rules are ready and not to add size-adjust again; the old instruction stays without rules', () => {
   const md = generate.designMd(libraryIdentity('pair-amiri-eb-garamond'));
-  assert.match(
-    md,
-    /The Latin size adjustment is already applied in tokens\.css and theme\.css: their `@font-face` rules declare \*\*EB Garamond\*\* again as `"EB Garamond Hawiya 135"` with `size-adjust: 135%;`/
-  );
+  assert.match(md, /The Latin size adjustment is already applied in tokens\.css and theme\.css: their `@font-face` rules declare \*\*EB Garamond\*\* again as `"EB Garamond Hawiya 135"` with `size-adjust: 135%;`/);
   assert.match(md, /do not add `size-adjust` yourself and do not change font sizes for Latin text/);
   assert.ok(!md.includes('when self-hosting the font'), 'the old instruction is gone');
   const report = lint(md);
@@ -1222,22 +953,14 @@ test('[6.2] without recorded rules nothing changes; unsound recorded rules are r
   const id = libraryIdentity('pair-amiri-eb-garamond');
   const run = (fontFaces) => {
     const sandbox = { self: { Hawiya: { data: { fontFaces } } } };
-    for (const f of ['schemas.js', 'validate.js', 'contrast.js', 'generate.js'])
-      vm().runInNewContext(fs.readFileSync(path.join(dir, f), 'utf8'), sandbox);
+    for (const f of ['schemas.js', 'validate.js', 'contrast.js', 'generate.js']) vm().runInNewContext(fs.readFileSync(path.join(dir, f), 'utf8'), sandbox);
     sandbox.text = JSON.stringify(id);
     return vm().runInNewContext('self.Hawiya.generate.valueFiles(JSON.parse(text))["tokens.css"]', sandbox);
   };
   const none = run({});
-  assert.ok(
-    !none.includes('@font-face') && none.includes('--font-body: "EB Garamond", "Amiri", '),
-    'no record: the stack as before'
-  );
+  assert.ok(!none.includes('@font-face') && none.includes('--font-body: "EB Garamond", "Amiri", '), 'no record: the stack as before');
   // Task 7.2: no record, so both families keep their @import lines (CHG-5) at the top.
-  assert.equal(
-    (none.match(/^@import url\("https:\/\/fonts\.googleapis\.com\/css2\?family=(Amiri|EB\+Garamond)[:&]/gm) || [])
-      .length,
-    4
-  );
+  assert.equal((none.match(/^@import url\("https:\/\/fonts\.googleapis\.com\/css2\?family=(Amiri|EB\+Garamond)[:&]/gm) || []).length, 4);
   const good = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'library', 'font-faces.json'), 'utf8')).families;
   assert.equal(run(good), generate.valueFiles(id)['tokens.css'], 'the page data gives the same file as Node');
   for (const [what, change] of [
@@ -1255,41 +978,20 @@ const vm = () => require('node:vm');
 // Review of 6.2: a value that rounds to 100% is the value 1; a role whose family the record lacks keeps the old
 // instruction next to the ready one; the reference variables say the value is already applied.
 test('[6.2] a value rounding to 100% writes no rule; a role without recorded rules keeps its instruction; no double adjustment', () => {
-  const near = generate.valueFiles(libraryIdentity('pair-amiri-eb-garamond', { 'latin-size-adjust': 1.00001 }))[
-    'tokens.css'
-  ];
-  assert.ok(
-    !/(^|[\s;{])size-adjust:/m.test(near) &&
-      !/Hawiya \d/.test(near) &&
-      near.includes('--font-body: "EB Garamond", "Amiri", '),
-    '1.00001 is 100%'
-  );
+  const near = generate.valueFiles(libraryIdentity('pair-amiri-eb-garamond', { 'latin-size-adjust': 1.00001 }))['tokens.css'];
+  assert.ok(!/(^|[\s;{])size-adjust:/m.test(near) && !/Hawiya \d/.test(near) && near.includes('--font-body: "EB Garamond", "Amiri", '), '1.00001 is 100%');
 
   const id = libraryIdentity('pair-amiri-eb-garamond');
   const css = generate.valueFiles(id)['tokens.css'];
-  assert.match(
-    css,
-    /\/\* Latin size adjustment: already applied by the @font-face rules above; for reference only, never multiply sizes by it \*\/\n {2}--font-heading-latin-size-adjust: 1\.35;/
-  );
-  assert.ok(
-    !generate.valueFiles(libraryIdentity('pair-zain-figtree'))['tokens.css'].includes('already applied'),
-    'value 1: no comment'
-  );
+  assert.match(css, /\/\* Latin size adjustment: already applied by the @font-face rules above; for reference only, never multiply sizes by it \*\/\n {2}--font-heading-latin-size-adjust: 1\.35;/);
+  assert.ok(!generate.valueFiles(libraryIdentity('pair-zain-figtree'))['tokens.css'].includes('already applied'), 'value 1: no comment');
 
   // A hand-edited identity: the heading pairs a Latin family the record lacks, with its own value.
   const mixed = JSON.parse(JSON.stringify(id));
-  mixed.tokens.font.heading = {
-    arabic: 'Amiri',
-    latin: 'Roboto',
-    fallback: ['ui-serif', 'serif'],
-    latinSizeAdjust: 1.1
-  };
+  mixed.tokens.font.heading = { arabic: 'Amiri', latin: 'Roboto', fallback: ['ui-serif', 'serif'], latinSizeAdjust: 1.1 };
   const md = generate.designMd(mixed);
   assert.match(md, /declare \*\*EB Garamond\*\* again as `"EB Garamond Hawiya 135"`/);
-  assert.match(
-    md,
-    /Apply a Latin size adjustment to the font itself, not to elements: add the `size-adjust` descriptor to the `@font-face` rules of the Latin family \(for example `size-adjust: 110%;`/
-  );
+  assert.match(md, /Apply a Latin size adjustment to the font itself, not to elements: add the `size-adjust` descriptor to the `@font-face` rules of the Latin family \(for example `size-adjust: 110%;`/);
   assert.match(generate.valueFiles(mixed)['tokens.css'], /--font-heading: "Roboto", "Amiri", /);
   // Task 7.2: the family the record lacks keeps its @import lines, and DESIGN.md names it; the others have rules.
   const mixedCss = generate.valueFiles(mixed)['tokens.css'];
@@ -1298,10 +1000,7 @@ test('[6.2] a value rounding to 100% writes no rule; a role without recorded rul
     '@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@700&display=swap");'
   ]);
   assert.ok(mixedCss.includes('  font-family: "Amiri";') && mixedCss.includes('  font-family: "EB Garamond";'));
-  assert.match(
-    md,
-    /Except \*\*Roboto\*\*: tokens\.css loads it with `@import`, which a browser ignores unless tokens\.css comes before any other CSS/
-  );
+  assert.match(md, /Except \*\*Roboto\*\*: tokens\.css loads it with `@import`, which a browser ignores unless tokens\.css comes before any other CSS/);
 });
 
 // Task 7.2 (CHG-6, R-107; replaces the @import lines of 6.8): tokens.css and theme.css declare every font of the
@@ -1316,8 +1015,7 @@ test('[7.2] tokens.css and theme.css have the rules of every family of the ident
     const files = generate.valueFiles(id);
     const families = [];
     for (const role of ['heading', 'body', 'numerals'])
-      for (const fam of [id.tokens.font[role].arabic, id.tokens.font[role].latin])
-        if (fam && !families.includes(fam)) families.push(fam);
+      for (const fam of [id.tokens.font[role].arabic, id.tokens.font[role].latin]) if (fam && !families.includes(fam)) families.push(fam);
     for (const f of ['tokens.css', 'theme.css']) {
       const css = files[f];
       assert.ok(!/^@import /m.test(css), `${tpl.id} ${f}: no @import`);
@@ -1329,10 +1027,7 @@ test('[7.2] tokens.css and theme.css have the rules of every family of the ident
         faces.forEach((face, i) => {
           assert.ok(own[i].includes(`src: url(${face.url}) format("woff2");`), `${tpl.id} ${f} ${fam} ${i}: file`);
           assert.ok(own[i].includes(`unicode-range: ${face.unicodeRange};`), `${tpl.id} ${f} ${fam} ${i}: range`);
-          assert.ok(
-            own[i].includes(`font-weight: ${face.weight};`) && !own[i].includes('size-adjust'),
-            `${tpl.id} ${f} ${fam} ${i}`
-          );
+          assert.ok(own[i].includes(`font-weight: ${face.weight};`) && !own[i].includes('size-adjust'), `${tpl.id} ${f} ${fam} ${i}`);
         });
       }
       // Only the identity's families, and the adjusted ones (CHG-4) from latin and latin-ext faces only.
@@ -1361,43 +1056,18 @@ test('[7.2] a family without recorded rules is named in theme.css and DESIGN.md;
   const mixed = JSON.parse(JSON.stringify(id));
   mixed.tokens.font.heading = { ...mixed.tokens.font.heading, latin: 'Roboto' };
   const theme = generate.valueFiles(mixed)['theme.css'];
-  assert.ok(
-    theme.includes(
-      ' * The @font-face rules below load the identity fonts from the Google Fonts files, except Roboto:\n * this file does not load it; add the Google Fonts links of DESIGN.md.'
-    )
-  );
+  assert.ok(theme.includes(' * The @font-face rules below load the identity fonts from the Google Fonts files, except Roboto:\n * this file does not load it; add the Google Fonts links of DESIGN.md.'));
   assert.ok(!theme.includes('  font-family: "Roboto";') && !/^@import /m.test(theme));
-  assert.match(
-    generate.designMd(mixed),
-    /Except \*\*Roboto\*\*: tokens\.css loads it with `@import`, which a browser ignores unless tokens\.css comes before any other CSS, and theme\.css does not load it, so add its links below to every page\./
-  );
-  assert.ok(
-    generate
-      .valueFiles(id)
-      ['theme.css'].includes(
-        ' * The @font-face rules below load every font of the identity from the Google Fonts files.\n'
-      )
-  );
+  assert.match(generate.designMd(mixed), /Except \*\*Roboto\*\*: tokens\.css loads it with `@import`, which a browser ignores unless tokens\.css comes before any other CSS, and theme\.css does not load it, so add its links below to every page\./);
+  assert.ok(generate.valueFiles(id)['theme.css'].includes(' * The @font-face rules below load every font of the identity from the Google Fonts files.\n'));
 
   const none = JSON.parse(JSON.stringify(id));
-  for (const role of ['heading', 'body', 'numerals'])
-    none.tokens.font[role] = { ...none.tokens.font[role], arabic: 'Foo Arabic', latin: 'Roboto' };
+  for (const role of ['heading', 'body', 'numerals']) none.tokens.font[role] = { ...none.tokens.font[role], arabic: 'Foo Arabic', latin: 'Roboto' };
   const files = generate.valueFiles(none);
-  assert.ok(
-    files['theme.css'].includes(' * This file loads no font: add the Google Fonts links of DESIGN.md.') &&
-      !files['theme.css'].includes('@font-face {')
-  );
-  assert.ok(
-    files['tokens.css'].includes(
-      ' * The @import lines load Foo Arabic, Roboto from Google Fonts; a browser takes them only while this file\n * comes before any other CSS.\n */'
-    )
-  );
+  assert.ok(files['theme.css'].includes(' * This file loads no font: add the Google Fonts links of DESIGN.md.') && !files['theme.css'].includes('@font-face {'));
+  assert.ok(files['tokens.css'].includes(' * The @import lines load Foo Arabic, Roboto from Google Fonts; a browser takes them only while this file\n * comes before any other CSS.\n */'));
   const md = generate.designMd(none);
-  assert.ok(
-    md.includes(
-      'Fonts load from Google Fonts. tokens.css loads them with `@import` lines, which a browser ignores unless tokens.css comes before any other CSS, and theme.css does not load them, so add these links to the `<head>` of every page:'
-    )
-  );
+  assert.ok(md.includes('Fonts load from Google Fonts. tokens.css loads them with `@import` lines, which a browser ignores unless tokens.css comes before any other CSS, and theme.css does not load them, so add these links to the `<head>` of every page:'));
   assert.ok(!md.includes('Except **') && !md.includes('load every font of the identity themselves'));
 });
 
@@ -1405,39 +1075,19 @@ test('[7.2] a family without recorded rules is named in theme.css and DESIGN.md;
 // no @import, no @font-face rule and is never named as a font without a record; with device fonts only, nothing loads.
 test('[8.1] a device font as the Latin family: in the stacks, with no link, @import or rule, and not named as unrecorded', () => {
   const id = libraryIdentity('pair-amiri-eb-garamond');
-  for (const role of ['heading', 'body', 'numerals'])
-    id.tokens.font[role] = { ...id.tokens.font[role], latin: 'system-ui' };
+  for (const role of ['heading', 'body', 'numerals']) id.tokens.font[role] = { ...id.tokens.font[role], latin: 'system-ui' };
   const files = generate.valueFiles(id);
   const md = generate.designMd(id);
   const guide = generate.styleGuide(id);
-  for (const [f, text] of [
-    ['tokens.css', files['tokens.css']],
-    ['theme.css', files['theme.css']],
-    ['DESIGN.md', md],
-    ['style-guide.html', guide]
-  ]) {
+  for (const [f, text] of [['tokens.css', files['tokens.css']], ['theme.css', files['theme.css']], ['DESIGN.md', md], ['style-guide.html', guide]]) {
     assert.ok(!/@import url\(/.test(text), `${f}: no @import line`);
     assert.ok(!/family=system-ui/.test(text), `${f}: no Google Fonts address for system-ui`);
-    assert.ok(
-      !text.includes('font-family: "system-ui";') && !text.includes('system-ui Hawiya'),
-      `${f}: no @font-face rule for system-ui`
-    );
+    assert.ok(!text.includes('font-family: "system-ui";') && !text.includes('system-ui Hawiya'), `${f}: no @font-face rule for system-ui`);
   }
   // The headers and DESIGN.md: every loaded font is recorded, so none is named as missing.
-  assert.ok(
-    files['tokens.css'].includes(
-      ' * The @font-face rules below load every font of the identity from the Google Fonts files, so linking or\n'
-    )
-  );
-  assert.ok(
-    files['theme.css'].includes(
-      ' * The @font-face rules below load every font of the identity from the Google Fonts files.\n'
-    )
-  );
-  assert.ok(
-    !md.includes('Except **') && !md.includes('tokens.css loads them with `@import`'),
-    'DESIGN.md names no unrecorded font'
-  );
+  assert.ok(files['tokens.css'].includes(' * The @font-face rules below load every font of the identity from the Google Fonts files, so linking or\n'));
+  assert.ok(files['theme.css'].includes(' * The @font-face rules below load every font of the identity from the Google Fonts files.\n'));
+  assert.ok(!md.includes('Except **') && !md.includes('tokens.css loads them with `@import`'), 'DESIGN.md names no unrecorded font');
   assert.match(md, /- \*\*Body:\*\* Arabic \*\*Amiri\*\*, Latin \*\*system-ui\*\*, then /, 'the role still lists it');
   assert.deepEqual(/```html\n([\s\S]*?)\n```/.exec(md)[1].split('\n'), [
     '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&amp;display=swap">',
@@ -1453,21 +1103,12 @@ test('[8.1] a device font as the Latin family: in the stacks, with no link, @imp
   assert.equal(generate.deviceFont('Inter'), false);
 
   // Device fonts only: nothing to load, and the files say so instead of pointing to links or @import lines.
-  for (const role of ['heading', 'body', 'numerals'])
-    id.tokens.font[role] = { ...id.tokens.font[role], arabic: 'system-ui' };
+  for (const role of ['heading', 'body', 'numerals']) id.tokens.font[role] = { ...id.tokens.font[role], arabic: 'system-ui' };
   const only = generate.valueFiles(id);
   const onlyMd = generate.designMd(id);
   assert.ok(!only['tokens.css'].includes('@font-face') && !/^@import /m.test(only['tokens.css']));
-  assert.ok(
-    only['theme.css'].includes(
-      ' * Every font of the identity is one the device already has: there is no font file to load.\n'
-    )
-  );
-  assert.ok(
-    onlyMd.includes(
-      'Every font of the identity is one the device already has (a system font or a generic family): there is no font file to load and no link to add.'
-    )
-  );
+  assert.ok(only['theme.css'].includes(' * Every font of the identity is one the device already has: there is no font file to load.\n'));
+  assert.ok(onlyMd.includes('Every font of the identity is one the device already has (a system font or a generic family): there is no font file to load and no link to add.'));
   assert.ok(!onlyMd.includes('```html') && !onlyMd.includes('@import` lines, which'), 'no links and no @import story');
   assert.ok(!generate.styleGuide(id).includes('fonts.googleapis.com/css2?'), 'the style guide links no font');
 });
@@ -1477,10 +1118,7 @@ test('[8.1] a device font as the Latin family: in the stacks, with no link, @imp
 // spaces are system fonts.
 test('[9.1] a device font is unquoted in the font stacks of tokens.css and theme.css; systemFont reads names only', () => {
   const id = libraryIdentity('pair-amiri-eb-garamond');
-  assert.ok(
-    !id.tokens.font.numerals.fallback.includes('system-ui'),
-    'a serif pair: its fallbacks do not repeat system-ui'
-  );
+  assert.ok(!id.tokens.font.numerals.fallback.includes('system-ui'), 'a serif pair: its fallbacks do not repeat system-ui');
   id.tokens.font.numerals = { ...id.tokens.font.numerals, latin: 'system-ui' };
   id.tokens.font.heading = { ...id.tokens.font.heading, latin: 'BlinkMacSystemFont' };
   const files = generate.valueFiles(id);
@@ -1504,14 +1142,10 @@ test('[7.2] the adjusted family never takes arabic faces', () => {
   const id = libraryIdentity('pair-amiri-eb-garamond');
   id.tokens.font.body = { ...id.tokens.font.body, latin: 'Cairo', latinSizeAdjust: 1.1 };
   const css = generate.valueFiles(id)['tokens.css'];
-  const adjusted = [...css.matchAll(/@font-face \{([^}]*)\}/g)]
-    .map((m) => m[1])
-    .filter((b) => b.includes('"Cairo Hawiya 110"'));
-  const cairo = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'library', 'font-faces.json'), 'utf8')).families
-    .Cairo.faces;
+  const adjusted = [...css.matchAll(/@font-face \{([^}]*)\}/g)].map((m) => m[1]).filter((b) => b.includes('"Cairo Hawiya 110"'));
+  const cairo = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'library', 'font-faces.json'), 'utf8')).families.Cairo.faces;
   assert.equal(adjusted.length, cairo.filter((f) => f.subset !== 'arabic').length);
-  for (const f of cairo.filter((x) => x.subset === 'arabic'))
-    assert.ok(!adjusted.some((b) => b.includes(f.url)), 'no arabic file');
+  for (const f of cairo.filter((x) => x.subset === 'arabic')) assert.ok(!adjusted.some((b) => b.includes(f.url)), 'no arabic file');
 });
 
 test('[6.8, 7.2] DESIGN.md says tokens.css and theme.css load the fonts and gives the same links as the style guide', () => {
@@ -1575,11 +1209,7 @@ test('motion: without motionSpec nothing about it is written; with it, --motion-
     const before = generate.valueFiles(base);
     for (const name of ['tokens.css', 'theme.css']) assert.doesNotMatch(before[name], /--motion-/, `${f} ${name}`);
     assert.doesNotMatch(generate.designMd(base), /--motion-/, f);
-    assert.equal(
-      generate.cssVariables(base, 'light').some((p) => p[0].startsWith('--motion-')),
-      false,
-      f
-    );
+    assert.equal(generate.cssVariables(base, 'light').some((p) => p[0].startsWith('--motion-')), false, f);
 
     const id = structuredClone(base);
     id.extensions.motionSpec = structuredClone(SPEC);
@@ -1602,8 +1232,7 @@ test('motion: without motionSpec nothing about it is written; with it, --motion-
       const at = files[name].indexOf('@media (prefers-reduced-motion: reduce)');
       assert.ok(at > 0, `${f} ${name}`);
       const block = files[name].slice(at, files[name].indexOf('}', at));
-      for (const k of ['fast', 'base', 'slow'])
-        assert.ok(block.includes(`--motion-duration-${k}: 0ms;`), `${f} ${name} ${k}`);
+      for (const k of ['fast', 'base', 'slow']) assert.ok(block.includes(`--motion-duration-${k}: 0ms;`), `${f} ${name} ${k}`);
       assert.ok(block.includes('--motion-distance: 0px;'), `${f} ${name}`);
     }
     // Every other line is as before: the motion lines are only added.
