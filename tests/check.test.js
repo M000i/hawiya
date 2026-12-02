@@ -2324,3 +2324,47 @@ test('first screen and ready sections: older choices are built with their defaul
     clean(d);
   }
 });
+
+test('store and payment: a setting whose parts and payment methods the identity can hold', () => {
+  const c = copy();
+  try {
+    c.edit('elements/commerce.json', (l) => {
+      c.find(l, 'commerce-saudi').kind = 'curated';
+      c.find(l, 'commerce-classic').tokens.commerce.cart.$value = 'popup';
+      // A copy of the classic store with only its rating changed: one axis apart.
+      const twin = JSON.parse(JSON.stringify(c.find(l, 'commerce-classic')));
+      twin.id = 'commerce-twin';
+      twin.tokens.commerce.cart.$value = 'drawer';
+      twin.tokens.commerce.rating.$value = 'number';
+      twin.tokens.commerce.badge = { $value: 'none' };
+      l.push(twin);
+      const listed = JSON.parse(JSON.stringify(twin));
+      listed.id = 'commerce-listed';
+      listed.extras.payments = ['mada', 'paypal'];
+      delete listed.tokens.commerce.badge;
+      listed.tokens.commerce.invoice.$value = 'simple';
+      listed.tokens.commerce.installments.$value = 'none';
+      l.push(listed);
+    });
+    const p = c.run().problems;
+    assert.ok(has(p, 'schema', 'commerce-saudi', /a store and payment template is a setting/), show(p));
+    assert.ok(has(p, 'schema', 'commerce-classic', /no cart \(tokens\.commerce\.cart: drawer, page\)/), show(p));
+    assert.ok(has(p, 'schema', 'commerce-twin', /tokens\.commerce has no part badge/), show(p));
+    assert.ok(has(p, 'schema', 'commerce-listed', /no payments \(extras\.payments: a list of mada/), show(p));
+  } finally {
+    clean(c);
+  }
+});
+
+test('store and payment: older choices are built with its default, so a missing one is named', () => {
+  const d = copy();
+  try {
+    d.edit('elements/commerce.json', (l) => l.filter((t) => t.id !== 'commerce-classic'));
+    for (const f of fs.readdirSync(path.join(d.lib, 'identities')))
+      d.edit(`identities/${f}`, (i) => ({ ...i, templates: { ...i.templates, commerce: 'commerce-saudi' } }));
+    const p = d.run().problems;
+    assert.ok(has(p, 'schema', null, /"commerce-classic" is missing: older choices/), show(p));
+  } finally {
+    clean(d);
+  }
+});

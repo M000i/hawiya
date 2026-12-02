@@ -194,5 +194,14 @@
     { "id": "guarantee", "name": { "ar": "الضمان", "en": "Guarantee" }, "path": "/tokens/sections/guarantee/$value", "compare": "exact" },
     { "id": "reveal", "name": { "ar": "الظهور عند التمرير", "en": "Reveal on scroll" }, "path": "/tokens/sections/reveal/$value", "compare": "exact" },
     { "id": "exit-offer", "name": { "ar": "عرض المغادرة", "en": "Exit offer" }, "path": "/tokens/sections/exitOffer/$value", "compare": "exact" }
+  ],
+  "commerce": [
+    { "id": "product-card", "name": { "ar": "بطاقة المنتج", "en": "Product card" }, "path": "/tokens/commerce/productCard/$value", "compare": "exact" },
+    { "id": "rating", "name": { "ar": "التقييم", "en": "Rating" }, "path": "/tokens/commerce/rating/$value", "compare": "exact" },
+    { "id": "cart", "name": { "ar": "السلة", "en": "Cart" }, "path": "/tokens/commerce/cart/$value", "compare": "exact" },
+    { "id": "checkout", "name": { "ar": "إتمام الطلب", "en": "Checkout" }, "path": "/tokens/commerce/checkout/$value", "compare": "exact" },
+    { "id": "payments", "name": { "ar": "وسائل الدفع", "en": "Payment methods" }, "path": "/extras/payments", "compare": "set" },
+    { "id": "installments", "name": { "ar": "التقسيط", "en": "Pay later" }, "path": "/tokens/commerce/installments/$value", "compare": "exact" },
+    { "id": "invoice", "name": { "ar": "الفاتورة", "en": "Invoice" }, "path": "/tokens/commerce/invoice/$value", "compare": "exact" }
   ]
  }

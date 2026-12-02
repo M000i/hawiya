@@ -11,7 +11,7 @@
  *     selections: { <element>: { template: id, overrides?: { key: value } } }   every element; an add-on element
  *                                                      (DEFAULTS: status, motion, inputs, alerts, locale, account,
  *                                                      chart-colors, charts, kpi, header, footer, site-extras, hero,
- *                                                      sections) may be left out
+ *                                                      sections, commerce) may be left out
  *     project?: { type?: 'web-app' | ..., contrast?: 'AA' | 'AAA' },            defaults web-app, AA
  *                                                      (mobile-app, desktop-app, browser-extension: owner's request, 2026-11-30)
  *     motion?: 'none' | 'subtle' | 'medium' | 'strong',                        the level, as written before the
@@ -47,8 +47,12 @@
  *               pricing (cards|table|toggle), stats (counters|inline), logos (strip|marquee), cta (band|card),
  *               team (grid|list), gallery (grid|masonry), contact (form|split), compare (table|before-after),
  *               guarantee (badge|banner), reveal (none|fade|rise), exit-offer (none|once)
+ *   commerce    product-card (classic|minimal|overlay|list), rating (stars|number), cart (drawer|page),
+ *               checkout (one-page|steps), installments (none|tabby|tamara|both), invoice (simple|vat),
+ *               payments ("mada,visa": mada, applepay, stcpay, visa, mastercard and cod, each once, comma-separated,
+ *               "" for none; written in that order, like the account's providers)
  *               (an adjustment's name is written in lowercase with hyphens; the identity names the part mobileMenu,
- *               toTop, stickyCta, exitOffer)
+ *               toTop, stickyCta, exitOffer, productCard)
  *
  * Add-on elements (added after the first eleven) have a default template (DEFAULTS). An add-on whose key is absent
  * from the selections gets it, is written into the identity's selections and is added to autoFilled, so choices and
@@ -100,6 +104,8 @@
  * Part B: two settings. First screen (five parts in tokens.hero) → extensions.site.hero; ready sections (a variant for
  * each of twelve blocks, plus reveal on scroll and the exit offer, in tokens.sections) → extensions.site.sections. The
  * same: only for a chosen template.
+ * Part C: one setting. Store and payment (six parts in tokens.commerce, the payment methods as a list in
+ * extras.payments) → extensions.site.commerce, only for a chosen template.
  *
  * The language and direction come from the direction template; colors are derived by modes.derive (both
  * modes, text at the project's contrast level); the type scale by scale.generate. The result is checked with the identity checker before it
@@ -145,7 +151,8 @@
     'footer',
     'site-extras',
     'hero',
-    'sections'
+    'sections',
+    'commerce'
   ];
   // The default template of each add-on element, used when the choices do not name the element at all.
   var DEFAULTS = {
@@ -162,7 +169,8 @@
     footer: 'footer-columns',
     'site-extras': 'extras-simple',
     hero: 'hero-split',
-    sections: 'sections-simple'
+    sections: 'sections-simple',
+    commerce: 'commerce-classic'
   };
   // The locale element's parts (add-ons batch 2) and their values; numerals and calendar were the direction's.
   var LOCALE = {
@@ -249,6 +257,18 @@
     'reveal',
     'exitOffer'
   ];
+  // The store and payment parts (add-ons batch 5, part C) and their values; payments is a list of PAYMENTS (a
+  // template keeps it in extras.payments, like the account's providers).
+  var COMMERCE = {
+    productCard: ['classic', 'minimal', 'overlay', 'list'],
+    rating: ['stars', 'number'],
+    cart: ['drawer', 'page'],
+    checkout: ['one-page', 'steps'],
+    installments: ['none', 'tabby', 'tamara', 'both'],
+    invoice: ['simple', 'vat']
+  };
+  var COMMERCE_PARTS = ['productCard', 'rating', 'cart', 'checkout', 'payments', 'installments', 'invoice'];
+  var PAYMENTS = ['mada', 'applepay', 'stcpay', 'visa', 'mastercard', 'cod'];
   // An adjustment's name for a part (adjustments are named in lowercase with hyphens): mobileMenu → mobile-menu.
   function kebab(part) {
     return part.replace(/[A-Z]/g, function (c) {
@@ -260,7 +280,8 @@
     header: { parts: HEADER_PARTS, values: HEADER, group: 'header' },
     'site-extras': { parts: EXTRAS_PARTS, values: SITE_EXTRAS, group: 'site' },
     hero: { parts: HERO_PARTS, values: HERO, group: 'hero' },
-    sections: { parts: SECTION_PARTS, values: SECTIONS, group: 'sections' }
+    sections: { parts: SECTION_PARTS, values: SECTIONS, group: 'sections' },
+    commerce: { parts: COMMERCE_PARTS, values: COMMERCE, group: 'commerce', lists: { payments: PAYMENTS } }
   };
   var STATUS = ['success', 'warning', 'danger', 'info'];
   var GENERIC = ['system-ui', 'sans-serif', 'serif', 'monospace', 'ui-sans-serif', 'ui-serif', 'ui-monospace'];
@@ -335,6 +356,23 @@
     var list = typeof v === 'string' ? providerList(v === '' ? [] : v.split(',')) : undefined;
     return list ? list.join(',') : undefined;
   }
+  // A list of known values (each once; may be empty), written in the order of `known` (the store's payment methods).
+  function knownList(known, v) {
+    if (!Array.isArray(v)) return undefined;
+    for (var i = 0; i < v.length; i++) {
+      if (known.indexOf(v[i]) === -1 || v.indexOf(v[i]) !== i) return undefined;
+    }
+    return known.filter(function (p) {
+      return v.indexOf(p) !== -1;
+    });
+  }
+  // A list adjustment: the list as text ("mada,visa"; "" for none), written in the order of `known`.
+  function listText(known) {
+    return function (v) {
+      var list = typeof v === 'string' ? knownList(known, v === '' ? [] : v.split(',')) : undefined;
+      return list ? list.join(',') : undefined;
+    };
+  }
 
   var OVERRIDES = {
     colors: { primary: [hexValue, '#rrggbb'], secondary: [hexValue, '#rrggbb'] },
@@ -407,6 +445,16 @@
       var out = {};
       SECTION_PARTS.forEach(function (p) {
         out[kebab(p)] = [oneOf(SECTIONS[p]), SECTIONS[p].join(', ')];
+      });
+      return out;
+    })(),
+    commerce: (function () {
+      var out = {};
+      COMMERCE_PARTS.forEach(function (p) {
+        out[kebab(p)] =
+          p === 'payments'
+            ? [listText(PAYMENTS), PAYMENTS.join(', ') + ', each once, separated by commas ("" for none)']
+            : [oneOf(COMMERCE[p]), COMMERCE[p].join(', ')];
       });
       return out;
     })()
@@ -719,14 +767,28 @@
   }
 
   /* The parts of a header template (tokens.header: sticky, mobileMenu) or a site extras template (tokens.site: whatsapp,
-     announce, cookies, language, toTop, stickyCta), a first screen template (tokens.hero) or a ready sections template
-     (tokens.sections), each adjusted or the template's own; a value the identity cannot hold is refused. */
+     announce, cookies, language, toTop, stickyCta), a first screen template (tokens.hero), a ready sections template
+     (tokens.sections) or a store and payment template (tokens.commerce, and the list extras.payments), each adjusted or
+     the template's own; a value the identity cannot hold is refused. */
   function partsOf(element, t, ov, problems) {
     var def = PARTED[element];
     var a = (t && t.tokens && t.tokens[def.group]) || {};
     var out = {};
     def.parts.forEach(function (p) {
       var k = kebab(p);
+      var known = def.lists && def.lists[p];
+      if (known) {
+        // A list part: the adjustment is the list as text, the template's own is a list in extras.
+        var lv = hasOwn(ov, k)
+          ? knownList(known, ov[k] === '' ? [] : String(ov[k]).split(','))
+          : knownList(known, t && t.extras && t.extras[p]);
+        if (!lv)
+          problems.push(
+            element + ': the template has no ' + p + ' (extras.' + p + ': a list of ' + known.join(', ') + ')'
+          );
+        else out[p] = lv;
+        return;
+      }
       var v = hasOwn(ov, k) ? ov[k] : a[p] && typeof a[p] === 'object' ? a[p].$value : undefined;
       if (def.values[p].indexOf(v) === -1)
         problems.push(
@@ -863,7 +925,8 @@
         // Account screens: the default, with no extensions.account (an identity made before the element).
         if (element === 'account') accountLegacy = true;
         if (element === 'chart-colors' || element === 'charts' || element === 'kpi') chartLegacy[element] = true;
-        if (['header', 'footer', 'site-extras', 'hero', 'sections'].indexOf(element) !== -1) siteLegacy[element] = true;
+        if (['header', 'footer', 'site-extras', 'hero', 'sections', 'commerce'].indexOf(element) !== -1)
+          siteLegacy[element] = true;
         defaulted.push(element);
       }
       if (!s || typeof s !== 'object' || typeof s.template !== 'string') {
@@ -994,6 +1057,8 @@
     // The first screen and the ready sections (part B): only for a chosen template.
     var heroParts = siteLegacy.hero ? null : partsOf('hero', T.hero, O.hero, problems);
     var sectionParts = siteLegacy.sections ? null : partsOf('sections', T.sections, O.sections, problems);
+    // Store and payment (part C): only for a chosen template.
+    var commerceParts = siteLegacy.commerce ? null : partsOf('commerce', T.commerce, O.commerce, problems);
 
     var identity = {
       schemaVersion: 1,
@@ -1048,12 +1113,13 @@
       if (style) chart.style = style;
     }
     var site = null;
-    if (headerParts || extrasParts || heroParts || sectionParts) {
+    if (headerParts || extrasParts || heroParts || sectionParts || commerceParts) {
       site = {};
       if (headerParts) site.header = headerParts;
       if (extrasParts) site.extras = extrasParts;
       if (heroParts) site.hero = heroParts;
       if (sectionParts) site.sections = sectionParts;
+      if (commerceParts) site.commerce = commerceParts;
     }
     if (loc || account || chart || site) {
       var ext = identity.extensions;
@@ -1107,10 +1173,13 @@
     HERO_PARTS: HERO_PARTS.slice(),
     SECTIONS: JSON.parse(JSON.stringify(SECTIONS)),
     SECTION_PARTS: SECTION_PARTS.slice(),
+    COMMERCE: JSON.parse(JSON.stringify(COMMERCE)),
+    COMMERCE_PARTS: COMMERCE_PARTS.slice(),
+    PAYMENTS: PAYMENTS.slice(),
     // A part's adjustment name (mobileMenu → mobile-menu).
     adjustment: kebab,
-    // A header, site extras, first screen or ready sections template's parts (each adjusted or its own) and what keeps
-    // them from being read.
+    // A header, site extras, first screen, ready sections or store and payment template's parts (each adjusted or its
+    // own) and what keeps them from being read.
     partsOf: function (element, template, overrides) {
       var problems = [];
       var parts = PARTED[element] ? partsOf(element, template || {}, overrides || {}, problems) : {};

@@ -1,7 +1,8 @@
 /*
  * Websites and landing pages, part A (add-ons batch 5): the header and menu, the footer and the site extras.
- * Browser: window.Hawiya.galleryParts.header, .footer, ['site-extras'], .hero and .sections. Load core/brands.js,
- * scenes/web.js and scenes/blocks.js (H.web), library.js, state.js, preview.js and the gallery (H.gallery.segment) first.
+ * Browser: window.Hawiya.galleryParts.header, .footer, ['site-extras'], .hero, .sections and .commerce. Load
+ * core/brands.js, scenes/web.js, scenes/blocks.js and scenes/shop.js (H.web), library.js, state.js, preview.js and the
+ * gallery (H.gallery.segment) first.
  *
  * - Header: each card draws the template's recipe as a page's header; below the cards, a row for how it behaves while
  *   scrolling and one for how the menu opens on a phone (each an adjustment of the template, dropped when it equals
@@ -16,6 +17,11 @@
  * - Ready sections (part B): each card draws three of the preset's blocks small; a row per part (a variant for each of
  *   twelve blocks, reveal on scroll, the exit offer); then every block's variants, each drawn small, the identity's own
  *   marked, and the exit offer drawn open when the identity has it.
+ * - Store and payment (part C): each card draws two product cards in the preset's look with its rating, the pay-later
+ *   line and the payment badges; a row per part (the payment methods as switches, any number of them); then the
+ *   identity's product cards, a price with the pay-later line and the badges, the cart and the checkout drawn as
+ *   sketches, and the invoice (simple or the simplified tax invoice with its decorative QR mark), with a note that the
+ *   badges are names and that a real e-invoice follows ZATCA (Fatoora) rules.
  *
  * Every sample is drawn with the website kit the examples use (scenes/web.js), in a shadow root in the identity's
  * variables. An identity made before an element has nothing of it in its files (resolve.js, Websites): the panel shows
@@ -269,7 +275,71 @@
       ]
     }
   ];
-  var GROUP = { header: 'header', 'site-extras': 'site', hero: 'hero', sections: 'sections' };
+  // The store and payment's parts (part C); the payment methods are switches (any number of them, none included).
+  var COMMERCE_ROWS = [
+    {
+      id: 'productCard',
+      key: 'gallery.commerce.productCard.label',
+      items: [
+        { id: 'classic', key: 'gallery.v.classic' },
+        { id: 'minimal', key: 'gallery.v.minimal' },
+        { id: 'overlay', key: 'gallery.v.overlayCard' },
+        { id: 'list', key: 'gallery.v.row' }
+      ]
+    },
+    {
+      id: 'rating',
+      key: 'gallery.commerce.rating.label',
+      items: [
+        { id: 'stars', key: 'gallery.v.stars' },
+        { id: 'number', key: 'gallery.v.number' }
+      ]
+    },
+    {
+      id: 'cart',
+      key: 'gallery.commerce.cart.label',
+      items: [
+        { id: 'drawer', key: 'gallery.v.drawer' },
+        { id: 'page', key: 'gallery.v.page' }
+      ]
+    },
+    {
+      id: 'checkout',
+      key: 'gallery.commerce.checkout.label',
+      items: [
+        { id: 'one-page', key: 'gallery.v.onePage' },
+        { id: 'steps', key: 'gallery.v.steps' }
+      ]
+    },
+    {
+      id: 'installments',
+      key: 'gallery.commerce.installments.label',
+      items: [
+        { id: 'none', key: 'gallery.v.none' },
+        { id: 'tabby', key: 'gallery.v.tabby' },
+        { id: 'tamara', key: 'gallery.v.tamara' },
+        { id: 'both', key: 'gallery.v.both' }
+      ]
+    },
+    {
+      id: 'invoice',
+      key: 'gallery.commerce.invoice.label',
+      items: [
+        { id: 'simple', key: 'gallery.v.simpleInvoice' },
+        { id: 'vat', key: 'gallery.v.vatInvoice' }
+      ]
+    }
+  ];
+  var PAYMENTS = ['mada', 'applepay', 'stcpay', 'visa', 'mastercard', 'cod'];
+  var PAY_KEYS = [
+    { id: 'mada', key: 'gallery.pay.mada' },
+    { id: 'applepay', key: 'gallery.pay.applepay' },
+    { id: 'stcpay', key: 'gallery.pay.stcpay' },
+    { id: 'visa', key: 'gallery.pay.visa' },
+    { id: 'mastercard', key: 'gallery.pay.mastercard' },
+    { id: 'cod', key: 'gallery.pay.cod' }
+  ];
+  var GROUP = { header: 'header', 'site-extras': 'site', hero: 'hero', sections: 'sections', commerce: 'commerce' };
   // The header's sample states, and each panel's notes (the older-identity note, the sample's title, the note).
   var STATES = [
     { id: 'top', key: 'gallery.header.top' },
@@ -301,6 +371,11 @@
       older: { key: 'gallery.sections.older' },
       sample: { key: 'gallery.sections.sample' },
       note: { key: 'gallery.sections.note' }
+    },
+    commerce: {
+      older: { key: 'gallery.commerce.older' },
+      sample: { key: 'gallery.commerce.sample' },
+      note: { key: 'gallery.commerce.note' }
     }
   };
 
@@ -317,8 +392,12 @@
     return H.preview && H.preview.mode ? H.preview.mode() : 'light';
   }
 
-  // A template's own value for one part (tokens.header or tokens.site).
+  // A template's own value for one part (tokens.header or tokens.site; the store's payment methods: extras.payments).
   function own(element, tpl, part) {
+    if (element === 'commerce' && part === 'payments') {
+      var list = tpl && tpl.extras && tpl.extras.payments;
+      return Array.isArray(list) ? list.join(',') : undefined;
+    }
     var g = tpl && tpl.tokens && tpl.tokens[GROUP[element]];
     return g && g[part] ? g[part].$value : undefined;
   }
@@ -332,8 +411,10 @@
     return c.selections[element];
   }
 
-  // One part set on the choices: an adjustment of the template, dropped when it is the template's own value.
+  // One part set on the choices: an adjustment of the template, dropped when it is the template's own value (the store's
+  // payment methods: a list, adjusted as text, "mada,visa", "" for none: resolve.js).
   function setPart(c, element, part, value, identity) {
+    if (Array.isArray(value)) value = value.join(',');
     var s = materialize(c, element, identity);
     var tpl = H.library.find(element, s.template);
     var ov = s.overrides || {};
@@ -387,6 +468,21 @@
     '.st-variant[data-chosen] .st-page{outline:3px solid var(--color-focus-ring);outline-offset:2px}' +
     '.st-kind{display:grid;gap:6px;padding-block-end:10px;border-block-end:1px solid var(--color-border)}' +
     '.st-page .hw-exit{position:relative;min-block-size:100%}' +
+    '.st-products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px}' +
+    '.st-products[data-card="list"]{grid-template-columns:minmax(0,1fr);gap:0}' +
+    '.st-buy{display:grid;gap:10px;padding:14px}' +
+    '.st-flow{display:flex;flex-wrap:wrap;align-items:start;gap:12px}' +
+    '.st-box{display:grid;gap:6px;padding:10px;border:1px solid var(--color-border);border-radius:8px;' +
+    'background:var(--color-background)}' +
+    '.st-box>strong{font-size:.85rem}' +
+    '.st-cartdrawer{position:absolute;inset-block:0;inset-inline-end:0;inline-size:62%;display:grid;align-content:start;' +
+    'gap:8px;padding:12px;background:var(--color-background);border-inline-start:1px solid var(--color-border);' +
+    'box-shadow:var(--shadow-lg)}' +
+    '.st-scrim{position:absolute;inset:0;background:var(--color-on-surface);opacity:.25}' +
+    '.st-costeps{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:12px 12px 0;list-style:none;font-size:.8rem}' +
+    '.st-costeps li{padding:2px 8px;border:1px solid var(--color-border);border-radius:99px}' +
+    '.st-costeps li[aria-current]{border-color:var(--color-primary);font-weight:700}' +
+    '.st-copage{display:grid;gap:8px;padding:12px}' +
     '@media (prefers-reduced-motion: reduce){.st-stage *{transition:none!important;animation:none!important}}';
 
   function recipeCss(element, id) {
@@ -470,6 +566,9 @@
         return H.locale
           ? H.locale.moneyNode(document, n, L, numerals, ext.currency || 'symbol')
           : el('span', null, String(n));
+      },
+      date: function (d, opts) {
+        return H.locale ? H.locale.date(d, L, numerals, ext.calendar || 'gregory', opts) : '';
       },
       num: function (n, opts) {
         try {
@@ -899,6 +998,185 @@
     }
   }
 
+  /* ---------- store and payment (part C) ---------- */
+
+  // A template's parts (tokens.commerce and the list extras.payments), or the default's.
+  function commerceOfTpl(tpl) {
+    return H.resolve.partsOf('commerce', tpl || {}).parts;
+  }
+  function shopSample(K) {
+    return (H.web.shopText[K.lang] || H.web.shopText.ar).sample;
+  }
+  function products(K, count) {
+    var box = K.el('div', 'st-products');
+    box.setAttribute('data-card', K.site.commerce.productCard);
+    shopSample(K)
+      .products.slice(0, count)
+      .forEach(function (p) {
+        box.appendChild(
+          H.web.productCard(K, {
+            name: p[0],
+            cat: p[1],
+            price: p[2],
+            was: p[3],
+            rating: p[4],
+            badge: p[3] ? '−' + K.num(1 - p[2] / p[3], { style: 'percent', maximumFractionDigits: 0 }) : null
+          })
+        );
+      });
+    return box;
+  }
+  function buyBox(K) {
+    var b = K.el('div', 'st-buy');
+    var p = shopSample(K).products[0];
+    b.appendChild(H.web.rating(K, p[4][0], p[4][1]));
+    var price = K.el('strong');
+    price.appendChild(K.money(p[2]));
+    b.appendChild(price);
+    var line = H.web.installments(K, p[2]);
+    if (line) b.appendChild(line);
+    var pays = H.web.payBadges(K);
+    if (pays) b.appendChild(pays);
+    return b;
+  }
+  // The cart (a side panel or its own page) and the checkout (steps or one page), drawn as sketches.
+  function cartSketch(K) {
+    var S = shopSample(K);
+    var kind = K.site.commerce.cart;
+    var p = page(K, 'phone');
+    p.className += ' st-auto';
+    p.style.blockSize = '300px';
+    p.setAttribute('data-commerce-cart', kind);
+    var lines = function (box) {
+      box.appendChild(K.el('strong', null, S.cart));
+      S.cartLines.forEach(function (n) {
+        box.appendChild(K.el('span', null, n));
+      });
+      var t = K.el('span');
+      t.appendChild(K.el('b', null, S.total + ' '));
+      t.appendChild(K.money(268));
+      box.appendChild(t);
+      box.appendChild(K.button(S.checkout));
+    };
+    if (kind === 'drawer') {
+      p.appendChild(body(K));
+      p.appendChild(K.el('div', 'st-scrim'));
+      var d = K.el('div', 'st-cartdrawer');
+      lines(d);
+      p.appendChild(d);
+    } else {
+      var pg = K.el('div', 'st-copage');
+      var box = K.el('div', 'st-box');
+      lines(box);
+      pg.appendChild(box);
+      p.appendChild(pg);
+    }
+    return p;
+  }
+  function checkoutSketch(K) {
+    var S = shopSample(K);
+    var kind = K.site.commerce.checkout;
+    var p = page(K, 'phone');
+    p.className += ' st-auto';
+    p.setAttribute('data-commerce-checkout', kind);
+    var pg = K.el('div', 'st-copage');
+    if (kind === 'steps') {
+      var ol = K.el('ol', 'st-costeps');
+      S.steps.forEach(function (s, i) {
+        var li = K.el('li', null, K.num(i + 1) + '. ' + s);
+        if (!i) li.setAttribute('aria-current', 'step');
+        ol.appendChild(li);
+      });
+      p.appendChild(ol);
+      var one = K.el('div', 'st-box');
+      one.appendChild(K.el('strong', null, S.steps[0]));
+      one.appendChild(K.el('div', 'st-line'));
+      one.appendChild(K.el('div', 'st-line'));
+      pg.appendChild(one);
+      pg.appendChild(K.button(S.next));
+    } else {
+      S.steps.slice(0, 3).forEach(function (s) {
+        var box = K.el('div', 'st-box');
+        box.appendChild(K.el('strong', null, s));
+        box.appendChild(K.el('div', 'st-line'));
+        pg.appendChild(box);
+      });
+      pg.appendChild(K.button(S.place));
+    }
+    p.appendChild(pg);
+    return p;
+  }
+  function invoiceSample(K) {
+    var S = shopSample(K);
+    return H.web.invoice(K, {
+      seller: K.brand || S.seller,
+      date: new Date(2026, 11, 2, 14, 30),
+      lines: [
+        { name: S.products[0][0], qty: 1, amount: S.products[0][2] },
+        { name: S.products[1][0], qty: 1, amount: S.products[1][2] }
+      ]
+    });
+  }
+
+  function drawCommerceCard(host, identity) {
+    var tpl = H.library.find('commerce', host.getAttribute('data-site-template'));
+    var box = stage(host, identity);
+    box.classList.add('st-stage-card');
+    if (!tpl || !H.web || !H.web.productCard) return;
+    var site = H.preview.siteOf(identity);
+    site.commerce = commerceOfTpl(tpl);
+    var K = kit(identity, site);
+    var p = page(K, 'card');
+    p.className += ' st-clip';
+    p.appendChild(products(K, 2));
+    p.appendChild(buyBox(K));
+    box.appendChild(p);
+  }
+
+  function drawCommerce(panel, identity, t) {
+    Array.prototype.forEach.call(panel.querySelectorAll('[data-site-template]'), function (host) {
+      drawCommerceCard(host, identity);
+    });
+    var site = H.preview.siteOf(identity);
+    var older = panel.querySelector('[data-site-older]');
+    if (older) older.hidden = site.commerce.present;
+    COMMERCE_ROWS.forEach(function (row) {
+      Array.prototype.forEach.call(panel.querySelectorAll('[data-commerce-' + row.id + ']'), function (b) {
+        H.choice.mark(b, b.getAttribute('data-commerce-' + row.id) === site.commerce[row.id]);
+      });
+    });
+    var pays = site.commerce.payments || [];
+    Array.prototype.forEach.call(panel.querySelectorAll('[data-commerce-pay]'), function (b) {
+      b.setAttribute('aria-checked', String(pays.indexOf(b.getAttribute('data-commerce-pay')) !== -1));
+    });
+    var none = panel.querySelector('[data-commerce-none]');
+    if (none) none.hidden = pays.length > 0;
+    var host = panel.querySelector('[data-commerce-sample]');
+    if (!host || !H.web || !H.web.productCard) return;
+    var box = stage(host, identity);
+    var K = kit(identity, site);
+    var wide = page(K, 'wide');
+    wide.setAttribute('data-commerce-width', 'wide');
+    wide.appendChild(products(K, 3));
+    box.appendChild(captioned(K, t('gallery.commerce.cards'), wide));
+    var buy = page(K, 'phone');
+    buy.className += ' st-auto';
+    buy.setAttribute('data-commerce-buy', '');
+    buy.appendChild(buyBox(K));
+    box.appendChild(captioned(K, t('gallery.commerce.price'), buy));
+    var flow = K.el('div', 'st-flow');
+    flow.appendChild(cartSketch(K));
+    flow.appendChild(checkoutSketch(K));
+    box.appendChild(captioned(K, t('gallery.commerce.flow'), flow));
+    var inv = page(K, 'phone');
+    inv.className += ' st-auto';
+    inv.setAttribute('data-commerce-invoice', site.commerce.invoice);
+    var ib = K.el('div', 'st-buy');
+    ib.appendChild(invoiceSample(K));
+    inv.appendChild(ib);
+    box.appendChild(captioned(K, t('gallery.commerce.invoiceSample'), inv));
+  }
+
   /* ---------- the parts ---------- */
 
   var shown = {};
@@ -907,7 +1185,8 @@
     footer: drawFooter,
     'site-extras': drawExtras,
     hero: drawHero,
-    sections: drawSections
+    sections: drawSections,
+    commerce: drawCommerce
   };
   document.addEventListener('hawiya:preview', function () {
     if (!H.state) return;
@@ -1056,4 +1335,73 @@
   }
   H.galleryParts.hero = partedPart('hero', HERO_ROWS, 'hero', 'data-hero-sample');
   H.galleryParts.sections = partedPart('sections', SECTION_ROWS, 'sections', 'data-sections-sample');
+
+  // The payment methods: each one on or off (any number, none included), so a group of checkboxes.
+  function paymentSwitches(ctx) {
+    var box = ctx.el('div', 'i-setting');
+    box.setAttribute('data-site-part', 'payments');
+    var head = ctx.el('p', 'c-title');
+    head.id = 'cm-payments-label';
+    head.setAttribute('data-i18n', 'gallery.commerce.payments.label');
+    head.textContent = ctx.t('gallery.commerce.payments.label');
+    box.appendChild(head);
+    var seg = ctx.el('div', 'seg');
+    seg.setAttribute('role', 'group');
+    seg.setAttribute('aria-labelledby', head.id);
+    PAY_KEYS.forEach(function (item) {
+      var id = item.id;
+      var b = ctx.el('button');
+      b.type = 'button';
+      b.setAttribute('role', 'checkbox');
+      b.setAttribute('aria-checked', 'false');
+      b.setAttribute('data-commerce-pay', id);
+      b.setAttribute('data-i18n', item.key);
+      b.textContent = ctx.t(item.key);
+      b.addEventListener('click', function () {
+        var now = H.preview.siteOf(H.state.identity()).commerce.payments || [];
+        var on = now.indexOf(id) === -1;
+        var next = PAYMENTS.filter(function (p) {
+          return p === id ? on : now.indexOf(p) !== -1;
+        });
+        ctx.change(
+          function (c) {
+            setPart(c, 'commerce', 'payments', next, H.state.identity());
+          },
+          ['commerce']
+        );
+      });
+      seg.appendChild(b);
+    });
+    box.appendChild(seg);
+    var none = ctx.el('p', 'note');
+    none.setAttribute('data-commerce-none', '');
+    none.setAttribute('data-i18n', 'gallery.commerce.payments.none');
+    none.textContent = ctx.t('gallery.commerce.payments.none');
+    none.hidden = true;
+    box.appendChild(none);
+    return box;
+  }
+
+  H.galleryParts.commerce = {
+    setPart: setPart,
+    sample: recipeSample,
+    pick: function (c, tpl) {
+      c.selections.commerce = { template: tpl.id };
+    },
+    after: function (ctx) {
+      var box = ctx.el('div', 'c-custom');
+      box.appendChild(olderNote(ctx, NOTES.commerce.older.key));
+      var r = rows(ctx, 'commerce', COMMERCE_ROWS, 'commerce');
+      // The payment methods after the checkout, before the pay-later line.
+      r.insertBefore(paymentSwitches(ctx), r.children[4] || null);
+      box.appendChild(r);
+      box.appendChild(result(ctx, NOTES.commerce.sample.key, 'data-commerce-sample'));
+      box.appendChild(note(ctx, NOTES.commerce.note.key));
+      return box;
+    },
+    update: function (panel, ctx) {
+      shown.commerce = panel;
+      drawCommerce(panel, ctx.identity, ctx.t);
+    }
+  };
 })();

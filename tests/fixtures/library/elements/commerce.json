@@ -1,0 +1,146 @@
+[
+  {
+    "id": "commerce-classic",
+    "element": "commerce",
+    "kind": "setting",
+    "name": {
+      "ar": "متجر كلاسيكي",
+      "en": "Classic store"
+    },
+    "tags": [
+      "corporate",
+      "minimal"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.4
+    },
+    "tokens": {
+      "commerce": {
+        "productCard": {
+          "$value": "classic"
+        },
+        "rating": {
+          "$value": "stars"
+        },
+        "cart": {
+          "$value": "drawer"
+        },
+        "checkout": {
+          "$value": "steps"
+        },
+        "installments": {
+          "$value": "both"
+        },
+        "invoice": {
+          "$value": "vat"
+        }
+      }
+    },
+    "extras": {
+      "payments": [
+        "mada",
+        "applepay",
+        "stcpay",
+        "visa",
+        "mastercard",
+        "cod"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  },
+  {
+    "id": "commerce-saudi",
+    "element": "commerce",
+    "kind": "setting",
+    "name": {
+      "ar": "متجر سعودي سريع",
+      "en": "Quick Saudi store"
+    },
+    "tags": [
+      "vivid",
+      "corporate"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.6,
+      "density": 0.6,
+      "intensity": 0.6
+    },
+    "tokens": {
+      "commerce": {
+        "productCard": {
+          "$value": "classic"
+        },
+        "rating": {
+          "$value": "number"
+        },
+        "cart": {
+          "$value": "drawer"
+        },
+        "checkout": {
+          "$value": "one-page"
+        },
+        "installments": {
+          "$value": "both"
+        },
+        "invoice": {
+          "$value": "vat"
+        }
+      }
+    },
+    "extras": {
+      "payments": [
+        "mada",
+        "applepay",
+        "stcpay",
+        "visa",
+        "mastercard",
+        "cod"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  }
+]

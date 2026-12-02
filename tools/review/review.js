@@ -39,7 +39,8 @@
     'footer',
     'site-extras',
     'hero',
-    'sections'
+    'sections',
+    'commerce'
   ];
   var STATES = [
     { lang: 'ar', mode: 'light', key: 'stateArLight' },
@@ -502,6 +503,16 @@
         vals[k] = sp[k] && sp[k].$value != null ? String(sp[k].$value) : '?';
       });
       box.appendChild(el('span', 'r-meta', t(element === 'hero' ? 'heroInfo' : 'sectionsInfo', vals)));
+    } else if (element === 'commerce') {
+      // The store and payment (part C): its six parts and its payment methods.
+      var cm = (tpl.tokens && tpl.tokens.commerce) || {};
+      var cv = {};
+      Object.keys(cm).forEach(function (k) {
+        cv[k] = cm[k] && cm[k].$value != null ? String(cm[k].$value) : '?';
+      });
+      var pays = tpl.extras && Array.isArray(tpl.extras.payments) ? tpl.extras.payments : [];
+      cv.payments = pays.length ? pays.join(', ') : '—';
+      box.appendChild(el('span', 'r-meta', t('commerceInfo', cv)));
     } else if (element === 'footer') {
       var fl = tpl.tokens && tpl.tokens.footer && tpl.tokens.footer.layout;
       box.appendChild(

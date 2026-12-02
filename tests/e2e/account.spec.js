@@ -255,7 +255,8 @@ test('a draft and saved identities from before the element reopen unchanged, and
     'footer',
     'site-extras',
     'hero',
-    'sections'
+    'sections',
+    'commerce'
   ]);
   // Its export has no account screens section.
   expect(await page.evaluate(() => window.Hawiya.generate.designMd(window.Hawiya.state.identity()))).not.toContain(

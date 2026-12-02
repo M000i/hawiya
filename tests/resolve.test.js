@@ -648,7 +648,8 @@ test('add-ons: the elements list ends with the add-ons, and each has a published
     'footer',
     'site-extras',
     'hero',
-    'sections'
+    'sections',
+    'commerce'
   ]);
   assert.deepEqual(resolve.DEFAULTS, {
     status: 'status-classic',
@@ -664,7 +665,8 @@ test('add-ons: the elements list ends with the add-ons, and each has a published
     footer: 'footer-columns',
     'site-extras': 'extras-simple',
     hero: 'hero-split',
-    sections: 'sections-simple'
+    sections: 'sections-simple',
+    commerce: 'commerce-classic'
   });
   for (const [e, id] of Object.entries(resolve.DEFAULTS)) {
     assert.ok(E.includes(e), e);
@@ -1332,7 +1334,7 @@ test('chart colors: a template whose seeds cannot be read is refused', () => {
 /* ---------- websites, part A (add-ons batch 5): header and menu, footer, site extras ---------- */
 
 // (Part B's first screen and ready sections are left out with them: choices from before part A have none of the five.)
-const SITE_ELEMENTS = ['header', 'footer', 'site-extras', 'hero', 'sections'];
+const SITE_ELEMENTS = ['header', 'footer', 'site-extras', 'hero', 'sections', 'commerce'];
 const withoutSite = (id) => {
   const c = fromIdentity(id);
   for (const e of SITE_ELEMENTS) delete c.selections[e];
@@ -1363,7 +1365,7 @@ test('header: each template gives its two behavior parts in extensions.site.head
     assert.equal(id.extensions.components.header, tpl);
     // The website parts sit after the charts, before the right-to-left notes (the identity schema's order).
     assert.deepEqual(Object.keys(id.extensions).slice(-3), ['chart', 'site', 'rtl'], tpl);
-    assert.deepEqual(Object.keys(id.extensions.site), ['header', 'extras', 'hero', 'sections'], tpl);
+    assert.deepEqual(Object.keys(id.extensions.site), ['header', 'extras', 'hero', 'sections', 'commerce'], tpl);
   }
   const c = fromIdentity('calm-corporate');
   c.selections.header = { template: 'header-classic', overrides: { sticky: 'hide-on-scroll', 'mobile-menu': 'sheet' } };
@@ -1447,7 +1449,8 @@ test('websites: older choices (none of the three) take the defaults, filled auto
         { template: 'footer-columns' },
         { template: 'extras-simple' },
         { template: 'hero-split' },
-        { template: 'sections-simple' }
+        { template: 'sections-simple' },
+        { template: 'commerce-classic' }
       ],
       ready
     );
@@ -1474,7 +1477,7 @@ test('websites: older choices (none of the three) take the defaults, filled auto
   c.selections['site-extras'] = { template: 'extras-company' };
   const id = resolve.resolve(c, FROZEN);
   assert.deepEqual(Object.keys(id.extensions.site), ['extras']);
-  assert.deepEqual(id.autoFilled, ['header', 'footer', 'hero', 'sections']);
+  assert.deepEqual(id.autoFilled, ['header', 'footer', 'hero', 'sections', 'commerce']);
   c.selections.footer = { template: 'footer-line' };
   const two = resolve.resolve(c, FROZEN);
   assert.equal(two.extensions.components.footer, 'footer-line');
@@ -1535,7 +1538,7 @@ test('first screen: each template gives its five parts in extensions.site.hero, 
     assert.deepEqual(Object.values(id.extensions.site.hero), parts, tpl);
     assert.deepEqual(Object.keys(id.extensions.site.hero), resolve.HERO_PARTS, tpl);
     // After the header and the extras, in the identity schema's order.
-    assert.deepEqual(Object.keys(id.extensions.site), ['header', 'extras', 'hero', 'sections'], tpl);
+    assert.deepEqual(Object.keys(id.extensions.site), ['header', 'extras', 'hero', 'sections', 'commerce'], tpl);
   }
   for (const part of resolve.HERO_PARTS)
     for (const v of resolve.HERO[part]) {
@@ -1599,7 +1602,7 @@ test('websites part B: choices without the two take their defaults, filled autom
   delete c.selections.sections;
   const id = resolve.resolve(c, FROZEN);
   assert.deepEqual(id.autoFilled, ['hero', 'sections']);
-  assert.deepEqual(Object.keys(id.extensions.site), ['header', 'extras']);
+  assert.deepEqual(Object.keys(id.extensions.site), ['header', 'extras', 'commerce']);
   const chosen = resolve.resolve(fromIdentity('clean-store'), FROZEN);
   assert.equal(JSON.stringify(id.tokens), JSON.stringify(chosen.tokens));
   const now = bundle.build(id).files;
@@ -1611,5 +1614,103 @@ test('websites part B: choices without the two take their defaults, filled autom
   for (const f of ['tokens.css', 'theme.css', 'style-guide.html']) assert.equal(now[f], before[f], f);
   // Each one on its own.
   c.selections.sections = { template: 'sections-warm' };
-  assert.deepEqual(Object.keys(resolve.resolve(c, FROZEN).extensions.site), ['header', 'extras', 'sections']);
+  assert.deepEqual(Object.keys(resolve.resolve(c, FROZEN).extensions.site), [
+    'header',
+    'extras',
+    'sections',
+    'commerce'
+  ]);
+});
+
+/* ---------- websites, part C (add-ons batch 5): the store and payment ---------- */
+
+test('store and payment: each template gives its seven parts in extensions.site.commerce, and each can be adjusted', () => {
+  const expected = {
+    'commerce-classic': ['classic', 'stars', 'drawer', 'steps', 6, 'both', 'vat'],
+    'commerce-saudi': ['classic', 'number', 'drawer', 'one-page', 6, 'both', 'vat'],
+    'commerce-minimal': ['minimal', 'number', 'page', 'one-page', 3, 'none', 'simple'],
+    'commerce-boutique': ['overlay', 'stars', 'drawer', 'steps', 4, 'tamara', 'vat'],
+    'commerce-catalog': ['list', 'number', 'page', 'steps', 4, 'none', 'vat'],
+    'commerce-marketplace': ['classic', 'stars', 'page', 'steps', 6, 'tabby', 'vat']
+  };
+  assert.deepEqual(
+    DATA.templates.commerce.map((t) => t.id),
+    Object.keys(expected)
+  );
+  assert.deepEqual(resolve.COMMERCE_PARTS, [
+    'productCard',
+    'rating',
+    'cart',
+    'checkout',
+    'payments',
+    'installments',
+    'invoice'
+  ]);
+  assert.deepEqual(resolve.PAYMENTS, ['mada', 'applepay', 'stcpay', 'visa', 'mastercard', 'cod']);
+  for (const [tpl, parts] of Object.entries(expected)) {
+    const c = fromIdentity('calm-corporate');
+    c.selections.commerce = { template: tpl };
+    const id = resolve.resolve(c, FROZEN);
+    assert.equal(validate.check('identity', id).valid, true, tpl);
+    const got = id.extensions.site.commerce;
+    assert.deepEqual(Object.keys(got), resolve.COMMERCE_PARTS, tpl);
+    assert.deepEqual(
+      Object.values(got).map((v) => (Array.isArray(v) ? v.length : v)),
+      parts,
+      tpl
+    );
+    // After the header, the extras, the first screen and the ready sections, in the identity schema's order.
+    assert.deepEqual(Object.keys(id.extensions.site), ['header', 'extras', 'hero', 'sections', 'commerce'], tpl);
+  }
+  for (const part of Object.keys(resolve.COMMERCE))
+    for (const v of resolve.COMMERCE[part]) {
+      const c = fromIdentity('calm-corporate');
+      c.selections.commerce = { template: 'commerce-classic', overrides: { [resolve.adjustment(part)]: v } };
+      assert.equal(resolve.resolve(c, FROZEN).extensions.site.commerce[part], v, `${part} ${v}`);
+    }
+  // The payment methods: a list adjusted as text, written in the fixed order, each once; "" for none.
+  const c = fromIdentity('calm-corporate');
+  c.selections.commerce = { template: 'commerce-classic', overrides: { payments: 'cod,visa,mada' } };
+  let id = resolve.resolve(c, FROZEN);
+  assert.deepEqual(id.extensions.site.commerce.payments, ['mada', 'visa', 'cod']);
+  assert.deepEqual(id.selections.commerce.overrides, { payments: 'mada,visa,cod' });
+  c.selections.commerce.overrides = { payments: '' };
+  id = resolve.resolve(c, FROZEN);
+  assert.deepEqual(id.extensions.site.commerce.payments, []);
+  assert.equal(validate.check('identity', id).valid, true);
+  for (const [k, v] of [
+    ['product-card', 'grid'],
+    ['productCard', 'classic'],
+    ['payments', 'mada,mada'],
+    ['payments', 'paypal'],
+    ['payments', ['mada']],
+    ['installments', 'all'],
+    ['invoice', 'pdf']
+  ]) {
+    const bad = fromIdentity('calm-corporate');
+    bad.selections.commerce = { template: 'commerce-classic', overrides: { [k]: v } };
+    refused(() => resolve.resolve(bad, FROZEN), /commerce/);
+  }
+  // A template whose list cannot be read is refused, and partsOf names it.
+  const broken = JSON.parse(JSON.stringify(DATA.templates.commerce[0]));
+  broken.extras.payments = ['mada', 'bitcoin'];
+  assert.match(resolve.partsOf('commerce', broken).problems.join(), /no payments \(extras\.payments: a list of mada/);
+});
+
+test('websites part C: choices without the store and payment take its default, filled automatically, and gain nothing', () => {
+  const c = fromIdentity('clean-store');
+  delete c.selections.commerce;
+  const id = resolve.resolve(c, FROZEN);
+  assert.deepEqual(id.autoFilled, ['commerce']);
+  assert.deepEqual(id.selections.commerce, { template: 'commerce-classic' });
+  assert.deepEqual(Object.keys(id.extensions.site), ['header', 'extras', 'hero', 'sections']);
+  const chosen = resolve.resolve(fromIdentity('clean-store'), FROZEN);
+  assert.equal(JSON.stringify(id.tokens), JSON.stringify(chosen.tokens));
+  const now = bundle.build(id).files;
+  const old = JSON.parse(JSON.stringify(id));
+  delete old.selections.commerce;
+  old.autoFilled = [];
+  const before = bundle.build(old).files;
+  for (const f of ['tokens.css', 'theme.css', 'style-guide.html']) assert.equal(now[f], before[f], f);
+  assert.doesNotMatch(now['DESIGN.md'], /Store and payment|hw-invoice|ZATCA/);
 });

@@ -169,7 +169,8 @@ test('a draft and saved identities from before the element reopen unchanged, and
     'footer',
     'site-extras',
     'hero',
-    'sections'
+    'sections',
+    'commerce'
   ]);
   // The panel shows the default it is built with, and says the colors are not in its files yet.
   await openColors(page);

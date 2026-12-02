@@ -37,9 +37,9 @@ test('cssVariables gives, for each mode, exactly the declarations tokens.css mak
   assert.throws(() => generate.cssVariables(ready('calm-corporate'), 'dim'), /mode must be light or dark/);
 });
 
-// Every example in picker/scenes (devices.js holds the device frames, web.js and blocks.js the website kit; a file still being
-// written registers nothing).
-const KITS = ['devices.js', 'web.js', 'blocks.js'];
+// Every example in picker/scenes (devices.js holds the device frames, web.js, blocks.js and shop.js the website kit; a
+// file still being written registers nothing).
+const KITS = ['devices.js', 'web.js', 'blocks.js', 'shop.js'];
 // A file may register more than one (account.js: the account screens on the web and in the iPhone): each example
 // is named with its file.
 const FILES = fs
@@ -508,9 +508,9 @@ test('website kit: ctx.site, ctx.header, ctx.footer and the extras follow the id
       {
         name: 'old',
         selections: Object.fromEntries(
-          resolve.ELEMENTS.filter((e) => !['header', 'footer', 'site-extras', 'hero', 'sections'].includes(e)).map(
-            (e) => [e, { template: DATA.identities.find((i) => i.id === 'warm-friendly').templates[e] }]
-          )
+          resolve.ELEMENTS.filter(
+            (e) => !['header', 'footer', 'site-extras', 'hero', 'sections', 'commerce'].includes(e)
+          ).map((e) => [e, { template: DATA.identities.find((i) => i.id === 'warm-friendly').templates[e] }])
         )
       },
       DATA
@@ -586,4 +586,51 @@ test('the website kit part B: sample words in both languages with the same shape
       'guarantee'
     ]
   );
+});
+
+/* ---------- the website kit, part C (add-ons batch 5): the store and payment ---------- */
+
+test('the website kit part C: sample words in both languages with the same shape, text-only DOM, logical CSS', () => {
+  const ctx = { self: {} };
+  for (const f of ['web.js', 'blocks.js', 'shop.js'])
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'picker/scenes', f), 'utf8'), ctx);
+  const W = ctx.self.Hawiya.web;
+  const shape = (o) => JSON.stringify(o, (k, v) => (typeof v === 'string' ? 's' : typeof v === 'number' ? 'n' : v));
+  assert.equal(shape(W.shopText.en), shape(W.shopText.ar));
+  assert.match(JSON.stringify(W.shopText.ar), /[؀-ۿ]/);
+  assert.doesNotMatch(JSON.stringify(W.shopText.en), /[؀-ۿ]/);
+  const src = fs.readFileSync(path.join(__dirname, '..', 'picker/scenes/shop.js'), 'utf8');
+  assert.doesNotMatch(src, /innerHTML|insertAdjacentHTML|outerHTML|document\.write/);
+  // No drawn logo: the only glyph is the QR mark from the icon packs (core/brands.js); the providers are words.
+  assert.doesNotMatch(src, /createElementNS/);
+  assert.match(src, /H\.brands\.glyph\(document, 'qr'/);
+  assert.doesNotMatch(
+    W.shopCss,
+    /(margin|padding|border|inset)-(left|right)|text-align:\s*(left|right)|(^|[\s;{])(left|right):|float:\s*(left|right)/
+  );
+  assert.doesNotMatch(W.shopCss, /letter-spacing/);
+  const known = new Set(
+    generate
+      .cssVariables(ready('calm-corporate'), 'light')
+      .map((p) => p[0])
+      .concat(['--sc-small'])
+  );
+  for (const m of W.shopCss.matchAll(/var\((--[a-z0-9-]+)/g)) assert.ok(known.has(m[1]), m[1]);
+  // Parts A and B stay first; part C follows them.
+  assert.ok(W.css.endsWith(W.shopCss));
+  assert.ok(W.css.includes(W.blocksCss));
+  // The default parts are the default template's (commerce-classic).
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(W.COMMERCE_DEFAULT)),
+    resolve.partsOf(
+      'commerce',
+      DATA.templates.commerce.find((t) => t.id === resolve.DEFAULTS.commerce)
+    ).parts
+  );
+  // The invoice says it is a look only, and the QR never claims to scan.
+  for (const L of ['ar', 'en']) {
+    assert.match(W.shopText[L].invoice.note, /ZATCA|الزكاة/);
+    assert.match(W.shopText[L].invoice.qr, /QR/);
+  }
+  assert.match(W.shopText.en.invoice.qr, /does not scan/);
 });

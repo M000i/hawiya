@@ -59,7 +59,8 @@
       "footer": "footer-dark",
       "site-extras": "extras-campaign",
       "hero": "hero-video",
-      "sections": "sections-bold"
+      "sections": "sections-bold",
+      "commerce": "commerce-classic"
     }
   },
   {
@@ -109,7 +110,8 @@
       "footer": "footer-brand",
       "site-extras": "extras-company",
       "hero": "hero-centered",
-      "sections": "sections-elegant"
+      "sections": "sections-elegant",
+      "commerce": "commerce-classic"
     }
   },
   {
@@ -160,7 +162,8 @@
       "footer": "footer-contact",
       "site-extras": "extras-company",
       "hero": "hero-overlay",
-      "sections": "sections-elegant"
+      "sections": "sections-elegant",
+      "commerce": "commerce-classic"
     }
   },
   {
@@ -208,7 +211,8 @@
       "footer": "footer-brand",
       "site-extras": "extras-campaign",
       "hero": "hero-type",
-      "sections": "sections-bold"
+      "sections": "sections-bold",
+      "commerce": "commerce-classic"
     }
   },
   {
@@ -258,7 +262,8 @@
       "footer": "footer-columns",
       "site-extras": "extras-company",
       "hero": "hero-centered",
-      "sections": "sections-warm"
+      "sections": "sections-warm",
+      "commerce": "commerce-classic"
     }
   },
   {
@@ -308,7 +313,8 @@
       "footer": "footer-brand",
       "site-extras": "extras-campaign",
       "hero": "hero-type",
-      "sections": "sections-bold"
+      "sections": "sections-bold",
+      "commerce": "commerce-catalog"
     }
   },
   {
@@ -357,7 +363,8 @@
       "footer": "footer-trust",
       "site-extras": "extras-saudi-store",
       "hero": "hero-split",
-      "sections": "sections-technical"
+      "sections": "sections-technical",
+      "commerce": "commerce-marketplace"
     }
   },
   {
@@ -409,7 +416,8 @@
       "footer": "footer-columns",
       "site-extras": "extras-simple",
       "hero": "hero-split",
-      "sections": "sections-simple"
+      "sections": "sections-simple",
+      "commerce": "commerce-classic"
     }
   },
   {
@@ -458,7 +466,8 @@
       "footer": "footer-brand",
       "site-extras": "extras-campaign",
       "hero": "hero-video",
-      "sections": "sections-bold"
+      "sections": "sections-bold",
+      "commerce": "commerce-marketplace"
     }
   },
   {
@@ -510,7 +519,8 @@
       "footer": "footer-newsletter",
       "site-extras": "extras-simple",
       "hero": "hero-type",
-      "sections": "sections-elegant"
+      "sections": "sections-elegant",
+      "commerce": "commerce-classic"
     }
   },
   {
@@ -559,7 +569,8 @@
       "footer": "footer-contact",
       "site-extras": "extras-company",
       "hero": "hero-centered",
-      "sections": "sections-elegant"
+      "sections": "sections-elegant",
+      "commerce": "commerce-classic"
     }
   },
   {
@@ -609,7 +620,8 @@
       "footer": "footer-contact",
       "site-extras": "extras-company",
       "hero": "hero-form",
-      "sections": "sections-warm"
+      "sections": "sections-warm",
+      "commerce": "commerce-classic"
     }
   },
   {
@@ -659,7 +671,8 @@
       "footer": "footer-trust",
       "site-extras": "extras-saudi-store",
       "hero": "hero-product",
-      "sections": "sections-simple"
+      "sections": "sections-simple",
+      "commerce": "commerce-saudi"
     }
   },
   {
@@ -709,7 +722,8 @@
       "footer": "footer-contact",
       "site-extras": "extras-company",
       "hero": "hero-overlay",
-      "sections": "sections-warm"
+      "sections": "sections-warm",
+      "commerce": "commerce-minimal"
     }
   },
   {
@@ -757,7 +771,8 @@
       "footer": "footer-newsletter",
       "site-extras": "extras-simple",
       "hero": "hero-type",
-      "sections": "sections-technical"
+      "sections": "sections-technical",
+      "commerce": "commerce-classic"
     }
   },
   {
@@ -806,7 +821,8 @@
       "footer": "footer-dark",
       "site-extras": "extras-simple",
       "hero": "hero-form",
-      "sections": "sections-technical"
+      "sections": "sections-technical",
+      "commerce": "commerce-catalog"
     }
   },
   {
@@ -855,7 +871,8 @@
       "footer": "footer-contact",
       "site-extras": "extras-company",
       "hero": "hero-overlay",
-      "sections": "sections-elegant"
+      "sections": "sections-elegant",
+      "commerce": "commerce-boutique"
     }
   },
   {
@@ -905,7 +922,8 @@
       "footer": "footer-line",
       "site-extras": "extras-simple",
       "hero": "hero-form",
-      "sections": "sections-technical"
+      "sections": "sections-technical",
+      "commerce": "commerce-catalog"
     }
   },
   {
@@ -956,7 +974,8 @@
       "footer": "footer-newsletter",
       "site-extras": "extras-company",
       "hero": "hero-split",
-      "sections": "sections-warm"
+      "sections": "sections-warm",
+      "commerce": "commerce-minimal"
     }
   },
   {
@@ -1006,7 +1025,8 @@
       "footer": "footer-newsletter",
       "site-extras": "extras-simple",
       "hero": "hero-type",
-      "sections": "sections-elegant"
+      "sections": "sections-elegant",
+      "commerce": "commerce-classic"
     }
   },
   {
@@ -1056,7 +1076,8 @@
       "footer": "footer-trust",
       "site-extras": "extras-saudi-store",
       "hero": "hero-product",
-      "sections": "sections-bold"
+      "sections": "sections-bold",
+      "commerce": "commerce-saudi"
     }
   },
   {
@@ -1106,7 +1127,8 @@
       "footer": "footer-trust",
       "site-extras": "extras-company",
       "hero": "hero-form",
-      "sections": "sections-technical"
+      "sections": "sections-technical",
+      "commerce": "commerce-classic"
     }
   },
   {
@@ -1156,7 +1178,8 @@
       "footer": "footer-trust",
       "site-extras": "extras-saudi-store",
       "hero": "hero-split",
-      "sections": "sections-simple"
+      "sections": "sections-simple",
+      "commerce": "commerce-saudi"
     }
   },
   {
@@ -1205,7 +1228,8 @@
       "footer": "footer-columns",
       "site-extras": "extras-company",
       "hero": "hero-video",
-      "sections": "sections-warm"
+      "sections": "sections-warm",
+      "commerce": "commerce-classic"
     }
   },
   {
@@ -1256,7 +1280,8 @@
       "footer": "footer-contact",
       "site-extras": "extras-company",
       "hero": "hero-split",
-      "sections": "sections-simple"
+      "sections": "sections-simple",
+      "commerce": "commerce-classic"
     }
   },
   {
@@ -1306,7 +1331,8 @@
       "footer": "footer-newsletter",
       "site-extras": "extras-company",
       "hero": "hero-centered",
-      "sections": "sections-warm"
+      "sections": "sections-warm",
+      "commerce": "commerce-minimal"
     }
   },
   {
@@ -1356,7 +1382,8 @@
       "footer": "footer-trust",
       "site-extras": "extras-company",
       "hero": "hero-split",
-      "sections": "sections-elegant"
+      "sections": "sections-elegant",
+      "commerce": "commerce-classic"
     }
   },
   {
@@ -1405,7 +1432,8 @@
       "footer": "footer-newsletter",
       "site-extras": "extras-simple",
       "hero": "hero-type",
-      "sections": "sections-elegant"
+      "sections": "sections-elegant",
+      "commerce": "commerce-classic"
     }
   },
   {
@@ -1453,7 +1481,8 @@
       "footer": "footer-contact",
       "site-extras": "extras-company",
       "hero": "hero-centered",
-      "sections": "sections-elegant"
+      "sections": "sections-elegant",
+      "commerce": "commerce-classic"
     }
   },
   {
@@ -1504,7 +1533,8 @@
       "footer": "footer-dark",
       "site-extras": "extras-simple",
       "hero": "hero-product",
-      "sections": "sections-elegant"
+      "sections": "sections-elegant",
+      "commerce": "commerce-boutique"
     }
   },
   {
@@ -1553,7 +1583,8 @@
       "footer": "footer-contact",
       "site-extras": "extras-company",
       "hero": "hero-split",
-      "sections": "sections-simple"
+      "sections": "sections-simple",
+      "commerce": "commerce-classic"
     }
   },
   {
@@ -1603,7 +1634,8 @@
       "footer": "footer-line",
       "site-extras": "extras-simple",
       "hero": "hero-type",
-      "sections": "sections-elegant"
+      "sections": "sections-elegant",
+      "commerce": "commerce-minimal"
     }
   },
   {
@@ -1653,7 +1685,8 @@
       "footer": "footer-contact",
       "site-extras": "extras-company",
       "hero": "hero-form",
-      "sections": "sections-simple"
+      "sections": "sections-simple",
+      "commerce": "commerce-classic"
     }
   },
   {
@@ -1702,7 +1735,8 @@
       "footer": "footer-dark",
       "site-extras": "extras-company",
       "hero": "hero-overlay",
-      "sections": "sections-elegant"
+      "sections": "sections-elegant",
+      "commerce": "commerce-boutique"
     }
   },
   {
@@ -1751,7 +1785,8 @@
       "footer": "footer-newsletter",
       "site-extras": "extras-saudi-store",
       "hero": "hero-product",
-      "sections": "sections-warm"
+      "sections": "sections-warm",
+      "commerce": "commerce-boutique"
     }
   },
   {
@@ -1802,7 +1837,8 @@
       "footer": "footer-brand",
       "site-extras": "extras-campaign",
       "hero": "hero-video",
-      "sections": "sections-bold"
+      "sections": "sections-bold",
+      "commerce": "commerce-marketplace"
     }
   },
   {
@@ -1852,7 +1888,8 @@
       "footer": "footer-dark",
       "site-extras": "extras-campaign",
       "hero": "hero-video",
-      "sections": "sections-bold"
+      "sections": "sections-bold",
+      "commerce": "commerce-classic"
     }
   },
   {
@@ -1901,7 +1938,8 @@
       "footer": "footer-newsletter",
       "site-extras": "extras-saudi-store",
       "hero": "hero-product",
-      "sections": "sections-elegant"
+      "sections": "sections-elegant",
+      "commerce": "commerce-boutique"
     }
   },
   {
@@ -1951,7 +1989,8 @@
       "footer": "footer-columns",
       "site-extras": "extras-campaign",
       "hero": "hero-video",
-      "sections": "sections-simple"
+      "sections": "sections-simple",
+      "commerce": "commerce-classic"
     }
   },
   {
@@ -2003,7 +2042,8 @@
       "footer": "footer-line",
       "site-extras": "extras-simple",
       "hero": "hero-centered",
-      "sections": "sections-simple"
+      "sections": "sections-simple",
+      "commerce": "commerce-minimal"
     }
   },
   {
@@ -2053,7 +2093,8 @@
       "footer": "footer-trust",
       "site-extras": "extras-simple",
       "hero": "hero-split",
-      "sections": "sections-technical"
+      "sections": "sections-technical",
+      "commerce": "commerce-classic"
     }
   },
   {
@@ -2103,7 +2144,8 @@
       "footer": "footer-contact",
       "site-extras": "extras-company",
       "hero": "hero-overlay",
-      "sections": "sections-simple"
+      "sections": "sections-simple",
+      "commerce": "commerce-catalog"
     }
   },
   {
@@ -2155,7 +2197,8 @@
       "footer": "footer-newsletter",
       "site-extras": "extras-company",
       "hero": "hero-centered",
-      "sections": "sections-warm"
+      "sections": "sections-warm",
+      "commerce": "commerce-saudi"
     }
   },
   {
@@ -2204,7 +2247,8 @@
       "footer": "footer-brand",
       "site-extras": "extras-campaign",
       "hero": "hero-overlay",
-      "sections": "sections-warm"
+      "sections": "sections-warm",
+      "commerce": "commerce-classic"
     }
   },
   {
@@ -2254,7 +2298,8 @@
       "footer": "footer-newsletter",
       "site-extras": "extras-simple",
       "hero": "hero-centered",
-      "sections": "sections-warm"
+      "sections": "sections-warm",
+      "commerce": "commerce-minimal"
     }
   }
 ]);

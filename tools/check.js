@@ -90,6 +90,9 @@
  *                   media, cta, trust) are values the identity can hold; the default template exists
  *   sections        (in schema) a ready sections template is a setting whose fourteen parts (tokens.sections: a variant
  *                   for each of twelve blocks, reveal, exitOffer) are values the identity can hold; the default exists
+ *   commerce        (in schema) a store and payment template is a setting whose six parts (tokens.commerce:
+ *                   productCard, rating, cart, checkout, installments, invoice) and its list of payment methods
+ *                   (extras.payments) are values the identity can hold; the default template exists
  *   axes            (task 3.3, R-063) every two templates of one element differ in at least two of the element's
  *                   axes (library/axes.json); an axis may weigh 2 (the icon library: each library draws every
  *                   icon differently); an element whose axes weigh less than 2 in all (modes) needs every axis to
@@ -741,8 +744,9 @@ function siteExtrasProblems(t) {
   return out;
 }
 
-// A first screen or ready sections template (add-ons batch 5, part B): a setting whose parts (tokens.hero,
-// tokens.sections) are values the identity can hold, and nothing else.
+// A first screen or ready sections template (add-ons batch 5, part B), or a store and payment template (part C): a
+// setting whose parts (tokens.hero, tokens.sections, tokens.commerce and extras.payments) are values the identity can
+// hold, and nothing else.
 function partedSettingProblems(t, element, group, parts, what) {
   const out = [];
   if (t.kind !== 'setting') out.push(`a ${what} template is a setting (kind is "${t.kind}")`);
@@ -935,7 +939,17 @@ function check({
 
   // Choices made before the chart colors, chart and number style and number cards elements, and before the header,
   // footer and site extras, the first screen and the ready sections, are built with their default templates.
-  for (const element of ['chart-colors', 'charts', 'kpi', 'header', 'footer', 'site-extras', 'hero', 'sections']) {
+  for (const element of [
+    'chart-colors',
+    'charts',
+    'kpi',
+    'header',
+    'footer',
+    'site-extras',
+    'hero',
+    'sections',
+    'commerce'
+  ]) {
     if (!hasFile.has(element)) continue;
     const hit = byId.get(resolve.DEFAULTS[element]);
     if (!hit || hit.element !== element)
@@ -1007,6 +1021,14 @@ function check({
     if (t.element === 'header') headerProblems(t).forEach((m) => say('schema', m));
     if (t.element === 'footer') footerProblems(t).forEach((m) => say('schema', m));
     if (t.element === 'site-extras') siteExtrasProblems(t).forEach((m) => say('schema', m));
+    if (t.element === 'commerce')
+      partedSettingProblems(
+        t,
+        'commerce',
+        'commerce',
+        resolve.COMMERCE_PARTS.filter((p) => p !== 'payments'),
+        'store and payment'
+      ).forEach((m) => say('schema', m));
     if (t.element === 'hero')
       partedSettingProblems(t, 'hero', 'hero', resolve.HERO_PARTS, 'first screen').forEach((m) => say('schema', m));
     if (t.element === 'sections')

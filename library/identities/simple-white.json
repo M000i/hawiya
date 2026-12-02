@@ -47,6 +47,7 @@
     "footer": "footer-line",
     "site-extras": "extras-simple",
     "hero": "hero-centered",
-    "sections": "sections-simple"
+    "sections": "sections-simple",
+    "commerce": "commerce-minimal"
   }
 }

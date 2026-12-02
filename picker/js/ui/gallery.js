@@ -11,7 +11,7 @@
  * status colors in elements/status.js; motion in elements/motion.js; inputs and alerts in elements/components.js;
  * numbers, dates and currency in elements/locale.js; account screens in elements/account.js; chart colors, chart and
  * number style and number cards in elements/charts.js; header and menu, footer and site extras, the first screen and the ready sections in
- * elements/site.js.
+ * elements/site.js; the store and payment in elements/commerce.js.
  */
 (function () {
   'use strict';
@@ -45,7 +45,8 @@
     { id: 'footer', key: 'element.footer' },
     { id: 'site-extras', key: 'element.siteExtras' },
     { id: 'hero', key: 'element.hero' },
-    { id: 'sections', key: 'element.sections' }
+    { id: 'sections', key: 'element.sections' },
+    { id: 'commerce', key: 'element.commerce' }
   ];
 
   var els = {};

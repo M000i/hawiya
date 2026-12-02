@@ -47,7 +47,9 @@ const FIRST = {
   'site-extras': ['extras-simple', 'extras-company'],
   // The first screen and the ready sections: each default and warm-friendly's own templates.
   hero: ['hero-split', 'hero-centered'],
-  sections: ['sections-simple', 'sections-warm']
+  sections: ['sections-simple', 'sections-warm'],
+  // The store and payment: the default and warm-friendly's own template.
+  commerce: ['commerce-classic', 'commerce-saudi']
 };
 const FIRST_IDENTITIES = ['calm-corporate', 'warm-friendly'];
 

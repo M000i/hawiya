@@ -47,6 +47,8 @@
       extrasInfo:
         'واتساب: {whatsapp} · الإعلان: {announce} · الكوكيز: {cookies} · اللغة: {language} · إلى الأعلى: {toTop} · شريط الجوال: {stickyCta}',
       heroInfo: 'الترتيب: {layout} · المحاذاة: {align} · الصورة: {media} · الأزرار: {cta} · سطر الثقة: {trust}',
+      commerceInfo:
+        'بطاقة المنتج: {productCard} · التقييم: {rating} · السلة: {cart} · إتمام الطلب: {checkout} · الدفع: {payments} · الدفع لاحقًا: {installments} · الفاتورة: {invoice}',
       sectionsInfo:
         'المزايا: {features} · الآراء: {testimonials} · الأسئلة: {faq} · الأسعار: {pricing} · الأرقام: {stats} · الشعارات: {logos} · الدعوة: {cta} · الفريق: {team} · المعرض: {gallery} · التواصل: {contact} · المقارنة: {compare} · الضمان: {guarantee} · الظهور: {reveal} · عرض المغادرة: {exitOffer}',
       chartsInfo:
@@ -127,7 +129,8 @@
       'element.footer': 'تذييل الصفحة',
       'element.site-extras': 'إضافات الموقع',
       'element.hero': 'الواجهة الأولى',
-      'element.sections': 'الأقسام الجاهزة'
+      'element.sections': 'الأقسام الجاهزة',
+      'element.commerce': 'المتجر والدفع'
     },
     en: {
       title: 'Hawiya library review',
@@ -171,6 +174,8 @@
       extrasInfo:
         'WhatsApp: {whatsapp} · Announcement: {announce} · Cookies: {cookies} · Language: {language} · To top: {toTop} · Phone bar: {stickyCta}',
       heroInfo: 'Layout: {layout} · Alignment: {align} · Picture: {media} · Keys: {cta} · Trust line: {trust}',
+      commerceInfo:
+        'Product card: {productCard} · Rating: {rating} · Cart: {cart} · Checkout: {checkout} · Payment: {payments} · Pay later: {installments} · Invoice: {invoice}',
       sectionsInfo:
         'Features: {features} · Testimonials: {testimonials} · Questions: {faq} · Prices: {pricing} · Numbers: {stats} · Logos: {logos} · Call to action: {cta} · Team: {team} · Gallery: {gallery} · Contact: {contact} · Comparison: {compare} · Guarantee: {guarantee} · Reveal: {reveal} · Exit offer: {exitOffer}',
       chartsInfo:
@@ -250,7 +255,8 @@
       'element.footer': 'Footer',
       'element.site-extras': 'Site extras',
       'element.hero': 'First screen',
-      'element.sections': 'Ready sections'
+      'element.sections': 'Ready sections',
+      'element.commerce': 'Store and payment'
     }
   };
 })();

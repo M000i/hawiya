@@ -45,6 +45,7 @@
     "footer": "footer-brand",
     "site-extras": "extras-company",
     "hero": "hero-centered",
-    "sections": "sections-elegant"
+    "sections": "sections-elegant",
+    "commerce": "commerce-classic"
   }
 }

@@ -1,0 +1,427 @@
+[
+  {
+    "id": "commerce-classic",
+    "element": "commerce",
+    "kind": "setting",
+    "name": {
+      "ar": "متجر كلاسيكي",
+      "en": "Classic store"
+    },
+    "tags": [
+      "corporate",
+      "minimal"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.4
+    },
+    "tokens": {
+      "commerce": {
+        "productCard": {
+          "$value": "classic"
+        },
+        "rating": {
+          "$value": "stars"
+        },
+        "cart": {
+          "$value": "drawer"
+        },
+        "checkout": {
+          "$value": "steps"
+        },
+        "installments": {
+          "$value": "both"
+        },
+        "invoice": {
+          "$value": "vat"
+        }
+      }
+    },
+    "extras": {
+      "payments": [
+        "mada",
+        "applepay",
+        "stcpay",
+        "visa",
+        "mastercard",
+        "cod"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  },
+  {
+    "id": "commerce-saudi",
+    "element": "commerce",
+    "kind": "setting",
+    "name": {
+      "ar": "متجر سعودي سريع",
+      "en": "Quick Saudi store"
+    },
+    "tags": [
+      "vivid",
+      "corporate"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.6,
+      "density": 0.6,
+      "intensity": 0.6
+    },
+    "tokens": {
+      "commerce": {
+        "productCard": {
+          "$value": "classic"
+        },
+        "rating": {
+          "$value": "number"
+        },
+        "cart": {
+          "$value": "drawer"
+        },
+        "checkout": {
+          "$value": "one-page"
+        },
+        "installments": {
+          "$value": "both"
+        },
+        "invoice": {
+          "$value": "vat"
+        }
+      }
+    },
+    "extras": {
+      "payments": [
+        "mada",
+        "applepay",
+        "stcpay",
+        "visa",
+        "mastercard",
+        "cod"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  },
+  {
+    "id": "commerce-minimal",
+    "element": "commerce",
+    "kind": "setting",
+    "name": {
+      "ar": "بسيط",
+      "en": "Simple"
+    },
+    "tags": [
+      "minimal",
+      "soft"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.4,
+      "density": 0.3,
+      "intensity": 0.2
+    },
+    "tokens": {
+      "commerce": {
+        "productCard": {
+          "$value": "minimal"
+        },
+        "rating": {
+          "$value": "number"
+        },
+        "cart": {
+          "$value": "page"
+        },
+        "checkout": {
+          "$value": "one-page"
+        },
+        "installments": {
+          "$value": "none"
+        },
+        "invoice": {
+          "$value": "simple"
+        }
+      }
+    },
+    "extras": {
+      "payments": [
+        "mada",
+        "visa",
+        "mastercard"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  },
+  {
+    "id": "commerce-boutique",
+    "element": "commerce",
+    "kind": "setting",
+    "name": {
+      "ar": "بوتيك",
+      "en": "Boutique"
+    },
+    "tags": [
+      "luxury",
+      "editorial"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.3,
+      "intensity": 0.5
+    },
+    "tokens": {
+      "commerce": {
+        "productCard": {
+          "$value": "overlay"
+        },
+        "rating": {
+          "$value": "stars"
+        },
+        "cart": {
+          "$value": "drawer"
+        },
+        "checkout": {
+          "$value": "steps"
+        },
+        "installments": {
+          "$value": "tamara"
+        },
+        "invoice": {
+          "$value": "vat"
+        }
+      }
+    },
+    "extras": {
+      "payments": [
+        "mada",
+        "applepay",
+        "visa",
+        "mastercard"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  },
+  {
+    "id": "commerce-catalog",
+    "element": "commerce",
+    "kind": "setting",
+    "name": {
+      "ar": "قائمة وجملة",
+      "en": "Catalog and wholesale"
+    },
+    "tags": [
+      "data-dense",
+      "technical"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.3,
+      "density": 0.8,
+      "intensity": 0.3
+    },
+    "tokens": {
+      "commerce": {
+        "productCard": {
+          "$value": "list"
+        },
+        "rating": {
+          "$value": "number"
+        },
+        "cart": {
+          "$value": "page"
+        },
+        "checkout": {
+          "$value": "steps"
+        },
+        "installments": {
+          "$value": "none"
+        },
+        "invoice": {
+          "$value": "vat"
+        }
+      }
+    },
+    "extras": {
+      "payments": [
+        "mada",
+        "visa",
+        "mastercard",
+        "cod"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  },
+  {
+    "id": "commerce-marketplace",
+    "element": "commerce",
+    "kind": "setting",
+    "name": {
+      "ar": "سوق كبير",
+      "en": "Big marketplace"
+    },
+    "tags": [
+      "vivid",
+      "playful"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.6,
+      "density": 0.7,
+      "intensity": 0.8
+    },
+    "tokens": {
+      "commerce": {
+        "productCard": {
+          "$value": "classic"
+        },
+        "rating": {
+          "$value": "stars"
+        },
+        "cart": {
+          "$value": "page"
+        },
+        "checkout": {
+          "$value": "steps"
+        },
+        "installments": {
+          "$value": "tabby"
+        },
+        "invoice": {
+          "$value": "vat"
+        }
+      }
+    },
+    "extras": {
+      "payments": [
+        "mada",
+        "applepay",
+        "stcpay",
+        "visa",
+        "mastercard",
+        "cod"
+      ]
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  }
+]

@@ -43,6 +43,7 @@
     "footer": "footer-newsletter",
     "site-extras": "extras-simple",
     "hero": "hero-type",
-    "sections": "sections-technical"
+    "sections": "sections-technical",
+    "commerce": "commerce-classic"
   }
 }

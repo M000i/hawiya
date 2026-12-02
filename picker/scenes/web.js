@@ -939,6 +939,11 @@
     text: TEXT,
     css: CSS,
     PAYMENTS: PAYMENTS.slice(),
+    // One payment badge (<li class="hw-pay" data-pay>): Visa and Mastercard with their pack glyphs, the others in
+    // words (the store and payment kit, scenes/shop.js, lists them where a page takes payment).
+    payBadge: function (ctx, name) {
+      return payBadge(ctx, name, words(ctx));
+    },
     header: header,
     footer: footer,
     whatsapp: whatsapp,

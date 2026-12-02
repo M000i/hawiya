@@ -606,7 +606,7 @@
           }
         },
         "site": {
-          "description": "Optional (add-ons batch 5, websites and landing pages; written by the picker only for what was chosen). header = how the header behaves (header and menu template, adjustable): sticky (none: scrolls away; sticky: stays at the top; hide-on-scroll: hides while scrolling down and comes back on the way up) and mobileMenu (how the menu opens on a narrow screen: drawer from the start side, fullscreen, or a sheet from the bottom). extras = the site extras template, adjustable: the WhatsApp key, the announcement bar, the cookie notice, the language key, the back-to-top key and the action bar on phones. hero = the first screen template (part B), adjustable: layout, align, media, cta, trust. sections = the ready sections template (part B), adjustable: a variant for each of twelve blocks, reveal on scroll and the exit offer.",
+          "description": "Optional (add-ons batch 5, websites and landing pages; written by the picker only for what was chosen). header = how the header behaves (header and menu template, adjustable): sticky (none: scrolls away; sticky: stays at the top; hide-on-scroll: hides while scrolling down and comes back on the way up) and mobileMenu (how the menu opens on a narrow screen: drawer from the start side, fullscreen, or a sheet from the bottom). extras = the site extras template, adjustable: the WhatsApp key, the announcement bar, the cookie notice, the language key, the back-to-top key and the action bar on phones. hero = the first screen template (part B), adjustable: layout, align, media, cta, trust. sections = the ready sections template (part B), adjustable: a variant for each of twelve blocks, reveal on scroll and the exit offer. commerce = the store and payment template (part C), adjustable: the product card, the rating, the cart, the checkout, the payment methods, the pay-later line and the invoice.",
           "type": "object",
           "additionalProperties": false,
           "minProperties": 1,
@@ -871,6 +871,83 @@
                   "enum": [
                     "none",
                     "once"
+                  ]
+                }
+              }
+            },
+            "commerce": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "productCard",
+                "rating",
+                "cart",
+                "checkout",
+                "payments",
+                "installments",
+                "invoice"
+              ],
+              "properties": {
+                "productCard": {
+                  "description": "the store's product card: classic (picture, name, rating, price and an add key under it), minimal (picture, name and price, the add key on hover and focus), overlay (the name and price over the bottom of the picture) or list (a row: picture, details, price and the add key)",
+                  "enum": [
+                    "classic",
+                    "minimal",
+                    "overlay",
+                    "list"
+                  ]
+                },
+                "rating": {
+                  "description": "how a rating is written: stars (five stars, with a name for a screen reader, then the score) or number (★ 4.6 (128))",
+                  "enum": [
+                    "stars",
+                    "number"
+                  ]
+                },
+                "cart": {
+                  "description": "where the cart opens: drawer (a side panel from the end side) or page (its own page)",
+                  "enum": [
+                    "drawer",
+                    "page"
+                  ]
+                },
+                "checkout": {
+                  "description": "one-page (address, shipping and payment on one page) or steps (address → shipping → payment → review)",
+                  "enum": [
+                    "one-page",
+                    "steps"
+                  ]
+                },
+                "payments": {
+                  "description": "the payment methods shown (badges in words; Visa and Mastercard may use their glyphs from the icon packs, never a drawn logo of the others): mada, applepay, stcpay, visa, mastercard, cod (cash on delivery), each once, in this order",
+                  "type": "array",
+                  "maxItems": 6,
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "mada",
+                      "applepay",
+                      "stcpay",
+                      "visa",
+                      "mastercard",
+                      "cod"
+                    ]
+                  }
+                },
+                "installments": {
+                  "description": "the pay-later line on the product page, in words (never a drawn logo): none, tabby, tamara or both",
+                  "enum": [
+                    "none",
+                    "tabby",
+                    "tamara",
+                    "both"
+                  ]
+                },
+                "invoice": {
+                  "description": "simple (a receipt) or vat (the look of a Saudi simplified tax invoice: seller, VAT number, date and time, the total with VAT, the VAT amount and a decorative QR mark; a real e-invoice follows ZATCA (Fatoora) rules and is produced by a certified solution)",
+                  "enum": [
+                    "simple",
+                    "vat"
                   ]
                 }
               }
@@ -1184,7 +1261,8 @@
         "footer",
         "site-extras",
         "hero",
-        "sections"
+        "sections",
+        "commerce"
       ]
     },
     "motionDuration": {

@@ -45,6 +45,7 @@
     "footer": "footer-line",
     "site-extras": "extras-simple",
     "hero": "hero-form",
-    "sections": "sections-technical"
+    "sections": "sections-technical",
+    "commerce": "commerce-catalog"
   }
 }

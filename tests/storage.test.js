@@ -465,7 +465,8 @@ const ADDONS = [
   'footer',
   'site-extras',
   'hero',
-  'sections'
+  'sections',
+  'commerce'
 ];
 // The charts elements (add-ons batch 4) and the defaults older data is built with (filled automatically, nothing in
 // its files).
@@ -478,13 +479,14 @@ const CHART_DEFAULTS = {
 // The website elements (add-ons batch 5), the same way; and every element added after the account screens, in
 // element order, with the defaults older data takes.
 // (The first screen and the ready sections, part B, came after them: data from before part A has none of them either.)
-const SITE = ['header', 'footer', 'site-extras', 'hero', 'sections'];
+const SITE = ['header', 'footer', 'site-extras', 'hero', 'sections', 'commerce'];
 const SITE_DEFAULTS = {
   header: { template: 'header-classic' },
   footer: { template: 'footer-columns' },
   'site-extras': { template: 'extras-simple' },
   hero: { template: 'hero-split' },
-  sections: { template: 'sections-simple' }
+  sections: { template: 'sections-simple' },
+  commerce: { template: 'commerce-classic' }
 };
 const LATER = [...CHARTS, ...SITE];
 const LATER_DEFAULTS = { ...CHART_DEFAULTS, ...SITE_DEFAULTS };
@@ -1281,6 +1283,8 @@ const heroItems = () => JSON.parse(BEFORE_HERO[KEYS.saved]).items;
 const heroDraft = () => JSON.parse(BEFORE_HERO[KEYS.draft]).identity;
 const PART_B = ['hero', 'sections'];
 const PART_B_DEFAULTS = { hero: { template: 'hero-split' }, sections: { template: 'sections-simple' } };
+// (The store and payment, part C, came after them: data from before part B has none of it either.)
+const PART_C_DEFAULTS = { commerce: { template: 'commerce-classic' } };
 
 test('websites part B: the fixture really is from after part A and before part B', () => {
   const all = [heroDraft(), ...heroItems().map((i) => i.identity)];
@@ -1312,12 +1316,12 @@ test('websites part B: an old draft and old saved identities reopen unchanged, w
     // Part A's choices stay as they were.
     for (const e of ['header', 'footer', 'site-extras'])
       assert.deepEqual(choices.selections[e], old.selections[e], `${old.name} ${e}`);
-    assert.deepEqual(choices.autoFilled, [...old.autoFilled, ...PART_B], old.name);
+    assert.deepEqual(choices.autoFilled, [...old.autoFilled, ...PART_B, 'commerce'], old.name);
     const rebuilt = identity(choices);
     assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), old.name);
     assert.equal(JSON.stringify(rebuilt.extensions), JSON.stringify(old.extensions), old.name);
     assert.deepEqual(Object.keys(rebuilt.extensions.site), ['header', 'extras'], old.name);
-    assert.deepEqual(rebuilt.selections, { ...old.selections, ...PART_B_DEFAULTS }, old.name);
+    assert.deepEqual(rebuilt.selections, { ...old.selections, ...PART_B_DEFAULTS, ...PART_C_DEFAULTS }, old.name);
     const now = bundle.build(rebuilt).files;
     const before = bundle.build(old).files;
     for (const f of ['tokens.css', 'theme.css', 'style-guide.html'])
@@ -1368,4 +1372,85 @@ test('websites part B: each one chosen is kept with its parts through save and o
     overrides: { 'exit-offer': 'none' }
   });
   assert.deepEqual(identity(back.choices), all);
+});
+
+/* ---------- websites, part C (add-ons batch 5): the store and payment ---------- */
+
+// A draft and two saved identities written by the page after part B, before part C (made with the code and library
+// of commit 881bfd9): they chose the header, the footer, the site extras, the first screen and the ready sections, and
+// have no store and payment.
+const BEFORE_COMMERCE = require('./fixtures/storage/before-commerce.json');
+const commerceItems = () => JSON.parse(BEFORE_COMMERCE[KEYS.saved]).items;
+const commerceDraft = () => JSON.parse(BEFORE_COMMERCE[KEYS.draft]).identity;
+
+test('websites part C: the fixture really is from after part B and before part C', () => {
+  const all = [commerceDraft(), ...commerceItems().map((i) => i.identity)];
+  assert.equal(all.length, 3);
+  for (const id of all) {
+    assert.equal('commerce' in id.selections, false, id.name);
+    assert.equal(id.autoFilled.includes('commerce'), false, id.name);
+    // Parts A and B are there.
+    assert.deepEqual(Object.keys(id.extensions.site), ['header', 'extras', 'hero', 'sections'], id.name);
+  }
+});
+
+test('websites part C: an old draft and old saved identities reopen unchanged, with no store and payment', () => {
+  const store = new FakeStore(BEFORE_COMMERCE);
+  const s = make(store);
+  const d = s.readDraft();
+  assert.equal(d.status, 'ok');
+  const entries = [[d.choices, commerceDraft()]];
+  for (const item of commerceItems()) {
+    const r = s.open(item.id);
+    assert.equal(r.ok, true, item.id);
+    entries.push([r.choices, item.identity]);
+  }
+  for (const [choices, old] of entries) {
+    assert.equal('commerce' in choices.selections, false, old.name);
+    for (const e of ['header', 'footer', 'site-extras', 'hero', 'sections'])
+      assert.deepEqual(choices.selections[e], old.selections[e], `${old.name} ${e}`);
+    assert.deepEqual(choices.autoFilled, [...old.autoFilled, 'commerce'], old.name);
+    const rebuilt = identity(choices);
+    assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), old.name);
+    assert.equal(JSON.stringify(rebuilt.extensions), JSON.stringify(old.extensions), old.name);
+    assert.deepEqual(rebuilt.selections, { ...old.selections, ...PART_C_DEFAULTS }, old.name);
+    const now = bundle.build(rebuilt).files;
+    const before = bundle.build(old).files;
+    for (const f of ['tokens.css', 'theme.css', 'style-guide.html'])
+      assert.equal(now[f], before[f], `${old.name} ${f}`);
+    const lines = (t) => t.split('\n');
+    const added = lines(now['DESIGN.md']).filter((l) => !lines(before['DESIGN.md']).includes(l));
+    assert.deepEqual(
+      added.filter((l) => !l.startsWith('- Filled in automatically')),
+      [],
+      old.name
+    );
+    assert.doesNotMatch(now['DESIGN.md'], /Store and payment|hw-invoice|ZATCA/, old.name);
+  }
+  assert.equal(store.map.get(KEYS.draft), BEFORE_COMMERCE[KEYS.draft]);
+  assert.equal(store.map.get(KEYS.saved), BEFORE_COMMERCE[KEYS.saved]);
+});
+
+test('websites part C: the store and payment chosen is kept with its parts and its list through save and open', () => {
+  const store = new FakeStore(BEFORE_COMMERCE);
+  const s = make(store);
+  const id = commerceItems()[0].id;
+  const r = s.open(id);
+  const c = r.choices;
+  c.selections.commerce = { template: 'commerce-boutique', overrides: { payments: 'mada,cod', checkout: 'one-page' } };
+  const chosen = identity(c);
+  assert.deepEqual(Object.keys(chosen.extensions.site), ['header', 'extras', 'hero', 'sections', 'commerce']);
+  assert.deepEqual(chosen.extensions.site.commerce, {
+    productCard: 'overlay',
+    rating: 'stars',
+    cart: 'drawer',
+    checkout: 'one-page',
+    payments: ['mada', 'cod'],
+    installments: 'tamara',
+    invoice: 'vat'
+  });
+  assert.equal(s.save(chosen, id, r.updatedAt, true).ok, true);
+  const back = s.open(id);
+  assert.deepEqual(back.choices.selections.commerce, c.selections.commerce);
+  assert.deepEqual(identity(back.choices), chosen);
 });

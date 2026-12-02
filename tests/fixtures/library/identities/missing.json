@@ -29,6 +29,7 @@
     "footer": "footer-columns",
     "site-extras": "extras-simple",
     "hero": "hero-split",
-    "sections": "sections-simple"
+    "sections": "sections-simple",
+    "commerce": "commerce-classic"
   }
 }

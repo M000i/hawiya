@@ -45,6 +45,7 @@
     "footer": "footer-newsletter",
     "site-extras": "extras-company",
     "hero": "hero-centered",
-    "sections": "sections-warm"
+    "sections": "sections-warm",
+    "commerce": "commerce-minimal"
   }
 }

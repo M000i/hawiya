@@ -44,6 +44,7 @@
     "footer": "footer-columns",
     "site-extras": "extras-company",
     "hero": "hero-video",
-    "sections": "sections-warm"
+    "sections": "sections-warm",
+    "commerce": "commerce-classic"
   }
 }

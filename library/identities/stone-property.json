@@ -45,6 +45,7 @@
     "footer": "footer-contact",
     "site-extras": "extras-company",
     "hero": "hero-overlay",
-    "sections": "sections-simple"
+    "sections": "sections-simple",
+    "commerce": "commerce-catalog"
   }
 }

@@ -51,7 +51,8 @@
     footer: 'element.footer',
     'site-extras': 'element.siteExtras',
     hero: 'element.hero',
-    sections: 'element.sections'
+    sections: 'element.sections',
+    commerce: 'element.commerce'
   };
   var TYPE = {
     landing: 'describe.type.landing',

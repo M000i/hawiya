@@ -44,6 +44,7 @@
     "footer": "footer-brand",
     "site-extras": "extras-campaign",
     "hero": "hero-overlay",
-    "sections": "sections-warm"
+    "sections": "sections-warm",
+    "commerce": "commerce-classic"
   }
 }

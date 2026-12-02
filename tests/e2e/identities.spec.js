@@ -31,7 +31,8 @@ const ELEMENTS = [
   'footer',
   'site-extras',
   'hero',
-  'sections'
+  'sections',
+  'commerce'
 ];
 
 function watchErrors(page) {

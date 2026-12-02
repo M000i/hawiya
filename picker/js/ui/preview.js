@@ -90,11 +90,14 @@
  *                     collapse, search }, footer: { template, layout, blocks: [{ name, optional }] }, extras: { whatsapp,
  *                     announce, cookies, language, toTop, stickyCta }, hero: { layout, align, media, cta, trust },
  *                     sections: { features, testimonials, faq, pricing, stats, logos, cta, team, gallery, contact,
- *                     compare, guarantee, reveal, exitOffer } } (its own, or for an identity made before the elements
+ *                     compare, guarantee, reveal, exitOffer }, commerce: { productCard, rating, cart, checkout,
+ *                     payments: [..], installments, invoice } } (its own, or for an identity made before the elements
  *                     the ones its templates would give)
  *   ctx.hero(c), ctx.section(kind, c), ctx.sectionNav(items, o), ctx.exitOffer(o)
  *                     the website kit's part B (scenes/blocks.js): the first screen and the twelve ready sections in the
  *                     identity's looks, the sticky in-page nav and the exit offer
+ *   ctx.rating(value, count, o), ctx.payBadges(o), ctx.installments(total, o), ctx.productCard(c), ctx.invoice(o),
+ *   ctx.qr()          the website kit's part C (scenes/shop.js): the store and payment pieces in the identity's looks
  *   ctx.colors        the identity's colors in the scene's mode (tokens.color.light / .dark); ctx.contrastLevel AA | AAA
  *   ctx.header(o), ctx.footer(o), ctx.whatsapp(o), ctx.announce(items, o), ctx.cookies(o), ctx.langSwitch(o),
  *   ctx.toTop(o), ctx.stickyCta(label, o)
@@ -636,8 +639,8 @@
   }
   /* The identity's website parts: its own (extensions.site, extensions.components.header / .footer), or for an
      identity made before the elements the ones its templates would give, as the galleries show them.
-     → { header: {...}, footer: {...}, extras: {...}, hero: {...}, sections: {...} }, each with present: whether the
-     identity's files carry it. */
+     → { header: {...}, footer: {...}, extras: {...}, hero: {...}, sections: {...}, commerce: {...} }, each with present:
+     whether the identity's files carry it. */
   function siteOf(id) {
     var own = (id.extensions && id.extensions.site) || {};
     var comp = (id.extensions && id.extensions.components) || {};
@@ -667,7 +670,10 @@
     hero.present = !!own.hero;
     var sections = JSON.parse(JSON.stringify(own.sections || partsFrom(id, 'sections', siteTemplate(id, 'sections'))));
     sections.present = !!own.sections;
-    return { header: header, footer: footer, extras: extras, hero: hero, sections: sections };
+    // The store and payment (part C), the same way.
+    var commerce = JSON.parse(JSON.stringify(own.commerce || partsFrom(id, 'commerce', siteTemplate(id, 'commerce'))));
+    commerce.present = !!own.commerce;
+    return { header: header, footer: footer, extras: extras, hero: hero, sections: sections, commerce: commerce };
   }
 
   /* Scene sizes picked from the type scale around the base size (the names vary with the number of steps). */
@@ -950,6 +956,12 @@
     ctx.exitOffer = function (o) {
       return H.web && H.web.exitOffer ? H.web.exitOffer(ctx, o) : null;
     };
+    // Part C (scenes/shop.js): the store and payment pieces.
+    ['rating', 'payBadges', 'installments', 'productCard', 'invoice', 'qr'].forEach(function (name) {
+      ctx[name] = function (a, b, c) {
+        return H.web && H.web[name] ? H.web[name](ctx, a, b, c) : null;
+      };
+    });
     // The device frames (scenes/devices.js): an iPhone, a computer's desktop and window, a browser.
     ['phone', 'mac', 'macWindow', 'browser'].forEach(function (name) {
       ctx[name] = function (o) {
