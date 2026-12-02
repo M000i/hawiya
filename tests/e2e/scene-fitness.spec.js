@@ -49,6 +49,16 @@ const scene = (page, css) => page.locator(`#preview .scene ${css}`);
 // The page on screen (with motion, the page that leaves is still drawn under it for a moment).
 const cur = (page, css) => page.locator(`#preview .ft-page:not(.ft-leave) ${css}`);
 const large = (page) => cur(page, '.ios-large');
+// A sheet: iOS's, or Material's bottom sheet (the app shell's platform).
+const sheetOf = (page) => scene(page, ':is(.ios-sheet, .md-sheet)[role="dialog"]');
+// The identity's app shell (add-ons batch 6): a preset of «شكل تطبيق الجوال» (its templates load on demand).
+async function useShell(page, shell) {
+  const ok = await page.evaluate(async (s) => {
+    await window.Hawiya.library.load('mobile-shell');
+    return window.Hawiya.state.change((c) => (c.selections['mobile-shell'] = { template: s }), ['mobile-shell']);
+  }, shell);
+  expect(ok).toBe(true);
+}
 const focused = (page) =>
   page.evaluate(() => {
     const a = document.getElementById('preview').shadowRoot.activeElement;
@@ -515,68 +525,189 @@ test('what the user did survives a new identity and a language switch; English r
   expect(errors).toEqual([]);
 });
 
-test('at phone width the open states fit, in both languages', async ({ page }) => {
-  test.setTimeout(90000);
-  await open(page, 375, 800);
-  const seen = [];
-  const note = async (lang, name) => seen.push([lang, name, await fits(page)]);
-  for (const lang of ['ar', 'en']) {
-    await page.locator(`[data-preview-lang="${lang}"]`).click();
-    await page.evaluate(() => window.Hawiya.preview.reset('fitness'));
-    await note(lang, 'today');
-    await k(page, 'day-3').click();
-    await note(lang, 'a day');
-    await k(page, 'day-6').click();
-    for (let i = 0; i < 3; i++) await k(page, 'water-add').click();
-    await expect(scene(page, '.ios-banner')).toBeVisible();
-    await note(lang, 'water goal');
-    await k(page, 'hr-live').click();
-    await note(lang, 'heart live');
-    await k(page, 'tab-1').click();
-    await note(lang, 'workouts');
-    await k(page, 'w-0').click();
-    await k(page, 'goal-2').click();
-    await note(lang, 'goal screen');
-    await k(page, 'setup-start').click();
-    await note(lang, 'live');
-    await k(page, 'live-lock').click();
-    await note(lang, 'locked');
-    await k(page, 'live-unlock').click();
-    await k(page, 'live-end').click();
-    await note(lang, 'end alert');
-    await k(page, 'end-confirm').click();
-    await note(lang, 'summary');
-    await k(page, 'sum-share').click();
-    await note(lang, 'share');
-    await page.keyboard.press('Escape');
-    await k(page, 'sum-done').click();
-    await k(page, 'rec-4').click();
-    await note(lang, 'ride summary');
-    await k(page, 'tab-1').click();
-    await k(page, 'go-6').click();
-    await note(lang, 'strength live');
-    await k(page, 'live-end').click();
-    await k(page, 'end-confirm').click();
-    await note(lang, 'strength summary');
-    await k(page, 'tab-2').click();
-    await k(page, 'stage-1').click();
-    await note(lang, 'sleep');
-    await k(page, 'tab-3').click();
-    await k(page, 'tseg-1').click();
-    await k(page, 'bar-12').click();
-    await note(lang, 'month');
-    await k(page, 'badge-3').click();
-    await note(lang, 'badge');
-    await page.keyboard.press('Escape');
-    await k(page, 'tab-4').click();
-    await note(lang, 'profile');
-    await k(page, 'device-0').click();
-    await note(lang, 'device');
-    await k(page, 'back').click();
-    await k(page, 'sign-out').click();
-    await note(lang, 'sign-out alert');
-    await k(page, 'out-confirm').click();
-    await note(lang, 'sign in');
-  }
-  expect(seen.filter((s) => s[2].outside > 0 || s[2].sideways > 1)).toEqual([]);
+for (const shell of [null, 'shell-android', 'shell-unified'])
+  test(`at phone width the open states fit, in both languages${shell ? ': ' + shell : ''}`, async ({ page }) => {
+    test.setTimeout(120000);
+    await open(page, 375, 800);
+    if (shell) await useShell(page, shell);
+    const seen = [];
+    const note = async (lang, name) => seen.push([lang, name, await fits(page)]);
+    for (const lang of ['ar', 'en']) {
+      await page.locator(`[data-preview-lang="${lang}"]`).click();
+      await page.evaluate(() => window.Hawiya.preview.reset('fitness'));
+      await note(lang, 'today');
+      await k(page, 'day-3').click();
+      await note(lang, 'a day');
+      await k(page, 'day-6').click();
+      for (let i = 0; i < 3; i++) await k(page, 'water-add').click();
+      await expect(scene(page, ':is(.ios-banner, .md-snackbar)')).toBeVisible();
+      await note(lang, 'water goal');
+      await k(page, 'hr-live').click();
+      await note(lang, 'heart live');
+      await k(page, 'tab-1').click();
+      await note(lang, 'workouts');
+      await k(page, 'w-0').click();
+      await k(page, 'goal-2').click();
+      await note(lang, 'goal screen');
+      await k(page, 'setup-start').click();
+      await note(lang, 'live');
+      await k(page, 'live-lock').click();
+      await note(lang, 'locked');
+      await k(page, 'live-unlock').click();
+      await k(page, 'live-end').click();
+      await note(lang, 'end alert');
+      await k(page, 'end-confirm').click();
+      await note(lang, 'summary');
+      await k(page, 'sum-share').click();
+      await note(lang, 'share');
+      await page.keyboard.press('Escape');
+      await k(page, 'sum-done').click();
+      await k(page, 'rec-4').click();
+      await note(lang, 'ride summary');
+      await k(page, 'tab-1').click();
+      await k(page, 'go-6').click();
+      await note(lang, 'strength live');
+      await k(page, 'live-end').click();
+      await k(page, 'end-confirm').click();
+      await note(lang, 'strength summary');
+      await k(page, 'tab-2').click();
+      await k(page, 'stage-1').click();
+      await note(lang, 'sleep');
+      await k(page, 'tab-3').click();
+      await k(page, 'tseg-1').click();
+      await k(page, 'bar-12').click();
+      await note(lang, 'month');
+      await k(page, 'badge-3').click();
+      await note(lang, 'badge');
+      await page.keyboard.press('Escape');
+      await k(page, 'tab-4').click();
+      await note(lang, 'profile');
+      await k(page, 'device-0').click();
+      await note(lang, 'device');
+      await k(page, 'back').click();
+      await k(page, 'sign-out').click();
+      await note(lang, 'sign-out alert');
+      await k(page, 'out-confirm').click();
+      await note(lang, 'sign in');
+    }
+    expect(seen.filter((s) => s[2].outside > 0 || s[2].sideways > 1)).toEqual([]);
+  });
+
+// Add-ons batch 6, part C: the example follows the identity's app shell («شكل تطبيق الجوال»).
+test('on Android: a Material 3 fitness app, its top app bar, navigation bar, floating key, chips, sheets, a dialog', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await useShell(page, 'shell-android');
+  await expect(scene(page, '.dv-phone.dv-droid .md-screen.ft-screen')).toHaveCount(1);
+  await expect(scene(page, '.ios-screen, .ios-tabbar, .ios-nav, .ios-sheet')).toHaveCount(0);
+  await expect(scene(page, '.md-navbar .md-nav-item')).toHaveCount(5);
+  await expect(scene(page, '.md-navbar [aria-current="page"]')).toHaveAttribute('data-k', 'tab-0');
+  // The shell's header is inline: Today's title in the top app bar.
+  await expect(cur(page, '.md-topbar h1')).toHaveText(AR.today.title);
+  await expect(cur(page, '.ios-large, .md-large-title')).toHaveCount(0);
+  // The floating key starts a workout: its goal screen, a Material back key, no floating key over it.
+  await expect(k(page, 'fab-start')).toHaveClass(/md-fab/);
+  await expect(k(page, 'fab-start')).toHaveAccessibleName(AR.workouts.start);
+  await k(page, 'fab-start').click();
+  await expect(cur(page, '.md-topbar h1')).toHaveText(AR.workouts.list[0][0]);
+  await expect(k(page, 'back')).toHaveClass(/md-icon-btn/);
+  await expect(k(page, 'fab-start')).toHaveCount(0);
+  await expect(scene(page, '.md-switch .md-switch-thumb').first()).toBeVisible();
+  await k(page, 'back').click();
+  // The categories are Material's filter chips.
+  await k(page, 'tab-1').click();
+  await expect(k(page, 'cat-5')).toHaveClass(/md-chip/);
+  await k(page, 'cat-5').click();
+  await expect(k(page, 'cat-5')).toHaveAttribute('aria-pressed', 'true');
+  await expect(cur(page, '.ft-wrow > .md-item')).toHaveCount(2);
+  await k(page, 'cat-0').click();
+  // Ending a workout asks in a Material dialog; saving it says so in a snackbar.
+  await k(page, 'go-0').click();
+  await k(page, 'live-end').click();
+  const dialog = scene(page, '.md-dialog');
+  await expect(dialog).toHaveAttribute('role', 'alertdialog');
+  await expect(dialog.locator('.md-text-btn')).toHaveCount(2);
+  expect(await focused(page)).toBe('end-cancel');
+  await k(page, 'end-confirm').click();
+  await expect(dialog).toHaveCount(0);
+  await expect(scene(page, '.md-snackbar')).toContainText(AR.banner.saved[0]);
+  // The share sheet is a half bottom sheet with its handle; Esc closes it and the focus goes back.
+  await k(page, 'sum-share').click();
+  await expect(sheetOf(page)).toHaveAttribute('data-kind', 'half');
+  await expect(sheetOf(page).locator('.md-handle')).toHaveCount(1);
+  expect(await focused(page)).toBe('share-close');
+  await page.keyboard.press('Escape');
+  await expect(sheetOf(page)).toHaveCount(0);
+  expect(await focused(page)).toBe('sum-share');
+  expect(errors).toEqual([]);
+});
+
+test('the unified look: the identity’s own shapes in the iPhone, a centered header, card sheets', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await useShell(page, 'shell-unified');
+  await expect(scene(page, '.dv-phone:not(.dv-droid) .md-screen.un-screen')).toHaveCount(1);
+  await expect(cur(page, '.md-topbar[data-size="center"] h1')).toHaveText(AR.today.title);
+  await k(page, 'tab-3').click();
+  await expect(cur(page, '.md-topbar[data-size="center"] h1')).toHaveText(AR.trends.title);
+  await k(page, 'badge-0').click();
+  await expect(sheetOf(page)).toHaveAttribute('data-kind', 'card');
+  expect(errors).toEqual([]);
+});
+
+test('swipe and refresh follow the app shell: a recent workout’s actions by swipe or «⋯»; a pull or its key syncs', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await k(page, 'tab-1').click();
+  // «⋯» on a recent workout: do it again, share it.
+  await k(page, 'rec-4-more').click();
+  await expect(k(page, 'rec-4-more')).toHaveAttribute('aria-expanded', 'true');
+  expect(await focused(page)).toBe('rec-4-act-0');
+  await expect(k(page, 'rec-4-act-0')).toHaveText(AR.workouts.swipe[0]);
+  await expect(k(page, 'rec-4-act-1')).toHaveText(AR.workouts.swipe[1]);
+  // Share opens its summary's share sheet; Esc gives the focus back to the row's «⋯».
+  await k(page, 'rec-4-act-1').click();
+  await expect(sheetOf(page)).toHaveAttribute('aria-modal', 'true');
+  await expect(sheetOf(page).locator('.ft-card-line strong')).toHaveText(AR.workouts.list[4][0]);
+  await page.keyboard.press('Escape');
+  await expect(sheetOf(page)).toHaveCount(0);
+  expect(await focused(page)).toBe('rec-4-more');
+  await expect(k(page, 'rec-4-more')).toHaveAttribute('aria-expanded', 'false');
+  // A swipe toward the start shows the actions too; «Again» starts the same workout at once.
+  const row = k(page, 'rec-4');
+  await row.scrollIntoViewIfNeeded();
+  const b = await row.boundingBox();
+  const y = b.y + b.height / 2;
+  await page.mouse.move(b.x + 40, y);
+  await page.mouse.down();
+  for (let i = 1; i <= 8; i++) await page.mouse.move(b.x + 40 + i * 25, y);
+  await page.mouse.up();
+  await expect(k(page, 'rec-4-more')).toHaveAttribute('aria-expanded', 'true');
+  await k(page, 'rec-4-act-0').click();
+  await expect(scene(page, '.ft-live')).toHaveCount(1);
+  await expect(cur(page, '.ft-live-name strong')).toHaveText(AR.workouts.list[4][0]);
+  await k(page, 'live-end').click();
+  await k(page, 'end-confirm').click();
+  await k(page, 'sum-done').click();
+  // Pulling Today down (or its «Refresh» key) syncs it with the watch.
+  await k(page, 'tab-0').click();
+  await k(page, 'today-refresh').focus();
+  await page.keyboard.press('Enter');
+  await expect(cur(page, '[data-scroll="today"]')).toHaveAttribute('data-pull', 'busy');
+  await expect(scene(page, '.ios-banner')).toContainText(AR.banner.synced[0]);
+  await expect(cur(page, '[data-scroll="today"]')).toHaveAttribute('data-pull', 'idle');
+  await expect(k(page, 'workouts-refresh')).toHaveCount(0);
+  await k(page, 'tab-1').click();
+  await expect(k(page, 'workouts-refresh')).toHaveCount(1);
+  // «بسيط»: no swipe and no refresh; the row still opens its summary.
+  await useShell(page, 'shell-simple');
+  await expect(k(page, 'rec-4-more')).toHaveCount(0);
+  await expect(k(page, 'workouts-refresh')).toHaveCount(0);
+  await k(page, 'rec-4').click();
+  await expect(cur(page, '.ft-sum-head h2')).toHaveText(AR.workouts.list[4][0]);
+  expect(errors).toEqual([]);
 });

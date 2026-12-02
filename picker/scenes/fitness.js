@@ -2,7 +2,7 @@
  * Preview scene: a health and fitness app in an iPhone (owner's request, 2026-11-30: five examples per project type,
  * «the phone close to an iPhone in shape … an experience close to 100%»). Browser: window.Hawiya.scenes.fitness.
  *
- * «Pulse» (نبض), an iOS 26 app on the device kit (scenes/devices.js): large titles under glass round keys, the
+ * «Pulse» (نبض), an iOS 26 app on the device kit (scenes/devices.js, through ctx.app.frame): large titles under glass round keys, the
  * floating glass tab bar, inset grouped lists, sheets with a grabber, iOS alerts, notification banners, switches,
  * segmented controls, steppers, and screens that push and pop with a back key. Every overlay lives in the phone.
  *   Today     the last seven days (a tap shows that day's numbers), three activity rings in SVG that fill to their
@@ -21,6 +21,13 @@
  *             switches, connected devices (connect; a pushed device screen: sync, disconnect after an alert), and
  *             signing out after an alert, then back in.
  * A ring that closes, the water goal, a workout's goal, saving, sharing and syncing say so in a banner.
+ *
+ * It follows the identity's app shell (add-ons batch 6, part C: ctx.app, scenes/app-kit.js): the iPhone as above by
+ * default («آيفون أصلي», today's look), a Material 3 app on Android (the top app bar, the navigation bar and a
+ * floating key that starts a workout, filter chips, bottom sheets, dialogs, snackbars, Material's switches and
+ * segments), or the identity's own look in the iPhone (unified); its navigation, header, sheets (half, full, card),
+ * lists, swipe (a recent workout's actions: again, share, by a swipe or «⋯»), refresh (Today and Workouts sync with
+ * the watch when pulled down, or from their «Refresh» key) and haptics.
  *
  * The state, start(): Today, nothing pushed or open.
  *   tab     0 Today, 1 Workouts, 2 Sleep, 3 Trends, 4 Profile
@@ -60,6 +67,7 @@
       hm: '{h} س {m} د',
       m: '{m} د',
       comma: '، ',
+      colon: ': ',
       units: ['كم', 'ميل'],
       tabs: ['اليوم', 'التمارين', 'النوم', 'التقدّم', 'حسابي'],
       back: 'رجوع',
@@ -121,7 +129,8 @@
           ['تمدّد قبل النوم', 'حركات لطيفة لإرخاء العضلات']
         ],
         recent: 'آخر التمارين',
-        none: ['لا تمارين من هذا النوع بعد', 'ابدأ أول تمرين وسيظهر هنا.']
+        none: ['لا تمارين من هذا النوع بعد', 'ابدأ أول تمرين وسيظهر هنا.'],
+        swipe: ['كرّره', 'شارك']
       },
       setup: {
         goal: 'الهدف',
@@ -291,6 +300,7 @@
       hm: '{h} h {m} min',
       m: '{m} min',
       comma: ', ',
+      colon: ': ',
       units: ['km', 'mi'],
       tabs: ['Today', 'Workouts', 'Sleep', 'Trends', 'Profile'],
       back: 'Back',
@@ -365,7 +375,8 @@
           ['Stretch before bed', 'Gentle moves to loosen the muscles']
         ],
         recent: 'Recent workouts',
-        none: ['No workouts of this kind yet', 'Start the first one and it shows here.']
+        none: ['No workouts of this kind yet', 'Start the first one and it shows here.'],
+        swipe: ['Again', 'Share']
       },
       setup: {
         goal: 'Goal',
@@ -888,6 +899,19 @@
     '.ft-screen > .ios-dim:not([data-enter]), .ft-screen > .ios-sheet:not([data-enter]), .ft-screen > .ios-alert:not([data-enter]), .ft-screen > .ios-banner:not([data-enter]) { animation: none; }',
     '.ft-screen > .ios-banner[data-leave] { animation: ft-banner-out 0.4s ease-in forwards; }',
     '@keyframes ft-banner-out { to { transform: translateY(-150%); opacity: 0; } }',
+    '.ft-screen > .app-overlay > :not([data-enter]), .ft-screen > .md-snackbar:not([data-enter]) { animation: none; }',
+    '.ft-screen > .md-snackbar[data-leave] { animation: ft-snack-out 0.4s ease-in forwards; }',
+    '@keyframes ft-snack-out { to { transform: translateY(24px); opacity: 0; } }',
+    '.ft-screen .app-body--notabs { padding-block-end: calc(var(--dv-bottom) + 24px); }',
+    // On Android and in the unified look (Material's blocks): the glyphs' sizes, the rows with a quick start key, the
+    // sheet's own spacing
+    '.ft-screen :is(.md-nav-pill, .md-icon-btn, .md-fab) .dv-glyph { inline-size: 24px; block-size: 24px; }',
+    '.ft-screen .md-chip .dv-glyph { inline-size: 18px; block-size: 18px; }',
+    '.ft-wrow > .md-item { flex: 1; min-inline-size: 0; }',
+    '.ft-sheet-fields { display: grid; gap: 4px; }',
+    '.scene .ft-screen.md-screen :is(.ft-panel, .ft-tile, .ft-badges, .ft-empty) { border-radius: 16px; background: var(--md-s1); }',
+    '.scene .ft-screen.un-screen :is(.ft-panel, .ft-tile, .ft-badges, .ft-empty) { border-radius: var(--radius-lg); background: var(--color-background); box-shadow: inset 0 0 0 1px var(--color-border); }',
+    '.scene .ft-screen.md-screen .ft-day[aria-pressed="true"] { background: var(--md-sc); color: var(--md-on-sc); box-shadow: none; }',
 
     // Shared pieces
     '.ft-glyph { display: inline-flex; }',
@@ -1244,6 +1268,12 @@
     var after = []; // work for when the drawing is on screen
     var reduce = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
     if (ctx.live) stopTimers();
+    // The app kit (scenes/app-kit.js): the identity's app shell decides the platform (iOS, Android, the unified
+    // look), the navigation, the header, the sheets, the lists, swipe, refresh and haptics; CL names the blocks' classes.
+    var kit = ctx.app;
+    var CL = kit.cls;
+    var md = kit.md;
+    var shell = kit.shell;
 
     /* ---------- helpers ---------- */
 
@@ -1269,15 +1299,12 @@
       return b;
     }
     function round(icon, label, k, onClick) {
-      var b = button('ios-round', null, k);
-      b.setAttribute('aria-label', label);
-      b.appendChild(icon);
-      if (onClick) b.addEventListener('click', onClick);
-      return b;
+      return kit.round(label, icon, onClick, { k: k });
     }
+    // The back key: iOS's chevron, Material's arrow.
     function backKey(onClick, k) {
-      var b = round(ctx.icon('chevron'), T.back, k || 'back', onClick);
-      b.classList.add('ft-back');
+      var b = round(md && H.devices ? H.devices.glyph('back') : ctx.icon('chevron'), T.back, k || 'back', onClick);
+      if (!md) b.classList.add('ft-back');
       return b;
     }
     function fill(s, values) {
@@ -1338,8 +1365,13 @@
     function monthDate(n) {
       return fill(T.date, { day: T.days[(((n - 30) % 7) + 13) % 7], n: ctx.num(n) });
     }
+    // A list in the shell's style; the lists that are plain on iOS (ios-list--plain) are plain on Material too.
     function list(cls) {
-      return el('ul', 'ios-list' + (cls ? ' ' + cls : ''));
+      var plain = /ios-list--plain/.test(cls || '');
+      return kit.ul({
+        className: md && plain ? cls.replace('ios-list--plain', '').trim() : cls,
+        style: md && plain ? 'plain' : null
+      });
     }
     function item(ul, node) {
       var li = el('li');
@@ -1348,28 +1380,30 @@
       return li;
     }
     function tile(icon, tone) {
-      var t = el('span', 'ios-cell-icon');
+      var t = el('span', CL.lead);
       if (tone && tone !== 'primary') t.setAttribute('data-tone', tone);
       t.setAttribute('aria-hidden', 'true');
       t.appendChild(icon);
       return t;
     }
+    // iOS's chevron at the end of a row that opens something (Material's rows have none).
     function chev() {
-      var c = el('span', 'ios-chev');
+      if (!CL.chev) return document.createTextNode('');
+      var c = el('span', CL.chev);
       c.setAttribute('aria-hidden', 'true');
       c.appendChild(ctx.icon('chevron'));
       return c;
     }
     function cellMain(text, sub, id) {
-      var m = el('span', 'ios-cell-main');
-      var l = el('span', null, text);
+      var m = el('span', CL.main);
+      var l = el('span', md ? CL.title : null, text);
       if (id) l.id = id;
       m.appendChild(l);
-      if (sub) m.appendChild(el('span', 'ios-cell-sub', sub));
+      if (sub) m.appendChild(el('span', CL.sub, sub));
       return m;
     }
     function caption(text, id) {
-      var c = el('p', 'ios-caption', text);
+      var c = el('p', CL.caption, text);
       if (id) c.id = id;
       return c;
     }
@@ -1379,17 +1413,23 @@
       return s;
     }
     function switchCell(on, label, sub, k, icon, tone, onFlip, disabled) {
-      var c = el('div', 'ios-cell');
+      var c = el('div', CL.cell);
       if (icon) c.appendChild(tile(icon, tone));
       c.appendChild(cellMain(label, sub, 'ft-l-' + k));
-      var sw = button('ios-switch', null, k);
-      sw.setAttribute('role', 'switch');
-      sw.setAttribute('aria-checked', String(!!on));
-      sw.setAttribute('aria-labelledby', 'ft-l-' + k);
+      var sw = kit.switch(on, { labelledby: 'ft-l-' + k, k: k, onChange: onFlip });
       if (disabled) sw.disabled = true;
-      sw.addEventListener('click', onFlip);
       c.appendChild(sw);
       return c;
+    }
+    // A filter chip: this example's on iOS, Material's (a check when chosen) on Android and in the unified look.
+    function chip(label, k, on) {
+      var b = button(md ? 'md-chip' : 'ft-chip', md ? null : label, k);
+      if (md) {
+        b.appendChild(glyph('check'));
+        b.appendChild(el('span', null, label));
+      }
+      b.setAttribute('aria-pressed', String(!!on));
+      return b;
     }
     function empty(words) {
       var e = el('div', 'ft-empty');
@@ -1863,26 +1903,24 @@
     /* ---------- the pages ---------- */
 
     // A page: the nav bar (glass round keys over the content) and its scrolling content.
+    // A page: the shell's header (iOS's glass round keys over the content, Material's top app bar) and its scrolling
+    // content (app.body: pull to refresh where o.onRefresh is given). A tab's page (o.large) has its large title in the
+    // page when the shell's header is large (o.kicker above it), else the bar holds the title; a pushed page has its
+    // title in the bar.
     function page(name, o) {
       o = o || {};
       var p = el('div', 'ft-page');
-      var bar = el('div', 'ios-nav');
-      var lead = el('div', 'ios-nav-side');
-      (o.lead || []).forEach(function (n) {
-        lead.appendChild(n);
+      var big = !!o.large && shell.header === 'large';
+      var bar = kit.header(o.title || o.large || '', {
+        lead: o.lead,
+        trail: o.trail,
+        size: o.large ? shell.header : shell.header === 'large' ? 'inline' : shell.header
       });
-      var title = el('div', 'ios-nav-title', o.title || '');
-      var trail = el('div', 'ios-nav-side');
-      (o.trail || []).forEach(function (n) {
-        trail.appendChild(n);
-      });
-      bar.appendChild(lead);
-      bar.appendChild(title);
-      bar.appendChild(trail);
       p.appendChild(bar);
-      var sc = el('div', 'ios-scroll');
-      sc.setAttribute('data-scroll', name);
+      var sc = kit.body(null, { k: name, notabs: o.notabs, onRefresh: o.onRefresh });
       if (o.notabs) sc.classList.add('ios-scroll--notabs');
+      if (o.kicker) sc.appendChild(el('p', 'ft-kicker', o.kicker));
+      if (big) sc.appendChild(el('h2', CL.large, o.large));
       if (!quiet && ctx.live)
         sc.addEventListener(
           'scroll',
@@ -1896,15 +1934,13 @@
     }
 
     function todayPage() {
-      var me = button('ios-round ft-me', T.me[1], 'me');
+      var me = button(CL.round + ' ft-me', T.me[1], 'me');
       me.setAttribute('aria-label', T.today.me);
       me.addEventListener('click', function () {
         switchTab(4, 'tab-4');
       });
-      var p = page('today', { trail: [me] });
+      var p = page('today', { trail: [me], large: T.today.title, kicker: dateOf(6), onRefresh: synced });
       var sc = p.scroll;
-      sc.appendChild(el('p', 'ft-kicker', dateOf(6)));
-      sc.appendChild(el('h2', 'ios-large', T.today.title));
       var fill0 = !quiet && ctx.live && (!ringsSeen || fx.rings);
       if (!quiet && ctx.live) ringsSeen = true;
 
@@ -2037,7 +2073,7 @@
         var off = el('div', 'ft-off');
         off.appendChild(el('strong', null, T.today.off[0]));
         off.appendChild(el('p', null, T.today.off[1]));
-        var c = button('ios-btn ios-btn--tinted ft-small', T.today.off[2], 'hr-connect');
+        var c = button(CL.btn + ' ' + CL.tonal + ' ft-small', T.today.off[2], 'hr-connect');
         if (dev.busy) busy(c, T.today.off[3]);
         c.addEventListener('click', function () {
           connect(0);
@@ -2135,7 +2171,7 @@
       panel.appendChild(row);
       panel.appendChild(el('p', 'ft-sub', T.today.waterHint));
       var keys = el('div', 'ft-water-keys');
-      var add = button('ios-btn ios-btn--tinted ft-small', null, 'water-add');
+      var add = button(CL.btn + ' ' + CL.tonal + ' ft-small', null, 'water-add');
       add.appendChild(glyph('plus'));
       add.appendChild(el('span', null, T.today.add));
       add.disabled = S.water >= 16;
@@ -2153,16 +2189,44 @@
       return panel;
     }
 
+    // A recent workout's row actions (swipe on in the app shell; the keys rec-<id>-more and rec-<id>-act-N): do it
+    // again at once, share its summary.
+    function recActions(r) {
+      var from = 'rec-' + r.id + '-more';
+      return [
+        {
+          label: T.workouts.swipe[0],
+          icon: glyph('play'),
+          tone: 'primary',
+          run: function () {
+            startSession(r.w, from, true);
+          }
+        },
+        {
+          label: T.workouts.swipe[1],
+          icon: glyph('share'),
+          run: function () {
+            openSheet({ kind: 'share', id: r.id }, from, 'share-close');
+          }
+        }
+      ];
+    }
+    // Pulling Today or Workouts down (or its «Refresh» key) syncs them with the watch (the first device connected).
+    function synced(s) {
+      var d = 0;
+      while (d < s.devices.length - 1 && !s.devices[d].on) d++;
+      s.devices[d].sync = 0;
+      banner(s, 'synced', d, 0);
+    }
+
     function workoutsPage() {
-      var p = page('workouts', {});
+      var p = page('workouts', { large: T.workouts.title, onRefresh: synced });
       var sc = p.scroll;
-      sc.appendChild(el('h2', 'ios-large', T.workouts.title));
       var chips = el('div', 'ft-chips');
       chips.setAttribute('role', 'group');
       chips.setAttribute('aria-label', T.workouts.catsLabel);
       T.workouts.cats.forEach(function (c, i) {
-        var ch = button('ft-chip', c, 'cat-' + i);
-        ch.setAttribute('aria-pressed', String(S.cat === i));
+        var ch = chip(c, 'cat-' + i, S.cat === i);
         ch.addEventListener('click', function () {
           ctx.set({ cat: i });
         });
@@ -2187,7 +2251,7 @@
         if (S.cat && w.cat !== S.cat) return;
         var li = el('li');
         var row = el('div', 'ft-wrow');
-        var open = button('ios-cell', null, 'w-' + i);
+        var open = button(CL.cell, null, 'w-' + i);
         open.appendChild(tile(glyph(w.icon), TONES[w.cat]));
         open.appendChild(cellMain(T.workouts.list[i][0], T.workouts.list[i][1]));
         open.addEventListener('click', function () {
@@ -2213,7 +2277,7 @@
       if (recs.length) {
         var rl = list();
         recs.forEach(function (r) {
-          var c = button('ios-cell', null, 'rec-' + r.id);
+          var c = button(CL.cell, null, 'rec-' + r.id);
           c.appendChild(tile(glyph(W[r.w].icon), TONES[W[r.w].cat]));
           var line = W[r.w].dist
             ? distText(r.km) + ' · ' + clockText(r.ms)
@@ -2224,7 +2288,7 @@
           c.addEventListener('click', function () {
             push({ to: 'summary', id: r.id }, 'rec-' + r.id);
           });
-          item(rl, c);
+          rl.appendChild(kit.swipeRow(c, { k: 'rec-' + r.id, title: T.workouts.list[r.w][0], actions: recActions(r) }));
         });
         sc.appendChild(rl);
       } else sc.appendChild(empty(T.workouts.none));
@@ -2251,7 +2315,7 @@
       var kinds = w.dist ? [0, 1, 2, 3] : [0, 1, 3];
       var kind = kinds.indexOf(P.goal) === -1 ? 0 : P.goal;
       sc.appendChild(caption(U.goal, 'ft-goal-label'));
-      var seg = el('div', 'ios-seg');
+      var seg = el('div', CL.seg);
       seg.setAttribute('role', 'radiogroup');
       seg.setAttribute('aria-labelledby', 'ft-goal-label');
       var keys = kinds.map(function (g) {
@@ -2272,12 +2336,12 @@
       }
       radios(keys, kinds.indexOf(kind), pick);
       sc.appendChild(seg);
-      sc.appendChild(el('p', 'ios-foot ft-gap', U.goalHint[kind]));
+      sc.appendChild(el('p', CL.foot + ' ft-gap', U.goalHint[kind]));
       if (kind) {
         var al = list();
         var lim = kind === 1 ? SETUP.time : kind === 2 ? SETUP.dist : SETUP.kcal;
         var val = kind === 1 ? P.time : kind === 2 ? P.dist : P.kcal;
-        var c = el('div', 'ios-cell');
+        var c = el('div', CL.cell);
         c.appendChild(
           tile(glyph(kind === 1 ? 'alarm' : kind === 2 ? 'route' : 'flame'), kind === 3 ? 'danger' : 'info')
         );
@@ -2483,7 +2547,7 @@
         var veil = el('div', 'ft-lockveil');
         veil.appendChild(el('strong', null, V.locked[0]));
         veil.appendChild(el('span', null, V.locked[1]));
-        var un = button('ios-btn ios-btn--tinted ft-small', null, 'live-unlock');
+        var un = button(CL.btn + ' ' + CL.tonal + ' ft-small', null, 'live-unlock');
         un.appendChild(glyph('unlock'));
         un.appendChild(el('span', null, V.locked[2]));
         un.addEventListener('click', function () {
@@ -2554,7 +2618,7 @@
       var lead = [];
       var trail = [share];
       if (route.done) {
-        var done = button('ios-pill', T.done, 'sum-done');
+        var done = button(CL.pill, T.done, 'sum-done');
         done.addEventListener('click', function () {
           go(
             function (s) {
@@ -2673,7 +2737,7 @@
       });
       sc.appendChild(zp);
 
-      var sh = button('ios-btn ios-btn--tinted ios-btn--wide ft-wide', null, 'sum-share-wide');
+      var sh = button(CL.btn + ' ' + CL.tonal + ' ' + CL.wide + ' ft-wide', null, 'sum-share-wide');
       sh.setAttribute('aria-haspopup', 'dialog');
       sh.appendChild(glyph('share'));
       sh.appendChild(el('span', null, M.share));
@@ -2752,9 +2816,8 @@
 
     function sleepPage() {
       var Z = T.sleep;
-      var p = page('sleep', {});
+      var p = page('sleep', { large: Z.title });
       var sc = p.scroll;
-      sc.appendChild(el('h2', 'ios-large', Z.title));
       var totals = [0, 0, 0, 0];
       SLEEP.forEach(function (s) {
         totals[s[0]] += s[2] - s[1];
@@ -2884,7 +2947,7 @@
         ['bed', Z.bed, S.bed, BED, 'bed', 'secondary'],
         ['wake', Z.wake, S.wake, WAKE, 'alarm', 'warning']
       ].forEach(function (d) {
-        var c = el('div', 'ios-cell');
+        var c = el('div', CL.cell);
         c.appendChild(tile(glyph(d[4]), d[5]));
         var main = cellMain(d[1]);
         var v = el('span', 'ft-cell-value', tod(d[2]));
@@ -2917,7 +2980,7 @@
         c.appendChild(box);
         item(ul, c);
       });
-      var pc = el('div', 'ios-cell');
+      var pc = el('div', CL.cell);
       pc.appendChild(tile(glyph('moon'), 'secondary'));
       var pm = cellMain(Z.planned, plan < 420 ? Z.short : Z.fine);
       if (plan < 420) pm.lastChild.classList.add('ft-warn');
@@ -2949,16 +3012,15 @@
         })
       );
       sc.appendChild(sl);
-      sc.appendChild(el('p', 'ios-foot', Z.foot));
+      sc.appendChild(el('p', CL.foot, Z.foot));
       return p.node;
     }
 
     function trendsPage() {
       var R = T.trends;
-      var p = page('trends', {});
+      var p = page('trends', { large: R.title });
       var sc = p.scroll;
-      sc.appendChild(el('h2', 'ios-large', R.title));
-      var seg = el('div', 'ios-seg');
+      var seg = el('div', CL.seg);
       seg.setAttribute('role', 'group');
       seg.setAttribute('aria-label', R.segsLabel);
       R.segs.forEach(function (label, i) {
@@ -2974,8 +3036,7 @@
       chips.setAttribute('role', 'group');
       chips.setAttribute('aria-label', R.metricsLabel);
       R.metrics.forEach(function (label, i) {
-        var b = button('ft-chip', label, 'metric-' + i);
-        b.setAttribute('aria-pressed', String(S.tmetric === i));
+        var b = chip(label, 'metric-' + i, S.tmetric === i);
         b.addEventListener('click', function () {
           if (S.tmetric !== i) go({ tmetric: i, tbar: -1 }, { chart: true });
         });
@@ -3076,9 +3137,8 @@
 
     function profilePage() {
       var A = T.profile;
-      var p = page('profile', {});
+      var p = page('profile', { large: A.title });
       var sc = p.scroll;
-      sc.appendChild(el('h2', 'ios-large', A.title));
       var hero = el('div', 'ft-me-hero');
       var av = el('span', 'ft-avatar', T.me[1]);
       av.setAttribute('aria-hidden', 'true');
@@ -3090,7 +3150,7 @@
       sc.appendChild(caption(A.goals));
       var gl = list();
       GOALS.forEach(function (g, i) {
-        var c = el('div', 'ios-cell');
+        var c = el('div', CL.cell);
         c.appendChild(tile(glyph(g.icon), g.tone));
         var main = cellMain(A.goalRows[i]);
         var v = el('span', 'ft-cell-value', n0(S.goals[g.k]) + ' ' + A.goalUnits[i]);
@@ -3112,10 +3172,10 @@
         item(gl, c);
       });
       sc.appendChild(gl);
-      sc.appendChild(el('p', 'ios-foot', A.goalsFoot));
+      sc.appendChild(el('p', CL.foot, A.goalsFoot));
 
       sc.appendChild(caption(A.units, 'ft-units-label'));
-      var seg = el('div', 'ios-seg ft-seg-gap');
+      var seg = el('div', CL.seg + ' ft-seg-gap');
       seg.setAttribute('role', 'radiogroup');
       seg.setAttribute('aria-labelledby', 'ft-units-label');
       var keys = A.unitNames.map(function (u, i) {
@@ -3151,13 +3211,13 @@
         );
       });
       sc.appendChild(sl);
-      sc.appendChild(el('p', 'ios-foot', A.shareFoot));
+      sc.appendChild(el('p', CL.foot, A.shareFoot));
 
       sc.appendChild(caption(A.devices));
       var dl = list();
       DEVICES.forEach(function (d, i) {
         var D = S.devices[i];
-        var c = button('ios-cell', null, 'device-' + i);
+        var c = button(CL.cell, null, 'device-' + i);
         c.appendChild(tile(glyph(d.glyph), D.on ? 'success' : 'neutral'));
         var status = D.busy
           ? T.device.status[2]
@@ -3181,7 +3241,7 @@
       sc.appendChild(dl);
 
       var ol = list();
-      var out = button('ios-cell ft-danger', A.out, 'sign-out');
+      var out = button(CL.cell + ' ft-danger', A.out, 'sign-out');
       out.setAttribute('aria-haspopup', 'dialog');
       out.addEventListener('click', function () {
         openAlert({ kind: 'signout' }, 'sign-out', 'out-cancel');
@@ -3208,9 +3268,9 @@
       hero.appendChild(el('p', null, D.on ? fill(R.status[0], { n: pct(DEVICES[i].battery / 100) }) : R.status[1]));
       sc.appendChild(hero);
       var ul = list();
-      var bc = el('div', 'ios-cell');
+      var bc = el('div', CL.cell);
       bc.appendChild(cellMain(R.battery));
-      var bv = el('span', 'ft-battery-row ios-cell-value');
+      var bv = el('span', 'ft-battery-row ' + CL.value);
       var bat = el('span', 'ft-battery');
       bat.setAttribute('aria-hidden', 'true');
       var lvl = el('span');
@@ -3220,9 +3280,9 @@
       bv.appendChild(el('span', null, pct(DEVICES[i].battery / 100)));
       bc.appendChild(bv);
       item(ul, bc);
-      var sy = el('div', 'ios-cell');
+      var sy = el('div', CL.cell);
       sy.appendChild(cellMain(R.sync));
-      var sv = el('span', 'ios-cell-value', ago(D.sync));
+      var sv = el('span', CL.value, ago(D.sync));
       sv.setAttribute('data-sync', String(D.sync));
       sy.appendChild(sv);
       item(ul, sy);
@@ -3238,7 +3298,7 @@
       item(sl, switchCell(D.notify, R.notify, null, 'dev-notify', ctx.icon('bell'), 'danger', flip('notify')));
       if (i < 2) item(sl, switchCell(D.hr, R.hr, null, 'dev-hr', glyph('heart'), 'danger', flip('hr')));
       sc.appendChild(sl);
-      var sync = button('ios-btn ios-btn--tinted ios-btn--wide ft-wide', R.syncNow, 'dev-sync');
+      var sync = button(CL.btn + ' ' + CL.tonal + ' ' + CL.wide + ' ft-wide', R.syncNow, 'dev-sync');
       if (D.syncing) busy(sync, R.syncing);
       sync.addEventListener('click', function () {
         go(function (s) {
@@ -3253,7 +3313,7 @@
       });
       sc.appendChild(sync);
       var fl = list();
-      var forget = button('ios-cell ft-danger', R.forget, 'dev-forget');
+      var forget = button(CL.cell + ' ft-danger', R.forget, 'dev-forget');
       forget.setAttribute('aria-haspopup', 'dialog');
       forget.addEventListener('click', function () {
         openAlert({ kind: 'forget', d: i }, 'dev-forget', 'forget-cancel');
@@ -3271,7 +3331,7 @@
       body.appendChild(el('h2', null, T.signin[0]));
       body.appendChild(el('p', null, T.signin[1]));
       var foot = el('div', 'ft-signin-foot');
-      var b = button('ios-btn ios-btn--wide', T.signin[2], 'sign-in');
+      var b = button(CL.btn + ' ' + CL.wide, T.signin[2], 'sign-in');
       b.style.inlineSize = '100%';
       b.style.marginInline = '0';
       if (S.signing) busy(b, T.signin[3]);
@@ -3290,7 +3350,7 @@
       }
       b.addEventListener('click', enter);
       foot.appendChild(b);
-      var create = button('ios-btn ios-btn--plain', T.signin[4], 'sign-up');
+      var create = button(CL.btn + ' ' + CL.text, T.signin[4], 'sign-up');
       create.disabled = S.signing;
       create.addEventListener('click', enter);
       foot.appendChild(create);
@@ -3301,8 +3361,28 @@
 
     /* ---------- the overlays ---------- */
 
+    // A sheet: on iOS this example's own, in the shell's kind (half, full, card); on Material the kit's bottom sheet
+    // (its handle, its scrim). → { box: what goes on the screen, body }
     function sheetBox(titleText, closeK) {
-      var box = el('div', 'ios-sheet');
+      if (md) {
+        var fields = el('div', 'ft-sheet-fields');
+        var overlay = kit.sheet(fields, {
+          title: titleText,
+          k: 'ft-sheet',
+          closeK: closeK,
+          closeLabel: T.close,
+          onClose: closeSheet
+        });
+        if (fx.sheet)
+          Array.prototype.forEach.call(overlay.children, function (n) {
+            n.setAttribute('data-enter', 'true');
+          });
+        return { box: overlay, body: fields };
+      }
+      var box = el(
+        'div',
+        'ios-sheet' + (shell.sheet === 'full' ? ' ios-sheet--full' : shell.sheet === 'card' ? ' app-sheet--card' : '')
+      );
       box.setAttribute('role', 'dialog');
       box.setAttribute('aria-modal', 'true');
       box.setAttribute('aria-labelledby', 'ft-sheet-title');
@@ -3369,7 +3449,7 @@
         ['link', Q.copy, 'copied', 'share-copy'],
         ['photos', Q.image, 'image', 'share-image']
       ].forEach(function (a) {
-        var c = button('ios-cell', null, a[3]);
+        var c = button(CL.cell, null, a[3]);
         c.appendChild(tile(glyph(a[0]), 'neutral'));
         c.appendChild(cellMain(a[1]));
         c.addEventListener('click', function () {
@@ -3409,7 +3489,7 @@
       }
       sh.body.appendChild(big);
       if (bd.got) {
-        var b = button('ios-btn ios-btn--tinted ios-btn--wide ft-wide', null, 'badge-share');
+        var b = button(CL.btn + ' ' + CL.tonal + ' ' + CL.wide + ' ft-wide', null, 'badge-share');
         b.appendChild(glyph('share'));
         b.appendChild(el('span', null, R.share));
         b.addEventListener('click', function () {
@@ -3430,6 +3510,25 @@
       var a = S.alert;
       var words = a.kind === 'end' ? T.live.endAlert : a.kind === 'signout' ? T.profile.outAlert : T.device.forgetAlert;
       if (a.kind === 'end' && !S.session) return null;
+      var prefix = a.kind === 'end' ? 'end' : a.kind === 'signout' ? 'out' : 'forget';
+      var text = a.kind === 'forget' ? deviceName(a.d) + T.comma + words[1] : words[1];
+      // Material: the kit's dialog (its scrim included).
+      if (md) {
+        var dialog = kit.alert(
+          words[0],
+          text,
+          [
+            { label: words[3], tone: 'cancel', k: prefix + '-cancel', run: closeAlert },
+            { label: words[2], tone: a.kind === 'end' ? 'default' : 'danger', k: prefix + '-confirm', run: yes }
+          ],
+          { k: 'ft-alert', onClose: closeAlert }
+        );
+        if (fx.alert)
+          Array.prototype.forEach.call(dialog.children, function (n) {
+            n.setAttribute('data-enter', 'true');
+          });
+        return dialog;
+      }
       var box = el('div', 'ios-alert');
       box.setAttribute('role', 'alertdialog');
       box.setAttribute('aria-modal', 'true');
@@ -3439,16 +3538,19 @@
       var h = el('h3', null, words[0]);
       h.id = 'ft-alert-title';
       box.appendChild(h);
-      var p = el('p', null, a.kind === 'forget' ? deviceName(a.d) + T.comma + words[1] : words[1]);
+      var p = el('p', null, text);
       p.id = 'ft-alert-text';
       box.appendChild(p);
       var keys = el('div', 'ios-alert-actions');
-      var prefix = a.kind === 'end' ? 'end' : a.kind === 'signout' ? 'out' : 'forget';
       var cancel = button('ios-btn ft-gray', words[3], prefix + '-cancel');
       cancel.addEventListener('click', closeAlert);
       keys.appendChild(cancel);
-      var yes = button(a.kind === 'end' ? 'ios-btn' : 'ios-btn ios-btn--danger', words[2], prefix + '-confirm');
-      yes.addEventListener('click', function () {
+      var ok = button(a.kind === 'end' ? 'ios-btn' : 'ios-btn ios-btn--danger', words[2], prefix + '-confirm');
+      ok.addEventListener('click', yes);
+      keys.appendChild(ok);
+      box.appendChild(keys);
+      return box;
+      function yes() {
         if (a.kind === 'end') finish();
         else if (a.kind === 'signout')
           go(
@@ -3472,10 +3574,7 @@
             },
             { page: 'pop', focus: 'device-' + a.d }
           );
-      });
-      keys.appendChild(yes);
-      box.appendChild(keys);
-      return box;
+      }
     }
 
     function bannerNode() {
@@ -3490,6 +3589,16 @@
             : k === 'sent'
               ? T.share.targets[S.bannerI]
               : deviceName(Math.min(S.bannerI, DEVICES.length - 1));
+      // Material: a snackbar that says the same in one line.
+      if (md) {
+        var head0 = fill(B[0], { name: name });
+        var snack = kit.toast(
+          head0 + (/[!.؟?]$/.test(head0) ? ' ' : T.colon) + fill(B[1], { name: name, t: dur(S.bannerN / 60000) })
+        );
+        if (fx.banner) snack.setAttribute('data-enter', 'true');
+        else if (S.bannerOut) snack.setAttribute('data-leave', 'true');
+        return snack;
+      }
       var b = el('div', 'ios-banner');
       b.setAttribute('role', 'status');
       if (fx.banner) b.setAttribute('data-enter', 'true');
@@ -3508,18 +3617,36 @@
       return b;
     }
 
+    // The shell's navigation: iOS's floating tab bar, Material's navigation bar (with a floating key that starts a
+    // workout, on the tabs' own pages), a drawer opened from the header, or tabs under it.
     function tabBar() {
-      var nav = el('nav', 'ios-tabbar sc-tabs');
-      nav.setAttribute('aria-label', T.app);
-      ['rings', 'run', 'moon', 'chart', 'person'].forEach(function (icon, i) {
-        var b = button('ios-tab', null, 'tab-' + i);
-        b.appendChild(glyph(icon));
-        b.appendChild(el('span', null, T.tabs[i]));
-        if (i === S.tab) b.setAttribute('aria-current', 'page');
-        b.addEventListener('click', function () {
+      var nav = kit.nav(
+        ['rings', 'run', 'moon', 'chart', 'person'].map(function (icon, i) {
+          return { label: T.tabs[i], icon: glyph(icon), k: 'tab-' + i };
+        }),
+        S.tab,
+        function (i) {
           switchTab(i);
-        });
-        nav.appendChild(b);
+        },
+        {
+          label: T.app,
+          title: T.app,
+          fab: S.stack.length
+            ? null
+            : {
+                label: T.workouts.start,
+                icon: glyph('play'),
+                k: 'fab-start',
+                run: function () {
+                  push({ to: 'workout', w: 0 }, 'fab-start');
+                }
+              }
+        }
+      );
+      // iOS's tab bar keeps this example's look: the icons stand alone in the key.
+      Array.prototype.forEach.call(nav.querySelectorAll('.ios-tab > .app-tab-icon'), function (ic) {
+        while (ic.firstChild) ic.parentNode.insertBefore(ic.firstChild, ic);
+        ic.parentNode.removeChild(ic);
       });
       return nav;
     }
@@ -3556,7 +3683,7 @@
     }
 
     var top = here();
-    var screen = el('div', 'ios-screen ft-screen' + (top.out || top.to === 'live' ? '' : ' ios-grouped'));
+    var screen = kit.screen({ grouped: !(top.out || top.to === 'live'), className: 'ft-screen' });
     var cur = build(top);
     if (!cur) {
       S.stack = [];
@@ -3592,7 +3719,8 @@
 
     if (S.sheet && !top.out) {
       var sheet = S.sheet.kind === 'share' ? shareSheet() : badgeSheet();
-      if (sheet) {
+      if (sheet && sheet.classList.contains('app-overlay')) screen.appendChild(sheet);
+      else if (sheet) {
         var dim = el('div', 'ios-dim');
         dim.setAttribute('aria-hidden', 'true');
         if (fx.sheet) dim.setAttribute('data-enter', 'true');
@@ -3601,7 +3729,10 @@
         screen.appendChild(sheet);
       }
     }
-    if (S.alert) {
+    if (S.alert && md) {
+      var dialog = alertBox();
+      if (dialog) screen.appendChild(dialog);
+    } else if (S.alert) {
       var box = alertBox();
       if (box) {
         var veil = el('div', 'ios-dim');
@@ -3611,21 +3742,23 @@
         screen.appendChild(box);
       }
     }
-    if (S.banner) {
+    // Material's snackbar waits while a sheet or a dialog covers the screen (iOS's banner shows over them).
+    if (S.banner && !(md && (S.sheet || S.alert))) {
       var bn = bannerNode();
       if (bn) screen.appendChild(bn);
     }
 
-    // Esc closes the top overlay (the alert, then the sheet); the engine keeps it otherwise.
+    // Esc closes the top overlay (the alert, then the sheet); the engine keeps it otherwise. The kit's sheets and
+    // dialogs close themselves.
     screen.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape') return;
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
       if (S.alert) closeAlert();
       else if (S.sheet) closeSheet();
       else return;
       e.preventDefault();
     });
 
-    var out = ctx.phone({ screen: screen, label: T.app, bar: undefined });
+    var out = kit.frame({ screen: screen, label: T.app });
 
     // Once the drawing is on screen: a page that comes back shows where it was left, the focus moves, timers start.
     if (ctx.live)
