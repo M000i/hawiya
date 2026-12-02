@@ -1,0 +1,120 @@
+[
+  {
+    "id": "hero-split",
+    "element": "hero",
+    "kind": "setting",
+    "name": {
+      "ar": "نص وصورة جنبًا إلى جنب",
+      "en": "Split text and picture"
+    },
+    "tags": [
+      "corporate",
+      "minimal"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.4
+    },
+    "tokens": {
+      "hero": {
+        "layout": {
+          "$value": "split"
+        },
+        "align": {
+          "$value": "start"
+        },
+        "media": {
+          "$value": "shot"
+        },
+        "cta": {
+          "$value": "two"
+        },
+        "trust": {
+          "$value": "rating"
+        }
+      }
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  },
+  {
+    "id": "hero-centered",
+    "element": "hero",
+    "kind": "setting",
+    "name": {
+      "ar": "في الوسط",
+      "en": "Centered"
+    },
+    "tags": [
+      "minimal",
+      "soft"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.6,
+      "density": 0.4,
+      "intensity": 0.3
+    },
+    "tokens": {
+      "hero": {
+        "layout": {
+          "$value": "centered"
+        },
+        "align": {
+          "$value": "center"
+        },
+        "media": {
+          "$value": "shot"
+        },
+        "cta": {
+          "$value": "two"
+        },
+        "trust": {
+          "$value": "logos"
+        }
+      }
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  }
+]

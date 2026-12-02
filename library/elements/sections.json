@@ -1,0 +1,431 @@
+[
+  {
+    "id": "sections-simple",
+    "element": "sections",
+    "kind": "setting",
+    "name": {
+      "ar": "بسيط",
+      "en": "Simple"
+    },
+    "tags": [
+      "minimal"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.3
+    },
+    "tokens": {
+      "sections": {
+        "features": {
+          "$value": "grid"
+        },
+        "testimonials": {
+          "$value": "quote"
+        },
+        "faq": {
+          "$value": "accordion"
+        },
+        "pricing": {
+          "$value": "toggle"
+        },
+        "stats": {
+          "$value": "counters"
+        },
+        "logos": {
+          "$value": "strip"
+        },
+        "cta": {
+          "$value": "card"
+        },
+        "team": {
+          "$value": "grid"
+        },
+        "gallery": {
+          "$value": "grid"
+        },
+        "contact": {
+          "$value": "form"
+        },
+        "compare": {
+          "$value": "table"
+        },
+        "guarantee": {
+          "$value": "badge"
+        },
+        "reveal": {
+          "$value": "fade"
+        },
+        "exitOffer": {
+          "$value": "none"
+        }
+      }
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  },
+  {
+    "id": "sections-elegant",
+    "element": "sections",
+    "kind": "setting",
+    "name": {
+      "ar": "أنيق",
+      "en": "Elegant"
+    },
+    "tags": [
+      "luxury",
+      "editorial"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.4,
+      "density": 0.3,
+      "intensity": 0.4
+    },
+    "tokens": {
+      "sections": {
+        "features": {
+          "$value": "alternating"
+        },
+        "testimonials": {
+          "$value": "quote"
+        },
+        "faq": {
+          "$value": "two-column"
+        },
+        "pricing": {
+          "$value": "cards"
+        },
+        "stats": {
+          "$value": "inline"
+        },
+        "logos": {
+          "$value": "strip"
+        },
+        "cta": {
+          "$value": "card"
+        },
+        "team": {
+          "$value": "list"
+        },
+        "gallery": {
+          "$value": "masonry"
+        },
+        "contact": {
+          "$value": "split"
+        },
+        "compare": {
+          "$value": "table"
+        },
+        "guarantee": {
+          "$value": "banner"
+        },
+        "reveal": {
+          "$value": "fade"
+        },
+        "exitOffer": {
+          "$value": "none"
+        }
+      }
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  },
+  {
+    "id": "sections-bold",
+    "element": "sections",
+    "kind": "setting",
+    "name": {
+      "ar": "جريء",
+      "en": "Bold"
+    },
+    "tags": [
+      "vivid",
+      "playful"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.7,
+      "density": 0.6,
+      "intensity": 0.9
+    },
+    "tokens": {
+      "sections": {
+        "features": {
+          "$value": "grid"
+        },
+        "testimonials": {
+          "$value": "video"
+        },
+        "faq": {
+          "$value": "accordion"
+        },
+        "pricing": {
+          "$value": "toggle"
+        },
+        "stats": {
+          "$value": "counters"
+        },
+        "logos": {
+          "$value": "marquee"
+        },
+        "cta": {
+          "$value": "band"
+        },
+        "team": {
+          "$value": "grid"
+        },
+        "gallery": {
+          "$value": "masonry"
+        },
+        "contact": {
+          "$value": "form"
+        },
+        "compare": {
+          "$value": "before-after"
+        },
+        "guarantee": {
+          "$value": "banner"
+        },
+        "reveal": {
+          "$value": "rise"
+        },
+        "exitOffer": {
+          "$value": "once"
+        }
+      }
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  },
+  {
+    "id": "sections-technical",
+    "element": "sections",
+    "kind": "setting",
+    "name": {
+      "ar": "تقني",
+      "en": "Technical"
+    },
+    "tags": [
+      "technical",
+      "data-dense"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.3,
+      "density": 0.8,
+      "intensity": 0.4
+    },
+    "tokens": {
+      "sections": {
+        "features": {
+          "$value": "list"
+        },
+        "testimonials": {
+          "$value": "cards"
+        },
+        "faq": {
+          "$value": "two-column"
+        },
+        "pricing": {
+          "$value": "table"
+        },
+        "stats": {
+          "$value": "inline"
+        },
+        "logos": {
+          "$value": "strip"
+        },
+        "cta": {
+          "$value": "band"
+        },
+        "team": {
+          "$value": "list"
+        },
+        "gallery": {
+          "$value": "grid"
+        },
+        "contact": {
+          "$value": "split"
+        },
+        "compare": {
+          "$value": "table"
+        },
+        "guarantee": {
+          "$value": "badge"
+        },
+        "reveal": {
+          "$value": "none"
+        },
+        "exitOffer": {
+          "$value": "none"
+        }
+      }
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  },
+  {
+    "id": "sections-warm",
+    "element": "sections",
+    "kind": "setting",
+    "name": {
+      "ar": "دافئ",
+      "en": "Warm"
+    },
+    "tags": [
+      "soft",
+      "playful"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.8,
+      "density": 0.5,
+      "intensity": 0.6
+    },
+    "tokens": {
+      "sections": {
+        "features": {
+          "$value": "alternating"
+        },
+        "testimonials": {
+          "$value": "cards"
+        },
+        "faq": {
+          "$value": "accordion"
+        },
+        "pricing": {
+          "$value": "cards"
+        },
+        "stats": {
+          "$value": "counters"
+        },
+        "logos": {
+          "$value": "marquee"
+        },
+        "cta": {
+          "$value": "card"
+        },
+        "team": {
+          "$value": "grid"
+        },
+        "gallery": {
+          "$value": "masonry"
+        },
+        "contact": {
+          "$value": "split"
+        },
+        "compare": {
+          "$value": "before-after"
+        },
+        "guarantee": {
+          "$value": "badge"
+        },
+        "reveal": {
+          "$value": "rise"
+        },
+        "exitOffer": {
+          "$value": "none"
+        }
+      }
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-01"
+    }
+  }
+]

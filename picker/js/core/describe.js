@@ -49,7 +49,9 @@
     kpi: 'element.kpi',
     header: 'element.header',
     footer: 'element.footer',
-    'site-extras': 'element.siteExtras'
+    'site-extras': 'element.siteExtras',
+    hero: 'element.hero',
+    sections: 'element.sections'
   };
   var TYPE = {
     landing: 'describe.type.landing',

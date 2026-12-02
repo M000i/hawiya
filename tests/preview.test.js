@@ -37,9 +37,9 @@ test('cssVariables gives, for each mode, exactly the declarations tokens.css mak
   assert.throws(() => generate.cssVariables(ready('calm-corporate'), 'dim'), /mode must be light or dark/);
 });
 
-// Every example in picker/scenes (devices.js holds the device frames and web.js the website kit; a file still being
+// Every example in picker/scenes (devices.js holds the device frames, web.js and blocks.js the website kit; a file still being
 // written registers nothing).
-const KITS = ['devices.js', 'web.js'];
+const KITS = ['devices.js', 'web.js', 'blocks.js'];
 // A file may register more than one (account.js: the account screens on the web and in the iPhone): each example
 // is named with its file.
 const FILES = fs
@@ -508,10 +508,9 @@ test('website kit: ctx.site, ctx.header, ctx.footer and the extras follow the id
       {
         name: 'old',
         selections: Object.fromEntries(
-          resolve.ELEMENTS.filter((e) => !['header', 'footer', 'site-extras'].includes(e)).map((e) => [
-            e,
-            { template: DATA.identities.find((i) => i.id === 'warm-friendly').templates[e] }
-          ])
+          resolve.ELEMENTS.filter((e) => !['header', 'footer', 'site-extras', 'hero', 'sections'].includes(e)).map(
+            (e) => [e, { template: DATA.identities.find((i) => i.id === 'warm-friendly').templates[e] }]
+          )
         )
       },
       DATA
@@ -539,4 +538,52 @@ test('website kit: ctx.site, ctx.header, ctx.footer and the extras follow the id
   } finally {
     c.close();
   }
+});
+
+/* ---------- the website kit, part B (add-ons batch 5): the first screen and the ready sections ---------- */
+
+test('the website kit part B: sample words in both languages with the same shape, text-only DOM, logical CSS', () => {
+  const ctx = { self: {} };
+  for (const f of ['web.js', 'blocks.js'])
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'picker/scenes', f), 'utf8'), ctx);
+  const W = ctx.self.Hawiya.web;
+  const shape = (o) => JSON.stringify(o, (k, v) => (typeof v === 'string' ? 's' : typeof v === 'number' ? 'n' : v));
+  assert.equal(shape(W.blocksText.en), shape(W.blocksText.ar));
+  assert.match(JSON.stringify(W.blocksText.ar), /[؀-ۿ]/);
+  assert.doesNotMatch(JSON.stringify(W.blocksText.en), /[؀-ۿ]/);
+  const src = fs.readFileSync(path.join(__dirname, '..', 'picker/scenes/blocks.js'), 'utf8');
+  assert.doesNotMatch(src, /innerHTML|insertAdjacentHTML|outerHTML|document\.write/);
+  assert.doesNotMatch(
+    W.blocksCss,
+    /(margin|padding|border|inset)-(left|right)|text-align:\s*(left|right)|(^|[\s;{])(left|right):|float:\s*(left|right)/
+  );
+  // No letter spacing (the Arabic typography rule).
+  assert.doesNotMatch(W.blocksCss, /letter-spacing/);
+  // Only the identity's variables, the scene sizes and the kit's own --hw-veil (the strength of the overlay's veil).
+  const known = new Set(
+    generate
+      .cssVariables(ready('calm-corporate'), 'light')
+      .map((p) => p[0])
+      .concat(['--sc-small', '--sc-h1', '--sc-h2', '--sc-h3', '--hw-veil'])
+  );
+  for (const m of W.blocksCss.matchAll(/var\((--[a-z0-9-]+)/g)) assert.ok(known.has(m[1]), m[1]);
+  // Part A's CSS stays first; part B's follows it.
+  assert.ok(W.css.endsWith(W.blocksCss));
+  assert.deepEqual(
+    [...W.KINDS],
+    [
+      'features',
+      'testimonials',
+      'faq',
+      'pricing',
+      'stats',
+      'logos',
+      'cta',
+      'team',
+      'gallery',
+      'contact',
+      'compare',
+      'guarantee'
+    ]
+  );
 });

@@ -1572,6 +1572,12 @@
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
   }
 
+  /* First screen and ready sections (part B, elements/site.js): each card draws the template with sample content. */
+  #g-panel-hero .g-cards,
+  #g-panel-sections .g-cards {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  }
+
   .st-card {
     align-items: stretch;
     overflow: hidden;

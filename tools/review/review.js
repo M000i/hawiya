@@ -37,7 +37,9 @@
     'kpi',
     'header',
     'footer',
-    'site-extras'
+    'site-extras',
+    'hero',
+    'sections'
   ];
   var STATES = [
     { lang: 'ar', mode: 'light', key: 'stateArLight' },
@@ -492,6 +494,14 @@
               })
         )
       );
+    } else if (element === 'hero' || element === 'sections') {
+      // The first screen and the ready sections (part B): every part, since a scene shows only the blocks it has.
+      var sp = (tpl.tokens && tpl.tokens[element]) || {};
+      var vals = {};
+      Object.keys(sp).forEach(function (k) {
+        vals[k] = sp[k] && sp[k].$value != null ? String(sp[k].$value) : '?';
+      });
+      box.appendChild(el('span', 'r-meta', t(element === 'hero' ? 'heroInfo' : 'sectionsInfo', vals)));
     } else if (element === 'footer') {
       var fl = tpl.tokens && tpl.tokens.footer && tpl.tokens.footer.layout;
       box.appendChild(

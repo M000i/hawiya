@@ -622,7 +622,7 @@
             }
           },
           "site": {
-            "description": "Optional (add-ons batch 5, websites and landing pages; written by the picker only for what was chosen). header = how the header behaves (header and menu template, adjustable): sticky (none: scrolls away; sticky: stays at the top; hide-on-scroll: hides while scrolling down and comes back on the way up) and mobileMenu (how the menu opens on a narrow screen: drawer from the start side, fullscreen, or a sheet from the bottom). extras = the site extras template, adjustable: the WhatsApp key, the announcement bar, the cookie notice, the language key, the back-to-top key and the action bar on phones.",
+            "description": "Optional (add-ons batch 5, websites and landing pages; written by the picker only for what was chosen). header = how the header behaves (header and menu template, adjustable): sticky (none: scrolls away; sticky: stays at the top; hide-on-scroll: hides while scrolling down and comes back on the way up) and mobileMenu (how the menu opens on a narrow screen: drawer from the start side, fullscreen, or a sheet from the bottom). extras = the site extras template, adjustable: the WhatsApp key, the announcement bar, the cookie notice, the language key, the back-to-top key and the action bar on phones. hero = the first screen template (part B), adjustable: layout, align, media, cta, trust. sections = the ready sections template (part B), adjustable: a variant for each of twelve blocks, reveal on scroll and the exit offer.",
             "type": "object",
             "additionalProperties": false,
             "minProperties": 1,
@@ -708,6 +708,185 @@
                     "enum": [
                       "none",
                       "mobile"
+                    ]
+                  }
+                }
+              },
+              "hero": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "layout",
+                  "align",
+                  "media",
+                  "cta",
+                  "trust"
+                ],
+                "properties": {
+                  "layout": {
+                    "description": "the first screen's layout: split (text and a picture side by side), centered, overlay (the picture behind the text, under a scrim in the primary color, its strength checked so the text keeps its contrast), product (a big product shot), form (a sign-up form beside the text), type (big type only) or video (a poster frame with a play key)",
+                    "enum": [
+                      "split",
+                      "centered",
+                      "overlay",
+                      "product",
+                      "form",
+                      "type",
+                      "video"
+                    ]
+                  },
+                  "align": {
+                    "description": "start or center (the text)",
+                    "enum": [
+                      "start",
+                      "center"
+                    ]
+                  },
+                  "media": {
+                    "description": "shot (the page's own picture), shapes (decorative shapes in the identity's colors) or none",
+                    "enum": [
+                      "shot",
+                      "shapes",
+                      "none"
+                    ]
+                  },
+                  "cta": {
+                    "description": "one or two keys under the headline",
+                    "enum": [
+                      "one",
+                      "two"
+                    ]
+                  },
+                  "trust": {
+                    "description": "under the keys: none, logos (a strip of customers' names) or rating (a rating line)",
+                    "enum": [
+                      "none",
+                      "logos",
+                      "rating"
+                    ]
+                  }
+                }
+              },
+              "sections": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "features",
+                  "testimonials",
+                  "faq",
+                  "pricing",
+                  "stats",
+                  "logos",
+                  "cta",
+                  "team",
+                  "gallery",
+                  "contact",
+                  "compare",
+                  "guarantee",
+                  "reveal",
+                  "exitOffer"
+                ],
+                "properties": {
+                  "features": {
+                    "description": "grid, list or alternating (text and picture changing sides)",
+                    "enum": [
+                      "grid",
+                      "list",
+                      "alternating"
+                    ]
+                  },
+                  "testimonials": {
+                    "description": "cards, quote (one at a time, with keys) or video (poster frames with a play key)",
+                    "enum": [
+                      "cards",
+                      "quote",
+                      "video"
+                    ]
+                  },
+                  "faq": {
+                    "description": "accordion or two-column (every answer shown)",
+                    "enum": [
+                      "accordion",
+                      "two-column"
+                    ]
+                  },
+                  "pricing": {
+                    "description": "cards, table (plans side by side) or toggle (a monthly / yearly switch)",
+                    "enum": [
+                      "cards",
+                      "table",
+                      "toggle"
+                    ]
+                  },
+                  "stats": {
+                    "description": "counters (counting up when they come into view; at once under reduced motion) or inline",
+                    "enum": [
+                      "counters",
+                      "inline"
+                    ]
+                  },
+                  "logos": {
+                    "description": "strip or marquee (passing slowly, with a key to pause; still under reduced motion)",
+                    "enum": [
+                      "strip",
+                      "marquee"
+                    ]
+                  },
+                  "cta": {
+                    "description": "band (a full-width band in the primary color) or card",
+                    "enum": [
+                      "band",
+                      "card"
+                    ]
+                  },
+                  "team": {
+                    "description": "grid or list",
+                    "enum": [
+                      "grid",
+                      "list"
+                    ]
+                  },
+                  "gallery": {
+                    "description": "grid or masonry",
+                    "enum": [
+                      "grid",
+                      "masonry"
+                    ]
+                  },
+                  "contact": {
+                    "description": "form, or split (the details, a map placeholder and the hours beside the form)",
+                    "enum": [
+                      "form",
+                      "split"
+                    ]
+                  },
+                  "compare": {
+                    "description": "table, or before-after (a slider the keyboard moves)",
+                    "enum": [
+                      "table",
+                      "before-after"
+                    ]
+                  },
+                  "guarantee": {
+                    "description": "badge or banner",
+                    "enum": [
+                      "badge",
+                      "banner"
+                    ]
+                  },
+                  "reveal": {
+                    "description": "sections coming into view: none, fade or rise (never under reduced motion)",
+                    "enum": [
+                      "none",
+                      "fade",
+                      "rise"
+                    ]
+                  },
+                  "exitOffer": {
+                    "description": "none, or once (an offer dialog when the visitor is about to leave, shown once)",
+                    "enum": [
+                      "none",
+                      "once"
                     ]
                   }
                 }
@@ -1019,7 +1198,9 @@
           "kpi",
           "header",
           "footer",
-          "site-extras"
+          "site-extras",
+          "hero",
+          "sections"
         ]
       },
       "motionDuration": {
@@ -1413,7 +1594,9 @@
           "kpi",
           "header",
           "footer",
-          "site-extras"
+          "site-extras",
+          "hero",
+          "sections"
         ]
       },
       "tag": {
@@ -1536,7 +1719,9 @@
           "kpi",
           "header",
           "footer",
-          "site-extras"
+          "site-extras",
+          "hero",
+          "sections"
         ]
       },
       "sector": {

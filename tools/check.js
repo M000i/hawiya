@@ -86,6 +86,10 @@
  *                   name: only when the page gives it) are known; (recipe) its contract; the default template exists
  *   site-extras     (in schema) a site extras template is a setting whose six parts (tokens.site) are values the
  *                   identity can hold; the default template exists
+ *   hero            (in schema) a first screen template is a setting whose five parts (tokens.hero: layout, align,
+ *                   media, cta, trust) are values the identity can hold; the default template exists
+ *   sections        (in schema) a ready sections template is a setting whose fourteen parts (tokens.sections: a variant
+ *                   for each of twelve blocks, reveal, exitOffer) are values the identity can hold; the default exists
  *   axes            (task 3.3, R-063) every two templates of one element differ in at least two of the element's
  *                   axes (library/axes.json); an axis may weigh 2 (the icon library: each library draws every
  *                   icon differently); an element whose axes weigh less than 2 in all (modes) needs every axis to
@@ -737,6 +741,20 @@ function siteExtrasProblems(t) {
   return out;
 }
 
+// A first screen or ready sections template (add-ons batch 5, part B): a setting whose parts (tokens.hero,
+// tokens.sections) are values the identity can hold, and nothing else.
+function partedSettingProblems(t, element, group, parts, what) {
+  const out = [];
+  if (t.kind !== 'setting') out.push(`a ${what} template is a setting (kind is "${t.kind}")`);
+  resolve
+    .partsOf(element, t)
+    .problems.forEach((p) => out.push(p.replace(new RegExp(`^${element}: the template has no `), 'no ')));
+  const a = isObject(t.tokens) && isObject(t.tokens[group]) ? t.tokens[group] : {};
+  const extra = Object.keys(a).filter((k) => !parts.includes(k));
+  if (extra.length) out.push(`tokens.${group} has no part ${extra.join(', ')}`);
+  return out;
+}
+
 // A chart colors template: curated, its seeds readable (resolve.chartSpec), and the colors modes.chart derives from
 // them do their job in light and dark with every primary tried (modes.chartProblems). One line per problem, with
 // the first primary that shows it.
@@ -916,8 +934,8 @@ function check({
   }
 
   // Choices made before the chart colors, chart and number style and number cards elements, and before the header,
-  // footer and site extras, are built with their default templates.
-  for (const element of ['chart-colors', 'charts', 'kpi', 'header', 'footer', 'site-extras']) {
+  // footer and site extras, the first screen and the ready sections, are built with their default templates.
+  for (const element of ['chart-colors', 'charts', 'kpi', 'header', 'footer', 'site-extras', 'hero', 'sections']) {
     if (!hasFile.has(element)) continue;
     const hit = byId.get(resolve.DEFAULTS[element]);
     if (!hit || hit.element !== element)
@@ -989,6 +1007,12 @@ function check({
     if (t.element === 'header') headerProblems(t).forEach((m) => say('schema', m));
     if (t.element === 'footer') footerProblems(t).forEach((m) => say('schema', m));
     if (t.element === 'site-extras') siteExtrasProblems(t).forEach((m) => say('schema', m));
+    if (t.element === 'hero')
+      partedSettingProblems(t, 'hero', 'hero', resolve.HERO_PARTS, 'first screen').forEach((m) => say('schema', m));
+    if (t.element === 'sections')
+      partedSettingProblems(t, 'sections', 'sections', resolve.SECTION_PARTS, 'ready sections').forEach((m) =>
+        say('schema', m)
+      );
 
     const tok = tokenProblems(t.tokens);
     tok.problems.forEach((m) => say('tokens', m));

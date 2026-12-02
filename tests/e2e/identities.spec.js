@@ -29,7 +29,9 @@ const ELEMENTS = [
   'kpi',
   'header',
   'footer',
-  'site-extras'
+  'site-extras',
+  'hero',
+  'sections'
 ];
 
 function watchErrors(page) {

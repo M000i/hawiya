@@ -110,6 +110,8 @@ test('ready identities: the marked template is the expected one for each element
       header: 'header-classic', // the website elements (add-ons batch 5): header and footer are marked,
       footer: 'footer-columns',
       'site-extras': null, // the site extras are a setting
+      hero: null, // the first screen and the ready sections are settings too
+      sections: null,
       modes: null,
       motion: null, // a setting, like modes and direction: nothing is marked
       radius: 'radius-medium',
@@ -167,7 +169,9 @@ test('add-ons (status...) do not vote: the profile, the marks and the ranking of
     'kpi',
     'header',
     'footer',
-    'site-extras'
+    'site-extras',
+    'hero',
+    'sections'
   ]);
   for (const id of data.identities.map((i) => i.id)) {
     const sel = selectionsOf(id);

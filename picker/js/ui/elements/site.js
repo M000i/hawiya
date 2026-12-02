@@ -1,7 +1,7 @@
 /*
  * Websites and landing pages, part A (add-ons batch 5): the header and menu, the footer and the site extras.
- * Browser: window.Hawiya.galleryParts.header, .footer and ['site-extras']. Load core/brands.js, scenes/web.js
- * (H.web), library.js, state.js, preview.js and the gallery (H.gallery.segment) first.
+ * Browser: window.Hawiya.galleryParts.header, .footer, ['site-extras'], .hero and .sections. Load core/brands.js,
+ * scenes/web.js and scenes/blocks.js (H.web), library.js, state.js, preview.js and the gallery (H.gallery.segment) first.
  *
  * - Header: each card draws the template's recipe as a page's header; below the cards, a row for how it behaves while
  *   scrolling and one for how the menu opens on a phone (each an adjustment of the template, dropped when it equals
@@ -11,6 +11,11 @@
  *   and on a phone.
  * - Site extras: each card a small drawing of a phone with the preset's extras; a row per part; then a phone screen
  *   with the announcement bar, the header, the cookie notice, the WhatsApp and back-to-top keys and the action bar.
+ * - First screen (part B): each card draws the template's hero with sample content; a row per part (layout,
+ *   alignment, picture, keys, trust line); then the identity's hero on a wide screen and on a phone.
+ * - Ready sections (part B): each card draws three of the preset's blocks small; a row per part (a variant for each of
+ *   twelve blocks, reveal on scroll, the exit offer); then every block's variants, each drawn small, the identity's own
+ *   marked, and the exit offer drawn open when the identity has it.
  *
  * Every sample is drawn with the website kit the examples use (scenes/web.js), in a shadow root in the identity's
  * variables. An identity made before an element has nothing of it in its files (resolve.js, Websites): the panel shows
@@ -96,7 +101,175 @@
       ]
     }
   ];
-  var GROUP = { header: 'header', 'site-extras': 'site' };
+  // The first screen's parts and the ready sections' parts (part B), with their values' dictionary keys.
+  var HERO_ROWS = [
+    {
+      id: 'layout',
+      key: 'gallery.hero.layout.label',
+      items: [
+        { id: 'split', key: 'gallery.v.split' },
+        { id: 'centered', key: 'gallery.v.centered' },
+        { id: 'overlay', key: 'gallery.v.overlay' },
+        { id: 'product', key: 'gallery.v.product' },
+        { id: 'form', key: 'gallery.v.form' },
+        { id: 'type', key: 'gallery.v.type' },
+        { id: 'video', key: 'gallery.v.video' }
+      ]
+    },
+    {
+      id: 'align',
+      key: 'gallery.hero.align.label',
+      items: [
+        { id: 'start', key: 'gallery.v.start' },
+        { id: 'center', key: 'gallery.v.center' }
+      ]
+    },
+    {
+      id: 'media',
+      key: 'gallery.hero.media.label',
+      items: [
+        { id: 'shot', key: 'gallery.v.shot' },
+        { id: 'shapes', key: 'gallery.v.shapes' },
+        { id: 'none', key: 'gallery.v.none' }
+      ]
+    },
+    {
+      id: 'cta',
+      key: 'gallery.hero.cta.label',
+      items: [
+        { id: 'one', key: 'gallery.v.one' },
+        { id: 'two', key: 'gallery.v.two' }
+      ]
+    },
+    {
+      id: 'trust',
+      key: 'gallery.hero.trust.label',
+      items: [
+        { id: 'none', key: 'gallery.v.none' },
+        { id: 'logos', key: 'gallery.v.logos' },
+        { id: 'rating', key: 'gallery.v.rating' }
+      ]
+    }
+  ];
+  var SECTION_ROWS = [
+    {
+      id: 'features',
+      key: 'gallery.sections.features.label',
+      items: [
+        { id: 'grid', key: 'gallery.v.grid' },
+        { id: 'list', key: 'gallery.v.list' },
+        { id: 'alternating', key: 'gallery.v.alternating' }
+      ]
+    },
+    {
+      id: 'testimonials',
+      key: 'gallery.sections.testimonials.label',
+      items: [
+        { id: 'cards', key: 'gallery.v.cards' },
+        { id: 'quote', key: 'gallery.v.quote' },
+        { id: 'video', key: 'gallery.v.video' }
+      ]
+    },
+    {
+      id: 'faq',
+      key: 'gallery.sections.faq.label',
+      items: [
+        { id: 'accordion', key: 'gallery.v.accordion' },
+        { id: 'two-column', key: 'gallery.v.twoColumn' }
+      ]
+    },
+    {
+      id: 'pricing',
+      key: 'gallery.sections.pricing.label',
+      items: [
+        { id: 'cards', key: 'gallery.v.cards' },
+        { id: 'table', key: 'gallery.v.table' },
+        { id: 'toggle', key: 'gallery.v.toggle' }
+      ]
+    },
+    {
+      id: 'stats',
+      key: 'gallery.sections.stats.label',
+      items: [
+        { id: 'counters', key: 'gallery.v.counters' },
+        { id: 'inline', key: 'gallery.v.inline' }
+      ]
+    },
+    {
+      id: 'logos',
+      key: 'gallery.sections.logos.label',
+      items: [
+        { id: 'strip', key: 'gallery.v.strip' },
+        { id: 'marquee', key: 'gallery.v.marquee' }
+      ]
+    },
+    {
+      id: 'cta',
+      key: 'gallery.sections.cta.label',
+      items: [
+        { id: 'band', key: 'gallery.v.band' },
+        { id: 'card', key: 'gallery.v.card' }
+      ]
+    },
+    {
+      id: 'team',
+      key: 'gallery.sections.team.label',
+      items: [
+        { id: 'grid', key: 'gallery.v.grid' },
+        { id: 'list', key: 'gallery.v.list' }
+      ]
+    },
+    {
+      id: 'gallery',
+      key: 'gallery.sections.gallery.label',
+      items: [
+        { id: 'grid', key: 'gallery.v.grid' },
+        { id: 'masonry', key: 'gallery.v.masonry' }
+      ]
+    },
+    {
+      id: 'contact',
+      key: 'gallery.sections.contact.label',
+      items: [
+        { id: 'form', key: 'gallery.v.form' },
+        { id: 'split', key: 'gallery.v.split' }
+      ]
+    },
+    {
+      id: 'compare',
+      key: 'gallery.sections.compare.label',
+      items: [
+        { id: 'table', key: 'gallery.v.table' },
+        { id: 'before-after', key: 'gallery.v.beforeAfter' }
+      ]
+    },
+    {
+      id: 'guarantee',
+      key: 'gallery.sections.guarantee.label',
+      items: [
+        { id: 'badge', key: 'gallery.v.badge' },
+        { id: 'banner', key: 'gallery.v.banner' }
+      ]
+    },
+    {
+      id: 'reveal',
+      key: 'gallery.sections.reveal.label',
+      items: [
+        { id: 'none', key: 'gallery.v.none' },
+        { id: 'fade', key: 'gallery.v.fade' },
+        { id: 'rise', key: 'gallery.v.rise' }
+      ]
+    },
+    {
+      id: 'exitOffer',
+      key: 'gallery.sections.exitOffer.label',
+      items: [
+        { id: 'none', key: 'gallery.v.none' },
+        { id: 'once', key: 'gallery.v.once' }
+      ]
+    }
+  ];
+  var GROUP = { header: 'header', 'site-extras': 'site', hero: 'hero', sections: 'sections' };
   // The header's sample states, and each panel's notes (the older-identity note, the sample's title, the note).
   var STATES = [
     { id: 'top', key: 'gallery.header.top' },
@@ -118,6 +291,16 @@
       older: { key: 'gallery.extras.older' },
       sample: { key: 'gallery.extras.sample' },
       note: { key: 'gallery.extras.note' }
+    },
+    hero: {
+      older: { key: 'gallery.hero.older' },
+      sample: { key: 'gallery.hero.sample' },
+      note: { key: 'gallery.hero.note' }
+    },
+    sections: {
+      older: { key: 'gallery.sections.older' },
+      sample: { key: 'gallery.sections.sample' },
+      note: { key: 'gallery.sections.note' }
     }
   };
 
@@ -192,6 +375,18 @@
     '.st-page .hw-dock{position:absolute;inset:0;z-index:25;display:flex}' +
     '.st-stage .st-page .hw-dock .hw-dock-float{visibility:visible}' +
     '.st-page.st-tall{block-size:600px}' +
+    '.st-page[data-w="mini"]{inline-size:800px;zoom:.3;border-radius:20px;padding-inline:14px}' +
+    '.st-link{appearance:none;margin:0;padding:0;background:none;border:0;font:inherit;font-weight:700;' +
+    'color:var(--color-accent-text)}' +
+    '.st-page[data-w="card"].st-clip{block-size:620px}' +
+    '.st-page[data-w="phone"].st-auto{block-size:auto}' +
+    '.st-page>.hw-hero,.st-page>.hw-sec{padding-inline:14px}' +
+    '.st-page>.hw-hero[data-layout="overlay"]{margin:10px}' +
+    '.st-variants{display:flex;flex-wrap:wrap;align-items:start;gap:10px}' +
+    '.st-variant{display:grid;gap:4px}' +
+    '.st-variant[data-chosen] .st-page{outline:3px solid var(--color-focus-ring);outline-offset:2px}' +
+    '.st-kind{display:grid;gap:6px;padding-block-end:10px;border-block-end:1px solid var(--color-border)}' +
+    '.st-page .hw-exit{position:relative;min-block-size:100%}' +
     '@media (prefers-reduced-motion: reduce){.st-stage *{transition:none!important;animation:none!important}}';
 
   function recipeCss(element, id) {
@@ -269,6 +464,13 @@
         return btn && H.preview ? H.preview.fromRecipe(btn.recipe, { label: label }) : el('button');
       },
       input: H.preview ? H.preview.input : null,
+      colors: identity.tokens.color[previewMode()],
+      contrastLevel: (identity.project && identity.project.contrast) || 'AA',
+      money: function (n) {
+        return H.locale
+          ? H.locale.moneyNode(document, n, L, numerals, ext.currency || 'symbol')
+          : el('span', null, String(n));
+      },
       num: function (n, opts) {
         try {
           return new Intl.NumberFormat(L === 'ar' ? 'ar-u-nu-' + numerals : 'en-u-nu-latn', opts).format(n);
@@ -508,10 +710,205 @@
     box.appendChild(p);
   }
 
+  /* ---------- the first screen and the ready sections (part B) ---------- */
+
+  // A template's own parts (tokens.hero or tokens.sections).
+  function partsOfTpl(element, tpl) {
+    var g = (tpl && tpl.tokens && tpl.tokens[GROUP[element]]) || {};
+    var out = {};
+    Object.keys(g).forEach(function (k) {
+      out[k] = g[k].$value;
+    });
+    return out;
+  }
+
+  // The kit's sample content (scenes/blocks.js, TEXT.*.sample) as the hero and the blocks take it.
+  function sampleOf(K) {
+    return (H.web.blocksText[K.lang] || H.web.blocksText.ar).sample;
+  }
+  function heroContent(K, parts) {
+    var S = sampleOf(K).hero;
+    return {
+      parts: parts,
+      kicker: S.kicker,
+      title: S.title,
+      lead: S.lead,
+      points: S.points,
+      actions: [K.button(S.primary), K.el('button', 'st-link', S.secondary)],
+      media: null,
+      trust: { logos: S.logos, rating: { value: S.rating[0], count: S.rating[1] } }
+    };
+  }
+  function blockContent(K, kind) {
+    var S = sampleOf(K);
+    var c = { title: S.title[kind] };
+    if (kind === 'features')
+      c.items = S.features.map(function (f, i) {
+        return { title: f[0], text: f[1], icon: ['check', 'clock', 'user'][i] };
+      });
+    else if (kind === 'testimonials')
+      c.items = S.testimonials.map(function (x) {
+        return { quote: x[0], name: x[1], role: x[2] };
+      });
+    else if (kind === 'faq') c.items = S.faq;
+    else if (kind === 'pricing')
+      c.plans = S.plans.map(function (p, i) {
+        return {
+          name: p[0],
+          text: p[1],
+          monthly: p[2],
+          yearly: p[3],
+          features: p[4],
+          featured: i === 1,
+          key: S.planKey
+        };
+      });
+    else if (kind === 'stats')
+      c.items = S.stats.map(function (x) {
+        return { value: x[0], label: x[1] };
+      });
+    else if (kind === 'logos') c.items = S.logos;
+    else if (kind === 'cta') {
+      c.lead = S.cta[0];
+      c.actions = [K.button(S.cta[1])];
+    } else if (kind === 'team')
+      c.items = S.team.map(function (x) {
+        return { name: x[0], role: x[1] };
+      });
+    else if (kind === 'gallery')
+      c.items = S.gallery.map(function (x) {
+        return { title: x, tag: S.galleryTag };
+      });
+    else if (kind === 'contact')
+      c.details = {
+        phone: '0112345678',
+        email: 'hello@example.com',
+        address: S.contact.address,
+        hours: S.contact.hours
+      };
+    else if (kind === 'compare') {
+      c.columns = S.compareColumns;
+      c.rows = S.compare;
+    } else if (kind === 'guarantee') {
+      c.days = S.guarantee[0];
+      c.title = S.guarantee[1];
+      c.text = S.guarantee[2];
+    }
+    return c;
+  }
+
+  function drawHeroCard(host, identity) {
+    var tpl = H.library.find('hero', host.getAttribute('data-site-template'));
+    var box = stage(host, identity);
+    box.classList.add('st-stage-card');
+    if (!tpl || !H.web || !H.web.hero) return;
+    var K = kit(identity, H.preview.siteOf(identity));
+    var p = page(K, 'card');
+    p.className += ' st-clip';
+    p.appendChild(H.web.hero(K, heroContent(K, partsOfTpl('hero', tpl))));
+    box.appendChild(p);
+  }
+
+  function drawHero(panel, identity, t) {
+    Array.prototype.forEach.call(panel.querySelectorAll('[data-site-template]'), function (host) {
+      drawHeroCard(host, identity);
+    });
+    var site = H.preview.siteOf(identity);
+    var older = panel.querySelector('[data-site-older]');
+    if (older) older.hidden = site.hero.present;
+    HERO_ROWS.forEach(function (row) {
+      Array.prototype.forEach.call(panel.querySelectorAll('[data-hero-' + row.id + ']'), function (b) {
+        H.choice.mark(b, b.getAttribute('data-hero-' + row.id) === site.hero[row.id]);
+      });
+    });
+    var host = panel.querySelector('[data-hero-sample]');
+    if (!host || !H.web || !H.web.hero) return;
+    var box = stage(host, identity);
+    var K = kit(identity, site);
+    var wide = page(K, 'wide');
+    wide.setAttribute('data-hero-width', 'wide');
+    wide.appendChild(H.web.hero(K, heroContent(K)));
+    box.appendChild(captioned(K, t('gallery.hero.wide'), wide));
+    var phone = page(K, 'phone');
+    phone.className += ' st-auto';
+    phone.setAttribute('data-hero-width', 'phone');
+    phone.appendChild(H.web.hero(K, heroContent(K)));
+    box.appendChild(captioned(K, t('gallery.hero.phone'), phone));
+  }
+
+  // A preset's card: three of its blocks drawn small (features, testimonials, prices).
+  function drawSectionsCard(host, identity) {
+    var tpl = H.library.find('sections', host.getAttribute('data-site-template'));
+    var box = stage(host, identity);
+    box.classList.add('st-stage-card');
+    if (!tpl || !H.web || !H.web.section) return;
+    var parts = partsOfTpl('sections', tpl);
+    var K = kit(identity, H.preview.siteOf(identity));
+    var p = page(K, 'card');
+    p.className += ' st-clip';
+    ['features', 'testimonials', 'pricing'].forEach(function (kind) {
+      var c = blockContent(K, kind);
+      c.variant = parts[kind];
+      p.appendChild(H.web.section(K, kind, c));
+    });
+    box.appendChild(p);
+  }
+
+  function drawSections(panel, identity, t) {
+    Array.prototype.forEach.call(panel.querySelectorAll('[data-site-template]'), function (host) {
+      drawSectionsCard(host, identity);
+    });
+    var site = H.preview.siteOf(identity);
+    var older = panel.querySelector('[data-site-older]');
+    if (older) older.hidden = site.sections.present;
+    SECTION_ROWS.forEach(function (row) {
+      Array.prototype.forEach.call(panel.querySelectorAll('[data-sections-' + row.id + ']'), function (b) {
+        H.choice.mark(b, b.getAttribute('data-sections-' + row.id) === site.sections[row.id]);
+      });
+    });
+    var host = panel.querySelector('[data-sections-sample]');
+    if (!host || !H.web || !H.web.section) return;
+    var box = stage(host, identity);
+    var K = kit(identity, site);
+    // Each block's variants, each drawn small; the identity's own is marked.
+    SECTION_ROWS.slice(0, 12).forEach(function (row) {
+      var kind = K.el('div', 'st-kind');
+      kind.setAttribute('data-sections-kind', row.id);
+      kind.appendChild(K.el('p', 'st-cap', t(row.key)));
+      var list = K.el('div', 'st-variants');
+      row.items.forEach(function (item) {
+        var c = blockContent(K, row.id);
+        c.variant = item.id;
+        var p = page(K, 'mini');
+        p.appendChild(H.web.section(K, row.id, c));
+        var v = captioned(K, t(item.key), p);
+        v.className = 'st-variant';
+        v.setAttribute('data-variant-sample', item.id);
+        if (site.sections[row.id] === item.id) v.setAttribute('data-chosen', '');
+        list.appendChild(v);
+      });
+      kind.appendChild(list);
+      box.appendChild(kind);
+    });
+    // The exit offer, drawn open, when the identity has it.
+    if (site.sections.exitOffer === 'once') {
+      var ph = page(K, 'phone');
+      ph.setAttribute('data-exit-sample', '');
+      H.web.exitOffer(K, { into: ph, force: true });
+      box.appendChild(captioned(K, t('gallery.sections.exitOffer.label'), ph));
+    }
+  }
+
   /* ---------- the parts ---------- */
 
   var shown = {};
-  var DRAW = { header: drawHeader, footer: drawFooter, 'site-extras': drawExtras };
+  var DRAW = {
+    header: drawHeader,
+    footer: drawFooter,
+    'site-extras': drawExtras,
+    hero: drawHero,
+    sections: drawSections
+  };
   document.addEventListener('hawiya:preview', function () {
     if (!H.state) return;
     Object.keys(shown).forEach(function (e) {
@@ -634,4 +1031,29 @@
       drawExtras(panel, ctx.identity, ctx.t);
     }
   };
+
+  function partedPart(element, rowsDef, prefix, sampleAttr) {
+    return {
+      setPart: setPart,
+      sample: recipeSample,
+      // A card sets the template, its adjustments cleared.
+      pick: function (c, tpl) {
+        c.selections[element] = { template: tpl.id };
+      },
+      after: function (ctx) {
+        var box = ctx.el('div', 'c-custom');
+        box.appendChild(olderNote(ctx, NOTES[element].older.key));
+        box.appendChild(rows(ctx, element, rowsDef, prefix));
+        box.appendChild(result(ctx, NOTES[element].sample.key, sampleAttr));
+        box.appendChild(note(ctx, NOTES[element].note.key));
+        return box;
+      },
+      update: function (panel, ctx) {
+        shown[element] = panel;
+        DRAW[element](panel, ctx.identity, ctx.t);
+      }
+    };
+  }
+  H.galleryParts.hero = partedPart('hero', HERO_ROWS, 'hero', 'data-hero-sample');
+  H.galleryParts.sections = partedPart('sections', SECTION_ROWS, 'sections', 'data-sections-sample');
 })();

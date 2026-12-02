@@ -44,7 +44,8 @@
  *   choices, and gains nothing until the user chooses it.
  *   Websites (header and menu, footer, site extras; add-ons batch 5): the same, each on its own: an identity without
  *   extensions.components.header, extensions.components.footer or extensions.site.extras keeps that element out of
- *   its choices, and gains nothing until the user chooses it.
+ *   its choices, and gains nothing until the user chooses it. The first screen and the ready sections (part B): the
+ *   same, for an identity without extensions.site.hero or extensions.site.sections.
  * - Entries in another format version, or damaged, stay in the list exactly as they were and cannot be opened.
  * - A list or draft that cannot be read at all is copied to a backup key before anything new is written there.
  */
@@ -131,10 +132,12 @@
   }
 
   // The website elements and what an identity that chose them carries (add-ons batch 5).
-  var SITE = ['header', 'footer', 'site-extras'];
+  var SITE = ['header', 'footer', 'site-extras', 'hero', 'sections'];
+  // The parts each website element that is a setting writes in extensions.site.
+  var SITE_PART = { 'site-extras': 'extras', hero: 'hero', sections: 'sections' };
   function olderSite(identity, element) {
     var ext = identity.extensions || {};
-    if (element === 'site-extras') return !(isObj(ext.site) && hasOwn(ext.site, 'extras'));
+    if (SITE_PART[element]) return !(isObj(ext.site) && hasOwn(ext.site, SITE_PART[element]));
     return !(isObj(ext.components) && hasOwn(ext.components, element));
   }
 

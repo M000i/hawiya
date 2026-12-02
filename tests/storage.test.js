@@ -463,7 +463,9 @@ const ADDONS = [
   'kpi',
   'header',
   'footer',
-  'site-extras'
+  'site-extras',
+  'hero',
+  'sections'
 ];
 // The charts elements (add-ons batch 4) and the defaults older data is built with (filled automatically, nothing in
 // its files).
@@ -475,11 +477,14 @@ const CHART_DEFAULTS = {
 };
 // The website elements (add-ons batch 5), the same way; and every element added after the account screens, in
 // element order, with the defaults older data takes.
-const SITE = ['header', 'footer', 'site-extras'];
+// (The first screen and the ready sections, part B, came after them: data from before part A has none of them either.)
+const SITE = ['header', 'footer', 'site-extras', 'hero', 'sections'];
 const SITE_DEFAULTS = {
   header: { template: 'header-classic' },
   footer: { template: 'footer-columns' },
-  'site-extras': { template: 'extras-simple' }
+  'site-extras': { template: 'extras-simple' },
+  hero: { template: 'hero-split' },
+  sections: { template: 'sections-simple' }
 };
 const LATER = [...CHARTS, ...SITE];
 const LATER_DEFAULTS = { ...CHART_DEFAULTS, ...SITE_DEFAULTS };
@@ -1263,6 +1268,104 @@ test('websites: each one chosen is kept, with its parts, through save and open; 
   assert.deepEqual(back.choices.selections.header, {
     template: 'header-pill',
     overrides: { sticky: 'hide-on-scroll' }
+  });
+  assert.deepEqual(identity(back.choices), all);
+});
+
+/* ---------- websites, part B (add-ons batch 5): the first screen and the ready sections ---------- */
+
+// A draft and two saved identities written by the page after part A, before part B (made with the code and library
+// of commit 1ea9cdb): they chose the header, the footer and the site extras, and have no hero nor sections.
+const BEFORE_HERO = require('./fixtures/storage/before-hero.json');
+const heroItems = () => JSON.parse(BEFORE_HERO[KEYS.saved]).items;
+const heroDraft = () => JSON.parse(BEFORE_HERO[KEYS.draft]).identity;
+const PART_B = ['hero', 'sections'];
+const PART_B_DEFAULTS = { hero: { template: 'hero-split' }, sections: { template: 'sections-simple' } };
+
+test('websites part B: the fixture really is from after part A and before part B', () => {
+  const all = [heroDraft(), ...heroItems().map((i) => i.identity)];
+  assert.equal(all.length, 3);
+  for (const id of all) {
+    for (const e of PART_B) {
+      assert.equal(e in id.selections, false, `${id.name} ${e}`);
+      assert.equal(id.autoFilled.includes(e), false, `${id.name} ${e}`);
+    }
+    // Part A is there: the header's parts and the extras.
+    assert.deepEqual(Object.keys(id.extensions.site), ['header', 'extras'], id.name);
+    assert.equal(typeof id.extensions.components.header, 'string', id.name);
+  }
+});
+
+test('websites part B: an old draft and old saved identities reopen unchanged, with no hero nor sections', () => {
+  const store = new FakeStore(BEFORE_HERO);
+  const s = make(store);
+  const d = s.readDraft();
+  assert.equal(d.status, 'ok');
+  const entries = [[d.choices, heroDraft()]];
+  for (const item of heroItems()) {
+    const r = s.open(item.id);
+    assert.equal(r.ok, true, item.id);
+    entries.push([r.choices, item.identity]);
+  }
+  for (const [choices, old] of entries) {
+    for (const e of PART_B) assert.equal(e in choices.selections, false, `${old.name} ${e}`);
+    // Part A's choices stay as they were.
+    for (const e of ['header', 'footer', 'site-extras'])
+      assert.deepEqual(choices.selections[e], old.selections[e], `${old.name} ${e}`);
+    assert.deepEqual(choices.autoFilled, [...old.autoFilled, ...PART_B], old.name);
+    const rebuilt = identity(choices);
+    assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), old.name);
+    assert.equal(JSON.stringify(rebuilt.extensions), JSON.stringify(old.extensions), old.name);
+    assert.deepEqual(Object.keys(rebuilt.extensions.site), ['header', 'extras'], old.name);
+    assert.deepEqual(rebuilt.selections, { ...old.selections, ...PART_B_DEFAULTS }, old.name);
+    const now = bundle.build(rebuilt).files;
+    const before = bundle.build(old).files;
+    for (const f of ['tokens.css', 'theme.css', 'style-guide.html'])
+      assert.equal(now[f], before[f], `${old.name} ${f}`);
+    const lines = (t) => t.split('\n');
+    const added = lines(now['DESIGN.md']).filter((l) => !lines(before['DESIGN.md']).includes(l));
+    assert.deepEqual(
+      added.filter((l) => !l.startsWith('- Filled in automatically')),
+      [],
+      old.name
+    );
+    assert.doesNotMatch(now['DESIGN.md'], /First screen|Ready sections|hw-hero|hw-sec/, old.name);
+  }
+  assert.equal(store.map.get(KEYS.draft), BEFORE_HERO[KEYS.draft]);
+  assert.equal(store.map.get(KEYS.saved), BEFORE_HERO[KEYS.saved]);
+});
+
+test('websites part B: each one chosen is kept with its parts through save and open; the other stays out', () => {
+  const store = new FakeStore(BEFORE_HERO);
+  const s = make(store);
+  const id = heroItems()[0].id;
+  const r = s.open(id);
+  const c = r.choices;
+  c.selections.hero = { template: 'hero-overlay', overrides: { cta: 'two' } };
+  const chosen = identity(c);
+  assert.deepEqual(Object.keys(chosen.extensions.site), ['header', 'extras', 'hero']);
+  assert.deepEqual(chosen.extensions.site.hero, {
+    layout: 'overlay',
+    align: 'start',
+    media: 'shapes',
+    cta: 'two',
+    trust: 'none'
+  });
+  assert.equal(s.save(chosen, id, r.updatedAt, true).ok, true);
+  let back = s.open(id);
+  assert.deepEqual(back.choices.selections.hero, c.selections.hero);
+  assert.equal('sections' in back.choices.selections, false);
+  assert.deepEqual(identity(back.choices), chosen);
+  back.choices.selections.sections = { template: 'sections-bold', overrides: { 'exit-offer': 'none' } };
+  const all = identity(back.choices);
+  assert.deepEqual(Object.keys(all.extensions.site), ['header', 'extras', 'hero', 'sections']);
+  assert.equal(all.extensions.site.sections.exitOffer, 'none');
+  assert.equal(all.extensions.site.sections.compare, 'before-after');
+  assert.equal(s.save(all, id, back.updatedAt, true).ok, true);
+  back = s.open(id);
+  assert.deepEqual(back.choices.selections.sections, {
+    template: 'sections-bold',
+    overrides: { 'exit-offer': 'none' }
   });
   assert.deepEqual(identity(back.choices), all);
 });

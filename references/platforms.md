@@ -28,6 +28,8 @@ Every element in the page suits the web, so a web project gets all of them.
 | Header and menu (links, actions, the phone menu, sticky behavior) | `header` | yes |
 | Footer (columns, newsletter, contact and hours, trust lines) | `footer` | yes |
 | Site extras (WhatsApp key, announcement bar, cookie notice, language key, back to top, phone action bar) | `site-extras` | yes |
+| First screen (the hero's layout, alignment, picture, calls to action and trust line) | `hero` | yes |
+| Ready sections (features, testimonials, questions, prices, numbers, logos, call to action, team, gallery, contact, comparison, guarantee; reveal on scroll, exit offer) | `sections` | yes |
 
 In the session file write `"platform": "web"` and `"elements"` with every name above, in this order.
 

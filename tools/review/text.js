@@ -46,6 +46,9 @@
       footerInfo: 'الترتيب: {layout} · الأقسام: {blocks} (؟ = حين تعطيها الصفحة)',
       extrasInfo:
         'واتساب: {whatsapp} · الإعلان: {announce} · الكوكيز: {cookies} · اللغة: {language} · إلى الأعلى: {toTop} · شريط الجوال: {stickyCta}',
+      heroInfo: 'الترتيب: {layout} · المحاذاة: {align} · الصورة: {media} · الأزرار: {cta} · سطر الثقة: {trust}',
+      sectionsInfo:
+        'المزايا: {features} · الآراء: {testimonials} · الأسئلة: {faq} · الأسعار: {pricing} · الأرقام: {stats} · الشعارات: {logos} · الدعوة: {cta} · الفريق: {team} · المعرض: {gallery} · التواصل: {contact} · المقارنة: {compare} · الضمان: {guarantee} · الظهور: {reveal} · عرض المغادرة: {exitOffer}',
       chartsInfo:
         'الأعمدة: {bars} · الخط: {lines}، {weight} · تحت الخط: {area} · الشبكة: {grid} · القيم: {labels} · الأرقام: {numbers} · التغيّر: {delta} · مباشر: {live}',
       // The number cards sample: a rise and a fall.
@@ -122,7 +125,9 @@
       'element.kpi': 'بطاقات الأرقام',
       'element.header': 'رأس الصفحة والقائمة',
       'element.footer': 'تذييل الصفحة',
-      'element.site-extras': 'إضافات الموقع'
+      'element.site-extras': 'إضافات الموقع',
+      'element.hero': 'الواجهة الأولى',
+      'element.sections': 'الأقسام الجاهزة'
     },
     en: {
       title: 'Hawiya library review',
@@ -165,6 +170,9 @@
       footerInfo: 'Layout: {layout} · Blocks: {blocks} (? = when the page gives it)',
       extrasInfo:
         'WhatsApp: {whatsapp} · Announcement: {announce} · Cookies: {cookies} · Language: {language} · To top: {toTop} · Phone bar: {stickyCta}',
+      heroInfo: 'Layout: {layout} · Alignment: {align} · Picture: {media} · Keys: {cta} · Trust line: {trust}',
+      sectionsInfo:
+        'Features: {features} · Testimonials: {testimonials} · Questions: {faq} · Prices: {pricing} · Numbers: {stats} · Logos: {logos} · Call to action: {cta} · Team: {team} · Gallery: {gallery} · Contact: {contact} · Comparison: {compare} · Guarantee: {guarantee} · Reveal: {reveal} · Exit offer: {exitOffer}',
       chartsInfo:
         'Bars: {bars} · Line: {lines}, {weight} · Under the line: {area} · Grid: {grid} · Values: {labels} · Numbers: {numbers} · Change: {delta} · Live: {live}',
       'kpi.label': 'Revenue',
@@ -240,7 +248,9 @@
       'element.kpi': 'Number cards',
       'element.header': 'Header and menu',
       'element.footer': 'Footer',
-      'element.site-extras': 'Site extras'
+      'element.site-extras': 'Site extras',
+      'element.hero': 'First screen',
+      'element.sections': 'Ready sections'
     }
   };
 })();

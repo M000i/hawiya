@@ -43,6 +43,8 @@
     "kpi": "kpi-outline",
     "header": "header-underline",
     "footer": "footer-brand",
-    "site-extras": "extras-campaign"
+    "site-extras": "extras-campaign",
+    "hero": "hero-type",
+    "sections": "sections-bold"
   }
 }

@@ -41,6 +41,8 @@
     "kpi": "kpi-edge",
     "header": "header-centered",
     "footer": "footer-contact",
-    "site-extras": "extras-company"
+    "site-extras": "extras-company",
+    "hero": "hero-centered",
+    "sections": "sections-elegant"
   }
 }

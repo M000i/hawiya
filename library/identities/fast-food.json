@@ -43,6 +43,8 @@
     "kpi": "kpi-icon",
     "header": "header-pill",
     "footer": "footer-trust",
-    "site-extras": "extras-saudi-store"
+    "site-extras": "extras-saudi-store",
+    "hero": "hero-product",
+    "sections": "sections-bold"
   }
 }

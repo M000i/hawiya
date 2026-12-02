@@ -88,8 +88,14 @@
  *                     --chart-grid-x (category grid lines, only for the full grid). Direct labels: ctx.chart.style.labels
  *   ctx.site          the identity's website parts (add-ons batch 5): { header: { template, sticky, mobileMenu,
  *                     collapse, search }, footer: { template, layout, blocks: [{ name, optional }] }, extras: { whatsapp,
- *                     announce, cookies, language, toTop, stickyCta } } (its own, or for an identity made before the
- *                     elements the ones its templates would give)
+ *                     announce, cookies, language, toTop, stickyCta }, hero: { layout, align, media, cta, trust },
+ *                     sections: { features, testimonials, faq, pricing, stats, logos, cta, team, gallery, contact,
+ *                     compare, guarantee, reveal, exitOffer } } (its own, or for an identity made before the elements
+ *                     the ones its templates would give)
+ *   ctx.hero(c), ctx.section(kind, c), ctx.sectionNav(items, o), ctx.exitOffer(o)
+ *                     the website kit's part B (scenes/blocks.js): the first screen and the twelve ready sections in the
+ *                     identity's looks, the sticky in-page nav and the exit offer
+ *   ctx.colors        the identity's colors in the scene's mode (tokens.color.light / .dark); ctx.contrastLevel AA | AAA
  *   ctx.header(o), ctx.footer(o), ctx.whatsapp(o), ctx.announce(items, o), ctx.cookies(o), ctx.langSwitch(o),
  *   ctx.toTop(o), ctx.stickyCta(label, o)
  *                     the website kit (scenes/web.js): the header and menu and the footer in the identity's recipes
@@ -630,7 +636,8 @@
   }
   /* The identity's website parts: its own (extensions.site, extensions.components.header / .footer), or for an
      identity made before the elements the ones its templates would give, as the galleries show them.
-     → { header: {...}, footer: {...}, extras: {...} }, each with present: whether the identity's files carry it. */
+     → { header: {...}, footer: {...}, extras: {...}, hero: {...}, sections: {...} }, each with present: whether the
+     identity's files carry it. */
   function siteOf(id) {
     var own = (id.extensions && id.extensions.site) || {};
     var comp = (id.extensions && id.extensions.components) || {};
@@ -655,7 +662,12 @@
       JSON.stringify(own.extras || partsFrom(id, 'site-extras', siteTemplate(id, 'site-extras')))
     );
     extras.present = !!own.extras;
-    return { header: header, footer: footer, extras: extras };
+    // The first screen and the ready sections (part B), the same way.
+    var hero = JSON.parse(JSON.stringify(own.hero || partsFrom(id, 'hero', siteTemplate(id, 'hero'))));
+    hero.present = !!own.hero;
+    var sections = JSON.parse(JSON.stringify(own.sections || partsFrom(id, 'sections', siteTemplate(id, 'sections'))));
+    sections.present = !!own.sections;
+    return { header: header, footer: footer, extras: extras, hero: hero, sections: sections };
   }
 
   /* Scene sizes picked from the type scale around the base size (the names vary with the number of steps). */
@@ -843,6 +855,10 @@
         return linePath(points, chart.style.lines, digits);
       },
       site: site,
+      // The identity's colors in the scene's mode and its contrast level (a band in the primary color takes them, and
+      // a picture behind text is veiled as much as they need).
+      colors: identity.tokens.color[M],
+      contrastLevel: (identity.project && identity.project.contrast) || 'AA',
       icons: identity.extensions.icons,
       // An icon without the identity's container (a key that frames it itself: the menu key, the close key).
       glyph: function (meaning) {
@@ -920,6 +936,19 @@
     };
     ctx.stickyCta = function (label, o) {
       return H.web ? H.web.stickyCta(ctx, label, o) : null;
+    };
+    // Part B (scenes/blocks.js): the first screen, the ready sections, the in-page nav and the exit offer.
+    ctx.hero = function (c) {
+      return H.web && H.web.hero ? H.web.hero(ctx, c) : null;
+    };
+    ctx.section = function (kind, c) {
+      return H.web && H.web.section ? H.web.section(ctx, kind, c) : null;
+    };
+    ctx.sectionNav = function (items, o) {
+      return H.web && H.web.sectionNav ? H.web.sectionNav(ctx, items, o) : null;
+    };
+    ctx.exitOffer = function (o) {
+      return H.web && H.web.exitOffer ? H.web.exitOffer(ctx, o) : null;
     };
     // The device frames (scenes/devices.js): an iPhone, a computer's desktop and window, a browser.
     ['phone', 'mac', 'macWindow', 'browser'].forEach(function (name) {

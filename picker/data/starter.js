@@ -23926,5 +23926,851 @@
         "reviewedAt": "2026-12-01"
       }
     }
+  ],
+  "hero": [
+    {
+      "id": "hero-split",
+      "element": "hero",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0646\u0635 \u0648\u0635\u0648\u0631\u0629 \u062c\u0646\u0628\u064b\u0627 \u0625\u0644\u0649 \u062c\u0646\u0628",
+        "en": "Split text and picture"
+      },
+      "tags": [
+        "corporate",
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.4
+      },
+      "tokens": {
+        "hero": {
+          "layout": {
+            "$value": "split"
+          },
+          "align": {
+            "$value": "start"
+          },
+          "media": {
+            "$value": "shot"
+          },
+          "cta": {
+            "$value": "two"
+          },
+          "trust": {
+            "$value": "rating"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "hero-centered",
+      "element": "hero",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0641\u064a \u0627\u0644\u0648\u0633\u0637",
+        "en": "Centered"
+      },
+      "tags": [
+        "minimal",
+        "soft"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.6,
+        "density": 0.4,
+        "intensity": 0.3
+      },
+      "tokens": {
+        "hero": {
+          "layout": {
+            "$value": "centered"
+          },
+          "align": {
+            "$value": "center"
+          },
+          "media": {
+            "$value": "shot"
+          },
+          "cta": {
+            "$value": "two"
+          },
+          "trust": {
+            "$value": "logos"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "hero-overlay",
+      "element": "hero",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0635\u0648\u0631\u0629 \u062e\u0644\u0641 \u0627\u0644\u0646\u0635",
+        "en": "Picture behind the text"
+      },
+      "tags": [
+        "vivid",
+        "luxury"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.4,
+        "density": 0.4,
+        "intensity": 0.8
+      },
+      "tokens": {
+        "hero": {
+          "layout": {
+            "$value": "overlay"
+          },
+          "align": {
+            "$value": "start"
+          },
+          "media": {
+            "$value": "shapes"
+          },
+          "cta": {
+            "$value": "one"
+          },
+          "trust": {
+            "$value": "none"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "hero-product",
+      "element": "hero",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0635\u0648\u0631\u0629 \u0627\u0644\u0645\u0646\u062a\u062c",
+        "en": "Product shot"
+      },
+      "tags": [
+        "luxury",
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.6,
+        "density": 0.3,
+        "intensity": 0.6
+      },
+      "tokens": {
+        "hero": {
+          "layout": {
+            "$value": "product"
+          },
+          "align": {
+            "$value": "start"
+          },
+          "media": {
+            "$value": "shot"
+          },
+          "cta": {
+            "$value": "one"
+          },
+          "trust": {
+            "$value": "rating"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "hero-form",
+      "element": "hero",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0646\u0645\u0648\u0630\u062c \u0641\u064a \u0627\u0644\u0648\u0627\u062c\u0647\u0629",
+        "en": "Form in the first screen"
+      },
+      "tags": [
+        "corporate",
+        "data-dense"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.7,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "hero": {
+          "layout": {
+            "$value": "form"
+          },
+          "align": {
+            "$value": "start"
+          },
+          "media": {
+            "$value": "shapes"
+          },
+          "cta": {
+            "$value": "one"
+          },
+          "trust": {
+            "$value": "logos"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "hero-type",
+      "element": "hero",
+      "kind": "setting",
+      "name": {
+        "ar": "\u062e\u0637 \u0643\u0628\u064a\u0631 \u0641\u0642\u0637",
+        "en": "Big type only"
+      },
+      "tags": [
+        "editorial",
+        "brutalist"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.2,
+        "density": 0.3,
+        "intensity": 0.7
+      },
+      "tokens": {
+        "hero": {
+          "layout": {
+            "$value": "type"
+          },
+          "align": {
+            "$value": "center"
+          },
+          "media": {
+            "$value": "none"
+          },
+          "cta": {
+            "$value": "two"
+          },
+          "trust": {
+            "$value": "none"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "hero-video",
+      "element": "hero",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0641\u064a\u062f\u064a\u0648",
+        "en": "Video"
+      },
+      "tags": [
+        "playful",
+        "vivid"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.7,
+        "density": 0.5,
+        "intensity": 0.8
+      },
+      "tokens": {
+        "hero": {
+          "layout": {
+            "$value": "video"
+          },
+          "align": {
+            "$value": "center"
+          },
+          "media": {
+            "$value": "shot"
+          },
+          "cta": {
+            "$value": "two"
+          },
+          "trust": {
+            "$value": "rating"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    }
+  ],
+  "sections": [
+    {
+      "id": "sections-simple",
+      "element": "sections",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0628\u0633\u064a\u0637",
+        "en": "Simple"
+      },
+      "tags": [
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.3
+      },
+      "tokens": {
+        "sections": {
+          "features": {
+            "$value": "grid"
+          },
+          "testimonials": {
+            "$value": "quote"
+          },
+          "faq": {
+            "$value": "accordion"
+          },
+          "pricing": {
+            "$value": "toggle"
+          },
+          "stats": {
+            "$value": "counters"
+          },
+          "logos": {
+            "$value": "strip"
+          },
+          "cta": {
+            "$value": "card"
+          },
+          "team": {
+            "$value": "grid"
+          },
+          "gallery": {
+            "$value": "grid"
+          },
+          "contact": {
+            "$value": "form"
+          },
+          "compare": {
+            "$value": "table"
+          },
+          "guarantee": {
+            "$value": "badge"
+          },
+          "reveal": {
+            "$value": "fade"
+          },
+          "exitOffer": {
+            "$value": "none"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "sections-elegant",
+      "element": "sections",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0623\u0646\u064a\u0642",
+        "en": "Elegant"
+      },
+      "tags": [
+        "luxury",
+        "editorial"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.4,
+        "density": 0.3,
+        "intensity": 0.4
+      },
+      "tokens": {
+        "sections": {
+          "features": {
+            "$value": "alternating"
+          },
+          "testimonials": {
+            "$value": "quote"
+          },
+          "faq": {
+            "$value": "two-column"
+          },
+          "pricing": {
+            "$value": "cards"
+          },
+          "stats": {
+            "$value": "inline"
+          },
+          "logos": {
+            "$value": "strip"
+          },
+          "cta": {
+            "$value": "card"
+          },
+          "team": {
+            "$value": "list"
+          },
+          "gallery": {
+            "$value": "masonry"
+          },
+          "contact": {
+            "$value": "split"
+          },
+          "compare": {
+            "$value": "table"
+          },
+          "guarantee": {
+            "$value": "banner"
+          },
+          "reveal": {
+            "$value": "fade"
+          },
+          "exitOffer": {
+            "$value": "none"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "sections-bold",
+      "element": "sections",
+      "kind": "setting",
+      "name": {
+        "ar": "\u062c\u0631\u064a\u0621",
+        "en": "Bold"
+      },
+      "tags": [
+        "vivid",
+        "playful"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.7,
+        "density": 0.6,
+        "intensity": 0.9
+      },
+      "tokens": {
+        "sections": {
+          "features": {
+            "$value": "grid"
+          },
+          "testimonials": {
+            "$value": "video"
+          },
+          "faq": {
+            "$value": "accordion"
+          },
+          "pricing": {
+            "$value": "toggle"
+          },
+          "stats": {
+            "$value": "counters"
+          },
+          "logos": {
+            "$value": "marquee"
+          },
+          "cta": {
+            "$value": "band"
+          },
+          "team": {
+            "$value": "grid"
+          },
+          "gallery": {
+            "$value": "masonry"
+          },
+          "contact": {
+            "$value": "form"
+          },
+          "compare": {
+            "$value": "before-after"
+          },
+          "guarantee": {
+            "$value": "banner"
+          },
+          "reveal": {
+            "$value": "rise"
+          },
+          "exitOffer": {
+            "$value": "once"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "sections-technical",
+      "element": "sections",
+      "kind": "setting",
+      "name": {
+        "ar": "\u062a\u0642\u0646\u064a",
+        "en": "Technical"
+      },
+      "tags": [
+        "technical",
+        "data-dense"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.3,
+        "density": 0.8,
+        "intensity": 0.4
+      },
+      "tokens": {
+        "sections": {
+          "features": {
+            "$value": "list"
+          },
+          "testimonials": {
+            "$value": "cards"
+          },
+          "faq": {
+            "$value": "two-column"
+          },
+          "pricing": {
+            "$value": "table"
+          },
+          "stats": {
+            "$value": "inline"
+          },
+          "logos": {
+            "$value": "strip"
+          },
+          "cta": {
+            "$value": "band"
+          },
+          "team": {
+            "$value": "list"
+          },
+          "gallery": {
+            "$value": "grid"
+          },
+          "contact": {
+            "$value": "split"
+          },
+          "compare": {
+            "$value": "table"
+          },
+          "guarantee": {
+            "$value": "badge"
+          },
+          "reveal": {
+            "$value": "none"
+          },
+          "exitOffer": {
+            "$value": "none"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "sections-warm",
+      "element": "sections",
+      "kind": "setting",
+      "name": {
+        "ar": "\u062f\u0627\u0641\u0626",
+        "en": "Warm"
+      },
+      "tags": [
+        "soft",
+        "playful"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.8,
+        "density": 0.5,
+        "intensity": 0.6
+      },
+      "tokens": {
+        "sections": {
+          "features": {
+            "$value": "alternating"
+          },
+          "testimonials": {
+            "$value": "cards"
+          },
+          "faq": {
+            "$value": "accordion"
+          },
+          "pricing": {
+            "$value": "cards"
+          },
+          "stats": {
+            "$value": "counters"
+          },
+          "logos": {
+            "$value": "marquee"
+          },
+          "cta": {
+            "$value": "card"
+          },
+          "team": {
+            "$value": "grid"
+          },
+          "gallery": {
+            "$value": "masonry"
+          },
+          "contact": {
+            "$value": "split"
+          },
+          "compare": {
+            "$value": "before-after"
+          },
+          "guarantee": {
+            "$value": "badge"
+          },
+          "reveal": {
+            "$value": "rise"
+          },
+          "exitOffer": {
+            "$value": "none"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    }
   ]
 });

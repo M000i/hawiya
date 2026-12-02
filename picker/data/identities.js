@@ -57,7 +57,9 @@
       "kpi": "kpi-split",
       "header": "header-transparent",
       "footer": "footer-dark",
-      "site-extras": "extras-campaign"
+      "site-extras": "extras-campaign",
+      "hero": "hero-video",
+      "sections": "sections-bold"
     }
   },
   {
@@ -105,7 +107,9 @@
       "kpi": "kpi-plain",
       "header": "header-centered",
       "footer": "footer-brand",
-      "site-extras": "extras-company"
+      "site-extras": "extras-company",
+      "hero": "hero-centered",
+      "sections": "sections-elegant"
     }
   },
   {
@@ -154,7 +158,9 @@
       "kpi": "kpi-plain",
       "header": "header-centered",
       "footer": "footer-contact",
-      "site-extras": "extras-company"
+      "site-extras": "extras-company",
+      "hero": "hero-overlay",
+      "sections": "sections-elegant"
     }
   },
   {
@@ -200,7 +206,9 @@
       "kpi": "kpi-plain",
       "header": "header-minimal",
       "footer": "footer-brand",
-      "site-extras": "extras-campaign"
+      "site-extras": "extras-campaign",
+      "hero": "hero-type",
+      "sections": "sections-bold"
     }
   },
   {
@@ -248,7 +256,9 @@
       "kpi": "kpi-icon",
       "header": "header-pill",
       "footer": "footer-columns",
-      "site-extras": "extras-company"
+      "site-extras": "extras-company",
+      "hero": "hero-centered",
+      "sections": "sections-warm"
     }
   },
   {
@@ -296,7 +306,9 @@
       "kpi": "kpi-outline",
       "header": "header-underline",
       "footer": "footer-brand",
-      "site-extras": "extras-campaign"
+      "site-extras": "extras-campaign",
+      "hero": "hero-type",
+      "sections": "sections-bold"
     }
   },
   {
@@ -343,7 +355,9 @@
       "kpi": "kpi-row",
       "header": "header-search",
       "footer": "footer-trust",
-      "site-extras": "extras-saudi-store"
+      "site-extras": "extras-saudi-store",
+      "hero": "hero-split",
+      "sections": "sections-technical"
     }
   },
   {
@@ -393,7 +407,9 @@
       "kpi": "kpi-edge",
       "header": "header-classic",
       "footer": "footer-columns",
-      "site-extras": "extras-simple"
+      "site-extras": "extras-simple",
+      "hero": "hero-split",
+      "sections": "sections-simple"
     }
   },
   {
@@ -440,7 +456,9 @@
       "kpi": "kpi-icon",
       "header": "header-pill",
       "footer": "footer-brand",
-      "site-extras": "extras-campaign"
+      "site-extras": "extras-campaign",
+      "hero": "hero-video",
+      "sections": "sections-bold"
     }
   },
   {
@@ -490,7 +508,9 @@
       "kpi": "kpi-plain",
       "header": "header-centered",
       "footer": "footer-newsletter",
-      "site-extras": "extras-simple"
+      "site-extras": "extras-simple",
+      "hero": "hero-type",
+      "sections": "sections-elegant"
     }
   },
   {
@@ -537,7 +557,9 @@
       "kpi": "kpi-plain",
       "header": "header-underline",
       "footer": "footer-contact",
-      "site-extras": "extras-company"
+      "site-extras": "extras-company",
+      "hero": "hero-centered",
+      "sections": "sections-elegant"
     }
   },
   {
@@ -585,7 +607,9 @@
       "kpi": "kpi-soft",
       "header": "header-floating",
       "footer": "footer-contact",
-      "site-extras": "extras-company"
+      "site-extras": "extras-company",
+      "hero": "hero-form",
+      "sections": "sections-warm"
     }
   },
   {
@@ -633,7 +657,9 @@
       "kpi": "kpi-plain",
       "header": "header-search",
       "footer": "footer-trust",
-      "site-extras": "extras-saudi-store"
+      "site-extras": "extras-saudi-store",
+      "hero": "hero-product",
+      "sections": "sections-simple"
     }
   },
   {
@@ -681,7 +707,9 @@
       "kpi": "kpi-plain",
       "header": "header-centered",
       "footer": "footer-contact",
-      "site-extras": "extras-company"
+      "site-extras": "extras-company",
+      "hero": "hero-overlay",
+      "sections": "sections-warm"
     }
   },
   {
@@ -727,7 +755,9 @@
       "kpi": "kpi-big",
       "header": "header-underline",
       "footer": "footer-newsletter",
-      "site-extras": "extras-simple"
+      "site-extras": "extras-simple",
+      "hero": "hero-type",
+      "sections": "sections-technical"
     }
   },
   {
@@ -774,7 +804,9 @@
       "kpi": "kpi-row",
       "header": "header-classic",
       "footer": "footer-dark",
-      "site-extras": "extras-simple"
+      "site-extras": "extras-simple",
+      "hero": "hero-form",
+      "sections": "sections-technical"
     }
   },
   {
@@ -821,7 +853,9 @@
       "kpi": "kpi-plain",
       "header": "header-transparent",
       "footer": "footer-contact",
-      "site-extras": "extras-company"
+      "site-extras": "extras-company",
+      "hero": "hero-overlay",
+      "sections": "sections-elegant"
     }
   },
   {
@@ -869,7 +903,9 @@
       "kpi": "kpi-outline",
       "header": "header-minimal",
       "footer": "footer-line",
-      "site-extras": "extras-simple"
+      "site-extras": "extras-simple",
+      "hero": "hero-form",
+      "sections": "sections-technical"
     }
   },
   {
@@ -918,7 +954,9 @@
       "kpi": "kpi-plain",
       "header": "header-floating",
       "footer": "footer-newsletter",
-      "site-extras": "extras-company"
+      "site-extras": "extras-company",
+      "hero": "hero-split",
+      "sections": "sections-warm"
     }
   },
   {
@@ -966,7 +1004,9 @@
       "kpi": "kpi-big",
       "header": "header-underline",
       "footer": "footer-newsletter",
-      "site-extras": "extras-simple"
+      "site-extras": "extras-simple",
+      "hero": "hero-type",
+      "sections": "sections-elegant"
     }
   },
   {
@@ -1014,7 +1054,9 @@
       "kpi": "kpi-icon",
       "header": "header-pill",
       "footer": "footer-trust",
-      "site-extras": "extras-saudi-store"
+      "site-extras": "extras-saudi-store",
+      "hero": "hero-product",
+      "sections": "sections-bold"
     }
   },
   {
@@ -1062,7 +1104,9 @@
       "kpi": "kpi-split",
       "header": "header-floating",
       "footer": "footer-trust",
-      "site-extras": "extras-company"
+      "site-extras": "extras-company",
+      "hero": "hero-form",
+      "sections": "sections-technical"
     }
   },
   {
@@ -1110,7 +1154,9 @@
       "kpi": "kpi-plain",
       "header": "header-search",
       "footer": "footer-trust",
-      "site-extras": "extras-saudi-store"
+      "site-extras": "extras-saudi-store",
+      "hero": "hero-split",
+      "sections": "sections-simple"
     }
   },
   {
@@ -1157,7 +1203,9 @@
       "kpi": "kpi-icon",
       "header": "header-pill",
       "footer": "footer-columns",
-      "site-extras": "extras-company"
+      "site-extras": "extras-company",
+      "hero": "hero-video",
+      "sections": "sections-warm"
     }
   },
   {
@@ -1206,7 +1254,9 @@
       "kpi": "kpi-edge",
       "header": "header-classic",
       "footer": "footer-contact",
-      "site-extras": "extras-company"
+      "site-extras": "extras-company",
+      "hero": "hero-split",
+      "sections": "sections-simple"
     }
   },
   {
@@ -1254,7 +1304,9 @@
       "kpi": "kpi-plain",
       "header": "header-floating",
       "footer": "footer-newsletter",
-      "site-extras": "extras-company"
+      "site-extras": "extras-company",
+      "hero": "hero-centered",
+      "sections": "sections-warm"
     }
   },
   {
@@ -1302,7 +1354,9 @@
       "kpi": "kpi-edge",
       "header": "header-underline",
       "footer": "footer-trust",
-      "site-extras": "extras-company"
+      "site-extras": "extras-company",
+      "hero": "hero-split",
+      "sections": "sections-elegant"
     }
   },
   {
@@ -1349,7 +1403,9 @@
       "kpi": "kpi-big",
       "header": "header-minimal",
       "footer": "footer-newsletter",
-      "site-extras": "extras-simple"
+      "site-extras": "extras-simple",
+      "hero": "hero-type",
+      "sections": "sections-elegant"
     }
   },
   {
@@ -1395,7 +1451,9 @@
       "kpi": "kpi-edge",
       "header": "header-centered",
       "footer": "footer-contact",
-      "site-extras": "extras-company"
+      "site-extras": "extras-company",
+      "hero": "hero-centered",
+      "sections": "sections-elegant"
     }
   },
   {
@@ -1444,7 +1502,9 @@
       "kpi": "kpi-big",
       "header": "header-transparent",
       "footer": "footer-dark",
-      "site-extras": "extras-simple"
+      "site-extras": "extras-simple",
+      "hero": "hero-product",
+      "sections": "sections-elegant"
     }
   },
   {
@@ -1491,7 +1551,9 @@
       "kpi": "kpi-edge",
       "header": "header-classic",
       "footer": "footer-contact",
-      "site-extras": "extras-company"
+      "site-extras": "extras-company",
+      "hero": "hero-split",
+      "sections": "sections-simple"
     }
   },
   {
@@ -1539,7 +1601,9 @@
       "kpi": "kpi-big",
       "header": "header-minimal",
       "footer": "footer-line",
-      "site-extras": "extras-simple"
+      "site-extras": "extras-simple",
+      "hero": "hero-type",
+      "sections": "sections-elegant"
     }
   },
   {
@@ -1587,7 +1651,9 @@
       "kpi": "kpi-edge",
       "header": "header-search",
       "footer": "footer-contact",
-      "site-extras": "extras-company"
+      "site-extras": "extras-company",
+      "hero": "hero-form",
+      "sections": "sections-simple"
     }
   },
   {
@@ -1634,7 +1700,9 @@
       "kpi": "kpi-plain",
       "header": "header-transparent",
       "footer": "footer-dark",
-      "site-extras": "extras-company"
+      "site-extras": "extras-company",
+      "hero": "hero-overlay",
+      "sections": "sections-elegant"
     }
   },
   {
@@ -1681,7 +1749,9 @@
       "kpi": "kpi-soft",
       "header": "header-pill",
       "footer": "footer-newsletter",
-      "site-extras": "extras-saudi-store"
+      "site-extras": "extras-saudi-store",
+      "hero": "hero-product",
+      "sections": "sections-warm"
     }
   },
   {
@@ -1730,7 +1800,9 @@
       "kpi": "kpi-icon",
       "header": "header-pill",
       "footer": "footer-brand",
-      "site-extras": "extras-campaign"
+      "site-extras": "extras-campaign",
+      "hero": "hero-video",
+      "sections": "sections-bold"
     }
   },
   {
@@ -1778,7 +1850,9 @@
       "kpi": "kpi-plain",
       "header": "header-transparent",
       "footer": "footer-dark",
-      "site-extras": "extras-campaign"
+      "site-extras": "extras-campaign",
+      "hero": "hero-video",
+      "sections": "sections-bold"
     }
   },
   {
@@ -1825,7 +1899,9 @@
       "kpi": "kpi-soft",
       "header": "header-centered",
       "footer": "footer-newsletter",
-      "site-extras": "extras-saudi-store"
+      "site-extras": "extras-saudi-store",
+      "hero": "hero-product",
+      "sections": "sections-elegant"
     }
   },
   {
@@ -1873,7 +1949,9 @@
       "kpi": "kpi-split",
       "header": "header-floating",
       "footer": "footer-columns",
-      "site-extras": "extras-campaign"
+      "site-extras": "extras-campaign",
+      "hero": "hero-video",
+      "sections": "sections-simple"
     }
   },
   {
@@ -1923,7 +2001,9 @@
       "kpi": "kpi-outline",
       "header": "header-classic",
       "footer": "footer-line",
-      "site-extras": "extras-simple"
+      "site-extras": "extras-simple",
+      "hero": "hero-centered",
+      "sections": "sections-simple"
     }
   },
   {
@@ -1971,7 +2051,9 @@
       "kpi": "kpi-row",
       "header": "header-classic",
       "footer": "footer-trust",
-      "site-extras": "extras-simple"
+      "site-extras": "extras-simple",
+      "hero": "hero-split",
+      "sections": "sections-technical"
     }
   },
   {
@@ -2019,7 +2101,9 @@
       "kpi": "kpi-plain",
       "header": "header-classic",
       "footer": "footer-contact",
-      "site-extras": "extras-company"
+      "site-extras": "extras-company",
+      "hero": "hero-overlay",
+      "sections": "sections-simple"
     }
   },
   {
@@ -2069,7 +2153,9 @@
       "kpi": "kpi-soft",
       "header": "header-floating",
       "footer": "footer-newsletter",
-      "site-extras": "extras-company"
+      "site-extras": "extras-company",
+      "hero": "hero-centered",
+      "sections": "sections-warm"
     }
   },
   {
@@ -2116,7 +2202,9 @@
       "kpi": "kpi-plain",
       "header": "header-transparent",
       "footer": "footer-brand",
-      "site-extras": "extras-campaign"
+      "site-extras": "extras-campaign",
+      "hero": "hero-overlay",
+      "sections": "sections-warm"
     }
   },
   {
@@ -2164,7 +2252,9 @@
       "kpi": "kpi-soft",
       "header": "header-floating",
       "footer": "footer-newsletter",
-      "site-extras": "extras-simple"
+      "site-extras": "extras-simple",
+      "hero": "hero-centered",
+      "sections": "sections-warm"
     }
   }
 ]);

@@ -10,7 +10,8 @@
  * Specific galleries (colors, fonts, icons, buttons, cards, modes, direction) are filled in tasks 2.10 to 2.13;
  * status colors in elements/status.js; motion in elements/motion.js; inputs and alerts in elements/components.js;
  * numbers, dates and currency in elements/locale.js; account screens in elements/account.js; chart colors, chart and
- * number style and number cards in elements/charts.js; header and menu, footer and site extras in elements/site.js.
+ * number style and number cards in elements/charts.js; header and menu, footer and site extras, the first screen and the ready sections in
+ * elements/site.js.
  */
 (function () {
   'use strict';
@@ -42,7 +43,9 @@
     { id: 'kpi', key: 'element.kpi' },
     { id: 'header', key: 'element.header' },
     { id: 'footer', key: 'element.footer' },
-    { id: 'site-extras', key: 'element.siteExtras' }
+    { id: 'site-extras', key: 'element.siteExtras' },
+    { id: 'hero', key: 'element.hero' },
+    { id: 'sections', key: 'element.sections' }
   ];
 
   var els = {};

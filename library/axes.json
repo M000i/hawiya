@@ -171,5 +171,28 @@
     { "id": "language", "name": { "ar": "زر اللغة", "en": "Language key" }, "path": "/tokens/site/language/$value", "compare": "exact" },
     { "id": "to-top", "name": { "ar": "زر الصعود", "en": "Back to top" }, "path": "/tokens/site/toTop/$value", "compare": "exact" },
     { "id": "sticky-cta", "name": { "ar": "شريط الإجراء على الجوال", "en": "Phone action bar" }, "path": "/tokens/site/stickyCta/$value", "compare": "exact" }
+  ],
+  "hero": [
+    { "id": "layout", "name": { "ar": "الترتيب", "en": "Layout" }, "path": "/tokens/hero/layout/$value", "compare": "exact" },
+    { "id": "align", "name": { "ar": "المحاذاة", "en": "Alignment" }, "path": "/tokens/hero/align/$value", "compare": "exact" },
+    { "id": "media", "name": { "ar": "الصورة", "en": "Picture" }, "path": "/tokens/hero/media/$value", "compare": "exact" },
+    { "id": "cta", "name": { "ar": "الأزرار", "en": "Keys" }, "path": "/tokens/hero/cta/$value", "compare": "exact" },
+    { "id": "trust", "name": { "ar": "سطر الثقة", "en": "Trust line" }, "path": "/tokens/hero/trust/$value", "compare": "exact" }
+  ],
+  "sections": [
+    { "id": "features", "name": { "ar": "المزايا", "en": "Features" }, "path": "/tokens/sections/features/$value", "compare": "exact" },
+    { "id": "testimonials", "name": { "ar": "آراء العملاء", "en": "Testimonials" }, "path": "/tokens/sections/testimonials/$value", "compare": "exact" },
+    { "id": "faq", "name": { "ar": "الأسئلة", "en": "Questions" }, "path": "/tokens/sections/faq/$value", "compare": "exact" },
+    { "id": "pricing", "name": { "ar": "الأسعار", "en": "Prices" }, "path": "/tokens/sections/pricing/$value", "compare": "exact" },
+    { "id": "stats", "name": { "ar": "الأرقام", "en": "Numbers" }, "path": "/tokens/sections/stats/$value", "compare": "exact" },
+    { "id": "logos", "name": { "ar": "الشعارات", "en": "Logos" }, "path": "/tokens/sections/logos/$value", "compare": "exact" },
+    { "id": "cta", "name": { "ar": "الدعوة إلى الإجراء", "en": "Call to action" }, "path": "/tokens/sections/cta/$value", "compare": "exact" },
+    { "id": "team", "name": { "ar": "الفريق", "en": "Team" }, "path": "/tokens/sections/team/$value", "compare": "exact" },
+    { "id": "gallery", "name": { "ar": "المعرض", "en": "Gallery" }, "path": "/tokens/sections/gallery/$value", "compare": "exact" },
+    { "id": "contact", "name": { "ar": "التواصل", "en": "Contact" }, "path": "/tokens/sections/contact/$value", "compare": "exact" },
+    { "id": "compare", "name": { "ar": "المقارنة", "en": "Comparison" }, "path": "/tokens/sections/compare/$value", "compare": "exact" },
+    { "id": "guarantee", "name": { "ar": "الضمان", "en": "Guarantee" }, "path": "/tokens/sections/guarantee/$value", "compare": "exact" },
+    { "id": "reveal", "name": { "ar": "الظهور عند التمرير", "en": "Reveal on scroll" }, "path": "/tokens/sections/reveal/$value", "compare": "exact" },
+    { "id": "exit-offer", "name": { "ar": "عرض المغادرة", "en": "Exit offer" }, "path": "/tokens/sections/exitOffer/$value", "compare": "exact" }
   ]
  }

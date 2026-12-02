@@ -42,6 +42,8 @@
     "kpi": "kpi-row",
     "header": "header-search",
     "footer": "footer-trust",
-    "site-extras": "extras-saudi-store"
+    "site-extras": "extras-saudi-store",
+    "hero": "hero-split",
+    "sections": "sections-technical"
   }
 }

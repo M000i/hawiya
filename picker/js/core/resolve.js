@@ -10,8 +10,8 @@
  *     name: string,                                    the identity's display name
  *     selections: { <element>: { template: id, overrides?: { key: value } } }   every element; an add-on element
  *                                                      (DEFAULTS: status, motion, inputs, alerts, locale, account,
- *                                                      chart-colors, charts, kpi, header, footer, site-extras) may be
- *                                                      left out
+ *                                                      chart-colors, charts, kpi, header, footer, site-extras, hero,
+ *                                                      sections) may be left out
  *     project?: { type?: 'web-app' | ..., contrast?: 'AA' | 'AAA' },            defaults web-app, AA
  *                                                      (mobile-app, desktop-app, browser-extension: owner's request, 2026-11-30)
  *     motion?: 'none' | 'subtle' | 'medium' | 'strong',                        the level, as written before the
@@ -41,8 +41,14 @@
  *   header      sticky (none|sticky|hide-on-scroll), mobile-menu (drawer|fullscreen|sheet)
  *   site-extras whatsapp (none|circle|pill), announce (none|static|rotating), cookies (bar|card|none),
  *               language (text|short), to-top (none|button), sticky-cta (none|mobile)
+ *   hero        layout (split|centered|overlay|product|form|type|video), align (start|center),
+ *               media (shot|shapes|none), cta (one|two), trust (none|logos|rating)
+ *   sections    features (grid|list|alternating), testimonials (cards|quote|video), faq (accordion|two-column),
+ *               pricing (cards|table|toggle), stats (counters|inline), logos (strip|marquee), cta (band|card),
+ *               team (grid|list), gallery (grid|masonry), contact (form|split), compare (table|before-after),
+ *               guarantee (badge|banner), reveal (none|fade|rise), exit-offer (none|once)
  *               (an adjustment's name is written in lowercase with hyphens; the identity names the part mobileMenu,
- *               toTop, stickyCta)
+ *               toTop, stickyCta, exitOffer)
  *
  * Add-on elements (added after the first eleven) have a default template (DEFAULTS). An add-on whose key is absent
  * from the selections gets it, is written into the identity's selections and is added to autoFilled, so choices and
@@ -91,6 +97,9 @@
  * extensions.components.footer. Site extras (a setting: six parts in tokens.site) → extensions.site.extras. As with
  * the charts, choices that do not name one of them take its default template, filled automatically, and gain nothing
  * in their files.
+ * Part B: two settings. First screen (five parts in tokens.hero) → extensions.site.hero; ready sections (a variant for
+ * each of twelve blocks, plus reveal on scroll and the exit offer, in tokens.sections) → extensions.site.sections. The
+ * same: only for a chosen template.
  *
  * The language and direction come from the direction template; colors are derived by modes.derive (both
  * modes, text at the project's contrast level); the type scale by scale.generate. The result is checked with the identity checker before it
@@ -134,7 +143,9 @@
     'kpi',
     'header',
     'footer',
-    'site-extras'
+    'site-extras',
+    'hero',
+    'sections'
   ];
   // The default template of each add-on element, used when the choices do not name the element at all.
   var DEFAULTS = {
@@ -149,7 +160,9 @@
     kpi: 'kpi-plain',
     header: 'header-classic',
     footer: 'footer-columns',
-    'site-extras': 'extras-simple'
+    'site-extras': 'extras-simple',
+    hero: 'hero-split',
+    sections: 'sections-simple'
   };
   // The locale element's parts (add-ons batch 2) and their values; numerals and calendar were the direction's.
   var LOCALE = {
@@ -195,6 +208,47 @@
     stickyCta: ['none', 'mobile']
   };
   var EXTRAS_PARTS = ['whatsapp', 'announce', 'cookies', 'language', 'toTop', 'stickyCta'];
+  // The first screen's parts and the ready sections' parts (add-ons batch 5, part B) and their values.
+  var HERO = {
+    layout: ['split', 'centered', 'overlay', 'product', 'form', 'type', 'video'],
+    align: ['start', 'center'],
+    media: ['shot', 'shapes', 'none'],
+    cta: ['one', 'two'],
+    trust: ['none', 'logos', 'rating']
+  };
+  var HERO_PARTS = ['layout', 'align', 'media', 'cta', 'trust'];
+  var SECTIONS = {
+    features: ['grid', 'list', 'alternating'],
+    testimonials: ['cards', 'quote', 'video'],
+    faq: ['accordion', 'two-column'],
+    pricing: ['cards', 'table', 'toggle'],
+    stats: ['counters', 'inline'],
+    logos: ['strip', 'marquee'],
+    cta: ['band', 'card'],
+    team: ['grid', 'list'],
+    gallery: ['grid', 'masonry'],
+    contact: ['form', 'split'],
+    compare: ['table', 'before-after'],
+    guarantee: ['badge', 'banner'],
+    reveal: ['none', 'fade', 'rise'],
+    exitOffer: ['none', 'once']
+  };
+  var SECTION_PARTS = [
+    'features',
+    'testimonials',
+    'faq',
+    'pricing',
+    'stats',
+    'logos',
+    'cta',
+    'team',
+    'gallery',
+    'contact',
+    'compare',
+    'guarantee',
+    'reveal',
+    'exitOffer'
+  ];
   // An adjustment's name for a part (adjustments are named in lowercase with hyphens): mobileMenu → mobile-menu.
   function kebab(part) {
     return part.replace(/[A-Z]/g, function (c) {
@@ -204,7 +258,9 @@
   // Each element whose parts the identity holds: its parts, their values and where its templates keep them.
   var PARTED = {
     header: { parts: HEADER_PARTS, values: HEADER, group: 'header' },
-    'site-extras': { parts: EXTRAS_PARTS, values: SITE_EXTRAS, group: 'site' }
+    'site-extras': { parts: EXTRAS_PARTS, values: SITE_EXTRAS, group: 'site' },
+    hero: { parts: HERO_PARTS, values: HERO, group: 'hero' },
+    sections: { parts: SECTION_PARTS, values: SECTIONS, group: 'sections' }
   };
   var STATUS = ['success', 'warning', 'danger', 'info'];
   var GENERIC = ['system-ui', 'sans-serif', 'serif', 'monospace', 'ui-sans-serif', 'ui-serif', 'ui-monospace'];
@@ -337,6 +393,20 @@
       var out = {};
       EXTRAS_PARTS.forEach(function (p) {
         out[kebab(p)] = [oneOf(SITE_EXTRAS[p]), SITE_EXTRAS[p].join(', ')];
+      });
+      return out;
+    })(),
+    hero: (function () {
+      var out = {};
+      HERO_PARTS.forEach(function (p) {
+        out[kebab(p)] = [oneOf(HERO[p]), HERO[p].join(', ')];
+      });
+      return out;
+    })(),
+    sections: (function () {
+      var out = {};
+      SECTION_PARTS.forEach(function (p) {
+        out[kebab(p)] = [oneOf(SECTIONS[p]), SECTIONS[p].join(', ')];
       });
       return out;
     })()
@@ -649,8 +719,8 @@
   }
 
   /* The parts of a header template (tokens.header: sticky, mobileMenu) or a site extras template (tokens.site: whatsapp,
-     announce, cookies, language, toTop, stickyCta), each adjusted or the template's own; a value the identity cannot
-     hold is refused. */
+     announce, cookies, language, toTop, stickyCta), a first screen template (tokens.hero) or a ready sections template
+     (tokens.sections), each adjusted or the template's own; a value the identity cannot hold is refused. */
   function partsOf(element, t, ov, problems) {
     var def = PARTED[element];
     var a = (t && t.tokens && t.tokens[def.group]) || {};
@@ -793,7 +863,7 @@
         // Account screens: the default, with no extensions.account (an identity made before the element).
         if (element === 'account') accountLegacy = true;
         if (element === 'chart-colors' || element === 'charts' || element === 'kpi') chartLegacy[element] = true;
-        if (element === 'header' || element === 'footer' || element === 'site-extras') siteLegacy[element] = true;
+        if (['header', 'footer', 'site-extras', 'hero', 'sections'].indexOf(element) !== -1) siteLegacy[element] = true;
         defaulted.push(element);
       }
       if (!s || typeof s !== 'object' || typeof s.template !== 'string') {
@@ -921,6 +991,9 @@
     var extrasParts = siteLegacy['site-extras']
       ? null
       : partsOf('site-extras', T['site-extras'], O['site-extras'], problems);
+    // The first screen and the ready sections (part B): only for a chosen template.
+    var heroParts = siteLegacy.hero ? null : partsOf('hero', T.hero, O.hero, problems);
+    var sectionParts = siteLegacy.sections ? null : partsOf('sections', T.sections, O.sections, problems);
 
     var identity = {
       schemaVersion: 1,
@@ -975,10 +1048,12 @@
       if (style) chart.style = style;
     }
     var site = null;
-    if (headerParts || extrasParts) {
+    if (headerParts || extrasParts || heroParts || sectionParts) {
       site = {};
       if (headerParts) site.header = headerParts;
       if (extrasParts) site.extras = extrasParts;
+      if (heroParts) site.hero = heroParts;
+      if (sectionParts) site.sections = sectionParts;
     }
     if (loc || account || chart || site) {
       var ext = identity.extensions;
@@ -1028,9 +1103,14 @@
     HEADER_PARTS: HEADER_PARTS.slice(),
     SITE_EXTRAS: JSON.parse(JSON.stringify(SITE_EXTRAS)),
     EXTRAS_PARTS: EXTRAS_PARTS.slice(),
+    HERO: JSON.parse(JSON.stringify(HERO)),
+    HERO_PARTS: HERO_PARTS.slice(),
+    SECTIONS: JSON.parse(JSON.stringify(SECTIONS)),
+    SECTION_PARTS: SECTION_PARTS.slice(),
     // A part's adjustment name (mobileMenu → mobile-menu).
     adjustment: kebab,
-    // A header or site extras template's parts (each adjusted or its own) and what keeps them from being read.
+    // A header, site extras, first screen or ready sections template's parts (each adjusted or its own) and what keeps
+    // them from being read.
     partsOf: function (element, template, overrides) {
       var problems = [];
       var parts = PARTED[element] ? partsOf(element, template || {}, overrides || {}, problems) : {};

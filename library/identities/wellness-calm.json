@@ -43,6 +43,8 @@
     "kpi": "kpi-soft",
     "header": "header-floating",
     "footer": "footer-newsletter",
-    "site-extras": "extras-simple"
+    "site-extras": "extras-simple",
+    "hero": "hero-centered",
+    "sections": "sections-warm"
   }
 }

@@ -2275,3 +2275,52 @@ test('websites: older choices are built with the three defaults, so a missing on
     clean(d);
   }
 });
+
+test('first screen and ready sections: settings whose parts the identity can hold', () => {
+  const c = copy();
+  try {
+    c.edit('elements/hero.json', (l) => {
+      c.find(l, 'hero-centered').kind = 'curated';
+      c.find(l, 'hero-overlay').tokens.hero.layout.$value = 'carousel';
+      delete c.find(l, 'hero-form').tokens.hero.trust;
+      c.find(l, 'hero-type').tokens.hero.badge = { $value: 'none' };
+      // A copy of the split hero with only its alignment changed: one axis apart.
+      const twin = JSON.parse(JSON.stringify(c.find(l, 'hero-split')));
+      twin.id = 'hero-twin';
+      twin.tokens.hero.align.$value = 'center';
+      l.push(twin);
+    });
+    c.edit('elements/sections.json', (l) => {
+      c.find(l, 'sections-bold').tokens.sections.faq.$value = 'tabs';
+      delete c.find(l, 'sections-warm').tokens.sections.exitOffer;
+    });
+    const p = c.run().problems;
+    assert.ok(has(p, 'schema', 'hero-centered', /a first screen template is a setting/), show(p));
+    assert.ok(has(p, 'schema', 'hero-overlay', /no layout \(tokens\.hero\.layout: split, centered/), show(p));
+    assert.ok(has(p, 'schema', 'hero-form', /no trust/), show(p));
+    assert.ok(has(p, 'schema', 'hero-type', /tokens\.hero has no part badge/), show(p));
+    assert.ok(has(p, 'axes', 'hero-twin', /only in Alignment/), show(p));
+    assert.ok(has(p, 'schema', 'sections-bold', /no faq \(tokens\.sections\.faq: accordion, two-column\)/), show(p));
+    assert.ok(has(p, 'schema', 'sections-warm', /no exitOffer/), show(p));
+  } finally {
+    clean(c);
+  }
+});
+
+test('first screen and ready sections: older choices are built with their defaults, so a missing one is named', () => {
+  const d = copy();
+  try {
+    d.edit('elements/hero.json', (l) => l.filter((t) => t.id !== 'hero-split'));
+    d.edit('elements/sections.json', (l) => l.filter((t) => t.id !== 'sections-simple'));
+    for (const f of fs.readdirSync(path.join(d.lib, 'identities')))
+      d.edit(`identities/${f}`, (i) => ({
+        ...i,
+        templates: { ...i.templates, hero: 'hero-centered', sections: 'sections-warm' }
+      }));
+    const p = d.run().problems;
+    for (const id of ['hero-split', 'sections-simple'])
+      assert.ok(has(p, 'schema', null, new RegExp(`"${id}" is missing: older choices`)), show(p));
+  } finally {
+    clean(d);
+  }
+});

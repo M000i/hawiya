@@ -43,6 +43,8 @@
     "kpi": "kpi-icon",
     "header": "header-pill",
     "footer": "footer-columns",
-    "site-extras": "extras-company"
+    "site-extras": "extras-company",
+    "hero": "hero-centered",
+    "sections": "sections-warm"
   }
 }

@@ -44,7 +44,10 @@ const FIRST = {
   // The website elements: each default and the two identities' own templates.
   header: ['header-classic', 'header-floating'],
   footer: ['footer-columns', 'footer-newsletter'],
-  'site-extras': ['extras-simple', 'extras-company']
+  'site-extras': ['extras-simple', 'extras-company'],
+  // The first screen and the ready sections: each default and warm-friendly's own templates.
+  hero: ['hero-split', 'hero-centered'],
+  sections: ['sections-simple', 'sections-warm']
 };
 const FIRST_IDENTITIES = ['calm-corporate', 'warm-friendly'];
 

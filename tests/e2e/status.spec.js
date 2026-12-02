@@ -149,7 +149,9 @@ test('a draft and saved identities from before the status element still open, wi
     'kpi',
     'header',
     'footer',
-    'site-extras'
+    'site-extras',
+    'hero',
+    'sections'
   ]);
   // Filled automatically: the status entry carries the mark, and is not counted as chosen.
   await expect(page.locator('[data-element="status"] [data-auto-filled]')).toHaveCount(1);
