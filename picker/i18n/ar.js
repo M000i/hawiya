@@ -450,6 +450,8 @@
   'preview.example.translate': 'ترجمة',
   'preview.example.blocker': 'حاجب الإعلانات',
   'preview.example.tabs': 'مدير التبويبات',
+  'preview.example.account': 'الحساب والاشتراك',
+  'preview.example.accountMobile': 'الحساب والاشتراك',
   'preview.full': 'ملء الشاشة',
   'preview.fullExit': 'الخروج من ملء الشاشة',
   'preview.approximate': 'تقريبي',

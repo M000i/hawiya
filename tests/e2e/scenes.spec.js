@@ -9,13 +9,17 @@ const PAGE = pathToFileURL(path.join(__dirname, '../../picker/index.html')).href
 const ar = require('../../picker/i18n/ar.js');
 const en = require('../../picker/i18n/en.js');
 const fs = require('fs');
-// Every example in picker/scenes (devices.js holds the frames; a file still being written registers nothing).
+// Every example in picker/scenes (devices.js holds the frames; a file still being written registers nothing). A
+// file may register more than one (account.js: the account screens on the web and in the iPhone).
 const SCENES = fs
   .readdirSync(path.join(__dirname, '../../picker/scenes'))
   .filter((f) => f.endsWith('.js') && f !== 'devices.js')
-  .map((f) => f.slice(0, -3))
-  .filter((name) =>
-    fs.readFileSync(path.join(__dirname, `../../picker/scenes/${name}.js`), 'utf8').includes(`H.scenes.${name} =`)
+  .flatMap((f) =>
+    [
+      ...fs
+        .readFileSync(path.join(__dirname, `../../picker/scenes/${f}`), 'utf8')
+        .matchAll(/H\.scenes(?:\.([a-z]+)|\['([a-z-]+)'\]) =/g)
+    ].map((m) => m[1] || m[2])
   );
 
 function watchErrors(page) {

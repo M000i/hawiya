@@ -457,6 +457,8 @@
   'preview.example.translate': 'Translate',
   'preview.example.blocker': 'Ad blocker',
   'preview.example.tabs': 'Tab manager',
+  'preview.example.account': 'Account and plan',
+  'preview.example.accountMobile': 'Account and plan',
   'preview.full': 'Full screen',
   'preview.fullExit': 'Exit full screen',
   'preview.approximate': 'Approximate',

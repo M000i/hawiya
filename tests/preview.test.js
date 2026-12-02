@@ -38,27 +38,46 @@ test('cssVariables gives, for each mode, exactly the declarations tokens.css mak
 });
 
 // Every example in picker/scenes (devices.js holds the device frames; a file still being written registers nothing).
-const SCENES = fs
+// A file may register more than one (account.js: the account screens on the web and in the iPhone): each example
+// is named with its file.
+const FILES = fs
   .readdirSync(path.join(__dirname, '..', 'picker/scenes'))
   .filter((f) => f.endsWith('.js') && f !== 'devices.js')
-  .map((f) => f.slice(0, -3))
-  .filter((name) =>
-    fs.readFileSync(path.join(__dirname, '..', `picker/scenes/${name}.js`), 'utf8').includes(`H.scenes.${name} =`)
-  );
+  .map((f) => f.slice(0, -3));
+const SCENE_FILE = {};
+for (const file of FILES) {
+  const src = fs.readFileSync(path.join(__dirname, '..', `picker/scenes/${file}.js`), 'utf8');
+  for (const m of src.matchAll(/H\.scenes(?:\.([a-z]+)|\['([a-z-]+)'\]) =/g)) SCENE_FILE[m[1] || m[2]] = file;
+}
+const SCENES = Object.keys(SCENE_FILE);
+
+test('a scene file registers its own example, and the account file its two', () => {
+  for (const file of FILES) assert.ok(SCENES.includes(file), `${file}.js registers H.scenes.${file}`);
+  assert.equal(SCENE_FILE['account-mobile'], 'account');
+  assert.ok(SCENES.length >= 34, `${SCENES.length} examples`);
+});
 
 test('every project type has five examples or more, each one a scene file', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'picker/js/ui/project-type.js'), 'utf8');
   const table = src.slice(src.indexOf('var SCENES = {'), src.indexOf('};', src.indexOf('var SCENES = {')));
   const lists = [...table.matchAll(/^\s*'?([a-z-]+)'?: \[([^\]]*)\]/gm)].map((m) => [
     m[1],
-    m[2].match(/'([a-z]+)'/g).map((x) => x.slice(1, -1))
+    m[2].match(/'([a-z-]+)'/g).map((x) => x.slice(1, -1))
   ]);
   assert.ok(lists.length >= 7);
   for (const [type, scenes] of lists) {
     assert.ok(scenes.length >= 5, `${type} has ${scenes.length}`);
-    for (const s of scenes)
-      assert.ok(fs.existsSync(path.join(__dirname, '..', `picker/scenes/${s}.js`)), `${type}: ${s}`);
+    for (const s of scenes) assert.ok(SCENES.includes(s), `${type}: ${s} is a registered example`);
   }
+  // The account screens (add-ons batch 3): a sixth example for websites and web apps, and in the iPhone for apps.
+  const of = Object.fromEntries(lists);
+  assert.deepEqual(of.website.slice(-1), ['account']);
+  assert.deepEqual(of['web-app'].slice(-1), ['account']);
+  assert.deepEqual(of['mobile-app'].slice(-1), ['account-mobile']);
+  assert.deepEqual(
+    lists.filter(([, scenes]) => scenes.length === 6).map(([t]) => t),
+    ['website', 'web-app', 'mobile-app']
+  );
 });
 
 test('the device frames: text in both languages with the same shape, text-only DOM, logical CSS', () => {
@@ -78,7 +97,7 @@ test('the device frames: text in both languages with the same shape, text-only D
 
 for (const name of SCENES) {
   test(`the ${name} scene has the same sample text structure in Arabic and English, text-only DOM, logical CSS`, () => {
-    const file = path.join(__dirname, '..', `picker/scenes/${name}.js`);
+    const file = path.join(__dirname, '..', `picker/scenes/${SCENE_FILE[name]}.js`);
     const ctx = { self: {} };
     vm.runInNewContext(fs.readFileSync(file, 'utf8'), ctx);
     const scene = ctx.self.Hawiya.scenes[name];

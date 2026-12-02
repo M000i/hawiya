@@ -109,7 +109,7 @@ test('a website opens on its first example, the multi-page site, not on the land
   await open(page);
   await option(page, 'website').click();
   await expect(dialog(page)).toHaveCount(0);
-  expect(await shownScenes(page)).toEqual(['site', 'store', 'blog', 'landing', 'form']);
+  expect(await shownScenes(page)).toEqual(['site', 'store', 'blog', 'landing', 'form', 'account']);
   expect(await page.evaluate(() => window.Hawiya.preview.scene())).toBe('site');
 });
 
@@ -122,7 +122,7 @@ test('choosing a type opens the page on its examples, points at the bar list, an
   await expect(dialog(page)).toHaveCount(0);
   await expect(page.locator('#project-type')).toHaveValue('mobile-app');
   await expect(page.locator('#project-type')).toBeFocused();
-  expect(await shownScenes(page)).toEqual(['mobile', 'wallet', 'delivery', 'fitness', 'travel']);
+  expect(await shownScenes(page)).toEqual(['mobile', 'wallet', 'delivery', 'fitness', 'travel', 'account-mobile']);
   expect(await page.evaluate(() => window.Hawiya.preview.scene())).toBe('mobile');
   expect(await page.locator('#describe-text').inputValue()).toContain(ar['describe.type.mobileApp']);
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).not.toBe('hidden');

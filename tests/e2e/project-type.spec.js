@@ -11,14 +11,15 @@ const PAGE = pathToFileURL(path.join(ROOT, 'picker/index.html')).href;
 const ar = require('../../picker/i18n/ar.js');
 
 const ALL = ['site', 'landing', 'app', 'dashboard', 'form', 'mobile', 'desktop', 'extension'];
-// Five examples or more for each type (owner, 2026-11-30: «every project type at least 5 examples»).
+// Five examples or more for each type (owner, 2026-11-30: «every project type at least 5 examples»); the account
+// screens (add-ons batch 3) are the sixth of websites, web apps and mobile apps.
 const SCENES = {
   '': ALL,
-  website: ['site', 'store', 'blog', 'landing', 'form'],
+  website: ['site', 'store', 'blog', 'landing', 'form', 'account'],
   landing: ['landing', 'promo', 'course', 'event', 'launch'],
-  'web-app': ['app', 'chat', 'mail', 'dashboard', 'form'],
+  'web-app': ['app', 'chat', 'mail', 'dashboard', 'form', 'account'],
   dashboard: ['dashboard', 'analytics', 'finance', 'sales', 'servers'],
-  'mobile-app': ['mobile', 'wallet', 'delivery', 'fitness', 'travel'],
+  'mobile-app': ['mobile', 'wallet', 'delivery', 'fitness', 'travel', 'account-mobile'],
   'desktop-app': ['desktop', 'calendar', 'music', 'files', 'photos'],
   'browser-extension': ['extension', 'passwords', 'translate', 'blocker', 'tabs']
 };
@@ -93,14 +94,17 @@ test('the example keys are named by what they show, in the tool language', async
       .evaluateAll((l) => l.filter((b) => !b.hidden).map((b) => b.textContent.trim()));
   expect(await names()).toEqual(ALL.map((s) => ar['preview.scene.' + s]));
   await choose(page, 'mobile-app');
-  expect(await names()).toEqual(SCENES['mobile-app'].map((s) => ar['preview.example.' + s]));
+  expect(await names()).toEqual(
+    SCENES['mobile-app'].map((s) => ar['preview.example.' + s.replace('-mobile', 'Mobile')])
+  );
   await choose(page, 'website');
   expect(await names()).toEqual([
     ar['preview.example.site'],
     ar['preview.example.store'],
     ar['preview.example.blog'],
     ar['preview.scene.landing'],
-    ar['preview.scene.form']
+    ar['preview.scene.form'],
+    ar['preview.example.account']
   ]);
   await page.locator('#lang-toggle').click();
   expect(await names()).toEqual([
@@ -108,7 +112,8 @@ test('the example keys are named by what they show, in the tool language', async
     en['preview.example.store'],
     en['preview.example.blog'],
     en['preview.scene.landing'],
-    en['preview.scene.form']
+    en['preview.scene.form'],
+    en['preview.example.account']
   ]);
   await choose(page, '');
   expect(await names()).toEqual(ALL.map((s) => en['preview.scene.' + s]));
