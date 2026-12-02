@@ -2017,3 +2017,81 @@ test('mobile apps: the DESIGN.md with every part passes the official check', () 
     );
   }
 });
+
+/* ---------- mobile apps part B (add-ons batch 6): the app flows ---------- */
+
+const FLOWS_PARTS = {
+  welcome: 'video',
+  permissions: 'pre-prompt',
+  biometric: 'both',
+  paywall: 'compare',
+  rating: 'thumbs',
+  offline: 'screen',
+  update: 'forced'
+};
+const withFlows = (base, flows = FLOWS_PARTS) => {
+  const id = withApp(base, { flows });
+  id.selections['app-flows'] = { template: 'flows-premium' };
+  return id;
+};
+
+test('mobile apps part B: DESIGN.md gains App flows only when chosen, with the platform rules', () => {
+  for (const [f, base] of IDENTITIES) {
+    const before = generate.designMd(withApp(base));
+    assert.doesNotMatch(before, /### App flows/, f);
+    const id = withFlows(base);
+    assert.equal(validateMod.check('identity', id).valid, true, f);
+    const md = generate.designMd(id);
+    const at = md.indexOf('### App flows');
+    assert.ok(at > md.indexOf('## Mobile app') && at < md.indexOf('## Arabic & Direction'), f);
+    const section = md.slice(at, md.indexOf('## Arabic & Direction'));
+    assert.match(section, /### App flows \(`flows-premium`\)/);
+    assert.match(section, /\*\*a short video\*\* behind a poster/);
+    // The four rules: permissions only when needed, explained first; a biometric fallback; the paywall's price,
+    // period, cancelling and restore; the rating after a good moment, rarely, through the platform's own prompt.
+    assert.match(section, /\*\*Ask for a permission only when it is needed, and explain why first\*\*/);
+    assert.match(section, /\*\*explained first\*\*/);
+    assert.match(section, /\*\*It always has a fallback\*\*: the passcode or the password/);
+    assert.match(section, /\*\*face or fingerprint\*\*, as the device offers/);
+    assert.match(section, /\*\*It states the price and the period\*\*/);
+    assert.match(section, /\*\*how to cancel\*\* \(in the App Store or Google Play subscription settings\)/);
+    assert.match(section, /\*\*Restore purchases\*\*/);
+    assert.match(section, /\*\*free against paid\*\*/);
+    assert.match(section, /\*\*only after a good moment\*\*/);
+    assert.match(section, /\*\*rarely\*\*/);
+    assert.match(section, /\*\*the platform's own prompt\*\*/);
+    assert.match(section, /never a store logo/);
+    assert.match(section, /\*\*Thumbs up or down\*\*/);
+    assert.match(section, /\*\*a full screen\*\*/);
+    assert.match(section, /\*\*forced\*\*: a screen that blocks the app/);
+  }
+  // The other values, and the flows alone (without the shell or the icon).
+  const [, base] = IDENTITIES[0];
+  const other = generate.designMd(
+    withFlows(base, { welcome: 'swipe', permissions: 'inline', biometric: 'face', paywall: 'plans', rating: 'stars', offline: 'banner', update: 'soft' })
+  );
+  assert.match(other, /\*\*three pages to swipe\*\*/);
+  assert.match(other, /\*\*asked in context\*\*/);
+  assert.match(other, /Biometric sign-in:\*\* \*\*face\*\*,/);
+  assert.match(other, /\*\*plans to choose\*\*/);
+  assert.match(other, /\*\*Stars\*\* \(one to five\)/);
+  assert.match(other, /\*\*a banner\*\* under the top bar/);
+  assert.match(other, /\*\*soft\*\*: a prompt that can wait/);
+  assert.doesNotMatch(other, /### Mobile shell|### App icon/);
+  assert.match(other, /## Mobile app/);
+});
+
+test('mobile apps part B: the DESIGN.md with the app flows passes the official check', () => {
+  for (const [f, base] of IDENTITIES.slice(0, 2)) {
+    const id = withFlows(withApp(withPartC(withPartB(withSite(base)))));
+    id.extensions.app = { shell: SHELL_PARTS, icon: ICON_PARTS, flows: FLOWS_PARTS };
+    id.selections['mobile-shell'] = { template: 'shell-android' };
+    id.selections['app-icon'] = { template: 'icon-glyph' };
+    const r = lint(generate.designMd(id));
+    assert.deepEqual(
+      r.findings.filter((x) => x.severity === 'error' || x.severity === 'warning'),
+      [],
+      f
+    );
+  }
+});

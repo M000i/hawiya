@@ -1269,8 +1269,8 @@
         b.push(l);
       });
 
-    // Add-ons batch 6: the mobile app, only for an identity that chose its shell or its icon (it carries
-    // extensions.app); an identity made before the elements keeps its bytes.
+    // Add-ons batch 6: the mobile app, only for an identity that chose its shell, its icon or its core screens (it
+    // carries extensions.app); an identity made before the elements keeps its bytes.
     if (ext.app) mobileSection(id).forEach(function (l) {
       b.push(l);
     });
@@ -1645,8 +1645,53 @@
       out.push('- **Notifications:** ' + (ic.notification === 'rich' ? '**rich**: the app\'s name, the title and the text, a picture (iOS a notification attachment; Android `BigPictureStyle`) and up to three action keys with short verbs' : '**standard**: the app\'s name, the title and the text, and a tap opens the right screen') + '. On Android the small notification icon is the glyph as a single-color silhouette.');
       out.push('');
     }
+    var f = app.flows;
+    if (f) {
+      out.push('### App flows (`' + sel('app-flows') + '`)');
+      out.push('');
+      out.push('The core screens around the app\'s own: the first launch, permissions, sign-in, the paywall, the rating, offline and updates. Each keeps to the platform\'s rules below.');
+      out.push('');
+      out.push('- **Welcome:** ' + WELCOME_TEXT[f.welcome] + '. Shown once, on the first launch, with a skip key; it never stands between the person and an app that already works.');
+      out.push('- **Permissions:** ' + PERMISSION_TEXT[f.permissions] + '. **Ask for a permission only when it is needed, and explain why first**, in the app\'s own words; then the system\'s own dialog (iOS: the purpose string in Info.plist, such as `NSLocationWhenInUseUsageDescription`; Android: `requestPermissions`, with the rationale when `shouldShowRequestPermissionRationale` says so). A refusal never blocks the rest of the app; asking again later points to the settings.');
+      out.push('- **Biometric sign-in:** ' + BIO_TEXT[f.biometric] + ', through the system\'s own prompt and its own symbols (iOS LocalAuthentication, Android BiometricPrompt). **It always has a fallback**: the passcode or the password, one tap away. The biometric data stays on the device; the app keeps only a key in the Keychain or the Android Keystore.');
+      out.push('- **Paywall:** ' + PAYWALL_TEXT[f.paywall] + '. **It states the price and the period** of every plan (and any free trial and what follows it), **how to cancel** (in the App Store or Google Play subscription settings), and has **Restore purchases**, the terms and the privacy policy, and a close key that is easy to find. Purchases go through StoreKit or Google Play Billing.');
+      out.push('- **Rating:** ' + ASK_RATING_TEXT[f.rating] + ' in the app first, **only after a good moment** (an order picked up, a task done), never on launch, and **rarely** (once a version at most). A good answer leads to **the platform\'s own prompt** (iOS `requestReview`, Android the In-App Review API), named in words ("Rate us in the store"), never a store logo; a poor one asks what to improve, in the app.');
+      out.push('- **Offline:** ' + OFFLINE_TEXT[f.offline] + ', with a retry key; what was saved stays readable, and an action that needs the network says so and waits.');
+      out.push('- **Update:** ' + UPDATE_TEXT[f.update] + '. The key opens the store (Android in-app updates, flexible or immediate; iOS the App Store page).');
+      out.push('');
+    }
     return out;
   }
+
+  // The app flows' values (add-ons batch 6, part B), as DESIGN.md writes them.
+  var WELCOME_TEXT = {
+    swipe: '**three pages to swipe**, with dots and a skip key',
+    single: '**one page** with the main key',
+    video: '**a short video** behind a poster with a play key (muted until played, with captions; the poster alone says what the app does)'
+  };
+  var PERMISSION_TEXT = {
+    'pre-prompt': '**explained first**: a card in the app says why and what the person gets, with Allow and Not now; only Allow brings the system\'s dialog',
+    inline: '**asked in context**: the system\'s dialog shows when the feature is first used (the nearest branch, a notification switch), with the reason beside the key'
+  };
+  var BIO_TEXT = {
+    face: '**face**',
+    fingerprint: '**fingerprint**',
+    both: '**face or fingerprint**, as the device offers (the face first on an iPhone, the fingerprint first on Android)'
+  };
+  var PAYWALL_TEXT = {
+    plans: '**plans to choose**: the periods side by side as one choice, the best value marked, each with its price',
+    compare: '**free against paid**: a table of the features, then the price',
+    single: '**one offer**: the plan with its price and period'
+  };
+  var ASK_RATING_TEXT = { stars: '**Stars** (one to five)', thumbs: '**Thumbs up or down**' };
+  var OFFLINE_TEXT = {
+    banner: '**a banner** under the top bar, over the last saved content',
+    screen: '**a full screen** that says what happened'
+  };
+  var UPDATE_TEXT = {
+    soft: '**soft**: a prompt that can wait (Later), shown at most once a version',
+    forced: '**forced**: a screen that blocks the app until the update, only for a version that can no longer work (security, a retired service), with the update key alone'
+  };
 
   /* ---------- Account screens (add-ons batch 3) ---------- */
 

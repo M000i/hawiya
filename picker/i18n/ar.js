@@ -1099,6 +1099,8 @@
   'describe.app': 'تطبيق الجوال: شكله وأيقونته',
   'describe.mobileShell':
     'شكل التطبيق: {name}؛ المنصة: {platform}، التنقل: {nav}، عنوان الشاشة: {header}، الورقة السفلية: {sheet}، القوائم: {list}، إجراءات السحب على الصف: {swipe}، السحب للتحديث: {refresh}، اللمس الاهتزازي: {haptics}، أصغر هدف للمس: {touch}.',
+  'describe.appFlows':
+    'شاشات التطبيق الأساسية: {name}؛ الترحيب: {welcome}، طلب الأذونات: {permissions}، الدخول بالوجه أو البصمة: {biometric} مع رمز دخول بديل دائمًا، شاشة الاشتراك: {paywall} بالسعر والمدة وطريقة الإلغاء واستعادة المشتريات، طلب التقييم: {rating} بعد لحظة جيدة ثم نافذة المتجر، دون اتصال: {offline}، طلب التحديث: {update}.',
   'describe.appIcon':
     'أيقونة التطبيق: {name}؛ شكلها: {icon}، شاشة البداية: {splash}، الإشعار: {notification}، الرمز: {glyph}.',
   'describe.sections.exit.none': 'بلا عرض عند المغادرة',

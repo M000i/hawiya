@@ -315,6 +315,27 @@
       user: 'gallery.appIcon.glyph.user'
     }
   };
+  var FLOWS_WORDS = {
+    welcome: {
+      swipe: 'gallery.flows.welcome.swipe',
+      single: 'gallery.flows.welcome.single',
+      video: 'gallery.flows.welcome.video'
+    },
+    permissions: { 'pre-prompt': 'gallery.flows.permissions.prePrompt', inline: 'gallery.flows.permissions.inline' },
+    biometric: {
+      face: 'gallery.flows.biometric.face',
+      fingerprint: 'gallery.flows.biometric.fingerprint',
+      both: 'gallery.flows.biometric.both'
+    },
+    paywall: {
+      plans: 'gallery.flows.paywall.plans',
+      compare: 'gallery.flows.paywall.compare',
+      single: 'gallery.flows.paywall.single'
+    },
+    rating: { stars: 'gallery.flows.rating.stars', thumbs: 'gallery.flows.rating.thumbs' },
+    offline: { banner: 'gallery.flows.offline.banner', screen: 'gallery.flows.offline.screen' },
+    update: { soft: 'gallery.flows.update.soft', forced: 'gallery.flows.update.forced' }
+  };
   var SHADOW = { light: 'describe.shadow.light', dark: 'describe.shadow.dark' };
   // The formats of numbers, dates and phone numbers (core/locale.js), read when needed.
   function localeFormats() {
@@ -643,13 +664,14 @@
       line(t('describe.commerce', cw));
     }
 
-    // The mobile app (add-ons batch 6): one line each for the app shell and the app icon, only for an identity that
-    // chose them.
+    // The mobile app (add-ons batch 6): one line each for the app shell, the app icon and the core screens (part B),
+    // only for an identity that chose them.
     var app = ext.app && typeof ext.app === 'object' ? ext.app : {};
-    if (app.shell || app.icon) head(t('describe.app'));
+    if (app.shell || app.icon || app.flows) head(t('describe.app'));
     [
       ['shell', 'mobile-shell', SHELL_WORDS, 'describe.mobileShell'],
-      ['icon', 'app-icon', ICON_WORDS, 'describe.appIcon']
+      ['icon', 'app-icon', ICON_WORDS, 'describe.appIcon'],
+      ['flows', 'app-flows', FLOWS_WORDS, 'describe.appFlows']
     ].forEach(function (d) {
       var parts = app[d[0]];
       if (!parts) return;

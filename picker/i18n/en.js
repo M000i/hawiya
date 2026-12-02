@@ -1128,6 +1128,8 @@
   'describe.app': 'Mobile app: its shell and its icon',
   'describe.mobileShell':
     'App shell: {name}; platform: {platform}, navigation: {nav}, screen title: {header}, bottom sheet: {sheet}, lists: {list}, swipe actions on rows: {swipe}, pull to refresh: {refresh}, haptics: {haptics}, smallest touch target: {touch}.',
+  'describe.appFlows':
+    "Core app screens: {name}; welcome: {welcome}, permissions: {permissions}, face or fingerprint sign-in: {biometric}, always with a passcode fallback, paywall: {paywall}, with the price, period, how to cancel and restore purchases, rating prompt: {rating}, after a good moment, then the store's own, offline: {offline}, update prompt: {update}.",
   'describe.appIcon':
     'App icon: {name}; style: {icon}, splash screen: {splash}, notifications: {notification}, glyph: {glyph}.',
   'describe.sections.exit.none': 'no exit offer',

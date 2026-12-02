@@ -608,3 +608,40 @@ test('mobile apps: one line each for the app shell and the app icon, only when c
     assert.equal(a[a.indexOf(D['describe.app'] + ':') + 1], icon, lang);
   }
 });
+
+test('mobile apps part B: one line for the core app screens, only when chosen', () => {
+  for (const lang of ['ar', 'en']) {
+    const D = DICT[lang];
+    const fill = (str, v) => str.replace(/\{([a-zA-Z]+)\}/g, (all, k) => (k in v ? v[k] : all));
+    const ready = DATA.identities.find((i) => i.id === 'calm-corporate');
+    const selections = {};
+    for (const e of resolve.ELEMENTS) selections[e] = { template: ready.templates[e] };
+    selections['app-flows'] = { template: 'flows-secure', overrides: { welcome: 'video', permissions: 'inline' } };
+    const chosen = resolve.resolve({ name: ready.name[lang], selections }, DATA);
+    const lines = text(chosen, lang).split('\n');
+    const at = lines.indexOf(D['describe.app'] + ':');
+    const flows =
+      '- ' +
+      fill(D['describe.appFlows'], {
+        name: nameOf(lang)('app-flows', 'flows-secure'),
+        welcome: D['gallery.flows.welcome.video'],
+        permissions: D['gallery.flows.permissions.inline'],
+        biometric: D['gallery.flows.biometric.both'],
+        paywall: D['gallery.flows.paywall.plans'],
+        rating: D['gallery.flows.rating.thumbs'],
+        offline: D['gallery.flows.offline.screen'],
+        update: D['gallery.flows.update.forced']
+      });
+    // After the shell and the icon.
+    assert.equal(lines[at + 3], flows, lang);
+    assert.doesNotMatch(flows, /\{/, lang);
+    // The flows alone still open the part; without them, no such line.
+    const alone = structuredClone(chosen);
+    alone.extensions.app = { flows: chosen.extensions.app.flows };
+    const a = text(alone, lang).split('\n');
+    assert.equal(a[a.indexOf(D['describe.app'] + ':') + 1], flows, lang);
+    const without = structuredClone(chosen);
+    delete without.extensions.app.flows;
+    assert.ok(!text(without, lang).includes(D['describe.appFlows'].split('{')[0]), lang);
+  }
+});
