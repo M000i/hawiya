@@ -2944,7 +2944,7 @@
     '.app-flow { position: absolute; z-index: 50; inset: 0; display: flex; flex-direction: column; padding: var(--dv-top) 0 calc(var(--dv-bottom) + 10px); overflow: hidden; background: var(--color-background); color: var(--color-on-surface); text-align: center; }',
     '.app-flow-top { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: 8px; min-block-size: 52px; padding-inline: 16px; }',
     '.app-flow-skip { min-block-size: 44px; padding-inline: 16px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); font-size: 15px; font-weight: 600; }',
-    '.app-welcome-stage { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 20px; min-block-size: 0; padding: 8px 28px 16px; overflow-y: auto; scrollbar-width: none; touch-action: pan-y; transition: translate 0.2s ease-out; }',
+    '.app-welcome-stage { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: safe center; gap: 20px; min-block-size: 0; padding: 8px 28px 16px; overflow-y: auto; scrollbar-width: none; touch-action: pan-y; transition: translate 0.2s ease-out; }',
     '.app-welcome-stage:focus-visible { outline-offset: -4px; }',
     '.app-flow-art { display: grid; flex: none; place-items: center; inline-size: 148px; block-size: 148px; border-radius: 40px; background: color-mix(in srgb, var(--color-primary) 14%, var(--color-background)); color: var(--color-accent-text); }',
     '.md-screen .app-flow-art { border-radius: 50%; background: var(--md-pc); color: var(--md-on-pc); }',
@@ -2985,6 +2985,7 @@
     '.app-pre-points .app-glyph { inline-size: 20px; block-size: 20px; margin-block-start: 2px; color: var(--color-accent-text); }',
     '.md-screen .app-pre-points .app-glyph { color: var(--md-p-text); }',
     // The system's dialogs: Material's hero icon, keys stacked when there are three or on Android
+    '.app-overlay > .app-alert { max-block-size: calc(100% - 16px); overflow-y: auto; scrollbar-width: none; }',
     '.app-alert-icon { display: grid; justify-items: center; margin-block-end: 16px; color: var(--md-p-text, var(--color-accent-text)); }',
     '.ios-alert-actions[data-stack="true"] { flex-direction: column; }',
     '.ios-alert-actions[data-stack="true"] > * { flex: none; }',
@@ -3011,7 +3012,7 @@
     '.app-bio-sheet .app-bio-state { min-block-size: 1.5em; color: var(--md-on-sv); font-size: 14px; font-weight: 500; }',
     '.app-bio-actions { inline-size: 100%; justify-content: space-between; margin-block-start: 8px; }',
     // The passcode pad
-    '.app-passcode { align-items: center; justify-content: center; gap: 16px; padding-inline: 24px; }',
+    '.app-passcode { align-items: center; justify-content: safe center; overflow-y: auto; gap: 16px; padding-inline: 24px; }',
     '.app-passcode h1 { font-size: 22px; }',
     '.app-pass-dots { display: flex; gap: 14px; }',
     '.app-pass-dot { inline-size: 14px; block-size: 14px; border-radius: 50%; border: 1.5px solid currentColor; }',

@@ -122,7 +122,15 @@ test('choosing a type opens the page on its examples, points at the bar list, an
   await expect(dialog(page)).toHaveCount(0);
   await expect(page.locator('#project-type')).toHaveValue('mobile-app');
   await expect(page.locator('#project-type')).toBeFocused();
-  expect(await shownScenes(page)).toEqual(['mobile', 'wallet', 'delivery', 'fitness', 'travel', 'account-mobile']);
+  expect(await shownScenes(page)).toEqual([
+    'mobile',
+    'wallet',
+    'delivery',
+    'fitness',
+    'travel',
+    'account-mobile',
+    'app-flows'
+  ]);
   expect(await page.evaluate(() => window.Hawiya.preview.scene())).toBe('mobile');
   expect(await page.locator('#describe-text').inputValue()).toContain(ar['describe.type.mobileApp']);
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).not.toBe('hidden');

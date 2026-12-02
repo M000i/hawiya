@@ -902,6 +902,7 @@
   'preview.example.account': 'Account and plan',
   'preview.example.accountMobile': 'Account and plan',
   'preview.example.operations': 'Operations centre',
+  'preview.example.appFlows': 'App screens',
   'preview.full': 'Full screen',
   'preview.fullExit': 'Exit full screen',
   'preview.approximate': 'Approximate',

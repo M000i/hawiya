@@ -20,7 +20,7 @@ const SCENES = {
   landing: ['landing', 'promo', 'course', 'event', 'launch'],
   'web-app': ['app', 'chat', 'mail', 'dashboard', 'form', 'account'],
   dashboard: ['dashboard', 'analytics', 'finance', 'sales', 'servers', 'operations'],
-  'mobile-app': ['mobile', 'wallet', 'delivery', 'fitness', 'travel', 'account-mobile'],
+  'mobile-app': ['mobile', 'wallet', 'delivery', 'fitness', 'travel', 'account-mobile', 'app-flows'],
   'desktop-app': ['desktop', 'calendar', 'music', 'files', 'photos'],
   'browser-extension': ['extension', 'passwords', 'translate', 'blocker', 'tabs']
 };
@@ -96,7 +96,7 @@ test('the example keys are named by what they show, in the tool language', async
   expect(await names()).toEqual(ALL.map((s) => ar['preview.scene.' + s]));
   await choose(page, 'mobile-app');
   expect(await names()).toEqual(
-    SCENES['mobile-app'].map((s) => ar['preview.example.' + s.replace('-mobile', 'Mobile')])
+    SCENES['mobile-app'].map((s) => ar['preview.example.' + s.replace('-mobile', 'Mobile').replace('-flows', 'Flows')])
   );
   await choose(page, 'website');
   expect(await names()).toEqual([
