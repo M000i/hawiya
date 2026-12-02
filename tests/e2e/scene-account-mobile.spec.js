@@ -80,14 +80,16 @@ test('in an iPhone: the sign-in screen first, the identity’s button, nothing o
   expect(errors).toEqual([]);
 });
 
+// The core app screens (add-ons batch 6, part B) come seventh, after it.
 test('the mobile-app type lists it sixth, after its five examples', async ({ page }) => {
   await open(page);
   await page.locator('#project-type').selectOption('mobile-app');
   const keys = page.locator('.seg-scenes [data-preview-scene]:not([hidden])');
-  await expect(keys).toHaveCount(6);
-  await expect(keys.last()).toHaveAttribute('data-preview-scene', 'account-mobile');
-  await expect(keys.last()).toHaveText(require('../../picker/i18n/ar.js')['preview.example.accountMobile']);
-  await keys.last().click();
+  await expect(keys).toHaveCount(7);
+  await expect(keys.nth(5)).toHaveAttribute('data-preview-scene', 'account-mobile');
+  await expect(keys.nth(5)).toHaveText(require('../../picker/i18n/ar.js')['preview.example.accountMobile']);
+  await expect(keys.last()).toHaveAttribute('data-preview-scene', 'app-flows');
+  await keys.nth(5).click();
   await expect(scene(page, '.ac-screen')).toBeVisible();
 });
 
