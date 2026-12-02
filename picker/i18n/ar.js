@@ -527,6 +527,7 @@
   'preview.example.tabs': 'مدير التبويبات',
   'preview.example.account': 'الحساب والاشتراك',
   'preview.example.accountMobile': 'الحساب والاشتراك',
+  'preview.example.operations': 'مركز العمليات',
   'preview.full': 'ملء الشاشة',
   'preview.fullExit': 'الخروج من ملء الشاشة',
   'preview.approximate': 'تقريبي',

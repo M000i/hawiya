@@ -74,9 +74,11 @@ test('every project type has five examples or more, each one a scene file', () =
   assert.deepEqual(of.website.slice(-1), ['account']);
   assert.deepEqual(of['web-app'].slice(-1), ['account']);
   assert.deepEqual(of['mobile-app'].slice(-1), ['account-mobile']);
+  // The operations centre (add-ons batch 4): the sixth dashboard.
+  assert.deepEqual(of.dashboard.slice(-1), ['operations']);
   assert.deepEqual(
     lists.filter(([, scenes]) => scenes.length === 6).map(([t]) => t),
-    ['website', 'web-app', 'mobile-app']
+    ['website', 'web-app', 'dashboard', 'mobile-app']
   );
 });
 

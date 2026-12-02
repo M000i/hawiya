@@ -27,13 +27,14 @@
   ];
   // The preview examples of each type, five or more (owner, 2026-11-30: «every project type at least 5 examples»);
   // the first is shown when the type is chosen. The account screens (add-ons batch 3) come sixth: on the web for
-  // websites and web apps, in the iPhone for mobile apps. A type's own examples are named by what they are (Tasks, Wallet);
+  // websites and web apps, in the iPhone for mobile apps; the operations centre (add-ons batch 4) is the sixth
+  // dashboard. A type's own examples are named by what they are (Tasks, Wallet);
   // a shared one keeps its general name (Landing page, Form).
   var SCENES = {
     website: ['site', 'store', 'blog', 'landing', 'form', 'account'],
     landing: ['landing', 'promo', 'course', 'event', 'launch'],
     'web-app': ['app', 'chat', 'mail', 'dashboard', 'form', 'account'],
-    dashboard: ['dashboard', 'analytics', 'finance', 'sales', 'servers'],
+    dashboard: ['dashboard', 'analytics', 'finance', 'sales', 'servers', 'operations'],
     'html-page': ['landing', 'promo', 'course', 'event', 'launch'],
     'mobile-app': ['mobile', 'wallet', 'delivery', 'fitness', 'travel', 'account-mobile'],
     'desktop-app': ['desktop', 'calendar', 'music', 'files', 'photos'],
@@ -51,9 +52,11 @@
     { scene: 'mobile', key: 'preview.scene.mobile' },
     { scene: 'desktop', key: 'preview.scene.desktop' },
     { scene: 'extension', key: 'preview.scene.extension' },
-    // The account screens are never a lead example: their name is the same wherever they show.
+    // The account screens and the operations centre are never a lead example: their name is the same wherever they
+    // show.
     { scene: 'account', key: 'preview.example.account' },
-    { scene: 'account-mobile', key: 'preview.example.accountMobile' }
+    { scene: 'account-mobile', key: 'preview.example.accountMobile' },
+    { scene: 'operations', key: 'preview.example.operations' }
   ];
   var OWN = [
     { scene: 'site', key: 'preview.example.site' },
@@ -64,7 +67,8 @@
     { scene: 'desktop', key: 'preview.example.desktop' },
     { scene: 'extension', key: 'preview.example.extension' },
     { scene: 'account', key: 'preview.example.account' },
-    { scene: 'account-mobile', key: 'preview.example.accountMobile' }
+    { scene: 'account-mobile', key: 'preview.example.accountMobile' },
+    { scene: 'operations', key: 'preview.example.operations' }
   ];
 
   var select = null;

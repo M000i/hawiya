@@ -182,6 +182,65 @@ test('dashboard numbers use the identity digits in Arabic and Latin digits in En
 // Since the examples were made complete and working (2026-11-30) there are eight of them: each identity is drawn
 // straight into the preview's window through the preview engine, the way a click on its card does, which keeps the
 // test quick. Nothing may stand out of the scene's box, and nothing may make the scene or the page scroll sideways.
+// The dashboards draw with the identity's charts (add-ons batch 4): every chart style and every number cards
+// template, in both languages, still fits a phone, and the wrapper carries the style's drawing parts.
+test('at phone width the six dashboards fit with every chart style and number cards template', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.route('https://fonts.googleapis.com/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/css', body: '' })
+  );
+  const errors = watchErrors(page);
+  await page.goto(PAGE);
+  const result = await page.evaluate(() => {
+    const H = window.Hawiya;
+    const root = document.getElementById('preview').shadowRoot;
+    const doc = document.documentElement;
+    const lib = H.library.view();
+    const styles = lib.templates.charts.map((t) => t.id);
+    const cards = lib.templates.kpi.map((t) => t.id);
+    const base = H.state.choices();
+    const bad = [];
+    const parts = [];
+    let drawn = 0;
+    cards.forEach((card, i) => {
+      const selections = JSON.parse(JSON.stringify(base.selections));
+      selections.kpi = { template: card };
+      selections.charts = { template: styles[i % styles.length] };
+      const identity = H.resolve.resolve({ name: 'x', selections }, lib);
+      for (const scene of ['dashboard', 'analytics', 'finance', 'sales', 'servers', 'operations']) {
+        for (const lang of ['ar', 'en']) {
+          const nodes = H.preview.sceneNodes(identity, lang, 'light', scene);
+          root.textContent = '';
+          root.appendChild(nodes[0]);
+          root.appendChild(nodes[1]);
+          const wrap = nodes[1];
+          const outside = window.__outside(wrap);
+          const sideways = Math.max(wrap.scrollWidth - wrap.clientWidth, doc.scrollWidth - doc.clientWidth);
+          if (outside > 0.5 || sideways > 1)
+            bad.push([card, styles[i % styles.length], scene, lang, outside, sideways]);
+          if (scene === 'operations' && lang === 'ar')
+            parts.push([
+              styles[i % styles.length],
+              wrap.getAttribute('data-chart-bars'),
+              wrap.querySelectorAll('.hw-kpi').length
+            ]);
+          drawn++;
+        }
+      }
+    });
+    return { bad, drawn, parts, styles: styles.length, cards: cards.length };
+  });
+  expect(result.cards).toBe(8);
+  expect(result.drawn).toBe(8 * 6 * 2);
+  expect(result.bad).toEqual([]);
+  for (const [style, bars, kpis] of result.parts) {
+    expect(['rounded', 'square']).toContain(bars);
+    expect(kpis, style).toBe(4);
+  }
+  expect(errors).toEqual([]);
+});
+
 // Since every project type has five examples or more (2026-11-30), the examples are checked a few at a time.
 const GROUPS = [];
 for (let i = 0; i < SCENES.length; i += 4) GROUPS.push(SCENES.slice(i, i + 4));
