@@ -716,3 +716,222 @@ test('a phone: the drawer, the filter drawer, the gallery pager, the search, the
   expect(seen.filter((s) => s[2] > 0)).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+/* ---------- the store and payment (add-ons batch 5, part C): the identity's commerce parts ---------- */
+
+// The identity's store and payment: a template and adjustments, chosen the way the panel does.
+const commerce = (page, template, overrides) =>
+  page.evaluate(
+    ([t, o]) =>
+      window.Hawiya.state.change(
+        (c) => {
+          c.selections.commerce = o ? { template: t, overrides: o } : { template: t };
+        },
+        ['commerce']
+      ),
+    [template, overrides || null]
+  );
+// One piece in the cart and the checkout open.
+async function toCheckout(page) {
+  await k(page, 'brand').click();
+  await k(page, 'best-12-add').click();
+  await k(page, 'foot-cart').click();
+  await k(page, 'cart-checkout').click();
+  expect(await shown(page)).toBe('checkout');
+}
+async function address(page) {
+  await k(page, 'co-name').fill('خالد العتيبي');
+  await k(page, 'co-phone').fill('0551234567');
+  await k(page, 'co-district').fill('الروضة');
+  await k(page, 'co-street').fill('شارع الأمير سلطان 12');
+}
+async function card(page) {
+  await k(page, 'card-number').fill('4242424242424242');
+  await k(page, 'card-name').fill('KHALID ALOTAIBI');
+  await k(page, 'card-exp').fill('1230');
+  await k(page, 'card-cvc').fill('123');
+}
+
+test('the product cards and the rating follow the identity: classic, minimal, overlay, a list; stars or a number', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  const cards = scene(page, '.st-card');
+  await expect(cards.first()).toHaveAttribute('data-card', 'classic');
+  await expect(cards.first().locator('.hw-rating')).toHaveAttribute('data-rating', 'stars');
+  await expect(cards.first().locator('.hw-rating')).toHaveAttribute('aria-label', /^التقييم .+ من .+ في .+ تقييم$/);
+  for (const v of ['minimal', 'overlay', 'list']) {
+    await commerce(page, 'commerce-classic', { 'product-card': v });
+    await expect(cards.first()).toHaveAttribute('data-card', v);
+    expect(await fits(page), v).toBe(0);
+  }
+  // A list card shows a department as a list until the visitor picks a view.
+  await k(page, 'nav-sale').click();
+  await expect(scene(page, '.st-grid')).toHaveAttribute('data-view', 'list');
+  await k(page, 'view-grid').click();
+  await expect(scene(page, '.st-grid')).toHaveAttribute('data-view', 'grid');
+  // Minimal: the add key shows under the pointer and the focus.
+  await commerce(page, 'commerce-minimal');
+  const quick = cards.first().locator('.st-quick');
+  await expect(quick).toHaveCSS('opacity', '0');
+  await quick.focus();
+  await expect(quick).toHaveCSS('opacity', '1');
+  await expect(cards.first().locator('.hw-rating')).toBeHidden();
+  // The number style: ★ 4.6 (128).
+  await commerce(page, 'commerce-saudi');
+  const r = cards.first().locator('.hw-rating');
+  await expect(r).toHaveAttribute('data-rating', 'number');
+  await expect(r).toContainText('★');
+  await expect(r).toContainText(/\(\d+\)/);
+  expect(errors).toEqual([]);
+});
+
+test('the product page: the pay-later line in riyals with tabby, tamara or both by name, or none', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await k(page, 'nav-shop').click();
+  await k(page, 'mega-p-0').click();
+  const line = scene(page, '.st-bigprice .hw-install');
+  await expect(line).toHaveAttribute('data-install', 'both');
+  await expect(line).toContainText(fill(T.ar.product.vat, {}).slice(0, 0) + 'أو قسّمها على');
+  await riyals(line, await line.getAttribute('data-each'));
+  await expect(line.locator('[data-bnpl]')).toHaveText(['tabby', 'tamara']);
+  // The brand names are words, never a drawn logo.
+  await expect(line.locator('svg:not(.hw-riyal)')).toHaveCount(0);
+  await commerce(page, 'commerce-classic', { installments: 'tamara' });
+  await expect(line.locator('[data-bnpl]')).toHaveText(['tamara']);
+  await commerce(page, 'commerce-minimal');
+  await expect(scene(page, '.st-bigprice .hw-install')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('the cart opens as its own page when the identity says so; the payment badges are the identity’s, in words', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  // The footer lists every way to pay: Visa and Mastercard with their glyphs, the others by name.
+  const foot = scene(page, '.st-paycol .hw-pays');
+  await expect(foot.locator('[data-pay]')).toHaveCount(6);
+  await expect(foot.locator('[data-pay="mada"]')).toHaveText('مدى');
+  await expect(foot.locator('[data-pay="applepay"]')).toHaveText('Apple Pay');
+  await expect(foot.locator('[data-pay="visa"] svg')).toHaveCount(1);
+  await expect(foot.locator('[data-pay="mada"] svg')).toHaveCount(0);
+  await commerce(page, 'commerce-minimal');
+  await expect(foot.locator('[data-pay]')).toHaveCount(3);
+  await k(page, 'best-12-add').click();
+  await k(page, 'cart').click();
+  expect(await shown(page)).toBe('cart');
+  await expect(scene(page, '[data-kind="cart"]')).toHaveCount(0);
+  await expect(scene(page, '.st-box .hw-pays [data-pay]')).toHaveCount(3);
+  // The toast's «view the cart» goes to the page too.
+  await k(page, 'nav-shop').click();
+  await k(page, 'mega-p-0').click();
+  await k(page, 'size-0').click();
+  await k(page, 'add').click();
+  await k(page, 'toast-cart').click();
+  expect(await shown(page)).toBe('cart');
+  expect(errors).toEqual([]);
+});
+
+for (const [width, lang] of [
+  [1440, 'ar'],
+  [375, 'en']
+]) {
+  test(`checkout on one page (${lang}, ${width}): the address, shipping with dates and the identity's ways to pay, one key; the invoice`, async ({
+    page
+  }) => {
+    const L = T[lang];
+    const errors = watchErrors(page);
+    const seen = [];
+    const note = async (what) => seen.push([what, await fits(page)]);
+    await open(page, width, 800);
+    if (lang === 'en') await page.locator('[data-preview-lang="en"]').click();
+    await commerce(page, 'commerce-saudi', { payments: 'mada,applepay,stcpay,cod' });
+    await toCheckout(page);
+    await expect(scene(page, '.st-co')).toHaveAttribute('data-checkout', 'one-page');
+    await expect(scene(page, '.st-steps')).toBeHidden();
+    await expect(scene(page, '[data-co-part]')).toHaveCount(3);
+    await expect(k(page, 'co-back')).toHaveCount(0);
+    await expect(k(page, 'co-next')).toHaveText(L.checkout.place);
+    // Each shipping method with its price and the day it arrives.
+    await expect(scene(page, '[data-co-part="1"] .st-radio')).toHaveCount(3);
+    await expect(scene(page, '[data-co-part="1"] .st-radio').first()).toContainText(
+      L.checkout.arrives.split('{date}')[0].trim()
+    );
+    // The ways to pay: the card (mada), a wallet named Apple Pay or STC Pay, cash on delivery and instalments with
+    // tabby or tamara; the accepted badges under them.
+    const ways = scene(page, '[data-co-part="2"] .st-radio');
+    await expect(ways).toHaveCount(4);
+    await expect(ways.nth(1)).toContainText('Apple Pay');
+    await expect(ways.nth(1)).toContainText('STC Pay');
+    await expect(ways.nth(3)).toContainText('tabby');
+    await expect(scene(page, '.st-accepts [data-pay]')).toHaveCount(4);
+    await note('one page');
+    // One key: the address is checked first, then the card's format.
+    await k(page, 'co-next').click();
+    await expect(k(page, 'co-name')).toBeFocused();
+    await expect(scene(page, '[data-co-part="0"] .st-msg[data-tone="danger"]')).toHaveCount(4);
+    await address(page);
+    await k(page, 'co-next').click();
+    await expect(k(page, 'card-number')).toBeFocused();
+    await note('errors');
+    await card(page);
+    await k(page, 'co-next').click();
+    await expect(h1(page)).toHaveText(fill(L.done.title, { name: 'خالد' }));
+    // The invoice: the look of a simplified tax invoice with the VAT number, the VAT and a decorative QR mark.
+    await k(page, 'done-invoice').click();
+    await expect(k(page, 'done-invoice')).toHaveAttribute('aria-expanded', 'true');
+    const inv = scene(page, '#st-invoice');
+    await expect(inv).toHaveAttribute('data-invoice', 'vat');
+    await expect(inv.locator('h3')).toHaveText(lang === 'ar' ? 'فاتورة ضريبية مبسطة' : 'Simplified tax invoice');
+    await expect(inv.locator('[data-row="vat-number"] dd')).toHaveText('310123456700003');
+    const tot = Number(await inv.getAttribute('data-total'));
+    const vat = Number(await inv.getAttribute('data-vat'));
+    expect(vat).toBeCloseTo((tot * 15) / 115, 2);
+    expect(tot).toBe(Number(await scene(page, '.st-receipt [data-amount]').getAttribute('data-amount')));
+    await expect(inv.locator('.hw-qr figcaption')).toHaveText(
+      lang === 'ar' ? 'رمز QR (شكل توضيحي، لا يُمسح)' : 'QR code (an illustration; it does not scan)'
+    );
+    await expect(inv.locator('.hw-invoice-note')).toContainText(lang === 'ar' ? 'هيئة الزكاة' : 'ZATCA');
+    await note('invoice');
+    expect(seen.filter((s) => s[1] > 0)).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('steps and the simple invoice; a way to pay the identity drops falls back; no card when only cash is listed', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await commerce(page, 'commerce-minimal', { checkout: 'steps' });
+  await toCheckout(page);
+  await expect(scene(page, '.st-co')).toHaveAttribute('data-checkout', 'steps');
+  await address(page);
+  await k(page, 'co-next').click();
+  await k(page, 'co-next').click();
+  // Only the card (mada, Visa, Mastercard): no wallet, no cash, no instalments.
+  await expect(scene(page, '.st-co-main .st-radio')).toHaveCount(1);
+  await card(page);
+  await k(page, 'co-next').click();
+  await k(page, 'co-next').click();
+  await k(page, 'done-invoice').click();
+  const inv = scene(page, '#st-invoice');
+  await expect(inv).toHaveAttribute('data-invoice', 'simple');
+  await expect(inv.locator('[data-row="vat-number"]')).toHaveCount(0);
+  await expect(inv.locator('.hw-qr')).toHaveCount(0);
+  await k(page, 'done-invoice').click();
+  await expect(scene(page, '#st-invoice')).toHaveCount(0);
+  // Cash on delivery only: the way to pay is cash, and its fee shows in the summary.
+  await commerce(page, 'commerce-classic', { payments: 'cod', installments: 'none' });
+  await toCheckout(page);
+  await address(page);
+  await k(page, 'co-next').click();
+  await k(page, 'co-next').click();
+  await expect(scene(page, '.st-co-main .st-radio')).toHaveCount(1);
+  await expect(k(page, 'pay-1')).toBeChecked();
+  await expect(scene(page, '.st-co [data-row="cod"]')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});

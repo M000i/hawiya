@@ -21,6 +21,15 @@
  * confirmation with an order number), order tracking by number, the wishlist page, and a footer with links, drawn
  * payment badges and the language and currency selects (prices change currency everywhere).
  *
+ * The identity's store and payment (ctx.site.commerce, add-ons batch 5 part C) decides: the product card (classic,
+ * minimal, the name over the picture, or a row: a department then shows as a list), the rating (stars or ★ 4.6 (128),
+ * ctx.rating), where the cart opens (the drawer or its own page), the checkout (in steps, or the address, shipping and
+ * payment on one page with one key), the ways to pay (the card for mada, Visa and Mastercard, a wallet named Apple Pay
+ * or STC Pay, cash on delivery, instalments named tabby or tamara; the badges by name through ctx.payBadges, never a
+ * drawn logo), the pay-later line on the product page (ctx.installments, in riyals) and the invoice the confirmation
+ * shows (a receipt, or the look of a simplified tax invoice with a decorative QR mark, ctx.invoice). Each shipping
+ * method says the day it arrives.
+ *
  * The text below is sample content of the store, in both preview languages; it is not the tool's own interface text
  * (that lives in picker/i18n/). The DOM is built with createElement and textContent only (the few line icons the
  * identity's set has no meaning for are SVG paths made with createElementNS); main keys come from the identity's
@@ -283,7 +292,6 @@
         rating: 'التقييم {r} من {max}',
         save: 'وفّر {n}٪',
         vat: 'السعر شامل ضريبة القيمة المضافة',
-        split: 'أو {n} دفعات بقيمة {money} بلا فوائد',
         colour: 'اللون',
         size: 'المقاس',
         sizeOut: '{name}، نفد',
@@ -432,6 +440,8 @@
             code: 'اكتب العنوان المختصر بالشكل الصحيح، مثل RRRD2929.'
           }
         },
+        onePage: 'التوصيل والدفع',
+        arrives: 'يصل {date}',
         ship: {
           title: 'طريقة الشحن',
           methods: [
@@ -445,8 +455,11 @@
           methods: [
             ['بطاقة خصم أو ائتمان', 'تُخصم القيمة عند تأكيد الطلب'],
             ['الدفع عند الاستلام', 'رسوم إضافية {money}'],
-            ['التقسيط', '{n} دفعات بلا فوائد، {money} للدفعة']
+            ['التقسيط مع {who}', '{n} دفعات بلا فوائد، {money} للدفعة'],
+            ['محفظة رقمية', 'ادفع بـ {who} من جوالك']
           ],
+          or: ' أو ',
+          accepted: 'نقبل',
           number: 'رقم البطاقة',
           name: 'الاسم على البطاقة',
           exp: 'تاريخ الانتهاء',
@@ -478,7 +491,9 @@
         arrives: 'الوصول المتوقع',
         text: 'أرسلنا تفاصيل الطلب في رسالة إلى جوالك.',
         track: 'تتبّع طلبك',
-        keep: 'مواصلة التسوق'
+        keep: 'مواصلة التسوق',
+        invoice: 'عرض الفاتورة',
+        invoiceHide: 'إخفاء الفاتورة'
       },
       track: {
         title: 'تتبّع طلبك',
@@ -848,7 +863,6 @@
         rating: 'Rated {r} out of {max}',
         save: 'Save {n}%',
         vat: 'Price includes VAT',
-        split: 'or {n} interest-free payments of {money}',
         colour: 'Colour',
         size: 'Size',
         sizeOut: '{name}, sold out',
@@ -1002,6 +1016,8 @@
             code: 'Type the short address the right way, like RRRD2929.'
           }
         },
+        onePage: 'Delivery and payment',
+        arrives: 'Arrives {date}',
         ship: {
           title: 'Shipping method',
           methods: [
@@ -1015,8 +1031,11 @@
           methods: [
             ['Debit or credit card', 'Charged when you place the order'],
             ['Cash on delivery', 'An extra fee of {money}'],
-            ['Instalments', '{n} interest-free payments of {money}']
+            ['Instalments with {who}', '{n} interest-free payments of {money}'],
+            ['Digital wallet', 'Pay with {who} from your phone']
           ],
+          or: ' or ',
+          accepted: 'We accept',
           number: 'Card number',
           name: 'Name on the card',
           exp: 'Expiry date',
@@ -1048,7 +1067,9 @@
         arrives: 'Expected delivery',
         text: 'We sent the order details to your mobile in a message.',
         track: 'Track your order',
-        keep: 'Keep shopping'
+        keep: 'Keep shopping',
+        invoice: 'Show the invoice',
+        invoiceHide: 'Hide the invoice'
       },
       track: {
         title: 'Track your order',
@@ -1537,6 +1558,7 @@
       f: freshFilters(),
       sort: 0,
       view: 'grid',
+      viewChosen: false, // a list card shows the department as a list until the visitor picks a view
       shown: PAGE,
       loading: false,
       pid: 0,
@@ -1556,6 +1578,7 @@
       co: freshCheckout(),
       orders: [], // { n, step, pieces, total }
       last: null, // the order just placed
+      invoice: false, // its invoice shown
       track: { q: '', n: 0, err: null },
       user: null, // { phone }
       si: { phone: '', code: '', step: 0, err: false, busy: false },
@@ -1902,6 +1925,25 @@
     '.st-grid[data-view="list"] .st-card { grid-template-columns: minmax(5.5rem, 10rem) minmax(0, 1fr); grid-template-rows: none; align-items: center; gap: var(--space-3); }',
     '.st-grid[data-view="list"] .st-card-desc { display: block; }',
     '.st-grid[data-view="list"] .st-quick { inline-size: auto; justify-self: start; padding-inline: var(--space-4); }',
+    // The identity's product card (ctx.site.commerce.productCard): classic is the card above; minimal drops the frame,
+    // the department and the rating, its add key showing under the pointer or the focus; overlay lays the details on a
+    // panel over the bottom of the picture; list is a row (a department shows as a list until the visitor picks a view).
+    '.st-card[data-card="minimal"] { padding: 0; background: none; border-color: transparent; }',
+    '.st-card[data-card="minimal"]:hover { transform: none; box-shadow: none; }',
+    '.st-card[data-card="minimal"] .st-card-cat, .st-card[data-card="minimal"] .hw-rating { display: none; }',
+    '.st-card[data-card="minimal"] .st-quick { opacity: 0; transition: opacity 0.15s; }',
+    '.st-card[data-card="minimal"]:hover .st-quick, .st-card[data-card="minimal"]:focus-within .st-quick { opacity: 1; }',
+    '@media (hover: none) { .st-card[data-card="minimal"] .st-quick { opacity: 1; } }',
+    '.st-card[data-card="overlay"] { grid-template-rows: auto; padding: 0; overflow: hidden; }',
+    '.st-card[data-card="overlay"] > * { grid-area: 1 / 1; }',
+    '.st-card[data-card="overlay"] .st-card-body { z-index: 1; align-self: end; margin: var(--space-2); padding: var(--space-2); background: var(--color-background); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); }',
+    '.st-card[data-card="overlay"] .st-card-cat { display: none; }',
+    '.st-card[data-card="overlay"] .st-card-pic { padding-block-end: 8.5rem; }',
+    // (A row where there is room for one: a department and a row that scrolls; a narrow tile keeps the card.)
+    '.st-grid[data-view="list"] .st-card[data-card="list"], .st-rail > .st-card[data-card="list"] { grid-template-columns: minmax(5.5rem, 8rem) minmax(0, 1fr); grid-template-rows: none; align-items: center; gap: var(--space-3); }',
+    '.st-grid[data-view="list"] .st-card[data-card="list"] .st-quick, .st-rail > .st-card[data-card="list"] .st-quick { inline-size: auto; justify-self: start; padding-inline: var(--space-4); }',
+    '.st-rail:has(> .st-card[data-card="list"]) { grid-auto-columns: minmax(min(18rem, 85%), 22rem); }',
+    '.st-card .hw-rating { font-size: var(--sc-small); }',
     // Rails that scroll sideways.
     '.st-rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(11rem, 14.5rem); gap: var(--space-3); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding-block: var(--space-1) var(--space-3); scrollbar-width: thin; }',
     '.st-rail > * { scroll-snap-align: start; }',
@@ -2221,6 +2263,10 @@
     '.st-receipt dt { color: var(--color-muted-text); font-size: var(--sc-small); }',
     '.st-receipt dd { margin: 0; font-weight: 700; font-family: var(--font-numerals); overflow-wrap: anywhere; }',
     '.st-done .st-actions { justify-content: center; }',
+    '.st-done .hw-invoice { inline-size: min(36rem, 100%); text-align: start; }',
+    '.st-accepts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); color: var(--color-muted-text); font-size: var(--sc-small); }',
+    '.st-co-part { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding-block-end: var(--space-4); border-block-end: 1px solid var(--color-border); }',
+    '.st-co-part > h3 { margin: 0; font-size: 1.05rem; }',
     '.st-trackform { display: grid; gap: var(--space-3); max-inline-size: 30rem; padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }',
     '.st-trackrow { display: flex; flex-wrap: wrap; gap: var(--space-2); }',
     '.st-trackrow > .st-input { flex: 1 1 10rem; }',
@@ -2421,6 +2467,29 @@
     var heroTurn = null;
     var shipFrom = live.shipPct;
     var catData = null;
+    // The identity's store and payment (ctx.site.commerce, add-ons batch 5 part C): the product card, the rating, where
+    // the cart opens, the checkout in steps or on one page, the ways to pay, the pay-later line and the invoice.
+    var CM = (ctx.site && ctx.site.commerce) || (H.web && H.web.COMMERCE_DEFAULT) || {};
+    var PAYS = CM.payments || [];
+    var CARDS = PAYS.filter(function (p) {
+      return p === 'mada' || p === 'visa' || p === 'mastercard';
+    });
+    var WALLETS = PAYS.filter(function (p) {
+      return p === 'applepay' || p === 'stcpay';
+    });
+    var W_NAMES = { applepay: 'Apple Pay', stcpay: 'STC Pay' };
+    // The ways to pay at the checkout (indexes of T.checkout.pay.methods: 0 card, 1 cash on delivery, 2 instalments,
+    // 3 a wallet), in that order; the card stays when nothing else is listed (a store always takes a payment).
+    var PAY_WAYS = [];
+    if (CARDS.length) PAY_WAYS.push(0);
+    if (WALLETS.length) PAY_WAYS.push(3);
+    if (PAYS.indexOf('cod') !== -1) PAY_WAYS.push(1);
+    if (CM.installments && CM.installments !== 'none') PAY_WAYS.push(2);
+    if (!CARDS.length && !WALLETS.length && PAYS.indexOf('cod') === -1) PAY_WAYS.unshift(0);
+    // A department as a list when the identity's product card is a row (until the visitor picks a view).
+    var VIEW = S.viewChosen ? S.view : CM.productCard === 'list' ? 'list' : S.view;
+    // A way to pay the identity no longer lists falls back to the first one it does.
+    if (S.co && PAY_WAYS.indexOf(S.co.pay) === -1) S.co.pay = PAY_WAYS[0];
 
     // ---------- Helpers ----------
     function fill(text, values) {
@@ -2669,6 +2738,7 @@
       var k = prefix + '-' + pid;
       var c = el('article', 'st-card');
       c.setAttribute('data-pid', String(pid));
+      c.setAttribute('data-card', CM.productCard || 'classic');
       if (!it.stock) c.setAttribute('data-out', 'true');
       var pic = el('div', 'st-card-pic');
       pic.appendChild(art(pid));
@@ -2687,10 +2757,8 @@
       );
       body.appendChild(el('p', 'st-card-desc', T.items[pid][1]));
       var r = ratingOf(pid);
-      var rate = el('span', 'st-rate');
-      rate.appendChild(stars(r.avg));
-      rate.appendChild(el('span', 'st-num', num1(r.avg) + ' (' + ctx.num(r.n) + ')'));
-      body.appendChild(rate);
+      // The identity's rating: five stars and the score, or ★ 4.6 (128).
+      body.appendChild(ctx.rating(r.avg, r.n));
       body.appendChild(priceTag(pid));
       if (o.sold) {
         var sold = el('span', 'st-sold');
@@ -3128,6 +3196,8 @@
       fly(shadow, from, pid, it.colours[0]);
     }
     function openCart(ev) {
+      // The identity's cart: a side panel, or its own page.
+      if (CM.cart === 'page') return go('cart', null, ev, true);
       opening(ev, function (s) {
         s.cart = true;
         s.drawer = false;
@@ -4162,9 +4232,9 @@
         ['list', 'list', C.view.list]
       ].forEach(function (v) {
         var k = glyphKey('', v[1], v[2], 'view-' + v[0], function () {
-          ctx.set({ view: v[0] });
+          ctx.set({ view: v[0], viewChosen: true });
         });
-        k.setAttribute('aria-pressed', String(S.view === v[0]));
+        k.setAttribute('aria-pressed', String(VIEW === v[0]));
         seg.appendChild(k);
       });
       tr.appendChild(seg);
@@ -4201,7 +4271,7 @@
       }
       if (found.length) {
         var grid = el('div', 'st-grid');
-        grid.setAttribute('data-view', S.view);
+        grid.setAttribute('data-view', VIEW);
         found.slice(0, S.shown).forEach(function (pid) {
           grid.appendChild(card(pid, 'grid'));
         });
@@ -4677,9 +4747,7 @@
         ctx.reveal('[data-anchor="tabs"]');
         focusKey(shadow, 'tab-2');
       });
-      rl2.appendChild(stars(rt.avg));
-      rl2.appendChild(el('span', 'st-num', num1(rt.avg)));
-      rl2.appendChild(el('span', null, '(' + plural(T.plural.reviews, rt.n) + ')'));
+      rl2.appendChild(ctx.rating(rt.avg, rt.n));
       info.appendChild(rl2);
       var bp = el('div', 'st-bigprice');
       var prow = priceTag(pid);
@@ -4690,7 +4758,9 @@
       }
       bp.appendChild(prow);
       bp.appendChild(el('small', null, P.vat));
-      bp.appendChild(mix('small', null, [ctx.rich(P.split, { n: ctx.num(SPLIT), money: money(it.price / SPLIT) })]));
+      // The pay-later line the identity chooses (tabby, tamara or both, by name), in riyals.
+      var later = S.cur ? null : ctx.installments(it.price);
+      if (later) bp.appendChild(later);
       info.appendChild(bp);
       info.appendChild(el('p', null, nm[1]));
       // Colour and size (sold-out sizes cannot be chosen).
@@ -5346,22 +5416,29 @@
       s.co.err = {};
       s.co.cerr = {};
     }
+    // The identity's ways to pay as badges (Visa and Mastercard with their pack glyphs, the others by name).
     function payBadges() {
-      var ul = el('ul', 'st-pays');
-      ul.setAttribute('aria-label', T.footer.pay);
-      ['card', 'wallet', 'split', 'cash'].forEach(function (k, i) {
-        var li = el('li');
-        li.appendChild(payArt(k));
-        li.appendChild(el('span', null, T.footer.payNames[i]));
-        ul.appendChild(li);
-      });
-      return ul;
+      return ctx.payBadges({ label: T.footer.pay }) || el('span');
+    }
+    // The wallets the identity lists, by name (Apple Pay, STC Pay: no drawn logo).
+    function walletNames() {
+      return WALLETS.map(function (w) {
+        return W_NAMES[w];
+      }).join(T.checkout.pay.or);
+    }
+    // A way to pay at the checkout, named with the providers the identity lists.
+    function payName(i) {
+      var P2 = T.checkout.pay;
+      var who = i === 3 ? walletNames() : CM.installments === 'both' ? 'tabby' + P2.or + 'tamara' : CM.installments;
+      return fill(P2.methods[i][0], { who: who });
     }
 
     // ---------- The checkout, in steps ----------
     if (S.page === 'checkout') {
       var K = T.checkout;
       var co = S.co;
+      // The identity's checkout: in steps (address → shipping → payment → review), or on one page.
+      var onePage = CM.checkout === 'one-page';
       main.appendChild(title(K.title));
       if (!S.items.length)
         main.appendChild(
@@ -5372,6 +5449,7 @@
       else {
         var steps = el('ol', 'st-steps');
         steps.setAttribute('data-anchor', 'co');
+        if (onePage) steps.hidden = true;
         K.steps.forEach(function (s, i) {
           var li = el('li');
           var n = el('span');
@@ -5386,10 +5464,11 @@
         });
         main.appendChild(steps);
         var cw = el('div', 'st-co');
+        cw.setAttribute('data-checkout', onePage ? 'one-page' : 'steps');
         var box2 = el('section', 'st-co-main');
         box2.setAttribute('aria-labelledby', 'st-co-h');
         var heads = [K.address.title, K.ship.title, K.pay.title, K.review.title];
-        var h2 = el('h2', null, heads[co.step]);
+        var h2 = el('h2', null, onePage ? K.onePage : heads[co.step]);
         h2.id = 'st-co-h';
         h2.tabIndex = -1;
         key(h2, 'co-title');
@@ -5405,7 +5484,8 @@
           focusKey(shadow, 'co-title');
         };
         var busy = co.phase === 'placing';
-        if (co.step === 0) {
+        // The address (checked when the visitor goes on).
+        function addressBody(box2) {
           var Ad = K.address;
           var e = co.err;
           var r1 = el('div', 'st-row');
@@ -5504,29 +5584,49 @@
               }
             })
           );
-        } else if (co.step === 1) {
+        }
+        // The shipping methods, each with its price and the day it arrives.
+        function shipBody(box2) {
           var shipOpts = el('fieldset', 'st-radios');
           shipOpts.appendChild(el('legend', 'st-hide', K.ship.title));
           K.ship.methods.forEach(function (m, i) {
             var price = i === 0 ? (sumNow.net >= FREE ? 0 : SHIP[0]) : SHIP[i];
-            var desc = fill(m[1], { a: ctx.num(cityDays[0]), b: ctx.num(cityDays[1]) });
+            // Its price and the day it arrives (the last day for the standard shipping).
+            var desc =
+              fill(m[1], { a: ctx.num(cityDays[0]), b: ctx.num(cityDays[1]) }) +
+              ' · ' +
+              fill(K.arrives, { date: dateText(workDays(i === 0 ? cityDays[1] : 1)) });
             shipOpts.appendChild(
               radio('ship', i, co.ship === i, m[0], desc, price ? money(price) : T.cart.shipFree, null)
             );
           });
           box2.appendChild(shipOpts);
-        } else if (co.step === 2) {
+        }
+        // The ways to pay the identity lists (core: the card form, which checks only the format).
+        function payBody(box2) {
           var payOpts = el('fieldset', 'st-radios');
           payOpts.appendChild(el('legend', 'st-hide', K.pay.title));
-          var kinds = ['card', 'cash', 'split'];
-          K.pay.methods.forEach(function (m, i) {
-            var desc = ctx.rich(m[1], {
-              money: i === 1 ? money(COD) : money(sums(co.ship, 2).total / SPLIT),
-              n: ctx.num(SPLIT)
-            });
-            payOpts.appendChild(radio('pay', i, co.pay === i, m[0], desc, null, kinds[i]));
+          var kinds = ['card', 'cash', 'split', 'wallet'];
+          PAY_WAYS.forEach(function (i) {
+            var m = K.pay.methods[i];
+            var desc =
+              i === 3
+                ? fill(m[1], { who: walletNames() })
+                : ctx.rich(m[1], {
+                    money: i === 1 ? money(COD) : money(sums(co.ship, 2).total / SPLIT),
+                    n: ctx.num(SPLIT)
+                  });
+            payOpts.appendChild(radio('pay', i, co.pay === i, payName(i), desc, null, kinds[i]));
           });
           box2.appendChild(payOpts);
+          // What the store takes, as the identity lists it.
+          var takes = ctx.payBadges({ label: K.pay.accepted });
+          if (takes) {
+            var tk = el('div', 'st-accepts');
+            tk.appendChild(el('span', null, K.pay.accepted));
+            tk.appendChild(takes);
+            box2.appendChild(tk);
+          }
           if (co.pay === 0) {
             var Pc = K.pay;
             var ce = co.cerr;
@@ -5606,7 +5706,9 @@
             cform.appendChild(nb);
             box2.appendChild(cform);
           }
-        } else {
+        }
+        // The review: the address, the shipping and the payment, each with a key to change it.
+        function reviewBody(box2) {
           var Rv = K.review;
           var grid2 = el('div', 'st-reviewgrid');
           var shipName = K.ship.methods[co.ship][0];
@@ -5616,7 +5718,7 @@
                   document.createTextNode(Rv.card + ' '),
                   el('bdi', null, digits(co.card.number).replace(/\D/g, '').slice(-4))
                 ]
-              : [document.createTextNode(K.pay.methods[co.pay][0])];
+              : [document.createTextNode(payName(co.pay))];
           [
             [Rv.address, [co.f.name, co.f.phone, T.cities[co.f.city] + '، ' + co.f.district, co.f.street], 0],
             [
@@ -5654,8 +5756,132 @@
           });
           box2.appendChild(grid2);
         }
+        var bodies = [addressBody, shipBody, payBody, reviewBody];
+        if (onePage)
+          // One page: the address, the shipping and the payment one under the other, each with its heading.
+          [0, 1, 2].forEach(function (i) {
+            var part = el('section', 'st-co-part');
+            part.setAttribute('data-co-part', String(i));
+            var ph = el('h3', null, heads[i]);
+            ph.id = 'st-co-h-' + i;
+            part.setAttribute('aria-labelledby', ph.id);
+            part.appendChild(ph);
+            bodies[i](part);
+            box2.appendChild(part);
+          });
+        else bodies[co.step](box2);
+        // The address is checked (the first field that is wrong takes the focus); true when it is right.
+        function checkAddress(shadow) {
+          var f = S.co.f;
+          var er = {};
+          if (f.name.trim().split(/\s+/).length < 2) er.name = true;
+          if (!PHONE.test(digits(f.phone).replace(/[\s-]/g, ''))) er.phone = true;
+          if (!f.district.trim()) er.district = true;
+          if (!f.street.trim()) er.street = true;
+          if (f.code.trim() && !SHORT.test(digits(f.code).trim())) er.code = true;
+          var firstBad = ['name', 'phone', 'district', 'street', 'code'].filter(function (x) {
+            return er[x];
+          })[0];
+          if (firstBad) {
+            ctx.set(function (s) {
+              s.co.err = er;
+            });
+            focusKey(shadow, 'co-' + firstBad);
+            return false;
+          }
+          ctx.set(function (s) {
+            s.co.err = {};
+            s.co.f.phone = digits(s.co.f.phone).replace(/[\s-]/g, '');
+            s.co.f.code = s.co.f.code.trim().toUpperCase();
+          });
+          return true;
+        }
+        // The card's format is checked when the card is the way to pay; true when it is right or not needed.
+        function checkCard(shadow) {
+          if (S.co.pay === 0) {
+            var c = S.co.card;
+            var ce2 = {};
+            if (digits(c.number).replace(/\D/g, '').length !== 16) ce2.number = true;
+            if (c.name.trim().length < 3) ce2.name = true;
+            var m = /^(\d{2})\/(\d{2})$/.exec(digits(c.exp).replace(/\s/g, ''));
+            var now = new Date();
+            var mo = m ? Number(m[1]) : 0;
+            var yr = m ? 2000 + Number(m[2]) : 0;
+            if (
+              !m ||
+              mo < 1 ||
+              mo > 12 ||
+              yr < now.getFullYear() ||
+              (yr === now.getFullYear() && mo < now.getMonth() + 1)
+            )
+              ce2.exp = true;
+            if (!/^\d{3}$/.test(digits(c.cvc).trim())) ce2.cvc = true;
+            var bad = ['number', 'name', 'exp', 'cvc'].filter(function (x) {
+              return ce2[x];
+            })[0];
+            if (bad) {
+              ctx.set(function (s) {
+                s.co.cerr = ce2;
+              });
+              focusKey(shadow, 'card-' + bad);
+              return false;
+            }
+          }
+          ctx.set(function (s) {
+            s.co.cerr = {};
+          });
+          return true;
+        }
+        function placeOrder() {
+          ctx.set(function (s) {
+            s.co.phase = 'placing';
+          });
+          ctx.later(still ? 400 : 1000, function (s) {
+            if (s.co.phase !== 'placing') return;
+            var sm2 = (function () {
+              var sub = s.items.reduce(function (n, x) {
+                return n + ITEMS[x.pid].price * x.q;
+              }, 0);
+              var disc = s.promo.on ? Math.round(sub * OFF) / 100 : 0;
+              var net = sub - disc;
+              var shipC = s.co.ship === 2 ? 0 : s.co.ship === 1 ? SHIP[1] : net >= FREE ? 0 : SHIP[0];
+              return Math.round((net + shipC + (s.co.pay === 1 ? COD : 0)) * 100) / 100;
+            })();
+            var n = ORDER + s.orders.length;
+            var days2 = s.co.ship === 1 ? [1, 1] : s.co.ship === 2 ? [1, 1] : CITY_DAYS[s.co.f.city];
+            s.orders = s.orders.concat([{ n: n, step: 1 }]);
+            s.last = {
+              n: n,
+              total: sm2,
+              name: s.co.f.name.trim().split(/\s+/)[0],
+              days: days2,
+              // What the invoice lists: the pieces (after the promo code), the shipping and the cash on delivery fee.
+              at: Date.now(),
+              lines: (function () {
+                var off = s.promo.on ? (100 - OFF) / 100 : 1;
+                var out = s.items.map(function (x) {
+                  return { pid: x.pid, q: x.q, amount: Math.round(ITEMS[x.pid].price * x.q * off * 100) / 100 };
+                });
+                var sub0 = s.items.reduce(function (t, x) {
+                  return t + ITEMS[x.pid].price * x.q;
+                }, 0);
+                var net0 = sub0 - (s.promo.on ? Math.round(sub0 * OFF) / 100 : 0);
+                var ship0 = s.co.ship === 2 ? 0 : s.co.ship === 1 ? SHIP[1] : net0 >= FREE ? 0 : SHIP[0];
+                if (ship0) out.push({ ship: s.co.ship, q: 1, amount: ship0 });
+                if (s.co.pay === 1) out.push({ cod: true, q: 1, amount: COD });
+                return out;
+              })()
+            };
+            s.items = [];
+            s.promo = { text: '', on: false, err: null };
+            s.co = freshCheckout();
+            s.invoice = false;
+            s.page = 'done';
+            s.focus = 'page-title';
+          });
+        }
         var acts = el('div', 'st-actions');
-        if (co.step > 0 && !busy)
+        if (co.step > 0 && !busy && !onePage)
           acts.appendChild(
             b('st-alt', K.back, 'co-back', function (ev) {
               stepTo(co.step - 1, ev);
@@ -5670,99 +5896,16 @@
           acts.appendChild(wait);
         } else
           acts.appendChild(
-            recipe(co.step < 3 ? K.next[co.step] : K.place, 'co-next', function (ev) {
+            recipe(onePage ? K.place : co.step < 3 ? K.next[co.step] : K.place, 'co-next', function (ev) {
               var shadow = rootOf(ev);
-              if (co.step === 0) {
-                var f = S.co.f;
-                var er = {};
-                if (f.name.trim().split(/\s+/).length < 2) er.name = true;
-                if (!PHONE.test(digits(f.phone).replace(/[\s-]/g, ''))) er.phone = true;
-                if (!f.district.trim()) er.district = true;
-                if (!f.street.trim()) er.street = true;
-                if (f.code.trim() && !SHORT.test(digits(f.code).trim())) er.code = true;
-                var firstBad = ['name', 'phone', 'district', 'street', 'code'].filter(function (x) {
-                  return er[x];
-                })[0];
-                if (firstBad) {
-                  ctx.set(function (s) {
-                    s.co.err = er;
-                  });
-                  focusKey(shadow, 'co-' + firstBad);
-                  return;
-                }
-                ctx.set(function (s) {
-                  s.co.err = {};
-                  s.co.f.phone = digits(s.co.f.phone).replace(/[\s-]/g, '');
-                  s.co.f.code = s.co.f.code.trim().toUpperCase();
-                });
-                return stepTo(1, ev, shadow);
+              if (onePage) {
+                if (checkAddress(shadow) && checkCard(shadow)) placeOrder();
+                return;
               }
+              if (co.step === 0) return checkAddress(shadow) && stepTo(1, ev, shadow);
               if (co.step === 1) return stepTo(2, ev, shadow);
-              if (co.step === 2) {
-                if (S.co.pay === 0) {
-                  var c = S.co.card;
-                  var ce2 = {};
-                  if (digits(c.number).replace(/\D/g, '').length !== 16) ce2.number = true;
-                  if (c.name.trim().length < 3) ce2.name = true;
-                  var m = /^(\d{2})\/(\d{2})$/.exec(digits(c.exp).replace(/\s/g, ''));
-                  var now = new Date();
-                  var mo = m ? Number(m[1]) : 0;
-                  var yr = m ? 2000 + Number(m[2]) : 0;
-                  if (
-                    !m ||
-                    mo < 1 ||
-                    mo > 12 ||
-                    yr < now.getFullYear() ||
-                    (yr === now.getFullYear() && mo < now.getMonth() + 1)
-                  )
-                    ce2.exp = true;
-                  if (!/^\d{3}$/.test(digits(c.cvc).trim())) ce2.cvc = true;
-                  var bad = ['number', 'name', 'exp', 'cvc'].filter(function (x) {
-                    return ce2[x];
-                  })[0];
-                  if (bad) {
-                    ctx.set(function (s) {
-                      s.co.cerr = ce2;
-                    });
-                    focusKey(shadow, 'card-' + bad);
-                    return;
-                  }
-                }
-                ctx.set(function (s) {
-                  s.co.cerr = {};
-                });
-                return stepTo(3, ev, shadow);
-              }
-              // Place the order.
-              ctx.set(function (s) {
-                s.co.phase = 'placing';
-              });
-              ctx.later(still ? 400 : 1000, function (s) {
-                if (s.co.phase !== 'placing') return;
-                var sm2 = (function () {
-                  var sub = s.items.reduce(function (n, x) {
-                    return n + ITEMS[x.pid].price * x.q;
-                  }, 0);
-                  var disc = s.promo.on ? Math.round(sub * OFF) / 100 : 0;
-                  var net = sub - disc;
-                  var shipC = s.co.ship === 2 ? 0 : s.co.ship === 1 ? SHIP[1] : net >= FREE ? 0 : SHIP[0];
-                  return Math.round((net + shipC + (s.co.pay === 1 ? COD : 0)) * 100) / 100;
-                })();
-                var n = ORDER + s.orders.length;
-                var days2 = s.co.ship === 1 ? [1, 1] : s.co.ship === 2 ? [1, 1] : CITY_DAYS[s.co.f.city];
-                s.orders = s.orders.concat([{ n: n, step: 1 }]);
-                s.last = {
-                  n: n,
-                  total: sm2,
-                  name: s.co.f.name.trim().split(/\s+/)[0],
-                  days: days2
-                };
-                s.items = [];
-                s.promo = { text: '', on: false, err: null };
-                s.co = freshCheckout();
-                s.page = 'done';
-                s.focus = 'page-title';
-              });
+              if (co.step === 2) return checkCard(shadow) && stepTo(3, ev, shadow);
+              placeOrder();
             })
           );
         box2.appendChild(acts);
@@ -5880,7 +6023,35 @@
             go('home', null, ev);
           })
         );
+        // The invoice: a receipt, or the look of a simplified tax invoice (the identity's choice).
+        var invKey = b('st-alt', S.invoice ? D.invoiceHide : D.invoice, 'done-invoice', function () {
+          ctx.set({ invoice: !S.invoice });
+        });
+        invKey.setAttribute('aria-expanded', String(!!S.invoice));
+        invKey.setAttribute('aria-controls', 'st-invoice');
+        da.appendChild(invKey);
         dn.appendChild(da);
+        if (S.invoice && S.last.lines) {
+          var inv = ctx.invoice({
+            seller: ctx.brand,
+            vat: VAT_NO,
+            number: 'INV-' + S.last.n,
+            date: new Date(S.last.at || Date.now()),
+            rate: VAT,
+            headId: 'st-invoice-h',
+            lines: S.last.lines.map(function (l) {
+              return {
+                name: l.pid != null ? T.items[l.pid][0] : l.cod ? T.checkout.cod : T.checkout.ship.methods[l.ship][0],
+                qty: l.q,
+                amount: l.amount
+              };
+            })
+          });
+          if (inv) {
+            inv.id = 'st-invoice';
+            dn.appendChild(inv);
+          }
+        }
         main.appendChild(dn);
       }
     }
@@ -6327,6 +6498,10 @@
       if (S.toast.action === 'cart' && !S.cart)
         tt.appendChild(
           b(null, T.product.viewCart, 'toast-cart', function (ev) {
+            if (CM.cart === 'page') {
+              ctx.set({ toast: null });
+              return go('cart', null, ev, true);
+            }
             opening(ev, function (s) {
               s.cart = true;
               s.toast = null;
