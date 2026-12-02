@@ -74,14 +74,14 @@ test('in Arabic the "next" arrow mirrors and the check mark does not; in English
   await page.goto(PAGE);
   await page.locator('[data-preview-lang="ar"]').click();
   const arrow = await sceneIcon(page, '[data-next] .hw-icon');
-  const check = await sceneIcon(page, '.sc-points .hw-icon');
+  const check = await sceneIcon(page, '.hw-hero-points .hw-icon');
   expect(arrow.mirror).toBe('true');
   expect(arrow.transform).toBe('matrix(-1, 0, 0, 1, 0, 0)');
   expect(check.mirror).toBeNull();
   expect(check.transform).toBe('none');
   await page.locator('[data-preview-lang="en"]').click();
   expect((await sceneIcon(page, '[data-next] .hw-icon')).transform).toBe('none');
-  expect((await sceneIcon(page, '.sc-points .hw-icon')).transform).toBe('none');
+  expect((await sceneIcon(page, '.hw-hero-points .hw-icon')).transform).toBe('none');
   // The mobile tabs follow the same rules (home and check do not mirror).
   await page.locator('[data-preview-scene="mobile"]').click();
   await page.locator('[data-preview-lang="ar"]').click();
@@ -100,7 +100,7 @@ test('set, weight, fill and container: each choice reaches the identity and the 
     await page.evaluate(() =>
       document
         .getElementById('preview')
-        .shadowRoot.querySelector('.sc-points .hw-icon [stroke-width]')
+        .shadowRoot.querySelector('.hw-hero-points .hw-icon [stroke-width]')
         .getAttribute('stroke-width')
     )
   ).toBe('1.5');
@@ -109,16 +109,16 @@ test('set, weight, fill and container: each choice reaches the identity and the 
 
   // Set: Phosphor regular offers filled and two-tone.
   await panel(page).locator('[data-template="icons-phosphor-regular"]').click();
-  const outline = (await sceneIcon(page, '.sc-points .hw-icon')).html;
+  const outline = (await sceneIcon(page, '.hw-hero-points .hw-icon')).html;
   await panel(page).locator('[data-icon-fill="filled"]').click();
   expect(await ext()).toEqual({ library: 'phosphor', weight: 'regular', fill: 'filled', container: 'none' });
   await expect(panel(page).locator('[data-icon-fill="filled"]')).toHaveAttribute('aria-checked', 'true');
-  expect((await sceneIcon(page, '.sc-points .hw-icon')).html).not.toBe(outline);
+  expect((await sceneIcon(page, '.hw-hero-points .hw-icon')).html).not.toBe(outline);
 
   // Container.
   await panel(page).locator('[data-icon-container="rounded"]').click();
   expect((await ext()).container).toBe('rounded');
-  const icon = await sceneIcon(page, '.sc-points .hw-icon');
+  const icon = await sceneIcon(page, '.hw-hero-points .hw-icon');
   expect(icon.cls).toContain('hw-icon--rounded');
   // Back to the template's own values: the adjustments are dropped.
   await panel(page).locator('[data-icon-fill="outline"]').click();

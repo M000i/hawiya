@@ -353,7 +353,9 @@ test('every published template draws in the four states without errors or overfl
             const where = `${tpl.id} ${L} ${M}`;
             if (scene.getAttribute('lang') !== L || scene.getAttribute('data-mode') !== M) bad.push(`${where}: state`);
             if (scene.getAttribute('dir') !== (L === 'ar' ? 'rtl' : 'ltr')) bad.push(`${where}: direction`);
-            if (!scene.querySelector('.hw-btn') || !scene.querySelector('.hw-card'))
+            // (The ready sections decide whether the features are cards: a sections template may draw them as a
+            // list; every other template is seen with the default sections, whose features are cards.)
+            if (!scene.querySelector('.hw-btn') || (element !== 'sections' && !scene.querySelector('.hw-card')))
               bad.push(`${where}: no button or card`);
             if (scene.scrollWidth > scene.clientWidth + 1)
               bad.push(`${where}: ${scene.scrollWidth} > ${scene.clientWidth}`);

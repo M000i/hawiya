@@ -64,7 +64,7 @@ test('the header switches real pages, each shown from its top, and marks the cur
   await expect(h1(page)).toHaveText(ar.about.title);
   await expect(k(page, 'nav-about')).toHaveAttribute('aria-current', 'page');
   await expect.poll(() => scrolled(page)).toBe(0);
-  await expect(page.locator('#preview .sc-person')).toHaveCount(ar.about.team.length);
+  await expect(page.locator('#preview [data-block="team"] .hw-avatar')).toHaveCount(ar.about.team.length);
   await expect(page.locator('#preview .sc-timeline li')).toHaveCount(ar.about.timeline.length);
   await k(page, 'brand').click();
   expect(await shown(page)).toBe('home');
@@ -278,4 +278,35 @@ test('the locale: the office phone, the address and the phone sample follow the 
   await expect(info.locator('.hw-address')).toHaveText(L.address(L.SAMPLE.address, 'ar', 'arab', 'full').text);
   await expect(k(page, 'ct-phone')).toHaveAttribute('placeholder', L.phone('0501234567', 'ar', 'arab', 'local'));
   expect(errors).toEqual([]);
+});
+
+// Sets one element's choice as the gallery does (the identity is rebuilt and the example drawn again).
+const choose = (page, element, selection) =>
+  page.evaluate(([e, s]) => window.Hawiya.state.change((c) => (c.selections[e] = s), [e]), [element, selection]);
+
+test('the home and about pages take the identity’s first screen and sections, and fit a phone', async ({ page }) => {
+  await open(page);
+  const variants = () =>
+    page.locator('#preview .hw-sec').evaluateAll((list) => list.map((s) => s.dataset.block + ':' + s.dataset.variant));
+  expect(await variants()).toEqual(['features:grid', 'logos:strip', 'cta:card']);
+  await expect(page.locator('#preview .sc-hero')).toHaveAttribute('data-layout', 'split');
+  // A hero whose trust line shows the partners: the partners' section goes.
+  await choose(page, 'hero', { template: 'hero-centered' });
+  await expect(page.locator('#preview .sc-hero [data-trust-line="logos"] li')).toHaveCount(ar.home.partners.length);
+  expect(await variants()).toEqual(['features:grid', 'cta:card']);
+  await choose(page, 'sections', { template: 'sections-technical' });
+  expect(await variants()).toEqual(['features:list', 'cta:band']);
+  // The keys still work in every look.
+  await k(page, 'home-cta').click();
+  await expect(k(page, 'nav-contact')).toHaveAttribute('aria-current', 'page');
+  await k(page, 'nav-about').click();
+  expect(await variants()).toEqual(['stats:inline', 'team:list']);
+  await expect(page.locator('#preview [data-block="team"] .hw-avatar')).toHaveCount(ar.about.team.length);
+  await page.setViewportSize({ width: 375, height: 800 });
+  expect(['about', await fits(page)]).toEqual(['about', 0]);
+  // (On a phone the links are in the menu.)
+  await k(page, 'menu').click();
+  await k(page, 'drawer-home').click();
+  await expect(page.locator('#preview .sc-hero')).toBeVisible();
+  expect(['home', await fits(page)]).toEqual(['home', 0]);
 });

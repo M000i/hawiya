@@ -178,7 +178,7 @@ test('type scale, shadows and spacing: cards and sliders change the identity and
   // Type scale: a larger body size enlarges the preview text; a value giving sizes beyond 200 px is refused.
   await toggle(page, 'type-scale').click();
   await expect(panel(page, 'type-scale').locator('[data-template]')).toHaveCount(3);
-  const bodySize = () => scene(page, (r) => getComputedStyle(r.querySelector('.sc-lead')).fontSize);
+  const bodySize = () => scene(page, (r) => getComputedStyle(r.querySelector('.hw-hero-lead')).fontSize);
   const before = await bodySize();
   await setRange(slider(page, 'type-scale', 'base'), 20);
   expect(await bodySize()).toBe('20px');

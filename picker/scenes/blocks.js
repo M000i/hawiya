@@ -363,7 +363,7 @@
     '.hw-hero[data-align="center"] .hw-hero-text { justify-items: center; text-align: center; }',
     '.hw-hero-kicker { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding-block: var(--space-1); padding-inline: var(--space-3); color: var(--color-accent-text); background: color-mix(in srgb, var(--color-primary) 10%, var(--color-background)); border: 1px solid color-mix(in srgb, var(--color-primary) 30%, var(--color-background)); border-radius: var(--radius-full); font-size: var(--sc-small, 0.875rem); font-weight: 700; }',
     '.hw-hero-title { font-family: var(--font-heading); font-size: var(--sc-h1, 2.4rem); line-height: 1.2; overflow-wrap: anywhere; }',
-    '.hw-hero-lead { max-inline-size: 38rem; color: var(--color-muted-text); font-size: var(--sc-h3, 1.15rem); }',
+    '.hw-hero-lead { max-inline-size: 38rem; color: var(--color-muted-text); }',
     '.hw-hero-points { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); color: var(--color-muted-text); font-size: var(--sc-small, 0.875rem); }',
     '.hw-hero[data-align="center"] .hw-hero-points, .hw-hero[data-align="center"] .hw-hero-actions, .hw-hero[data-align="center"] .hw-hero-logos { justify-content: center; }',
     '.hw-hero-points li { display: inline-flex; align-items: center; gap: var(--space-1); }',
@@ -889,7 +889,8 @@
       var pts = ctx.el('ul', 'hw-hero-points');
       c.points.forEach(function (p) {
         var li = ctx.el('li');
-        li.appendChild(icon(ctx, 'check'));
+        // A list's marker: the identity's icon in its own frame (the keys frame theirs themselves).
+        li.appendChild(ctx.icon ? ctx.icon('check') : icon(ctx, 'check'));
         li.appendChild(put(ctx.el('span'), p));
         pts.appendChild(li);
       });

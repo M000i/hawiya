@@ -163,7 +163,7 @@ test('styles never mix: tool rules stay out of the scene, scene rules stay out o
     content: 'body, #preview { letter-spacing: 5px; font-style: italic; text-transform: uppercase; word-spacing: 9px; }'
   });
   const inherited = await page.evaluate(() => {
-    const cs = getComputedStyle(document.getElementById('preview').shadowRoot.querySelector('.sc-lead'));
+    const cs = getComputedStyle(document.getElementById('preview').shadowRoot.querySelector('.hw-hero-lead'));
     return [cs.letterSpacing, cs.fontStyle, cs.textTransform, cs.wordSpacing];
   });
   expect(inherited).toEqual(['normal', 'normal', 'none', '0px']);

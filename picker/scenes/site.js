@@ -613,6 +613,10 @@
     '@keyframes sc-in-ltr { from { transform: translateX(-100%); } }',
     '@keyframes sc-spin { to { transform: rotate(360deg); } }',
     '.sc-site { display: grid; grid-template-columns: minmax(0, 1fr); }',
+    // The first screen and the ready sections are the identity's (ctx.hero, ctx.section): the site styles only its
+    // own content in them.
+    '.sc-main > .hw-sec { padding-block: 0; }',
+    '.sc-main > .hw-hero .hw-hero-in { padding-block: var(--space-2); }',
     // The header.
     '.sc-brand { display: inline-flex; align-items: center; gap: var(--space-2); min-inline-size: 0; font-family: var(--font-heading); font-weight: 700; font-size: var(--sc-h3); overflow-wrap: anywhere; }',
     '.sc-mark { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; inline-size: 1.3rem; block-size: 1.3rem; }',
@@ -634,11 +638,6 @@
     '.sc-alt { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); padding-block: var(--space-2); padding-inline: var(--space-4); color: var(--color-on-surface); background: var(--color-background); border: 1px solid var(--color-control-border); border-radius: var(--radius-md); font-weight: 700; line-height: 1.3; transition: background-color 0.15s; }',
     '.sc-alt:hover { background: var(--color-surface); }',
     // Home.
-    '.sc-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-items: center; }',
-    '.sc-hero-text { display: grid; gap: var(--space-3); }',
-    '.sc-hero-text h1 { margin: 0; font-family: var(--font-heading); font-size: var(--sc-h1); line-height: 1.2; }',
-    '.sc-hero-text p { margin: 0; color: var(--color-muted-text); }',
-    '.sc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }',
     '.sc-facts { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: 0; padding: 0; list-style: none; }',
     '.sc-facts li { display: grid; }',
     '.sc-facts strong { font-family: var(--font-numerals); font-size: var(--sc-h2); line-height: 1.2; color: var(--color-accent-text); font-variant-numeric: tabular-nums; }',
@@ -649,7 +648,6 @@
     '.sc-picture > span:nth-child(2) { inset-inline-start: 36%; inline-size: 28%; block-size: 80%; background: color-mix(in srgb, var(--color-background) 88%, transparent); }',
     '.sc-picture > span:nth-child(3) { inset-inline-start: 68%; inline-size: 20%; block-size: 40%; }',
     '.sc-picture > b { position: absolute; inset-block-start: var(--space-3); inset-inline-end: var(--space-3); padding-block: 2px; padding-inline: var(--space-3); border-radius: var(--radius-full); background: var(--color-background); color: var(--color-on-surface); font-size: var(--sc-small); }',
-    '.sc-cards { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); }',
     '.sc-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }',
     '.sc-chips > button { padding-block: var(--space-1); padding-inline: var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--radius-full); font-size: var(--sc-small); transition: background-color 0.15s, color 0.15s; }',
     '.sc-chips > button:hover { background: var(--color-surface); }',
@@ -674,11 +672,6 @@
     '.sc-excerpt { color: var(--color-muted-text); font-size: var(--sc-small); }',
     '.sc-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); color: var(--color-muted-text); font-size: var(--sc-small); }',
     '.sc-meta > span { display: inline-flex; align-items: center; gap: var(--space-1); }',
-    '.sc-partners { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-6); color: var(--color-muted-text); font-family: var(--font-heading); font-weight: 700; font-size: var(--sc-h3); }',
-    '.sc-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-5); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--color-primary) 10%, var(--color-background)); border: 1px solid color-mix(in srgb, var(--color-primary) 25%, var(--color-background)); }',
-    '.sc-cta > div { display: grid; gap: var(--space-1); }',
-    '.sc-cta strong { font-family: var(--font-heading); font-size: var(--sc-h2); }',
-    '.sc-cta span { color: var(--color-muted-text); }',
     // About.
     '.sc-story { display: grid; gap: var(--space-3); max-inline-size: 44rem; }',
     '.sc-story p { margin: 0; }',
@@ -686,12 +679,6 @@
     '.sc-value { display: grid; gap: var(--space-1); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--color-surface); border-block-start: 3px solid var(--color-primary); }',
     '.sc-value h3 { margin: 0; font-size: var(--sc-h3); }',
     '.sc-value p { margin: 0; color: var(--color-muted-text); font-size: var(--sc-small); }',
-    '.sc-numbers { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--color-surface); text-align: center; }',
-    '.sc-numbers strong { display: block; font-family: var(--font-numerals); font-size: var(--sc-h2); color: var(--color-accent-text); font-variant-numeric: tabular-nums; }',
-    '.sc-numbers span { color: var(--color-muted-text); font-size: var(--sc-small); }',
-    '.sc-team { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); }',
-    '.sc-person { display: grid; justify-items: center; gap: var(--space-1); padding: var(--space-4); text-align: center; border: 1px solid var(--color-border); border-radius: var(--radius-lg); }',
-    '.sc-person small { color: var(--color-muted-text); font-size: var(--sc-small); }',
     '.sc-avatar { display: inline-grid; place-items: center; flex: none; inline-size: 2.2em; block-size: 2.2em; border-radius: var(--radius-full); font-weight: 700; color: var(--color-accent-text); background: color-mix(in srgb, var(--color-primary) 16%, var(--color-background)); }',
     '.sc-person .sc-avatar { inline-size: 3.2em; block-size: 3.2em; font-size: var(--sc-h3); }',
     '.sc-timeline { display: grid; gap: var(--space-4); margin: 0; padding: 0; padding-inline-start: var(--space-5); list-style: none; border-inline-start: 2px solid var(--color-border); }',
@@ -816,7 +803,6 @@
     '.sc-toasts { display: grid; align-content: end; justify-items: center; padding: var(--space-3); pointer-events: none; }',
     '.sc-toast { display: flex; align-items: center; gap: var(--space-2); max-inline-size: 100%; padding-block: var(--space-2); padding-inline: var(--space-3); color: var(--color-background); background: var(--color-on-surface); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); font-size: var(--sc-small); pointer-events: auto; animation: sc-rise 0.25s ease-out; }',
     '@container (min-width: 48rem) {',
-    '  .sc-hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }',
     '  .sc-contact { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }',
     '}',
     '@container (max-width: 34rem) {',
@@ -1059,23 +1045,7 @@
     // ---------- Home ----------
     if (S.page === 'home') {
       var Hm = T.home;
-      var hero = el('section', 'sc-hero');
-      var ht = el('div', 'sc-hero-text');
-      ht.appendChild(el('span', 'sc-kicker', Hm.kicker));
-      ht.appendChild(el('h1', null, Hm.title));
-      ht.appendChild(el('p', null, Hm.lead));
-      var acts = el('div', 'sc-actions');
-      acts.appendChild(
-        recipe(Hm.primary, 'hero-contact', function (ev) {
-          go('contact', null, ev);
-        })
-      );
-      acts.appendChild(
-        b('sc-alt', Hm.secondary, 'hero-works', function () {
-          ctx.reveal('[data-block="works"]');
-        })
-      );
-      ht.appendChild(acts);
+      // The first screen in the identity's layout (ctx.hero): the office's words, keys, numbers and drawn picture.
       var facts = el('ul', 'sc-facts');
       Hm.facts.forEach(function (f) {
         var li = el('li');
@@ -1083,34 +1053,52 @@
         li.appendChild(el('span', null, f[1]));
         facts.appendChild(li);
       });
-      ht.appendChild(facts);
-      hero.appendChild(ht);
       var pic = el('div', 'sc-picture');
       pic.setAttribute('aria-hidden', 'true');
       pic.appendChild(el('span'));
       pic.appendChild(el('span'));
       pic.appendChild(el('span'));
       pic.appendChild(el('b', null, Hm.works[0][0]));
-      hero.appendChild(pic);
-      main.appendChild(hero);
-
-      var svcBlock = el('section', 'sc-block');
-      svcBlock.appendChild(
-        head(
-          Hm.servicesTitle,
-          Hm.servicesMore,
-          function (ev) {
-            go('services', null, ev);
-          },
-          'home-services'
-        )
+      main.appendChild(
+        ctx.hero({
+          cls: 'sc-hero',
+          kicker: Hm.kicker,
+          title: Hm.title,
+          lead: Hm.lead,
+          actions: [
+            recipe(Hm.primary, 'hero-contact', function (ev) {
+              go('contact', null, ev);
+            }),
+            b('sc-alt', Hm.secondary, 'hero-works', function () {
+              ctx.reveal('[data-block="works"]');
+            })
+          ],
+          media: pic,
+          extra: [facts],
+          trust: { logos: Hm.partners, logosTitle: Hm.partnersTitle },
+          video: { label: Hm.secondary },
+          form: { button: Hm.primary }
+        })
       );
-      var cards = el('div', 'sc-cards');
-      T.services.list.forEach(function (s) {
-        cards.appendChild(ctx.card(s[0], s[1]));
-      });
-      svcBlock.appendChild(cards);
-      main.appendChild(svcBlock);
+
+      // The services, the partners and the closing call are the identity's ready sections (ctx.section).
+      main.appendChild(
+        ctx.section('features', {
+          id: 'services',
+          cls: 'sc-block',
+          head: head(
+            Hm.servicesTitle,
+            Hm.servicesMore,
+            function (ev) {
+              go('services', null, ev);
+            },
+            'home-services'
+          ),
+          items: T.services.list.map(function (s) {
+            return { title: s[0], text: s[1] };
+          })
+        })
+      );
 
       var works = el('section', 'sc-block');
       works.setAttribute('data-block', 'works');
@@ -1160,26 +1148,24 @@
       news.appendChild(posts);
       main.appendChild(news);
 
-      var partners = el('section', 'sc-block');
-      partners.appendChild(head(Hm.partnersTitle));
-      var pl = el('div', 'sc-partners');
-      Hm.partners.forEach(function (p) {
-        pl.appendChild(el('span', null, p));
-      });
-      partners.appendChild(pl);
-      main.appendChild(partners);
+      // (The partners' names are left out here when the first screen already shows them under its keys.)
+      if (!(ctx.site && ctx.site.hero && ctx.site.hero.trust === 'logos'))
+        main.appendChild(
+          ctx.section('logos', { id: 'partners', cls: 'sc-block', head: head(Hm.partnersTitle), items: Hm.partners })
+        );
 
-      var cta = el('section', 'sc-cta');
-      var ctaText = el('div');
-      ctaText.appendChild(el('strong', null, Hm.cta[0]));
-      ctaText.appendChild(el('span', null, Hm.cta[1]));
-      cta.appendChild(ctaText);
-      cta.appendChild(
-        recipe(Hm.cta[2], 'home-cta', function (ev) {
-          go('contact', null, ev);
+      main.appendChild(
+        ctx.section('cta', {
+          id: 'home-cta',
+          title: Hm.cta[0],
+          lead: Hm.cta[1],
+          actions: [
+            recipe(Hm.cta[2], 'home-cta', function (ev) {
+              go('contact', null, ev);
+            })
+          ]
         })
       );
-      main.appendChild(cta);
     }
 
     // ---------- About ----------
@@ -1199,29 +1185,33 @@
         values.appendChild(box);
       });
       main.appendChild(values);
-      var nb = el('section', 'sc-block');
-      nb.appendChild(head(A.numbersTitle));
-      var numbers = el('div', 'sc-numbers');
-      A.numbers.forEach(function (n) {
-        var box = el('div');
-        box.appendChild(el('strong', null, '+' + ctx.num(n[0])));
-        box.appendChild(el('span', null, n[1]));
-        numbers.appendChild(box);
-      });
-      nb.appendChild(numbers);
-      main.appendChild(nb);
-      var tb = el('section', 'sc-block');
-      tb.appendChild(head(A.teamTitle));
-      var team = el('div', 'sc-team');
-      A.team.forEach(function (p) {
-        var card = el('div', 'sc-person');
-        card.appendChild(avatar(p[2]));
-        card.appendChild(el('strong', null, p[0]));
-        card.appendChild(el('small', null, p[1]));
-        team.appendChild(card);
-      });
-      tb.appendChild(team);
-      main.appendChild(tb);
+      // The numbers and the team are the identity's ready sections.
+      main.appendChild(
+        ctx.section('stats', {
+          id: 'numbers',
+          cls: 'sc-block',
+          head: head(A.numbersTitle),
+          items: A.numbers.map(function (n) {
+            return {
+              value: n[0],
+              label: n[1],
+              show: function (v) {
+                return '+' + ctx.num(Math.round(v));
+              }
+            };
+          })
+        })
+      );
+      main.appendChild(
+        ctx.section('team', {
+          id: 'team',
+          cls: 'sc-block',
+          head: head(A.teamTitle),
+          items: A.team.map(function (p) {
+            return { name: p[0], role: p[1], initial: p[2] };
+          })
+        })
+      );
       var lb = el('section', 'sc-block');
       lb.appendChild(head(A.timelineTitle));
       var line = el('ol', 'sc-timeline');
