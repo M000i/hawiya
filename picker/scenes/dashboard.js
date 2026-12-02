@@ -20,7 +20,12 @@
  * phone number use ctx.money, ctx.date and ctx.telText (the identity's currency, calendar and phone format; the KPI
  * labels and the new order's field keep their unit in words, so the KPI figures stay plain numbers). The state
  * (scene.start) holds indexes, ids and what the user typed, never language text. In the first state the Overview shows the
- * month, and the first .sc-kpi strong is 48,250 (tests read it).
+ * month, and the first .hw-kpi-value is 48,250 (tests read it).
+ *
+ * Charts (add-ons batch 4): the series take the identity's chart colors in order (--color-chart-1, 2, 3), the bars,
+ * grid lines and value labels follow its chart and number style (the wrapper's data-chart-* parts and --chart-*
+ * variables, ctx.chart.style), the headline numbers are its number cards (ctx.kpi) with their changes (ctx.delta),
+ * and big numbers are written as the style writes them (ctx.compact).
  */
 (function (root) {
   'use strict';
@@ -787,18 +792,10 @@
     '.sc-alert > span:nth-child(2) { flex: 1 1 14rem; }',
     '.sc-alert .sc-iconbtn { inline-size: 1.9rem; block-size: 1.9rem; border-color: transparent; }',
     // The numbers.
-    '.sc-kpis { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); }',
-    '.sc-kpi { display: grid; gap: var(--space-1); padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }',
-    '.sc-kpi > span { color: var(--color-muted-text); font-size: var(--sc-small); }',
-    '.sc-kpi strong { font-family: var(--font-numerals); font-size: var(--sc-h2); line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }',
-    '.sc-kpi-foot { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-2); }',
-    '.sc-delta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px var(--space-1); font-size: var(--sc-small); font-weight: 700; font-variant-numeric: tabular-nums; }',
-    '.sc-delta[data-tone="up"] { color: var(--color-success); }',
-    '.sc-delta[data-tone="down"] { color: var(--color-danger); }',
-    '.sc-delta small { color: var(--color-muted-text); font-weight: 400; }',
-    '.sc-spark { display: flex; align-items: end; gap: 2px; block-size: 1.6rem; }',
-    '.sc-spark span { inline-size: 4px; border-radius: 2px; background: color-mix(in srgb, var(--color-primary) 45%, var(--color-background)); }',
-    '.sc-spark span:last-child { background: var(--color-primary); }',
+    // The number cards are the identity's (ctx.kpi: its recipe styles .hw-kpis and .hw-kpi); the change says what it
+    // is compared with, in the muted text.
+    '.hw-kpi-delta { flex-wrap: wrap; }',
+    '.sc-vs { margin-inline-start: var(--space-1); color: var(--color-muted-text); font-weight: 400; white-space: nowrap; }',
     // Panels and charts.
     '.sc-pair { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }',
     '.sc-panel { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-4); padding: var(--space-4); min-inline-size: 0; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }',
@@ -806,17 +803,22 @@
     '.sc-panel h3 { margin: 0; font-size: var(--sc-h3); }',
     '.sc-legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); color: var(--color-muted-text); font-size: var(--sc-small); }',
     '.sc-legend > span, .sc-shares li { display: inline-flex; align-items: center; gap: var(--space-1); }',
-    '.sc-key { flex: none; inline-size: 0.7em; block-size: 0.7em; border-radius: 3px; background: var(--color-primary); }',
-    '.sc-key[data-series="1"] { background: var(--color-secondary); }',
-    '.sc-key[data-series="2"] { background: var(--color-warning); }',
+    '.sc-key { flex: none; inline-size: 0.7em; block-size: 0.7em; border-radius: 3px; background: var(--color-chart-1); }',
+    '.sc-key[data-series="1"] { background: var(--color-chart-2); }',
+    '.sc-key[data-series="2"] { background: var(--color-chart-3); }',
     '.sc-chart { overflow: clip; }',
     '.sc-plot { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2); padding-block-start: 1.8rem; }',
     '.sc-axis { display: grid; align-content: space-between; block-size: 10rem; color: var(--color-muted-text); font-size: var(--sc-small); font-variant-numeric: tabular-nums; text-align: end; line-height: 1; }',
-    '.sc-bars { display: flex; align-items: end; gap: var(--space-2); block-size: 10rem; padding-inline: var(--space-1); border-block-end: 1px solid var(--color-control-border); background: repeating-linear-gradient(to top, var(--color-border) 0 1px, transparent 1px 50%); }',
-    '.sc-month { position: relative; flex: 1; display: flex; align-items: end; justify-content: center; gap: 2px; block-size: 100%; min-inline-size: 0; border-radius: var(--radius-sm); }',
-    '.sc-month:hover { background: color-mix(in srgb, var(--color-primary) 7%, transparent); }',
-    '.sc-month > span:not(.sc-tip) { inline-size: min(0.85rem, 45%); border-radius: 3px 3px 0 0; background: var(--color-primary); transition: block-size 0.35s ease-out; }',
-    '.sc-month > span:not(.sc-tip) + span:not(.sc-tip) { background: color-mix(in srgb, var(--color-secondary) 55%, var(--color-background)); }',
+    '.sc-bars { display: flex; align-items: end; gap: var(--space-2); block-size: 10rem; padding-inline: var(--space-1); border-block-end: 1px solid var(--color-control-border); background: repeating-linear-gradient(to top, var(--chart-grid) 0 1px, transparent 1px 50%); }',
+    // A full grid draws a line through every month too (behind its bars).
+    '.sc-month { position: relative; flex: 1; display: flex; align-items: end; justify-content: center; gap: 2px; block-size: 100%; min-inline-size: 0; border-radius: var(--radius-sm); background: linear-gradient(var(--chart-grid-x), var(--chart-grid-x)) 50% 0 / 1px 100% no-repeat; }',
+    '.sc-month:hover { background-color: color-mix(in srgb, var(--color-primary) 7%, transparent); }',
+    '.sc-month > span:not(.sc-tip) { position: relative; inline-size: min(0.85rem, 45%); border-radius: var(--chart-end) var(--chart-end) 0 0; background: var(--color-chart-1); transition: block-size 0.35s ease-out; }',
+    '.sc-month > span:not(.sc-tip) + span:not(.sc-tip) { background: var(--color-chart-2); }',
+    // Direct labels (the chart style): the value over each bar of the period; the value axis then steps aside.
+    '.sc-val { position: absolute; inset-block-end: calc(100% + 2px); inset-inline-start: 50%; transform: translateX(-50%); color: var(--color-on-surface); font-size: 0.7rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }',
+    '.scene[dir="rtl"] .sc-val { transform: translateX(50%); }',
+    '.scene[data-chart-labels="direct"] .sc-axis { visibility: hidden; }',
     '.sc-tip { display: none; position: absolute; z-index: 2; inset-block-end: calc(100% + 4px); inset-inline-start: 50%; transform: translateX(-50%); padding-block: 2px; padding-inline: var(--space-2); color: var(--color-background); background: var(--color-on-surface); border-radius: var(--radius-sm); font-size: var(--sc-small); white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; }',
     '.scene[dir="rtl"] .sc-tip { transform: translateX(50%); }',
     '.sc-month:hover .sc-tip, .sc-month:focus-visible .sc-tip { display: block; }',
@@ -836,7 +838,7 @@
     '.sc-meter { display: block; block-size: 0.5em; overflow: hidden; border-radius: var(--radius-full); background: color-mix(in srgb, var(--color-on-surface) 10%, transparent); }',
     '.sc-meter > span { display: block; block-size: 100%; border-radius: inherit; background: var(--color-primary); transition: inline-size 0.35s ease-out; }',
     '.sc-goals li:last-child .sc-meter > span { background: var(--color-success); }',
-    '.sc-stack { display: flex; block-size: 0.9rem; overflow: hidden; border-radius: var(--radius-full); }',
+    '.sc-stack { display: flex; gap: 2px; block-size: 0.9rem; overflow: hidden; border-radius: var(--radius-full); }',
     '.sc-stack span { block-size: 100%; }',
     '.sc-feed { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; font-size: var(--sc-small); }',
     '.sc-feed li { display: flex; align-items: start; gap: var(--space-2); }',
@@ -997,7 +999,6 @@
     // Phone width (task 5.5, B-076, B-084): the column never grows past the screen to fit the table, and a large
     // spacing of the identity does not eat the narrow width (a real page tightens its padding on a phone too).
     '  .sc-main { padding: var(--space-3); gap: var(--space-4); }',
-    '  .sc-kpis { grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); }',
     '  .sc-panel { padding: var(--space-3); }',
     '  .sc-table th, .sc-table td { padding-inline: var(--space-1); }',
     '  .sc-table [data-col="check"], .sc-table [data-col="amount"], .sc-table [data-col="city"], .sc-who .sc-avatar { display: none; }',
@@ -1698,15 +1699,23 @@
       var axis = el('div', 'sc-axis');
       axis.setAttribute('aria-hidden', 'true');
       [top, top / 2, 0].forEach(function (a) {
-        axis.appendChild(el('span', null, ctx.num(Math.round(a), { notation: a >= 10000 ? 'compact' : 'standard' })));
+        axis.appendChild(
+          el('span', null, ctx.compact(Math.round(a), { notation: a >= 10000 ? 'compact' : 'standard' }))
+        );
       });
       plot.appendChild(axis);
       var row = el('div', 'sc-bars');
       labels.forEach(function (label, i) {
         var col = b('sc-month', kp + i, null, null, { 'aria-label': describe(i) });
-        series.forEach(function (values) {
+        series.forEach(function (values, n) {
           var s = el('span');
           s.style.blockSize = Math.round((values[i] / top) * 100) + '%';
+          // Direct labels name the period's bars only (one number per month, never one on every mark).
+          if (n === 0 && ctx.chart.style.labels === 'direct') {
+            var v = el('b', 'sc-val', ctx.compact(values[i], { notation: 'compact', maximumFractionDigits: 1 }));
+            v.setAttribute('aria-hidden', 'true');
+            s.appendChild(v);
+          }
           col.appendChild(s);
         });
         var tip = el('span', 'sc-tip', label + ' · ');
@@ -1783,33 +1792,15 @@
         main.appendChild(alert);
       }
 
-      var kpis = el('section', 'sc-kpis');
+      var kpis = el('section', 'hw-kpis sc-kpis');
       O.kpis.forEach(function (k, n) {
-        var card = el('div', 'sc-kpi');
-        card.appendChild(el('span', null, k[0]));
-        card.appendChild(el('strong', null, ctx.num(k[1][p], { maximumFractionDigits: 1 })));
-        var foot = el('div', 'sc-kpi-foot');
-        var d = k[2][p];
-        var delta = el('span', 'sc-delta');
-        delta.setAttribute('data-tone', d >= 0 ? 'up' : 'down');
-        delta.appendChild(
-          el(
-            'span',
-            null,
-            (d >= 0 ? '▲ ' : '▼ ') + ctx.num(Math.abs(d), { style: 'percent', maximumFractionDigits: 1 })
-          )
-        );
-        delta.appendChild(el('small', null, U.vsLast));
-        foot.appendChild(delta);
-        var spark = el('span', 'sc-spark');
-        spark.setAttribute('aria-hidden', 'true');
-        O.sparks[n].forEach(function (v, i) {
-          var s = el('span');
-          s.style.blockSize = Math.min(100, (v + ((i * (p + 1)) % 3) - 1) * 10) + '%';
-          spark.appendChild(s);
+        var card = ctx.kpi(k[0], ctx.compact(k[1][p], { maximumFractionDigits: 1 }), Math.round(k[2][p] * 1000) / 10, {
+          spark: O.sparks[n].map(function (v, i) {
+            return Math.min(10, v + ((i * (p + 1)) % 3) - 1);
+          })
         });
-        foot.appendChild(spark);
-        card.appendChild(foot);
+        var delta = card.querySelector('.hw-kpi-delta');
+        if (delta) delta.appendChild(el('small', 'sc-vs', U.vsLast));
         kpis.appendChild(card);
       });
       main.appendChild(kpis);
@@ -1848,7 +1839,7 @@
       var row = el('div', 'sc-ring-row');
       var donut = el('div', 'sc-ring');
       donut.setAttribute('role', 'img');
-      var colors = ['var(--color-primary)', 'var(--color-secondary)', 'var(--color-warning)'];
+      var colors = ['var(--color-chart-1)', 'var(--color-chart-2)', 'var(--color-chart-3)'];
       var at = 0;
       donut.style.background =
         'conic-gradient(' +
@@ -1870,7 +1861,7 @@
       );
       var hole = el('div', 'sc-hole');
       var holeText = el('span');
-      holeText.appendChild(el('strong', null, ctx.num(O.kpis[1][1][p])));
+      holeText.appendChild(el('strong', null, ctx.compact(O.kpis[1][1][p])));
       holeText.appendChild(el('small', null, R[1]));
       hole.appendChild(holeText);
       donut.appendChild(hole);
@@ -2372,7 +2363,7 @@
           })
           .join(' / ')
       );
-      ['var(--color-primary)', 'var(--color-secondary)', 'var(--color-warning)'].forEach(function (c, i) {
+      ['var(--color-chart-1)', 'var(--color-chart-2)', 'var(--color-chart-3)'].forEach(function (c, i) {
         var s = el('span');
         s.style.inlineSize = Math.round(split[i] * 100) + '%';
         s.style.background = c;

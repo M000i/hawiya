@@ -164,7 +164,7 @@ test('dashboard numbers use the identity digits in Arabic and Latin digits in En
   await page.goto(PAGE);
   await show(page, 'dashboard', 'ar', 'light');
   const kpi = () =>
-    page.evaluate(() => document.getElementById('preview').shadowRoot.querySelector('.sc-kpi strong').textContent);
+    page.evaluate(() => document.getElementById('preview').shadowRoot.querySelector('.hw-kpi-value').textContent);
   expect(await kpi()).toBe('48,250');
   await page.evaluate(() =>
     window.Hawiya.state.change((c) => {

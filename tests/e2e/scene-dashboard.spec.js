@@ -55,7 +55,7 @@ test('overview: the period switch changes the numbers and the chart; the bars sa
 }) => {
   const errors = watchErrors(page);
   await open(page);
-  const first = scene(page).locator('.sc-kpi strong').first();
+  const first = scene(page).locator('.hw-kpi-value').first();
   await expect(first).toHaveText('48,250');
   await k(page, 'period-0').click();
   await expect(first).toHaveText('1,840');

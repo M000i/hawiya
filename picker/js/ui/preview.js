@@ -80,6 +80,12 @@
  *                     opts.targetLabel), opts.inverse as for ctx.delta
  *   ctx.liveMark([o]) the «مباشر» / "Live" marker as the chart style draws it (dot, pulse or badge): <span
  *                     class="hw-live" data-live>; o.label replaces the word. (ctx.live stays the boolean above.)
+ *   ctx.chartPath(points [, digits]) an SVG path's d through [[x, y], ...], straight or smooth as the chart style says
+ *                     (a smooth curve never overshoots a value). The scene's wrapper also carries the style's drawing
+ *                     parts (data-chart-bars, -lines, -weight, -area, -grid, -labels) and these variables: --chart-end
+ *                     (a bar's value-end corner: 4px or 0), --chart-stroke (2px or 3px), --chart-area (0 or 0.16, the
+ *                     opacity of the area under a line), --chart-grid (value grid lines; transparent for none) and
+ *                     --chart-grid-x (category grid lines, only for the full grid). Direct labels: ctx.chart.style.labels
  *   ctx.phone(o), ctx.mac(o), ctx.macWindow(o), ctx.browser(o)
  *                     device frames (scenes/devices.js: an iPhone, a computer's desktop and window, a browser) for a
  *                     scene that says scene.device ('phone', 'mac' or 'browser'): it then gets their styles, and is
@@ -132,6 +138,15 @@
     '@keyframes hw-live-pulse { from { transform: scale(1); opacity: 0.6; } to { transform: scale(2.6); opacity: 0; } }',
     '.hw-live[data-live="badge"] { padding-block: 0.1em; padding-inline: 0.55em; color: var(--color-danger); border: 1px solid currentColor; border-radius: var(--radius-full); text-transform: none; }',
     '.hw-live[data-live="badge"] .hw-live-dot { background: currentColor; }',
+    // The chart style's parts as variables a scene draws with (the wrapper carries data-chart-bars, -lines, -weight,
+    // -area, -grid and -labels): the corner of a bar's value end, a line's width, the opacity of the area under a
+    // line, the color of the value grid lines and of the category grid lines (drawn only by the full grid).
+    '.scene { --chart-end: 4px; --chart-stroke: 2px; --chart-area: 0; --chart-grid: var(--color-border); --chart-grid-x: transparent; }',
+    '.scene[data-chart-bars="square"] { --chart-end: 0px; }',
+    '.scene[data-chart-weight="bold"] { --chart-stroke: 3px; }',
+    '.scene[data-chart-area="soft"] { --chart-area: 0.16; }',
+    '.scene[data-chart-grid="none"] { --chart-grid: transparent; }',
+    '.scene[data-chart-grid="full"] { --chart-grid: var(--color-control-border); --chart-grid-x: var(--color-border); }',
     // The page's own «reduce motion» rule does not reach inside this shadow root: the scene repeats it.
     '@media (prefers-reduced-motion: reduce) { .scene *, .scene *::before, .scene *::after { transition: none !important; animation: none !important; } }'
   ].join('\n');
@@ -423,6 +438,37 @@
   }
 
   var SVG = 'http://www.w3.org/2000/svg';
+  /* A line through points ([[x, y], ...]) as the chart style draws lines (ctx.chartPath): straight segments, or a smooth
+     curve whose control points keep each point's height, so it never overshoots a value (no false peak or dip). */
+  function linePath(points, lines, digits) {
+    var f = typeof digits === 'number' ? digits : 2;
+    var pts = (points || []).filter(function (p) {
+      return p && isFinite(p[0]) && isFinite(p[1]);
+    });
+    if (!pts.length) return '';
+    var d = 'M' + pts[0][0].toFixed(f) + ' ' + pts[0][1].toFixed(f);
+    for (var i = 1; i < pts.length; i++) {
+      var p0 = pts[i - 1];
+      var p1 = pts[i];
+      if (lines === 'smooth') {
+        var mx = ((p0[0] + p1[0]) / 2).toFixed(f);
+        d +=
+          ' C' +
+          mx +
+          ' ' +
+          p0[1].toFixed(f) +
+          ' ' +
+          mx +
+          ' ' +
+          p1[1].toFixed(f) +
+          ' ' +
+          p1[0].toFixed(f) +
+          ' ' +
+          p1[1].toFixed(f);
+      } else d += ' L' + p1[0].toFixed(f) + ' ' + p1[1].toFixed(f);
+    }
+    return d;
+  }
   // A small line of values (a sparkline) in the chart style: straight or smooth, thin or bold, a soft area under it
   // or none; drawn in currentColor, decorative (the card says the number).
   function sparkline(values, style) {
@@ -441,27 +487,7 @@
     var pts = list.map(function (v, i) {
       return [(i / (list.length - 1)) * 100, 29 - ((v - lo) / span) * 26];
     });
-    var d = 'M' + pts[0][0].toFixed(2) + ' ' + pts[0][1].toFixed(2);
-    for (var i = 1; i < pts.length; i++) {
-      if (style.lines === 'smooth') {
-        var p0 = pts[i - 1];
-        var p1 = pts[i];
-        var mx = ((p0[0] + p1[0]) / 2).toFixed(2);
-        d +=
-          ' C' +
-          mx +
-          ' ' +
-          p0[1].toFixed(2) +
-          ' ' +
-          mx +
-          ' ' +
-          p1[1].toFixed(2) +
-          ' ' +
-          p1[0].toFixed(2) +
-          ' ' +
-          p1[1].toFixed(2);
-      } else d += ' L' + pts[i][0].toFixed(2) + ' ' + pts[i][1].toFixed(2);
-    }
+    var d = linePath(pts, style.lines);
     if (style.area === 'soft') {
       var area = document.createElementNS(SVG, 'path');
       area.setAttribute('d', d + ' L100 32 L0 32 Z');
@@ -647,6 +673,9 @@
     chartVars(chart).forEach(function (p) {
       wrap.style.setProperty(p[0], p[1]);
     });
+    ['bars', 'lines', 'weight', 'area', 'grid', 'labels'].forEach(function (k) {
+      wrap.setAttribute('data-chart-' + k, chart.style[k]);
+    });
     // The stacks start with the size-adjusted Latin family (task 6.3, R-103): declare its @font-face rules in the
     // page, as the exported CSS does. The review page (tools/review) has no font loader and no rules: stacks as before.
     if (H.fonts && typeof H.fonts.declare === 'function')
@@ -739,6 +768,10 @@
       },
       liveMark: function (o) {
         return liveNode(L, chart.style, o);
+      },
+      // A line through points ([[x, y], ...]) as the chart style draws lines: straight or smooth (an SVG path's d).
+      chartPath: function (points, digits) {
+        return linePath(points, chart.style.lines, digits);
       },
       provider: function (p) {
         return H.providers ? H.providers.glyph(document, p, identity.extensions.icons) : el('span', 'hw-icon');
@@ -964,6 +997,7 @@
     chartOf: chartOf,
     chartVars: chartVars,
     sparkline: sparkline,
+    chartPath: linePath,
     delta: deltaNode,
     live: liveNode,
     kpi: kpiNode,

@@ -126,8 +126,17 @@ for (const name of SCENES) {
           '--sc-view',
           '--sc-view-n',
           '--dv-top',
-          '--dv-bottom'
+          '--dv-bottom',
+          // The chart colors and the chart style's drawing parts (add-ons batch 4), set on every scene's wrapper.
+          '--chart-end',
+          '--chart-stroke',
+          '--chart-area',
+          '--chart-grid',
+          '--chart-grid-x'
         ])
+        .concat([1, 2, 3, 4, 5, 6, 7, 8].map((i) => '--color-chart-' + i))
+        .concat([1, 2, 3, 4, 5].map((i) => '--color-chart-seq-' + i))
+        .concat(['low', 'mid', 'high'].map((k) => '--color-chart-div-' + k))
     );
     for (const m of scene.css.matchAll(/var\((--[a-z0-9-]+)\)/g)) assert.ok(known.has(m[1]), `${name}: ${m[1]}`);
   });
@@ -164,7 +173,8 @@ const PROBE = `(function () {
         kpi: kpi.outerHTML,
         kpiParts: [].map.call(kpi.children, function (n) { return n.className; }),
         plainParts: [].map.call(plain.children, function (n) { return n.className; }),
-        fallDelta: fall.querySelector('.hw-kpi-delta').className
+        fallDelta: fall.querySelector('.hw-kpi-delta').className,
+        path: ctx.chartPath([[0, 10], [10, 0], [20, 5]], 0)
       };
       return root;
     }
@@ -179,6 +189,7 @@ async function probe(c, ident, lang, mode) {
     var nodes = H.preview.sceneNodes(${JSON.stringify(ident)}, '${lang}', '${mode}', 'probe', false);
     var p = window.__probe;
     p.style = nodes[0].textContent;
+    p.parts = ['bars', 'lines', 'weight', 'area', 'grid', 'labels'].map(function (k) { return nodes[1].getAttribute('data-chart-' + k); });
     p.vars = [1, 2, 8].map(function (i) { return nodes[1].style.getPropertyValue('--color-chart-' + i); })
       .concat([nodes[1].style.getPropertyValue('--color-chart-seq-5'), nodes[1].style.getPropertyValue('--color-chart-div-mid')]);
     return JSON.stringify(p);
@@ -277,6 +288,17 @@ test('charts helpers: ctx.chart, ctx.compact, ctx.delta, ctx.liveMark and ctx.kp
     );
     assert.match(p.mark, /data-live="badge"/);
     assert.deepEqual(p.chart.colors, soft.extensions.chart.colors.dark);
+    // The drawing parts on the scene's wrapper (the --chart-* variables follow them), and the line ctx.chartPath draws.
+    assert.deepEqual(p.parts, ['rounded', 'straight', 'thin', 'none', 'light', 'axis']);
+    assert.equal(p.path, 'M0 10 L10 0 L20 5');
+    assert.match(p.style, /\.scene\[data-chart-bars="square"\] \{ --chart-end: 0px; \}/);
+    const smooth = own('calm-corporate', {
+      charts: { template: 'charts-soft', overrides: { grid: 'full', bars: 'square' } }
+    });
+    p = await probe(c, smooth, 'en', 'light');
+    assert.deepEqual(p.parts, ['square', 'smooth', 'bold', 'soft', 'full', 'direct']);
+    // A smooth line keeps each point's height in its control points: it never overshoots a value.
+    assert.equal(p.path, 'M0 10 C5 10 5 0 10 0 C15 0 15 5 20 5');
     p = await probe(c, soft, 'en', 'light');
     assert.equal(bare(p.compact), '1.25M');
     assert.match(p.mark, /<span>Live<\/span>/);
