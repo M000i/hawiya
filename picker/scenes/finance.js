@@ -27,6 +27,11 @@
  * Sample content in both preview languages (not the tool's interface text). Text-only DOM (charts are SVG made with
  * createElementNS), logical properties, only the identity's CSS variables. Numbers use ctx.num. The state holds
  * indexes, ids, booleans and what the user typed, never language text.
+ *
+ * Charts (add-ons batch 4): the series and the eight expense categories take the identity's chart colors in order
+ * (--color-chart-1 … 8), the bars, lines, area, grid and value labels follow its chart and number style
+ * (ctx.chart.style, ctx.chartPath, the --chart-* variables), the four headline numbers are its number cards (ctx.kpi)
+ * and every change is ctx.delta (expenses that fall are good news); axis numbers are ctx.compact.
  */
 (function (root) {
   'use strict';
@@ -904,36 +909,14 @@
     }
   };
 
-  // The colour of each expense category: one step of the identity's ramps each, darker and lighter in turn around
-  // the ring; dark mode takes its own steps (they stay visible on a dark surface).
-  var CAT_LIGHT = {
-    payroll: 'primary-600',
-    rent: 'primary-300',
-    marketing: 'secondary-600',
-    supplies: 'secondary-300',
-    travel: 'neutral-500',
-    utilities: 'primary-800',
-    software: 'secondary-800',
-    other: 'neutral-300'
-  };
-  var CAT_DARK = {
-    payroll: 'primary-400',
-    rent: 'primary-200',
-    marketing: 'secondary-400',
-    supplies: 'secondary-200',
-    travel: 'neutral-500',
-    utilities: 'primary-600',
-    software: 'secondary-600',
-    other: 'neutral-300'
-  };
+  // The colour of each expense category: the identity's chart colors in their order (eight categories, eight
+  // series colors; each mode has its own steps, so they stay visible on a dark surface).
   function catCss() {
     var out = [];
-    EXP.forEach(function (c) {
+    EXP.forEach(function (c, i) {
       out.push(
-        '.fn-seg[data-c="' + c + '"] { stroke: var(--color-' + CAT_LIGHT[c] + '); }',
-        '.fn-dot[data-c="' + c + '"] { background: var(--color-' + CAT_LIGHT[c] + '); }',
-        '.scene[data-mode="dark"] .fn-seg[data-c="' + c + '"] { stroke: var(--color-' + CAT_DARK[c] + '); }',
-        '.scene[data-mode="dark"] .fn-dot[data-c="' + c + '"] { background: var(--color-' + CAT_DARK[c] + '); }'
+        '.fn-seg[data-c="' + c + '"] { stroke: var(--color-chart-' + (i + 1) + '); }',
+        '.fn-dot[data-c="' + c + '"] { background: var(--color-chart-' + (i + 1) + '); }'
       );
     });
     return out;
@@ -1057,7 +1040,9 @@
     '.fn-delta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px var(--space-1); font-size: var(--sc-small); font-weight: 700; font-variant-numeric: tabular-nums; }',
     '.fn-delta[data-tone="up"] { color: var(--color-success); }',
     '.fn-delta[data-tone="down"] { color: var(--color-danger); }',
-    '.fn-delta small { color: var(--color-muted-text); font-weight: 400; }',
+    '.fn-delta small, .hw-kpi-delta small { margin-inline-start: var(--space-1); color: var(--color-muted-text); font-weight: 400; white-space: nowrap; }',
+    '.hw-kpi-delta { flex-wrap: wrap; }',
+    '.fn-delta .hw-delta { font-weight: 700; }',
     '.fn-bang { display: inline-grid; place-items: center; flex: none; inline-size: 1.2em; block-size: 1.2em; border-radius: 50%; background: currentColor; font-size: 0.8em; font-weight: 700; line-height: 1; }',
     '.fn-bang::after { content: "!"; color: var(--color-background); }',
     // The balance.
@@ -1071,16 +1056,18 @@
     '.fn-flow b { font-family: var(--font-numerals); font-variant-numeric: tabular-nums; }',
     '.fn-field.fn-hero-acct { display: none; }',
     '.fn-trend { position: relative; min-block-size: 6.5rem; }',
-    '.fn-trend-line { fill: none; stroke: var(--color-primary); stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }',
-    '.fn-trend-fill { fill: color-mix(in srgb, var(--color-primary) 16%, transparent); }',
+    '.fn-trend-line { fill: none; stroke: var(--color-chart-1); stroke-width: var(--chart-stroke); vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }',
+    '.fn-trend-fill { fill: var(--color-chart-1); fill-opacity: var(--chart-area); }',
     '.fn-trend-band { fill: color-mix(in srgb, var(--color-on-surface) 6%, transparent); }',
-    '.fn-trend-end { position: absolute; inline-size: 0.75rem; block-size: 0.75rem; margin-block-start: -0.375rem; margin-inline-start: -0.375rem; border-radius: 50%; background: var(--color-primary); border: 2px solid var(--color-background); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 22%, transparent); }',
+    '.fn-trend-end { position: absolute; inline-size: 0.75rem; block-size: 0.75rem; margin-block-start: -0.375rem; margin-inline-start: -0.375rem; border-radius: 50%; background: var(--color-chart-1); border: 2px solid var(--color-background); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-chart-1) 22%, transparent); }',
     '.fn-trend-axis { display: flex; justify-content: space-between; gap: var(--space-2); margin-block-start: var(--space-1); color: var(--color-muted-text); font-size: var(--sc-small); }',
     '.fn-limit { display: grid; gap: var(--space-1); font-size: var(--sc-small); }',
     // The soft cards.
     '.fn-kpis { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr)); }',
+    // The overview's four numbers are the identity's number cards (ctx.kpi in a key); the invoice sums keep these.
     '.fn-kpi { display: grid; align-content: start; gap: var(--space-1); min-inline-size: 0; padding: var(--space-4); border-radius: var(--radius-lg); background: var(--color-surface); border: 1px solid var(--color-border); transition: transform 0.2s ease-out, box-shadow 0.2s ease-out; }',
-    '.fn-kpi:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }',
+    'button.hw-kpi { inline-size: 100%; text-align: start; transition: transform 0.2s ease-out, box-shadow 0.2s ease-out; }',
+    '.fn-kpi:hover, button.hw-kpi:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }',
     '.fn-kpi[data-tone="in"] { background: color-mix(in srgb, var(--color-primary) 8%, var(--color-background)); border-color: color-mix(in srgb, var(--color-primary) 22%, var(--color-border)); }',
     '.fn-kpi[data-tone="out"] { background: color-mix(in srgb, var(--color-secondary) 10%, var(--color-background)); border-color: color-mix(in srgb, var(--color-secondary) 25%, var(--color-border)); }',
     '.fn-kpi[data-tone="net"] { background: color-mix(in srgb, var(--color-success) 8%, var(--color-background)); border-color: color-mix(in srgb, var(--color-success) 22%, var(--color-border)); }',
@@ -1100,32 +1087,37 @@
     '.fn-legend > button[aria-pressed="false"] { color: var(--color-muted-text); }',
     '.fn-legend > button[aria-pressed="false"] .fn-key { background: transparent; box-shadow: inset 0 0 0 1.5px var(--color-control-border); }',
     '.fn-legend > span { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-muted-text); }',
-    '.fn-key { flex: none; inline-size: 0.75em; block-size: 0.75em; border-radius: 3px; background: var(--color-primary); }',
-    '.fn-key[data-s="1"] { background: color-mix(in srgb, var(--color-secondary) 65%, var(--color-on-surface)); }',
-    '.fn-key[data-s="dash"] { block-size: 0; border-radius: 0; background: none; border-block-start: 2px dashed var(--color-primary); }',
-    '.fn-key[data-s="line"] { block-size: 0; border-radius: 0; background: none; border-block-start: 2.5px solid var(--color-primary); }',
+    '.fn-key { flex: none; inline-size: 0.75em; block-size: 0.75em; border-radius: 3px; background: var(--color-chart-1); }',
+    '.fn-key[data-s="1"] { background: var(--color-chart-2); }',
+    '.fn-key[data-s="dash"] { block-size: 0; border-radius: 0; background: none; border-block-start: 2px dashed var(--color-chart-1); }',
+    '.fn-key[data-s="line"] { block-size: 0; border-radius: 0; background: none; border-block-start: var(--chart-stroke) solid var(--color-chart-1); }',
     '.fn-chart { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-1) var(--space-2); }',
     '.fn-axis { display: flex; flex-direction: column; justify-content: space-between; block-size: 12rem; margin-block: -0.5em; color: var(--color-muted-text); font-size: var(--sc-small); font-variant-numeric: tabular-nums; line-height: 1; text-align: end; }',
     '.fn-canvas { position: relative; block-size: 12rem; min-inline-size: 0; }',
     '.fn-svg { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; overflow: visible; }',
     '.scene[dir="rtl"] .fn-svg[data-flip="true"] { transform: scaleX(-1); }',
-    '.fn-grid { stroke: var(--color-border); stroke-width: 1; vector-effect: non-scaling-stroke; }',
+    '.fn-grid { stroke: var(--chart-grid); stroke-width: 1; vector-effect: non-scaling-stroke; }',
+    // A full grid draws a line between the months too.
+    '.fn-col + .fn-col { border-inline-start: 1px solid var(--chart-grid-x); }',
     '.fn-baseline { stroke: var(--color-control-border); stroke-width: 1; vector-effect: non-scaling-stroke; }',
     '.fn-zero { stroke: var(--color-control-border); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }',
-    '.fn-band { fill: color-mix(in srgb, var(--color-primary) 9%, transparent); }',
-    '.fn-r { fill: var(--color-primary); }',
-    '.fn-r[data-s="1"] { fill: color-mix(in srgb, var(--color-secondary) 65%, var(--color-on-surface)); }',
+    '.fn-band { fill: color-mix(in srgb, var(--color-on-surface) 6%, transparent); }',
+    '.fn-r { fill: var(--color-chart-1); }',
+    '.fn-r[data-s="1"] { fill: var(--color-chart-2); }',
     '.fn-main[data-anim] .fn-r { transform-box: fill-box; transform-origin: 50% 100%; animation: fn-grow 0.45s ease-out both; }',
     '@keyframes fn-grow { from { transform: scaleY(0); } }',
-    '.fn-line { fill: none; stroke: var(--color-primary); stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }',
+    '.fn-line { fill: none; stroke: var(--color-chart-1); stroke-width: var(--chart-stroke); vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }',
     '.fn-line[data-f="true"] { stroke-dasharray: 7 6; opacity: 0.8; }',
-    '.fn-fill { fill: color-mix(in srgb, var(--color-primary) 13%, transparent); }',
+    '.fn-fill { fill: var(--color-chart-1); fill-opacity: var(--chart-area); }',
+    // Direct labels (the chart style): the value over a month's first bar, and at the line's last month.
+    '.fn-val { position: absolute; inset-inline-start: 50%; transform: translate(-50%, calc(-100% - 4px)); color: var(--color-on-surface); font-size: 0.7rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }',
+    '.scene[dir="rtl"] .fn-val { transform: translate(50%, calc(-100% - 4px)); }',
     '.fn-fzone { fill: color-mix(in srgb, var(--color-on-surface) 4%, transparent); }',
     '.fn-cols { position: absolute; inset: 0; display: flex; }',
     '.fn-col { position: relative; flex: 1; min-inline-size: 0; border-radius: var(--radius-sm); transition: background-color 0.15s; }',
     '.fn-col:hover { background: color-mix(in srgb, var(--color-on-surface) 5%, transparent); }',
-    '.fn-pt { position: absolute; inset-inline-start: 50%; inline-size: 0.7rem; block-size: 0.7rem; margin-block-start: -0.35rem; margin-inline-start: -0.35rem; border-radius: 50%; background: var(--color-primary); border: 2px solid var(--color-surface); transition: transform 0.15s ease-out; }',
-    '.fn-pt[data-f="true"] { background: var(--color-surface); border-color: var(--color-primary); }',
+    '.fn-pt { position: absolute; inset-inline-start: 50%; inline-size: 0.7rem; block-size: 0.7rem; margin-block-start: -0.35rem; margin-inline-start: -0.35rem; border-radius: 50%; background: var(--color-chart-1); border: 2px solid var(--color-surface); transition: transform 0.15s ease-out; }',
+    '.fn-pt[data-f="true"] { background: var(--color-surface); border-color: var(--color-chart-1); }',
     '.fn-col:hover .fn-pt, .fn-col:focus-visible .fn-pt { transform: scale(1.35); }',
     '.fn-tip { display: none; position: absolute; z-index: 3; inset-block-start: var(--space-1); inset-inline-start: 50%; transform: translateX(-50%); gap: 2px; inline-size: max-content; max-inline-size: 13rem; padding: var(--space-2); color: var(--color-background); background: var(--color-on-surface); border-radius: var(--radius-md); box-shadow: var(--shadow-md); font-size: var(--sc-small); line-height: 1.35; text-align: start; pointer-events: none; }',
     '.scene[dir="rtl"] .fn-tip { transform: translateX(50%); }',
@@ -1415,7 +1407,7 @@
     '  .fn-field.fn-hero-acct { display: grid; }',
     '  .fn-kpis { grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); }',
     '  .fn-kpi { padding: var(--space-3); }',
-    '  .fn-kpi strong { font-size: var(--sc-h3); }',
+    '  .fn-kpi strong, .hw-kpi-value { font-size: var(--sc-h3); }',
     '  .fn-panel { padding: var(--space-3); }',
     '  .fn-axis, .fn-canvas { block-size: 10rem; }',
     '  .fn-labels[data-n="9"] > span:nth-child(even) { visibility: hidden; }',
@@ -1634,7 +1626,7 @@
       return n;
     }
     function compact(n) {
-      return num(shown(n), { notation: 'compact', maximumFractionDigits: 1 });
+      return ctx.compact(shown(n), { notation: 'compact', maximumFractionDigits: 1 });
     }
     function pct(n) {
       return num(n, { style: 'percent', maximumFractionDigits: 0 });
@@ -1802,23 +1794,15 @@
       if (actions) top.appendChild(actions);
       return top;
     }
+    // A change against the month before, as the chart style marks it (ctx.delta); a fall is good news for costs.
     function delta(now, before, upIsGood) {
-      var d = el('span', 'fn-delta');
       if (!before) {
+        var d = el('span', 'fn-delta');
         d.appendChild(el('span', null, U.none));
         return d;
       }
       var r = (now - before) / Math.abs(before);
-      if (Math.abs(r) < 0.0005) {
-        d.appendChild(el('span', null, num(0, { style: 'percent' })));
-        return d;
-      }
-      var good = upIsGood ? r >= 0 : r <= 0;
-      d.setAttribute('data-tone', good ? 'up' : 'down');
-      d.appendChild(
-        el('span', null, (r >= 0 ? '▲ ' : '▼ ') + num(Math.abs(r), { style: 'percent', maximumFractionDigits: 1 }))
-      );
-      return d;
+      return ctx.delta(Math.abs(r) < 0.0005 ? 0 : Math.round(r * 1000) / 10, { inverse: !upIsGood });
     }
 
     /* ---------- the data as it stands ---------- */
@@ -2759,8 +2743,9 @@
       info.appendChild(big);
       var change = bal - before;
       var dl = el('span', 'fn-delta');
-      dl.setAttribute('data-tone', change >= 0 ? 'up' : 'down');
-      var dlv = el('span', null, change >= 0 ? '▲ ' : '▼ ');
+      var dmark = ctx.deltaText(change >= 0 ? 1 : -1);
+      if (dmark.colored) dl.setAttribute('data-tone', change >= 0 ? 'up' : 'down');
+      var dlv = el('span', null, dmark.arrow ? dmark.arrow + ' ' : '');
       dlv.appendChild(signed(change));
       dl.appendChild(dlv);
       dl.appendChild(el('small', null, O.change));
@@ -2826,11 +2811,11 @@
       );
       sv.setAttribute('data-flip', 'true');
       sv.appendChild(svg('rect', { x: m * 40, y: 0, width: 40, height: 80 }, 'fn-trend-band'));
-      var line = pts
-        .map(function (v, i) {
-          return (i ? 'L' : 'M') + i * 10 + ',' + y(v).toFixed(2);
+      var line = ctx.chartPath(
+        pts.map(function (v, i) {
+          return [i * 10, y(v)];
         })
-        .join(' ');
+      );
       sv.appendChild(svg('path', { d: line + ' L240,80 L0,80 Z' }, 'fn-trend-fill'));
       sv.appendChild(svg('path', { d: line }, 'fn-trend-line'));
       tr.appendChild(sv);
@@ -2861,7 +2846,7 @@
       var late = unpaid.filter(function (v) {
         return v.status === 'overdue';
       }).length;
-      var box = el('section', 'fn-kpis');
+      var box = el('section', 'hw-kpis');
       [
         [
           'in',
@@ -2890,16 +2875,20 @@
         [
           'owed',
           money(owed),
-          el('span', 'fn-delta', late ? fill(O.overdue, { n: num(late) }) : O.noOverdue),
+          el('span', null, late ? fill(O.overdue, { n: num(late) }) : O.noOverdue),
           function () {
             go('invoices', { itab: late ? 4 : 0 });
           }
         ]
       ].forEach(function (k, i) {
-        var card = b('fn-kpi', 'kpi-' + i, null, k[3], { 'data-tone': k[0] });
-        card.appendChild(el('span', null, O.kpis[i]));
-        card.appendChild(hold('strong', null, k[1]));
-        var foot = el('span', 'fn-delta');
+        // The identity's number card (ctx.kpi), as a key that opens what it counts.
+        var made = ctx.kpi(O.kpis[i], k[1], null, { spark: [F.inc, F.exp, F.net][i] });
+        var card = b('hw-kpi', 'kpi-' + i, null, k[3], { 'data-tone': k[0] });
+        while (made.firstChild) card.appendChild(made.firstChild);
+        var foot = el('span', 'hw-kpi-delta');
+        var mark = / hw-delta--(up|down)/.exec(k[2].className || '');
+        if (mark) foot.className += ' hw-kpi-delta--' + mark[1];
+        if (i === 3 && late) foot.className += ' hw-kpi-delta--down';
         foot.appendChild(k[2]);
         if (i < 3) foot.appendChild(el('small', null, O.vsLast));
         card.appendChild(foot);
@@ -2984,7 +2973,7 @@
           var hgt = (series[si][i] / top) * 200;
           if (hgt < 0.5) return;
           var x = x0 + j * (bw + 6);
-          var r = Math.min(5, hgt, bw / 2);
+          var r = ctx.chart.style.bars === 'square' ? 0 : Math.min(5, hgt, bw / 2);
           var yy = 200 - hgt;
           var d =
             'M' +
@@ -3060,6 +3049,14 @@
           tipNet.appendChild(signed(F.inc[i] - F.exp[i]));
           tip.appendChild(tipNet);
           col.appendChild(tip);
+          // Direct labels: the first shown series' value over its bar (one number a month).
+          if (ctx.chart.style.labels === 'direct' && on.length) {
+            var lv = series[on[0]][i];
+            var val = el('span', 'fn-val', compact(lv));
+            val.setAttribute('aria-hidden', 'true');
+            val.style.insetBlockStart = (100 - Math.min(100, (lv / top) * 100)).toFixed(2) + '%';
+            col.appendChild(val);
+          }
           cols.appendChild(col);
         })(c);
       canvas.appendChild(cols);
@@ -3122,25 +3119,12 @@
       var pts = vals.map(function (v, i) {
         return [i * 100 + 50, y(v)];
       });
-      var actual = pts.slice(0, 6).map(function (pt, i) {
-        return (i ? 'L' : 'M') + pt[0] + ',' + pt[1].toFixed(2);
-      });
+      var actual = ctx.chartPath(pts.slice(0, 6));
       s.appendChild(
-        svg('path', { d: actual.join(' ') + ' L550,' + y(0).toFixed(2) + ' L50,' + y(0).toFixed(2) + ' Z' }, 'fn-fill')
+        svg('path', { d: actual + ' L550,' + y(0).toFixed(2) + ' L50,' + y(0).toFixed(2) + ' Z' }, 'fn-fill')
       );
-      s.appendChild(svg('path', { d: actual.join(' ') }, 'fn-line'));
-      var fpath = svg(
-        'path',
-        {
-          d: pts
-            .slice(5)
-            .map(function (pt, i) {
-              return (i ? 'L' : 'M') + pt[0] + ',' + pt[1].toFixed(2);
-            })
-            .join(' ')
-        },
-        'fn-line'
-      );
+      s.appendChild(svg('path', { d: actual }, 'fn-line'));
+      var fpath = svg('path', { d: ctx.chartPath(pts.slice(5)) }, 'fn-line');
       fpath.setAttribute('data-f', 'true');
       s.appendChild(fpath);
       canvas.appendChild(s);
@@ -3168,6 +3152,13 @@
         tipV.appendChild(signed(v));
         tip.appendChild(tipV);
         col.appendChild(tip);
+        // Direct labels: the last actual month's value at the line.
+        if (ctx.chart.style.labels === 'direct' && i === NOW) {
+          var val = el('span', 'fn-val', compact(v));
+          val.setAttribute('aria-hidden', 'true');
+          val.style.insetBlockStart = ((y(v) / 200) * 100).toFixed(2) + '%';
+          col.appendChild(val);
+        }
         cols.appendChild(col);
       });
       canvas.appendChild(cols);
