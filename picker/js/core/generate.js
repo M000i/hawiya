@@ -1269,6 +1269,12 @@
         b.push(l);
       });
 
+    // Add-ons batch 6: the mobile app, only for an identity that chose its shell or its icon (it carries
+    // extensions.app); an identity made before the elements keeps its bytes.
+    if (ext.app) mobileSection(id).forEach(function (l) {
+      b.push(l);
+    });
+
     b.push('## ' + AR_SECTION, '');
     if (id.project.language === 'ar') b.push('- Pages: `<html lang="ar" dir="rtl">`.');
     else if (id.project.language === 'en') b.push('- Pages: `<html lang="en" dir="ltr">`; Arabic passages inside get `lang="ar" dir="rtl"`.');
@@ -1555,6 +1561,90 @@
     if (site.hero) out = out.concat(heroSection(id));
     if (site.sections) out = out.concat(sectionsSection(id));
     if (site.commerce) out = out.concat(commerceSection(id));
+    return out;
+  }
+
+  /* ---------- Mobile apps (add-ons batch 6) ---------- */
+
+  var PLATFORM_TEXT = {
+    ios: '**iOS**: follow Apple\'s Human Interface Guidelines. Build with the system\'s own components (the navigation bar, the tab bar, sheets, alerts, lists, switches) so they behave as people expect, in the identity\'s colors and fonts',
+    android: '**Android**: follow Material Design 3 (m3.material.io). Build with Material components (the top app bar, the navigation bar, sheets, dialogs, lists, switches, the floating action button), their color roles taken from the identity: primary and secondary containers from the identity\'s ramps (tone 100 on light, 800 on dark, their text at the identity\'s contrast level), surface containers as the identity\'s background tinted toward its primary, and the inverse surface for snackbars',
+    unified: '**unified**: the identity\'s own look on both systems, neither Apple\'s nor Google\'s: the identity\'s radii, borders, buttons and form fields, the same screens on iOS and Android. Keep each system\'s behavior all the same: the back gesture and the Android back key, the system\'s permission dialogs and keyboard, safe areas'
+  };
+  var NAV_TEXT = {
+    tabbar: 'a **tab bar** at the bottom with 3 to 5 destinations (an icon and a short label each; the current one marked and `aria-current` / selected for assistive technology); on Android the navigation bar with a pill behind the active icon',
+    'tabbar-fab': 'a **tab bar** at the bottom and a **floating action key** for the main action (one per screen, an icon with a name for assistive technology; extended with its label when there is room). On iOS it is a round key beside the tab bar',
+    drawer: 'a **navigation drawer**: the menu key at the start of the top bar opens it from the start side; it is modal (the focus moves in and stays, Esc, the back key or a tap outside close it, the focus returns to the menu key); the current destination is marked',
+    'top-tabs': '**tabs under the top bar**: one row of 2 to 5 tabs (`role="tablist"`, arrow keys move), the current one underlined; the content below swipes between them'
+  };
+  var HEADER_TEXT = {
+    large: 'a **large title** at the top of the page that shrinks into the bar as the page scrolls (iOS large titles; Material\'s large top app bar)',
+    inline: 'the title **in the bar** (centered on iOS, at the start on Android)',
+    centered: 'the title **centered in the bar** on both systems'
+  };
+  var SHEET_TEXT = {
+    half: '**half the screen** first, growing to the full height from its handle or a drag up (iOS detents medium and large; Material\'s standard bottom sheet)',
+    full: '**full height**, under the status bar',
+    card: 'a **floating card** with a margin all around and the corners rounded on every side'
+  };
+  var LIST_TEXT = {
+    inset: '**grouped in rounded blocks** inset from the edges (iOS inset grouped; on Android a list in a rounded container)',
+    plain: '**full width**, rows divided by thin lines',
+    cards: '**a card per row**, with space between the cards'
+  };
+  var HAPTIC_TEXT = {
+    none: '**none**',
+    light: '**light**: only for a selection that changes (a switch, a segmented control, a picker) and for success',
+    rich: '**rich**: also a light impact on the main keys, on revealing row actions and on refreshing, and a warning before a destructive confirmation'
+  };
+  var ICON_TEXT = {
+    gradient: 'a **gradient** from the primary color to the secondary, the glyph in white or black, whichever reads better',
+    flat: 'the **primary color** flat, the glyph in white or black, whichever reads better',
+    'glyph-on-color': 'the glyph in a **deep tone of the primary on a soft tone** of it',
+    letter: 'the brand\'s **first letter** in the heading font on the primary color',
+    outline: '**lines**: the glyph and a thin inner ring in a deep tone of the primary on a light ground'
+  };
+  var SPLASH_TEXT = {
+    logo: 'the app icon centered on the background color',
+    'brand-fill': 'the brand color filling the screen with the glyph in white or black',
+    shapes: 'soft shapes of the primary and secondary colors behind the icon (iOS; Android 12 and later show the icon on the background color only)'
+  };
+
+  function mobileSection(id) {
+    var app = id.extensions.app;
+    var sel = function (e) {
+      return id.selections[e] && id.selections[e].template;
+    };
+    var out = ['## Mobile app', ''];
+    out.push('How the phone app looks and behaves. Every screen respects the safe areas (the status bar, the camera cut-out, the home indicator or gesture bar), mirrors in right-to-left (navigation, back arrows, swipe directions) and scales with the system text size.');
+    out.push('');
+    var s = app.shell;
+    if (s) {
+      out.push('### Mobile shell (`' + sel('mobile-shell') + '`)');
+      out.push('');
+      out.push('- **Platform:** ' + PLATFORM_TEXT[s.platform] + '.');
+      out.push('- **Navigation:** ' + NAV_TEXT[s.nav] + '.');
+      out.push('- **Screen title:** ' + HEADER_TEXT[s.header] + '; a pushed screen has a back key at the start (pointing to the start, so to the right in Arabic).');
+      out.push('- **Sheets:** ' + SHEET_TEXT[s.sheet] + '. A sheet is modal: it has a drag handle and a close key, the focus moves in and stays, Esc, the back key and a tap on the dimmed screen close it, and the focus returns to the key that opened it.');
+      out.push('- **Lists:** ' + LIST_TEXT[s.list] + '; a row is at least the touch target high, with the main text, a secondary line and a value or a chevron at the end.');
+      out.push('- **Swipe actions:** ' + (s.swipe === 'on' ? 'on: swiping a row toward the start reveals its actions at the end (a destructive one last, in the danger color, asking before it deletes, or with an undo). Every action is also reachable without the gesture: a menu key on the row and the accessibility actions (iOS `accessibilityCustomActions`, Android `AccessibilityAction`).' : 'off: row actions are in the row\'s menu key or on its own screen.'));
+      out.push('- **Pull to refresh:** ' + (s.refresh === 'on' ? 'on, for lists that change (orders, messages, transactions): the system\'s refresh indicator, and a refresh key or menu item for those who do not drag.' : 'off: lists refresh by themselves, or from a key.'));
+      out.push('- **Haptics:** ' + HAPTIC_TEXT[s.haptics] + '.' + (s.haptics === 'none' ? '' : ' Use the system\'s feedback (iOS `UISelectionFeedbackGenerator`, `UIImpactFeedbackGenerator`, `UINotificationFeedbackGenerator`; Android `View.performHapticFeedback`); in a web app `navigator.vibrate` only where it exists. Never the only signal, and none when the system turns haptics off.'));
+      out.push('- **Touch targets:** at least **' + s.touch + (s.touch === '44' ? ' points' : 'dp') + '** square for every key, with at least 8 between targets (Apple asks 44 points, Material 48dp).');
+      out.push('');
+    }
+    var ic = app.icon;
+    if (ic) {
+      var c = id.tokens.color.light;
+      out.push('### App icon (`' + sel('app-icon') + '`)');
+      out.push('');
+      out.push('- **Icon:** ' + ICON_TEXT[ic.icon] + ' (primary `' + c.primary + '`, secondary `' + c.secondary + '`)' + (ic.icon === 'letter' ? '' : '; the glyph is the **' + ic.glyph + '** icon of the **' + id.extensions.icons.library + '** set') + '. No words, photos or fine detail: it must read at 29 points.');
+      out.push('- **Sizes:** iOS: one **1024 \u00d7 1024 px** square image for the App Store and the device, with no transparency and no rounded corners (the system draws the rounded shape), plus the dark and tinted versions iOS asks for. Android: an **adaptive icon** of two layers of **108 \u00d7 108 dp**, a foreground and a background; only the inner **72 \u00d7 72 dp** (the safe zone) shows through the device\'s mask, so keep the glyph inside it (inside the central 66dp to be safe with every mask shape), plus a monochrome layer for themed icons and a **512 \u00d7 512 px** icon for Google Play.');
+      out.push('- **Export them from the real design tool** (the project\'s design file) at these sizes; do not draw the store icons in code. The previews in this identity are a guide to the look only.');
+      out.push('- **Splash screen:** ' + SPLASH_TEXT[ic.splash] + '. iOS: a launch screen in Info.plist (`UILaunchScreen`) or a storyboard, with no text that needs translating. Android: the SplashScreen API (Android 12 and later), the icon on `windowSplashScreenBackground`. It stays only while the app loads: never a timed delay.');
+      out.push('- **Notifications:** ' + (ic.notification === 'rich' ? '**rich**: the app\'s name, the title and the text, a picture (iOS a notification attachment; Android `BigPictureStyle`) and up to three action keys with short verbs' : '**standard**: the app\'s name, the title and the text, and a tap opens the right screen') + '. On Android the small notification icon is the glyph as a single-color silhouette.');
+      out.push('');
+    }
     return out;
   }
 

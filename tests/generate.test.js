@@ -1925,3 +1925,95 @@ test('websites part C: the DESIGN.md with every part passes the official check',
     );
   }
 });
+
+/* ---------- mobile apps (add-ons batch 6): the app shell and the app icon ---------- */
+
+const SHELL_PARTS = {
+  platform: 'android',
+  nav: 'drawer',
+  header: 'large',
+  sheet: 'card',
+  list: 'cards',
+  swipe: 'on',
+  refresh: 'on',
+  haptics: 'rich',
+  touch: '48'
+};
+const ICON_PARTS = { icon: 'glyph-on-color', splash: 'shapes', notification: 'rich', glyph: 'bell' };
+// An identity from before the elements with them chosen (written where resolve writes them: after site, before rtl).
+const withApp = (base, app = { shell: SHELL_PARTS, icon: ICON_PARTS }) => {
+  const id = structuredClone(base);
+  const rtl = id.extensions.rtl;
+  delete id.extensions.rtl;
+  id.extensions.app = app;
+  if (app.shell) id.selections['mobile-shell'] = { template: 'shell-android' };
+  if (app.icon) id.selections['app-icon'] = { template: 'icon-glyph' };
+  id.extensions.rtl = rtl;
+  return id;
+};
+
+test('mobile apps: DESIGN.md gains the Mobile app section only when chosen, before Arabic & Direction', () => {
+  for (const [f, base] of IDENTITIES) {
+    const before = generate.designMd(base);
+    assert.doesNotMatch(before, /## Mobile app|### Mobile shell|### App icon/, f);
+    const id = withApp(base);
+    assert.equal(validateMod.check('identity', id).valid, true, f);
+    const after = generate.designMd(id);
+    const at = after.indexOf('## Mobile app\n');
+    assert.ok(at > 0 && at < after.indexOf('## Arabic & Direction'), f);
+    assert.equal(after.slice(0, at), before.slice(0, at), f);
+    assert.equal(after.slice(after.indexOf('## Arabic & Direction')), before.slice(before.indexOf('## Arabic & Direction')), f);
+    const section = after.slice(at, after.indexOf('## Arabic & Direction'));
+    assert.match(section, /### Mobile shell \(`shell-android`\)/);
+    assert.match(section, /follow Material Design 3 \(m3\.material\.io\)/);
+    assert.match(section, /a \*\*navigation drawer\*\*/);
+    assert.match(section, /a \*\*large title\*\*/);
+    assert.match(section, /a \*\*floating card\*\*/);
+    assert.match(section, /\*\*a card per row\*\*/);
+    assert.match(section, /accessibilityCustomActions/);
+    assert.match(section, /\*\*rich\*\*: also a light impact/);
+    assert.match(section, /at least \*\*48dp\*\* square/);
+    assert.match(section, /### App icon \(`icon-glyph`\)/);
+    assert.match(section, /deep tone of the primary on a soft tone/);
+    assert.match(section, new RegExp('the \\*\\*bell\\*\\* icon of the \\*\\*' + base.extensions.icons.library));
+    assert.ok(section.includes('`' + base.tokens.color.light.primary + '`'), f);
+    // The sizes per platform, and that they come from the real design tool.
+    assert.match(section, /\*\*1024 × 1024 px\*\*/);
+    assert.match(section, /\*\*108 × 108 dp\*\*/);
+    assert.match(section, /inner \*\*72 × 72 dp\*\* \(the safe zone\)/);
+    assert.match(section, /\*\*Export them from the real design tool\*\*/);
+    assert.match(section, /SplashScreen API/);
+    assert.match(section, /BigPictureStyle/);
+  }
+  // The other values, and each one alone.
+  const [, base] = IDENTITIES[0];
+  const ios = generate.designMd(
+    withApp(base, {
+      shell: { ...SHELL_PARTS, platform: 'ios', nav: 'tabbar', swipe: 'off', refresh: 'off', haptics: 'none', touch: '44' }
+    })
+  );
+  assert.match(ios, /follow Apple's Human Interface Guidelines/);
+  assert.match(ios, /\*\*Swipe actions:\*\* off/);
+  assert.match(ios, /\*\*Pull to refresh:\*\* off/);
+  assert.match(ios, /\*\*Haptics:\*\* \*\*none\*\*\./);
+  assert.match(ios, /at least \*\*44 points\*\*/);
+  assert.doesNotMatch(ios, /### App icon/);
+  const unified = generate.designMd(withApp(base, { shell: { ...SHELL_PARTS, platform: 'unified' } }));
+  assert.match(unified, /neither Apple's nor Google's/);
+  const letter = generate.designMd(withApp(base, { icon: { ...ICON_PARTS, icon: 'letter', notification: 'standard' } }));
+  assert.doesNotMatch(letter, /### Mobile shell/);
+  assert.match(letter, /first letter/);
+  assert.doesNotMatch(letter, /icon of the \*\*/);
+  assert.match(letter, /\*\*standard\*\*/);
+});
+
+test('mobile apps: the DESIGN.md with every part passes the official check', () => {
+  for (const [f, base] of IDENTITIES.slice(0, 2)) {
+    const r = lint(generate.designMd(withApp(withPartC(withPartB(withSite(base))))));
+    assert.deepEqual(
+      r.findings.filter((x) => x.severity === 'error' || x.severity === 'warning'),
+      [],
+      f
+    );
+  }
+});

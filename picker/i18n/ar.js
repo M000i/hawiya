@@ -1024,6 +1024,11 @@
   'describe.commerce':
     'المتجر والدفع: {name}؛ بطاقة المنتج: {productCard}، التقييم: {rating}، السلة: {cart}، إتمام الطلب: {checkout}، وسائل الدفع: {payments}، الدفع لاحقًا: {installments}، الفاتورة: {invoice}.',
   'describe.commerce.payments.none': 'لا وسيلة دفع ظاهرة',
+  'describe.app': 'تطبيق الجوال: شكله وأيقونته',
+  'describe.mobileShell':
+    'شكل التطبيق: {name}؛ المنصة: {platform}، التنقل: {nav}، عنوان الشاشة: {header}، الورقة السفلية: {sheet}، القوائم: {list}، إجراءات السحب على الصف: {swipe}، السحب للتحديث: {refresh}، اللمس الاهتزازي: {haptics}، أصغر هدف للمس: {touch}.',
+  'describe.appIcon':
+    'أيقونة التطبيق: {name}؛ شكلها: {icon}، شاشة البداية: {splash}، الإشعار: {notification}، الرمز: {glyph}.',
   'describe.sections.exit.none': 'بلا عرض عند المغادرة',
   'describe.sections.exit.once': 'عرض عند المغادرة يظهر مرة واحدة',
   'describe.extras.none': 'بلا',

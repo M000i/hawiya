@@ -555,3 +555,56 @@ test('websites part C: one line for the store and payment, only when chosen', ()
     assert.equal(a[a.indexOf(D['describe.site'] + ':') + 1], want, lang);
   }
 });
+
+test('mobile apps: one line each for the app shell and the app icon, only when chosen', () => {
+  for (const lang of ['ar', 'en']) {
+    const D = DICT[lang];
+    const fill = (str, v) => str.replace(/\{([a-zA-Z]+)\}/g, (all, k) => (k in v ? v[k] : all));
+    const ready = DATA.identities.find((i) => i.id === 'calm-corporate');
+    const selections = {};
+    for (const e of resolve.ELEMENTS) selections[e] = { template: ready.templates[e] };
+    selections['mobile-shell'] = { template: 'shell-android', overrides: { nav: 'top-tabs', touch: '44' } };
+    selections['app-icon'] = { template: 'icon-letter', overrides: { glyph: 'bell' } };
+    const chosen = resolve.resolve({ name: ready.name[lang], selections }, DATA);
+    const lines = text(chosen, lang).split('\n');
+    const at = lines.indexOf(D['describe.app'] + ':');
+    assert.ok(at > lines.indexOf(D['describe.site'] + ':'), lang);
+    const shell =
+      '- ' +
+      fill(D['describe.mobileShell'], {
+        name: nameOf(lang)('mobile-shell', 'shell-android'),
+        platform: D['gallery.shell.platform.android'],
+        nav: D['gallery.shell.nav.topTabs'],
+        header: D['gallery.shell.header.inline'],
+        sheet: D['gallery.shell.sheet.half'],
+        list: D['gallery.shell.list.plain'],
+        swipe: D['gallery.shell.swipe.on'],
+        refresh: D['gallery.shell.refresh.on'],
+        haptics: D['gallery.shell.haptics.rich'],
+        touch: D['gallery.shell.touch.apple']
+      });
+    const icon =
+      '- ' +
+      fill(D['describe.appIcon'], {
+        name: nameOf(lang)('app-icon', 'icon-letter'),
+        icon: D['gallery.appIcon.icon.letter'],
+        splash: D['gallery.appIcon.splash.brandFill'],
+        notification: D['gallery.appIcon.notification.rich'],
+        glyph: D['gallery.appIcon.glyph.bell']
+      });
+    assert.equal(lines[at + 1], shell, lang);
+    assert.equal(lines[at + 2], icon, lang);
+    for (const l of [shell, icon]) assert.doesNotMatch(l, /\{/, lang);
+    // Without them (an identity made before the elements): no such heading nor lines.
+    const old = structuredClone(chosen);
+    delete old.extensions.app;
+    const t2 = text(old, lang);
+    assert.ok(!t2.includes(D['describe.app']), lang);
+    assert.ok(!t2.includes(D['describe.mobileShell'].split('{')[0]), lang);
+    // The icon alone still opens the part.
+    const iconOnly = structuredClone(chosen);
+    iconOnly.extensions.app = { icon: chosen.extensions.app.icon };
+    const a = text(iconOnly, lang).split('\n');
+    assert.equal(a[a.indexOf(D['describe.app'] + ':') + 1], icon, lang);
+  }
+});

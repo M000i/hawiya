@@ -1051,6 +1051,11 @@
   'describe.commerce':
     'Store and payment: {name}; product card: {productCard}, rating: {rating}, cart: {cart}, checkout: {checkout}, payment methods: {payments}, pay later: {installments}, invoice: {invoice}.',
   'describe.commerce.payments.none': 'no payment method shown',
+  'describe.app': 'Mobile app: its shell and its icon',
+  'describe.mobileShell':
+    'App shell: {name}; platform: {platform}, navigation: {nav}, screen title: {header}, bottom sheet: {sheet}, lists: {list}, swipe actions on rows: {swipe}, pull to refresh: {refresh}, haptics: {haptics}, smallest touch target: {touch}.',
+  'describe.appIcon':
+    'App icon: {name}; style: {icon}, splash screen: {splash}, notifications: {notification}, glyph: {glyph}.',
   'describe.sections.exit.none': 'no exit offer',
   'describe.sections.exit.once': 'an exit offer shown once',
   'describe.extras.none': 'none',

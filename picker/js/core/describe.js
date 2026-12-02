@@ -259,6 +259,61 @@
     mastercard: 'gallery.pay.mastercard',
     cod: 'gallery.pay.cod'
   };
+  // The mobile app's values (add-ons batch 6), in the gallery's words for them.
+  var SHELL_WORDS = {
+    platform: {
+      ios: 'gallery.shell.platform.ios',
+      android: 'gallery.shell.platform.android',
+      unified: 'gallery.shell.platform.unified'
+    },
+    nav: {
+      tabbar: 'gallery.shell.nav.tabbar',
+      'tabbar-fab': 'gallery.shell.nav.tabbarFab',
+      drawer: 'gallery.shell.nav.drawer',
+      'top-tabs': 'gallery.shell.nav.topTabs'
+    },
+    header: {
+      large: 'gallery.shell.header.large',
+      inline: 'gallery.shell.header.inline',
+      centered: 'gallery.shell.header.centered'
+    },
+    sheet: { half: 'gallery.shell.sheet.half', full: 'gallery.shell.sheet.full', card: 'gallery.shell.sheet.card' },
+    list: { inset: 'gallery.shell.list.inset', plain: 'gallery.shell.list.plain', cards: 'gallery.shell.list.cards' },
+    swipe: { on: 'gallery.shell.swipe.on', off: 'gallery.shell.swipe.off' },
+    refresh: { on: 'gallery.shell.refresh.on', off: 'gallery.shell.refresh.off' },
+    haptics: {
+      none: 'gallery.shell.haptics.none',
+      light: 'gallery.shell.haptics.light',
+      rich: 'gallery.shell.haptics.rich'
+    },
+    touch: { 44: 'gallery.shell.touch.apple', 48: 'gallery.shell.touch.material' }
+  };
+  var ICON_WORDS = {
+    icon: {
+      gradient: 'gallery.appIcon.icon.gradient',
+      flat: 'gallery.appIcon.icon.flat',
+      'glyph-on-color': 'gallery.appIcon.icon.glyphOnColor',
+      letter: 'gallery.appIcon.icon.letter',
+      outline: 'gallery.appIcon.icon.outline'
+    },
+    splash: {
+      logo: 'gallery.appIcon.splash.logo',
+      'brand-fill': 'gallery.appIcon.splash.brandFill',
+      shapes: 'gallery.appIcon.splash.shapes'
+    },
+    notification: {
+      standard: 'gallery.appIcon.notification.standard',
+      rich: 'gallery.appIcon.notification.rich'
+    },
+    glyph: {
+      check: 'gallery.appIcon.glyph.check',
+      home: 'gallery.appIcon.glyph.home',
+      bell: 'gallery.appIcon.glyph.bell',
+      clock: 'gallery.appIcon.glyph.clock',
+      play: 'gallery.appIcon.glyph.play',
+      user: 'gallery.appIcon.glyph.user'
+    }
+  };
   var SHADOW = { light: 'describe.shadow.light', dark: 'describe.shadow.dark' };
   // The formats of numbers, dates and phone numbers (core/locale.js), read when needed.
   function localeFormats() {
@@ -586,6 +641,23 @@
         : t('describe.commerce.payments.none');
       line(t('describe.commerce', cw));
     }
+
+    // The mobile app (add-ons batch 6): one line each for the app shell and the app icon, only for an identity that
+    // chose them.
+    var app = ext.app && typeof ext.app === 'object' ? ext.app : {};
+    if (app.shell || app.icon) head(t('describe.app'));
+    [
+      ['shell', 'mobile-shell', SHELL_WORDS, 'describe.mobileShell'],
+      ['icon', 'app-icon', ICON_WORDS, 'describe.appIcon']
+    ].forEach(function (d) {
+      var parts = app[d[0]];
+      if (!parts) return;
+      var w = { name: chosenName(d[1]) };
+      Object.keys(d[2]).forEach(function (k) {
+        w[k] = word(d[2][k], parts[k]);
+      });
+      line(t(d[3], w));
+    });
 
     var auto = identity.autoFilled || [];
     var leave = identity.leaveToAI || [];
