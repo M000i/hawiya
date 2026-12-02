@@ -1262,8 +1262,9 @@
 
     // Add-ons batch 5: the header and menu, the footer and the site extras, only for an identity that chose them (it
     // carries components.header / .footer or site.extras); an identity made before the elements keeps its bytes.
-    // Part B adds the first screen and the ready sections (site.hero, site.sections), the same way.
-    if (ext.components.header || ext.components.footer || (ext.site && (ext.site.extras || ext.site.hero || ext.site.sections)))
+    // Part B adds the first screen and the ready sections (site.hero, site.sections), the same way; part C the store
+    // and payment (site.commerce).
+    if (ext.components.header || ext.components.footer || (ext.site && (ext.site.extras || ext.site.hero || ext.site.sections || ext.site.commerce)))
       websiteSection(id).forEach(function (l) {
         b.push(l);
       });
@@ -1438,6 +1439,51 @@
     guarantee: { badge: 'a round seal with the number of days beside the promise', banner: 'a banner with a shield icon, the promise and its line, a stripe on the start side in the success color' }
   };
 
+  // The store and payment (part C) in words.
+  var CARD_TEXT = {
+    classic: '**classic**: a framed card (the picture, the department, the name, the rating, the price and an "Add to cart" key under it)',
+    minimal: '**minimal**: no frame; the picture, the name and the price, the "Add to cart" key showing under the pointer and on keyboard focus (always shown on a touch screen)',
+    overlay: '**the name over the picture**: the details on a solid panel in the background color laid over the bottom of the picture (never text straight on the picture)',
+    list: '**a row**: a small picture beside the details, the key at the end; a product listing shows as a list by default (with a grid / list switch)'
+  };
+  var RATING_TEXT = {
+    stars: 'five stars filled to the score (the warning color on the border color), then the score and the number of reviews',
+    number: 'one star, the score and the number of reviews: `\u2605 4.6 (128)`'
+  };
+  var CART_TEXT = {
+    drawer: 'a **side panel** from the end side of the reading direction (a modal dialog: the focus moves in and stays, Esc and a click outside close it), with the pieces, their quantities, the total and the checkout key; the cart page stays one click away',
+    page: 'its **own page**: the cart key and "View the cart" go straight to it (the pieces, the promo code, the summary with the VAT line, the checkout key)'
+  };
+  var CHECKOUT_TEXT = {
+    steps: '**in steps**: address \u2192 shipping \u2192 payment \u2192 review, a numbered step bar (the current step `aria-current="step"`), Back and Next keys; each step is checked before the next, and the step\'s heading takes the focus',
+    'one-page': '**on one page**: the address, the shipping and the payment one under the other, each with its heading, and one "Place order" key that checks the address, then the card\'s format, and places the order (the first wrong field takes the focus)'
+  };
+  var PAY_TEXT = {
+    mada: 'mada (its name in a neutral badge)',
+    applepay: 'Apple Pay (its name in a neutral badge)',
+    stcpay: 'STC Pay (its name in a neutral badge)',
+    visa: 'Visa (the mark of the icon set)',
+    mastercard: 'Mastercard (the mark of the icon set)',
+    cod: 'cash on delivery (in words, with its fee shown before the order is placed)'
+  };
+
+  function commerceSection(id) {
+    var c = id.extensions.site.commerce;
+    var tpl = id.selections.commerce && id.selections.commerce.template;
+    var out = ['### Store and payment (`' + tpl + '`)', ''];
+    out.push('- **Classes:** `.hw-product` with `data-card` (`.hw-product-pic`, `.hw-product-body`, `.hw-product-name`, `.hw-product-price`, `.hw-product-add`), `.hw-rating` with `data-rating`, `.hw-pays` (a list of `.hw-pay` badges), `.hw-install` (the pay-later line) and `.hw-invoice` with `data-invoice`.');
+    out.push('- **Product card:** ' + CARD_TEXT[c.productCard] + '. The whole card is not one link: the picture and the name open the product, the add key adds it, the wishlist key says `aria-pressed`.');
+    out.push('- **Rating:** ' + RATING_TEXT[c.rating] + '; a screen reader hears one sentence ("Rated 4.6 out of 5 from 128 reviews").');
+    out.push('- **Cart:** ' + CART_TEXT[c.cart] + '.');
+    out.push('- **Checkout:** ' + CHECKOUT_TEXT[c.checkout] + '. Each shipping method shows its price and the day it arrives; the summary beside it lists the pieces, the shipping, any fee, the total and the 15% VAT it includes.');
+    out.push('- **Payment methods:** ' + (c.payments.length ? c.payments.map(function (p) { return PAY_TEXT[p]; }).join(', ') : 'none listed (the page says how to pay)') + '. The card form checks only the format; the real payment goes through a certified payment gateway. Never redraw or imitate the logos of mada, Apple Pay, STC Pay, tabby or tamara, and never invent their brand colors: in the real product use each provider\'s official assets and guidelines.');
+    out.push('- **Pay later:** ' + (c.installments === 'none' ? 'none.' : 'a line under the product\'s price: "Or split it into 4 interest-free payments of SAR \u2026 with ' + (c.installments === 'both' ? 'tabby or tamara' : c.installments) + '" (in Arabic \u00ab\u0623\u0648 \u0642\u0633\u0651\u0645\u0647\u0627 \u0639\u0644\u0649 \u0664 \u062f\u0641\u0639\u0627\u062a \u0628\u0640 \u2026\u00bb), the amount in the identity\'s money format, the provider\'s name in words; at the checkout it is a way to pay named with the provider. Follow the provider\'s own widget and wording in the real product.'));
+    out.push('- **Invoice:** ' + (c.invoice === 'vat' ? 'the look of a **simplified tax invoice** (Saudi Arabia): the seller\'s name and VAT number, the invoice number, the date and time, the lines, the total before VAT, the VAT amount (15%), the total with VAT, and a QR code. **A real e-invoice must follow the ZATCA (Fatoora) rules and be produced by a certified e-invoicing solution**, which also makes the QR code; a page may show its look but never draws a QR code of its own that claims to scan.' : 'a **simple receipt**: the store, the invoice number, the date, the lines and the total. If the business is registered for VAT, a real e-invoice must follow the ZATCA (Fatoora) rules and be produced by a certified e-invoicing solution.'));
+    out.push('- **Also:** order tracking by number (a step timeline, the current step `aria-current="step"`), a wishlist, one promo code field whose success and error are announced (`role="status"` / `role="alert"`), and amounts in the identity\'s money format everywhere.');
+    out.push('');
+    return out;
+  }
+
   function heroSection(id) {
     var h = id.extensions.site.hero;
     var tpl = id.selections.hero && id.selections.hero.template;
@@ -1508,6 +1554,7 @@
     }
     if (site.hero) out = out.concat(heroSection(id));
     if (site.sections) out = out.concat(sectionsSection(id));
+    if (site.commerce) out = out.concat(commerceSection(id));
     return out;
   }
 

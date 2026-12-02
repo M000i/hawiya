@@ -908,6 +908,9 @@
     'الواجهة الأولى: {name}؛ الترتيب: {layout}، والنص {align}، والصورة: {media}، والأزرار: {cta}، وتحت الأزرار: {trust}.',
   'describe.sections':
     'الأقسام الجاهزة: {name}؛ المزايا: {features}، الآراء: {testimonials}، الأسئلة: {faq}، الأسعار: {pricing}، الأرقام: {stats}، الشعارات: {logos}، الدعوة إلى الإجراء: {cta}، الفريق: {team}، المعرض: {gallery}، التواصل: {contact}، المقارنة: {compare}، الضمان: {guarantee}؛ ظهور الأقسام عند التمرير: {reveal}؛ و{exitOffer}.',
+  'describe.commerce':
+    'المتجر والدفع: {name}؛ بطاقة المنتج: {productCard}، التقييم: {rating}، السلة: {cart}، إتمام الطلب: {checkout}، وسائل الدفع: {payments}، الدفع لاحقًا: {installments}، الفاتورة: {invoice}.',
+  'describe.commerce.payments.none': 'لا وسيلة دفع ظاهرة',
   'describe.sections.exit.none': 'بلا عرض عند المغادرة',
   'describe.sections.exit.once': 'عرض عند المغادرة يظهر مرة واحدة',
   'describe.extras.none': 'بلا',

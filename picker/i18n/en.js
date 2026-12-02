@@ -933,6 +933,9 @@
     'First screen: {name}; layout: {layout}, text {align}, picture: {media}, keys: {cta}, and under the keys: {trust}.',
   'describe.sections':
     'Ready sections: {name}; features: {features}, testimonials: {testimonials}, questions: {faq}, prices: {pricing}, numbers: {stats}, logos: {logos}, call to action: {cta}, team: {team}, gallery: {gallery}, contact: {contact}, comparison: {compare}, guarantee: {guarantee}; sections coming into view: {reveal}; and {exitOffer}.',
+  'describe.commerce':
+    'Store and payment: {name}; product card: {productCard}, rating: {rating}, cart: {cart}, checkout: {checkout}, payment methods: {payments}, pay later: {installments}, invoice: {invoice}.',
+  'describe.commerce.payments.none': 'no payment method shown',
   'describe.sections.exit.none': 'no exit offer',
   'describe.sections.exit.once': 'an exit offer shown once',
   'describe.extras.none': 'none',

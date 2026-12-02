@@ -230,6 +230,33 @@
     rise: 'gallery.v.rise'
   };
   var EXIT_WORDS = { none: 'describe.sections.exit.none', once: 'describe.sections.exit.once' };
+  // The store and payment's values (part C), in the gallery's words for them.
+  var COMMERCE_WORDS = {
+    productCard: {
+      classic: 'gallery.v.classic',
+      minimal: 'gallery.v.minimal',
+      overlay: 'gallery.v.overlayCard',
+      list: 'gallery.v.row'
+    },
+    rating: { stars: 'gallery.v.stars', number: 'gallery.v.number' },
+    cart: { drawer: 'gallery.v.drawer', page: 'gallery.v.page' },
+    checkout: { 'one-page': 'gallery.v.onePage', steps: 'gallery.v.steps' },
+    installments: {
+      none: 'gallery.v.none',
+      tabby: 'gallery.v.tabby',
+      tamara: 'gallery.v.tamara',
+      both: 'gallery.v.both'
+    },
+    invoice: { simple: 'gallery.v.simpleInvoice', vat: 'gallery.v.vatInvoice' }
+  };
+  var PAY_WORDS = {
+    mada: 'gallery.pay.mada',
+    applepay: 'gallery.pay.applepay',
+    stcpay: 'gallery.pay.stcpay',
+    visa: 'gallery.pay.visa',
+    mastercard: 'gallery.pay.mastercard',
+    cod: 'gallery.pay.cod'
+  };
   var SHADOW = { light: 'describe.shadow.light', dark: 'describe.shadow.dark' };
   // The formats of numbers, dates and phone numbers (core/locale.js), read when needed.
   function localeFormats() {
@@ -508,7 +535,8 @@
     var site = ext.site && typeof ext.site === 'object' ? ext.site : {};
     var headerName = comp.header ? chosenName('header') : null;
     var footerName = comp.footer ? chosenName('footer') : null;
-    if (headerName || footerName || site.extras || site.hero || site.sections) head(t('describe.site'));
+    if (headerName || footerName || site.extras || site.hero || site.sections || site.commerce)
+      head(t('describe.site'));
     if (headerName && site.header)
       line(
         t('describe.header', {
@@ -539,6 +567,22 @@
         sw[k] = k === 'exitOffer' ? word(EXIT_WORDS, site.sections[k]) : word(VALUE_WORDS, site.sections[k]);
       });
       line(t('describe.sections', sw));
+    }
+    // Part C: the store and payment, one line, only for an identity that chose it.
+    if (site.commerce) {
+      var cw = { name: chosenName('commerce') };
+      Object.keys(COMMERCE_WORDS).forEach(function (k) {
+        cw[k] = word(COMMERCE_WORDS[k], site.commerce[k]);
+      });
+      var pays = Array.isArray(site.commerce.payments) ? site.commerce.payments : [];
+      cw.payments = pays.length
+        ? list(
+            pays.map(function (p) {
+              return word(PAY_WORDS, p);
+            })
+          )
+        : t('describe.commerce.payments.none');
+      line(t('describe.commerce', cw));
     }
 
     var auto = identity.autoFilled || [];

@@ -418,10 +418,11 @@ test('websites: one line each for the header, the footer and the site extras, on
     delete old.extensions.components.footer;
     const before = text(old, lang);
     assert.ok(!before.includes(D['describe.site']), lang);
-    // (Part B's first screen and ready sections follow, in their own lines: see below.)
-    const partB = lines.slice(at + 4, at + 6);
+    // (Part B's first screen and ready sections, and part C's store and payment, follow in their own lines: see below.)
+    const partB = lines.slice(at + 4, at + 7);
     assert.ok(partB[0].startsWith('- ' + D['describe.hero'].split('{')[0]), lang);
     assert.ok(partB[1].startsWith('- ' + D['describe.sections'].split('{')[0]), lang);
+    assert.ok(partB[2].startsWith('- ' + D['describe.commerce'].split('{')[0]), lang);
     assert.equal(
       before,
       s.replace([lines[at], headerLine, footerLine, extrasLine, ...partB, '', ''].join('\n'), ''),
@@ -510,5 +511,47 @@ test('websites part B: one line each for the first screen and the ready sections
     delete heroOnly.extensions.components.footer;
     const h = text(heroOnly, lang).split('\n');
     assert.equal(h[h.indexOf(D['describe.site'] + ':') + 1], heroLine, lang);
+  }
+});
+
+test('websites part C: one line for the store and payment, only when chosen', () => {
+  for (const lang of ['ar', 'en']) {
+    const D = DICT[lang];
+    const fill = (str, v) => str.replace(/\{([a-zA-Z]+)\}/g, (all, k) => (k in v ? v[k] : all));
+    const ready = DATA.identities.find((i) => i.id === 'calm-corporate');
+    const selections = {};
+    for (const e of resolve.ELEMENTS) selections[e] = { template: ready.templates[e] };
+    selections.commerce = { template: 'commerce-boutique', overrides: { payments: 'mada,cod' } };
+    const chosen = resolve.resolve({ name: ready.name[lang], selections }, DATA);
+    const lines = text(chosen, lang).split('\n');
+    const at = lines.indexOf(D['describe.site'] + ':');
+    const want =
+      '- ' +
+      fill(D['describe.commerce'], {
+        name: nameOf(lang)('commerce', 'commerce-boutique'),
+        productCard: D['gallery.v.overlayCard'],
+        rating: D['gallery.v.stars'],
+        cart: D['gallery.v.drawer'],
+        checkout: D['gallery.v.steps'],
+        payments: D['gallery.pay.mada'] + D['export.listSeparator'] + D['gallery.pay.cod'],
+        installments: D['gallery.v.tamara'],
+        invoice: D['gallery.v.vatInvoice']
+      });
+    assert.equal(lines[at + 6], want, lang);
+    assert.doesNotMatch(lines[at + 6], /\{/, lang);
+    // No payment method listed: said in words.
+    selections.commerce = { template: 'commerce-minimal', overrides: { payments: '' } };
+    const none = text(resolve.resolve({ name: ready.name[lang], selections }, DATA), lang);
+    assert.ok(none.includes(D['describe.commerce.payments.none']), lang);
+    // Without it (an identity made before part C): no such line; alone, it still opens the website part.
+    const old = structuredClone(chosen);
+    delete old.extensions.site.commerce;
+    assert.ok(!text(old, lang).includes(D['describe.commerce'].split('{')[0]), lang);
+    const alone = structuredClone(chosen);
+    alone.extensions.site = { commerce: chosen.extensions.site.commerce };
+    delete alone.extensions.components.header;
+    delete alone.extensions.components.footer;
+    const a = text(alone, lang).split('\n');
+    assert.equal(a[a.indexOf(D['describe.site'] + ':') + 1], want, lang);
   }
 });

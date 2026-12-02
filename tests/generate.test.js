@@ -1853,3 +1853,75 @@ test('websites part B: the DESIGN.md with every part passes the official check',
     );
   }
 });
+
+/* ---------- websites, part C: the store and payment ---------- */
+
+const COMMERCE_PARTS = {
+  productCard: 'overlay',
+  rating: 'number',
+  cart: 'page',
+  checkout: 'one-page',
+  payments: ['mada', 'applepay', 'visa', 'cod'],
+  installments: 'both',
+  invoice: 'vat'
+};
+// An identity from before part C with the store and payment chosen (written where resolve writes it: last in site).
+const withPartC = (base, commerce = COMMERCE_PARTS) => {
+  const id = structuredClone(base);
+  const rtl = id.extensions.rtl;
+  delete id.extensions.rtl;
+  const site = id.extensions.site || {};
+  site.commerce = commerce;
+  id.selections.commerce = { template: 'commerce-boutique' };
+  id.extensions.site = site;
+  id.extensions.rtl = rtl;
+  return id;
+};
+
+test('websites part C: the Website section gains the store and payment only when chosen, with the ZATCA note', () => {
+  for (const [f, base] of IDENTITIES) {
+    const before = generate.designMd(base);
+    assert.doesNotMatch(before, /### Store and payment|ZATCA/, f);
+    const id = withPartC(base);
+    assert.equal(validateMod.check('identity', id).valid, true, f);
+    const after = generate.designMd(id);
+    const at = after.indexOf('## Website\n');
+    assert.ok(at > 0 && at < after.indexOf('## Arabic & Direction'), f);
+    assert.equal(after.slice(0, at), before.slice(0, at), f);
+    const section = after.slice(at, after.indexOf('## Arabic & Direction'));
+    assert.doesNotMatch(section, /### Header and menu|### Footer|### Site extras|### First screen/);
+    assert.match(section, /### Store and payment \(`commerce-boutique`\)/);
+    assert.match(section, /\*\*the name over the picture\*\*/);
+    assert.match(section, /`★ 4\.6 \(128\)`/);
+    assert.match(section, /its \*\*own page\*\*/);
+    assert.match(section, /\*\*on one page\*\*/);
+    assert.match(section, /mada \(its name in a neutral badge\), Apple Pay \(its name in a neutral badge\), Visa \(the mark of the icon set\), cash on delivery/);
+    assert.match(section, /Never redraw or imitate the logos of mada, Apple Pay, STC Pay, tabby or tamara/);
+    assert.match(section, /with tabby or tamara/);
+    assert.match(section, /\*\*simplified tax invoice\*\*/);
+    assert.match(section, /A real e-invoice must follow the ZATCA \(Fatoora\) rules and be produced by a certified e-invoicing solution/);
+    assert.match(section, /never draws a QR code of its own that claims to scan/);
+    for (const c of ['.hw-product', '.hw-rating', '.hw-pays', '.hw-install', '.hw-invoice']) assert.ok(section.includes('`' + c), c);
+  }
+  // The quiet values.
+  const [, base] = IDENTITIES[0];
+  const quiet = generate.designMd(
+    withPartC(base, { ...COMMERCE_PARTS, payments: [], installments: 'none', invoice: 'simple', checkout: 'steps' })
+  );
+  assert.match(quiet, /\*\*Payment methods:\*\* none listed/);
+  assert.match(quiet, /\*\*Pay later:\*\* none\./);
+  assert.match(quiet, /a \*\*simple receipt\*\*/);
+  assert.match(quiet, /\*\*in steps\*\*/);
+  assert.match(quiet, /ZATCA \(Fatoora\)/);
+});
+
+test('websites part C: the DESIGN.md with every part passes the official check', () => {
+  for (const [f, base] of IDENTITIES.slice(0, 2)) {
+    const r = lint(generate.designMd(withPartC(withPartB(withSite(base)))));
+    assert.deepEqual(
+      r.findings.filter((x) => x.severity === 'error' || x.severity === 'warning'),
+      [],
+      f
+    );
+  }
+});
