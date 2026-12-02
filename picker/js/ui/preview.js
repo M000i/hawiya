@@ -97,7 +97,9 @@
  *                     the website kit's part B (scenes/blocks.js): the first screen and the twelve ready sections in the
  *                     identity's looks, the sticky in-page nav and the exit offer
  *   ctx.rating(value, count, o), ctx.payBadges(o), ctx.installments(total, o), ctx.productCard(c), ctx.invoice(o),
- *   ctx.qr()          the website kit's part C (scenes/shop.js): the store and payment pieces in the identity's looks
+ *   ctx.qr(), ctx.shareCard(o), ctx.emailPreview(o)
+ *                     the website kit's part C (scenes/shop.js): the store and payment pieces in the identity's looks,
+ *                     and the extra pages' share card and email preview
  *   ctx.colors        the identity's colors in the scene's mode (tokens.color.light / .dark); ctx.contrastLevel AA | AAA
  *   ctx.header(o), ctx.footer(o), ctx.whatsapp(o), ctx.announce(items, o), ctx.cookies(o), ctx.langSwitch(o),
  *   ctx.toTop(o), ctx.stickyCta(label, o)
@@ -957,11 +959,13 @@
       return H.web && H.web.exitOffer ? H.web.exitOffer(ctx, o) : null;
     };
     // Part C (scenes/shop.js): the store and payment pieces.
-    ['rating', 'payBadges', 'installments', 'productCard', 'invoice', 'qr'].forEach(function (name) {
-      ctx[name] = function (a, b, c) {
-        return H.web && H.web[name] ? H.web[name](ctx, a, b, c) : null;
-      };
-    });
+    ['rating', 'payBadges', 'installments', 'productCard', 'invoice', 'qr', 'shareCard', 'emailPreview'].forEach(
+      function (name) {
+        ctx[name] = function (a, b, c) {
+          return H.web && H.web[name] ? H.web[name](ctx, a, b, c) : null;
+        };
+      }
+    );
     // The device frames (scenes/devices.js): an iPhone, a computer's desktop and window, a browser.
     ['phone', 'mac', 'macWindow', 'browser'].forEach(function (name) {
       ctx[name] = function (o) {

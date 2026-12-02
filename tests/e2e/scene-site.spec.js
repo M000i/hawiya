@@ -310,3 +310,144 @@ test('the home and about pages take the identity’s first screen and sections, 
   await expect(page.locator('#preview .sc-hero')).toBeVisible();
   expect(['home', await fits(page)]).toEqual(['home', 0]);
 });
+
+/* ---------- the extra pages (add-ons batch 5, part C) ---------- */
+
+const footLink = (page, text) => page.locator('#preview .hw-footer').getByRole('button', { name: text, exact: true });
+
+test('a missing page: reached from the footer, it says what happened, opens the search and links the main pages', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await footLink(page, ar.extra.column[1][2][1]).click();
+  expect(await shown(page)).toBe('missing');
+  await expect(h1(page)).toHaveText(ar.extra.missing.title);
+  await expect(page.locator('#preview .sc-missing-code')).toHaveText('404');
+  await expect(page.locator('#preview .sc-links button')).toHaveCount(4);
+  await k(page, 'missing-search').click();
+  await expect(k(page, 'search-q')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await k(page, 'missing-contact').click();
+  expect(await shown(page)).toBe('contact');
+  await footLink(page, ar.extra.column[1][2][1]).click();
+  await k(page, 'missing-home').click();
+  expect(await shown(page)).toBe('home');
+  expect(errors).toEqual([]);
+});
+
+test('the search results page: Enter or «see all» in the search opens it; it counts, lists and searches again', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await k(page, 'search').click();
+  await k(page, 'search-q').fill('من');
+  await k(page, 'search-all').click();
+  expect(await shown(page)).toBe('results');
+  await expect(h1(page)).toHaveText(ar.extra.results.title.replace('{q}', 'من'));
+  const count = page.locator('#preview .sc-count');
+  const n = Number(await count.getAttribute('data-count'));
+  expect(n).toBeGreaterThan(0);
+  await expect(page.locator('#preview .sc-hits li, #preview .sc-posts .sc-post')).toHaveCount(n);
+  // Searching again on the page.
+  await k(page, 'results-q').fill('قلعة لا توجد');
+  await k(page, 'results-go').click();
+  await expect(count).toHaveAttribute('data-count', '0');
+  await expect(count).toHaveText(ar.extra.results.count.zero);
+  await expect(page.locator('#preview .sc-empty')).toContainText('قلعة لا توجد');
+  // Enter in the search dialog opens it too.
+  await k(page, 'search').click();
+  await k(page, 'search-q').fill('about');
+  await k(page, 'search-q').press('Enter');
+  await expect(h1(page)).toHaveText(ar.extra.results.title.replace('{q}', 'about'));
+  expect(errors).toEqual([]);
+});
+
+test('the privacy policy: its date, the contents jump to each part and back', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await footLink(page, ar.extra.column[1][0][1]).click();
+  expect(await shown(page)).toBe('privacy');
+  await expect(h1(page)).toHaveText(ar.extra.privacy.title);
+  await expect(page.locator('#preview .sc-title p')).toContainText(ar.extra.privacy.updated.split('{date}')[0].trim());
+  await expect(page.locator('#preview nav.sc-toc li')).toHaveCount(ar.extra.privacy.sections.length);
+  await expect(page.locator('#preview nav.sc-toc')).toHaveAttribute('aria-labelledby', 'sc-toc-h');
+  await k(page, 'toc-rights').click();
+  await expect(k(page, 'pv-rights')).toBeFocused();
+  await expect.poll(() => scrolled(page)).toBeGreaterThan(0);
+  await k(page, 'pv-top-rights').click();
+  await expect(k(page, 'toc-rights')).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
+test('the share card of a post and the newsletter email, in both languages', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page);
+  for (const [lang, L] of [
+    ['ar', ar],
+    ['en', en]
+  ]) {
+    if (lang === 'en') await page.locator('[data-preview-lang="en"]').click();
+    await k(page, 'nav-blog').click();
+    await page.locator('#preview .sc-post').first().click();
+    expect(await shown(page)).toBe('article');
+    await k(page, 'share-preview').click();
+    await expect(k(page, 'share-preview')).toHaveAttribute('aria-expanded', 'true');
+    const card = page.locator('#preview .sc-article .hw-share');
+    await expect(card.locator('.hw-share-card strong')).toHaveText(await h1(page).textContent());
+    await expect(card.locator('.hw-share-domain')).toHaveText(L.extra.share.domain);
+    await expect(card.locator('figcaption')).not.toBeEmpty();
+    await k(page, 'share-preview').click();
+    await expect(card).toHaveCount(0);
+    // The newsletter: after subscribing, its email.
+    await k(page, 'news-email').fill('sara@example.com');
+    await k(page, 'news-send').click();
+    await k(page, 'news-view').click();
+    expect(await shown(page)).toBe('letter');
+    await expect(h1(page)).toHaveText(L.extra.letter.title);
+    const mail = page.locator('#preview .hw-email');
+    await expect(mail.locator('[data-row="to"] dd')).toHaveText(L.extra.letter.to);
+    await expect(mail.locator('[data-row="subject"] dd')).toContainText(L.extra.letter.preheader);
+    await expect(mail.locator('.hw-email-items li')).toHaveCount(3);
+    await expect(mail.locator('.hw-email-band')).toBeVisible();
+    await expect(mail.locator('.hw-btn')).toHaveText(L.extra.letter.action);
+    await page.evaluate(() => window.Hawiya.preview.reset('site'));
+  }
+  expect(errors).toEqual([]);
+});
+
+test('a phone: the extra pages fit, in both languages', async ({ page }) => {
+  test.setTimeout(90000);
+  const errors = watchErrors(page);
+  await open(page, 375, 800);
+  const seen = [];
+  for (const [lang, L] of [
+    ['ar', ar],
+    ['en', en]
+  ]) {
+    await page.locator(`[data-preview-lang="${lang}"]`).click();
+    for (const [i, name] of [
+      [2, 'missing'],
+      [0, 'privacy'],
+      [1, 'letter']
+    ]) {
+      await footLink(page, L.extra.column[1][i][1]).click();
+      expect(await shown(page)).toBe(name);
+      seen.push([lang, name, await fits(page)]);
+    }
+    await k(page, 'search').click();
+    await k(page, 'search-q').fill(lang === 'ar' ? 'تصميم' : 'design');
+    await k(page, 'search-q').press('Enter');
+    expect(await shown(page)).toBe('results');
+    seen.push([lang, 'results', await fits(page)]);
+    await k(page, 'menu').click();
+    await k(page, 'drawer-blog').click();
+    await k(page, 'post-0').click();
+    await k(page, 'share-preview').click();
+    seen.push([lang, 'share card', await fits(page)]);
+    await page.evaluate(() => window.Hawiya.preview.reset('site'));
+  }
+  expect(seen.filter((s) => s[2] > 0)).toEqual([]);
+  expect(errors).toEqual([]);
+});

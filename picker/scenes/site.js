@@ -12,6 +12,12 @@
  * language key switches the preview's language; a menu key opens a drawer on a narrow preview; the footer has a
  * newsletter field, links that switch pages, social keys and «back to top».
  *
+ * The extra pages (add-ons batch 5, part C), reached from the footer's «Information» column, the search and the
+ * newsletter: a missing page (404: what happened, the search, the pages people visit most), the search results (Enter
+ * or «see all» in the search; a count, the pages and the posts, or what to try), the privacy policy (its date, the
+ * contents that jump to each part and back), the newsletter's email (the kit's ctx.emailPreview: the envelope and the
+ * message in the identity's colors), and in an article the link preview (ctx.shareCard: how the link looks in a chat).
+ *
  * Sample content in both preview languages (not the tool's interface text). Text-only DOM, logical properties, only
  * the identity's CSS variables; the recipes draw the main keys and the service cards. What the user did lives in
  * ctx.state (preview.js keeps it through new identities, languages and modes).
@@ -245,6 +251,93 @@
           ['كم تستغرق مرحلة التصميم؟', 'من ستة إلى عشرة أسابيع عادة، بحسب حجم المشروع.'],
           ['هل تعملون خارج الرياض؟', 'نعم، نعمل في تسع مدن، ولدينا مكتب في جدة.']
         ]
+      },
+      // The extra pages (add-ons batch 5, part C): a missing page, the search results, the privacy policy with its
+      // contents, the share card of an article and the newsletter's email.
+      extra: {
+        column: [
+          'معلومات',
+          [
+            ['privacy', 'سياسة الخصوصية'],
+            ['letter', 'النشرة البريدية'],
+            ['missing', 'الوظائف']
+          ]
+        ],
+        missing: {
+          code: '404',
+          title: 'لم نجد هذه الصفحة',
+          lead: 'ربما نُقلت أو تغيّر رابطها. ابحث عمّا تريد، أو ابدأ من إحدى هذه الصفحات.',
+          search: 'ابحث في الموقع',
+          home: 'العودة إلى الرئيسية',
+          links: 'صفحات يزورها الناس كثيرًا'
+        },
+        results: {
+          kicker: 'البحث',
+          title: 'نتائج البحث عن «{q}»',
+          titleEmpty: 'ابحث في الموقع',
+          count: {
+            zero: 'لا نتائج',
+            one: 'نتيجة واحدة',
+            two: 'نتيجتان',
+            few: '{n} نتائج',
+            many: '{n} نتيجة',
+            other: '{n} نتيجة'
+          },
+          none: 'لا نتائج لـ «{q}». جرّب كلمة أخرى، أو تصفّح الصفحات.',
+          button: 'بحث',
+          all: 'عرض كل النتائج',
+          page: 'صفحة'
+        },
+        privacy: {
+          kicker: 'سياسات',
+          title: 'سياسة الخصوصية',
+          updated: 'آخر تحديث: {date}',
+          toc: 'في هذه الصفحة',
+          top: 'العودة إلى المحتويات',
+          sections: [
+            [
+              'collect',
+              'البيانات التي نجمعها',
+              'نجمع ما تكتبه في نموذج التواصل والنشرة البريدية فقط: اسمك وبريدك ورسالتك.'
+            ],
+            [
+              'use',
+              'كيف نستخدمها',
+              'نرد على رسالتك ونرسل النشرة إن اشتركت فيها، ولا نبيع بياناتك ولا نشاركها للإعلان.'
+            ],
+            [
+              'cookies',
+              'ملفات تعريف الارتباط',
+              'نستخدم ملفات ضرورية لعمل الموقع، وأخرى لقياس الزيارات إن وافقت عليها.'
+            ],
+            ['rights', 'حقوقك', 'لك أن تطلب نسخة من بياناتك أو تصحيحها أو حذفها في أي وقت.'],
+            ['contact', 'تواصل معنا', 'لأي سؤال عن الخصوصية راسلنا على privacy@example.com.']
+          ]
+        },
+        share: {
+          key: 'معاينة الرابط',
+          hide: 'إخفاء المعاينة',
+          message: 'مقال يستحق القراءة:',
+          domain: 'example.com'
+        },
+        letter: {
+          kicker: 'النشرة البريدية',
+          title: 'هكذا تبدو نشرتنا',
+          lead: 'رسالة واحدة أول كل شهر: أحدث مشاريعنا ومقالاتنا، بلا إزعاج.',
+          from: 'news@example.com',
+          to: 'you@example.com',
+          subject: 'نشرة {brand}: مشاريع الشهر وأحدث المقالات',
+          preheader: 'ثلاث دقائق تكفي لقراءتها',
+          heading: 'أهلًا بك في نشرة هذا الشهر',
+          text: [
+            'افتتحنا هذا الشهر مكتبة الحي في الملقا، وأنهينا تصميم مدرسة جديدة في جدة.',
+            'وهذه أحدث المقالات من مدونتنا، اخترناها لك.'
+          ],
+          action: 'احجز استشارة مجانية',
+          why: 'وصلتك هذه الرسالة لأنك اشتركت في نشرة {brand}.',
+          address: 'الرياض، حي العليا',
+          view: 'شاهد رسالة النشرة'
+        }
       },
       footer: {
         about: 'مكتب استشارات هندسية ومعمارية يصمم المباني ويدير تنفيذها.',
@@ -524,6 +617,97 @@
           ['Do you work outside Riyadh?', 'Yes, in nine cities, and we have an office in Jeddah.']
         ]
       },
+      // The extra pages (add-ons batch 5, part C): a missing page, the search results, the privacy policy with its
+      // contents, the share card of an article and the newsletter's email.
+      extra: {
+        column: [
+          'Information',
+          [
+            ['privacy', 'Privacy policy'],
+            ['letter', 'Newsletter'],
+            ['missing', 'Careers']
+          ]
+        ],
+        missing: {
+          code: '404',
+          title: 'We could not find this page',
+          lead: 'It may have moved, or its link changed. Search for what you need, or start from one of these pages.',
+          search: 'Search the site',
+          home: 'Back to the home page',
+          links: 'Pages people visit most'
+        },
+        results: {
+          kicker: 'Search',
+          title: 'Results for “{q}”',
+          titleEmpty: 'Search the site',
+          count: {
+            zero: 'No results',
+            one: 'One result',
+            two: 'Two results',
+            few: '{n} results',
+            many: '{n} results',
+            other: '{n} results'
+          },
+          none: 'No results for “{q}”. Try another word, or browse the pages.',
+          button: 'Search',
+          all: 'See all the results',
+          page: 'Page'
+        },
+        privacy: {
+          kicker: 'Policies',
+          title: 'Privacy policy',
+          updated: 'Last updated: {date}',
+          toc: 'On this page',
+          top: 'Back to the contents',
+          sections: [
+            [
+              'collect',
+              'The data we collect',
+              'Only what you type in the contact form and the newsletter: your name, your email and your message.'
+            ],
+            [
+              'use',
+              'How we use it',
+              'We answer your message and send the newsletter if you subscribed; we never sell your data or share it for ads.'
+            ],
+            [
+              'cookies',
+              'Cookies',
+              'We use the cookies the site needs to work, and others that measure visits if you agree to them.'
+            ],
+            [
+              'rights',
+              'Your rights',
+              'You may ask for a copy of your data, or for it to be corrected or deleted, at any time.'
+            ],
+            ['contact', 'Contact us', 'For any question about privacy, write to privacy@example.com.']
+          ]
+        },
+        share: {
+          key: 'Preview the link',
+          hide: 'Hide the preview',
+          message: 'A post worth reading:',
+          domain: 'example.com'
+        },
+        letter: {
+          kicker: 'Newsletter',
+          title: 'What our newsletter looks like',
+          lead: 'One email at the start of every month: our latest projects and posts, nothing else.',
+          from: 'news@example.com',
+          to: 'you@example.com',
+          subject: '{brand} newsletter: the projects of the month and the latest posts',
+          preheader: 'Three minutes to read',
+          heading: 'Welcome to this month’s newsletter',
+          text: [
+            'This month we opened the neighbourhood library in Al Malqa and finished the design of a new school in Jeddah.',
+            'And here are the latest posts from our blog, picked for you.'
+          ],
+          action: 'Book a free consultation',
+          why: 'You received this email because you subscribed to the {brand} newsletter.',
+          address: 'Riyadh, Al Olaya',
+          view: 'See the newsletter email'
+        }
+      },
       footer: {
         about: 'An engineering and architecture office that designs buildings and manages their building.',
         newsTitle: 'Monthly newsletter',
@@ -600,7 +784,9 @@
       faq: [true, false, false],
       news: { email: '', status: null },
       toast: null,
-      toastId: 0
+      toastId: 0,
+      rq: '', // the results page's search
+      shareCard: false // the article's share card shown
     };
   }
 
@@ -786,6 +972,37 @@
     '.sc-news-row .sc-input { flex: 1 1 9rem; }',
     '.sc-social { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); }',
     '.sc-hide { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }',
+    // The extra pages (part C): a missing page, the search results, the privacy policy, the newsletter's email.
+    '.sc-missing { display: grid; justify-items: center; gap: var(--space-3); padding-block: var(--space-6); text-align: center; }',
+    '.sc-missing-code { margin: 0; font-family: var(--font-heading); font-size: calc(var(--sc-h1) * 2.4); font-weight: 800; line-height: 1; color: var(--color-accent-text); }',
+    '.sc-missing h1 { margin: 0; font-family: var(--font-heading); font-size: var(--sc-h1); line-height: 1.25; }',
+    '.sc-missing h1:focus { outline: none; }',
+    '.sc-missing p, .sc-missing h2 { margin: 0; max-inline-size: 36rem; }',
+    '.sc-missing p { color: var(--color-muted-text); }',
+    '.sc-missing h2 { font-size: var(--sc-h3); }',
+    '.sc-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2); }',
+    '.sc-links { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-4); margin: 0; padding: 0; list-style: none; }',
+    '.sc-results-form { display: flex; flex-wrap: wrap; gap: var(--space-2); max-inline-size: 36rem; }',
+    '.sc-results-form input { flex: 1 1 12rem; min-inline-size: 0; padding-block: var(--space-2); padding-inline: var(--space-3); font: inherit; color: var(--color-on-surface); background: var(--color-background); border: 1px solid var(--color-control-border); border-radius: var(--radius-md); }',
+    '.sc-count { margin: 0; color: var(--color-muted-text); font-weight: 700; }',
+    '.sc-hits { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }',
+    '.sc-hits .sc-b { display: grid; gap: 2px; inline-size: 100%; padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-md); }',
+    '.sc-hits .sc-b:hover { background: var(--color-surface); }',
+    '.sc-hits small { color: var(--color-muted-text); }',
+    '.sc-legal { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); align-items: start; }',
+    '@container scene (min-width: 44rem) { .sc-legal { grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr); } .sc-toc { position: sticky; inset-block-start: var(--space-4); } }',
+    '.sc-toc { display: grid; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--color-surface); }',
+    '.sc-toc h2 { margin: 0; font-size: var(--sc-small); color: var(--color-muted-text); }',
+    '.sc-toc ol { display: grid; gap: var(--space-1); margin: 0; padding-inline-start: var(--space-4); }',
+    '.sc-toc .sc-b { text-align: start; color: var(--color-accent-text); font-weight: 600; }',
+    '.sc-toc .sc-b:hover { text-decoration: underline; }',
+    '.sc-legal-body { display: grid; gap: var(--space-5); max-inline-size: 42rem; }',
+    '.sc-legal-body section { display: grid; gap: var(--space-2); }',
+    '.sc-legal-body h2 { margin: 0; font-family: var(--font-heading); font-size: var(--sc-h3); }',
+    '.sc-legal-body h2:focus { outline: none; }',
+    '.sc-legal-body p { margin: 0; }',
+    '.sc-legal-body .sc-more { justify-self: start; }',
+    '.sc-article .hw-share { margin-block-start: var(--space-3); }',
     // The layer: the search, the drawer, the toast.
     '.sc-overlay { display: grid; place-items: start center; padding: var(--space-4); background: color-mix(in srgb, var(--color-neutral-950) 55%, transparent); animation: sc-fade 0.2s ease-out; }',
     '.sc-dialog { display: grid; grid-template-rows: auto auto minmax(0, 1fr); inline-size: min(34rem, 100%); max-block-size: 100%; overflow: hidden; color: var(--color-on-surface); background: var(--color-background); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); animation: sc-rise 0.25s ease-out; }',
@@ -1458,7 +1675,24 @@
       );
       share.appendChild(b('sc-alt', R.share[2], 'share-x', null));
       share.appendChild(b('sc-alt', R.share[3], 'share-in', null));
+      // How the link looks when it is sent in a chat (part C).
+      var Sx = T.extra.share;
+      var pv = b('sc-more', S.shareCard ? Sx.hide : Sx.key, 'share-preview', function () {
+        ctx.set({ shareCard: !S.shareCard });
+      });
+      pv.setAttribute('aria-expanded', String(!!S.shareCard));
+      share.appendChild(pv);
       art.appendChild(share);
+      if (S.shareCard) {
+        var card2 = ctx.shareCard({
+          message: Sx.message,
+          url: 'https://' + Sx.domain + '/blog/' + (S.post + 1),
+          domain: Sx.domain,
+          title: P.title,
+          text: P.excerpt
+        });
+        if (card2) art.appendChild(card2);
+      }
       var author = el('div', 'sc-author');
       author.appendChild(avatar(who[2]));
       var aw = el('span');
@@ -1768,6 +2002,208 @@
       main.appendChild(fb);
     }
 
+    // ---------- The extra pages (add-ons batch 5, part C) ----------
+    var X = T.extra;
+    function plural(forms, n) {
+      var rule;
+      try {
+        rule = n === 0 ? 'zero' : new Intl.PluralRules(ctx.lang).select(n);
+      } catch (e) {
+        rule = n === 1 ? 'one' : 'other';
+      }
+      return fill(forms[rule] || forms.other, { n: ctx.num(n) });
+    }
+    // The pages and the posts a search finds (the dialog's and the results page's).
+    function hitsOf(q) {
+      var term = q.trim().toLowerCase();
+      var pages = T.nav.filter(function (n) {
+        return term && n[1].toLowerCase().indexOf(term) !== -1;
+      });
+      var posts = [];
+      T.blog.posts.forEach(function (p, i) {
+        if (term && (p[0] + ' ' + p[1]).toLowerCase().indexOf(term) !== -1) posts.push(i);
+      });
+      return { pages: pages, posts: posts };
+    }
+
+    // A missing page (a link that no longer works): what happened, the search and the pages people visit most.
+    if (S.page === 'missing') {
+      var Ms = X.missing;
+      var ms = el('section', 'sc-missing');
+      var code = el('p', 'sc-missing-code', Ms.code);
+      code.setAttribute('aria-hidden', 'true');
+      ms.appendChild(code);
+      var mh = el('h1', null, Ms.title);
+      mh.tabIndex = -1;
+      key(mh, 'page-title');
+      ms.appendChild(mh);
+      ms.appendChild(el('p', null, Ms.lead));
+      var mk = el('div', 'sc-row');
+      mk.appendChild(
+        recipe(Ms.home, 'missing-home', function (ev) {
+          go('home', null, ev);
+        })
+      );
+      var ms2 = b('sc-alt', null, 'missing-search', openSearch);
+      ms2.appendChild(ctx.icon('search'));
+      ms2.appendChild(el('span', null, Ms.search));
+      mk.appendChild(ms2);
+      ms.appendChild(mk);
+      ms.appendChild(el('h2', null, Ms.links));
+      var xLinks = el('ul', 'sc-links');
+      T.nav.slice(1).forEach(function (n) {
+        var li = el('li');
+        li.appendChild(
+          b('sc-more', n[1], 'missing-' + n[0], function (ev) {
+            go(n[0], null, ev);
+          })
+        );
+        xLinks.appendChild(li);
+      });
+      ms.appendChild(xLinks);
+      main.appendChild(ms);
+    }
+
+    // The search results: the search field, how many were xFound, the pages and the posts, or what to try.
+    if (S.page === 'results') {
+      var Rs = X.results;
+      var rq = S.rq.trim();
+      main.appendChild(pageTitle(Rs.kicker, rq ? fill(Rs.title, { q: rq }) : Rs.titleEmpty, null));
+      var rf = el('div', 'sc-results-form');
+      var rl = el('label', 'sc-hide', T.search.label);
+      rl.setAttribute('for', 'sc-results-q');
+      rf.appendChild(rl);
+      var rin = input('sc-results-q', 'search', S.rq, 'results-q', function (v) {
+        ctx.keep(function (st) {
+          st.rqNext = v;
+        });
+      });
+      rin.placeholder = T.search.placeholder;
+      var runSearch = function () {
+        ctx.set({ rq: rin.value });
+      };
+      rin.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        runSearch();
+      });
+      rf.appendChild(rin);
+      rf.appendChild(recipe(Rs.button, 'results-go', runSearch));
+      main.appendChild(rf);
+      var xFound = hitsOf(rq);
+      var n = xFound.pages.length + xFound.posts.length;
+      var count = el('p', 'sc-count', plural(Rs.count, n));
+      count.setAttribute('role', 'status');
+      count.setAttribute('data-count', String(n));
+      main.appendChild(count);
+      if (xFound.pages.length) {
+        var rp = el('ul', 'sc-hits');
+        xFound.pages.forEach(function (pg) {
+          var li = el('li');
+          var hk = b(null, null, 'res-' + pg[0], function (ev) {
+            go(pg[0], null, ev);
+          });
+          hk.appendChild(el('small', null, Rs.page));
+          hk.appendChild(el('strong', null, pg[1]));
+          li.appendChild(hk);
+          rp.appendChild(li);
+        });
+        main.appendChild(rp);
+      }
+      if (xFound.posts.length) {
+        var rpo = el('div', 'sc-posts');
+        xFound.posts.forEach(function (i) {
+          rpo.appendChild(postCard(i, 'res-post-' + i));
+        });
+        main.appendChild(rpo);
+      }
+      if (!n && rq) {
+        var re = el('div', 'sc-empty');
+        re.appendChild(ctx.icon('search'));
+        re.appendChild(el('p', null, fill(Rs.none, { q: rq })));
+        main.appendChild(re);
+      }
+    }
+
+    // The privacy policy: its date, the contents (each one goes to its part) and the parts.
+    if (S.page === 'privacy') {
+      var Pv = X.privacy;
+      main.appendChild(
+        pageTitle(
+          Pv.kicker,
+          Pv.title,
+          fill(Pv.updated, {
+            date: ctx.date(new Date(2026, 10, 1), { day: 'numeric', month: 'long', year: 'numeric' })
+          })
+        )
+      );
+      var legal = el('div', 'sc-legal');
+      var toc = el('nav', 'sc-toc');
+      toc.setAttribute('aria-labelledby', 'sc-toc-h');
+      toc.setAttribute('data-anchor', 'pv-toc');
+      var th = el('h2', null, Pv.toc);
+      th.id = 'sc-toc-h';
+      toc.appendChild(th);
+      var tol = el('ol');
+      Pv.sections.forEach(function (x) {
+        var li = el('li');
+        li.appendChild(
+          b(null, x[1], 'toc-' + x[0], function (ev) {
+            var shadow = rootOf(ev);
+            ctx.reveal('[data-anchor="pv-' + x[0] + '"]');
+            focusKey(shadow, 'pv-' + x[0]);
+          })
+        );
+        tol.appendChild(li);
+      });
+      toc.appendChild(tol);
+      legal.appendChild(toc);
+      var xBody = el('div', 'sc-legal-body');
+      Pv.sections.forEach(function (x) {
+        var sec = el('section');
+        sec.setAttribute('data-anchor', 'pv-' + x[0]);
+        sec.setAttribute('aria-labelledby', 'sc-pv-' + x[0]);
+        var h = el('h2', null, x[1]);
+        h.id = 'sc-pv-' + x[0];
+        h.tabIndex = -1;
+        key(h, 'pv-' + x[0]);
+        sec.appendChild(h);
+        sec.appendChild(el('p', null, x[2]));
+        sec.appendChild(
+          b('sc-more', Pv.top, 'pv-top-' + x[0], function (ev) {
+            var shadow = rootOf(ev);
+            ctx.reveal('[data-anchor="pv-toc"]');
+            focusKey(shadow, 'toc-' + x[0]);
+          })
+        );
+        xBody.appendChild(sec);
+      });
+      legal.appendChild(xBody);
+      main.appendChild(legal);
+    }
+
+    // The newsletter's email: how the message a subscriber receives looks.
+    if (S.page === 'letter') {
+      var Lt = X.letter;
+      main.appendChild(pageTitle(Lt.kicker, Lt.title, Lt.lead));
+      var mail = ctx.emailPreview({
+        brand: ctx.brand,
+        from: { name: ctx.brand, email: Lt.from },
+        to: Lt.to,
+        subject: fill(Lt.subject, { brand: ctx.brand }),
+        preheader: Lt.preheader,
+        title: Lt.heading,
+        text: Lt.text,
+        action: Lt.action,
+        items: [0, 1, 2].map(function (i) {
+          return { title: T.blog.posts[i][0], text: T.blog.posts[i][1] };
+        }),
+        why: fill(Lt.why, { brand: ctx.brand }),
+        address: Lt.address
+      });
+      if (mail) main.appendChild(mail);
+    }
+
     root.appendChild(main);
 
     // ---------- The footer ----------
@@ -1805,11 +2241,18 @@
       nm.setAttribute('role', S.news.status === 'done' ? 'status' : 'alert');
       nm.setAttribute('data-tone', S.news.status === 'done' ? 'success' : 'danger');
       newsBox.appendChild(nm);
+      // The email the subscriber will receive (part C).
+      if (S.news.status === 'done')
+        newsBox.appendChild(
+          b('sc-more', T.extra.letter.view, 'news-view', function (ev) {
+            go('letter', null, ev);
+          })
+        );
     }
     root.appendChild(
       ctx.footer({
         about: Ft.about,
-        columns: Ft.columns.map(function (col) {
+        columns: Ft.columns.concat([T.extra.column]).map(function (col) {
           return {
             title: col[0],
             links: col[1].map(function (x, xi) {
@@ -1881,6 +2324,20 @@
       });
       sq.placeholder = Q.placeholder;
       sq.setAttribute('data-first', 'true');
+      // Enter opens the results page (part C).
+      sq.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' || !S.q.trim()) return;
+        // (The focus moves to the header's key: the Enter must not press it too.)
+        e.preventDefault();
+        var q0 = S.q;
+        go(
+          'results',
+          function (st) {
+            st.rq = q0;
+          },
+          e
+        );
+      });
       sq.setAttribute('aria-controls', 'sc-results');
       box2.appendChild(sq);
       sd.appendChild(box2);
@@ -1925,6 +2382,20 @@
         });
       }
       if (!pageHits.length && !postHits.length) res.appendChild(el('p', null, fill(Q.none, { q: S.q.trim() })));
+      if (term) {
+        var q1 = S.q;
+        res.appendChild(
+          b('sc-more', T.extra.results.all, 'search-all', function (ev) {
+            go(
+              'results',
+              function (st) {
+                st.rq = q1;
+              },
+              ev
+            );
+          })
+        );
+      }
       sd.appendChild(res);
       so.appendChild(sd);
       ctx.layer.appendChild(so);

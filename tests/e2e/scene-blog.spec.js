@@ -650,3 +650,35 @@ test('a phone: a drawer holds the sections and pages; the opened states fit, in 
   }
   expect(errors).toEqual([]);
 });
+
+// The article layout (author, reading time, quote, contents, share; add-ons batch 5, part C) gains the link preview:
+// how the article's link looks when it is sent in a chat (the website kit's share card).
+test('an article: the author, the reading time, the quote, the contents, sharing and the link preview', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  for (const [width, lang] of [
+    [1440, 'ar'],
+    [375, 'en']
+  ]) {
+    await open(page, width, 800);
+    if (lang === 'en') await page.locator('[data-preview-lang="en"]').click();
+    const L = T[lang];
+    await k(page, 'hero-title').click();
+    expect(await shown(page)).toBe('article');
+    await expect(k(page, 'a-by')).toBeVisible();
+    await expect(scene(page, '.bl-text blockquote').first()).toBeVisible();
+    await expect(scene(page, '.bl-toc')).toHaveCount(1);
+    await expect(k(page, 'share-copy')).toBeVisible();
+    await k(page, 'share-preview').click();
+    await expect(k(page, 'share-preview')).toHaveAttribute('aria-expanded', 'true');
+    const card = scene(page, '#bl-share-card');
+    await expect(card.locator('.hw-share-card strong')).toHaveText(L.articles[0][0]);
+    await expect(card.locator('.hw-share-domain')).toHaveText(L.art.previewDomain);
+    await expect(card.locator('.hw-share-url')).toHaveAttribute('dir', 'ltr');
+    expect(await fits(page), `${lang} ${width}`).toBe(0);
+    await k(page, 'share-preview').click();
+    await expect(card).toHaveCount(0);
+  }
+  expect(errors).toEqual([]);
+});

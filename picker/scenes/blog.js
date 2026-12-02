@@ -7,7 +7,8 @@
  * (topic chips, newest or most read, «load more» with a skeleton), an article (a reading progress bar, the time left,
  * the author, a table of contents that follows the scroll and jumps, share keys, a text size key, a highlighted quote,
  * a list, a code block, a figure, footnotes that open in a popover, a link to a missing page, «save for later»,
- * claps with a count, related articles, threaded comments with replies, likes, a sort and a checked form), a writer
+ * claps with a count, related articles, threaded comments with replies, likes, a sort and a checked form, and the
+ * link preview: how the article's link looks when it is sent in a chat, the website kit's ctx.shareCard), a writer
  * (bio, numbers, follow, their articles), the reading list, About, Contact (a checked form) and a page for a missing
  * link. The header hides while the reader scrolls down and comes back on the way up; a search covers the window with
  * results as you type and the recent searches; a subscribe key opens the letters; a drawer holds it all on a phone.
@@ -613,6 +614,9 @@
         apps: ['إكس', 'لينكدإن', 'واتساب'],
         shareOn: 'شارك على {app}',
         shareToast: 'جاهز للمشاركة على {app}',
+        preview: 'معاينة الرابط',
+        previewLabel: 'كيف يظهر رابط المقال حين يُرسل في محادثة',
+        previewDomain: 'example.com',
         size: 'حجم الخط',
         smaller: 'تصغير خط المقال',
         bigger: 'تكبير خط المقال',
@@ -1380,6 +1384,9 @@
         apps: ['X', 'LinkedIn', 'WhatsApp'],
         shareOn: 'Share on {app}',
         shareToast: 'Ready to share on {app}',
+        preview: 'Link preview',
+        previewLabel: 'How the article’s link looks when it is sent in a chat',
+        previewDomain: 'example.com',
         size: 'Text size',
         smaller: 'Smaller article text',
         bigger: 'Larger article text',
@@ -1620,6 +1627,7 @@
       note: -1, // the open footnote
       toc: -1, // the heading being read
       tocOpen: false,
+      sharePreview: false, // the article's link preview shown
       copied: null, // 'link' or 'code-n', for a moment
       copyId: 0,
       follows: {},
@@ -3192,6 +3200,14 @@
         t.setAttribute('aria-label', fill(R.shareOn, { app: app }));
         tl.appendChild(t);
       });
+      // How the link looks when it is sent in a chat (add-ons batch 5, part C: the kit's share card).
+      var pvk = b('bl-tool', R.preview, 'share-preview', function () {
+        ctx.set({ sharePreview: !S.sharePreview });
+      });
+      pvk.setAttribute('aria-label', R.previewLabel);
+      pvk.setAttribute('aria-expanded', String(!!S.sharePreview));
+      pvk.setAttribute('aria-controls', 'bl-share-card');
+      tl.appendChild(pvk);
       at.appendChild(tl);
       var size = el('div', 'bl-size');
       size.setAttribute('role', 'group');
@@ -3220,6 +3236,18 @@
       size.appendChild(up);
       at.appendChild(size);
       article.appendChild(at);
+      if (S.sharePreview) {
+        var shareCard = ctx.shareCard({
+          url: 'https://' + R.previewDomain + '/' + (S.article + 1),
+          domain: R.previewDomain,
+          title: a.title,
+          text: a.dek
+        });
+        if (shareCard) {
+          shareCard.id = 'bl-share-card';
+          article.appendChild(shareCard);
+        }
+      }
       var apic = art(a.art, 'lg');
       apic.classList.add('bl-a-pic');
       article.appendChild(apic);
