@@ -32,7 +32,6 @@
         ['contact', 'تواصل معنا']
       ],
       menu: ['القائمة', 'إغلاق القائمة'],
-      lang: ['EN', 'عرض الموقع بالإنجليزية'],
       search: {
         open: 'بحث في الموقع',
         label: 'ابحث في الموقع',
@@ -287,7 +286,6 @@
         ['contact', 'Contact']
       ],
       menu: ['Menu', 'Close the menu'],
-      lang: ['AR', 'Show the site in Arabic'],
       search: {
         open: 'Search the site',
         label: 'Search the site',
@@ -616,21 +614,12 @@
     '@keyframes sc-spin { to { transform: rotate(360deg); } }',
     '.sc-site { display: grid; grid-template-columns: minmax(0, 1fr); }',
     // The header.
-    '.sc-top { position: sticky; inset-block-start: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding-block: var(--space-3); padding-inline: var(--space-5); background: color-mix(in srgb, var(--color-background) 92%, transparent); backdrop-filter: blur(10px); border-block-end: 1px solid var(--color-border); }',
     '.sc-brand { display: inline-flex; align-items: center; gap: var(--space-2); min-inline-size: 0; font-family: var(--font-heading); font-weight: 700; font-size: var(--sc-h3); overflow-wrap: anywhere; }',
     '.sc-mark { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; inline-size: 1.3rem; block-size: 1.3rem; }',
     '.sc-mark > span { border-radius: 2px; background: var(--color-primary); }',
     '.sc-mark > span:nth-child(2), .sc-mark > span:nth-child(3) { background: var(--color-secondary); }',
-    '.sc-nav { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-inline-start: auto; }',
-    '.sc-nav > button { padding-block: var(--space-1); padding-inline: var(--space-3); border-radius: var(--radius-full); color: var(--color-muted-text); font-size: var(--sc-small); transition: color 0.15s, background-color 0.15s; }',
-    '.sc-nav > button:hover { color: var(--color-on-surface); background: var(--color-surface); }',
-    '.sc-nav > button[aria-current="page"] { color: var(--color-on-primary); background: var(--color-primary); font-weight: 700; }',
-    '.sc-tools { display: flex; align-items: center; gap: var(--space-2); }',
     '.sc-icon-key { display: grid; place-items: center; inline-size: 2.3rem; block-size: 2.3rem; border: 1px solid var(--color-border); border-radius: var(--radius-full); color: var(--color-on-surface); transition: background-color 0.15s; }',
     '.sc-icon-key:hover { background: var(--color-surface); }',
-    '.sc-lang { min-inline-size: 2.3rem; block-size: 2.3rem; padding-inline: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-full); font-weight: 700; font-size: var(--sc-small); }',
-    '.sc-lang:hover { background: var(--color-surface); }',
-    '.sc-menu { display: none; }',
     // Pages.
     '.sc-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-7); padding-block: var(--space-6); padding-inline: var(--space-5); animation: sc-fade 0.25s ease-out; }',
     '.sc-block { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }',
@@ -804,20 +793,11 @@
     '.sc-q-head .hw-icon { color: var(--color-accent-text); }',
     '.sc-q p { margin: 0; padding-inline: var(--space-4); padding-block-end: var(--space-3); color: var(--color-muted-text); font-size: var(--sc-small); }',
     // Footer.
-    '.sc-foot { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); padding-block: var(--space-6) var(--space-4); padding-inline: var(--space-5); color: var(--color-muted-text); background: var(--color-surface); border-block-start: 1px solid var(--color-border); font-size: var(--sc-small); }',
-    '.sc-foot strong { display: block; margin-block-end: var(--space-2); color: var(--color-on-surface); }',
-    '.sc-foot p { margin: 0; }',
-    '.sc-foot ul { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }',
-    '.sc-foot ul button:hover, .sc-social > button:hover { color: var(--color-accent-text); text-decoration: underline; }',
+    '.sc-social > button:hover { color: var(--color-accent-text); text-decoration: underline; }',
     '.sc-news { display: grid; gap: var(--space-2); }',
     '.sc-news-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }',
     '.sc-news-row .sc-input { flex: 1 1 9rem; }',
     '.sc-social { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); }',
-    '.sc-bottom-line { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding-block-start: var(--space-3); border-block-start: 1px solid var(--color-border); }',
-    '.sc-up { display: inline-flex; align-items: center; gap: var(--space-1); padding-block: 2px; padding-inline: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-full); }',
-    '.sc-up:hover { color: var(--color-on-surface); background: var(--color-background); }',
-    '.sc-up .hw-icon { transform: rotate(-90deg); }',
-    '.scene[dir="rtl"] .sc-up .hw-icon[data-mirror="true"] { transform: rotate(90deg); }',
     '.sc-hide { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }',
     // The layer: the search, the drawer, the toast.
     '.sc-overlay { display: grid; place-items: start center; padding: var(--space-4); background: color-mix(in srgb, var(--color-neutral-950) 55%, transparent); animation: sc-fade 0.2s ease-out; }',
@@ -833,26 +813,14 @@
     '.sc-results > button:hover { background: var(--color-surface); }',
     '.sc-results > button .hw-icon { color: var(--color-muted-text); }',
     '.sc-results > p { margin: 0; color: var(--color-muted-text); }',
-    '.sc-overlay[data-kind="drawer"] { place-items: stretch start; padding: 0; }',
-    '.sc-drawer { display: grid; grid-auto-rows: max-content; align-content: start; gap: var(--space-1); inline-size: min(18rem, 86%); block-size: 100%; padding: var(--space-3); overflow-y: auto; background: var(--color-background); box-shadow: var(--shadow-lg); animation: sc-in-ltr 0.25s ease-out; }',
-    '.scene[dir="rtl"] .sc-drawer { animation-name: sc-in-rtl; }',
-    '.sc-drawer .sc-dialog-head { padding-inline: var(--space-1); margin-block-end: var(--space-2); border: 0; }',
-    '.sc-drawer > button { padding-block: var(--space-2); padding-inline: var(--space-3); border-radius: var(--radius-md); font-weight: 700; text-align: start; }',
-    '.sc-drawer > button:hover { background: var(--color-surface); }',
-    '.sc-drawer > button[aria-current="page"] { color: var(--color-accent-text); background: color-mix(in srgb, var(--color-primary) 10%, transparent); }',
     '.sc-toasts { display: grid; align-content: end; justify-items: center; padding: var(--space-3); pointer-events: none; }',
     '.sc-toast { display: flex; align-items: center; gap: var(--space-2); max-inline-size: 100%; padding-block: var(--space-2); padding-inline: var(--space-3); color: var(--color-background); background: var(--color-on-surface); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); font-size: var(--sc-small); pointer-events: auto; animation: sc-rise 0.25s ease-out; }',
     '@container (min-width: 48rem) {',
     '  .sc-hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }',
     '  .sc-contact { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }',
     '}',
-    '@container (max-width: 44rem) {',
-    '  .sc-nav { display: none; }',
-    '  .sc-menu { display: grid; }',
-    '  .sc-tools { margin-inline-start: auto; }',
-    '}',
     '@container (max-width: 34rem) {',
-    '  .sc-top, .sc-main, .sc-foot { padding-inline: var(--space-3); }',
+    '  .sc-main { padding-inline: var(--space-3); }',
     '  .sc-main { gap: var(--space-6); }',
     '  .sc-form, .sc-cta, .sc-panel { padding: var(--space-3); }',
     '  .sc-overlay { padding: var(--space-2); }',
@@ -1035,48 +1003,54 @@
     }
 
     // ---------- The header ----------
-    var top = el('header', 'sc-top');
-    var brand = b('sc-brand', null, 'brand', function (ev) {
-      go('home', null, ev);
-    });
+    // The identity's header and menu (ctx.header): its links switch pages; the search key and the language key are
+    // its keys (a header with a search field opens the same search); on a narrow window the links fold into the
+    // identity's phone menu.
     var mark = el('span', 'sc-mark');
     for (var m = 0; m < 4; m++) mark.appendChild(el('span'));
-    brand.appendChild(mark);
-    brand.appendChild(el('span', null, ctx.brand));
-    top.appendChild(brand);
-    var nav = el('nav', 'sc-nav');
-    T.nav.forEach(function (n) {
-      var k = b(null, n[1], 'nav-' + n[0], function (ev) {
-        go(n[0], null, ev);
-      });
-      if (S.page === n[0] || (S.page === 'article' && n[0] === 'blog')) k.setAttribute('aria-current', 'page');
-      nav.appendChild(k);
-    });
-    top.appendChild(nav);
-    var tools = el('div', 'sc-tools');
-    tools.appendChild(
-      iconKey('sc-icon-key', 'search', T.search.open, 'search', function (ev) {
-        opening(ev, function (s) {
-          s.search = true;
-          s.drawer = false;
-        });
-      })
-    );
-    var lang = b('sc-lang', T.lang[0], 'lang', function () {
-      // A real site's language key: it shows the site in the other language (the preview's own switch).
-      if (ctx.live && H.preview && H.preview.setLang) H.preview.setLang(rtl ? 'en' : 'ar');
-    });
-    lang.setAttribute('aria-label', T.lang[1]);
-    lang.setAttribute('lang', rtl ? 'en' : 'ar');
-    tools.appendChild(lang);
-    var menu = iconKey('sc-icon-key sc-menu', 'menu', T.menu[0], 'menu', function (ev) {
+    var brandBox = el('span', 'sc-brand');
+    brandBox.appendChild(mark);
+    brandBox.appendChild(el('span', null, ctx.brand));
+    var openSearch = function (ev) {
       opening(ev, function (s) {
-        s.drawer = true;
+        s.search = true;
+        s.drawer = false;
       });
+    };
+    var top = ctx.header({
+      brand: brandBox,
+      onBrand: function (ev) {
+        go('home', null, ev);
+      },
+      label: T.menu[0],
+      links: T.nav.map(function (n) {
+        return {
+          id: n[0],
+          label: n[1],
+          current: S.page === n[0] || (S.page === 'article' && n[0] === 'blog'),
+          onClick: function (ev) {
+            go(n[0], null, ev);
+          }
+        };
+      }),
+      search: { label: T.search.label, onOpen: openSearch },
+      actions: [
+        ctx.site.header.search ? null : iconKey('sc-icon-key', 'search', T.search.open, 'search', openSearch),
+        ctx.langSwitch()
+      ],
+      menu: {
+        open: S.drawer,
+        label: T.menu,
+        onOpen: function (ev) {
+          opening(ev, function (s) {
+            s.drawer = true;
+          });
+        },
+        onClose: function (ev) {
+          closing(rootOf(ev));
+        }
+      }
     });
-    menu.setAttribute('aria-expanded', String(S.drawer));
-    tools.appendChild(menu);
-    top.appendChild(tools);
     root.appendChild(top);
 
     var main = el('main', 'sc-main');
@@ -1807,31 +1781,9 @@
     root.appendChild(main);
 
     // ---------- The footer ----------
+    // The identity's footer: its links switch pages; the site's newsletter field and social keys are kept.
     var Ft = T.footer;
-    var foot = el('footer', 'sc-foot');
-    var about = el('div');
-    var fbrand = el('strong', null, ctx.brand);
-    about.appendChild(fbrand);
-    about.appendChild(el('p', null, Ft.about));
-    foot.appendChild(about);
-    Ft.columns.forEach(function (col, ci) {
-      var c = el('div');
-      c.appendChild(el('strong', null, col[0]));
-      var ul = el('ul');
-      col[1].forEach(function (x, xi) {
-        var li = el('li');
-        li.appendChild(
-          b(null, x[1], 'foot-' + ci + '-' + xi, function (ev) {
-            go(x[0], null, ev);
-          })
-        );
-        ul.appendChild(li);
-      });
-      c.appendChild(ul);
-      foot.appendChild(c);
-    });
     var newsBox = el('div', 'sc-news');
-    newsBox.appendChild(el('strong', null, Ft.newsTitle));
     var nr = el('div', 'sc-news-row');
     var nlab = el('label', 'sc-hide', Ft.newsLabel);
     nlab.setAttribute('for', 'sc-news');
@@ -1864,23 +1816,39 @@
       nm.setAttribute('data-tone', S.news.status === 'done' ? 'success' : 'danger');
       newsBox.appendChild(nm);
     }
-    newsBox.appendChild(el('strong', null, Ft.socialTitle));
-    var social = el('div', 'sc-social');
-    Ft.social.forEach(function (x, i) {
-      social.appendChild(b(null, x, 'social-' + i, null));
-    });
-    newsBox.appendChild(social);
-    foot.appendChild(newsBox);
-    var bottom = el('div', 'sc-bottom-line');
-    bottom.appendChild(el('span', null, Ft.rights));
-    var up = b('sc-up', null, 'up', function () {
-      ctx.reveal(0);
-    });
-    up.appendChild(el('span', null, Ft.top));
-    up.appendChild(ctx.icon('arrow'));
-    bottom.appendChild(up);
-    foot.appendChild(bottom);
-    root.appendChild(foot);
+    root.appendChild(
+      ctx.footer({
+        about: Ft.about,
+        columns: Ft.columns.map(function (col) {
+          return {
+            title: col[0],
+            links: col[1].map(function (x, xi) {
+              return {
+                id: xi,
+                label: x[1],
+                onClick: function (ev) {
+                  go(x[0], null, ev);
+                }
+              };
+            })
+          };
+        }),
+        newsletter: { title: Ft.newsTitle, text: null, form: newsBox },
+        social: Ft.social.map(function (x, i) {
+          return { label: x, k: 'social-' + i };
+        }),
+        socialTitle: Ft.socialTitle,
+        rights: Ft.rights,
+        legal: [],
+        toTop: {
+          label: Ft.top,
+          k: 'up',
+          onClick: function () {
+            ctx.reveal(0);
+          }
+        }
+      })
+    );
 
     // ---------- The layer: the search, the drawer, the toast ----------
     function overlay(kind) {
@@ -1972,20 +1940,9 @@
       ctx.layer.appendChild(so);
     }
 
-    if (S.drawer) {
-      var dw = overlay('drawer');
-      var drawer = dialogBox('sc-drawer', ctx.brand, 'drawer', T.menu[1]);
-      T.nav.forEach(function (n, i) {
-        var k = b(null, n[1], 'drawer-' + n[0], function (ev) {
-          go(n[0], null, ev);
-        });
-        if (i === 0) k.setAttribute('data-first', 'true');
-        if (S.page === n[0] || (S.page === 'article' && n[0] === 'blog')) k.setAttribute('aria-current', 'page');
-        drawer.appendChild(k);
-      });
-      dw.appendChild(drawer);
-      ctx.layer.appendChild(dw);
-    }
+    // The site extras the identity chooses: the WhatsApp key and back to the top.
+    ctx.whatsapp();
+    ctx.toTop();
 
     if (S.toast) {
       var toasts = el('div', 'sc-toasts');

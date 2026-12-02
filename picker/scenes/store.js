@@ -1458,7 +1458,6 @@
   var VAT_NO = '310123456700003';
   var CR_NO = '1010987654';
   var SLIDE_MS = 5500;
-  var NOTE_MS = 4000;
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   var PHONE = /^05\d{8}$/;
   var SHORT = /^[A-Za-z]{4}\d{4}$/;
@@ -1729,13 +1728,7 @@
     '.st-art[data-view="3"]::after { content: ""; position: absolute; inset-block-start: 12%; inset-inline-start: 10%; inline-size: 22%; block-size: 26%; border-radius: 4%; background: linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 30%, var(--color-surface)), color-mix(in srgb, var(--color-secondary) 30%, var(--color-surface))); box-shadow: 0 0 0 0.35em var(--color-background), var(--shadow-md); }',
 
     // ---------- The announcement bar and the header ----------
-    '.st-note { display: flex; align-items: center; justify-content: center; gap: var(--space-2); padding-block: 2px; padding-inline: var(--space-3); color: var(--color-on-primary); background: var(--color-primary); font-size: var(--sc-small); text-align: center; }',
-    '.st-note > button { display: grid; place-items: center; flex: none; inline-size: 1.9rem; block-size: 1.9rem; border-radius: var(--radius-full); color: inherit; opacity: 0.85; transition: opacity 0.15s, background-color 0.15s; }',
-    '.st-note > button:hover { opacity: 1; background: color-mix(in srgb, var(--color-on-primary) 15%, transparent); }',
-    '.st-note-text { min-inline-size: 0; overflow-wrap: anywhere; }',
     '.st-back .hw-icon { transform: rotate(180deg); }',
-    '.st-top { position: sticky; inset-block-start: 0; z-index: 10; background: color-mix(in srgb, var(--color-background) 95%, transparent); backdrop-filter: blur(10px); border-block-end: 1px solid var(--color-border); }',
-    '.st-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding-block: var(--space-3); padding-inline: var(--space-5); }',
     '.st-brand { display: inline-flex; align-items: center; gap: var(--space-2); min-inline-size: 0; text-align: start; }',
     '.st-mark { position: relative; flex: none; inline-size: 2.1rem; block-size: 2.1rem; border-radius: var(--radius-md); background: var(--color-primary); }',
     '.st-mark::before { content: ""; position: absolute; inset-block: 30% 18%; inset-inline: 30%; border-radius: 42% 42% 46% 46% / 50% 50% 50% 50%; background: var(--color-on-primary); }',
@@ -1776,18 +1769,17 @@
     '.st-tool-text { font-size: var(--sc-small); font-weight: 700; white-space: nowrap; }',
     '.st-count { position: absolute; inset-block-start: 1px; inset-inline-end: 1px; display: grid; place-items: center; min-inline-size: 1.15rem; block-size: 1.15rem; padding-inline: 0.25rem; border-radius: var(--radius-full); color: var(--color-on-primary); background: var(--color-primary); font-family: var(--font-numerals); font-size: 0.68rem; font-weight: 700; line-height: 1; }',
     '.st-count[data-bump="true"] { animation: st-pop 0.4s ease-out; }',
-    '.st-menu { display: none; }',
     '.st-acct { position: relative; }',
     '.st-pop { position: absolute; inset-inline-end: 0; inset-block-start: calc(100% + 6px); z-index: 6; display: grid; gap: 2px; inline-size: max-content; min-inline-size: 13rem; max-inline-size: calc(100cqi - 2rem); padding: var(--space-2); color: var(--color-on-surface); background: var(--color-background); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); animation: st-drop 0.18s ease-out; }',
     '.st-pop > div { display: grid; padding: var(--space-1) var(--space-2) var(--space-2); margin-block-end: var(--space-1); border-block-end: 1px solid var(--color-border); font-size: var(--sc-small); }',
     '.st-pop > div small { color: var(--color-muted-text); }',
     '.st-pop > button { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-md); text-align: start; font-size: var(--sc-small); }',
     '.st-pop > button:hover { background: var(--color-surface); }',
-    '.st-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); padding-inline: var(--space-4); padding-block-end: var(--space-2); }',
-    '.st-nav > button, .st-megawrap > button { display: inline-flex; align-items: center; gap: var(--space-1); padding-block: var(--space-1); padding-inline: var(--space-3); border-radius: var(--radius-full); color: var(--color-muted-text); font-size: var(--sc-small); font-weight: 700; transition: color 0.15s, background-color 0.15s; }',
-    '.st-nav > button:hover, .st-megawrap > button:hover, .st-megawrap > button[aria-expanded="true"] { color: var(--color-on-surface); background: var(--color-surface); }',
-    '.st-nav > button[aria-current="page"] { color: var(--color-on-primary); background: var(--color-primary); }',
-    '.st-nav > button[data-tone="sale"]:not([aria-current]) { color: var(--color-danger); }',
+    '.st-megawrap > button { display: inline-flex; align-items: center; gap: var(--space-1); padding-block: var(--space-1); padding-inline: var(--space-3); border-radius: var(--radius-full); color: var(--color-muted-text); font-size: var(--sc-small); font-weight: 700; transition: color 0.15s, background-color 0.15s; }',
+    '.st-megawrap > button:hover, .st-megawrap > button[aria-expanded="true"] { color: var(--color-on-surface); background: var(--color-surface); }',
+    '.st-nav > .hw-nav-link[data-tone="sale"]:not([aria-current]) { color: var(--color-danger); }',
+    // The departments menu opens under the header (the identity's header is its positioned box).
+    '.st-megawrap { position: static; }',
     '.st-megawrap > button > .hw-icon { transform: rotate(90deg); transition: transform 0.2s ease-out; }',
     '.scene[dir="rtl"] .st-megawrap > button > .hw-icon[data-mirror="true"] { transform: rotate(-90deg); }',
     '.st-megawrap > button[aria-expanded="true"] > .hw-icon { transform: rotate(-90deg); }',
@@ -2248,14 +2240,7 @@
     '.st-timeline small { font-weight: 400; color: var(--color-muted-text); font-size: var(--sc-small); }',
 
     // The footer.
-    '.st-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); padding-block: var(--space-6) var(--space-4); padding-inline: var(--space-5); color: var(--color-muted-text); background: var(--color-surface); border-block-start: 1px solid var(--color-border); font-size: var(--sc-small); }',
-    '.st-foot-cols { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr)); }',
-    '.st-foot-cols > div { display: grid; align-content: start; gap: var(--space-2); }',
-    '.st-foot strong { color: var(--color-on-surface); }',
-    '.st-foot p { margin: 0; }',
-    '.st-foot ul { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }',
-    '.st-foot ul button { text-align: start; }',
-    '.st-foot ul button:hover, .st-social > button:hover { color: var(--color-accent-text); text-decoration: underline; text-underline-offset: 3px; }',
+    '.st-social > button:hover { color: var(--color-accent-text); text-decoration: underline; text-underline-offset: 3px; }',
     '.st-social { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }',
     'ul.st-pays { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }',
     'ul.st-pays li { display: grid; justify-items: center; gap: 3px; font-size: 0.7rem; }',
@@ -2274,13 +2259,8 @@
     '.st-payart[data-kind="cash"] { background: color-mix(in srgb, var(--color-success) 18%, var(--color-background)); }',
     '.st-payart[data-kind="cash"] > span:nth-child(1) { inset: 22% 12%; border: 1px solid color-mix(in srgb, var(--color-success) 60%, transparent); border-radius: 2px; }',
     '.st-payart[data-kind="cash"] > span:nth-child(2) { inset-block-start: 32%; inset-inline-start: 38%; inline-size: 24%; block-size: 36%; border-radius: 50%; background: color-mix(in srgb, var(--color-success) 55%, transparent); }',
-    '.st-foot-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding-block-start: var(--space-4); border-block-start: 1px solid var(--color-border); }',
     '.st-selects { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }',
     '.st-selects > label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }',
-    '.st-legal { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }',
-    '.st-up { display: inline-flex; align-items: center; gap: var(--space-1); padding-block: 2px; padding-inline: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-full); }',
-    '.st-up:hover { color: var(--color-on-surface); background: var(--color-background); }',
-    '.st-up .hw-icon { transform: rotate(-90deg); }',
     '.scene[dir="rtl"] .st-up .hw-icon[data-mirror="true"] { transform: rotate(90deg); }',
 
     // The layer: the drawers, the dialog, the toast, the flight to the cart.
@@ -2338,10 +2318,8 @@
     '  .st-filterkey { display: inline-flex; }',
     '}',
     '@container (max-width: 44rem) {',
-    '  .st-nav, .st-mega { display: none; }',
-    '  .st-menu { display: inline-flex; }',
-    '  .st-bar { gap: var(--space-2); }',
-    '  .st-brand { flex: 1 1 0; }',
+    '  .st-mega { display: none; }',
+    '  .hw-header .hw-brand { flex: 1 1 0; }',
     '  .st-search { order: 5; flex-basis: 100%; max-inline-size: none; }',
     '  .st-tool-text { display: none; }',
     '  .st-gal-track { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: var(--radius-lg); scrollbar-width: none; }',
@@ -2374,7 +2352,6 @@
     megaT: 0,
     toastT: 0,
     paused: false,
-    noteAt: 0,
     slideAt: 0,
     shipPct: null,
     root: null,
@@ -3210,68 +3187,91 @@
     }
 
     // ---------- The announcement bar ----------
-    var note = el('div', 'st-note');
-    note.setAttribute('role', 'region');
-    note.setAttribute('aria-label', T.notesLabel);
-    var noteText = el('span', 'st-note-text');
-    function paintNote() {
-      noteText.textContent = '';
-      var i = S.note % T.notes.length;
-      withCode(fill(T.notes[i], { n: ctx.num(i === 1 ? RETURNS : OFF) })).forEach(function (n) {
-        noteText.appendChild(n.nodeType === 3 ? ctx.rich(n.textContent, { money: money(FREE) }) : n);
-      });
-    }
-    // The message changes in place (no new drawing).
-    function turnNote(d) {
-      ctx.keep({ note: (S.note + d + T.notes.length) % T.notes.length });
-      paintNote();
-      live.noteAt = Date.now();
-      if (!still && noteText.animate)
-        noteText.animate(
-          [
-            { opacity: 0, transform: 'translateY(4px)' },
-            { opacity: 1, transform: 'none' }
-          ],
-          {
-            duration: 300,
-            easing: 'ease-out'
+    // The identity's announcement bar (ctx.announce): the store's messages, the first one, or each in turn.
+    var noteBar = ctx.announce(
+      T.notes.map(function (msg, i) {
+        return {
+          text: function () {
+            var box = el('span', 'st-note-text');
+            withCode(fill(msg, { n: ctx.num(i === 1 ? RETURNS : OFF) })).forEach(function (n) {
+              box.appendChild(n.nodeType === 3 ? ctx.rich(n.textContent, { money: money(FREE) }) : n);
+            });
+            return box;
           }
-        );
+        };
+      }),
+      { k: 'note' }
+    );
+    if (noteBar) {
+      noteBar.setAttribute('aria-label', T.notesLabel);
+      wrap.appendChild(noteBar);
     }
-    paintNote();
-    note.appendChild(
-      iconKey('st-back', 'arrow', T.notePrev, 'note-prev', function () {
-        turnNote(-1);
-      })
-    );
-    note.appendChild(noteText);
-    note.appendChild(
-      iconKey('', 'arrow', T.noteNext, 'note-next', function () {
-        turnNote(1);
-      })
-    );
-    wrap.appendChild(note);
+
+    // The store's lists for the phone menu: the departments, the links, the wishlist and the account.
+    function drawerList() {
+      var dlist = el('div', 'st-drawer-list');
+      dlist.appendChild(el('small', null, T.drawer.cats));
+      T.cats.forEach(function (c, ci) {
+        var k = b(null, null, 'drawer-cat-' + ci, function (ev) {
+          openList({ cat: ci, toTitle: true }, ev);
+        });
+        if (ci === 0) k.setAttribute('data-first', 'true');
+        if (S.page === 'category' && S.cat === ci && S.list === 'all') k.setAttribute('aria-current', 'page');
+        k.appendChild(el('span', null, c[0]));
+        k.appendChild(
+          el(
+            'span',
+            null,
+            ctx.num(
+              ITEMS.filter(function (x) {
+                return x.cat === ci;
+              }).length
+            )
+          )
+        );
+        dlist.appendChild(k);
+      });
+      dlist.appendChild(el('small', null, T.drawer.links));
+      T.nav.links.forEach(function (l) {
+        dlist.appendChild(
+          b(null, l[1], 'drawer-' + l[0], function (ev) {
+            if (l[0] === 'track') return go('track', null, ev, true);
+            if (l[0] === 'new') return openList({ list: 'new', sort: 1, toTitle: true }, ev);
+            if (l[0] === 'best') return openList({ list: 'best', toTitle: true }, ev);
+            openList({ list: 'sale', toTitle: true }, ev);
+          })
+        );
+      });
+      var dwish = b(null, null, 'drawer-wish', function (ev) {
+        go('wishlist', null, ev, true);
+      });
+      dwish.appendChild(el('span', null, T.account.wishlist));
+      dwish.appendChild(el('span', null, ctx.num(S.wish.length)));
+      dlist.appendChild(dwish);
+      dlist.appendChild(
+        b(null, S.user ? T.account.orders : T.account.signIn, 'drawer-acct', function (ev) {
+          if (S.user) return go('track', null, ev, true);
+          var shadow = rootOf(ev);
+          ctx.set(function (s) {
+            s.drawer = false;
+            s.dialog = 'signin';
+            s.opener = 'menu';
+            s.si = { phone: '', code: '', step: 0, err: false, busy: false };
+          });
+          var first = shadow.querySelector('.sc-layer [data-first]');
+          if (first) first.focus({ preventScroll: true });
+        })
+      );
+      return dlist;
+    }
 
     // ---------- The header ----------
-    var top = el('header', 'st-top');
-    var bar = el('div', 'st-bar');
-    var menuKey = iconKey('st-tool st-menu', 'menu', T.menu[0], 'menu', function (ev) {
-      opening(ev, function (s) {
-        s.drawer = true;
-      });
-    });
-    menuKey.setAttribute('aria-expanded', String(S.drawer));
-    menuKey.setAttribute('aria-haspopup', 'dialog');
-    bar.appendChild(menuKey);
-    var brand = b('st-brand', null, 'brand', function (ev) {
-      go('home', null, ev);
-    });
+    var brand = el('span', 'st-brand');
     brand.appendChild(el('span', 'st-mark'));
     var logo = el('span', 'st-logo');
     logo.appendChild(el('strong', null, ctx.brand));
     logo.appendChild(el('small', null, T.tagline));
     brand.appendChild(logo);
-    bar.appendChild(brand);
 
     // The search: departments and products suggested as you type, arrow keys and Enter.
     var Q = T.search;
@@ -3453,7 +3453,6 @@
       }
       search.appendChild(panel);
     }
-    bar.appendChild(search);
 
     // The account, the wishlist, the cart.
     var tools = el('div', 'st-tools');
@@ -3543,12 +3542,8 @@
       cartKey.appendChild(cc);
     }
     tools.appendChild(cartKey);
-    bar.appendChild(tools);
-    top.appendChild(bar);
 
-    // The departments' row and the mega menu (hover or click).
-    var nav = el('nav', 'st-nav');
-    nav.setAttribute('aria-label', T.nav.label);
+    // The departments menu (hover or click), first in the header's links.
     var megaWrap = el('div', 'st-megawrap');
     var shop = b(null, null, 'nav-shop', function (ev) {
       window.clearTimeout(live.megaT);
@@ -3640,19 +3635,47 @@
       mp.appendChild(promo);
       megaWrap.appendChild(mp);
     }
-    nav.appendChild(megaWrap);
-    T.nav.links.forEach(function (l) {
-      var k = b(null, l[1], 'nav-' + l[0], function (ev) {
-        navLink(l[0], ev);
-      });
-      var current =
-        (l[0] === 'track' && S.page === 'track') ||
-        (S.page === 'category' && S.list === l[0] && (S.cat < 0 || l[0] !== 'best'));
-      if (current) k.setAttribute('aria-current', 'page');
-      if (l[0] === 'sale') k.setAttribute('data-tone', 'sale');
-      nav.appendChild(k);
+    // The identity's header and menu (ctx.header): the brand goes home, the search box and the account, wishlist
+    // and cart keys are the store's own, the departments menu and the links are its links; the menu key opens the
+    // store's lists in the identity's phone menu.
+    var top = ctx.header({
+      brand: brand,
+      onBrand: function (ev) {
+        go('home', null, ev);
+      },
+      label: T.nav.label,
+      navClass: 'st-nav',
+      middle: [search],
+      navBefore: [megaWrap],
+      links: T.nav.links.map(function (l) {
+        return {
+          id: l[0],
+          label: l[1],
+          current:
+            (l[0] === 'track' && S.page === 'track') ||
+            (S.page === 'category' && S.list === l[0] && (S.cat < 0 || l[0] !== 'best')),
+          onClick: function (ev) {
+            navLink(l[0], ev);
+          }
+        };
+      }),
+      actions: [tools],
+      menu: {
+        open: S.drawer,
+        label: T.menu,
+        onOpen: function (ev) {
+          opening(ev, function (s) {
+            s.drawer = true;
+          });
+        },
+        onClose: function (ev) {
+          closing(rootOf(ev));
+        },
+        body: S.drawer ? [drawerList()] : null
+      }
     });
-    top.appendChild(nav);
+    var sale = top.querySelector('[data-k="nav-sale"]');
+    if (sale) sale.setAttribute('data-tone', 'sale');
     wrap.appendChild(top);
 
     // A click elsewhere closes the mega menu and the account menu; Esc too.
@@ -5991,61 +6014,17 @@
     wrap.appendChild(main);
 
     // ---------- The footer ----------
+    // The identity's footer: the store's columns and links, its social keys and payment methods, its registration
+    // and VAT numbers (the trust row, where the identity's footer has one), the language and currency selects and
+    // «back to top».
     var Ft = T.footer;
-    var foot = el('footer', 'st-foot');
-    var cols = el('div', 'st-foot-cols');
-    var about = el('div');
-    about.appendChild(el('strong', null, ctx.brand));
-    about.appendChild(el('p', null, Ft.about));
-    about.appendChild(el('strong', null, Ft.socialTitle));
     var social = el('div', 'st-social');
     Ft.social.forEach(function (x, i) {
       social.appendChild(b(null, x, 'social-' + i, null));
     });
-    about.appendChild(social);
-    cols.appendChild(about);
-    Ft.columns.forEach(function (col, ci) {
-      var c = el('div');
-      c.appendChild(el('strong', null, col[0]));
-      var ul = el('ul');
-      col[1].forEach(function (id) {
-        var li = el('li');
-        var label = id.indexOf('cat-') === 0 ? T.cats[Number(id.slice(4))][0] : Ft.links[id];
-        li.appendChild(
-          b(null, label, 'foot-' + id, function (ev) {
-            if (id.indexOf('cat-') === 0) return openList({ cat: Number(id.slice(4)) }, ev);
-            if (id === 'track') return go('track', null, ev, true);
-            if (id === 'cart') return go('cart', null, ev, true);
-            if (id === 'wish') return go('wishlist', null, ev, true);
-            if (id === 'sale') return openList({ list: 'sale', toTitle: true }, ev);
-            if (id === 'new') return openList({ list: 'new', sort: 1, toTitle: true }, ev);
-            go('home', null, ev);
-            ctx.reveal('[data-anchor="story"]');
-          })
-        );
-        ul.appendChild(li);
-      });
-      c.appendChild(ul);
-      cols.appendChild(c);
-    });
-    var payCol = el('div');
+    var payCol = el('div', 'st-paycol');
     payCol.appendChild(el('strong', null, Ft.pay));
     payCol.appendChild(payBadges());
-    cols.appendChild(payCol);
-    foot.appendChild(cols);
-    var fb = el('div', 'st-foot-bottom');
-    var legal = el('div', 'st-legal');
-    legal.appendChild(el('span', null, Ft.rights));
-    [
-      [Ft.vat, VAT_NO],
-      [Ft.cr, CR_NO]
-    ].forEach(function (x) {
-      var s = el('span');
-      s.appendChild(document.createTextNode(x[0] + ': '));
-      s.appendChild(el('bdi', null, x[1]));
-      legal.appendChild(s);
-    });
-    fb.appendChild(legal);
     var sel = el('div', 'st-selects');
     var ll = el('label');
     ll.appendChild(el('span', null, Ft.lang));
@@ -6079,15 +6058,45 @@
     });
     curL.appendChild(curSel);
     sel.appendChild(curL);
-    fb.appendChild(sel);
-    var up = b('st-up st-reset', null, 'up', function () {
-      ctx.reveal(0);
-    });
-    up.appendChild(el('span', null, Ft.top));
-    up.appendChild(ctx.icon('arrow'));
-    fb.appendChild(up);
-    foot.appendChild(fb);
-    wrap.appendChild(foot);
+    wrap.appendChild(
+      ctx.footer({
+        about: Ft.about,
+        aboutExtra: [el('strong', null, Ft.socialTitle), social, payCol],
+        columns: Ft.columns.map(function (col) {
+          return {
+            title: col[0],
+            links: col[1].map(function (id) {
+              return {
+                id: id,
+                k: 'foot-' + id,
+                label: id.indexOf('cat-') === 0 ? T.cats[Number(id.slice(4))][0] : Ft.links[id],
+                onClick: function (ev) {
+                  if (id.indexOf('cat-') === 0) return openList({ cat: Number(id.slice(4)) }, ev);
+                  if (id === 'track') return go('track', null, ev, true);
+                  if (id === 'cart') return go('cart', null, ev, true);
+                  if (id === 'wish') return go('wishlist', null, ev, true);
+                  if (id === 'sale') return openList({ list: 'sale', toTitle: true }, ev);
+                  if (id === 'new') return openList({ list: 'new', sort: 1, toTitle: true }, ev);
+                  go('home', null, ev);
+                  ctx.reveal('[data-anchor="story"]');
+                }
+              };
+            })
+          };
+        }),
+        trust: { cr: CR_NO, vat: VAT_NO, payments: [] },
+        rights: Ft.rights,
+        legal: [],
+        bottom: [sel],
+        toTop: {
+          label: Ft.top,
+          k: 'up',
+          onClick: function () {
+            ctx.reveal(0);
+          }
+        }
+      })
+    );
 
     // ---------- The layer: the drawers, the dialog, the toast ----------
     function overlay(kind) {
@@ -6161,71 +6170,6 @@
       } else cp3.box.appendChild(el('span'));
       co3.appendChild(cp3.box);
       ctx.layer.appendChild(co3);
-    }
-
-    if (S.drawer) {
-      var dw = overlay('drawer');
-      var dp = panelBox('st-panel', ctx.brand, 'drawer', T.menu[1]);
-      var db = el('div', 'st-panel-body');
-      db.setAttribute('data-scroll', 'drawer');
-      var dlist = el('div', 'st-drawer-list');
-      dlist.appendChild(el('small', null, T.drawer.cats));
-      T.cats.forEach(function (c, ci) {
-        var k = b(null, null, 'drawer-cat-' + ci, function (ev) {
-          openList({ cat: ci, toTitle: true }, ev);
-        });
-        if (ci === 0) k.setAttribute('data-first', 'true');
-        if (S.page === 'category' && S.cat === ci && S.list === 'all') k.setAttribute('aria-current', 'page');
-        k.appendChild(el('span', null, c[0]));
-        k.appendChild(
-          el(
-            'span',
-            null,
-            ctx.num(
-              ITEMS.filter(function (x) {
-                return x.cat === ci;
-              }).length
-            )
-          )
-        );
-        dlist.appendChild(k);
-      });
-      dlist.appendChild(el('small', null, T.drawer.links));
-      T.nav.links.forEach(function (l) {
-        dlist.appendChild(
-          b(null, l[1], 'drawer-' + l[0], function (ev) {
-            if (l[0] === 'track') return go('track', null, ev, true);
-            if (l[0] === 'new') return openList({ list: 'new', sort: 1, toTitle: true }, ev);
-            if (l[0] === 'best') return openList({ list: 'best', toTitle: true }, ev);
-            openList({ list: 'sale', toTitle: true }, ev);
-          })
-        );
-      });
-      var dwish = b(null, null, 'drawer-wish', function (ev) {
-        go('wishlist', null, ev, true);
-      });
-      dwish.appendChild(el('span', null, T.account.wishlist));
-      dwish.appendChild(el('span', null, ctx.num(S.wish.length)));
-      dlist.appendChild(dwish);
-      dlist.appendChild(
-        b(null, S.user ? T.account.orders : T.account.signIn, 'drawer-acct', function (ev) {
-          if (S.user) return go('track', null, ev, true);
-          var shadow = rootOf(ev);
-          ctx.set(function (s) {
-            s.drawer = false;
-            s.dialog = 'signin';
-            s.opener = 'menu';
-            s.si = { phone: '', code: '', step: 0, err: false, busy: false };
-          });
-          var first = shadow.querySelector('.sc-layer [data-first]');
-          if (first) first.focus({ preventScroll: true });
-        })
-      );
-      db.appendChild(dlist);
-      dp.box.appendChild(db);
-      dp.box.appendChild(el('span'));
-      dw.appendChild(dp.box);
-      ctx.layer.appendChild(dw);
     }
 
     if (S.filters && S.page === 'category' && catData) {
@@ -6366,6 +6310,14 @@
       ctx.layer.appendChild(so);
     }
 
+    // The site extras the identity chooses: the WhatsApp key, back to the top, and the offers in a bar on a phone.
+    ctx.whatsapp();
+    ctx.toTop();
+    ctx.stickyCta(T.nav.promo[2], {
+      onClick: function (ev) {
+        openList({ list: 'sale', toTitle: true }, ev);
+      }
+    });
     if (S.toast) {
       var toasts = el('div', 'st-toasts');
       var tt = el('div', 'st-toast');
@@ -6429,10 +6381,9 @@
       });
       live.watchers = [];
       window.clearInterval(live.ticker);
-      if (!live.noteAt) live.noteAt = Date.now();
       if (!live.slideAt) live.slideAt = Date.now();
-      // One ticker: the countdown changes in place every second; the messages and the slides turn by themselves
-      // (not under reduce motion, and the slides not while the pointer or the focus is on them).
+      // One ticker: the countdown changes in place every second; the slides turn by themselves (not under reduce
+      // motion, nor while the pointer or the focus is on them). The messages are the identity's bar (ctx.announce).
       var ticker = window.setInterval(function () {
         if (!wrap.isConnected) {
           window.clearInterval(ticker);
@@ -6441,7 +6392,6 @@
         paintClock();
         if (still) return;
         var now = Date.now();
-        if (now - live.noteAt >= NOTE_MS) turnNote(1);
         if (heroTurn && !live.paused && now - live.slideAt >= SLIDE_MS) heroTurn(1);
       }, 1000);
       live.ticker = ticker;

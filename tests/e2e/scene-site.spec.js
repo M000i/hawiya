@@ -214,7 +214,8 @@ test('footer: the newsletter checks the email, its links switch pages, and the l
   await expect(page.locator('[data-preview-lang="en"]')).toHaveAttribute('aria-checked', 'true');
   expect(await shown(page)).toBe('services');
   await expect(h1(page)).toHaveText(en.services.title);
-  await expect(k(page, 'lang')).toHaveText(en.lang[0]);
+  // The identity's language key (ctx.langSwitch): the other language, short in the simple extras.
+  await expect(k(page, 'lang').locator('[lang]')).toHaveText('AR');
 });
 
 test('what the user did stays through a new identity', async ({ page }) => {

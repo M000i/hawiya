@@ -19,20 +19,23 @@
  *                     onBrand(ev), links: [{ id, label, current, onClick(ev) }], actions: [node], label (the menu's
  *                     name), search: { label, onOpen(ev) } (drawn when the template has a search field), menu: { open,
  *                     onOpen(ev), onClose(ev), extra: [node], into (a box for the open menu where there is no layer) },
- *                     state: 'scrolled' (a panel's sample) }. Keys carry data-k: brand, nav-<id>, header-search, menu,
+ *                     state: 'scrolled' (a panel's sample), middle: [node] (after the brand: a store's search box),
+ *                     navBefore: [node] (first in the links: a departments menu), navClass, menu.body: [node] (the
+ *                     page's own lists for the open menu, in place of the links) }. Keys carry data-k: brand, nav-<id>, header-search, menu,
  *                     drawer-x, drawer-<id>. The open menu goes in ctx.layer (a side drawer from the start side, the
  *                     whole window, or a sheet from the bottom); Esc and the backdrop call o.menu.onClose, and Tab
  *                     stays inside it. On scroll the header gets data-scrolled (a transparent header turns solid) and,
  *                     for hide-on-scroll, data-hidden while the visitor scrolls down.
  *   footer(ctx, o)    <footer class="hw-footer"> (contract: .hw-footer-cols, .hw-footer-col, .hw-footer-bottom,
  *                     .hw-footer-links). o: { brand, about, columns: [{ title, links: [{ id, label, onClick }] }],
- *                     social: [{ label, onClick }], newsletter: { title, text, form (node) }, contact: { title,
+ *                     social: [{ label, onClick, k }], socialTitle, newsletter: { title, text, form (node) }, contact: { title,
  *                     phone, email, address, hours }, trust: { cr, vat, payments: [mada, applepay, stcpay, visa,
  *                     mastercard, cod] }, rights, legal: [{ label, onClick }] ([] for none), bottom: [node] (the page's own
  *                     keys for the bottom row), aboutExtra: [node] (more for the about column), toTop: { label, onClick, k } }
  *   whatsapp(ctx, o)  the WhatsApp key (circle: the glyph; pill: the glyph and «تواصل معنا»), at the bottom on the end
  *                     side of the reading direction; o.onClick, or a note that it opens the chat. null for none
- *   announce(ctx, items, o)  the bar above the header: items [{ tag, text, link: { label, onClick } }] (or texts);
+ *   announce(ctx, items, o)  the bar above the header: items [{ tag, text (or a function giving a node), link: { label,
+ *                     onClick, k } }] (or texts); o.k names the keys (<k>-prev, <k>-next, <k>-x);
  *                     static shows the first, rotating shows them in turn (keys to go back and on; it pauses on hover
  *                     and focus and stands still under reduced motion). o.closed, o.onClose(ev). null for none
  *   cookies(ctx, o)   the cookie notice (bar or card), shown once the visitor scrolls a little, never on the review
@@ -386,9 +389,18 @@
       head.appendChild(find);
     }
 
+    // The page's own parts after the brand (a store's search box, say).
+    (o.middle || []).forEach(function (n) {
+      if (n) head.appendChild(n);
+    });
+
     var links = o.links || [];
-    var nav = ctx.el('nav', 'hw-nav');
+    var nav = ctx.el('nav', 'hw-nav' + (o.navClass ? ' ' + o.navClass : ''));
     nav.setAttribute('aria-label', o.label || W.nav);
+    // The page's own keys at the start of the links (a store's departments menu, say).
+    (o.navBefore || []).forEach(function (n) {
+      if (n) nav.appendChild(n);
+    });
     links.forEach(function (l) {
       nav.appendChild(navLink(ctx, 'hw-nav-link', l, 'nav-' + l.id, l.onClick));
     });
@@ -426,13 +438,20 @@
       x.appendChild(icon(ctx, 'close'));
       dh.appendChild(x);
       drawer.appendChild(dh);
-      // The focus goes to the first link when the menu opens (data-first: the scene moves it there).
-      links.forEach(function (l, i) {
-        var n = navLink(ctx, 'hw-nav-link', l, 'drawer-' + l.id, l.onClick);
-        if (i === 0) n.setAttribute('data-first', '');
-        drawer.appendChild(n);
-      });
-      if (!links.length) x.setAttribute('data-first', '');
+      // The focus goes to the first link when the menu opens (data-first: the scene moves it there). A page with
+      // lists of its own for the menu gives them as menu.body (and marks its own first key).
+      if (menu.body) {
+        menu.body.forEach(function (n) {
+          if (n) drawer.appendChild(n);
+        });
+      } else {
+        links.forEach(function (l, i) {
+          var n = navLink(ctx, 'hw-nav-link', l, 'drawer-' + l.id, l.onClick);
+          if (i === 0) n.setAttribute('data-first', '');
+          drawer.appendChild(n);
+        });
+        if (!links.length) x.setAttribute('data-first', '');
+      }
       if (menu.extra && menu.extra.length) {
         var more = ctx.el('div', 'hw-drawer-extra');
         menu.extra.forEach(function (n) {
@@ -469,7 +488,7 @@
     var ul = ctx.el('ul', 'hw-footer-links');
     (links || []).forEach(function (l, i) {
       var li = ctx.el('li');
-      li.appendChild(button(ctx, null, l.label, prefix + (l.id || i), l.onClick));
+      li.appendChild(button(ctx, null, l.label, l.k || prefix + (l.id || i), l.onClick));
       ul.appendChild(li);
     });
     return ul;
@@ -480,7 +499,7 @@
     ul.setAttribute('aria-label', label);
     social.forEach(function (s, i) {
       var li = ctx.el('li');
-      li.appendChild(button(ctx, null, s.label, 'foot-social-' + i, s.onClick));
+      li.appendChild(button(ctx, null, s.label, s.k || 'foot-social-' + i, s.onClick));
       ul.appendChild(li);
     });
     return ul;
@@ -566,12 +585,16 @@
       ctx.el('p', null, fill(T.vat, { n: num(ctx, Number(t.vat || SAMPLE.vat), { useGrouping: false }) }))
     );
     box.appendChild(ids);
-    var pay = ctx.el('ul', 'hw-footer-pay');
-    pay.setAttribute('aria-label', T.payments);
-    (t.payments || PAYMENTS).forEach(function (p) {
-      pay.appendChild(payBadge(ctx, p, W));
-    });
-    box.appendChild(pay);
+    // The payment names (a page that shows its own payment methods elsewhere gives an empty list).
+    var payments = t.payments || PAYMENTS;
+    if (payments.length) {
+      var pay = ctx.el('ul', 'hw-footer-pay');
+      pay.setAttribute('aria-label', T.payments);
+      payments.forEach(function (p) {
+        pay.appendChild(payBadge(ctx, p, W));
+      });
+      box.appendChild(pay);
+    }
     return box;
   }
 
@@ -620,7 +643,8 @@
       col.appendChild(linkList(ctx, flat, 'foot-'));
       cols.appendChild(col);
       foot.appendChild(cols);
-      if (wants('social', o.social && o.social.length)) bottom.appendChild(socialList(ctx, o.social, W.footer.social));
+      if (wants('social', o.social && o.social.length))
+        bottom.appendChild(socialList(ctx, o.social, o.socialTitle || W.footer.social));
       if (legal.length) bottom.appendChild(linkList(ctx, legal, 'foot-legal-'));
     } else {
       var order = Object.keys(B).sort(function (a, b) {
@@ -638,7 +662,9 @@
           var DN = W.footer.newsletter;
           var news = ctx.el('div', 'hw-footer-news');
           news.appendChild(ctx.el('h3', 'hw-footer-title', N.title || DN.title));
-          news.appendChild(ctx.el('p', 'hw-footer-about', N.text || DN.text));
+          // (A page's own form says what it needs: text null leaves the line out.)
+          var newsText = N.text !== undefined ? N.text : DN.text;
+          if (newsText) news.appendChild(ctx.el('p', 'hw-footer-about', newsText));
           news.appendChild(N.form || newsForm(ctx, DN));
           foot.appendChild(news);
         } else if (name === 'about') {
@@ -646,7 +672,7 @@
           about.appendChild(put(ctx.el('strong', 'hw-footer-brand'), brandName));
           if (o.about) about.appendChild(ctx.el('p', 'hw-footer-about', o.about));
           if (wants('social', o.social && o.social.length))
-            about.appendChild(socialList(ctx, o.social, W.footer.social));
+            about.appendChild(socialList(ctx, o.social, o.socialTitle || W.footer.social));
           // The page's own additions to its about column (its social keys drawn its way, say).
           (o.aboutExtra || []).forEach(function (n) {
             if (n) about.appendChild(n);
@@ -667,7 +693,7 @@
       });
       // Social keys with no about column to hold them go in the bottom row.
       if (!B.about && wants('social', o.social && o.social.length))
-        bottom.appendChild(socialList(ctx, o.social, W.footer.social));
+        bottom.appendChild(socialList(ctx, o.social, o.socialTitle || W.footer.social));
       if (legal.length) bottom.appendChild(linkList(ctx, legal, 'foot-legal-'));
     }
     // The page's own keys for the bottom row (a language key, say), then back to the top.
@@ -720,6 +746,7 @@
     });
     if (!list.length) return null;
     var many = mode === 'rotating' && list.length > 1;
+    var keys = o.k || 'announce'; // the keys' data-k: <k>-prev, <k>-next, <k>-x
     var st = ctx.state || {};
     var at = many ? (st.hwAnnounce || 0) % list.length : 0;
     var bar = ctx.el('div', 'hw-announce');
@@ -734,14 +761,14 @@
       msg.textContent = '';
       var it = list[at];
       if (it.tag) msg.appendChild(ctx.el('span', 'hw-announce-tag', it.tag));
-      msg.appendChild(put(ctx.el('span', 'hw-announce-text'), it.text));
+      msg.appendChild(put(ctx.el('span', 'hw-announce-text'), typeof it.text === 'function' ? it.text() : it.text));
       if (it.link)
         msg.appendChild(button(ctx, 'hw-announce-link', it.link.label, it.link.k || 'announce-link', it.link.onClick));
       msg.setAttribute('data-at', String(at));
       count.textContent = num(ctx, at + 1) + ' / ' + num(ctx, list.length);
     }
     function arrowKey(cls, label, step) {
-      var k = button(ctx, 'hw-announce-key ' + cls, null, 'announce-' + (step < 0 ? 'prev' : 'next'), function () {
+      var k = button(ctx, 'hw-announce-key ' + cls, null, keys + (step < 0 ? '-prev' : '-next'), function () {
         show(at + step);
         msg.setAttribute('aria-live', 'polite');
       });
@@ -755,7 +782,7 @@
       bar.appendChild(count);
       bar.appendChild(arrowKey('hw-announce-next', W.announce[2], 1));
     }
-    var x = button(ctx, 'hw-announce-key hw-announce-x', null, 'announce-x', function (e) {
+    var x = button(ctx, 'hw-announce-key hw-announce-x', null, keys + '-x', function (e) {
       if (o.onClose) o.onClose(e);
       else if (ctx.set) ctx.set({ hwAnnounceClosed: true });
     });

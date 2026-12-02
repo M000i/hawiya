@@ -1670,26 +1670,16 @@
     '.bl-rv { transition: opacity 0.45s ease-out, transform 0.45s ease-out; }',
     '.bl[data-motion="on"] .bl-rv:not([data-in]) { opacity: 0; transform: translateY(1rem); }',
     // The header: it slides away while the reader scrolls down and comes back on the way up.
-    '.bl-top { position: sticky; inset-block-start: 0; z-index: 10; background: color-mix(in srgb, var(--color-background) 94%, transparent); backdrop-filter: blur(10px); border-block-end: 1px solid var(--color-border); transition: transform 0.28s ease-out; }',
-    '.bl[data-head="hidden"] .bl-top { transform: translateY(-100%); }',
-    '.bl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding-block: var(--space-3); padding-inline: var(--space-5); }',
     '.bl-brand { display: inline-flex; align-items: center; gap: var(--space-2); min-inline-size: 0; text-align: start; }',
     '.bl-mark .bl-g { inline-size: 1.3rem; block-size: 1.3rem; }',
     '.bl-mark { flex: none; display: grid; place-items: center; inline-size: 2.1rem; block-size: 2.1rem; border-radius: var(--radius-md); color: var(--color-on-primary); background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); font-family: var(--font-heading); font-weight: 700; font-size: 1.05rem; }',
     '.bl-brand-name { display: grid; min-inline-size: 0; line-height: 1.25; }',
     '.bl-brand-name > strong { font-family: var(--font-heading); font-size: var(--sc-h3); overflow-wrap: anywhere; }',
     '.bl-brand-name > small { color: var(--color-muted-text); font-size: var(--sc-small); }',
-    '.bl-nav { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-inline-start: auto; }',
-    '.bl-nav > button { position: relative; padding-block: var(--space-2); padding-inline: var(--space-3); border-radius: var(--radius-md); color: var(--color-muted-text); font-weight: 700; font-size: var(--sc-small); transition: color 0.15s, background-color 0.15s; }',
-    '.bl-nav > button:hover { color: var(--color-on-surface); background: var(--color-surface); }',
-    '.bl-nav > button[aria-current="page"] { color: var(--color-on-surface); }',
-    '.bl-nav > button[aria-current="page"]::after { content: ""; position: absolute; inset-inline: var(--space-3); inset-block-end: 0; block-size: 2px; border-radius: 2px; background: var(--color-primary); }',
-    '.bl-tools { display: flex; align-items: center; gap: var(--space-2); }',
     '.bl-ik { position: relative; display: grid; place-items: center; flex: none; inline-size: 2.4rem; block-size: 2.4rem; border-radius: var(--radius-full); color: var(--color-on-surface); border: 1px solid var(--color-border); transition: background-color 0.15s, transform 0.15s; }',
     '.bl-ik:hover { background: var(--color-surface); }',
     '.bl-badge { position: absolute; inset-block-start: -0.35rem; inset-inline-end: -0.35rem; display: grid; place-items: center; min-inline-size: 1.2rem; block-size: 1.2rem; padding-inline: 0.25rem; border-radius: var(--radius-full); color: var(--color-on-primary); background: var(--color-primary); border: 2px solid var(--color-background); font-family: var(--font-numerals); font-size: 0.68rem; font-weight: 700; line-height: 1; animation: bl-rise 0.25s ease-out; }',
-    '.bl-top .hw-btn { padding-block: var(--space-2); padding-inline: var(--space-4); font-size: var(--sc-small); }',
-    '.bl-menu { display: none; }',
+    '.hw-header-actions .hw-btn { padding-block: var(--space-2); padding-inline: var(--space-4); font-size: var(--sc-small); }',
     // Pages.
     '.bl-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-7); padding-block: var(--space-6) var(--space-7); padding-inline: var(--space-5); animation: bl-fade 0.3s ease-out; }',
     '.bl-block { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }',
@@ -2056,17 +2046,9 @@
     '.bl-404-search { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); inline-size: min(28rem, 100%); }',
     '.bl-404-search .bl-input { flex: 1 1 12rem; }',
     // The footer.
-    '.bl-foot { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); padding-block: var(--space-6) var(--space-4); padding-inline: var(--space-5); color: var(--color-muted-text); background: var(--color-surface); border-block-start: 1px solid var(--color-border); font-size: var(--sc-small); }',
-    '.bl-foot strong { display: block; margin-block-end: var(--space-2); color: var(--color-on-surface); }',
-    '.bl-foot p { margin: 0 0 var(--space-3); }',
-    '.bl-foot ul { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }',
-    '.bl-foot ul button:hover, .bl-social > button:hover { color: var(--color-accent-text); text-decoration: underline; }',
+    '.bl-social > button:hover { color: var(--color-accent-text); text-decoration: underline; }',
     '.bl-social { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); }',
-    '.bl-foot .bl-alt { padding-block: var(--space-1); font-size: var(--sc-small); }',
-    '.bl-bottom { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding-block-start: var(--space-3); border-block-start: 1px solid var(--color-border); }',
-    '.bl-up { display: inline-flex; align-items: center; gap: var(--space-1); padding-block: 2px; padding-inline: var(--space-2); border: 1px solid var(--color-border); border-radius: var(--radius-full); }',
-    '.bl-up:hover { color: var(--color-on-surface); background: var(--color-background); }',
-    '.bl-up .hw-icon { transform: rotate(-90deg); }',
+    '.hw-footer .bl-alt { padding-block: var(--space-1); font-size: var(--sc-small); }',
     '.scene[dir="rtl"] .bl-up .hw-icon[data-mirror="true"] { transform: rotate(90deg); }',
     '.bl-back .hw-icon { transform: rotate(180deg); }',
     // The layer: the reading bar, the search, the drawer, the letters, the toast.
@@ -2121,15 +2103,7 @@
     '.bl-check > span { display: grid; min-inline-size: 0; }',
     '.bl-check small { color: var(--color-muted-text); font-size: var(--sc-small); }',
     '.bl-dialog .hw-btn { justify-self: stretch; }',
-    '.bl-overlay[data-kind="drawer"] { place-items: stretch start; padding: 0; overflow: hidden; }',
-    '.bl-drawer { display: grid; grid-auto-rows: max-content; align-content: start; gap: var(--space-1); inline-size: min(18rem, 86%); block-size: 100%; padding: var(--space-3); overflow-y: auto; color: var(--color-on-surface); background: var(--color-background); box-shadow: var(--shadow-lg); animation: bl-in-ltr 0.25s ease-out; }',
-    '.scene[dir="rtl"] .bl-drawer { animation-name: bl-in-rtl; }',
-    '.bl-drawer .bl-dialog-head { padding-inline: var(--space-1); margin-block-end: var(--space-2); }',
-    '.bl-drawer > small { margin-block: var(--space-3) var(--space-1); padding-inline: var(--space-3); color: var(--color-muted-text); font-size: var(--sc-small); font-weight: 700; }',
-    '.bl-drawer > button:not(.hw-btn) { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding-block: var(--space-2); padding-inline: var(--space-3); border-radius: var(--radius-md); font-weight: 700; text-align: start; }',
-    '.bl-drawer > button:not(.hw-btn):hover { background: var(--color-surface); }',
-    '.bl-drawer > button[aria-current="page"] { color: var(--color-accent-text); background: color-mix(in srgb, var(--color-primary) 10%, transparent); }',
-    '.bl-drawer > .hw-btn { margin-block-start: var(--space-3); }',
+    '.hw-drawer-extra > small { margin-block: var(--space-3) var(--space-1); padding-inline: var(--space-3); color: var(--color-muted-text); font-size: var(--sc-small); font-weight: 700; }',
     '.bl-count-pill { min-inline-size: 1.5rem; padding-inline: var(--space-1); border-radius: var(--radius-full); text-align: center; color: var(--color-on-primary); background: var(--color-primary); font-family: var(--font-numerals); font-size: 0.75rem; }',
     '.bl-toasts { display: grid; align-content: end; justify-items: center; padding: var(--space-4); pointer-events: none; }',
     '.bl-toast { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); max-inline-size: 100%; padding-block: var(--space-2); padding-inline: var(--space-4); color: var(--color-background); background: var(--color-on-surface); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); font-size: var(--sc-small); pointer-events: auto; animation: bl-rise 0.25s ease-out; }',
@@ -2152,14 +2126,8 @@
     '@container (max-width: 64rem) {',
     '  .bl-brand-name > small { display: none; }',
     '}',
-    '@container (max-width: 52rem) {',
-    '  .bl-nav { display: none; }',
-    '  .bl-menu { display: grid; }',
-    '  .bl-tools { margin-inline-start: auto; }',
-    '}',
     '@container (max-width: 34rem) {',
-    '  .bl-bar, .bl-main, .bl-foot { padding-inline: var(--space-3); }',
-    '  .bl-bar { padding-block: var(--space-2); gap: var(--space-2); }',
+    '  .bl-main { padding-inline: var(--space-3); }',
     '  .bl-brand-name > small, .bl-sub-key { display: none; }',
     '  .bl-main { gap: var(--space-6); padding-block-start: var(--space-4); }',
     '  .bl-row { grid-template-columns: minmax(0, 1fr) 5.5rem; gap: var(--space-3); }',
@@ -2696,16 +2664,10 @@
     }
 
     // ---------- The header ----------
-    var top = el('header', 'bl-top');
-    top.addEventListener('focusin', function () {
-      if (!run.hidden) return;
-      run.hidden = false;
-      mag.setAttribute('data-head', 'shown');
-    });
-    var bar = el('div', 'bl-bar');
-    var brand = b('bl-brand', null, 'brand', function (ev) {
-      go('home', null, ev);
-    });
+    // The identity's header and menu (ctx.header): the brand goes home, the sections are its links, search, the
+    // reading list and «Subscribe» its keys (a header with a search field opens the same search); on a narrow window
+    // the sections fold into the identity's phone menu, with the magazine's pages and «Subscribe» under them.
+    var brand = el('span', 'bl-brand');
     var markBox = el('span', 'bl-mark');
     markBox.appendChild(glyph('book'));
     brand.appendChild(markBox);
@@ -2713,7 +2675,6 @@
     bn.appendChild(el('strong', null, ctx.brand));
     bn.appendChild(el('small', null, T.top.tagline));
     brand.appendChild(bn);
-    bar.appendChild(brand);
     var here =
       S.page === 'home'
         ? 'home'
@@ -2727,26 +2688,12 @@
         return [c, T.cats[c]];
       })
     );
-    var nav = el('nav', 'bl-nav');
-    nav.setAttribute('aria-label', T.top.sections);
-    NAV.forEach(function (n) {
-      var k = b(null, n[1], 'nav-' + n[0], function (ev) {
-        if (n[0] === 'home') go('home', null, ev);
-        else openSection(n[0], ev);
+    var openSearch = function (ev) {
+      opening(ev, function (s) {
+        s.search = true;
+        s.drawer = false;
       });
-      if (here === n[0]) k.setAttribute('aria-current', 'page');
-      nav.appendChild(k);
-    });
-    bar.appendChild(nav);
-    var tools = el('div', 'bl-tools');
-    tools.appendChild(
-      iconKey('bl-ik', 'search', T.top.search, 'search', function (ev) {
-        opening(ev, function (s) {
-          s.search = true;
-          s.drawer = false;
-        });
-      })
-    );
+    };
     var savedKey = b('bl-ik', null, 'saved-key', function (ev) {
       go('saved', null, ev);
     });
@@ -2759,20 +2706,77 @@
       savedKey.appendChild(badge);
     }
     if (S.page === 'saved') savedKey.setAttribute('aria-current', 'page');
-    tools.appendChild(savedKey);
     var subKey = recipe(S.subscribed ? T.top.subscribed : T.top.subscribe, 'subscribe', openSub);
     subKey.classList.add('bl-sub-key');
     if (S.subscribed) subKey.insertBefore(ctx.icon('check'), subKey.firstChild);
-    tools.appendChild(subKey);
-    var menu = iconKey('bl-ik bl-menu', 'menu', T.top.menu, 'menu', function (ev) {
-      opening(ev, function (s) {
-        s.drawer = true;
+    var drawerExtra = [];
+    if (S.drawer) {
+      drawerExtra.push(el('small', null, T.footer.magazine));
+      T.footer.links.slice(0, 3).forEach(function (x) {
+        var dk = b('hw-nav-link', null, 'drawer-' + x[0], function (ev) {
+          go(x[0], null, ev);
+        });
+        dk.appendChild(el('span', null, x[1]));
+        if (x[0] === 'saved' && S.saved.length) dk.appendChild(el('span', 'bl-count-pill', ctx.num(S.saved.length)));
+        if (S.page === x[0]) dk.setAttribute('aria-current', 'page');
+        drawerExtra.push(dk);
       });
+      drawerExtra.push(
+        recipe(S.subscribed ? T.top.subscribed : T.top.subscribe, 'drawer-sub', function (ev) {
+          var shadow = rootOf(ev);
+          ctx.set(function (s) {
+            s.drawer = false;
+            s.sub.open = true;
+            s.sub.errors = [false, false];
+            s.opener = 'menu';
+          });
+          var firstKey = shadow && shadow.querySelector ? shadow.querySelector('.sc-layer [data-first]') : null;
+          if (firstKey) firstKey.focus({ preventScroll: true });
+        })
+      );
+    }
+    var top = ctx.header({
+      brand: brand,
+      onBrand: function (ev) {
+        go('home', null, ev);
+      },
+      label: T.top.sections,
+      links: NAV.map(function (n) {
+        return {
+          id: n[0],
+          label: n[1],
+          current: here === n[0],
+          onClick: function (ev) {
+            if (n[0] === 'home') go('home', null, ev);
+            else openSection(n[0], ev);
+          }
+        };
+      }),
+      search: { label: T.top.search, onOpen: openSearch },
+      actions: [
+        ctx.site.header.search ? null : iconKey('bl-ik', 'search', T.top.search, 'search', openSearch),
+        savedKey,
+        subKey
+      ],
+      menu: {
+        open: S.drawer,
+        label: [T.top.menu, T.top.closeMenu],
+        onOpen: function (ev) {
+          opening(ev, function (s) {
+            s.drawer = true;
+          });
+        },
+        onClose: function (ev) {
+          closing(rootOf(ev));
+        },
+        extra: drawerExtra
+      }
     });
-    menu.setAttribute('aria-expanded', String(S.drawer));
-    tools.appendChild(menu);
-    bar.appendChild(tools);
-    top.appendChild(bar);
+    top.addEventListener('focusin', function () {
+      if (!run.hidden) return;
+      run.hidden = false;
+      mag.setAttribute('data-head', 'shown');
+    });
     mag.appendChild(top);
 
     var main = el('main', 'bl-main');
@@ -4274,12 +4278,9 @@
     mag.appendChild(main);
 
     // ---------- The footer ----------
+    // The identity's footer: the sections and the magazine's pages are its columns; the social keys, the letter's
+    // «Subscribe» and «back to top» are kept.
     var Ft = T.footer;
-    var foot = el('footer', 'bl-foot');
-    var fa = el('div');
-    fa.appendChild(el('strong', null, ctx.brand));
-    fa.appendChild(el('p', null, Ft.about));
-    fa.appendChild(el('strong', null, Ft.follow));
     var social = el('div', 'bl-social');
     Ft.social.forEach(function (x, i) {
       social.appendChild(
@@ -4288,52 +4289,53 @@
         })
       );
     });
-    fa.appendChild(social);
-    foot.appendChild(fa);
-    var fs = el('div');
-    fs.appendChild(el('strong', null, Ft.sections));
-    var fsl = el('ul');
-    [1, 2, 3, 4, 0].forEach(function (c) {
-      var li = el('li');
-      li.appendChild(
-        b(null, T.cats[c], 'foot-cat-' + c, function (ev) {
-          openSection(c, ev);
-        })
-      );
-      fsl.appendChild(li);
-    });
-    fs.appendChild(fsl);
-    foot.appendChild(fs);
-    var fm2 = el('div');
-    fm2.appendChild(el('strong', null, Ft.magazine));
-    var fml = el('ul');
-    Ft.links.forEach(function (x) {
-      var li = el('li');
-      li.appendChild(
-        b(null, x[1], 'foot-' + x[0], function (ev) {
-          go(x[0] === 'archive' ? 'missing' : x[0], null, ev);
-        })
-      );
-      fml.appendChild(li);
-    });
-    fm2.appendChild(fml);
-    foot.appendChild(fm2);
-    var fl = el('div');
-    fl.appendChild(el('strong', null, T.news.title));
-    fl.appendChild(el('p', null, T.news.note));
-    fl.appendChild(b('bl-alt', S.subscribed ? T.top.subscribed : T.top.subscribe, 'foot-sub', openSub));
-    foot.appendChild(fl);
-    var bottom = el('div', 'bl-bottom');
-    bottom.appendChild(el('span', null, fill(Ft.rights, { y: ctx.num(2026, { useGrouping: false }) })));
-    var upKey = b('bl-up', null, 'up', function () {
-      run.hidden = false;
-      ctx.reveal(0);
-    });
-    upKey.appendChild(el('span', null, Ft.up));
-    upKey.appendChild(ctx.icon('arrow'));
-    bottom.appendChild(upKey);
-    foot.appendChild(bottom);
-    mag.appendChild(foot);
+    mag.appendChild(
+      ctx.footer({
+        about: Ft.about,
+        aboutExtra: [el('strong', null, Ft.follow), social],
+        columns: [
+          {
+            title: Ft.sections,
+            links: [1, 2, 3, 4, 0].map(function (c) {
+              return {
+                k: 'foot-cat-' + c,
+                label: T.cats[c],
+                onClick: function (ev) {
+                  openSection(c, ev);
+                }
+              };
+            })
+          },
+          {
+            title: Ft.magazine,
+            links: Ft.links.map(function (x) {
+              return {
+                k: 'foot-' + x[0],
+                label: x[1],
+                onClick: function (ev) {
+                  go(x[0] === 'archive' ? 'missing' : x[0], null, ev);
+                }
+              };
+            })
+          }
+        ],
+        newsletter: {
+          title: T.news.title,
+          text: T.news.note,
+          form: b('bl-alt', S.subscribed ? T.top.subscribed : T.top.subscribe, 'foot-sub', openSub)
+        },
+        rights: fill(Ft.rights, { y: ctx.num(2026, { useGrouping: false }) }),
+        legal: [],
+        toTop: {
+          label: Ft.up,
+          k: 'up',
+          onClick: function () {
+            run.hidden = false;
+            ctx.reveal(0);
+          }
+        }
+      })
+    );
 
     // ---------- The layer: the reading bar, the search, the drawer, the letters, the toast ----------
     var progress = null;
@@ -4633,45 +4635,6 @@
       ctx.layer.appendChild(sd);
     }
 
-    if (S.drawer) {
-      var dw = overlay('drawer', was.drawer);
-      var drawer = dialogBox('bl-drawer', ctx.brand, 'drawer', T.top.closeMenu, was.drawer);
-      NAV.forEach(function (n, i) {
-        var k = b(null, n[1], 'drawer-' + n[0], function (ev) {
-          if (n[0] === 'home') go('home', null, ev);
-          else openSection(n[0], ev);
-        });
-        if (i === 0) k.setAttribute('data-first', 'true');
-        if (here === n[0]) k.setAttribute('aria-current', 'page');
-        drawer.appendChild(k);
-      });
-      drawer.appendChild(el('small', null, T.footer.magazine));
-      T.footer.links.slice(0, 3).forEach(function (x) {
-        var k = b(null, null, 'drawer-' + x[0], function (ev) {
-          go(x[0], null, ev);
-        });
-        k.appendChild(el('span', null, x[1]));
-        if (x[0] === 'saved' && S.saved.length) k.appendChild(el('span', 'bl-count-pill', ctx.num(S.saved.length)));
-        if (S.page === x[0]) k.setAttribute('aria-current', 'page');
-        drawer.appendChild(k);
-      });
-      drawer.appendChild(
-        recipe(S.subscribed ? T.top.subscribed : T.top.subscribe, 'drawer-sub', function (ev) {
-          var shadow = rootOf(ev);
-          ctx.set(function (s) {
-            s.drawer = false;
-            s.sub.open = true;
-            s.sub.errors = [false, false];
-            s.opener = 'menu';
-          });
-          var firstKey = shadow && shadow.querySelector ? shadow.querySelector('.sc-layer [data-first]') : null;
-          if (firstKey) firstKey.focus({ preventScroll: true });
-        })
-      );
-      dw.appendChild(drawer);
-      ctx.layer.appendChild(dw);
-    }
-
     if (S.sub.open) {
       var N = T.news;
       var u = S.sub;
@@ -4776,6 +4739,15 @@
       ctx.layer.appendChild(uo);
     }
 
+    // The site extras the identity chooses: the WhatsApp key, back to the top, and «Subscribe» in a bar on a phone.
+    ctx.whatsapp();
+    ctx.toTop({
+      onClick: function () {
+        run.hidden = false;
+        ctx.reveal(0);
+      }
+    });
+    ctx.stickyCta(S.subscribed ? T.top.subscribed : T.top.subscribe, { onClick: openSub });
     if (S.toast) {
       var toasts = el('div', 'bl-toasts');
       var tt2 = el('div', 'bl-toast');
@@ -4896,7 +4868,8 @@
       var dy = y - run.lastY;
       run.lastY = y;
       var hide = run.hidden;
-      if (y < 80 || S.drawer || S.search || S.sub.open) hide = false;
+      // (Only for a header that hides on the way down: the identity's header and menu say so.)
+      if (y < 80 || S.drawer || S.search || S.sub.open || ctx.site.header.sticky !== 'hide-on-scroll') hide = false;
       else if (dy > 6) hide = true;
       else if (dy < -6) hide = false;
       var shadow = mag.getRootNode();

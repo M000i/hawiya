@@ -131,21 +131,45 @@ test('an article opens from home and shows from its top; the header marks its se
   expect(errors).toEqual([]);
 });
 
-test('the header slides away while scrolling down and comes back on the way up', async ({ page }) => {
+test('a header that hides on scroll slides away while scrolling down and comes back on the way up', async ({
+  page
+}) => {
   await open(page);
+  // The identity's header says how it behaves (ctx.header): here it hides on the way down.
+  await page.evaluate(() =>
+    window.Hawiya.state.change((c) => {
+      c.selections.header = { template: 'header-classic', overrides: { sticky: 'hide-on-scroll' } };
+    })
+  );
   await k(page, 'hero-title').click();
   const head = scene(page, '.bl');
+  const bar = scene(page, '.hw-header');
   await expect(head).toHaveAttribute('data-head', 'shown');
+  await expect(bar).toHaveAttribute('data-sticky', 'hide-on-scroll');
   await scrollTo(page, 300);
   await expect(head).toHaveAttribute('data-head', 'hidden');
+  await expect(bar).toHaveAttribute('data-hidden', '');
   await scrollTo(page, 900);
-  await expect(head).toHaveAttribute('data-head', 'hidden');
+  await expect(bar).toHaveAttribute('data-hidden', '');
   await scrollTo(page, 700);
   await expect(head).toHaveAttribute('data-head', 'shown');
+  await expect(bar).not.toHaveAttribute('data-hidden');
   // A key of the header that takes the focus brings it back too.
   await scrollTo(page, 1200);
-  await expect(head).toHaveAttribute('data-head', 'hidden');
+  await expect(bar).toHaveAttribute('data-hidden', '');
   await k(page, 'search').focus();
+  await expect(bar).not.toHaveAttribute('data-hidden');
+  await expect(head).toHaveAttribute('data-head', 'shown');
+  // A header that stays at the top never hides.
+  await page.evaluate(() =>
+    window.Hawiya.state.change((c) => {
+      c.selections.header = { template: 'header-classic' };
+    })
+  );
+  await scrollTo(page, 300);
+  await scrollTo(page, 1300);
+  await expect(bar).toHaveAttribute('data-sticky', 'sticky');
+  await expect(bar).not.toHaveAttribute('data-hidden');
   await expect(head).toHaveAttribute('data-head', 'shown');
 });
 

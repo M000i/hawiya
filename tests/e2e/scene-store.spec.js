@@ -107,7 +107,14 @@ test('the header: the messages turn in place; the mega menu opens on hover and o
 }) => {
   const errors = watchErrors(page);
   await open(page);
-  const note = scene(page, '.st-note-text');
+  // The messages are the identity's announcement bar: rotating site extras turn them (the simple ones show the first).
+  await expect(k(page, 'note-next')).toHaveCount(0);
+  await page.evaluate(() =>
+    window.Hawiya.state.change((c) => {
+      c.selections['site-extras'] = { template: 'extras-saudi-store' };
+    })
+  );
+  const note = scene(page, '.hw-announce-msg');
   await expect(note).toContainText(ar.notes[0].split('{money}')[0].trim());
   await note.evaluate((n) => (n.dataset.mark = 'same'));
   await k(page, 'note-next').click();
