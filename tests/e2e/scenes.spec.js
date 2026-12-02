@@ -149,7 +149,7 @@ test('at phone width every scene fits in both languages', async ({ page }) => {
 // Add-ons batch 6, part C: the phone examples follow the identity's app shell. Each one, drawn on Android and in the
 // unified look (Material's blocks; the iPhone is the default, above), fits a phone in both languages and in both modes.
 // The phone examples moved onto the app kit so far (part C adds the others as they move).
-const ON_KIT = ['mobile', 'wallet', 'delivery', 'fitness', 'travel'];
+const ON_KIT = ['mobile', 'wallet', 'delivery', 'fitness', 'travel', 'account-mobile'];
 test('at phone width the phone examples fit on Android and in the unified look, in both languages', async ({
   page
 }) => {

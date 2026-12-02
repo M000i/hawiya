@@ -2,8 +2,12 @@
  * Preview scenes «account» and «account-mobile» (add-ons batch 3, account screens): the sign-in, sign-up and account
  * pages of a subscription service, as the identity's account screens say (ctx.account: layout, method, providers,
  * sign-up form). Browser: window.Hawiya.scenes.account (a web page) and window.Hawiya.scenes['account-mobile'] (the
- * same screens in an iPhone, ctx.phone and the kit's .ios-* blocks). Both draw the same screens with the same
- * builders; only the frame around them differs.
+ * same screens in a phone, ctx.app: the app shell's platform, an iPhone with the kit's .ios-* blocks by default). Both
+ * draw the same screens with the same builders; only the frame around them differs. In the phone the example follows
+ * the identity's app shell (add-ons batch 6, part C): its navigation, header, sheets, swipe (an invoice's actions:
+ * download, email it, by a swipe or «⋯»), refresh (the plan pulled down, or its «Refresh» key) and haptics; on Android
+ * a Material 3 app (the top app bar, the navigation bar, bottom sheets, snackbars), in the unified look the identity's
+ * own shapes in the iPhone.
  *
  * The screens, each reached inside the example:
  *   1 Sign in     the layout's arrangement (a centred card, a brand half and a form half that stack on a phone, a plain
@@ -230,7 +234,10 @@
         status: { paid: 'مدفوعة', failed: 'لم يتم الدفع' },
         download: 'تنزيل',
         downloadLabel: 'تنزيل الفاتورة {no}',
-        downloading: 'بدأ تنزيل الفاتورة {no}.'
+        downloading: 'بدأ تنزيل الفاتورة {no}.',
+        swipe: 'أرسلها',
+        emailed: 'أرسلنا الفاتورة {no} إلى بريدك.',
+        synced: 'اشتراكك وفواتيرك محدّثة.'
       },
       delete: {
         title: 'حذف الحساب',
@@ -420,7 +427,10 @@
         status: { paid: 'Paid', failed: 'Not paid' },
         download: 'Download',
         downloadLabel: 'Download invoice {no}',
-        downloading: 'Downloading invoice {no}.'
+        downloading: 'Downloading invoice {no}.',
+        swipe: 'Email',
+        emailed: 'Invoice {no} is on its way to your email.',
+        synced: 'Your plan and invoices are up to date.'
       },
       delete: {
         title: 'Delete account',
@@ -657,7 +667,25 @@
     '.ac-screen .ac-sheet-actions { display: grid; justify-content: stretch; gap: 8px; padding: 6px 0 4px; }',
     '.ac-screen .ac-sheet-actions > :last-child { order: -1; }',
     '.ac-screen .ac-sheet-actions > * { inline-size: 100%; min-block-size: 50px; border-radius: 999px; }',
-    '.ac-screen .ac-code { grid-template-columns: repeat(6, minmax(0, 1fr)); }'
+    '.ac-screen .ac-code { grid-template-columns: repeat(6, minmax(0, 1fr)); }',
+    // The phone's invoices: a list of rows, each with its swipe actions (the app shell's)
+    '.ac-invoices { margin: 0; padding: 0; list-style: none; font-size: var(--sc-small); --app-row-bg: var(--color-background); }',
+    '.ac-invoices > li { border-block-end: 1px solid var(--color-border); }',
+    '.ac-inv { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-3); padding-block: var(--space-3); }',
+    '.ac-inv > span { display: block; }',
+    '.ac-inv > [data-col="no"] { font-family: var(--font-numerals); }',
+    '.ac-inv bdi { white-space: nowrap; }',
+    '.ac-invoices .app-row-more { inline-size: 36px; margin-inline: 2px -10px; }',
+    '.ac-inv > [data-col="download"] { grid-row: 1 / span 2; grid-column: 2; align-self: center; }',
+    '.ac-inv > span::before { content: attr(data-label) " "; color: var(--color-muted-text); }',
+    '.ac-inv > [data-col="download"]::before { content: none; }',
+    '.ac-screen .app-body--notabs { padding-block-end: calc(var(--dv-bottom) + 24px); }',
+    // On Android and in the unified look (Material's blocks): the page's sides, the sheets' sides, the snackbar
+    '.ac-screen .md-scroll { padding-inline: 16px; }',
+    '.ac-screen .md-sheet .ac-stack { padding: 0 16px; }',
+    '.ac-screen .md-sheet-head h2 { flex: 1; margin: 0; }',
+    '.ac-screen.md-screen .ac-mcard { border-radius: 16px; background: var(--md-s1); }',
+    '.ac-screen.un-screen .ac-mcard { border-radius: var(--radius-lg); background: var(--color-background); box-shadow: inset 0 0 0 1px var(--color-border); }'
   ].join('\n');
 
   /* ---------- helpers that need no drawing context ---------- */
@@ -730,6 +758,12 @@
     var fx = S.fx || {};
     S.fx = null;
     var rootNode = null; // the example's root (a shadow root) once drawn: where a key is found after a redraw
+    // In the phone, the app kit (scenes/app-kit.js): the identity's app shell decides the platform (iOS, Android, the
+    // unified look), the navigation, the header, the sheets, swipe, refresh and haptics. The web page does not use it.
+    var kit = mobile ? ctx.app : null;
+    var CL = kit ? kit.cls : null;
+    var md = !!(kit && kit.md);
+    var shell = kit ? kit.shell : null;
 
     function key(node, k) {
       if (k) node.setAttribute('data-k', k);
@@ -1953,6 +1987,12 @@
       var ih = el('h2', null, B.invoices);
       ih.id = 'ac-inv-title';
       inv.appendChild(ih);
+      // In the phone: a list, each invoice a row with swipe actions (download, email it) when the shell's swipe is on.
+      if (mobile) {
+        inv.appendChild(invoiceList(B));
+        box.appendChild(inv);
+        return;
+      }
       var table = el('table', 'ac-table');
       table.setAttribute('aria-labelledby', 'ac-inv-title');
       var thead = el('thead');
@@ -1998,6 +2038,77 @@
       table.appendChild(tbody);
       inv.appendChild(table);
       box.appendChild(inv);
+    }
+
+    // The phone's invoices: a list of rows (date, number, amount, status, the download key), each with its actions by
+    // a swipe or its «⋯» key (inv-<i>-more, inv-<i>-act-N).
+    function invoiceList(B) {
+      var ul = el('ul', 'ac-invoices');
+      ul.setAttribute('aria-labelledby', 'ac-inv-title');
+      INVOICES.forEach(function (x, i) {
+        var row = el('div', 'ac-inv');
+        row.setAttribute('data-invoice', x.no);
+        function cell(col, node) {
+          var c = el('span');
+          c.setAttribute('data-col', col);
+          c.setAttribute('data-label', B.cols[['date', 'no', 'amount', 'status', 'download'].indexOf(col)]);
+          if (typeof node === 'string') c.textContent = node;
+          else c.appendChild(node);
+          row.appendChild(c);
+        }
+        cell('date', ctx.date(new Date(x.at), { dateStyle: 'medium', timeZone: 'UTC' }));
+        cell('no', el('bdi', null, x.no));
+        cell('amount', ctx.money(x.amount, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+        var badge = el('span', 'ac-badge');
+        badge.setAttribute('data-tone', x.status === 'paid' ? 'success' : 'danger');
+        badge.appendChild(ctx.icon(x.status === 'paid' ? 'check' : 'close'));
+        badge.appendChild(el('span', null, B.status[x.status]));
+        cell('status', badge);
+        var dl = button('ac-dl', null, 'dl-' + i);
+        dl.setAttribute('aria-label', fill(B.downloadLabel, { no: x.no }));
+        dl.appendChild(downloadGlyph());
+        dl.appendChild(el('span', null, B.download));
+        dl.addEventListener('click', function () {
+          toast(fill(B.downloading, { no: x.no }));
+        });
+        cell('download', dl);
+        var more = 'inv-' + i + '-more';
+        ul.appendChild(
+          kit.swipeRow(row, {
+            k: 'inv-' + i,
+            title: x.no,
+            actions: [
+              {
+                label: B.download,
+                icon: downloadGlyph(),
+                tone: 'primary',
+                run: function () {
+                  toast(fill(B.downloading, { no: x.no }));
+                  go(null, {}, more);
+                }
+              },
+              {
+                label: B.swipe,
+                icon: H.devices ? H.devices.glyph('mail') : null,
+                run: function () {
+                  toast(fill(B.emailed, { no: x.no }));
+                  go(null, {}, more);
+                }
+              }
+            ]
+          })
+        );
+      });
+      return ul;
+    }
+    // Pulling the plan down (or its «Refresh» key) brings the subscription and the invoices up to date.
+    function synced(s) {
+      s.toast = T.billing.synced;
+      s.toastGen++;
+      var gen = s.toastGen;
+      ctx.later(2800, function (st) {
+        if (st.toastGen === gen) st.toast = null;
+      });
     }
 
     /* ---------- 7 delete ---------- */
@@ -2102,8 +2213,18 @@
         }
       });
     }
+    // A dialog: on the web a centred box; in the phone a sheet in the shell's kind (iOS's, or Material's bottom sheet).
     function dialogShell(title, k) {
-      var d = el('div', mobile ? 'ios-sheet' : 'ac-dialog');
+      var d = el(
+        'div',
+        !mobile
+          ? 'ac-dialog'
+          : md
+            ? 'md-sheet'
+            : 'ios-sheet' +
+              (shell.sheet === 'full' ? ' ios-sheet--full' : shell.sheet === 'card' ? ' app-sheet--card' : '')
+      );
+      if (md) d.setAttribute('data-kind', shell.sheet);
       d.setAttribute('role', k === 'delete' ? 'alertdialog' : 'dialog');
       d.setAttribute('aria-modal', 'true');
       d.setAttribute('aria-labelledby', 'ac-dialog-title');
@@ -2111,15 +2232,15 @@
       if (mobile) {
         if (fx.dialog) d.setAttribute('data-enter', 'true');
         else d.classList.add('dv-still');
-        var grab = el('div', 'ios-grabber');
+        var grab = el('div', md ? 'md-handle' : 'ios-grabber');
         grab.setAttribute('aria-hidden', 'true');
         d.appendChild(grab);
-        var hd = el('div', 'ios-sheet-head');
+        var hd = el('div', md ? 'md-sheet-head' : 'ios-sheet-head');
         var h = el('h2', null, title);
         h.id = 'ac-dialog-title';
         hd.appendChild(h);
         d.appendChild(hd);
-        var body = el('div', 'ios-sheet-body');
+        var body = el('div', md ? 'md-sheet-body' : 'ios-sheet-body');
         body.setAttribute('data-scroll', 'ac-sheet');
         var stack = el('div', 'ac-root ac-stack');
         body.appendChild(stack);
@@ -2333,6 +2454,8 @@
     }
     function toastNode() {
       if (!S.toast) return null;
+      // In the phone on Material: a snackbar.
+      if (md) return kit.toast(S.toast);
       var wrap = el('div', 'ac-root ac-toast-box');
       wrap.appendChild(ctx.alert('toast', S.toast));
       return wrap;
@@ -2431,17 +2554,29 @@
       var inside = S.screen === 'account';
       // The account, and a sign-in card, stand on the grouped grey; a plain or split screen is the page itself.
       var grey = inside || (S.screen !== 'bye' && ['card', 'phone', 'steps'].indexOf(A.layout) !== -1);
-      var screen = el('div', 'ios-screen ac-screen' + (grey ? ' ios-grouped' : ''));
+      var screen = kit.screen({ grouped: grey, className: 'ac-screen' });
       screen.setAttribute('data-layout', A.layout);
       screen.setAttribute('data-method', A.method);
       screen.setAttribute('data-screen', S.screen);
-      var page = el('div', 'ios-scroll ios-scroll--bare' + (inside ? '' : ' ios-scroll--notabs'));
-      page.setAttribute('data-scroll', 'ac-' + S.screen);
+      // The account's header: none on iOS's tab bar (each section's heading is its large title); Material's top app
+      // bar with the app's name; the bar that holds the drawer's menu key or stands over the tabs.
+      var bar =
+        inside && (md || shell.nav === 'drawer' || shell.nav === 'top-tabs')
+          ? kit.header(T.app, { size: shell.header === 'large' ? 'inline' : shell.header })
+          : null;
+      var page = kit.body(null, {
+        k: 'ac-' + S.screen,
+        bare: !bar,
+        notabs: !inside,
+        onRefresh: inside && S.section === 1 ? synced : null
+      });
+      if (!md && !bar) page.classList.add('ios-scroll--bare');
+      if (!md && !inside) page.classList.add('ios-scroll--notabs');
       var rootBox = el('div', 'ac-root ac-stack');
       if (inside) {
         rootBox.appendChild(section());
         if (S.section === 0) {
-          var leave = button('ios-btn ios-btn--tinted', T.top.signout, 'signout');
+          var leave = button(CL.btn + ' ' + CL.tonal, T.top.signout, 'signout');
           leave.addEventListener('click', function () {
             goScreen(leave, 'signin', 'f-si-id');
           });
@@ -2456,27 +2591,33 @@
         rootBox.appendChild(card);
       }
       page.appendChild(rootBox);
+      if (bar) screen.appendChild(bar);
       screen.appendChild(page);
+      // The shell's navigation: iOS's floating tab bar, Material's navigation bar, a drawer, or tabs under the header.
       if (inside) {
-        var tabs = el('nav', 'ios-tabbar');
-        tabs.setAttribute('aria-label', T.top.menu);
-        T.sections.forEach(function (label, i) {
-          var b = button('ios-tab', null, 'sec-' + i);
-          b.appendChild(ctx.icon(SECTION_ICONS[i]));
-          b.appendChild(el('span', null, label));
-          if (i === S.section) b.setAttribute('aria-current', 'page');
-          b.addEventListener('click', function () {
-            go(b, { section: i }, 'heading');
-          });
-          tabs.appendChild(b);
+        var nav = kit.nav(
+          T.sections.map(function (label, i) {
+            return { label: label, icon: ctx.icon(SECTION_ICONS[i]), k: 'sec-' + i };
+          }),
+          S.section,
+          function (i) {
+            go(null, { section: i }, 'heading');
+          },
+          { label: T.top.menu, title: T.app }
+        );
+        // iOS's tab bar keeps this example's look: the icons stand alone in the key.
+        Array.prototype.forEach.call(nav.querySelectorAll('.ios-tab > .app-tab-icon'), function (ic) {
+          while (ic.firstChild) ic.parentNode.insertBefore(ic.firstChild, ic);
+          ic.parentNode.removeChild(ic);
         });
-        screen.appendChild(tabs);
+        screen.appendChild(nav);
       }
       if (dialog) {
         page.setAttribute('inert', '');
-        var tabbar = screen.querySelector('.ios-tabbar');
-        if (tabbar) tabbar.setAttribute('inert', '');
-        var dim = el('div', 'ios-dim');
+        Array.prototype.forEach.call(screen.querySelectorAll('.app-nav, .app-header'), function (n) {
+          n.setAttribute('inert', '');
+        });
+        var dim = el('div', CL.scrim);
         dim.setAttribute('aria-hidden', 'true');
         if (!fx.dialog) dim.classList.add('dv-still');
         dim.addEventListener('click', function () {
@@ -2487,7 +2628,7 @@
       }
       var t = toastNode();
       if (t) screen.appendChild(t);
-      return ctx.phone({ screen: screen, label: T.app });
+      return kit.frame({ screen: screen, label: T.app });
     }
 
     var out = mobile ? phoneScreen() : webPage();

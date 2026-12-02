@@ -2,7 +2,9 @@
 // The account example in an iPhone (add-ons batch 3, picker/scenes/account.js, H.scenes['account-mobile']): the same
 // screens as on the web, built by the same builders inside the phone kit: sign in, sign up, forgot the password,
 // the six-box code (paste included), the profile, the plan and invoices (a list), and deleting the account in a
-// sheet that holds the focus; the tab bar moves between the account's sections.
+// sheet that holds the focus; the tab bar moves between the account's sections. It follows the identity's app shell
+// (add-ons batch 6, part C): a Material 3 app on Android, the identity's own look in the unified shell, an invoice's
+// swipe actions and the plan's pull to refresh.
 'use strict';
 const { test, expect } = require('./stage-test.js');
 const path = require('path');
@@ -56,6 +58,14 @@ const focused = (page) =>
     const a = document.getElementById('preview').shadowRoot.activeElement;
     return a ? a.getAttribute('data-k') : null;
   });
+// The identity's app shell (add-ons batch 6): a preset of «شكل تطبيق الجوال» (its templates load on demand).
+async function useShell(page, shell) {
+  const ok = await page.evaluate(async (s) => {
+    await window.Hawiya.library.load('mobile-shell');
+    return window.Hawiya.state.change((c) => (c.selections['mobile-shell'] = { template: s }), ['mobile-shell']);
+  }, shell);
+  expect(ok).toBe(true);
+}
 async function signIn(page) {
   await k(page, 'f-si-id').fill('sara@example.com');
   await k(page, 'f-si-pass').fill('Hawiya-2026');
@@ -165,9 +175,15 @@ test('plan and invoices in the phone: a list with the riyal sign; the plan sheet
   await signIn(page);
   await k(page, 'sec-1').click();
   await expect(scene(page, '[data-renews]')).toContainText('2026');
-  const rows = scene(page, '.ac-table tbody tr');
+  const rows = scene(page, '.ac-invoices > li');
   await expect(rows).toHaveCount(4);
-  expect(await rows.first().evaluate((r) => getComputedStyle(r).display)).toBe('grid');
+  await expect(scene(page, '.ac-invoices')).toHaveAttribute('aria-labelledby', 'ac-inv-title');
+  expect(
+    await rows
+      .first()
+      .locator('.ac-inv')
+      .evaluate((r) => getComputedStyle(r).display)
+  ).toBe('grid');
   await expect(rows.first().locator('svg.hw-riyal')).toHaveCount(1);
   await k(page, 'plan-change').click();
   const sheet = scene(page, '.ios-sheet[data-dialog="plan"]');
@@ -216,34 +232,128 @@ test('deleting the account in the phone: the word, the disabled key, Esc, then t
   expect(errors).toEqual([]);
 });
 
-test('every layout fits inside the phone in both languages', async ({ page }) => {
+for (const shell of [null, 'shell-android', 'shell-unified'])
+  test(`every layout fits inside the phone in both languages${shell ? ': ' + shell : ''}`, async ({ page }) => {
+    const errors = watchErrors(page);
+    await open(page);
+    if (shell) await useShell(page, shell);
+    await page.evaluate(() => window.Hawiya.library.load('account'));
+    for (const t of ['account-card', 'account-split', 'account-plain', 'account-phone', 'account-steps']) {
+      await page.evaluate(
+        (a) =>
+          window.Hawiya.state.change((c) => {
+            c.selections.account = { template: a };
+          }),
+        t
+      );
+      for (const lang of ['ar', 'en']) {
+        await page.locator(`[data-preview-lang="${lang}"]`).click();
+        await expect(scene(page, '.ac-screen')).toHaveAttribute('data-layout', t.slice(8));
+        const worst = await page.evaluate(() => {
+          const r = document.getElementById('preview').shadowRoot;
+          const box = r.querySelector('.app-screen').getBoundingClientRect();
+          let w = 0;
+          r.querySelectorAll('.app-screen *').forEach((n) => {
+            const b = n.getBoundingClientRect();
+            if (b.width === 0) return;
+            w = Math.max(w, box.left - b.left, b.right - box.right);
+          });
+          return Math.round(w);
+        });
+        expect([t, lang, worst]).toEqual([t, lang, 0]);
+      }
+    }
+    expect(errors).toEqual([]);
+  });
+
+// Add-ons batch 6, part C: the example follows the identity's app shell («شكل تطبيق الجوال»).
+test('on Android: a Material 3 account, its top app bar, navigation bar, bottom sheets, snackbars', async ({
+  page
+}) => {
   const errors = watchErrors(page);
   await open(page);
-  await page.evaluate(() => window.Hawiya.library.load('account'));
-  for (const t of ['account-card', 'account-split', 'account-plain', 'account-phone', 'account-steps']) {
-    await page.evaluate(
-      (a) =>
-        window.Hawiya.state.change((c) => {
-          c.selections.account = { template: a };
-        }),
-      t
-    );
-    for (const lang of ['ar', 'en']) {
-      await page.locator(`[data-preview-lang="${lang}"]`).click();
-      await expect(scene(page, '.ac-screen')).toHaveAttribute('data-layout', t.slice(8));
-      const worst = await page.evaluate(() => {
-        const r = document.getElementById('preview').shadowRoot;
-        const box = r.querySelector('.ios-screen').getBoundingClientRect();
-        let w = 0;
-        r.querySelectorAll('.ios-screen *').forEach((n) => {
-          const b = n.getBoundingClientRect();
-          if (b.width === 0) return;
-          w = Math.max(w, box.left - b.left, b.right - box.right);
-        });
-        return Math.round(w);
-      });
-      expect([t, lang, worst]).toEqual([t, lang, 0]);
-    }
-  }
+  await useShell(page, 'shell-android');
+  await expect(scene(page, '.dv-phone.dv-droid .md-screen.ac-screen')).toHaveCount(1);
+  await expect(scene(page, '.ios-screen, .ios-tabbar, .ios-sheet')).toHaveCount(0);
+  // The sign-in screens have no bar; the account has Material's top app bar and navigation bar.
+  await expect(scene(page, '.md-topbar')).toHaveCount(0);
+  await signIn(page);
+  await expect(scene(page, '.md-topbar h1')).toHaveText(AR.app);
+  await expect(scene(page, '.md-navbar .md-nav-item')).toHaveText(AR.sections);
+  await expect(k(page, 'sec-0')).toHaveAttribute('aria-current', 'page');
+  await k(page, 'sec-1').click();
+  await expect(k(page, 'heading')).toHaveText(AR.billing.title);
+  // The plan's sheet: a half bottom sheet with its handle, the page and the bar behind it inert.
+  await k(page, 'plan-change').click();
+  const sheet = scene(page, '.md-sheet[data-dialog="plan"]');
+  await expect(sheet).toHaveAttribute('role', 'dialog');
+  await expect(sheet).toHaveAttribute('data-kind', 'half');
+  await expect(sheet.locator('.md-handle')).toHaveCount(1);
+  await expect(scene(page, '.md-scroll')).toHaveAttribute('inert', '');
+  await expect(scene(page, '.md-navbar')).toHaveAttribute('inert', '');
+  expect(await focused(page)).toBe('plan-opt-1');
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+  expect(await focused(page)).toBe('plan-change');
+  // A download says so in a snackbar.
+  await k(page, 'dl-0').click();
+  await expect(scene(page, '.md-snackbar')).toContainText(AR.billing.downloading.replace('{no}', 'INV-2026-0112'));
+  expect(errors).toEqual([]);
+});
+
+test('the unified look: the identity’s own shapes in the iPhone, a centered header, card sheets', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await useShell(page, 'shell-unified');
+  await expect(scene(page, '.dv-phone:not(.dv-droid) .md-screen.un-screen')).toHaveCount(1);
+  await signIn(page);
+  await expect(scene(page, '.md-topbar[data-size="center"] h1')).toHaveText(AR.app);
+  await k(page, 'sec-2').click();
+  await k(page, 'del-open').click();
+  await expect(scene(page, '.md-sheet[data-dialog="delete"]')).toHaveAttribute('data-kind', 'card');
+  expect(errors).toEqual([]);
+});
+
+test('swipe and refresh follow the app shell: an invoice’s actions by swipe or «⋯»; a pull or its key syncs the plan', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await signIn(page);
+  await expect(k(page, 'ac-account-refresh')).toHaveCount(0);
+  await k(page, 'sec-1').click();
+  // «⋯» on an invoice: download it, email it.
+  await k(page, 'inv-0-more').click();
+  await expect(k(page, 'inv-0-more')).toHaveAttribute('aria-expanded', 'true');
+  expect(await focused(page)).toBe('inv-0-act-0');
+  await expect(k(page, 'inv-0-act-0')).toHaveText(AR.billing.download);
+  await expect(k(page, 'inv-0-act-1')).toHaveText(AR.billing.swipe);
+  await k(page, 'inv-0-act-1').click();
+  await expect(scene(page, '.hw-toast')).toContainText(AR.billing.emailed.replace('{no}', 'INV-2026-0112'));
+  expect(await focused(page)).toBe('inv-0-more');
+  await expect(k(page, 'inv-0-more')).toHaveAttribute('aria-expanded', 'false');
+  // A swipe toward the start shows them too.
+  const row = scene(page, '.ac-inv[data-invoice="INV-2026-0085"]');
+  await row.evaluate((n) => n.scrollIntoView({ block: 'center' }));
+  const b = await row.boundingBox();
+  const y = b.y + b.height / 2;
+  await page.mouse.move(b.x + 40, y);
+  await page.mouse.down();
+  for (let i = 1; i <= 8; i++) await page.mouse.move(b.x + 40 + i * 25, y);
+  await page.mouse.up();
+  await expect(k(page, 'inv-2-more')).toHaveAttribute('aria-expanded', 'true');
+  await k(page, 'inv-2-act-0').click();
+  await expect(scene(page, '.hw-toast')).toContainText(AR.billing.downloading.replace('{no}', 'INV-2026-0085'));
+  // Pulling the plan down (or its «Refresh» key) brings it up to date.
+  await k(page, 'ac-account-refresh').focus();
+  await page.keyboard.press('Enter');
+  await expect(scene(page, '[data-scroll="ac-account"]')).toHaveAttribute('data-pull', 'busy');
+  await expect(scene(page, '.hw-toast')).toContainText(AR.billing.synced);
+  await expect(scene(page, '[data-scroll="ac-account"]')).toHaveAttribute('data-pull', 'idle');
+  // «بسيط»: no swipe and no refresh; the download key stays.
+  await useShell(page, 'shell-simple');
+  await expect(k(page, 'inv-0-more')).toHaveCount(0);
+  await expect(k(page, 'ac-account-refresh')).toHaveCount(0);
+  await expect(k(page, 'dl-0')).toBeVisible();
   expect(errors).toEqual([]);
 });
