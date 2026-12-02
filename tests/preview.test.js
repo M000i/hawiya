@@ -1223,6 +1223,11 @@ const PARTC_PROBE = `(function () {
       var sheet = a.sheet([ctx.el('p', null, 'In')], { title: 'S', k: 'sh', closeK: 'sh-cancel', closeLabel: 'Cancel' });
       var toast = a.toast('Saved', { icon: ctx.el('span', 'my-icon') });
       var round = a.round('Bell', 'bell', null, { k: 'bell' });
+      var mainRow = ctx.el('button', 'my-row', 'Row');
+      mainRow.setAttribute('data-k', 'r');
+      var swiped = a.swipeRow(mainRow, { title: 'Row', actions: [{ label: 'X', tone: 'danger' }] });
+      var bare = a.swipeRow(ctx.el('div', 'my-row'), { k: 'b' });
+      var trailed = a.sheet([], { title: 'T', k: 'tr', trail: [ctx.el('i', 'my-trail')] });
       var screen = a.screen({});
       screen.appendChild(header);
       var frame = a.frame({ screen: screen, label: 'P' });
@@ -1237,7 +1242,11 @@ const PARTC_PROBE = `(function () {
         trail: [].map.call(header.lastChild.children, function (n) { return n.getAttribute('data-k') || n.className; }),
         titleId: header.querySelector('h1').id,
         close: [!!sheet.querySelector('[data-k="sh-cancel"]'), (sheet.querySelector('[data-k="sh-cancel"]') || {}).getAttribute ? sheet.querySelector('[data-k="sh-cancel"]').getAttribute('aria-label') : null, !!sheet.querySelector('[data-k="sh-close"]')],
-        toastIcon: [!!toast.querySelector('.my-icon'), !!toast.querySelector('.app-icon')]
+        toastIcon: [!!toast.querySelector('.my-icon'), !!toast.querySelector('.app-icon')],
+        swipeRow: [swiped.className, !!swiped.querySelector('.app-row-main > .my-row'), !!swiped.querySelector('[data-k="r-more"]'),
+          !!swiped.querySelector('[data-k="r-act-0"][data-tone="danger"]'), (swiped.querySelector('[data-k="r-more"]') || { getAttribute: function () { return null; } }).getAttribute('aria-label')],
+        bareRow: [bare.className, bare.children.length],
+        sheetTrail: !!trailed.querySelector('.app-sheet [data-k="tr-close"]') && !!trailed.querySelector('.my-trail')
       };
       return frame;
     }
@@ -1281,6 +1290,10 @@ test('the app kit part C: classes by role, the round key, an empty list, a heade
     assert.equal(p.titleId, 'my-title');
     assert.deepEqual(p.close, [true, 'Cancel', false]);
     assert.deepEqual(p.toastIcon, [true, false]);
+    // A row the scene drew itself gets the swipe tray and its «⋯» key (swipe on); without actions it is a plain li.
+    assert.deepEqual(p.swipeRow, ['app-row', true, true, true, 'Actions for “Row”']);
+    assert.deepEqual(p.bareRow, ['', 1]);
+    assert.equal(p.sheetTrail, true);
     // Every role has a class on both platforms (but the chevron, which Material's rows do not have).
     const ios = p.cls;
     p = await probe(own('shell-android'));
@@ -1295,6 +1308,9 @@ test('the app kit part C: classes by role, the round key, an empty list, a heade
     assert.deepEqual(p.close, [true, 'Cancel', false]);
     // Material's snackbar has no icon.
     assert.deepEqual(p.toastIcon, [false, false]);
+    p = await probe(own('shell-simple'));
+    // Swipe off: the scene's row alone.
+    assert.deepEqual(p.swipeRow, ['', false, false, false, null]);
     p = await probe(own('shell-unified'));
     assert.equal(p.md, true);
     assert.deepEqual(p.ul.slice(0, 2), ['md-list app-list', 'cards']);

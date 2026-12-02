@@ -49,13 +49,15 @@
  *   app.alert(title, body, actions, { onClose, k })   actions [{ label, run, tone: cancel | danger | default, k }]: iOS's
  *                     alert or Material's dialog. → an .app-overlay node
  *   app.fab(label, icon, run, { extended, k })
+ *   app.swipeRow(main, { k, title, actions })   an li holding a row the scene drew itself, with app.list's swipe
+ *                     actions (the tray, the «⋯» key <k>-more, the drag) when the shell's swipe is on
  *   app.round(label, icon, run, { k })   a round key with an icon: iOS's glass key or Material's icon button
  *   app.ul({ style, label, className })   an empty list in the shell's list style, for rows a scene draws itself
  *   app.cls           the blocks' classes by role (scroll, large, list, cell, main, title, sub, value, lead, caption,
  *                     foot, chev, round, pill, btn, wide, tonal, text, danger, seg, search, scrim): .ios-* or .md-*
  *                     (chev is null on Material); app.md is true on Android and in the unified look
  *   (header also takes lead and trail: nodes beside its keys, backK and backIcon: the back key's data-k and icon, titleId;
- *   sheet takes closeK and closeLabel; toast takes icon: a node in place of the app icon on iOS. Part C: the phone
+ *   sheet takes closeK, closeLabel and trail (nodes in its head); toast takes icon: a node in place of the app icon on iOS. Part C: the phone
  *   examples.)
  *   app.haptic(kind, k)   kind: selection | success | impact | warning. none: nothing; light: selection and success;
  *                     rich: every kind. It shows a small pulse on the control (data-k k) so the choice can be seen on a
@@ -1311,6 +1313,9 @@
       (o.actions || []).forEach(function (a, i) {
         head.appendChild(round(a.label, iconOf(a.icon), a.k || sk + '-act-' + i, a.run));
       });
+      [].concat(o.trail || []).forEach(function (n) {
+        if (n) head.appendChild(n);
+      });
       if (md) head.appendChild(closeKey);
       box.appendChild(head);
       var body = el('div', md ? 'md-sheet-body' : 'ios-sheet-body');
@@ -1522,7 +1527,35 @@
         li.appendChild(main);
         return li;
       }
-      // Swipe actions: the row slides toward the start and shows its actions at the end; «⋯» does the same.
+      return swipeRow(li, main, rk, r.title, acts);
+    }
+
+    // A row the scene drew itself (main: its key or box, with its data-k), with swipe actions when the shell's swipe
+    // is on: the same tray, «⋯» key and drag as app.list's rows (the keys <k>-more and <k>-act-N). → the li
+    app.swipeRow = function (main, o) {
+      o = o || {};
+      var li = el('li');
+      var acts = o.actions && o.actions.length && shell.swipe === 'on' ? o.actions : null;
+      if (!acts) {
+        li.appendChild(main);
+        return li;
+      }
+      // The click that ends a drag is not a tap on the row.
+      main.addEventListener(
+        'click',
+        function (e) {
+          if (Date.now() - dragAt < 350) {
+            e.stopImmediatePropagation();
+            e.preventDefault();
+          }
+        },
+        true
+      );
+      return swipeRow(li, main, o.k || main.getAttribute('data-k') || 'row', o.title || '', acts);
+    };
+
+    // Swipe actions: the row slides toward the start and shows its actions at the end; «⋯» does the same.
+    function swipeRow(li, main, rk, title, acts) {
       var open = st.appSwipe === rk;
       li.className = 'app-row';
       li.setAttribute('data-open', String(open));
@@ -1546,7 +1579,7 @@
       var front = el('div', 'app-row-main');
       front.appendChild(main);
       var more = button('app-row-more', null, rk + '-more');
-      more.setAttribute('aria-label', fill(T.more, { name: r.title }));
+      more.setAttribute('aria-label', fill(T.more, { name: title }));
       more.setAttribute('aria-expanded', String(open));
       more.appendChild(glyph('more'));
       more.addEventListener('click', function () {

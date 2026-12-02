@@ -57,6 +57,14 @@ async function open(page, width = 1440, height = 900) {
   await page.locator('[data-preview-scene="wallet"]').click();
   await page.locator('[data-preview-lang="ar"]').click();
 }
+// The identity's app shell (add-ons batch 6): a preset of «شكل تطبيق الجوال» (its templates load on demand).
+async function useShell(page, shell) {
+  const ok = await page.evaluate(async (s) => {
+    await window.Hawiya.library.load('mobile-shell');
+    return window.Hawiya.state.change((c) => (c.selections['mobile-shell'] = { template: s }), ['mobile-shell']);
+  }, shell);
+  expect(ok).toBe(true);
+}
 const k = (page, key) => page.locator(`#preview [data-k="${key}"]`);
 const scene = (page, css) => page.locator(`#preview .scene ${css}`);
 // The page on screen (for half a second after a push or a pop, the page that leaves is still drawn under it).
@@ -615,90 +623,92 @@ test('what the user did survives a new identity and a language switch; English r
   expect(errors).toEqual([]);
 });
 
-test('at phone width the open states fit, in both languages', async ({ page }) => {
-  test.setTimeout(120000);
-  const errors = watchErrors(page);
-  await open(page, 375, 800);
-  const seen = [];
-  const at = async (lang, name) => seen.push([lang, name, await fits(page)]);
-  for (const lang of ['ar', 'en']) {
-    await page.locator(`[data-preview-lang="${lang}"]`).click();
-    await page.evaluate(() => window.Hawiya.preview.reset('wallet'));
-    await at(lang, 'home');
-    await k(page, 'card-face').click();
-    await k(page, 'card-num').click();
-    await at(lang, 'card back');
-    await k(page, 'card-turn').click();
-    await k(page, 'act-send').click();
-    await at(lang, 'contacts');
-    await k(page, 'contact-3').click();
-    for (const d of '1234567') await k(page, `key-${d}`).click();
-    await at(lang, 'amount, too much');
-    for (let i = 0; i < 6; i++) await k(page, 'key-del').click();
-    await k(page, 'quick-2').click();
-    await k(page, 'amount-next').click();
-    await k(page, 'note').fill('Dinner at the corner place, with the whole team');
-    await at(lang, 'note');
-    await k(page, 'note-next').click();
-    await at(lang, 'review');
-    await k(page, 'confirm').click();
-    await expect(scene(page, '.wl-auth')).toBeVisible();
-    await at(lang, 'face scan');
-    await k(page, 'receipt').click();
-    await at(lang, 'receipt');
-    await k(page, 'receipt-share').click();
-    await at(lang, 'share');
-    await k(page, 'share-cancel').click();
-    await page.keyboard.press('Escape');
-    await at(lang, 'sent');
-    await k(page, 'finish').click();
-    await k(page, 'act-request').click();
-    await k(page, 'rq-send').click();
-    await at(lang, 'request');
-    await page.keyboard.press('Escape');
-    await k(page, 'act-topup').click();
-    await at(lang, 'top up');
-    await page.keyboard.press('Escape');
-    await k(page, 'act-bills').click();
-    await at(lang, 'bills');
-    await page.keyboard.press('Escape');
-    await k(page, 'bell').click();
-    await at(lang, 'notifications');
-    await k(page, 'back').click();
-    await k(page, 'tab-1').click();
-    await k(page, 'sw-freeze').click();
-    await at(lang, 'cards, frozen');
-    await k(page, 'pin').click();
-    await at(lang, 'pin alert');
-    await k(page, 'pin-cancel').click();
-    await k(page, 'wallet').click();
-    await at(lang, 'phone wallet');
-    await page.keyboard.press('Escape');
-    await k(page, 'pick-1').click();
-    await at(lang, 'credit card');
-    await k(page, 'tab-2').click();
-    await at(lang, 'activity');
-    await k(page, 'tx-7').click();
-    await at(lang, 'details');
-    await k(page, 'split').click();
-    await k(page, 'split-0').click();
-    await at(lang, 'split');
-    await page.keyboard.press('Escape');
-    await k(page, 'report').click();
-    await k(page, 'report-send').click();
-    await at(lang, 'report');
-    await page.keyboard.press('Escape');
-    await k(page, 'back').click();
-    await k(page, 'tab-3').click();
-    await at(lang, 'profile');
-    await k(page, 'sign-out').click();
-    await at(lang, 'sign-out alert');
-    await k(page, 'out-confirm').click();
-    await at(lang, 'signed out');
-  }
-  expect(seen.filter((s) => s[2].outside > 0 || s[2].sideways > 1)).toEqual([]);
-  expect(errors).toEqual([]);
-});
+for (const shell of [null, 'shell-android', 'shell-unified'])
+  test(`at phone width the open states fit, in both languages${shell ? ': ' + shell : ''}`, async ({ page }) => {
+    test.setTimeout(120000);
+    const errors = watchErrors(page);
+    await open(page, 375, 800);
+    if (shell) await useShell(page, shell);
+    const seen = [];
+    const at = async (lang, name) => seen.push([lang, name, await fits(page)]);
+    for (const lang of ['ar', 'en']) {
+      await page.locator(`[data-preview-lang="${lang}"]`).click();
+      await page.evaluate(() => window.Hawiya.preview.reset('wallet'));
+      await at(lang, 'home');
+      await k(page, 'card-face').click();
+      await k(page, 'card-num').click();
+      await at(lang, 'card back');
+      await k(page, 'card-turn').click();
+      await k(page, 'act-send').click();
+      await at(lang, 'contacts');
+      await k(page, 'contact-3').click();
+      for (const d of '1234567') await k(page, `key-${d}`).click();
+      await at(lang, 'amount, too much');
+      for (let i = 0; i < 6; i++) await k(page, 'key-del').click();
+      await k(page, 'quick-2').click();
+      await k(page, 'amount-next').click();
+      await k(page, 'note').fill('Dinner at the corner place, with the whole team');
+      await at(lang, 'note');
+      await k(page, 'note-next').click();
+      await at(lang, 'review');
+      await k(page, 'confirm').click();
+      await expect(scene(page, '.wl-auth')).toBeVisible();
+      await at(lang, 'face scan');
+      await k(page, 'receipt').click();
+      await at(lang, 'receipt');
+      await k(page, 'receipt-share').click();
+      await at(lang, 'share');
+      await k(page, 'share-cancel').click();
+      await page.keyboard.press('Escape');
+      await at(lang, 'sent');
+      await k(page, 'finish').click();
+      await k(page, 'act-request').click();
+      await k(page, 'rq-send').click();
+      await at(lang, 'request');
+      await page.keyboard.press('Escape');
+      await k(page, 'act-topup').click();
+      await at(lang, 'top up');
+      await page.keyboard.press('Escape');
+      await k(page, 'act-bills').click();
+      await at(lang, 'bills');
+      await page.keyboard.press('Escape');
+      await k(page, 'bell').click();
+      await at(lang, 'notifications');
+      await k(page, 'back').click();
+      await k(page, 'tab-1').click();
+      await k(page, 'sw-freeze').click();
+      await at(lang, 'cards, frozen');
+      await k(page, 'pin').click();
+      await at(lang, 'pin alert');
+      await k(page, 'pin-cancel').click();
+      await k(page, 'wallet').click();
+      await at(lang, 'phone wallet');
+      await page.keyboard.press('Escape');
+      await k(page, 'pick-1').click();
+      await at(lang, 'credit card');
+      await k(page, 'tab-2').click();
+      await at(lang, 'activity');
+      await k(page, 'tx-7').click();
+      await at(lang, 'details');
+      await k(page, 'split').click();
+      await k(page, 'split-0').click();
+      await at(lang, 'split');
+      await page.keyboard.press('Escape');
+      await k(page, 'report').click();
+      await k(page, 'report-send').click();
+      await at(lang, 'report');
+      await page.keyboard.press('Escape');
+      await k(page, 'back').click();
+      await k(page, 'tab-3').click();
+      await at(lang, 'profile');
+      await k(page, 'sign-out').click();
+      await at(lang, 'sign-out alert');
+      await k(page, 'out-confirm').click();
+      await at(lang, 'signed out');
+    }
+    expect(seen.filter((s) => s[2].outside > 0 || s[2].sideways > 1)).toEqual([]);
+    expect(errors).toEqual([]);
+  });
 
 test('amounts, dates and the phone number follow the identity’s locale', async ({ page }) => {
   const errors = watchErrors(page);
@@ -724,5 +734,112 @@ test('amounts, dates and the phone number follow the identity’s locale', async
   await expect(cur(page, '.hw-tel')).toHaveText('٠٥٥ ••• ٤٤١٧');
   await locale('locale-sa-modern');
   await expect(cur(page, '.hw-tel')).toHaveText('+966 55 ••• 4417');
+  expect(errors).toEqual([]);
+});
+
+// Add-ons batch 6, part C: the example follows the identity's app shell («شكل تطبيق الجوال»).
+test('on Android: a Material 3 wallet, its top app bar, navigation bar and floating «Send», bottom sheets, a dialog', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await useShell(page, 'shell-android');
+  await expect(scene(page, '.dv-phone.dv-droid .md-screen.wl-screen')).toHaveCount(1);
+  await expect(scene(page, '.ios-screen, .ios-tabbar, .ios-nav')).toHaveCount(0);
+  await expect(cur(page, '.md-topbar h1')).toHaveText(AR.hello[0].replace('{name}', AR.hello[1]));
+  await expect(scene(page, '.md-navbar [aria-current="page"]')).toHaveAttribute('data-k', 'tab-0');
+  // The floating key starts sending money, like Home's «Send».
+  await expect(k(page, 'fab-send')).toHaveClass(/md-fab/);
+  await k(page, 'fab-send').click();
+  await expect(cur(page, '.md-topbar h1')).toHaveText(AR.send.title);
+  await expect(k(page, 'back')).toHaveClass(/md-icon-btn/);
+  await expect(scene(page, '.md-navbar')).toHaveCount(0);
+  await k(page, 'back').click();
+  // Sheets are Material's bottom sheets (a handle, their own scrim); the share sheet is a list.
+  await k(page, 'act-topup').click();
+  const sheet = scene(page, '.md-sheet');
+  await expect(sheet).toHaveAttribute('role', 'dialog');
+  await expect(sheet.locator('.md-handle')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+  // The cards: Material's switches; the PIN asks in a Material dialog.
+  await k(page, 'tab-1').click();
+  await expect(scene(page, '[data-k="sw-online"].md-switch .md-switch-thumb')).toHaveCount(1);
+  await k(page, 'pin').click();
+  const dialog = scene(page, '.md-dialog');
+  await expect(dialog).toHaveAttribute('role', 'alertdialog');
+  await expect(dialog.locator('h2')).toHaveText(AR.cardsTab.pinAlert[0]);
+  await k(page, 'pin-cancel').click();
+  await expect(dialog).toHaveCount(0);
+  // A move's receipt and its share sheet, then a snackbar.
+  await k(page, 'tab-2').click();
+  await k(page, 'tx-4').click();
+  await k(page, 'tx-receipt').click();
+  await k(page, 'receipt-share').click();
+  await expect(scene(page, '.md-sheet .md-list [data-k="share-2"]')).toHaveText(AR.receipt.ways[2]);
+  await k(page, 'share-2').click();
+  await expect(scene(page, '.md-snackbar')).toContainText(AR.banner.shared[2]);
+  expect(errors).toEqual([]);
+});
+
+test('the unified look: the identity’s own shapes in the iPhone, a centered header, card lists, a card sheet', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await useShell(page, 'shell-unified');
+  await expect(scene(page, '.dv-phone:not(.dv-droid) .md-screen.un-screen')).toHaveCount(1);
+  await expect(cur(page, '.md-topbar[data-size="center"]')).toHaveCount(1);
+  await k(page, 'tab-2').click();
+  await expect(cur(page, '.wl-results .wl-list').first()).toHaveAttribute('data-style', 'cards');
+  await k(page, 'tab-0').click();
+  await k(page, 'act-bills').click();
+  await expect(scene(page, '.md-sheet')).toHaveAttribute('data-kind', 'card');
+  expect(errors).toEqual([]);
+});
+
+test('swipe and refresh follow the app shell: a move’s actions by swipe or «⋯»; a pull or its key syncs', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await k(page, 'tab-2').click();
+  // «⋯» on a spending move shows its actions: split and report (no receipt: not a transfer).
+  await k(page, 'row-7-more').click();
+  await expect(k(page, 'row-7-more')).toHaveAttribute('aria-expanded', 'true');
+  expect(await focused(page)).toBe('row-7-act-0');
+  await expect(k(page, 'row-7-act-0')).toHaveText(AR.tx.swipe[1]);
+  await expect(k(page, 'row-7-act-1')).toHaveText(AR.tx.swipe[2]);
+  await k(page, 'row-7-act-1').click();
+  await expect(scene(page, '.ios-sheet')).toBeVisible();
+  expect(await focused(page)).toBe('reason-0');
+  await page.keyboard.press('Escape');
+  await expect(scene(page, '.ios-sheet')).toHaveCount(0);
+  // A swipe toward the start of a transfer shows its receipt first; Esc hides the actions.
+  await cur(page, '[data-scroll="activity"]').evaluate((n) => (n.scrollTop = 0));
+  const row = cur(page, '[data-k="tx-4"]');
+  const b = await row.boundingBox();
+  const y = b.y + b.height / 2;
+  await page.mouse.move(b.x + b.width / 2, y);
+  await page.mouse.down();
+  for (let i = 1; i <= 8; i++) await page.mouse.move(b.x + b.width / 2 + i * 25, y);
+  await page.mouse.up();
+  await expect(k(page, 'row-4-more')).toHaveAttribute('aria-expanded', 'true');
+  await expect(k(page, 'row-4-act-0')).toHaveText(AR.tx.swipe[0]);
+  await k(page, 'row-4-act-0').focus();
+  await page.keyboard.press('Escape');
+  await expect(k(page, 'row-4-more')).toHaveAttribute('aria-expanded', 'false');
+  // Pulling the moves down (or the «Refresh» key) syncs them.
+  await k(page, 'activity-refresh').focus();
+  await page.keyboard.press('Enter');
+  await expect(cur(page, '[data-scroll="activity"]')).toHaveAttribute('data-pull', 'busy');
+  await expect(banner(page)).toContainText(AR.banner.synced);
+  await expect(cur(page, '[data-scroll="activity"]')).toHaveAttribute('data-pull', 'idle');
+  // «بسيط»: no swipe and no refresh; the rows open their details as before.
+  await useShell(page, 'shell-simple');
+  await expect(k(page, 'row-7-more')).toHaveCount(0);
+  await expect(k(page, 'activity-refresh')).toHaveCount(0);
+  await k(page, 'tx-7').click();
+  await expect(cur(page, '.ios-nav-title')).toHaveText(AR.tx.title);
   expect(errors).toEqual([]);
 });

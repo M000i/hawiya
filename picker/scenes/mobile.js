@@ -2314,7 +2314,8 @@
       var box = alertBox();
       if (box) screen.appendChild(box);
     }
-    if (S.banner) screen.appendChild(bannerNode());
+    // Material's snackbar waits while a sheet or a dialog covers the screen (iOS's banner shows over them).
+    if (S.banner && !(md && (S.sheet || S.alert))) screen.appendChild(bannerNode());
 
     // Esc closes the top overlay (the alert, the sheet, a row's actions); the engine keeps it otherwise. The kit's
     // sheets and dialogs close themselves.
