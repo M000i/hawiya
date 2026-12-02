@@ -649,7 +649,9 @@ test('add-ons: the elements list ends with the add-ons, and each has a published
     'site-extras',
     'hero',
     'sections',
-    'commerce'
+    'commerce',
+    'mobile-shell',
+    'app-icon'
   ]);
   assert.deepEqual(resolve.DEFAULTS, {
     status: 'status-classic',
@@ -666,7 +668,9 @@ test('add-ons: the elements list ends with the add-ons, and each has a published
     'site-extras': 'extras-simple',
     hero: 'hero-split',
     sections: 'sections-simple',
-    commerce: 'commerce-classic'
+    commerce: 'commerce-classic',
+    'mobile-shell': 'shell-ios',
+    'app-icon': 'icon-gradient'
   });
   for (const [e, id] of Object.entries(resolve.DEFAULTS)) {
     assert.ok(E.includes(e), e);
@@ -932,8 +936,8 @@ test('locale: each template gives its five parts, and each part can be adjusted 
     assert.deepEqual(partsOf(id), parts, tpl);
     assert.equal(validate.check('identity', id).valid, true, tpl);
     // The three new parts sit after the calendar, in the identity schema's order (then the account screens, the
-    // charts and the website parts).
-    assert.deepEqual(Object.keys(id.extensions).slice(-9), [
+    // charts, the website parts and the mobile app).
+    assert.deepEqual(Object.keys(id.extensions).slice(-10), [
       'numerals',
       'calendar',
       'currency',
@@ -942,6 +946,7 @@ test('locale: each template gives its five parts, and each part can be adjusted 
       'account',
       'chart',
       'site',
+      'app',
       'rtl'
     ]);
   }
@@ -1038,7 +1043,7 @@ test('account: each template gives its four parts, in extensions.account, after 
     assert.deepEqual(accountOf(id), parts, tpl);
     assert.deepEqual(Object.keys(accountOf(id)), ['layout', 'method', 'providers', 'signup'], tpl);
     assert.equal(validate.check('identity', id).valid, true, tpl);
-    assert.deepEqual(Object.keys(id.extensions).slice(-4), ['account', 'chart', 'site', 'rtl'], tpl);
+    assert.deepEqual(Object.keys(id.extensions).slice(-5), ['account', 'chart', 'site', 'app', 'rtl'], tpl);
     assert.deepEqual(id.selections.account, { template: tpl });
   }
 });
@@ -1363,8 +1368,9 @@ test('header: each template gives its two behavior parts in extensions.site.head
     assert.equal(validate.check('identity', id).valid, true, tpl);
     assert.deepEqual(id.extensions.site.header, { sticky, mobileMenu }, tpl);
     assert.equal(id.extensions.components.header, tpl);
-    // The website parts sit after the charts, before the right-to-left notes (the identity schema's order).
-    assert.deepEqual(Object.keys(id.extensions).slice(-3), ['chart', 'site', 'rtl'], tpl);
+    // The website parts sit after the charts, before the mobile app and the right-to-left notes (the identity
+    // schema's order).
+    assert.deepEqual(Object.keys(id.extensions).slice(-4), ['chart', 'site', 'app', 'rtl'], tpl);
     assert.deepEqual(Object.keys(id.extensions.site), ['header', 'extras', 'hero', 'sections', 'commerce'], tpl);
   }
   const c = fromIdentity('calm-corporate');
@@ -1713,4 +1719,117 @@ test('websites part C: choices without the store and payment take its default, f
   const before = bundle.build(old).files;
   for (const f of ['tokens.css', 'theme.css', 'style-guide.html']) assert.equal(now[f], before[f], f);
   assert.doesNotMatch(now['DESIGN.md'], /Store and payment|hw-invoice|ZATCA/);
+});
+
+/* ---------- mobile apps (add-ons batch 6): the app shell and the app icon ---------- */
+
+test('mobile apps: each app shell template gives its nine parts in extensions.app.shell, each can be adjusted', () => {
+  const expected = {
+    'shell-ios': ['ios', 'tabbar', 'large', 'half', 'inset', 'on', 'on', 'light', '44'],
+    'shell-android': ['android', 'tabbar-fab', 'inline', 'half', 'plain', 'on', 'on', 'rich', '48'],
+    'shell-unified': ['unified', 'tabbar', 'centered', 'card', 'cards', 'on', 'on', 'light', '48'],
+    'shell-simple': ['ios', 'tabbar', 'inline', 'full', 'plain', 'off', 'off', 'none', '44']
+  };
+  assert.deepEqual(
+    DATA.templates['mobile-shell'].map((t) => t.id),
+    Object.keys(expected)
+  );
+  for (const [tpl, parts] of Object.entries(expected)) {
+    const c = fromIdentity('calm-corporate');
+    c.selections['mobile-shell'] = { template: tpl };
+    const id = resolve.resolve(c, FROZEN);
+    assert.equal(validate.check('identity', id).valid, true, tpl);
+    assert.deepEqual(Object.keys(id.extensions.app.shell), resolve.SHELL_PARTS, tpl);
+    assert.deepEqual(Object.values(id.extensions.app.shell), parts, tpl);
+    // After the website parts, before the right-to-left notes; the shell before the icon.
+    assert.deepEqual(Object.keys(id.extensions).slice(-3), ['site', 'app', 'rtl'], tpl);
+    assert.deepEqual(Object.keys(id.extensions.app), ['shell', 'icon'], tpl);
+  }
+  for (const part of resolve.SHELL_PARTS)
+    for (const v of resolve.SHELL[part]) {
+      const c = fromIdentity('calm-corporate');
+      c.selections['mobile-shell'] = { template: 'shell-ios', overrides: { [part]: v } };
+      const id = resolve.resolve(c, FROZEN);
+      assert.equal(id.extensions.app.shell[part], v, `${part} ${v}`);
+      assert.equal(validate.check('identity', id).valid, true, `${part} ${v}`);
+    }
+  for (const [k, v] of [
+    ['platform', 'windows'],
+    ['nav', 'tabs'],
+    ['touch', 48],
+    ['touch', '40'],
+    ['haptics', 'strong'],
+    ['swipe', true]
+  ]) {
+    const bad = fromIdentity('calm-corporate');
+    bad.selections['mobile-shell'] = { template: 'shell-ios', overrides: { [k]: v } };
+    refused(() => resolve.resolve(bad, FROZEN), /mobile-shell/);
+  }
+  const broken = JSON.parse(JSON.stringify(DATA.templates['mobile-shell'][0]));
+  broken.tokens.shell.platform.$value = 'symbian';
+  assert.match(resolve.partsOf('mobile-shell', broken).problems.join(), /no platform \(tokens\.shell\.platform: ios/);
+});
+
+test('mobile apps: each app icon template gives its four parts in extensions.app.icon, each can be adjusted', () => {
+  const expected = {
+    'icon-gradient': ['gradient', 'logo', 'standard', 'check'],
+    'icon-flat': ['flat', 'brand-fill', 'standard', 'home'],
+    'icon-glyph': ['glyph-on-color', 'shapes', 'rich', 'bell'],
+    'icon-letter': ['letter', 'brand-fill', 'rich', 'check'],
+    'icon-outline': ['outline', 'logo', 'rich', 'clock']
+  };
+  assert.deepEqual(
+    DATA.templates['app-icon'].map((t) => t.id),
+    Object.keys(expected)
+  );
+  for (const [tpl, parts] of Object.entries(expected)) {
+    const c = fromIdentity('calm-corporate');
+    c.selections['app-icon'] = { template: tpl };
+    const id = resolve.resolve(c, FROZEN);
+    assert.equal(validate.check('identity', id).valid, true, tpl);
+    assert.deepEqual(Object.values(id.extensions.app.icon), parts, tpl);
+  }
+  for (const part of resolve.APP_ICON_PARTS)
+    for (const v of resolve.APP_ICON[part]) {
+      const c = fromIdentity('calm-corporate');
+      c.selections['app-icon'] = { template: 'icon-gradient', overrides: { [part]: v } };
+      assert.equal(resolve.resolve(c, FROZEN).extensions.app.icon[part], v, `${part} ${v}`);
+    }
+  for (const [k, v] of [
+    ['icon', 'photo'],
+    ['glyph', 'star'],
+    ['splash', 'video'],
+    ['notification', 'quiet']
+  ]) {
+    const bad = fromIdentity('calm-corporate');
+    bad.selections['app-icon'] = { template: 'icon-gradient', overrides: { [k]: v } };
+    refused(() => resolve.resolve(bad, FROZEN), /app-icon/);
+  }
+});
+
+test('mobile apps: choices without them take the defaults, filled automatically, and gain nothing in their files', () => {
+  const c = fromIdentity('calm-corporate');
+  delete c.selections['mobile-shell'];
+  delete c.selections['app-icon'];
+  const id = resolve.resolve(c, FROZEN);
+  assert.deepEqual(id.autoFilled, ['mobile-shell', 'app-icon']);
+  assert.deepEqual(id.selections['mobile-shell'], { template: 'shell-ios' });
+  assert.deepEqual(id.selections['app-icon'], { template: 'icon-gradient' });
+  assert.equal('app' in id.extensions, false);
+  const chosen = resolve.resolve(fromIdentity('calm-corporate'), FROZEN);
+  assert.equal(JSON.stringify(id.tokens), JSON.stringify(chosen.tokens));
+  const now = bundle.build(id).files;
+  const old = JSON.parse(JSON.stringify(id));
+  delete old.selections['mobile-shell'];
+  delete old.selections['app-icon'];
+  old.autoFilled = [];
+  const before = bundle.build(old).files;
+  for (const f of ['tokens.css', 'theme.css', 'style-guide.html']) assert.equal(now[f], before[f], f);
+  assert.doesNotMatch(now['DESIGN.md'], /Mobile shell|App icon/);
+  // Each on its own: an identity that chose only the icon carries only the icon.
+  const one = fromIdentity('calm-corporate');
+  delete one.selections['mobile-shell'];
+  const onlyIcon = resolve.resolve(one, FROZEN);
+  assert.deepEqual(Object.keys(onlyIcon.extensions.app), ['icon']);
+  assert.deepEqual(onlyIcon.autoFilled, ['mobile-shell']);
 });

@@ -110,10 +110,16 @@
  *                     where the window is now (0 on the review page)
  *   ctx.icons         the identity's icons (extensions.icons), for the brand glyphs (core/brands.js); ctx.glyph(meaning)
  *                     an icon of the identity's library without its container (for a key that frames it itself)
- *   ctx.phone(o), ctx.mac(o), ctx.macWindow(o), ctx.browser(o)
- *                     device frames (scenes/devices.js: an iPhone, a computer's desktop and window, a browser) for a
- *                     scene that says scene.device ('phone', 'mac' or 'browser'): it then gets their styles, and is
- *                     drawn again when the window's height changes (the full-screen key)
+ *   ctx.phone(o), ctx.android(o), ctx.mac(o), ctx.macWindow(o), ctx.browser(o)
+ *                     device frames (scenes/devices.js: an iPhone, an Android phone, a computer's desktop and window, a
+ *                     browser) for a scene that says scene.device ('phone', 'mac' or 'browser'): it then gets their
+ *                     styles, and is drawn again when the window's height changes (the full-screen key)
+ *   ctx.app           the app kit (add-ons batch 6, scenes/app-kit.js): a phone app's screens written once and drawn as
+ *                     iOS, Android (Material Design 3) or the identity's own look, as the identity's app shell says;
+ *                     ctx.app.shell and ctx.app.icon are the identity's app shell and app icon (its own, or for an
+ *                     identity made before the elements the ones their default templates give). Its styles come with
+ *                     the device frames'. ctx.ramps: the identity's three color ramps (tokens.color.ramps); ctx.brandColors: its
+ *                     light mode's colors (the app icon's, the same in both modes)
  *
  * The keyboard (so the choices under the stage stay a few Tab presses away): the example's keys and fields are out of
  * the page's Tab order until the user enters the example: a click in it, or Enter on the stage's window (which is a
@@ -678,6 +684,32 @@
     return { header: header, footer: footer, extras: extras, hero: hero, sections: sections, commerce: commerce };
   }
 
+  /* ---------- mobile apps (add-ons batch 6) ---------- */
+
+  // An app element's parts: the identity's own (extensions.app.shell / .icon), else the ones its template (or the
+  // default) gives, else the kit's defaults. → { ...parts, present }
+  function appPart(id, element, key) {
+    var own = id.extensions && id.extensions.app && id.extensions.app[key];
+    var out = own ? JSON.parse(JSON.stringify(own)) : null;
+    if (!out && H.resolve && H.resolve.partsOf) {
+      var read = H.resolve.partsOf(
+        element,
+        siteTemplate(id, element),
+        (id.selections && id.selections[element] && id.selections[element].overrides) || {}
+      );
+      if (!read.problems.length) out = read.parts;
+    }
+    if (!out && H.appKit)
+      out = JSON.parse(JSON.stringify(H.appKit[key === 'shell' ? 'SHELL_DEFAULT' : 'ICON_DEFAULT']));
+    out = out || {};
+    out.present = !!own;
+    return out;
+  }
+  /* The identity's app shell and app icon. → { shell: {...}, icon: {...} } */
+  function appOf(id) {
+    return { shell: appPart(id, 'mobile-shell', 'shell'), icon: appPart(id, 'app-icon', 'icon') };
+  }
+
   /* Scene sizes picked from the type scale around the base size (the names vary with the number of steps). */
   function sizes(id) {
     var ts = id.tokens.typeScale;
@@ -734,7 +766,7 @@
     var style = el('style');
     // A scene in a device (scene.device: phone, mac or browser) gets the frames' styles too (scenes/devices.js), and
     // so does a page that shows a device in itself (scene.kit: a phone in an app's landing page).
-    var kit = (scene.device || scene.kit) && H.devices ? H.devices.css : '';
+    var kit = (scene.device || scene.kit) && H.devices ? H.devices.css + (H.appKit ? '\n' + H.appKit.css : '') : '';
     style.textContent = [
       BASE,
       kit,
@@ -866,6 +898,8 @@
       // The identity's colors in the scene's mode and its contrast level (a band in the primary color takes them, and
       // a picture behind text is veiled as much as they need).
       colors: identity.tokens.color[M],
+      ramps: identity.tokens.color.ramps,
+      brandColors: identity.tokens.color.light,
       contrastLevel: (identity.project && identity.project.contrast) || 'AA',
       icons: identity.extensions.icons,
       // An icon without the identity's container (a key that frames it itself: the menu key, the close key).
@@ -966,12 +1000,14 @@
         };
       }
     );
-    // The device frames (scenes/devices.js): an iPhone, a computer's desktop and window, a browser.
-    ['phone', 'mac', 'macWindow', 'browser'].forEach(function (name) {
+    // The device frames (scenes/devices.js): an iPhone, an Android phone, a computer's desktop and window, a browser.
+    ['phone', 'android', 'mac', 'macWindow', 'browser'].forEach(function (name) {
       ctx[name] = function (o) {
         return H.devices ? H.devices[name](ctx, o) : el('div');
       };
     });
+    // The app kit (scenes/app-kit.js): iOS, Android or the identity's own look, as its app shell says.
+    ctx.app = H.appKit ? H.appKit.make(ctx, appOf(identity)) : null;
     wrap.appendChild(scene.render(ctx));
 
     return [style, wrap];
@@ -1157,6 +1193,8 @@
     kpi: kpiNode,
     // The identity's website parts (the website panels' samples).
     siteOf: siteOf,
+    // The identity's app shell and app icon (the mobile app panels' samples).
+    appOf: appOf,
     sceneNodes: sceneNodes,
     hasControls: function () {
       return !!(shadow && shadow.querySelector(FOCUSABLE));

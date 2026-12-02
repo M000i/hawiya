@@ -47,6 +47,8 @@
     "site-extras": "extras-campaign",
     "hero": "hero-video",
     "sections": "sections-bold",
-    "commerce": "commerce-marketplace"
+    "commerce": "commerce-marketplace",
+    "mobile-shell": "shell-ios",
+    "app-icon": "icon-gradient"
   }
 }

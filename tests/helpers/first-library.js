@@ -49,7 +49,10 @@ const FIRST = {
   hero: ['hero-split', 'hero-centered'],
   sections: ['sections-simple', 'sections-warm'],
   // The store and payment: the default and warm-friendly's own template.
-  commerce: ['commerce-classic', 'commerce-saudi']
+  commerce: ['commerce-classic', 'commerce-saudi'],
+  // The app shell and the app icon: the defaults and warm-friendly's own templates.
+  'mobile-shell': ['shell-ios'],
+  'app-icon': ['icon-gradient', 'icon-glyph']
 };
 const FIRST_IDENTITIES = ['calm-corporate', 'warm-friendly'];
 

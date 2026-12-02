@@ -970,6 +970,149 @@
               }
             }
           },
+          "app": {
+            "description": "Optional (add-ons batch 6, written by the picker only for what was chosen): a phone app. shell = the app shell (mobile shell template); icon = the app icon, the splash screen and the notification (app icon template).",
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "shell": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "platform",
+                  "nav",
+                  "header",
+                  "sheet",
+                  "list",
+                  "swipe",
+                  "refresh",
+                  "haptics",
+                  "touch"
+                ],
+                "properties": {
+                  "platform": {
+                    "description": "ios (drawn as an iPhone app: Apple's Human Interface Guidelines), android (Material Design 3) or unified (the identity's own neutral look, the same on both)",
+                    "enum": [
+                      "ios",
+                      "android",
+                      "unified"
+                    ]
+                  },
+                  "nav": {
+                    "description": "the main navigation: tabbar (a tab bar / navigation bar at the bottom), tabbar-fab (the same with a floating action key), drawer (a navigation drawer from the menu key) or top-tabs (tabs under the header)",
+                    "enum": [
+                      "tabbar",
+                      "tabbar-fab",
+                      "drawer",
+                      "top-tabs"
+                    ]
+                  },
+                  "header": {
+                    "description": "the screen's title: large (a large title in the page, the bar above it), inline (in the bar: centered on iOS, at the start on Android) or centered",
+                    "enum": [
+                      "large",
+                      "inline",
+                      "centered"
+                    ]
+                  },
+                  "sheet": {
+                    "description": "sheets from the bottom: half (half the screen, its handle grows it), full or card (a floating card)",
+                    "enum": [
+                      "half",
+                      "full",
+                      "card"
+                    ]
+                  },
+                  "list": {
+                    "description": "lists: inset (grouped in rounded blocks), plain (full width, separators) or cards (a card per row)",
+                    "enum": [
+                      "inset",
+                      "plain",
+                      "cards"
+                    ]
+                  },
+                  "swipe": {
+                    "description": "swipe actions on list rows (always also reachable from a row's menu key)",
+                    "enum": [
+                      "on",
+                      "off"
+                    ]
+                  },
+                  "refresh": {
+                    "description": "pull to refresh on lists (always also reachable from a key)",
+                    "enum": [
+                      "on",
+                      "off"
+                    ]
+                  },
+                  "haptics": {
+                    "description": "haptic feedback: none, light (selection changes and success) or rich (also taps on main keys and warnings)",
+                    "enum": [
+                      "none",
+                      "light",
+                      "rich"
+                    ]
+                  },
+                  "touch": {
+                    "description": "the smallest touch target in points: 44 (Apple) or 48 (Material)",
+                    "enum": [
+                      "44",
+                      "48"
+                    ]
+                  }
+                }
+              },
+              "icon": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "icon",
+                  "splash",
+                  "notification",
+                  "glyph"
+                ],
+                "properties": {
+                  "icon": {
+                    "description": "the app icon: gradient (primary to secondary), flat (the primary color), glyph-on-color (the glyph in a deep tone on a soft tone), letter (the brand's first letter) or outline (lines on a light ground)",
+                    "enum": [
+                      "gradient",
+                      "flat",
+                      "glyph-on-color",
+                      "letter",
+                      "outline"
+                    ]
+                  },
+                  "splash": {
+                    "description": "the splash screen: logo (the icon on the background), brand-fill (the brand color filling the screen) or shapes (soft shapes behind the icon)",
+                    "enum": [
+                      "logo",
+                      "brand-fill",
+                      "shapes"
+                    ]
+                  },
+                  "notification": {
+                    "description": "notifications: standard (the icon, the title and the text) or rich (also a picture and action keys)",
+                    "enum": [
+                      "standard",
+                      "rich"
+                    ]
+                  },
+                  "glyph": {
+                    "description": "the icon set's glyph drawn in the app icon",
+                    "enum": [
+                      "check",
+                      "home",
+                      "bell",
+                      "clock",
+                      "play",
+                      "user"
+                    ]
+                  }
+                }
+              }
+            }
+          },
           "rtl": {
             "type": "object",
             "additionalProperties": false,
@@ -1278,7 +1421,9 @@
           "site-extras",
           "hero",
           "sections",
-          "commerce"
+          "commerce",
+          "mobile-shell",
+          "app-icon"
         ]
       },
       "motionDuration": {
@@ -1675,7 +1820,9 @@
           "site-extras",
           "hero",
           "sections",
-          "commerce"
+          "commerce",
+          "mobile-shell",
+          "app-icon"
         ]
       },
       "tag": {
@@ -1801,7 +1948,9 @@
           "site-extras",
           "hero",
           "sections",
-          "commerce"
+          "commerce",
+          "mobile-shell",
+          "app-icon"
         ]
       },
       "sector": {

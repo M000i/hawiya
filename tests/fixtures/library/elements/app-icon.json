@@ -1,0 +1,114 @@
+[
+  {
+    "id": "icon-gradient",
+    "element": "app-icon",
+    "kind": "setting",
+    "name": {
+      "ar": "تدرّج لوني",
+      "en": "Gradient"
+    },
+    "tags": [
+      "vivid",
+      "playful"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.8,
+      "density": 0.5,
+      "intensity": 0.7
+    },
+    "tokens": {
+      "appIcon": {
+        "icon": {
+          "$value": "gradient"
+        },
+        "splash": {
+          "$value": "logo"
+        },
+        "notification": {
+          "$value": "standard"
+        },
+        "glyph": {
+          "$value": "check"
+        }
+      }
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-02"
+    }
+  },
+  {
+    "id": "icon-flat",
+    "element": "app-icon",
+    "kind": "setting",
+    "name": {
+      "ar": "لون واحد",
+      "en": "Flat colour"
+    },
+    "tags": [
+      "corporate",
+      "minimal"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.7,
+      "density": 0.5,
+      "intensity": 0.6
+    },
+    "tokens": {
+      "appIcon": {
+        "icon": {
+          "$value": "flat"
+        },
+        "splash": {
+          "$value": "brand-fill"
+        },
+        "notification": {
+          "$value": "standard"
+        },
+        "glyph": {
+          "$value": "home"
+        }
+      }
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-02"
+    }
+  }
+]

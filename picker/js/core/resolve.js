@@ -11,7 +11,7 @@
  *     selections: { <element>: { template: id, overrides?: { key: value } } }   every element; an add-on element
  *                                                      (DEFAULTS: status, motion, inputs, alerts, locale, account,
  *                                                      chart-colors, charts, kpi, header, footer, site-extras, hero,
- *                                                      sections, commerce) may be left out
+ *                                                      sections, commerce, mobile-shell, app-icon) may be left out
  *     project?: { type?: 'web-app' | ..., contrast?: 'AA' | 'AAA' },            defaults web-app, AA
  *                                                      (mobile-app, desktop-app, browser-extension: owner's request, 2026-11-30)
  *     motion?: 'none' | 'subtle' | 'medium' | 'strong',                        the level, as written before the
@@ -51,6 +51,11 @@
  *               checkout (one-page|steps), installments (none|tabby|tamara|both), invoice (simple|vat),
  *               payments ("mada,visa": mada, applepay, stcpay, visa, mastercard and cod, each once, comma-separated,
  *               "" for none; written in that order, like the account's providers)
+ *   mobile-shell platform (ios|android|unified), nav (tabbar|tabbar-fab|drawer|top-tabs),
+ *               header (large|inline|centered), sheet (half|full|card), list (inset|plain|cards), swipe (on|off),
+ *               refresh (on|off), haptics (none|light|rich), touch (44|48, as text)
+ *   app-icon    icon (gradient|flat|glyph-on-color|letter|outline), splash (logo|brand-fill|shapes),
+ *               notification (standard|rich), glyph (check|home|bell|clock|play|user)
  *               (an adjustment's name is written in lowercase with hyphens; the identity names the part mobileMenu,
  *               toTop, stickyCta, exitOffer, productCard)
  *
@@ -107,6 +112,11 @@
  * Part C: one setting. Store and payment (six parts in tokens.commerce, the payment methods as a list in
  * extras.payments) → extensions.site.commerce, only for a chosen template.
  *
+ * Mobile apps (add-ons batch 6, «تطبيقات الجوال»): two settings. App shell (nine parts in tokens.shell: the platform,
+ * the navigation, the header, sheets, lists, swipe actions, pull to refresh, haptics, the touch target) →
+ * extensions.app.shell; app icon and splash (four parts in tokens.appIcon) → extensions.app.icon. The same: only for a
+ * chosen template; choices that do not name them take the defaults (shell-ios, icon-gradient) and gain nothing.
+ *
  * The language and direction come from the direction template; colors are derived by modes.derive (both
  * modes, text at the project's contrast level); the type scale by scale.generate. The result is checked with the identity checker before it
  * is returned, so a returned identity always passes it. Same choices (in any key order) give the same identity.
@@ -152,7 +162,9 @@
     'site-extras',
     'hero',
     'sections',
-    'commerce'
+    'commerce',
+    'mobile-shell',
+    'app-icon'
   ];
   // The default template of each add-on element, used when the choices do not name the element at all.
   var DEFAULTS = {
@@ -170,7 +182,9 @@
     'site-extras': 'extras-simple',
     hero: 'hero-split',
     sections: 'sections-simple',
-    commerce: 'commerce-classic'
+    commerce: 'commerce-classic',
+    'mobile-shell': 'shell-ios',
+    'app-icon': 'icon-gradient'
   };
   // The locale element's parts (add-ons batch 2) and their values; numerals and calendar were the direction's.
   var LOCALE = {
@@ -269,6 +283,26 @@
   };
   var COMMERCE_PARTS = ['productCard', 'rating', 'cart', 'checkout', 'payments', 'installments', 'invoice'];
   var PAYMENTS = ['mada', 'applepay', 'stcpay', 'visa', 'mastercard', 'cod'];
+  // The app shell's and the app icon's parts (add-ons batch 6) and their values (the touch target as text).
+  var SHELL = {
+    platform: ['ios', 'android', 'unified'],
+    nav: ['tabbar', 'tabbar-fab', 'drawer', 'top-tabs'],
+    header: ['large', 'inline', 'centered'],
+    sheet: ['half', 'full', 'card'],
+    list: ['inset', 'plain', 'cards'],
+    swipe: ['on', 'off'],
+    refresh: ['on', 'off'],
+    haptics: ['none', 'light', 'rich'],
+    touch: ['44', '48']
+  };
+  var SHELL_PARTS = ['platform', 'nav', 'header', 'sheet', 'list', 'swipe', 'refresh', 'haptics', 'touch'];
+  var APP_ICON = {
+    icon: ['gradient', 'flat', 'glyph-on-color', 'letter', 'outline'],
+    splash: ['logo', 'brand-fill', 'shapes'],
+    notification: ['standard', 'rich'],
+    glyph: ['check', 'home', 'bell', 'clock', 'play', 'user']
+  };
+  var APP_ICON_PARTS = ['icon', 'splash', 'notification', 'glyph'];
   // An adjustment's name for a part (adjustments are named in lowercase with hyphens): mobileMenu → mobile-menu.
   function kebab(part) {
     return part.replace(/[A-Z]/g, function (c) {
@@ -281,7 +315,9 @@
     'site-extras': { parts: EXTRAS_PARTS, values: SITE_EXTRAS, group: 'site' },
     hero: { parts: HERO_PARTS, values: HERO, group: 'hero' },
     sections: { parts: SECTION_PARTS, values: SECTIONS, group: 'sections' },
-    commerce: { parts: COMMERCE_PARTS, values: COMMERCE, group: 'commerce', lists: { payments: PAYMENTS } }
+    commerce: { parts: COMMERCE_PARTS, values: COMMERCE, group: 'commerce', lists: { payments: PAYMENTS } },
+    'mobile-shell': { parts: SHELL_PARTS, values: SHELL, group: 'shell' },
+    'app-icon': { parts: APP_ICON_PARTS, values: APP_ICON, group: 'appIcon' }
   };
   var STATUS = ['success', 'warning', 'danger', 'info'];
   var GENERIC = ['system-ui', 'sans-serif', 'serif', 'monospace', 'ui-sans-serif', 'ui-serif', 'ui-monospace'];
@@ -455,6 +491,20 @@
           p === 'payments'
             ? [listText(PAYMENTS), PAYMENTS.join(', ') + ', each once, separated by commas ("" for none)']
             : [oneOf(COMMERCE[p]), COMMERCE[p].join(', ')];
+      });
+      return out;
+    })(),
+    'mobile-shell': (function () {
+      var out = {};
+      SHELL_PARTS.forEach(function (p) {
+        out[p] = [oneOf(SHELL[p]), SHELL[p].join(', ')];
+      });
+      return out;
+    })(),
+    'app-icon': (function () {
+      var out = {};
+      APP_ICON_PARTS.forEach(function (p) {
+        out[p] = [oneOf(APP_ICON[p]), APP_ICON[p].join(', ')];
       });
       return out;
     })()
@@ -905,6 +955,8 @@
     var chartLegacy = {};
     // Websites (add-ons batch 5): the same, each of header, footer and site extras on its own.
     var siteLegacy = {};
+    // Mobile apps (add-ons batch 6): the same, each of the app shell and the app icon on its own.
+    var appLegacy = {};
     ELEMENTS.forEach(function (element) {
       var s = sel[element];
       // An add-on the choices do not name at all (made before it existed): its default, filled automatically.
@@ -927,6 +979,7 @@
         if (element === 'chart-colors' || element === 'charts' || element === 'kpi') chartLegacy[element] = true;
         if (['header', 'footer', 'site-extras', 'hero', 'sections', 'commerce'].indexOf(element) !== -1)
           siteLegacy[element] = true;
+        if (element === 'mobile-shell' || element === 'app-icon') appLegacy[element] = true;
         defaulted.push(element);
       }
       if (!s || typeof s !== 'object' || typeof s.template !== 'string') {
@@ -1059,6 +1112,11 @@
     var sectionParts = siteLegacy.sections ? null : partsOf('sections', T.sections, O.sections, problems);
     // Store and payment (part C): only for a chosen template.
     var commerceParts = siteLegacy.commerce ? null : partsOf('commerce', T.commerce, O.commerce, problems);
+    // The app shell and the app icon (add-ons batch 6): only for a chosen template.
+    var shellParts = appLegacy['mobile-shell']
+      ? null
+      : partsOf('mobile-shell', T['mobile-shell'], O['mobile-shell'], problems);
+    var iconParts = appLegacy['app-icon'] ? null : partsOf('app-icon', T['app-icon'], O['app-icon'], problems);
 
     var identity = {
       schemaVersion: 1,
@@ -1121,7 +1179,13 @@
       if (sectionParts) site.sections = sectionParts;
       if (commerceParts) site.commerce = commerceParts;
     }
-    if (loc || account || chart || site) {
+    var appExt = null;
+    if (shellParts || iconParts) {
+      appExt = {};
+      if (shellParts) appExt.shell = shellParts;
+      if (iconParts) appExt.icon = iconParts;
+    }
+    if (loc || account || chart || site || appExt) {
       var ext = identity.extensions;
       var rtl = ext.rtl;
       delete ext.rtl;
@@ -1133,6 +1197,7 @@
       if (account) ext.account = account;
       if (chart) ext.chart = chart;
       if (site) ext.site = site;
+      if (appExt) ext.app = appExt;
       ext.rtl = rtl;
     }
 
@@ -1176,10 +1241,14 @@
     COMMERCE: JSON.parse(JSON.stringify(COMMERCE)),
     COMMERCE_PARTS: COMMERCE_PARTS.slice(),
     PAYMENTS: PAYMENTS.slice(),
+    SHELL: JSON.parse(JSON.stringify(SHELL)),
+    SHELL_PARTS: SHELL_PARTS.slice(),
+    APP_ICON: JSON.parse(JSON.stringify(APP_ICON)),
+    APP_ICON_PARTS: APP_ICON_PARTS.slice(),
     // A part's adjustment name (mobileMenu → mobile-menu).
     adjustment: kebab,
-    // A header, site extras, first screen, ready sections or store and payment template's parts (each adjusted or its
-    // own) and what keeps them from being read.
+    // A header, site extras, first screen, ready sections, store and payment, app shell or app icon template's parts
+    // (each adjusted or its own) and what keeps them from being read.
     partsOf: function (element, template, overrides) {
       var problems = [];
       var parts = PARTED[element] ? partsOf(element, template || {}, overrides || {}, problems) : {};

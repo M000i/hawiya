@@ -205,7 +205,17 @@ test('a draft and saved identities from before the element reopen unchanged, and
   expect(id.extensions).toEqual(old.extensions);
   expect(id.tokens).toEqual(old.tokens);
   expect('header' in (await choices(page)).selections).toBe(false);
-  expect(id.autoFilled).toEqual([...old.autoFilled, 'header', 'footer', 'site-extras', 'hero', 'sections', 'commerce']);
+  expect(id.autoFilled).toEqual([
+    ...old.autoFilled,
+    'header',
+    'footer',
+    'site-extras',
+    'hero',
+    'sections',
+    'commerce',
+    'mobile-shell',
+    'app-icon'
+  ]);
   const md = await page.evaluate(() => window.Hawiya.generate.designMd(window.Hawiya.state.identity()));
   expect(md).not.toContain('hw-header');
   // The panel shows the template it is built with, and says the header is not in its files yet.

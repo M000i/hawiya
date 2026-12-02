@@ -31,6 +31,8 @@ Every element in the page suits the web, so a web project gets all of them.
 | First screen (the hero's layout, alignment, picture, calls to action and trust line) | `hero` | yes |
 | Ready sections (features, testimonials, questions, prices, numbers, logos, call to action, team, gallery, contact, comparison, guarantee; reveal on scroll, exit offer) | `sections` | yes |
 | Store and payment (product card, rating, cart, checkout, payment methods, pay-later line, invoice) | `commerce` | yes |
+| Mobile app shell (iOS, Android or unified; navigation, header, sheets, lists, swipe, pull to refresh, haptics, touch size) | `mobile-shell` | yes |
+| App icon and splash (the icon's style, the splash screen, notifications) | `app-icon` | yes |
 
 In the session file write `"platform": "web"` and `"elements"` with every name above, in this order.
 

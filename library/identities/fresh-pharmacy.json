@@ -46,6 +46,8 @@
     "site-extras": "extras-saudi-store",
     "hero": "hero-split",
     "sections": "sections-simple",
-    "commerce": "commerce-saudi"
+    "commerce": "commerce-saudi",
+    "mobile-shell": "shell-ios",
+    "app-icon": "icon-glyph"
   }
 }

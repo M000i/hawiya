@@ -47,6 +47,9 @@
       extrasInfo:
         'واتساب: {whatsapp} · الإعلان: {announce} · الكوكيز: {cookies} · اللغة: {language} · إلى الأعلى: {toTop} · شريط الجوال: {stickyCta}',
       heroInfo: 'الترتيب: {layout} · المحاذاة: {align} · الصورة: {media} · الأزرار: {cta} · سطر الثقة: {trust}',
+      shellInfo:
+        'المنصة: {platform} · التنقل: {nav} · العنوان: {header} · الورقة: {sheet} · القوائم: {list} · السحب: {swipe} · السحب للتحديث: {refresh} · اللمس الاهتزازي: {haptics} · أصغر هدف لمس: {touch}',
+      appIconInfo: 'الأيقونة: {icon} · شاشة البداية: {splash} · الإشعار: {notification} · الرمز: {glyph}',
       commerceInfo:
         'بطاقة المنتج: {productCard} · التقييم: {rating} · السلة: {cart} · إتمام الطلب: {checkout} · الدفع: {payments} · الدفع لاحقًا: {installments} · الفاتورة: {invoice}',
       sectionsInfo:
@@ -130,7 +133,9 @@
       'element.site-extras': 'إضافات الموقع',
       'element.hero': 'الواجهة الأولى',
       'element.sections': 'الأقسام الجاهزة',
-      'element.commerce': 'المتجر والدفع'
+      'element.commerce': 'المتجر والدفع',
+      'element.mobile-shell': 'شكل تطبيق الجوال',
+      'element.app-icon': 'أيقونة التطبيق والبداية'
     },
     en: {
       title: 'Hawiya library review',
@@ -174,6 +179,9 @@
       extrasInfo:
         'WhatsApp: {whatsapp} · Announcement: {announce} · Cookies: {cookies} · Language: {language} · To top: {toTop} · Phone bar: {stickyCta}',
       heroInfo: 'Layout: {layout} · Alignment: {align} · Picture: {media} · Keys: {cta} · Trust line: {trust}',
+      shellInfo:
+        'Platform: {platform} · Navigation: {nav} · Header: {header} · Sheet: {sheet} · Lists: {list} · Swipe: {swipe} · Pull to refresh: {refresh} · Haptics: {haptics} · Smallest touch target: {touch}',
+      appIconInfo: 'Icon: {icon} · Splash: {splash} · Notification: {notification} · Glyph: {glyph}',
       commerceInfo:
         'Product card: {productCard} · Rating: {rating} · Cart: {cart} · Checkout: {checkout} · Payment: {payments} · Pay later: {installments} · Invoice: {invoice}',
       sectionsInfo:
@@ -256,7 +264,9 @@
       'element.site-extras': 'Site extras',
       'element.hero': 'First screen',
       'element.sections': 'Ready sections',
-      'element.commerce': 'Store and payment'
+      'element.commerce': 'Store and payment',
+      'element.mobile-shell': 'Mobile app shell',
+      'element.app-icon': 'App icon and splash'
     }
   };
 })();

@@ -40,7 +40,9 @@
     'site-extras',
     'hero',
     'sections',
-    'commerce'
+    'commerce',
+    'mobile-shell',
+    'app-icon'
   ];
   var STATES = [
     { lang: 'ar', mode: 'light', key: 'stateArLight' },
@@ -513,6 +515,14 @@
       var pays = tpl.extras && Array.isArray(tpl.extras.payments) ? tpl.extras.payments : [];
       cv.payments = pays.length ? pays.join(', ') : '—';
       box.appendChild(el('span', 'r-meta', t('commerceInfo', cv)));
+    } else if (element === 'mobile-shell' || element === 'app-icon') {
+      // The app shell's nine parts, or the app icon's four (add-ons batch 6).
+      var ag = (tpl.tokens && tpl.tokens[element === 'mobile-shell' ? 'shell' : 'appIcon']) || {};
+      var av = {};
+      Object.keys(ag).forEach(function (k) {
+        av[k] = ag[k] && ag[k].$value != null ? String(ag[k].$value) : '?';
+      });
+      box.appendChild(el('span', 'r-meta', t(element === 'mobile-shell' ? 'shellInfo' : 'appIconInfo', av)));
     } else if (element === 'footer') {
       var fl = tpl.tokens && tpl.tokens.footer && tpl.tokens.footer.layout;
       box.appendChild(

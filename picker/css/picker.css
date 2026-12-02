@@ -1585,6 +1585,26 @@
     overflow: hidden;
   }
 
+  /* The app shell and the app icon (add-ons batch 6, elements/app.js): each card draws a small phone or the icon twice;
+     the live phone works, so its box is not a picture. */
+  #g-panel-mobile-shell .g-cards {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  }
+
+  #g-panel-app-icon .g-cards {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+  }
+
+  .app-card {
+    align-items: stretch;
+    overflow: hidden;
+  }
+
+  .app-sample {
+    display: block;
+    max-inline-size: none;
+  }
+
   /* The wide page inside scrolls sideways in its own box: the sample never widens the panel. */
   .st-sample {
     min-inline-size: 0;

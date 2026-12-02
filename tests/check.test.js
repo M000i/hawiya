@@ -2368,3 +2368,48 @@ test('store and payment: older choices are built with its default, so a missing 
     clean(d);
   }
 });
+
+test('mobile apps: the app shell and the app icon are settings whose parts the identity can hold', () => {
+  const c = copy();
+  try {
+    c.edit('elements/mobile-shell.json', (l) => {
+      c.find(l, 'shell-android').kind = 'curated';
+      c.find(l, 'shell-unified').tokens.shell.touch.$value = '40';
+      // A copy of the simple shell with only its haptics changed: one axis apart, and a part it cannot hold.
+      const twin = JSON.parse(JSON.stringify(c.find(l, 'shell-simple')));
+      twin.id = 'shell-twin';
+      twin.tokens.shell.haptics.$value = 'light';
+      twin.tokens.shell.gestures = { $value: 'on' };
+      l.push(twin);
+    });
+    c.edit('elements/app-icon.json', (l) => {
+      c.find(l, 'icon-flat').tokens.appIcon.glyph.$value = 'star';
+    });
+    const p = c.run().problems;
+    assert.ok(has(p, 'schema', 'shell-android', /a mobile app shell template is a setting/), show(p));
+    assert.ok(has(p, 'schema', 'shell-unified', /no touch \(tokens\.shell\.touch: 44, 48\)/), show(p));
+    assert.ok(has(p, 'schema', 'shell-twin', /tokens\.shell has no part gestures/), show(p));
+    assert.ok(has(p, 'axes', 'shell-twin', /shell-simple/), show(p));
+    assert.ok(has(p, 'schema', 'icon-flat', /no glyph \(tokens\.appIcon\.glyph: check, home/), show(p));
+  } finally {
+    clean(c);
+  }
+});
+
+test('mobile apps: older choices are built with their defaults, so a missing one is named', () => {
+  const d = copy();
+  try {
+    d.edit('elements/mobile-shell.json', (l) => l.filter((t) => t.id !== 'shell-ios'));
+    d.edit('elements/app-icon.json', (l) => l.filter((t) => t.id !== 'icon-gradient'));
+    for (const f of fs.readdirSync(path.join(d.lib, 'identities')))
+      d.edit(`identities/${f}`, (i) => ({
+        ...i,
+        templates: { ...i.templates, 'mobile-shell': 'shell-android', 'app-icon': 'icon-flat' }
+      }));
+    const p = d.run().problems;
+    assert.ok(has(p, 'schema', null, /"shell-ios" is missing: older choices/), show(p));
+    assert.ok(has(p, 'schema', null, /"icon-gradient" is missing: older choices/), show(p));
+  } finally {
+    clean(d);
+  }
+});

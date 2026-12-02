@@ -46,6 +46,8 @@
     "site-extras": "extras-company",
     "hero": "hero-overlay",
     "sections": "sections-simple",
-    "commerce": "commerce-catalog"
+    "commerce": "commerce-catalog",
+    "mobile-shell": "shell-ios",
+    "app-icon": "icon-flat"
   }
 }

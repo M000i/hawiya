@@ -44,6 +44,8 @@
     "site-extras": "extras-campaign",
     "hero": "hero-type",
     "sections": "sections-bold",
-    "commerce": "commerce-classic"
+    "commerce": "commerce-classic",
+    "mobile-shell": "shell-ios",
+    "app-icon": "icon-flat"
   }
 }

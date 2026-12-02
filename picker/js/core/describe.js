@@ -52,7 +52,9 @@
     'site-extras': 'element.siteExtras',
     hero: 'element.hero',
     sections: 'element.sections',
-    commerce: 'element.commerce'
+    commerce: 'element.commerce',
+    'mobile-shell': 'element.mobileShell',
+    'app-icon': 'element.appIcon'
   };
   var TYPE = {
     landing: 'describe.type.landing',

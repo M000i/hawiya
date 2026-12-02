@@ -25199,5 +25199,431 @@
         "reviewedAt": "2026-12-01"
       }
     }
+  ],
+  "mobile-shell": [
+    {
+      "id": "shell-ios",
+      "element": "mobile-shell",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0622\u064a\u0641\u0648\u0646 \u0623\u0635\u0644\u064a",
+        "en": "Native iPhone"
+      },
+      "tags": [
+        "cupertino",
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.8,
+        "density": 0.5,
+        "intensity": 0.4
+      },
+      "tokens": {
+        "shell": {
+          "platform": {
+            "$value": "ios"
+          },
+          "nav": {
+            "$value": "tabbar"
+          },
+          "header": {
+            "$value": "large"
+          },
+          "sheet": {
+            "$value": "half"
+          },
+          "list": {
+            "$value": "inset"
+          },
+          "swipe": {
+            "$value": "on"
+          },
+          "refresh": {
+            "$value": "on"
+          },
+          "haptics": {
+            "$value": "light"
+          },
+          "touch": {
+            "$value": "44"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-02"
+      }
+    },
+    {
+      "id": "shell-android",
+      "element": "mobile-shell",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0623\u0646\u062f\u0631\u0648\u064a\u062f \u0623\u0635\u0644\u064a",
+        "en": "Native Android"
+      },
+      "tags": [
+        "material",
+        "vivid"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.7,
+        "density": 0.5,
+        "intensity": 0.6
+      },
+      "tokens": {
+        "shell": {
+          "platform": {
+            "$value": "android"
+          },
+          "nav": {
+            "$value": "tabbar-fab"
+          },
+          "header": {
+            "$value": "inline"
+          },
+          "sheet": {
+            "$value": "half"
+          },
+          "list": {
+            "$value": "plain"
+          },
+          "swipe": {
+            "$value": "on"
+          },
+          "refresh": {
+            "$value": "on"
+          },
+          "haptics": {
+            "$value": "rich"
+          },
+          "touch": {
+            "$value": "48"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-02"
+      }
+    }
+  ],
+  "app-icon": [
+    {
+      "id": "icon-gradient",
+      "element": "app-icon",
+      "kind": "setting",
+      "name": {
+        "ar": "\u062a\u062f\u0631\u0651\u062c \u0644\u0648\u0646\u064a",
+        "en": "Gradient"
+      },
+      "tags": [
+        "vivid",
+        "playful"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.8,
+        "density": 0.5,
+        "intensity": 0.7
+      },
+      "tokens": {
+        "appIcon": {
+          "icon": {
+            "$value": "gradient"
+          },
+          "splash": {
+            "$value": "logo"
+          },
+          "notification": {
+            "$value": "standard"
+          },
+          "glyph": {
+            "$value": "check"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-02"
+      }
+    },
+    {
+      "id": "icon-flat",
+      "element": "app-icon",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0644\u0648\u0646 \u0648\u0627\u062d\u062f",
+        "en": "Flat colour"
+      },
+      "tags": [
+        "corporate",
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.7,
+        "density": 0.5,
+        "intensity": 0.6
+      },
+      "tokens": {
+        "appIcon": {
+          "icon": {
+            "$value": "flat"
+          },
+          "splash": {
+            "$value": "brand-fill"
+          },
+          "notification": {
+            "$value": "standard"
+          },
+          "glyph": {
+            "$value": "home"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-02"
+      }
+    },
+    {
+      "id": "icon-glyph",
+      "element": "app-icon",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0631\u0645\u0632 \u0639\u0644\u0649 \u0644\u0648\u0646 \u0647\u0627\u062f\u0626",
+        "en": "Glyph on a soft colour"
+      },
+      "tags": [
+        "soft",
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.8,
+        "density": 0.4,
+        "intensity": 0.3
+      },
+      "tokens": {
+        "appIcon": {
+          "icon": {
+            "$value": "glyph-on-color"
+          },
+          "splash": {
+            "$value": "shapes"
+          },
+          "notification": {
+            "$value": "rich"
+          },
+          "glyph": {
+            "$value": "bell"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-02"
+      }
+    },
+    {
+      "id": "icon-letter",
+      "element": "app-icon",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0627\u0644\u062d\u0631\u0641 \u0627\u0644\u0623\u0648\u0644",
+        "en": "First letter"
+      },
+      "tags": [
+        "editorial",
+        "luxury"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.7,
+        "density": 0.5,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "appIcon": {
+          "icon": {
+            "$value": "letter"
+          },
+          "splash": {
+            "$value": "brand-fill"
+          },
+          "notification": {
+            "$value": "rich"
+          },
+          "glyph": {
+            "$value": "check"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-02"
+      }
+    },
+    {
+      "id": "icon-outline",
+      "element": "app-icon",
+      "kind": "setting",
+      "name": {
+        "ar": "\u062e\u0637\u0648\u0637",
+        "en": "Outline"
+      },
+      "tags": [
+        "minimal",
+        "editorial"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.7,
+        "density": 0.3,
+        "intensity": 0.2
+      },
+      "tokens": {
+        "appIcon": {
+          "icon": {
+            "$value": "outline"
+          },
+          "splash": {
+            "$value": "logo"
+          },
+          "notification": {
+            "$value": "rich"
+          },
+          "glyph": {
+            "$value": "clock"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-02"
+      }
+    }
   ]
 });

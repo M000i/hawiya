@@ -43,7 +43,9 @@
     'site-extras',
     'hero',
     'sections',
-    'commerce'
+    'commerce',
+    'mobile-shell',
+    'app-icon'
   ];
   var ID = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
   var pending = {};

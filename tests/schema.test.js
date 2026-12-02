@@ -104,7 +104,7 @@ test('[template] the 16 fixed tags and the template elements (11, then the add-o
   assert.deepEqual(s.$defs.element.enum, [
     'colors', 'modes', 'fonts', 'type-scale', 'radius', 'shadows', 'icons', 'buttons', 'cards', 'spacing', 'direction',
     'status', 'motion', 'inputs', 'alerts', 'locale', 'account', 'chart-colors', 'charts', 'kpi', 'header', 'footer',
-    'site-extras', 'hero', 'sections', 'commerce'
+    'site-extras', 'hero', 'sections', 'commerce', 'mobile-shell', 'app-icon'
   ]);
 });
 

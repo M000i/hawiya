@@ -32,7 +32,9 @@ const ELEMENTS = [
   'site-extras',
   'hero',
   'sections',
-  'commerce'
+  'commerce',
+  'mobile-shell',
+  'app-icon'
 ];
 
 function watchErrors(page) {

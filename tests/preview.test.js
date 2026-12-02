@@ -9,6 +9,7 @@ const fs = require('fs');
 const generate = require('../picker/js/core/generate.js');
 const resolve = require('../picker/js/core/resolve.js');
 const build = require('../tools/build.js');
+const contrast = require('../picker/js/core/contrast.js');
 
 const DATA = build.select(build.load(path.join(__dirname, '..', 'library'))).data;
 
@@ -37,9 +38,10 @@ test('cssVariables gives, for each mode, exactly the declarations tokens.css mak
   assert.throws(() => generate.cssVariables(ready('calm-corporate'), 'dim'), /mode must be light or dark/);
 });
 
-// Every example in picker/scenes (devices.js holds the device frames, web.js, blocks.js and shop.js the website kit; a
+// Every example in picker/scenes (devices.js holds the device frames, app-kit.js the app kit, web.js, blocks.js and
+// shop.js the website kit; a
 // file still being written registers nothing).
-const KITS = ['devices.js', 'web.js', 'blocks.js', 'shop.js'];
+const KITS = ['devices.js', 'app-kit.js', 'web.js', 'blocks.js', 'shop.js'];
 // A file may register more than one (account.js: the account screens on the web and in the iPhone): each example
 // is named with its file.
 const FILES = fs
@@ -633,4 +635,407 @@ test('the website kit part C: sample words in both languages with the same shape
     assert.match(W.shopText[L].invoice.qr, /QR/);
   }
   assert.match(W.shopText.en.invoice.qr, /does not scan/);
+});
+
+/* ---------- the app kit (add-ons batch 6): ctx.android, the Material blocks and ctx.app ---------- */
+
+function appKit() {
+  const ctx = { self: {} };
+  for (const f of ['devices.js', 'app-kit.js'])
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'picker/scenes', f), 'utf8'), ctx);
+  return ctx.self.Hawiya;
+}
+
+test('the app kit: words in both languages with the same shape, text-only DOM, logical CSS, its defaults', () => {
+  const H = appKit();
+  const K = H.appKit;
+  const shape = (o) => JSON.stringify(o, (k, v) => (typeof v === 'string' ? 's' : typeof v === 'number' ? 'n' : v));
+  assert.equal(shape(K.text.en), shape(K.text.ar));
+  assert.match(JSON.stringify(K.text.ar), /[؀-ۿ]/);
+  assert.doesNotMatch(JSON.stringify(K.text.en), /[؀-ۿ]/);
+  const src = fs.readFileSync(path.join(__dirname, '..', 'picker/scenes/app-kit.js'), 'utf8');
+  assert.doesNotMatch(src, /innerHTML|insertAdjacentHTML|outerHTML|document\.write/);
+  // CSS only, no Google or Apple asset: no picture, font or address from outside.
+  for (const css of [K.css, H.devices.css]) {
+    assert.doesNotMatch(
+      css,
+      /(margin|padding|border|inset)-(left|right)|text-align:\s*(left|right)|(^|[\s;{])(left|right):|float:\s*(left|right)/
+    );
+    assert.doesNotMatch(css, /url\(|@import|@font-face/);
+  }
+  assert.doesNotMatch(K.css, /letter-spacing/);
+  // The kit's variables are the identity's, the device frames' and its own (--md-*, --app-*, --ai-*).
+  const known = new Set(
+    generate
+      .cssVariables(ready('calm-corporate'), 'light')
+      .map((p) => p[0])
+      .concat(['--dv-top', '--dv-bottom', '--sc-view', '--sc-view-n'])
+  );
+  for (const m of (K.css + H.devices.css).matchAll(/var\((--[a-z0-9-]+)/g))
+    assert.ok(known.has(m[1]) || /^--(md|app|ai|dv)-/.test(m[1]), m[1]);
+  // Every Material block named in the brief is drawn.
+  for (const cls of [
+    '.md-topbar',
+    '.md-large-title',
+    '.md-navbar',
+    '.md-nav-pill',
+    '.md-drawer',
+    '.md-fab',
+    '.md-fab--extended',
+    '.md-sheet',
+    '.md-handle',
+    '.md-snackbar',
+    '.md-switch',
+    '.md-switch-thumb',
+    '.md-chip',
+    '.md-item',
+    '.md-dialog',
+    '.md-seg',
+    '.md-search',
+    '.md-tabs'
+  ])
+    assert.ok(H.devices.css.includes(cls + ' '), cls);
+  // The defaults are the default templates' parts (shell-ios, icon-gradient: today's look).
+  for (const [e, key] of [
+    ['mobile-shell', 'SHELL_DEFAULT'],
+    ['app-icon', 'ICON_DEFAULT']
+  ])
+    assert.deepEqual(
+      JSON.parse(JSON.stringify(K[key])),
+      resolve.partsOf(
+        e,
+        DATA.templates[e].find((t) => t.id === resolve.DEFAULTS[e])
+      ).parts,
+      e
+    );
+  assert.deepEqual(JSON.parse(JSON.stringify(K.GLYPHS)), resolve.APP_ICON.glyph);
+  // The glyphs the icon offers are in every icon set (the 14 meanings every template draws).
+  const icons = require('../library/elements/icons.json');
+  for (const tpl of icons)
+    for (const g of K.GLYPHS)
+      assert.ok(
+        tpl.extras.samples.outline.some((s) => s.meaning === g),
+        `${tpl.id} ${g}`
+      );
+});
+
+test('the app kit: Material tonal colors reach the contrast level in both modes, for every ready identity', () => {
+  const K = appKit().appKit;
+  let pairs = 0;
+  for (const r of DATA.identities) {
+    for (const level of ['AA', 'AAA']) {
+      const selections = {};
+      for (const e of resolve.ELEMENTS) selections[e] = { template: r.templates[e] };
+      const id = resolve.resolve({ name: r.name.ar, selections, project: { contrast: level } }, DATA);
+      for (const mode of ['light', 'dark']) {
+        const t = K.tones(id.tokens.color[mode], id.tokens.color.ramps, mode, level);
+        const min = level === 'AAA' ? 7 : 4.5;
+        for (const [fg, bg, name] of t.pairs) {
+          pairs++;
+          assert.ok(contrast.ratio(fg, bg) >= min, `${r.id} ${level} ${mode} ${name}: ${fg} on ${bg}`);
+        }
+        // The line that marks a control: 3:1 on every container (WCAG 1.4.11).
+        for (const bg of t.containers) assert.ok(contrast.ratio(t.outline, bg) >= 3, `${r.id} ${mode} outline`);
+        assert.equal(t.vars.length, 17);
+      }
+    }
+  }
+  assert.ok(pairs > 3000, `${pairs} pairs`);
+});
+
+// A probe scene registered in the real page: everything ctx.app draws, for one identity, language and state.
+const APP_PROBE = `(function () {
+  var H = window.Hawiya;
+  H.scenes.appprobe = {
+    css: '',
+    device: 'phone',
+    render: function (ctx) {
+      Object.assign(ctx.state, window.__appState || {});
+      var a = ctx.app;
+      var sw = a.switch(true, { label: 'Sw', k: 'sw' });
+      var list = a.list(
+        [
+          { title: 'One', sub: 'First', icon: 'home', k: 'one', run: function () {}, actions: [
+            { label: 'Keep', icon: 'check', tone: 'primary' }, { label: 'Del', icon: 'close', tone: 'danger' }] },
+          { title: 'Two', trailing: sw, k: 'two' }
+        ],
+        { caption: 'Cap', k: 'l' }
+      );
+      var seg = a.segmented(['A', 'B'], 1, null, { label: 'Seg', k: 'seg' });
+      var chips = a.chips(['x', 'y'], 0, null, { label: 'Ch' });
+      var search = a.search('q', null, { label: 'Find', k: 'find' });
+      var body = a.body([search, seg, chips, list, a.button('Go', { kind: 'tonal', k: 'go' })], { title: 'Title', k: 'b', onRefresh: function () {} });
+      var screen = a.screen({ grouped: true });
+      screen.appendChild(body);
+      var header = a.header('Title', { actions: [{ label: 'Add', icon: 'plus', k: 'add' }] });
+      screen.appendChild(header);
+      var nav = a.nav([{ label: 'Home', icon: 'home', badge: 2 }, { label: 'Me', icon: 'user' }], 0, null, { label: 'Nav', title: 'App', fab: { label: 'New', icon: 'plus' } });
+      screen.appendChild(nav);
+      var sheet = a.sheet([ctx.el('p', null, 'In')], { title: 'Sheet', k: 'sh', onClose: function () {} });
+      screen.appendChild(sheet);
+      var alert = a.alert('Sure?', 'Body', [{ label: 'No', tone: 'cancel' }, { label: 'Yes', tone: 'danger' }], { k: 'al' });
+      screen.appendChild(alert);
+      var toast = a.toast('Saved', { action: { label: 'Undo' } });
+      screen.appendChild(toast);
+      var frame = a.frame({ screen: screen, label: 'Probe' });
+      var row = list.querySelector('.app-row');
+      var cls = function (n) { return n ? n.className : null; };
+      var vib = 0;
+      var nav0 = navigator.vibrate;
+      window.__app = {
+        shell: a.shell,
+        icon: a.icon,
+        frame: cls(frame.querySelector('.dv-phone')),
+        punch: !!frame.querySelector('.dv-punch'),
+        island: !!frame.querySelector('.dv-island'),
+        gesture: !!frame.querySelector('.dv-gesture'),
+        screen: screen.className,
+        attrs: ['data-platform', 'data-nav', 'data-touch'].map(function (k) { return screen.getAttribute(k); }),
+        touch: screen.style.getPropertyValue('--app-touch'),
+        tones: ['--md-pc', '--md-s2', '--md-inv'].map(function (k) { return screen.style.getPropertyValue(k); }),
+        header: [cls(header), header.getAttribute('data-header'), header.querySelector('h1').textContent],
+        large: cls(body.querySelector('.ios-large, .md-large-title')),
+        body: cls(body),
+        nav: cls(nav.firstChild),
+        navItems: [].map.call(nav.querySelectorAll('.ios-tab, .md-nav-item, .md-tab, .app-toptab, .md-drawer-item, .app-drawer-item'), function (b) {
+          return [cls(b), b.getAttribute('aria-current') || b.getAttribute('aria-selected')];
+        }),
+        badge: (nav.querySelector('.app-badge, .md-badge') || {}).textContent || null,
+        fab: cls(screen.querySelector('.app-fab')),
+        menu: !!header.querySelector('[data-k="app-menu"]'),
+        drawer: cls(screen.querySelector('.app-drawer')),
+        list: [cls(list.querySelector('ul')), list.querySelector('ul').getAttribute('data-style')],
+        caption: list.querySelector('ul').getAttribute('aria-labelledby'),
+        row: row ? [row.getAttribute('data-open'), row.querySelector('.app-row-actions').hasAttribute('inert'),
+          row.querySelector('.app-row-more').getAttribute('aria-label'), row.querySelector('.app-row-more').getAttribute('aria-expanded'),
+          [].map.call(row.querySelectorAll('.app-row-action'), function (b) { return b.getAttribute('data-tone') + ':' + b.textContent; }).join(',')] : null,
+        pull: [body.getAttribute('data-pull'), !!body.querySelector('.app-refresh-key'), !!body.querySelector('.app-pull')],
+        sw: [cls(sw), sw.getAttribute('role'), sw.getAttribute('aria-checked'), !!sw.querySelector('.md-switch-thumb')],
+        seg: [cls(seg), seg.getAttribute('role'), [].map.call(seg.children, function (b) { return b.getAttribute('role') + ':' + b.getAttribute('aria-checked') + ':' + b.tabIndex; }).join(',')],
+        chips: [cls(chips), [].map.call(chips.children, function (b) { return b.getAttribute('aria-pressed'); }).join(',')],
+        search: [cls(search), search.querySelector('input').getAttribute('aria-label'), search.querySelector('input').type],
+        button: cls(body.querySelector('.app-btn')),
+        sheet: (function (s) {
+          var box = s.querySelector('.app-sheet');
+          return [cls(s.firstChild), cls(box), box.getAttribute('data-kind'), box.getAttribute('role'), box.getAttribute('aria-modal'),
+            box.querySelector('#' + box.getAttribute('aria-labelledby')).textContent,
+            box.querySelector('[data-k="sh-handle"]').getAttribute('aria-label'),
+            !!box.querySelector('[data-k="sh-close"]')];
+        })(sheet),
+        alert: [cls(alert.lastChild), alert.lastChild.getAttribute('role'), [].map.call(alert.querySelectorAll('button'), function (b) { return cls(b) + ':' + b.getAttribute('data-tone'); }).join(',')],
+        toast: [cls(toast), toast.getAttribute('role'), cls(toast.querySelector('button'))],
+        haptic: ['selection', 'success', 'impact', 'warning'].map(function (k) { return a.haptic(k); }),
+        vibrations: H.appKit.vibrations(),
+        appIcon: (function () { var i = a.appIcon({ size: 60, label: 'Icon' }); return [i.getAttribute('data-style'), i.getAttribute('data-shape'), i.getAttribute('role'), i.style.getPropertyValue('--ai-a'), i.textContent]; })(),
+        letter: a.appIcon({ style: 'letter', name: 'المدار' }).textContent,
+        splash: (function () { var s = a.splash({}); return [s.getAttribute('data-splash'), s.getAttribute('role'), s.querySelectorAll('.app-splash-shape').length, !!s.querySelector('.app-splash-name')]; })(),
+        home: (function () { var h = a.home({ widget: { title: 'W', value: '12', share: 0.5 }, badge: 3 }); return [h.querySelectorAll('.app-home-app').length, !!h.querySelector('.app-widget'), h.querySelector('.app-home-badge').textContent, h.querySelectorAll('.app-home-dock .dv-tile').length]; })(),
+        note: (function () { var n = a.notification({ title: 'T', body: 'B', actions: [{ label: 'Open' }] }); return [n.getAttribute('data-note'), !!n.querySelector('.app-note-pic'), n.querySelectorAll('.app-note-action').length]; })(),
+        lock: !!a.lock({ notification: { title: 'T' } }).querySelector('.app-lock-time .app-note, .app-note')
+      };
+      return frame;
+    }
+  };
+})();`;
+
+async function appProbe(c, ident, lang, state) {
+  return c
+    .eval(
+      `(function () {
+    var H = window.Hawiya;
+    window.__appState = ${JSON.stringify(state || {})};
+    var nodes = H.preview.sceneNodes(${JSON.stringify(ident)}, '${lang}', 'light', 'appprobe', false);
+    var p = window.__app;
+    p.style = nodes[0].textContent.length;
+    p.hasKit = nodes[0].textContent.indexOf('.md-navbar') !== -1 && nodes[0].textContent.indexOf('.app-row-actions') !== -1;
+    return JSON.stringify(p);
+  })()`
+    )
+    .then(JSON.parse);
+}
+
+test("the app kit: ctx.app draws iOS, Android or the unified look as the identity's app shell says", async (t) => {
+  const c = await launch();
+  if (!c) return t.skip('Chrome not installed');
+  try {
+    await c.open(pathToFileURL(path.join(__dirname, '..', 'picker', 'index.html')).href + '?welcome');
+    for (let i = 0; i < 100 && !(await c.eval('!!(window.Hawiya && window.Hawiya.state && window.Hawiya.appKit)')); i++)
+      await new Promise((r) => setTimeout(r, 50));
+    await c.eval(APP_PROBE);
+    const own = (name, patch) => {
+      const r = DATA.identities.find((i) => i.id === name);
+      const selections = {};
+      for (const e of resolve.ELEMENTS) selections[e] = { template: r.templates[e] };
+      Object.assign(selections, patch || {});
+      for (const [k, v] of Object.entries(selections)) if (v === null) delete selections[k];
+      return resolve.resolve({ name: r.name.ar, selections }, DATA);
+    };
+
+    // An identity made before the elements: the default shell, today's iPhone look, and the default icon.
+    const older = own('calm-corporate', { 'mobile-shell': null, 'app-icon': null });
+    assert.equal('app' in older.extensions, false);
+    let p = await appProbe(c, older, 'ar');
+    assert.ok(p.hasKit);
+    assert.deepEqual(p.shell, {
+      platform: 'ios',
+      nav: 'tabbar',
+      header: 'large',
+      sheet: 'half',
+      list: 'inset',
+      swipe: 'on',
+      refresh: 'on',
+      haptics: 'light',
+      touch: '44',
+      present: false
+    });
+    assert.deepEqual(p.icon, {
+      icon: 'gradient',
+      splash: 'logo',
+      notification: 'standard',
+      glyph: 'check',
+      present: false
+    });
+    assert.equal(p.frame, 'dv-phone');
+    assert.deepEqual([p.island, p.punch, p.gesture], [true, false, false]);
+    assert.match(p.screen, /^ios-screen ios-grouped app-screen$/);
+    assert.deepEqual(p.attrs, ['ios', 'tabbar', '44']);
+    assert.equal(p.touch, '44px');
+    assert.match(p.tones[0], /^#[0-9a-f]{6}$/);
+    // Large title: the bar has none of its own (hidden), the page starts with it.
+    assert.deepEqual(p.header.slice(0, 3), ['ios-nav app-header', 'large', '']);
+    assert.equal(p.large, 'ios-large');
+    assert.equal(p.nav, 'ios-tabbar sc-tabs app-nav');
+    assert.deepEqual(p.navItems, [
+      ['ios-tab', 'page'],
+      ['ios-tab', null]
+    ]);
+    assert.equal(p.badge, '2'); // calm-corporate writes Latin digits in Arabic too
+    assert.equal(p.fab, null);
+    assert.deepEqual(p.list, ['ios-list app-list', 'inset']);
+    assert.equal(p.caption, 'app-l-caption');
+    // Swipe actions: closed, out of reach until revealed, and the «⋯» key that reveals them names the row.
+    assert.deepEqual(p.row, ['false', true, 'إجراءات «One»', 'false', 'primary:Keep,danger:Del']);
+    assert.deepEqual(p.pull, ['idle', true, true]);
+    assert.deepEqual(p.sw, ['ios-switch app-switch', 'switch', 'true', false]);
+    assert.deepEqual(p.seg, ['ios-seg app-seg', 'radiogroup', 'radio:false:-1,radio:true:0']);
+    assert.deepEqual(p.chips, ['app-chips', 'true,false']);
+    assert.deepEqual(p.search, ['ios-search app-search', 'Find', 'search']);
+    assert.equal(p.button, 'ios-btn ios-btn--tinted app-btn');
+    assert.deepEqual(p.sheet, [
+      'ios-dim',
+      'ios-sheet app-sheet',
+      'half',
+      'dialog',
+      'true',
+      'Sheet',
+      'كبّر الورقة',
+      true
+    ]);
+    assert.deepEqual(p.alert, [
+      'ios-alert app-alert',
+      'alertdialog',
+      'ios-btn app-alert-cancel:cancel,ios-btn ios-btn--danger:danger'
+    ]);
+    assert.deepEqual(p.toast, ['ios-banner app-toast', 'status', 'app-toast-action']);
+    // Light haptics: selection and success only; never a vibration where nothing can be touched.
+    assert.deepEqual(p.haptic, [true, true, false, false]);
+    assert.equal(p.vibrations, 0);
+    assert.deepEqual(p.appIcon.slice(0, 3), ['gradient', 'squircle', 'img']);
+    assert.match(p.appIcon[3], /^#[0-9a-f]{6}$/);
+    assert.equal(p.letter, 'م');
+    assert.deepEqual(p.splash, ['logo', 'img', 0, true]);
+    assert.deepEqual(p.home, [8, true, '3', 4]);
+    assert.deepEqual(p.note, ['standard', false, 0]);
+
+    // Android: the Android frame and Material's blocks.
+    const droid = own('calm-corporate', {
+      'mobile-shell': { template: 'shell-android' },
+      'app-icon': { template: 'icon-glyph' }
+    });
+    p = await appProbe(c, droid, 'en');
+    assert.equal(p.shell.present, true);
+    assert.equal(p.frame, 'dv-phone dv-droid');
+    assert.deepEqual([p.island, p.punch, p.gesture], [false, true, true]);
+    assert.match(p.screen, /^md-screen app-screen$/);
+    assert.deepEqual(p.attrs, ['android', 'tabbar-fab', '48']);
+    assert.equal(p.touch, '48px');
+    assert.deepEqual(p.header, ['md-topbar app-header', 'inline', 'Title']);
+    assert.equal(p.large, null);
+    assert.equal(p.nav, 'md-navbar app-nav');
+    assert.deepEqual(p.navItems, [
+      ['md-nav-item', 'page'],
+      ['md-nav-item', null]
+    ]);
+    assert.equal(p.badge, '2');
+    assert.equal(p.fab, 'md-fab app-fab');
+    assert.deepEqual(p.list, ['md-list app-list', 'plain']);
+    assert.deepEqual(p.row.slice(2), ['Actions for “One”', 'false', 'primary:Keep,danger:Del']);
+    assert.deepEqual(p.sw, ['md-switch app-switch', 'switch', 'true', true]);
+    assert.deepEqual(p.seg.slice(0, 2), ['md-seg app-seg', 'radiogroup']);
+    assert.deepEqual(p.chips, ['md-chips app-chips', 'true,false']);
+    assert.equal(p.button, 'md-btn md-btn--tonal app-btn');
+    assert.deepEqual(p.sheet.slice(0, 3), ['md-scrim', 'md-sheet app-sheet', 'half']);
+    assert.deepEqual(p.alert, ['md-dialog app-alert', 'alertdialog', 'md-text-btn:cancel,md-text-btn:danger']);
+    assert.deepEqual(p.toast, ['md-snackbar app-toast', 'status', 'md-snackbar-action']);
+    // Rich haptics: every kind (the vibration itself only in a real browser, on a live drawing).
+    assert.deepEqual(p.haptic, [true, true, true, true]);
+    assert.equal(p.vibrations, 0);
+    assert.deepEqual(p.appIcon.slice(0, 2), ['glyph-on-color', 'circle']);
+    assert.deepEqual(p.splash, ['shapes', 'img', 3, false]);
+    assert.deepEqual(p.note, ['rich', true, 1]);
+
+    // Unified: Material's structure in the identity's own look, inside the iPhone.
+    const unified = own('calm-corporate', {
+      'mobile-shell': { template: 'shell-unified' }
+    });
+    p = await appProbe(c, unified, 'en');
+    assert.equal(p.frame, 'dv-phone');
+    assert.match(p.screen, /^md-screen un-screen app-screen$/);
+    assert.deepEqual(p.header.slice(1), ['centered', 'Title']);
+    assert.deepEqual(p.list, ['md-list app-list', 'cards']);
+    assert.deepEqual(p.sheet[2], 'card');
+    assert.equal(p.appIcon[1], 'squircle');
+
+    // Simple: no swipe, no pull to refresh, no haptics; a full sheet; plain lists; the title in the bar.
+    const simple = own('calm-corporate', { 'mobile-shell': { template: 'shell-simple' } });
+    p = await appProbe(c, simple, 'en');
+    assert.equal(p.row, null);
+    assert.deepEqual(p.pull, [null, false, false]);
+    assert.deepEqual(p.haptic, [false, false, false, false]);
+    assert.deepEqual(p.header.slice(1), ['inline', 'Title']);
+    assert.equal(p.large, null);
+    assert.deepEqual(p.list, ['ios-list app-list app-list--plain', 'plain']);
+    assert.equal(p.sheet[1], 'ios-sheet app-sheet ios-sheet--full');
+
+    // The drawer: the header's menu key opens it; with the kit's state open it is a modal dialog with the current
+    // item marked.
+    const drawer = own('calm-corporate', {
+      'mobile-shell': { template: 'shell-android', overrides: { nav: 'drawer', header: 'large' } }
+    });
+    p = await appProbe(c, drawer, 'ar', { appDrawer: true });
+    assert.equal(p.menu, true);
+    assert.equal(p.drawer, 'md-drawer app-drawer');
+    assert.equal(p.fab, null);
+    assert.deepEqual(p.navItems, [
+      ['md-drawer-item', 'page'],
+      ['md-drawer-item', null]
+    ]);
+    assert.equal(p.large, 'md-large-title');
+    assert.deepEqual(p.header.slice(1), ['large', '']);
+    // Top tabs, on iOS; a revealed row and a sheet grown to full.
+    const tabs = own('calm-corporate', { 'mobile-shell': { template: 'shell-ios', overrides: { nav: 'top-tabs' } } });
+    p = await appProbe(c, tabs, 'en', { appSwipe: 'one', appSheetFull: 'sh', appRefreshing: 'b' });
+    assert.equal(p.nav, 'app-toptabs app-nav');
+    assert.deepEqual(p.navItems, [
+      ['app-toptab', 'true'],
+      ['app-toptab', 'false']
+    ]);
+    assert.deepEqual(p.row.slice(0, 2), ['true', false]);
+    assert.equal(p.row[3], 'true');
+    assert.equal(p.sheet[1], 'ios-sheet app-sheet ios-sheet--full');
+    assert.equal(p.sheet[6], 'Shrink the sheet');
+    assert.equal(p.pull[0], 'busy');
+  } finally {
+    await c.close();
+  }
 });

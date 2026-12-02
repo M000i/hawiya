@@ -93,6 +93,11 @@
  *   commerce        (in schema) a store and payment template is a setting whose six parts (tokens.commerce:
  *                   productCard, rating, cart, checkout, installments, invoice) and its list of payment methods
  *                   (extras.payments) are values the identity can hold; the default template exists
+ *   mobile-shell    (in schema) an app shell template is a setting whose nine parts (tokens.shell: platform, nav,
+ *                   header, sheet, list, swipe, refresh, haptics, touch) are values the identity can hold; the default
+ *                   template exists
+ *   app-icon        (in schema) an app icon template is a setting whose four parts (tokens.appIcon: icon, splash,
+ *                   notification, glyph) are values the identity can hold; the default template exists
  *   axes            (task 3.3, R-063) every two templates of one element differ in at least two of the element's
  *                   axes (library/axes.json); an axis may weigh 2 (the icon library: each library draws every
  *                   icon differently); an element whose axes weigh less than 2 in all (modes) needs every axis to
@@ -948,7 +953,9 @@ function check({
     'site-extras',
     'hero',
     'sections',
-    'commerce'
+    'commerce',
+    'mobile-shell',
+    'app-icon'
   ]) {
     if (!hasFile.has(element)) continue;
     const hit = byId.get(resolve.DEFAULTS[element]);
@@ -1029,6 +1036,14 @@ function check({
         resolve.COMMERCE_PARTS.filter((p) => p !== 'payments'),
         'store and payment'
       ).forEach((m) => say('schema', m));
+    if (t.element === 'mobile-shell')
+      partedSettingProblems(t, 'mobile-shell', 'shell', resolve.SHELL_PARTS, 'mobile app shell').forEach((m) =>
+        say('schema', m)
+      );
+    if (t.element === 'app-icon')
+      partedSettingProblems(t, 'app-icon', 'appIcon', resolve.APP_ICON_PARTS, 'mobile app icon').forEach((m) =>
+        say('schema', m)
+      );
     if (t.element === 'hero')
       partedSettingProblems(t, 'hero', 'hero', resolve.HERO_PARTS, 'first screen').forEach((m) => say('schema', m));
     if (t.element === 'sections')

@@ -203,5 +203,22 @@
     { "id": "payments", "name": { "ar": "وسائل الدفع", "en": "Payment methods" }, "path": "/extras/payments", "compare": "set" },
     { "id": "installments", "name": { "ar": "التقسيط", "en": "Pay later" }, "path": "/tokens/commerce/installments/$value", "compare": "exact" },
     { "id": "invoice", "name": { "ar": "الفاتورة", "en": "Invoice" }, "path": "/tokens/commerce/invoice/$value", "compare": "exact" }
+  ],
+  "mobile-shell": [
+    { "id": "platform", "name": { "ar": "المنصة", "en": "Platform" }, "path": "/tokens/shell/platform/$value", "compare": "exact" },
+    { "id": "nav", "name": { "ar": "التنقل", "en": "Navigation" }, "path": "/tokens/shell/nav/$value", "compare": "exact" },
+    { "id": "header", "name": { "ar": "العنوان", "en": "Header" }, "path": "/tokens/shell/header/$value", "compare": "exact" },
+    { "id": "sheet", "name": { "ar": "الورقة", "en": "Sheet" }, "path": "/tokens/shell/sheet/$value", "compare": "exact" },
+    { "id": "list", "name": { "ar": "القوائم", "en": "Lists" }, "path": "/tokens/shell/list/$value", "compare": "exact" },
+    { "id": "swipe", "name": { "ar": "السحب على الصف", "en": "Swipe actions" }, "path": "/tokens/shell/swipe/$value", "compare": "exact" },
+    { "id": "refresh", "name": { "ar": "السحب للتحديث", "en": "Pull to refresh" }, "path": "/tokens/shell/refresh/$value", "compare": "exact" },
+    { "id": "haptics", "name": { "ar": "اللمس الاهتزازي", "en": "Haptics" }, "path": "/tokens/shell/haptics/$value", "compare": "exact" },
+    { "id": "touch", "name": { "ar": "أصغر هدف لمس", "en": "Smallest touch target" }, "path": "/tokens/shell/touch/$value", "compare": "exact" }
+  ],
+  "app-icon": [
+    { "id": "icon", "name": { "ar": "الأيقونة", "en": "Icon" }, "path": "/tokens/appIcon/icon/$value", "compare": "exact" },
+    { "id": "splash", "name": { "ar": "شاشة البداية", "en": "Splash" }, "path": "/tokens/appIcon/splash/$value", "compare": "exact" },
+    { "id": "notification", "name": { "ar": "الإشعار", "en": "Notification" }, "path": "/tokens/appIcon/notification/$value", "compare": "exact" },
+    { "id": "glyph", "name": { "ar": "الرمز", "en": "Glyph" }, "path": "/tokens/appIcon/glyph/$value", "compare": "exact" }
   ]
  }

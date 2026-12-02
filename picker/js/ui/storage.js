@@ -47,6 +47,8 @@
  *   its choices, and gains nothing until the user chooses it. The first screen and the ready sections (part B): the
  *   same, for an identity without extensions.site.hero or extensions.site.sections; and the store and payment (part C)
  *   for one without extensions.site.commerce.
+ *   Mobile apps (the app shell, the app icon; add-ons batch 6): the same, each on its own, for an identity without
+ *   extensions.app.shell or extensions.app.icon.
  * - Entries in another format version, or damaged, stay in the list exactly as they were and cannot be opened.
  * - A list or draft that cannot be read at all is copied to a backup key before anything new is written there.
  */
@@ -107,6 +109,10 @@
     SITE.forEach(function (e) {
       if (olderSite(identity, e)) delete c.selections[e];
     });
+    // The mobile app elements (add-ons batch 6): the same.
+    APP.forEach(function (e) {
+      if (olderApp(identity, e)) delete c.selections[e];
+    });
     c.autoFilled = identity.autoFilled.slice();
     c.leaveToAI = identity.leaveToAI.slice();
     return c;
@@ -142,6 +148,14 @@
     return !(isObj(ext.components) && hasOwn(ext.components, element));
   }
 
+  // The mobile app elements and the part each writes in extensions.app (add-ons batch 6).
+  var APP = ['mobile-shell', 'app-icon'];
+  var APP_PART = { 'mobile-shell': 'shell', 'app-icon': 'icon' };
+  function olderApp(identity, element) {
+    var ext = identity.extensions || {};
+    return !(isObj(ext.app) && hasOwn(ext.app, APP_PART[element]));
+  }
+
   /* The elements the rebuild filled with their default (stored before they existed): named in the choices too, and
      the autoFilled list taken from the rebuilt identity, which lists them. The locale of an older identity is the
      exception, and so are the account screens of an identity without them: they stay out of the choices (see
@@ -153,6 +167,7 @@
       if (e === 'account' && olderAccount(built)) return;
       if (CHARTS.indexOf(e) !== -1 && olderChart(built, e)) return;
       if (SITE.indexOf(e) !== -1 && olderSite(built, e)) return;
+      if (APP.indexOf(e) !== -1 && olderApp(built, e)) return;
       if (!hasOwn(choices.selections, e)) choices.selections[e] = { template: built.selections[e].template };
     });
     if (Array.isArray(built.autoFilled)) choices.autoFilled = built.autoFilled.slice();

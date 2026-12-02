@@ -60,7 +60,9 @@
       "site-extras": "extras-campaign",
       "hero": "hero-video",
       "sections": "sections-bold",
-      "commerce": "commerce-classic"
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-gradient"
     }
   },
   {
@@ -111,7 +113,9 @@
       "site-extras": "extras-company",
       "hero": "hero-centered",
       "sections": "sections-elegant",
-      "commerce": "commerce-classic"
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-letter"
     }
   },
   {
@@ -163,7 +167,9 @@
       "site-extras": "extras-company",
       "hero": "hero-overlay",
       "sections": "sections-elegant",
-      "commerce": "commerce-classic"
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-letter"
     }
   },
   {
@@ -212,7 +218,9 @@
       "site-extras": "extras-campaign",
       "hero": "hero-type",
       "sections": "sections-bold",
-      "commerce": "commerce-classic"
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-flat"
     }
   },
   {
@@ -263,7 +271,9 @@
       "site-extras": "extras-company",
       "hero": "hero-centered",
       "sections": "sections-warm",
-      "commerce": "commerce-classic"
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-gradient"
     }
   },
   {
@@ -314,7 +324,9 @@
       "site-extras": "extras-campaign",
       "hero": "hero-type",
       "sections": "sections-bold",
-      "commerce": "commerce-catalog"
+      "commerce": "commerce-catalog",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-flat"
     }
   },
   {
@@ -364,7 +376,9 @@
       "site-extras": "extras-saudi-store",
       "hero": "hero-split",
       "sections": "sections-technical",
-      "commerce": "commerce-marketplace"
+      "commerce": "commerce-marketplace",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-gradient"
     }
   },
   {
@@ -417,7 +431,9 @@
       "site-extras": "extras-simple",
       "hero": "hero-split",
       "sections": "sections-simple",
-      "commerce": "commerce-classic"
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-gradient"
     }
   },
   {
@@ -467,7 +483,9 @@
       "site-extras": "extras-campaign",
       "hero": "hero-video",
       "sections": "sections-bold",
-      "commerce": "commerce-marketplace"
+      "commerce": "commerce-marketplace",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-gradient"
     }
   },
   {
@@ -520,7 +538,9 @@
       "site-extras": "extras-simple",
       "hero": "hero-type",
       "sections": "sections-elegant",
-      "commerce": "commerce-classic"
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-letter"
     }
   },
   {
@@ -570,7 +590,9 @@
       "site-extras": "extras-company",
       "hero": "hero-centered",
       "sections": "sections-elegant",
-      "commerce": "commerce-classic"
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-letter"
     }
   },
   {
@@ -621,7 +643,9 @@
       "site-extras": "extras-company",
       "hero": "hero-form",
       "sections": "sections-warm",
-      "commerce": "commerce-classic"
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-glyph"
     }
   },
   {
@@ -672,7 +696,9 @@
       "site-extras": "extras-saudi-store",
       "hero": "hero-product",
       "sections": "sections-simple",
-      "commerce": "commerce-saudi"
+      "commerce": "commerce-saudi",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-flat"
     }
   },
   {
@@ -723,7 +749,9 @@
       "site-extras": "extras-company",
       "hero": "hero-overlay",
       "sections": "sections-warm",
-      "commerce": "commerce-minimal"
+      "commerce": "commerce-minimal",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-glyph"
     }
   },
   {
@@ -772,7 +800,9 @@
       "site-extras": "extras-simple",
       "hero": "hero-type",
       "sections": "sections-technical",
-      "commerce": "commerce-classic"
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-letter"
     }
   },
   {
@@ -822,7 +852,9 @@
       "site-extras": "extras-simple",
       "hero": "hero-form",
       "sections": "sections-technical",
-      "commerce": "commerce-catalog"
+      "commerce": "commerce-catalog",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-flat"
     }
   },
   {
@@ -872,7 +904,9 @@
       "site-extras": "extras-company",
       "hero": "hero-overlay",
       "sections": "sections-elegant",
-      "commerce": "commerce-boutique"
+      "commerce": "commerce-boutique",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-outline"
     }
   },
   {
@@ -923,7 +957,9 @@
       "site-extras": "extras-simple",
       "hero": "hero-form",
       "sections": "sections-technical",
-      "commerce": "commerce-catalog"
+      "commerce": "commerce-catalog",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-flat"
     }
   },
   {
@@ -975,7 +1011,9 @@
       "site-extras": "extras-company",
       "hero": "hero-split",
       "sections": "sections-warm",
-      "commerce": "commerce-minimal"
+      "commerce": "commerce-minimal",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-glyph"
     }
   },
   {
@@ -1026,7 +1064,9 @@
       "site-extras": "extras-simple",
       "hero": "hero-type",
       "sections": "sections-elegant",
-      "commerce": "commerce-classic"
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-letter"
     }
   },
   {
@@ -1077,7 +1117,9 @@
       "site-extras": "extras-saudi-store",
       "hero": "hero-product",
       "sections": "sections-bold",
-      "commerce": "commerce-saudi"
+      "commerce": "commerce-saudi",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-gradient"
     }
   },
   {
@@ -1128,7 +1170,9 @@
       "site-extras": "extras-company",
       "hero": "hero-form",
       "sections": "sections-technical",
-      "commerce": "commerce-classic"
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-flat"
     }
   },
   {
@@ -1179,7 +1223,9 @@
       "site-extras": "extras-saudi-store",
       "hero": "hero-split",
       "sections": "sections-simple",
-      "commerce": "commerce-saudi"
+      "commerce": "commerce-saudi",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-glyph"
     }
   },
   {
@@ -1229,7 +1275,9 @@
       "site-extras": "extras-company",
       "hero": "hero-video",
       "sections": "sections-warm",
-      "commerce": "commerce-classic"
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-gradient"
     }
   },
   {
@@ -1281,7 +1329,9 @@
       "site-extras": "extras-company",
       "hero": "hero-split",
       "sections": "sections-simple",
-      "commerce": "commerce-classic"
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-flat"
     }
   },
   {
@@ -1332,7 +1382,9 @@
       "site-extras": "extras-company",
       "hero": "hero-centered",
       "sections": "sections-warm",
-      "commerce": "commerce-minimal"
+      "commerce": "commerce-minimal",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-glyph"
     }
   },
   {
@@ -1383,7 +1435,9 @@
       "site-extras": "extras-company",
       "hero": "hero-split",
       "sections": "sections-elegant",
-      "commerce": "commerce-classic"
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-letter"
     }
   },
   {
@@ -1433,7 +1487,9 @@
       "site-extras": "extras-simple",
       "hero": "hero-type",
       "sections": "sections-elegant",
-      "commerce": "commerce-classic"
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-letter"
     }
   },
   {
@@ -1482,7 +1538,9 @@
       "site-extras": "extras-company",
       "hero": "hero-centered",
       "sections": "sections-elegant",
-      "commerce": "commerce-classic"
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-letter"
     }
   },
   {
@@ -1534,7 +1592,9 @@
       "site-extras": "extras-simple",
       "hero": "hero-product",
       "sections": "sections-elegant",
-      "commerce": "commerce-boutique"
+      "commerce": "commerce-boutique",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-letter"
     }
   },
   {
@@ -1584,7 +1644,9 @@
       "site-extras": "extras-company",
       "hero": "hero-split",
       "sections": "sections-simple",
-      "commerce": "commerce-classic"
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-flat"
     }
   },
   {
@@ -1635,7 +1697,9 @@
       "site-extras": "extras-simple",
       "hero": "hero-type",
       "sections": "sections-elegant",
-      "commerce": "commerce-minimal"
+      "commerce": "commerce-minimal",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-outline"
     }
   },
   {
@@ -1686,7 +1750,9 @@
       "site-extras": "extras-company",
       "hero": "hero-form",
       "sections": "sections-simple",
-      "commerce": "commerce-classic"
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-android",
+      "app-icon": "icon-flat"
     }
   },
   {
@@ -1736,7 +1802,9 @@
       "site-extras": "extras-company",
       "hero": "hero-overlay",
       "sections": "sections-elegant",
-      "commerce": "commerce-boutique"
+      "commerce": "commerce-boutique",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-letter"
     }
   },
   {
@@ -1786,7 +1854,9 @@
       "site-extras": "extras-saudi-store",
       "hero": "hero-product",
       "sections": "sections-warm",
-      "commerce": "commerce-boutique"
+      "commerce": "commerce-boutique",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-glyph"
     }
   },
   {
@@ -1838,7 +1908,9 @@
       "site-extras": "extras-campaign",
       "hero": "hero-video",
       "sections": "sections-bold",
-      "commerce": "commerce-marketplace"
+      "commerce": "commerce-marketplace",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-gradient"
     }
   },
   {
@@ -1889,7 +1961,9 @@
       "site-extras": "extras-campaign",
       "hero": "hero-video",
       "sections": "sections-bold",
-      "commerce": "commerce-classic"
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-gradient"
     }
   },
   {
@@ -1939,7 +2013,9 @@
       "site-extras": "extras-saudi-store",
       "hero": "hero-product",
       "sections": "sections-elegant",
-      "commerce": "commerce-boutique"
+      "commerce": "commerce-boutique",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-letter"
     }
   },
   {
@@ -1990,7 +2066,9 @@
       "site-extras": "extras-campaign",
       "hero": "hero-video",
       "sections": "sections-simple",
-      "commerce": "commerce-classic"
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-gradient"
     }
   },
   {
@@ -2043,7 +2121,9 @@
       "site-extras": "extras-simple",
       "hero": "hero-centered",
       "sections": "sections-simple",
-      "commerce": "commerce-minimal"
+      "commerce": "commerce-minimal",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-outline"
     }
   },
   {
@@ -2094,7 +2174,9 @@
       "site-extras": "extras-simple",
       "hero": "hero-split",
       "sections": "sections-technical",
-      "commerce": "commerce-classic"
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-flat"
     }
   },
   {
@@ -2145,7 +2227,9 @@
       "site-extras": "extras-company",
       "hero": "hero-overlay",
       "sections": "sections-simple",
-      "commerce": "commerce-catalog"
+      "commerce": "commerce-catalog",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-flat"
     }
   },
   {
@@ -2198,7 +2282,9 @@
       "site-extras": "extras-company",
       "hero": "hero-centered",
       "sections": "sections-warm",
-      "commerce": "commerce-saudi"
+      "commerce": "commerce-saudi",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-glyph"
     }
   },
   {
@@ -2248,7 +2334,9 @@
       "site-extras": "extras-campaign",
       "hero": "hero-overlay",
       "sections": "sections-warm",
-      "commerce": "commerce-classic"
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-gradient"
     }
   },
   {
@@ -2299,7 +2387,9 @@
       "site-extras": "extras-simple",
       "hero": "hero-centered",
       "sections": "sections-warm",
-      "commerce": "commerce-minimal"
+      "commerce": "commerce-minimal",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-glyph"
     }
   }
 ]);

@@ -48,6 +48,8 @@
     "site-extras": "extras-simple",
     "hero": "hero-centered",
     "sections": "sections-simple",
-    "commerce": "commerce-minimal"
+    "commerce": "commerce-minimal",
+    "mobile-shell": "shell-ios",
+    "app-icon": "icon-outline"
   }
 }
