@@ -17,6 +17,9 @@
  * transfer, then the welcome with «Start the first lesson»); a certificate that takes the visitor's name; questions;
  * the closing call; the footer; and an «Enroll» bar that slides in at the bottom once the hero has scrolled away.
  * Sections rise into view as the window reaches them; the reduce-motion rule shows them at once.
+ * Add-ons batch 5, part B: the first screen is the identity's (ctx.hero) around the course's own facts, keys and price
+ * card (the video layout's poster plays the trailer); the partners' names and the money-back guarantee (now a section
+ * of its own under the prices) are ready sections (ctx.section).
  *
  * The text below is sample content of the product being designed, in both preview languages; it is not the tool's
  * own interface text (that lives in picker/i18n/). The scene builds its DOM with createElement and textContent only
@@ -1091,15 +1094,14 @@
     '.cr-head h2, .cr-final h2 { margin: 0; font-family: var(--font-heading); font-size: var(--sc-h2); line-height: 1.3; overflow-wrap: anywhere; }',
     '.cr-head p { margin: 0; color: var(--color-muted-text); }',
     // The hero.
-    '.cr-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); align-items: start; }',
-    '.cr-hero-text { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }',
-    '.cr-hero[data-in="now"] > * { animation: cr-up 0.5s ease-out backwards; }',
-    '.cr-hero[data-in="now"] > .cr-hcard { animation-delay: 0.12s; }',
+    // The first screen is the identity's (ctx.hero): the course styles its own parts in it, and its entrance.
+    '.cr-hero[data-enter="now"] .hw-hero-in > * { animation: cr-up 0.5s ease-out backwards; }',
+    '.cr-hero[data-enter="now"] .hw-hero-media { animation-delay: 0.12s; }',
+    '.cr-page > .hw-sec { padding-block: 0; }',
+    '.cr-page > .hw-hero .hw-hero-in { padding-block: var(--space-3) 0; align-items: start; }',
     '.cr-badges { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--sc-small); }',
     '.cr-badge { padding-block: 1px; padding-inline: var(--space-2); border-radius: var(--radius-sm); color: var(--color-warning); background: color-mix(in srgb, var(--color-warning) 14%, var(--color-background)); border: 1px solid color-mix(in srgb, var(--color-warning) 35%, transparent); font-weight: 700; }',
     '.cr-updated { color: var(--color-muted-text); }',
-    '.cr-hero h1 { margin: 0; font-family: var(--font-heading); font-size: var(--sc-h1); line-height: 1.2; color: var(--color-on-surface); overflow-wrap: anywhere; }',
-    '.cr-lead { margin: 0; color: var(--color-muted-text); max-inline-size: 40rem; }',
     '.cr-proof { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); font-size: var(--sc-small); color: var(--color-muted-text); }',
     '.cr-proof strong { color: var(--color-on-surface); font-family: var(--font-numerals); font-variant-numeric: tabular-nums; }',
     '.cr-score { display: inline-flex; align-items: center; gap: var(--space-1); }',
@@ -1115,7 +1117,6 @@
     '.cr-facts strong { font-size: var(--sc-small); overflow-wrap: anywhere; }',
     '.cr-facts .hw-icon, .cr-facts .cr-g { color: var(--color-accent-text); }',
     '.cr-facts .hw-icon { inline-size: 1.2em; block-size: 1.2em; padding: 0; background: none; border: 0; border-radius: 0; }',
-    '.cr-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-block-start: var(--space-1); }',
     '.cr-link { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-accent-text); font-weight: 700; }',
     '.cr-link:hover > span:last-child { text-decoration: underline; text-underline-offset: 3px; }',
     '.cr-link-play { display: inline-grid; place-items: center; inline-size: 2.2rem; block-size: 2.2rem; border-radius: var(--radius-full); color: var(--color-on-primary); background: var(--color-primary); }',
@@ -1155,9 +1156,6 @@
     '.cr-stats > div { display: grid; gap: var(--space-1); }',
     '.cr-stats strong { font-family: var(--font-numerals); font-size: var(--sc-h1); line-height: 1.2; color: var(--color-accent-text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }',
     '.cr-stats span { color: var(--color-muted-text); font-size: var(--sc-small); }',
-    '.cr-logos { display: grid; gap: var(--space-3); justify-items: center; text-align: center; color: var(--color-muted-text); font-size: var(--sc-small); }',
-    '.cr-logos > div { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-6); }',
-    '.cr-logos > div > span { font-family: var(--font-heading); font-weight: 700; font-size: var(--sc-h3); opacity: 0.8; }',
     // What you will learn, and who it is for.
     '.cr-learn { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: var(--space-3) var(--space-5); margin: 0; padding: var(--space-5); list-style: none; border: 1px solid var(--color-border); border-radius: var(--radius-lg); }',
     '.cr-learn > li { display: flex; align-items: start; gap: var(--space-2); }',
@@ -1293,10 +1291,6 @@
     '.cr-plan > p { margin: 0; color: var(--color-muted-text); font-size: var(--sc-small); }',
     '.cr-plan .cr-price strong { font-size: var(--sc-h1); }',
     '.cr-plan .hw-btn, .cr-plan > .cr-alt { inline-size: 100%; }',
-    '.cr-guarantee { display: flex; align-items: start; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-md); background: color-mix(in srgb, var(--color-success) 9%, var(--color-background)); font-size: var(--sc-small); }',
-    '.cr-guarantee > .cr-g { inline-size: 1.8em; block-size: 1.8em; color: var(--color-success); }',
-    '.cr-guarantee > span:last-child { display: grid; gap: 2px; }',
-    '.cr-guarantee small { color: var(--color-muted-text); font-size: inherit; }',
     '.cr-seats { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }',
     '.cr-seats label { display: grid; font-weight: 700; font-size: var(--sc-small); }',
     '.cr-seats label small { color: var(--color-muted-text); font-weight: 400; }',
@@ -1464,7 +1458,6 @@
     '.cr-toast .hw-icon { padding: 0; background: none; border: 0; border-radius: 0; color: inherit; }',
     // Wider previews: two columns where they help.
     '@container (min-width: 52rem) {',
-    '  .cr-hero { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }',
     '  .cr-rev { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); }',
     '  .cr-certs { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }',
     '  .cr-coach { grid-template-columns: auto minmax(0, 1fr); }',
@@ -1871,19 +1864,10 @@
     var page = el('div', 'cr-page');
 
     // ---------- The hero ----------
-    var hero = el('section', 'cr-hero');
-    hero.setAttribute('aria-labelledby', 'cr-title');
-    hero.setAttribute('data-in', observing && !still && !S.seen.hero ? 'now' : 'true');
-    if (live) S.seen.hero = true;
-    var ht = el('div', 'cr-hero-text');
-    var badges = el('div', 'cr-badges');
+    // The first screen in the identity's layout (ctx.hero), with the course's own facts, keys and price card.
+    var badges = el('span', 'cr-badges');
     badges.appendChild(el('span', 'cr-badge', T.hero.badge));
     badges.appendChild(el('span', 'cr-updated', T.hero.updated));
-    ht.appendChild(badges);
-    var h1 = el('h1', null, T.course);
-    h1.id = 'cr-title';
-    ht.appendChild(h1);
-    ht.appendChild(el('p', 'cr-lead', T.hero.lead));
     var proof = el('div', 'cr-proof');
     var score = el('span', 'cr-score');
     score.appendChild(el('strong', null, ctx.num(AVG, { minimumFractionDigits: 1 })));
@@ -1897,13 +1881,11 @@
     var learners = el('span');
     learners.appendChild(document.createTextNode(fill(T.hero.students, { n: ctx.num(STUDENTS) })));
     proof.appendChild(learners);
-    ht.appendChild(proof);
     var by = el('div', 'cr-by');
     by.appendChild(avatar(T.coach.letter));
     by.appendChild(el('span', null, T.hero.with));
     by.appendChild(el('strong', null, T.coach.name));
     by.appendChild(el('span', null, '· ' + T.coach.role));
-    ht.appendChild(by);
     var lessonsText = fill(T.lessonsCount, { n: ctx.num(FLAT.length) });
     var facts = el('ul', 'cr-facts');
     [glyph('level'), ctx.icon('clock'), glyph('globe'), glyph('award')].forEach(function (ic, i) {
@@ -1916,11 +1898,6 @@
       li.appendChild(tx);
       facts.appendChild(li);
     });
-    ht.appendChild(facts);
-    var actions = el('div', 'cr-actions');
-    actions.appendChild(
-      S.enrolled ? continueKey(T.resume, 'hero-enroll') : recipe(T.enroll, 'hero-enroll', enroll('one'))
-    );
     var trailer = b('cr-link', null, 'trailer', function (ev) {
       playLesson(-1, ev);
     });
@@ -1928,13 +1905,9 @@
     tp.appendChild(ctx.icon('play'));
     trailer.appendChild(tp);
     trailer.appendChild(el('span', null, T.hero.trailer + ' · ' + clockText(TRAILER)));
-    actions.appendChild(trailer);
-    ht.appendChild(actions);
     var guarantee = el('span', 'cr-note');
     guarantee.appendChild(glyph('shield'));
     guarantee.appendChild(el('span', null, fill(T.hero.guarantee, { d: ctx.num(PRICE.days) })));
-    ht.appendChild(guarantee);
-    hero.appendChild(ht);
 
     var hc = el('div', 'cr-hcard');
     var thumb = b('cr-thumb', null, 'thumb', function (ev) {
@@ -1980,7 +1953,31 @@
       incl.appendChild(li);
     });
     hc.appendChild(incl);
-    hero.appendChild(hc);
+    var hero = ctx.hero({
+      cls: 'cr-hero',
+      kicker: badges,
+      title: T.course,
+      lead: T.hero.lead,
+      actions: [
+        S.enrolled ? continueKey(T.resume, 'hero-enroll') : recipe(T.enroll, 'hero-enroll', enroll('one')),
+        trailer
+      ],
+      // The price card is the course's picture beside the words; the video layout's poster plays the trailer.
+      media: hc,
+      extra: [proof, by, facts, guarantee],
+      video: {
+        label: T.card.play,
+        time: clockText(TRAILER),
+        onPlay: function (ev) {
+          playLesson(-1, ev);
+        }
+      },
+      form: { button: T.enroll }
+    });
+    hero.setAttribute('aria-labelledby', 'cr-title');
+    hero.querySelector('h1').id = 'cr-title';
+    hero.setAttribute('data-enter', observing && !still && !S.seen.hero ? 'now' : 'true');
+    if (live) S.seen.hero = true;
     page.appendChild(hero);
 
     // ---------- Numbers ----------
@@ -1994,14 +1991,7 @@
     });
     page.appendChild(stats);
 
-    var logos = el('div', 'cr-logos');
-    logos.appendChild(el('span', null, T.logos.title));
-    var names = el('div');
-    T.logos.names.forEach(function (n) {
-      names.appendChild(el('span', null, n));
-    });
-    logos.appendChild(names);
-    page.appendChild(logos);
+    page.appendChild(ctx.section('logos', { id: 'logos', kicker: T.logos.title, items: T.logos.names }));
 
     // ---------- What you will learn, who it is for ----------
     var L = T.learn;
@@ -2430,13 +2420,6 @@
     });
     one.appendChild(oul);
     one.appendChild(S.enrolled ? continueKey(P.one.enrolled, 'plan-one') : recipe(T.enroll, 'plan-one', enroll('one')));
-    var gb = el('div', 'cr-guarantee');
-    gb.appendChild(glyph('shield'));
-    var gt = el('span');
-    gt.appendChild(el('strong', null, fill(P.guarantee[0], { d: ctx.num(PRICE.days) })));
-    gt.appendChild(el('small', null, fill(P.guarantee[1], { d: ctx.num(PRICE.days) })));
-    gb.appendChild(gt);
-    one.appendChild(gb);
     plans.appendChild(one);
 
     var TM = P.team;
@@ -2532,6 +2515,15 @@
     pricing.appendChild(stagger(plans));
     pricing.appendChild(el('p', 'cr-vat', P.vat));
     page.appendChild(pricing);
+    // The money-back guarantee, as the identity draws it (a seal or a banner), right under the prices.
+    page.appendChild(
+      ctx.section('guarantee', {
+        id: 'guarantee',
+        days: PRICE.days,
+        title: fill(P.guarantee[0], { d: ctx.num(PRICE.days) }),
+        text: fill(P.guarantee[1], { d: ctx.num(PRICE.days) })
+      })
+    );
 
     // ---------- The certificate ----------
     var CE = T.cert;
@@ -3431,7 +3423,7 @@
 
     // Reveals, counters, the header's mark for the section in view, and the bottom bar (after the hero).
     if (observing) {
-      var spy = Array.prototype.slice.call(root.querySelectorAll('[data-section]'));
+      var spy = Array.prototype.slice.call(root.querySelectorAll('.cr-section[data-section]'));
       spy.push(certs);
       var mark = function (i) {
         Array.prototype.forEach.call(root.querySelectorAll('[data-nav]'), function (n) {

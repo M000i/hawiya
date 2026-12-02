@@ -474,3 +474,42 @@ test('a phone: the links fold into a drawer; the drawer, the dialogs and the bar
   }
   expect(errors).toEqual([]);
 });
+
+// Sets one element's choice as the gallery does (the identity is rebuilt and the example drawn again).
+const choose = (page, element, selection) =>
+  page.evaluate(([e, s]) => window.Hawiya.state.change((c) => (c.selections[e] = s), [e]), [element, selection]);
+
+test('the first screen follows the identity; the video layout plays the trailer; the guarantee is a seal or a banner', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  for (const t of ['hero-split', 'hero-centered', 'hero-overlay', 'hero-product', 'hero-form', 'hero-type']) {
+    await choose(page, 'hero', { template: t });
+    await expect(scene(page, '.cr-hero')).toHaveAttribute('data-layout', t.replace('hero-', ''));
+    await expect(scene(page, '.cr-hero h1')).toHaveText(ar.course);
+    await expect(k(page, 'hero-enroll')).toBeVisible();
+  }
+  await choose(page, 'hero', { template: 'hero-video' });
+  await k(page, 'hero-play').click();
+  await expect(page.locator('#preview [role="dialog"]').first()).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(k(page, 'hero-play')).toBeFocused();
+  // The money-back guarantee under the prices: the identity's seal, then its banner.
+  const g = scene(page, '.hw-sec--guarantee');
+  await expect(g).toHaveAttribute('data-variant', 'badge');
+  await expect(g.locator('.hw-seal strong')).toHaveText('30');
+  await choose(page, 'sections', { template: 'sections-elegant' });
+  await expect(g).toHaveAttribute('data-variant', 'banner');
+  await expect(g).toContainText(ar.pricing.guarantee[0].replace('{d}', '30'));
+  // A phone, both languages: every layout and the guarantee fit.
+  await page.setViewportSize({ width: 375, height: 800 });
+  for (const lang of ['ar', 'en']) {
+    await page.locator(`[data-preview-lang="${lang}"]`).click();
+    for (const t of ['hero-split', 'hero-overlay', 'hero-video', 'hero-form']) {
+      await choose(page, 'hero', { template: t });
+      expect([lang, t, await fits(page)]).toEqual([lang, t, 0]);
+    }
+  }
+  expect(errors).toEqual([]);
+});
