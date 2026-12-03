@@ -11,7 +11,8 @@
  *     selections: { <element>: { template: id, overrides?: { key: value } } }   every element; an add-on element
  *                                                      (DEFAULTS: status, motion, inputs, alerts, locale, account,
  *                                                      chart-colors, charts, kpi, header, footer, site-extras, hero,
- *                                                      sections, commerce, mobile-shell, app-icon, app-flows) may be left out
+ *                                                      sections, commerce, mobile-shell, app-icon, app-flows,
+ *                                                      web-shell, data-table) may be left out
  *     project?: { type?: 'web-app' | ..., contrast?: 'AA' | 'AAA' },            defaults web-app, AA
  *                                                      (mobile-app, desktop-app, browser-extension: owner's request, 2026-11-30)
  *     motion?: 'none' | 'subtle' | 'medium' | 'strong',                        the level, as written before the
@@ -58,6 +59,9 @@
  *               notification (standard|rich), glyph (check|home|bell|clock|play|user)
  *   app-flows   welcome (swipe|single|video), permissions (pre-prompt|inline), biometric (face|fingerprint|both),
  *               paywall (plans|compare|single), rating (stars|thumbs), offline (banner|screen), update (soft|forced)
+ *   web-shell   sidebar (full|rail|collapsible|top), topbar (search|breadcrumbs|minimal), density (comfortable|compact),
+ *               palette (on|off), shortcuts (on|off), notifications (panel|page), save (auto|manual), undo (toast|none),
+ *               offline (banner|none)
  *               (an adjustment's name is written in lowercase with hyphens; the identity names the part mobileMenu,
  *               toTop, stickyCta, exitOffer, productCard)
  *
@@ -122,6 +126,12 @@
  * asked, the biometric sign-in, the paywall, the rating prompt, offline and the update prompt) → extensions.app.flows,
  * the same way (default flows-standard).
  *
+ * Web apps (add-ons batch 7, «تطبيقات الويب والكمبيوتر»), part A1: two elements. The web app shell (a setting: nine
+ * parts in tokens.webShell: the sidebar, the top bar, density, the command palette, shortcuts, notifications, saving,
+ * undo and offline) → extensions.webApp.shell; data tables (composite, a class contract: .hw-table, .hw-th, .hw-td,
+ * .hw-tr, .hw-table-bar, .hw-table-empty, .hw-pager) → the template id in extensions.components.table. The same: only
+ * for a chosen template; choices that do not name them take the defaults (webshell-calm, table-lined) and gain nothing.
+ *
  * The language and direction come from the direction template; colors are derived by modes.derive (both
  * modes, text at the project's contrast level); the type scale by scale.generate. The result is checked with the identity checker before it
  * is returned, so a returned identity always passes it. Same choices (in any key order) give the same identity.
@@ -170,7 +180,9 @@
     'commerce',
     'mobile-shell',
     'app-icon',
-    'app-flows'
+    'app-flows',
+    'web-shell',
+    'data-table'
   ];
   // The default template of each add-on element, used when the choices do not name the element at all.
   var DEFAULTS = {
@@ -191,7 +203,9 @@
     commerce: 'commerce-classic',
     'mobile-shell': 'shell-ios',
     'app-icon': 'icon-gradient',
-    'app-flows': 'flows-standard'
+    'app-flows': 'flows-standard',
+    'web-shell': 'webshell-calm',
+    'data-table': 'table-lined'
   };
   // The locale element's parts (add-ons batch 2) and their values; numerals and calendar were the direction's.
   var LOCALE = {
@@ -321,6 +335,29 @@
     update: ['soft', 'forced']
   };
   var FLOWS_PARTS = ['welcome', 'permissions', 'biometric', 'paywall', 'rating', 'offline', 'update'];
+  // The web app shell's parts (add-ons batch 7, part A1) and their values (the first is the listing order).
+  var WEB_SHELL = {
+    sidebar: ['full', 'rail', 'collapsible', 'top'],
+    topbar: ['search', 'breadcrumbs', 'minimal'],
+    density: ['comfortable', 'compact'],
+    palette: ['on', 'off'],
+    shortcuts: ['on', 'off'],
+    notifications: ['panel', 'page'],
+    save: ['auto', 'manual'],
+    undo: ['toast', 'none'],
+    offline: ['banner', 'none']
+  };
+  var WEB_SHELL_PARTS = [
+    'sidebar',
+    'topbar',
+    'density',
+    'palette',
+    'shortcuts',
+    'notifications',
+    'save',
+    'undo',
+    'offline'
+  ];
   // An adjustment's name for a part (adjustments are named in lowercase with hyphens): mobileMenu → mobile-menu.
   function kebab(part) {
     return part.replace(/[A-Z]/g, function (c) {
@@ -336,7 +373,8 @@
     commerce: { parts: COMMERCE_PARTS, values: COMMERCE, group: 'commerce', lists: { payments: PAYMENTS } },
     'mobile-shell': { parts: SHELL_PARTS, values: SHELL, group: 'shell' },
     'app-icon': { parts: APP_ICON_PARTS, values: APP_ICON, group: 'appIcon' },
-    'app-flows': { parts: FLOWS_PARTS, values: FLOWS, group: 'flows' }
+    'app-flows': { parts: FLOWS_PARTS, values: FLOWS, group: 'flows' },
+    'web-shell': { parts: WEB_SHELL_PARTS, values: WEB_SHELL, group: 'webShell' }
   };
   var STATUS = ['success', 'warning', 'danger', 'info'];
   var GENERIC = ['system-ui', 'sans-serif', 'serif', 'monospace', 'ui-sans-serif', 'ui-serif', 'ui-monospace'];
@@ -531,6 +569,13 @@
       var out = {};
       FLOWS_PARTS.forEach(function (p) {
         out[p] = [oneOf(FLOWS[p]), FLOWS[p].join(', ')];
+      });
+      return out;
+    })(),
+    'web-shell': (function () {
+      var out = {};
+      WEB_SHELL_PARTS.forEach(function (p) {
+        out[p] = [oneOf(WEB_SHELL[p]), WEB_SHELL[p].join(', ')];
       });
       return out;
     })()
@@ -983,6 +1028,8 @@
     var siteLegacy = {};
     // Mobile apps (add-ons batch 6): the same, each of the app shell, the app icon and the app flows on its own.
     var appLegacy = {};
+    // Web apps (add-ons batch 7): the same, each of the web app shell and the data tables on its own.
+    var webLegacy = {};
     ELEMENTS.forEach(function (element) {
       var s = sel[element];
       // An add-on the choices do not name at all (made before it existed): its default, filled automatically.
@@ -1006,6 +1053,7 @@
         if (['header', 'footer', 'site-extras', 'hero', 'sections', 'commerce'].indexOf(element) !== -1)
           siteLegacy[element] = true;
         if (element === 'mobile-shell' || element === 'app-icon' || element === 'app-flows') appLegacy[element] = true;
+        if (element === 'web-shell' || element === 'data-table') webLegacy[element] = true;
         defaulted.push(element);
       }
       if (!s || typeof s !== 'object' || typeof s.template !== 'string') {
@@ -1145,6 +1193,8 @@
     var iconParts = appLegacy['app-icon'] ? null : partsOf('app-icon', T['app-icon'], O['app-icon'], problems);
     // The app's core screens (part B): the same.
     var flowsParts = appLegacy['app-flows'] ? null : partsOf('app-flows', T['app-flows'], O['app-flows'], problems);
+    // The web app shell (add-ons batch 7): only for a chosen template.
+    var webShellParts = webLegacy['web-shell'] ? null : partsOf('web-shell', T['web-shell'], O['web-shell'], problems);
 
     var identity = {
       schemaVersion: 1,
@@ -1190,6 +1240,8 @@
     // Header and footer: only for a chosen template (after the number cards, the schema's order).
     if (!siteLegacy.header) identity.extensions.components.header = T.header.id;
     if (!siteLegacy.footer) identity.extensions.components.footer = T.footer.id;
+    // Data tables (add-ons batch 7): only for a chosen template (after the footer, the schema's order).
+    if (!webLegacy['data-table']) identity.extensions.components.table = T['data-table'].id;
     // The three new parts sit after the calendar (the identity schema's order), only for a chosen locale; the account
     // screens after them, only for a chosen account template; then the charts, only for what was chosen.
     var chart = null;
@@ -1214,7 +1266,8 @@
       if (iconParts) appExt.icon = iconParts;
       if (flowsParts) appExt.flows = flowsParts;
     }
-    if (loc || account || chart || site || appExt) {
+    var webApp = webShellParts ? { shell: webShellParts } : null;
+    if (loc || account || chart || site || appExt || webApp) {
       var ext = identity.extensions;
       var rtl = ext.rtl;
       delete ext.rtl;
@@ -1227,6 +1280,7 @@
       if (chart) ext.chart = chart;
       if (site) ext.site = site;
       if (appExt) ext.app = appExt;
+      if (webApp) ext.webApp = webApp;
       ext.rtl = rtl;
     }
 
@@ -1276,9 +1330,12 @@
     APP_ICON_PARTS: APP_ICON_PARTS.slice(),
     FLOWS: JSON.parse(JSON.stringify(FLOWS)),
     FLOWS_PARTS: FLOWS_PARTS.slice(),
+    WEB_SHELL: JSON.parse(JSON.stringify(WEB_SHELL)),
+    WEB_SHELL_PARTS: WEB_SHELL_PARTS.slice(),
     // A part's adjustment name (mobileMenu → mobile-menu).
     adjustment: kebab,
-    // A header, site extras, first screen, ready sections, store and payment, app shell, app icon or app flows template's parts
+    // A header, site extras, first screen, ready sections, store and payment, app shell, app icon, app flows or web app
+    // shell template's parts
     // (each adjusted or its own) and what keeps them from being read.
     partsOf: function (element, template, overrides) {
       var problems = [];

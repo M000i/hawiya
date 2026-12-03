@@ -48,6 +48,8 @@
     "commerce": "commerce-marketplace",
     "mobile-shell": "shell-ios",
     "app-icon": "icon-gradient",
-    "app-flows": "flows-quick"
+    "app-flows": "flows-quick",
+    "web-shell": "webshell-pro",
+    "data-table": "table-sticky"
   }
 }

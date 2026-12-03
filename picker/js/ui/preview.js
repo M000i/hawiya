@@ -122,6 +122,15 @@
  *                     biometric, passcode, paywall, ratePrompt, offline and updatePrompt. Its styles come with
  *                     the device frames'. ctx.ramps: the identity's three color ramps (tokens.color.ramps); ctx.brandColors: its
  *                     light mode's colors (the app icon's, the same in both modes)
+ *   ctx.shell         the web app kit (add-ons batch 7, scenes/webapp-kit.js): a web app's frame (sidebar, top bar,
+ *                     main area) and its behaviours (command palette, shortcuts, notifications, the save state, undo,
+ *                     offline, a spotlight tour, an onboarding checklist), drawn as the identity's web app shell says;
+ *                     ctx.shell.parts is that shell (its own, or for an identity made before the element the one its
+ *                     template gives). Its styles are in every scene.
+ *   ctx.table(o)      a data table in the identity's data tables template (class contract .hw-table, .hw-th, .hw-td,
+ *                     .hw-tr, .hw-table-bar, .hw-table-empty, .hw-pager; the recipe's CSS is in every scene): sorting,
+ *                     filters and search, row selection with bulk actions, pages, an empty state, a loading skeleton,
+ *                     a sticky header, cards or a sideways scroll on a narrow screen (scenes/webapp-kit.js)
  *
  * The keyboard (so the choices under the stage stay a few Tab presses away): the example's keys and fields are out of
  * the page's Tab order until the user enters the example: a click in it, or Enter on the stage's window (which is a
@@ -716,6 +725,37 @@
     };
   }
 
+  /* ---------- web apps (add-ons batch 7) ---------- */
+
+  /* The identity's web app shell and data tables: its own (extensions.webApp.shell, extensions.components.table), or
+     for an identity made before the elements the ones their templates (or the defaults) give.
+     → { shell: { ...parts, present }, table: { template, phone, stickyFirst, present } } */
+  function webAppOf(id) {
+    var own = id.extensions && id.extensions.webApp && id.extensions.webApp.shell;
+    var shell = own ? JSON.parse(JSON.stringify(own)) : null;
+    if (!shell && H.resolve && H.resolve.partsOf) {
+      var read = H.resolve.partsOf(
+        'web-shell',
+        siteTemplate(id, 'web-shell'),
+        (id.selections && id.selections['web-shell'] && id.selections['web-shell'].overrides) || {}
+      );
+      if (!read.problems.length) shell = read.parts;
+    }
+    if (!shell && H.webApp) shell = JSON.parse(JSON.stringify(H.webApp.SHELL_DEFAULT));
+    shell = shell || {};
+    shell.present = !!own;
+    var comp = (id.extensions && id.extensions.components) || {};
+    var tt = siteTemplate(id, 'data-table', 'table');
+    var tx = (tt && tt.extras) || {};
+    var table = {
+      template: tt ? tt.id : null,
+      phone: tx.phone === 'cards' ? 'cards' : 'scroll',
+      stickyFirst: tx.stickyFirst === true,
+      present: !!comp.table
+    };
+    return { shell: shell, table: table };
+  }
+
   /* Scene sizes picked from the type scale around the base size (the names vary with the number of steps). */
   function sizes(id) {
     var ts = id.tokens.typeScale;
@@ -766,6 +806,9 @@
     var site = siteOf(identity);
     var headerTpl = site.header.template ? template('header', site.header.template) : null;
     var footerTpl = site.footer.template ? template('footer', site.footer.template) : null;
+    // Web apps (add-ons batch 7): the web app shell and the data tables template.
+    var web = webAppOf(identity);
+    var tableTpl = web.table.template ? template('data-table', web.table.template) : null;
     // A new drawing on screen: the scroll watchers of the one it replaces stop.
     if (live) scrollFns = [];
 
@@ -785,6 +828,9 @@
       H.web ? H.web.css : '',
       recipeCss(headerTpl),
       recipeCss(footerTpl),
+      // The web app kit's structure, then the chosen data tables (add-ons batch 7).
+      H.webApp ? H.webApp.css : '',
+      recipeCss(tableTpl),
       scene.css
     ].join('\n');
 
@@ -1014,6 +1060,11 @@
     });
     // The app kit (scenes/app-kit.js): iOS, Android or the identity's own look, as its app shell says.
     ctx.app = H.appKit ? H.appKit.make(ctx, appOf(identity)) : null;
+    // The web app kit (scenes/webapp-kit.js): the shell as the identity's web app shell says, and its data tables.
+    ctx.shell = H.webApp ? H.webApp.make(ctx, web.shell) : null;
+    ctx.table = function (o) {
+      return H.webApp ? H.webApp.table(ctx, o, tableTpl) : el('div');
+    };
     wrap.appendChild(scene.render(ctx));
 
     return [style, wrap];
@@ -1201,6 +1252,8 @@
     siteOf: siteOf,
     // The identity's app shell and app icon (the mobile app panels' samples).
     appOf: appOf,
+    // The identity's web app shell and data tables (the web app panels' samples).
+    webAppOf: webAppOf,
     sceneNodes: sceneNodes,
     hasControls: function () {
       return !!(shadow && shadow.querySelector(FOCUSABLE));

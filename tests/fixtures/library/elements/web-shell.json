@@ -1,0 +1,144 @@
+[
+  {
+    "id": "webshell-calm",
+    "element": "web-shell",
+    "kind": "setting",
+    "name": {
+      "ar": "مكتب هادئ",
+      "en": "Calm office"
+    },
+    "tags": [
+      "minimal",
+      "corporate"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.5,
+      "intensity": 0.3
+    },
+    "tokens": {
+      "webShell": {
+        "sidebar": {
+          "$value": "collapsible"
+        },
+        "topbar": {
+          "$value": "search"
+        },
+        "density": {
+          "$value": "comfortable"
+        },
+        "palette": {
+          "$value": "on"
+        },
+        "shortcuts": {
+          "$value": "on"
+        },
+        "notifications": {
+          "$value": "panel"
+        },
+        "save": {
+          "$value": "auto"
+        },
+        "undo": {
+          "$value": "toast"
+        },
+        "offline": {
+          "$value": "none"
+        }
+      }
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-03"
+    }
+  },
+  {
+    "id": "webshell-pro",
+    "element": "web-shell",
+    "kind": "setting",
+    "name": {
+      "ar": "مضغوط للمحترفين",
+      "en": "Compact for pros"
+    },
+    "tags": [
+      "data-dense",
+      "technical"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.4,
+      "density": 0.9,
+      "intensity": 0.5
+    },
+    "tokens": {
+      "webShell": {
+        "sidebar": {
+          "$value": "rail"
+        },
+        "topbar": {
+          "$value": "search"
+        },
+        "density": {
+          "$value": "compact"
+        },
+        "palette": {
+          "$value": "on"
+        },
+        "shortcuts": {
+          "$value": "on"
+        },
+        "notifications": {
+          "$value": "panel"
+        },
+        "save": {
+          "$value": "auto"
+        },
+        "undo": {
+          "$value": "toast"
+        },
+        "offline": {
+          "$value": "banner"
+        }
+      }
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-03"
+    }
+  }
+]

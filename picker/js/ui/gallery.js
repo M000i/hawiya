@@ -50,7 +50,9 @@
     { id: 'commerce', key: 'element.commerce' },
     { id: 'mobile-shell', key: 'element.mobileShell' },
     { id: 'app-icon', key: 'element.appIcon' },
-    { id: 'app-flows', key: 'element.appFlows' }
+    { id: 'app-flows', key: 'element.appFlows' },
+    { id: 'web-shell', key: 'element.webShell' },
+    { id: 'data-table', key: 'element.dataTable' }
   ];
 
   var els = {};

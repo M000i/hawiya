@@ -46,7 +46,9 @@
     'commerce',
     'mobile-shell',
     'app-icon',
-    'app-flows'
+    'app-flows',
+    'web-shell',
+    'data-table'
   ];
   var ID = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
   var pending = {};

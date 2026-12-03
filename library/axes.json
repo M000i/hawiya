@@ -229,5 +229,26 @@
     { "id": "rating", "name": { "ar": "طلب التقييم", "en": "Rating prompt" }, "path": "/tokens/flows/rating/$value", "compare": "exact" },
     { "id": "offline", "name": { "ar": "دون اتصال", "en": "Offline" }, "path": "/tokens/flows/offline/$value", "compare": "exact" },
     { "id": "update", "name": { "ar": "طلب التحديث", "en": "Update prompt" }, "path": "/tokens/flows/update/$value", "compare": "exact" }
+  ],
+  "web-shell": [
+    { "id": "sidebar", "name": { "ar": "القائمة الجانبية", "en": "Sidebar" }, "path": "/tokens/webShell/sidebar/$value", "compare": "exact" },
+    { "id": "topbar", "name": { "ar": "الشريط العلوي", "en": "Top bar" }, "path": "/tokens/webShell/topbar/$value", "compare": "exact" },
+    { "id": "density", "name": { "ar": "الكثافة", "en": "Density" }, "path": "/tokens/webShell/density/$value", "compare": "exact" },
+    { "id": "palette", "name": { "ar": "لوحة الأوامر", "en": "Command palette" }, "path": "/tokens/webShell/palette/$value", "compare": "exact" },
+    { "id": "shortcuts", "name": { "ar": "اختصارات لوحة المفاتيح", "en": "Keyboard shortcuts" }, "path": "/tokens/webShell/shortcuts/$value", "compare": "exact" },
+    { "id": "notifications", "name": { "ar": "الإشعارات", "en": "Notifications" }, "path": "/tokens/webShell/notifications/$value", "compare": "exact" },
+    { "id": "save", "name": { "ar": "الحفظ", "en": "Saving" }, "path": "/tokens/webShell/save/$value", "compare": "exact" },
+    { "id": "undo", "name": { "ar": "التراجع بعد الحذف", "en": "Undo after delete" }, "path": "/tokens/webShell/undo/$value", "compare": "exact" },
+    { "id": "offline", "name": { "ar": "دون اتصال", "en": "Offline" }, "path": "/tokens/webShell/offline/$value", "compare": "exact" }
+  ],
+  "data-table": [
+    { "id": "lines", "name": { "ar": "الخطوط بين الخلايا", "en": "Cell lines" }, "css": { "selector": ".hw-td", "properties": ["border", "border-color", "border-width", "border-style", "border-block", "border-block-start", "border-block-end", "border-inline-start", "border-inline-end"], "states": false }, "compare": "exact" },
+    { "id": "head", "name": { "ar": "رأس الجدول", "en": "Header row" }, "css": { "selector": ".hw-th", "properties": ["background", "background-color", "color", "font-weight", "border-block-end"], "states": false }, "compare": "exact" },
+    { "id": "frame", "name": { "ar": "إطار الجدول", "en": "Table frame" }, "css": { "selector": ".hw-table", "properties": ["background", "background-color", "border", "border-radius"], "states": false }, "compare": "exact" },
+    { "id": "padding", "name": { "ar": "حشوة الخلايا", "en": "Cell padding" }, "css": { "selector": ".hw-td", "properties": ["padding", "padding-block", "padding-inline"], "states": false }, "compare": "exact" },
+    { "id": "rows", "name": { "ar": "تظليل الصفوف وتحديدها", "en": "Row shading and selection" }, "css": { "selector": ".hw-tr", "properties": ["background", "background-color", "font-weight", "border-block", "border-block-end-color", "border-inline-start"], "states": true }, "compare": "exact" },
+    { "id": "row", "name": { "ar": "ارتفاع الصف", "en": "Row height" }, "path": "/tokens/table/rowHeight/$value", "compare": "exact" },
+    { "id": "phone", "name": { "ar": "على الجوال", "en": "On a phone" }, "path": "/extras/phone", "compare": "exact" },
+    { "id": "sticky", "name": { "ar": "عمود أول ثابت", "en": "Sticky first column" }, "path": "/extras/stickyFirst", "compare": "exact" }
   ]
  }

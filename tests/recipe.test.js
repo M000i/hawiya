@@ -128,3 +128,16 @@ test('form fields recipes: select, option and textarea, and the checked and sele
     ['attribute onchange']
   );
 });
+
+test('data tables recipes (add-ons batch 7): the table tags are allowed, nothing else changes', () => {
+  const html =
+    '<table class="hw-table"><caption>c</caption><thead><tr class="hw-tr"><th class="hw-th" aria-sort="ascending">a</th></tr></thead>' +
+    '<tbody><tr class="hw-tr" aria-selected="true"><td class="hw-td">b</td></tr></tbody></table>';
+  assert.deepEqual(recipe.check({ html, css: '.hw-table{color:var(--color-on-surface)}' }), []);
+  for (const tag of ['caption', 'table', 'thead', 'tbody', 'tr', 'th', 'td']) assert.ok(recipe.isTag(tag), tag);
+  assert.deepEqual(
+    recipe.check({ html: '<table onclick="x()"><tr><td>a</td></tr></table>', css: '' }).map((p) => p.what),
+    ['attribute onclick']
+  );
+  assert.equal(recipe.isTag('tfoot'), false);
+});

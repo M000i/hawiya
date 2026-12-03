@@ -49,6 +49,8 @@
     "commerce": "commerce-saudi",
     "mobile-shell": "shell-ios",
     "app-icon": "icon-flat",
-    "app-flows": "flows-quick"
+    "app-flows": "flows-quick",
+    "web-shell": "webshell-calm",
+    "data-table": "table-lined"
   }
 }

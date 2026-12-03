@@ -49,6 +49,8 @@
     "commerce": "commerce-classic",
     "mobile-shell": "shell-ios",
     "app-icon": "icon-gradient",
-    "app-flows": "flows-standard"
+    "app-flows": "flows-standard",
+    "web-shell": "webshell-team",
+    "data-table": "table-zebra-soft"
   }
 }

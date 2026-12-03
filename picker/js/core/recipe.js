@@ -1,5 +1,6 @@
 /*
- * What a button, card, inputs or alerts recipe may contain (gate 2, after review). Browser: window.Hawiya.recipe; Node: require.
+ * What a button, card, inputs or alerts recipe may contain (gate 2, after review; a data table's table tags since add-ons
+ * batch 7). Browser: window.Hawiya.recipe; Node: require.
  * Used by tools/build.js (a recipe that breaks it is never published), rules.js (blocked like any rule) and the
  * page (preview.js rebuilds the HTML from the same allow-list, so a recipe is never inserted as markup).
  *
@@ -24,6 +25,7 @@
     'aside',
     'br',
     'button',
+    'caption',
     'div',
     'footer',
     'h1',
@@ -46,7 +48,13 @@
     'small',
     'span',
     'strong',
+    'table',
+    'tbody',
+    'td',
     'textarea',
+    'th',
+    'thead',
+    'tr',
     'ul'
   ];
   // checked and selected: an inputs recipe shows a ticked box and a chosen option (labels wrap their control, so a

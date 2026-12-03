@@ -63,7 +63,9 @@
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-gradient",
-      "app-flows": "flows-premium"
+      "app-flows": "flows-premium",
+      "web-shell": "webshell-team",
+      "data-table": "table-sticky"
     }
   },
   {
@@ -117,7 +119,9 @@
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-letter",
-      "app-flows": "flows-standard"
+      "app-flows": "flows-standard",
+      "web-shell": "webshell-calm",
+      "data-table": "table-lined"
     }
   },
   {
@@ -172,7 +176,9 @@
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-letter",
-      "app-flows": "flows-standard"
+      "app-flows": "flows-standard",
+      "web-shell": "webshell-calm",
+      "data-table": "table-lined"
     }
   },
   {
@@ -224,7 +230,9 @@
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-flat",
-      "app-flows": "flows-standard"
+      "app-flows": "flows-standard",
+      "web-shell": "webshell-team",
+      "data-table": "table-bordered"
     }
   },
   {
@@ -278,7 +286,9 @@
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-gradient",
-      "app-flows": "flows-standard"
+      "app-flows": "flows-standard",
+      "web-shell": "webshell-team",
+      "data-table": "table-zebra-soft"
     }
   },
   {
@@ -332,7 +342,9 @@
       "commerce": "commerce-catalog",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-flat",
-      "app-flows": "flows-quick"
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-calm",
+      "data-table": "table-bordered"
     }
   },
   {
@@ -385,7 +397,9 @@
       "commerce": "commerce-marketplace",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-gradient",
-      "app-flows": "flows-quick"
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-pro",
+      "data-table": "table-sticky"
     }
   },
   {
@@ -441,7 +455,9 @@
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-gradient",
-      "app-flows": "flows-standard"
+      "app-flows": "flows-standard",
+      "web-shell": "webshell-calm",
+      "data-table": "table-lined"
     }
   },
   {
@@ -494,7 +510,9 @@
       "commerce": "commerce-marketplace",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-gradient",
-      "app-flows": "flows-standard"
+      "app-flows": "flows-standard",
+      "web-shell": "webshell-team",
+      "data-table": "table-zebra-soft"
     }
   },
   {
@@ -550,7 +568,9 @@
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-letter",
-      "app-flows": "flows-standard"
+      "app-flows": "flows-standard",
+      "web-shell": "webshell-calm",
+      "data-table": "table-lined"
     }
   },
   {
@@ -603,7 +623,9 @@
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-letter",
-      "app-flows": "flows-standard"
+      "app-flows": "flows-standard",
+      "web-shell": "webshell-calm",
+      "data-table": "table-lined"
     }
   },
   {
@@ -657,7 +679,9 @@
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-glyph",
-      "app-flows": "flows-standard"
+      "app-flows": "flows-standard",
+      "web-shell": "webshell-simple",
+      "data-table": "table-cards"
     }
   },
   {
@@ -711,7 +735,9 @@
       "commerce": "commerce-saudi",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-flat",
-      "app-flows": "flows-quick"
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-calm",
+      "data-table": "table-lined"
     }
   },
   {
@@ -765,7 +791,9 @@
       "commerce": "commerce-minimal",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-glyph",
-      "app-flows": "flows-standard"
+      "app-flows": "flows-standard",
+      "web-shell": "webshell-calm",
+      "data-table": "table-cards"
     }
   },
   {
@@ -817,7 +845,9 @@
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-letter",
-      "app-flows": "flows-quick"
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-calm",
+      "data-table": "table-striped"
     }
   },
   {
@@ -870,7 +900,9 @@
       "commerce": "commerce-catalog",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-flat",
-      "app-flows": "flows-quick"
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-pro",
+      "data-table": "table-compact"
     }
   },
   {
@@ -923,7 +955,9 @@
       "commerce": "commerce-boutique",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-outline",
-      "app-flows": "flows-premium"
+      "app-flows": "flows-premium",
+      "web-shell": "webshell-calm",
+      "data-table": "table-borderless"
     }
   },
   {
@@ -977,7 +1011,9 @@
       "commerce": "commerce-catalog",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-flat",
-      "app-flows": "flows-quick"
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-pro",
+      "data-table": "table-bordered"
     }
   },
   {
@@ -1032,7 +1068,9 @@
       "commerce": "commerce-minimal",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-glyph",
-      "app-flows": "flows-standard"
+      "app-flows": "flows-standard",
+      "web-shell": "webshell-calm",
+      "data-table": "table-lined"
     }
   },
   {
@@ -1086,7 +1124,9 @@
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-letter",
-      "app-flows": "flows-quick"
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-calm",
+      "data-table": "table-borderless"
     }
   },
   {
@@ -1140,7 +1180,9 @@
       "commerce": "commerce-saudi",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-gradient",
-      "app-flows": "flows-quick"
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-calm",
+      "data-table": "table-cards"
     }
   },
   {
@@ -1194,7 +1236,9 @@
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-flat",
-      "app-flows": "flows-secure"
+      "app-flows": "flows-secure",
+      "web-shell": "webshell-pro",
+      "data-table": "table-compact"
     }
   },
   {
@@ -1248,7 +1292,9 @@
       "commerce": "commerce-saudi",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-glyph",
-      "app-flows": "flows-standard"
+      "app-flows": "flows-standard",
+      "web-shell": "webshell-simple",
+      "data-table": "table-cards"
     }
   },
   {
@@ -1301,7 +1347,9 @@
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-gradient",
-      "app-flows": "flows-standard"
+      "app-flows": "flows-standard",
+      "web-shell": "webshell-simple",
+      "data-table": "table-cards"
     }
   },
   {
@@ -1356,7 +1404,9 @@
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-flat",
-      "app-flows": "flows-secure"
+      "app-flows": "flows-secure",
+      "web-shell": "webshell-simple",
+      "data-table": "table-striped"
     }
   },
   {
@@ -1410,7 +1460,9 @@
       "commerce": "commerce-minimal",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-glyph",
-      "app-flows": "flows-standard"
+      "app-flows": "flows-standard",
+      "web-shell": "webshell-calm",
+      "data-table": "table-lined"
     }
   },
   {
@@ -1464,7 +1516,9 @@
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-letter",
-      "app-flows": "flows-secure"
+      "app-flows": "flows-secure",
+      "web-shell": "webshell-calm",
+      "data-table": "table-striped"
     }
   },
   {
@@ -1517,7 +1571,9 @@
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-letter",
-      "app-flows": "flows-standard"
+      "app-flows": "flows-standard",
+      "web-shell": "webshell-calm",
+      "data-table": "table-borderless"
     }
   },
   {
@@ -1569,7 +1625,9 @@
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-letter",
-      "app-flows": "flows-secure"
+      "app-flows": "flows-secure",
+      "web-shell": "webshell-calm",
+      "data-table": "table-striped"
     }
   },
   {
@@ -1624,7 +1682,9 @@
       "commerce": "commerce-boutique",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-letter",
-      "app-flows": "flows-premium"
+      "app-flows": "flows-premium",
+      "web-shell": "webshell-calm",
+      "data-table": "table-borderless"
     }
   },
   {
@@ -1677,7 +1737,9 @@
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-flat",
-      "app-flows": "flows-secure"
+      "app-flows": "flows-secure",
+      "web-shell": "webshell-calm",
+      "data-table": "table-striped"
     }
   },
   {
@@ -1731,7 +1793,9 @@
       "commerce": "commerce-minimal",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-outline",
-      "app-flows": "flows-quick"
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-calm",
+      "data-table": "table-borderless"
     }
   },
   {
@@ -1785,7 +1849,9 @@
       "commerce": "commerce-classic",
       "mobile-shell": "shell-android",
       "app-icon": "icon-flat",
-      "app-flows": "flows-secure"
+      "app-flows": "flows-secure",
+      "web-shell": "webshell-simple",
+      "data-table": "table-sticky"
     }
   },
   {
@@ -1838,7 +1904,9 @@
       "commerce": "commerce-boutique",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-letter",
-      "app-flows": "flows-premium"
+      "app-flows": "flows-premium",
+      "web-shell": "webshell-calm",
+      "data-table": "table-borderless"
     }
   },
   {
@@ -1891,7 +1959,9 @@
       "commerce": "commerce-boutique",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-glyph",
-      "app-flows": "flows-premium"
+      "app-flows": "flows-premium",
+      "web-shell": "webshell-calm",
+      "data-table": "table-zebra-soft"
     }
   },
   {
@@ -1946,7 +2016,9 @@
       "commerce": "commerce-marketplace",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-gradient",
-      "app-flows": "flows-standard"
+      "app-flows": "flows-standard",
+      "web-shell": "webshell-team",
+      "data-table": "table-zebra-soft"
     }
   },
   {
@@ -2000,7 +2072,9 @@
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-gradient",
-      "app-flows": "flows-premium"
+      "app-flows": "flows-premium",
+      "web-shell": "webshell-calm",
+      "data-table": "table-lined"
     }
   },
   {
@@ -2053,7 +2127,9 @@
       "commerce": "commerce-boutique",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-letter",
-      "app-flows": "flows-premium"
+      "app-flows": "flows-premium",
+      "web-shell": "webshell-calm",
+      "data-table": "table-borderless"
     }
   },
   {
@@ -2107,7 +2183,9 @@
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-gradient",
-      "app-flows": "flows-premium"
+      "app-flows": "flows-premium",
+      "web-shell": "webshell-team",
+      "data-table": "table-sticky"
     }
   },
   {
@@ -2163,7 +2241,9 @@
       "commerce": "commerce-minimal",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-outline",
-      "app-flows": "flows-quick"
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-simple",
+      "data-table": "table-lined"
     }
   },
   {
@@ -2217,7 +2297,9 @@
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-flat",
-      "app-flows": "flows-secure"
+      "app-flows": "flows-secure",
+      "web-shell": "webshell-pro",
+      "data-table": "table-striped"
     }
   },
   {
@@ -2271,7 +2353,9 @@
       "commerce": "commerce-catalog",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-flat",
-      "app-flows": "flows-standard"
+      "app-flows": "flows-standard",
+      "web-shell": "webshell-calm",
+      "data-table": "table-lined"
     }
   },
   {
@@ -2327,7 +2411,9 @@
       "commerce": "commerce-saudi",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-glyph",
-      "app-flows": "flows-quick"
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-simple",
+      "data-table": "table-cards"
     }
   },
   {
@@ -2380,7 +2466,9 @@
       "commerce": "commerce-classic",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-gradient",
-      "app-flows": "flows-standard"
+      "app-flows": "flows-standard",
+      "web-shell": "webshell-calm",
+      "data-table": "table-zebra-soft"
     }
   },
   {
@@ -2434,7 +2522,9 @@
       "commerce": "commerce-minimal",
       "mobile-shell": "shell-ios",
       "app-icon": "icon-glyph",
-      "app-flows": "flows-standard"
+      "app-flows": "flows-standard",
+      "web-shell": "webshell-calm",
+      "data-table": "table-cards"
     }
   }
 ]);

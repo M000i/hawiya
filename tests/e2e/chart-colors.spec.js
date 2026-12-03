@@ -173,7 +173,9 @@ test('a draft and saved identities from before the element reopen unchanged, and
     'commerce',
     'mobile-shell',
     'app-icon',
-    'app-flows'
+    'app-flows',
+    'web-shell',
+    'data-table'
   ]);
   // The panel shows the default it is built with, and says the colors are not in its files yet.
   await openColors(page);

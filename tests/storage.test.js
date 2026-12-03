@@ -469,7 +469,9 @@ const ADDONS = [
   'commerce',
   'mobile-shell',
   'app-icon',
-  'app-flows'
+  'app-flows',
+  'web-shell',
+  'data-table'
 ];
 // The charts elements (add-ons batch 4) and the defaults older data is built with (filled automatically, nothing in
 // its files).
@@ -499,8 +501,11 @@ const APP_DEFAULTS = {
   'app-icon': { template: 'icon-gradient' },
   'app-flows': { template: 'flows-standard' }
 };
-const LATER = [...CHARTS, ...SITE, ...APP];
-const LATER_DEFAULTS = { ...CHART_DEFAULTS, ...SITE_DEFAULTS, ...APP_DEFAULTS };
+// The web app elements (add-ons batch 7) came after those: older data has none of them either.
+const WEB = ['web-shell', 'data-table'];
+const WEB_DEFAULTS = { 'web-shell': { template: 'webshell-calm' }, 'data-table': { template: 'table-lined' } };
+const LATER = [...CHARTS, ...SITE, ...APP, ...WEB];
+const LATER_DEFAULTS = { ...CHART_DEFAULTS, ...SITE_DEFAULTS, ...APP_DEFAULTS, ...WEB_DEFAULTS };
 // Extensions without the form fields and alerts styles (components.input and .alert), which only identities made
 // after those elements carry.
 function withoutAddonComponents(extensions) {
@@ -1191,15 +1196,19 @@ test('websites: an old draft and old saved identities reopen unchanged, with not
   for (const [choices, old] of entries) {
     // The three stay out of the choices: the rebuild takes the defaults, filled automatically.
     for (const e of SITE) assert.equal(e in choices.selections, false, `${old.name} ${e}`);
-    assert.deepEqual(choices.autoFilled, [...old.autoFilled, ...SITE, ...APP], old.name);
+    assert.deepEqual(choices.autoFilled, [...old.autoFilled, ...SITE, ...APP, ...WEB], old.name);
     const rebuilt = identity(choices);
     assert.equal('site' in rebuilt.extensions, false, old.name);
     // Every value as it was, byte for byte.
     assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), old.name);
     assert.equal(JSON.stringify(rebuilt.project), JSON.stringify(old.project), old.name);
     assert.equal(JSON.stringify(rebuilt.extensions), JSON.stringify(old.extensions), old.name);
-    assert.deepEqual(rebuilt.selections, { ...old.selections, ...SITE_DEFAULTS, ...APP_DEFAULTS }, old.name);
-    assert.deepEqual(rebuilt.autoFilled, [...old.autoFilled, ...SITE, ...APP], old.name);
+    assert.deepEqual(
+      rebuilt.selections,
+      { ...old.selections, ...SITE_DEFAULTS, ...APP_DEFAULTS, ...WEB_DEFAULTS },
+      old.name
+    );
+    assert.deepEqual(rebuilt.autoFilled, [...old.autoFilled, ...SITE, ...APP, ...WEB], old.name);
     // The exported files: the CSS and the style guide byte for byte; DESIGN.md only in the line that lists what was
     // filled automatically; identity.json and tokens.json only in the selections and that list.
     const now = bundle.build(rebuilt).files;
@@ -1212,7 +1221,7 @@ test('websites: an old draft and old saved identities reopen unchanged, with not
     assert.deepEqual(
       added,
       [
-        `- Filled in automatically (refine freely, keep the tokens): ${[...old.autoFilled, ...SITE, ...APP].map((e) => '`' + e + '`').join(', ')}.`
+        `- Filled in automatically (refine freely, keep the tokens): ${[...old.autoFilled, ...SITE, ...APP, ...WEB].map((e) => '`' + e + '`').join(', ')}.`
       ],
       old.name
     );
@@ -1327,14 +1336,14 @@ test('websites part B: an old draft and old saved identities reopen unchanged, w
     // Part A's choices stay as they were.
     for (const e of ['header', 'footer', 'site-extras'])
       assert.deepEqual(choices.selections[e], old.selections[e], `${old.name} ${e}`);
-    assert.deepEqual(choices.autoFilled, [...old.autoFilled, ...PART_B, 'commerce', ...APP], old.name);
+    assert.deepEqual(choices.autoFilled, [...old.autoFilled, ...PART_B, 'commerce', ...APP, ...WEB], old.name);
     const rebuilt = identity(choices);
     assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), old.name);
     assert.equal(JSON.stringify(rebuilt.extensions), JSON.stringify(old.extensions), old.name);
     assert.deepEqual(Object.keys(rebuilt.extensions.site), ['header', 'extras'], old.name);
     assert.deepEqual(
       rebuilt.selections,
-      { ...old.selections, ...PART_B_DEFAULTS, ...PART_C_DEFAULTS, ...APP_DEFAULTS },
+      { ...old.selections, ...PART_B_DEFAULTS, ...PART_C_DEFAULTS, ...APP_DEFAULTS, ...WEB_DEFAULTS },
       old.name
     );
     const now = bundle.build(rebuilt).files;
@@ -1424,11 +1433,15 @@ test('websites part C: an old draft and old saved identities reopen unchanged, w
     assert.equal('commerce' in choices.selections, false, old.name);
     for (const e of ['header', 'footer', 'site-extras', 'hero', 'sections'])
       assert.deepEqual(choices.selections[e], old.selections[e], `${old.name} ${e}`);
-    assert.deepEqual(choices.autoFilled, [...old.autoFilled, 'commerce', ...APP], old.name);
+    assert.deepEqual(choices.autoFilled, [...old.autoFilled, 'commerce', ...APP, ...WEB], old.name);
     const rebuilt = identity(choices);
     assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), old.name);
     assert.equal(JSON.stringify(rebuilt.extensions), JSON.stringify(old.extensions), old.name);
-    assert.deepEqual(rebuilt.selections, { ...old.selections, ...PART_C_DEFAULTS, ...APP_DEFAULTS }, old.name);
+    assert.deepEqual(
+      rebuilt.selections,
+      { ...old.selections, ...PART_C_DEFAULTS, ...APP_DEFAULTS, ...WEB_DEFAULTS },
+      old.name
+    );
     const now = bundle.build(rebuilt).files;
     const before = bundle.build(old).files;
     for (const f of ['tokens.css', 'theme.css', 'style-guide.html'])
@@ -1508,11 +1521,11 @@ test('mobile apps: an old draft and old saved identities reopen unchanged, with 
   for (const [choices, old] of entries) {
     for (const e of APP) assert.equal(e in choices.selections, false, `${old.name} ${e}`);
     for (const e of SITE) assert.deepEqual(choices.selections[e], old.selections[e], `${old.name} ${e}`);
-    assert.deepEqual(choices.autoFilled, [...old.autoFilled, ...APP], old.name);
+    assert.deepEqual(choices.autoFilled, [...old.autoFilled, ...APP, ...WEB], old.name);
     const rebuilt = identity(choices);
     assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), old.name);
     assert.equal(JSON.stringify(rebuilt.extensions), JSON.stringify(old.extensions), old.name);
-    assert.deepEqual(rebuilt.selections, { ...old.selections, ...APP_DEFAULTS }, old.name);
+    assert.deepEqual(rebuilt.selections, { ...old.selections, ...APP_DEFAULTS, ...WEB_DEFAULTS }, old.name);
     const now = bundle.build(rebuilt).files;
     const before = bundle.build(old).files;
     for (const f of ['tokens.css', 'theme.css', 'style-guide.html'])
@@ -1605,11 +1618,15 @@ test('mobile apps part B: an old draft and old saved identities reopen unchanged
     assert.equal('app-flows' in choices.selections, false, old.name);
     for (const e of ['mobile-shell', 'app-icon'])
       assert.deepEqual(choices.selections[e], old.selections[e], `${old.name} ${e}`);
-    assert.deepEqual(choices.autoFilled, [...old.autoFilled, 'app-flows'], old.name);
+    assert.deepEqual(choices.autoFilled, [...old.autoFilled, 'app-flows', ...WEB], old.name);
     const rebuilt = identity(choices);
     assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), old.name);
     assert.equal(JSON.stringify(rebuilt.extensions), JSON.stringify(old.extensions), old.name);
-    assert.deepEqual(rebuilt.selections, { ...old.selections, 'app-flows': { template: 'flows-standard' } }, old.name);
+    assert.deepEqual(
+      rebuilt.selections,
+      { ...old.selections, 'app-flows': { template: 'flows-standard' }, ...WEB_DEFAULTS },
+      old.name
+    );
     const now = bundle.build(rebuilt).files;
     const before = bundle.build(old).files;
     for (const f of ['tokens.css', 'theme.css', 'style-guide.html'])
@@ -1650,4 +1667,106 @@ test('mobile apps part B: the app flows chosen are kept with their parts through
   const back = s.open(id);
   assert.deepEqual(back.choices.selections['app-flows'], c.selections['app-flows']);
   assert.deepEqual(identity(back.choices), chosen);
+});
+
+/* ---------- web apps (add-ons batch 7, part A1): the web app shell and data tables ---------- */
+
+// A draft and two saved identities written by the page after batch 6 (made with the code and library of commit
+// da621cd): web apps, one mobile shell adjusted, one number cards and one app flows chosen; no web app shell, no data
+// tables.
+const BEFORE_WEB = require('./fixtures/storage/before-webapp.json');
+const webItems = () => JSON.parse(BEFORE_WEB[KEYS.saved]).items;
+const webDraft = () => JSON.parse(BEFORE_WEB[KEYS.draft]).identity;
+
+test('web apps: the fixture really is from after the mobile apps, before the web app shell and data tables', () => {
+  const all = [webDraft(), ...webItems().map((i) => i.identity)];
+  assert.equal(all.length, 3);
+  for (const id of all) {
+    for (const e of WEB) {
+      assert.equal(e in id.selections, false, `${id.name} ${e}`);
+      assert.equal(id.autoFilled.includes(e), false, `${id.name} ${e}`);
+    }
+    assert.equal('webApp' in id.extensions, false, id.name);
+    assert.equal('table' in id.extensions.components, false, id.name);
+    assert.ok('app-flows' in id.selections, id.name);
+    assert.equal(id.project.type, 'web-app', id.name);
+  }
+  // The draft adjusted its mobile shell's navigation: it must come back as it was.
+  assert.deepEqual(webDraft().selections['mobile-shell'], { template: 'shell-android', overrides: { nav: 'drawer' } });
+});
+
+test('web apps: an old draft and old saved identities reopen unchanged, with no web app shell nor data tables', () => {
+  const store = new FakeStore(BEFORE_WEB);
+  const s = make(store);
+  const d = s.readDraft();
+  assert.equal(d.status, 'ok');
+  const entries = [[d.choices, webDraft()]];
+  for (const item of webItems()) {
+    const r = s.open(item.id);
+    assert.equal(r.ok, true, item.id);
+    entries.push([r.choices, item.identity]);
+  }
+  for (const [choices, old] of entries) {
+    for (const e of WEB) assert.equal(e in choices.selections, false, `${old.name} ${e}`);
+    for (const e of ['mobile-shell', 'kpi', 'app-flows'])
+      assert.deepEqual(choices.selections[e], old.selections[e], `${old.name} ${e}`);
+    assert.deepEqual(choices.autoFilled, [...old.autoFilled, ...WEB], old.name);
+    const rebuilt = identity(choices);
+    assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), old.name);
+    assert.equal(JSON.stringify(rebuilt.extensions), JSON.stringify(old.extensions), old.name);
+    assert.deepEqual(rebuilt.selections, { ...old.selections, ...WEB_DEFAULTS }, old.name);
+    const now = bundle.build(rebuilt).files;
+    const before = bundle.build(old).files;
+    for (const f of ['tokens.css', 'theme.css', 'style-guide.html'])
+      assert.equal(now[f], before[f], `${old.name} ${f}`);
+    const lines = (t) => t.split('\n');
+    const added = lines(now['DESIGN.md']).filter((l) => !lines(before['DESIGN.md']).includes(l));
+    assert.deepEqual(
+      added.filter((l) => !l.startsWith('- Filled in automatically')),
+      [],
+      old.name
+    );
+    assert.doesNotMatch(now['DESIGN.md'], /## Web app|Command palette|Data tables/, old.name);
+  }
+  // Nothing is upgraded in storage until the user saves again.
+  assert.equal(store.map.get(KEYS.draft), BEFORE_WEB[KEYS.draft]);
+  assert.equal(store.map.get(KEYS.saved), BEFORE_WEB[KEYS.saved]);
+});
+
+test('web apps: the web app shell and data tables chosen are kept with their parts through save and open', () => {
+  const store = new FakeStore(BEFORE_WEB);
+  const s = make(store);
+  const id = webItems()[1].id;
+  const r = s.open(id);
+  const c = r.choices;
+  c.selections['web-shell'] = { template: 'webshell-pro', overrides: { sidebar: 'top', save: 'manual' } };
+  c.selections['data-table'] = { template: 'table-zebra-soft' };
+  const chosen = identity(c);
+  assert.deepEqual(Object.keys(chosen.extensions).slice(-3), ['app', 'webApp', 'rtl']);
+  assert.deepEqual(chosen.extensions.webApp.shell, {
+    sidebar: 'top',
+    topbar: 'search',
+    density: 'compact',
+    palette: 'on',
+    shortcuts: 'on',
+    notifications: 'panel',
+    save: 'manual',
+    undo: 'toast',
+    offline: 'banner'
+  });
+  assert.equal(chosen.extensions.components.table, 'table-zebra-soft');
+  assert.equal(s.save(chosen, id, r.updatedAt, true).ok, true);
+  const back = s.open(id);
+  assert.deepEqual(back.choices.selections['web-shell'], c.selections['web-shell']);
+  assert.deepEqual(back.choices.selections['data-table'], c.selections['data-table']);
+  assert.deepEqual(identity(back.choices), chosen);
+  // Only one of the two chosen: the other stays out of the reopened choices.
+  const only = JSON.parse(JSON.stringify(c));
+  delete only.selections['web-shell'];
+  const onlyTable = identity(only);
+  assert.equal('webApp' in onlyTable.extensions, false);
+  assert.equal(s.save(onlyTable, id, s.open(id).updatedAt, true).ok, true);
+  const again = s.open(id);
+  assert.equal('web-shell' in again.choices.selections, false);
+  assert.deepEqual(again.choices.selections['data-table'], { template: 'table-zebra-soft' });
 });

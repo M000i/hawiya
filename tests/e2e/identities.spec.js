@@ -35,7 +35,9 @@ const ELEMENTS = [
   'commerce',
   'mobile-shell',
   'app-icon',
-  'app-flows'
+  'app-flows',
+  'web-shell',
+  'data-table'
 ];
 
 function watchErrors(page) {

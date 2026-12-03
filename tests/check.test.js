@@ -2452,3 +2452,81 @@ test('mobile apps part B: older choices are built with the default flows, so a m
     clean(d);
   }
 });
+
+/* ---------- web apps (add-ons batch 7, part A1): the web app shell and data tables ---------- */
+
+test('web apps: the web app shell is a setting whose parts the identity can hold', () => {
+  const c = copy();
+  try {
+    c.edit('elements/web-shell.json', (l) => {
+      c.find(l, 'webshell-pro').kind = 'curated';
+      c.find(l, 'webshell-simple').tokens.webShell.sidebar.$value = 'floating';
+      // A copy of the collaborative shell with only its density changed: one axis apart, and a part it cannot hold.
+      const twin = JSON.parse(JSON.stringify(c.find(l, 'webshell-team')));
+      twin.id = 'webshell-twin';
+      twin.tokens.webShell.density.$value = 'compact';
+      twin.tokens.webShell.theme = { $value: 'dark' };
+      l.push(twin);
+    });
+    const p = c.run().problems;
+    assert.ok(has(p, 'schema', 'webshell-pro', /a web app shell template is a setting/), show(p));
+    assert.ok(
+      has(p, 'schema', 'webshell-simple', /no sidebar \(tokens\.webShell\.sidebar: full, rail, collapsible, top\)/),
+      show(p)
+    );
+    assert.ok(has(p, 'schema', 'webshell-twin', /tokens\.webShell has no part theme/), show(p));
+    assert.ok(has(p, 'axes', 'webshell-twin', /webshell-team/), show(p));
+  } finally {
+    clean(c);
+  }
+});
+
+test('web apps: data tables are a composite whose recipe holds and styles its contract and a selected row', () => {
+  const c = copy();
+  try {
+    c.edit('elements/data-table.json', (l) => {
+      const striped = c.find(l, 'table-striped');
+      striped.recipe.html = striped.recipe.html.replace('<nav class="hw-pager"', '<nav class="hw-pages"');
+      const bordered = c.find(l, 'table-bordered');
+      bordered.recipe.css = bordered.recipe.css.split('.hw-table-empty').join('.hw-table-none');
+      const compact = c.find(l, 'table-compact');
+      compact.recipe.css = compact.recipe.css.replace(/\.hw-tr\[aria-selected="true"\]>\.hw-td\{[^}]*\}/, '');
+      // Header text in the primary color: not a text color the contrast rule checks.
+      const lined = c.find(l, 'table-lined');
+      lined.recipe.css = lined.recipe.css.replace(
+        '.hw-th[aria-sort]{color:var(--color-on-surface)}',
+        '.hw-th[aria-sort]{color:var(--color-primary)}'
+      );
+      c.find(l, 'table-cards').extras = { phone: 'list', stickyFirst: 'no' };
+      delete c.find(l, 'table-sticky').recipe;
+    });
+    const p = c.run().problems;
+    assert.ok(has(p, 'recipe', 'table-striped', /no element with the class "hw-pager"/), show(p));
+    assert.ok(has(p, 'recipe', 'table-bordered', /does not style "\.hw-table-empty"/), show(p));
+    assert.ok(has(p, 'recipe', 'table-compact', /does not style a selected row/), show(p));
+    assert.ok(has(p, 'contrast', 'table-lined', /primary on .* is not a pair the contrast rule checks/), show(p));
+    assert.ok(has(p, 'schema', 'table-cards', /extras\.phone: scroll or cards/), show(p));
+    assert.ok(has(p, 'schema', 'table-cards', /extras\.stickyFirst: true or false/), show(p));
+    assert.ok(has(p, 'schema', 'table-sticky'), show(p));
+  } finally {
+    clean(c);
+  }
+});
+
+test('web apps: older choices are built with the two defaults, so a missing one is named', () => {
+  const d = copy();
+  try {
+    d.edit('elements/web-shell.json', (l) => l.filter((t) => t.id !== 'webshell-calm'));
+    d.edit('elements/data-table.json', (l) => l.filter((t) => t.id !== 'table-lined'));
+    for (const f of fs.readdirSync(path.join(d.lib, 'identities')))
+      d.edit(`identities/${f}`, (i) => ({
+        ...i,
+        templates: { ...i.templates, 'web-shell': 'webshell-pro', 'data-table': 'table-striped' }
+      }));
+    const p = d.run().problems;
+    for (const id of ['webshell-calm', 'table-lined'])
+      assert.ok(has(p, 'schema', null, new RegExp(`"${id}" is missing: older choices`)), show(p));
+  } finally {
+    clean(d);
+  }
+});

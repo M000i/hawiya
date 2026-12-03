@@ -50,6 +50,8 @@
     "commerce": "commerce-boutique",
     "mobile-shell": "shell-ios",
     "app-icon": "icon-letter",
-    "app-flows": "flows-premium"
+    "app-flows": "flows-premium",
+    "web-shell": "webshell-calm",
+    "data-table": "table-borderless"
   }
 }

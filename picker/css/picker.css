@@ -1604,6 +1604,28 @@
     overflow: hidden;
   }
 
+  /* The web app shell and data tables (add-ons batch 7, elements/webapp.js): each card draws a small web app or the
+     table's recipe; the live app and table work, so their boxes are not pictures. */
+  #g-panel-web-shell .g-cards,
+  #g-panel-data-table .g-cards {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  }
+
+  .ws-card {
+    display: block;
+    align-self: stretch;
+    max-inline-size: none;
+    overflow: hidden;
+  }
+
+  .ws-sample {
+    display: block;
+    min-inline-size: 0;
+    max-inline-size: none;
+    overflow: hidden;
+    border: var(--pk-border-hairline) solid var(--pk-color-border);
+  }
+
   .app-sample {
     display: block;
     max-inline-size: none;

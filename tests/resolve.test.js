@@ -71,7 +71,8 @@ test('both starter identities resolve to identities that pass the checker', () =
       alert: choices.selections.alerts.template,
       kpi: choices.selections.kpi.template,
       header: choices.selections.header.template,
-      footer: choices.selections.footer.template
+      footer: choices.selections.footer.template,
+      table: choices.selections['data-table'].template
     });
     assert.deepEqual(identity.autoFilled, []);
     assert.deepEqual(identity.leaveToAI, []);
@@ -652,7 +653,9 @@ test('add-ons: the elements list ends with the add-ons, and each has a published
     'commerce',
     'mobile-shell',
     'app-icon',
-    'app-flows'
+    'app-flows',
+    'web-shell',
+    'data-table'
   ]);
   assert.deepEqual(resolve.DEFAULTS, {
     status: 'status-classic',
@@ -672,7 +675,9 @@ test('add-ons: the elements list ends with the add-ons, and each has a published
     commerce: 'commerce-classic',
     'mobile-shell': 'shell-ios',
     'app-icon': 'icon-gradient',
-    'app-flows': 'flows-standard'
+    'app-flows': 'flows-standard',
+    'web-shell': 'webshell-calm',
+    'data-table': 'table-lined'
   });
   for (const [e, id] of Object.entries(resolve.DEFAULTS)) {
     assert.ok(E.includes(e), e);
@@ -938,8 +943,8 @@ test('locale: each template gives its five parts, and each part can be adjusted 
     assert.deepEqual(partsOf(id), parts, tpl);
     assert.equal(validate.check('identity', id).valid, true, tpl);
     // The three new parts sit after the calendar, in the identity schema's order (then the account screens, the
-    // charts, the website parts and the mobile app).
-    assert.deepEqual(Object.keys(id.extensions).slice(-10), [
+    // charts, the website parts, the mobile app and the web app).
+    assert.deepEqual(Object.keys(id.extensions).slice(-11), [
       'numerals',
       'calendar',
       'currency',
@@ -949,6 +954,7 @@ test('locale: each template gives its five parts, and each part can be adjusted 
       'chart',
       'site',
       'app',
+      'webApp',
       'rtl'
     ]);
   }
@@ -1045,7 +1051,7 @@ test('account: each template gives its four parts, in extensions.account, after 
     assert.deepEqual(accountOf(id), parts, tpl);
     assert.deepEqual(Object.keys(accountOf(id)), ['layout', 'method', 'providers', 'signup'], tpl);
     assert.equal(validate.check('identity', id).valid, true, tpl);
-    assert.deepEqual(Object.keys(id.extensions).slice(-5), ['account', 'chart', 'site', 'app', 'rtl'], tpl);
+    assert.deepEqual(Object.keys(id.extensions).slice(-6), ['account', 'chart', 'site', 'app', 'webApp', 'rtl'], tpl);
     assert.deepEqual(id.selections.account, { template: tpl });
   }
 });
@@ -1272,7 +1278,7 @@ test('number cards: a chosen template is named in extensions.components.kpi, aft
     const id = resolve.resolve(c, FROZEN);
     assert.deepEqual(
       Object.keys(id.extensions.components),
-      ['button', 'card', 'input', 'alert', 'kpi', 'header', 'footer'],
+      ['button', 'card', 'input', 'alert', 'kpi', 'header', 'footer', 'table'],
       t.id
     );
     assert.equal(id.extensions.components.kpi, t.id);
@@ -1370,9 +1376,9 @@ test('header: each template gives its two behavior parts in extensions.site.head
     assert.equal(validate.check('identity', id).valid, true, tpl);
     assert.deepEqual(id.extensions.site.header, { sticky, mobileMenu }, tpl);
     assert.equal(id.extensions.components.header, tpl);
-    // The website parts sit after the charts, before the mobile app and the right-to-left notes (the identity
-    // schema's order).
-    assert.deepEqual(Object.keys(id.extensions).slice(-4), ['chart', 'site', 'app', 'rtl'], tpl);
+    // The website parts sit after the charts, before the mobile app, the web app and the right-to-left notes (the
+    // identity schema's order).
+    assert.deepEqual(Object.keys(id.extensions).slice(-5), ['chart', 'site', 'app', 'webApp', 'rtl'], tpl);
     assert.deepEqual(Object.keys(id.extensions.site), ['header', 'extras', 'hero', 'sections', 'commerce'], tpl);
   }
   const c = fromIdentity('calm-corporate');
@@ -1398,7 +1404,7 @@ test('footer: a chosen template is named in extensions.components.footer, after 
     c.selections.footer = { template: t.id };
     const id = resolve.resolve(c, FROZEN);
     assert.equal(id.extensions.components.footer, t.id);
-    assert.deepEqual(Object.keys(id.extensions.components).slice(-2), ['header', 'footer'], t.id);
+    assert.deepEqual(Object.keys(id.extensions.components).slice(-3), ['header', 'footer', 'table'], t.id);
   }
   const bad = fromIdentity('calm-corporate');
   bad.selections.footer = { template: 'footer-columns', overrides: { layout: 'line' } };
@@ -1743,8 +1749,9 @@ test('mobile apps: each app shell template gives its nine parts in extensions.ap
     assert.equal(validate.check('identity', id).valid, true, tpl);
     assert.deepEqual(Object.keys(id.extensions.app.shell), resolve.SHELL_PARTS, tpl);
     assert.deepEqual(Object.values(id.extensions.app.shell), parts, tpl);
-    // After the website parts, before the right-to-left notes; the shell before the icon, then the flows (part B).
-    assert.deepEqual(Object.keys(id.extensions).slice(-3), ['site', 'app', 'rtl'], tpl);
+    // After the website parts, before the web app and the right-to-left notes; the shell before the icon, then the
+    // flows (part B).
+    assert.deepEqual(Object.keys(id.extensions).slice(-4), ['site', 'app', 'webApp', 'rtl'], tpl);
     assert.deepEqual(Object.keys(id.extensions.app), ['shell', 'icon', 'flows'], tpl);
   }
   for (const part of resolve.SHELL_PARTS)
@@ -1909,4 +1916,120 @@ test('mobile apps part B: choices without the app flows take the default, filled
   const flows = resolve.resolve(only, FROZEN);
   assert.deepEqual(Object.keys(flows.extensions.app), ['flows']);
   assert.deepEqual(flows.autoFilled, ['mobile-shell', 'app-icon']);
+});
+
+/* ---------- web apps (add-ons batch 7, part A1): the web app shell and data tables ---------- */
+
+test('web apps: each web app shell template gives its nine parts in extensions.webApp.shell, each adjustable', () => {
+  const expected = {
+    'webshell-calm': ['collapsible', 'search', 'comfortable', 'on', 'on', 'panel', 'auto', 'toast', 'none'],
+    'webshell-pro': ['rail', 'search', 'compact', 'on', 'on', 'panel', 'auto', 'toast', 'banner'],
+    'webshell-simple': ['top', 'minimal', 'comfortable', 'off', 'off', 'page', 'manual', 'toast', 'none'],
+    'webshell-team': ['full', 'breadcrumbs', 'comfortable', 'on', 'on', 'panel', 'auto', 'toast', 'banner']
+  };
+  assert.deepEqual(
+    DATA.templates['web-shell'].map((t) => t.id),
+    Object.keys(expected)
+  );
+  for (const [tpl, parts] of Object.entries(expected)) {
+    const c = fromIdentity('calm-corporate');
+    c.selections['web-shell'] = { template: tpl };
+    const id = resolve.resolve(c, FROZEN);
+    assert.equal(validate.check('identity', id).valid, true, tpl);
+    assert.deepEqual(Object.keys(id.extensions.webApp.shell), resolve.WEB_SHELL_PARTS, tpl);
+    assert.deepEqual(Object.values(id.extensions.webApp.shell), parts, tpl);
+    // After the mobile app, before the right-to-left notes (the identity schema's order).
+    assert.deepEqual(Object.keys(id.extensions).slice(-3), ['app', 'webApp', 'rtl'], tpl);
+    assert.deepEqual(Object.keys(id.extensions.webApp), ['shell'], tpl);
+  }
+  for (const part of resolve.WEB_SHELL_PARTS)
+    for (const v of resolve.WEB_SHELL[part]) {
+      const c = fromIdentity('calm-corporate');
+      c.selections['web-shell'] = { template: 'webshell-calm', overrides: { [part]: v } };
+      const id = resolve.resolve(c, FROZEN);
+      assert.equal(id.extensions.webApp.shell[part], v, `${part} ${v}`);
+      assert.equal(validate.check('identity', id).valid, true, `${part} ${v}`);
+    }
+  for (const [k, v] of [
+    ['sidebar', 'floating'],
+    ['topbar', 'tabs'],
+    ['density', 'cozy'],
+    ['palette', true],
+    ['shortcuts', 'yes'],
+    ['notifications', 'email'],
+    ['save', 'never'],
+    ['undo', 'trash'],
+    ['offline', 'screen']
+  ]) {
+    const bad = fromIdentity('calm-corporate');
+    bad.selections['web-shell'] = { template: 'webshell-calm', overrides: { [k]: v } };
+    refused(() => resolve.resolve(bad, FROZEN), /web-shell/);
+  }
+  const broken = JSON.parse(JSON.stringify(DATA.templates['web-shell'][0]));
+  broken.tokens.webShell.sidebar.$value = 'floating';
+  assert.match(
+    resolve.partsOf('web-shell', broken).problems.join(),
+    /no sidebar \(tokens\.webShell\.sidebar: full, rail, collapsible, top\)/
+  );
+});
+
+test('web apps: a chosen data tables template is named in extensions.components.table, after the footer', () => {
+  assert.deepEqual(
+    DATA.templates['data-table'].map((t) => t.id),
+    [
+      'table-lined',
+      'table-striped',
+      'table-bordered',
+      'table-borderless',
+      'table-compact',
+      'table-cards',
+      'table-zebra-soft',
+      'table-sticky'
+    ]
+  );
+  for (const t of DATA.templates['data-table']) {
+    const c = fromIdentity('calm-corporate');
+    c.selections['data-table'] = { template: t.id };
+    const id = resolve.resolve(c, FROZEN);
+    assert.equal(validate.check('identity', id).valid, true, t.id);
+    assert.equal(id.extensions.components.table, t.id);
+    assert.deepEqual(Object.keys(id.extensions.components).slice(-3), ['header', 'footer', 'table'], t.id);
+  }
+  // A template id the library does not have is refused, never ignored.
+  const bad = fromIdentity('calm-corporate');
+  bad.selections['data-table'] = { template: 'table-nope' };
+  refused(() => resolve.resolve(bad, FROZEN), /data-table/);
+});
+
+test('web apps: choices without them take the defaults, filled automatically, and gain nothing', () => {
+  const c = fromIdentity('calm-corporate');
+  delete c.selections['web-shell'];
+  delete c.selections['data-table'];
+  const id = resolve.resolve(c, FROZEN);
+  assert.deepEqual(id.autoFilled, ['web-shell', 'data-table']);
+  assert.deepEqual(id.selections['web-shell'], { template: 'webshell-calm' });
+  assert.deepEqual(id.selections['data-table'], { template: 'table-lined' });
+  assert.equal('webApp' in id.extensions, false);
+  assert.equal('table' in id.extensions.components, false);
+  const now = bundle.build(id).files;
+  const old = JSON.parse(JSON.stringify(id));
+  delete old.selections['web-shell'];
+  delete old.selections['data-table'];
+  old.autoFilled = [];
+  const before = bundle.build(old).files;
+  for (const f of ['tokens.css', 'theme.css', 'style-guide.html']) assert.equal(now[f], before[f], f);
+  assert.doesNotMatch(now['DESIGN.md'], /## Web app/);
+  // Each on its own: an identity that chose only the data tables carries only them.
+  const one = fromIdentity('calm-corporate');
+  delete one.selections['web-shell'];
+  const onlyTable = resolve.resolve(one, FROZEN);
+  assert.equal('webApp' in onlyTable.extensions, false);
+  assert.equal(onlyTable.extensions.components.table, 'table-lined');
+  assert.deepEqual(onlyTable.autoFilled, ['web-shell']);
+  const two = fromIdentity('calm-corporate');
+  delete two.selections['data-table'];
+  const onlyShell = resolve.resolve(two, FROZEN);
+  assert.deepEqual(Object.keys(onlyShell.extensions.webApp), ['shell']);
+  assert.equal('table' in onlyShell.extensions.components, false);
+  assert.deepEqual(onlyShell.autoFilled, ['data-table']);
 });

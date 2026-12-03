@@ -344,6 +344,10 @@
             "footer": {
               "description": "The footer template (add-ons batch 5). Optional: written only when a footer template is chosen; identities made before it have none.",
               "$ref": "#/$defs/id"
+            },
+            "table": {
+              "description": "The data tables template (add-ons batch 7). Optional: written only when a data tables template is chosen; identities made before it have none.",
+              "$ref": "#/$defs/id"
             }
           }
         },
@@ -1164,6 +1168,97 @@
             }
           }
         },
+        "webApp": {
+          "description": "Optional (add-ons batch 7, written by the picker only for what was chosen): a web app. shell = the web app shell (web shell template): the sidebar, the top bar, density, the command palette, shortcuts, notifications, saving, undo and offline.",
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "shell": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sidebar",
+                "topbar",
+                "density",
+                "palette",
+                "shortcuts",
+                "notifications",
+                "save",
+                "undo",
+                "offline"
+              ],
+              "properties": {
+                "sidebar": {
+                  "description": "the side navigation: full (icons and names), rail (icons only, the name on hover and keyboard focus), collapsible (full, with a key that folds it to the rail) or top (no side column: the navigation in the top bar)",
+                  "enum": [
+                    "full",
+                    "rail",
+                    "collapsible",
+                    "top"
+                  ]
+                },
+                "topbar": {
+                  "description": "the top bar: search (a search key that opens the command palette, or a search field), breadcrumbs (where the page sits) or minimal (the page title only)",
+                  "enum": [
+                    "search",
+                    "breadcrumbs",
+                    "minimal"
+                  ]
+                },
+                "density": {
+                  "description": "spacing in the app: comfortable or compact (smaller rows and gaps, for people who work in it all day)",
+                  "enum": [
+                    "comfortable",
+                    "compact"
+                  ]
+                },
+                "palette": {
+                  "description": "a command palette on Ctrl+K and ⌘K: searchable, arrow keys, Enter runs, Esc closes",
+                  "enum": [
+                    "on",
+                    "off"
+                  ]
+                },
+                "shortcuts": {
+                  "description": "keyboard shortcuts: «?» opens a dialog that lists them",
+                  "enum": [
+                    "on",
+                    "off"
+                  ]
+                },
+                "notifications": {
+                  "description": "notifications: panel (a panel from the bell key in the top bar) or page (the bell key opens a page)",
+                  "enum": [
+                    "panel",
+                    "page"
+                  ]
+                },
+                "save": {
+                  "description": "saving: auto (saved as it changes, with a «Saving…» spinner, then «Saved just now») or manual (a Save key, and a dot while there are unsaved changes)",
+                  "enum": [
+                    "auto",
+                    "manual"
+                  ]
+                },
+                "undo": {
+                  "description": "deleting: toast (deleted at once, with an «Undo» key for a few seconds) or none (a confirmation first)",
+                  "enum": [
+                    "toast",
+                    "none"
+                  ]
+                },
+                "offline": {
+                  "description": "going offline: banner (a banner says changes are kept on this device and sent when the connection is back) or none",
+                  "enum": [
+                    "banner",
+                    "none"
+                  ]
+                }
+              }
+            }
+          }
+        },
         "rtl": {
           "type": "object",
           "additionalProperties": false,
@@ -1475,7 +1570,9 @@
         "commerce",
         "mobile-shell",
         "app-icon",
-        "app-flows"
+        "app-flows",
+        "web-shell",
+        "data-table"
       ]
     },
     "motionDuration": {

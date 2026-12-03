@@ -49,6 +49,8 @@
     "commerce": "commerce-classic",
     "mobile-shell": "shell-ios",
     "app-icon": "icon-gradient",
-    "app-flows": "flows-premium"
+    "app-flows": "flows-premium",
+    "web-shell": "webshell-team",
+    "data-table": "table-sticky"
   }
 }

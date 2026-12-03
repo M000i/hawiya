@@ -58,6 +58,35 @@
         'المزايا: {features} · الآراء: {testimonials} · الأسئلة: {faq} · الأسعار: {pricing} · الأرقام: {stats} · الشعارات: {logos} · الدعوة: {cta} · الفريق: {team} · المعرض: {gallery} · التواصل: {contact} · المقارنة: {compare} · الضمان: {guarantee} · الظهور: {reveal} · عرض المغادرة: {exitOffer}',
       chartsInfo:
         'الأعمدة: {bars} · الخط: {lines}، {weight} · تحت الخط: {area} · الشبكة: {grid} · القيم: {labels} · الأرقام: {numbers} · التغيّر: {delta} · مباشر: {live}',
+      webShellInfo:
+        'القائمة الجانبية: {sidebar} · الشريط العلوي: {topbar} · الكثافة: {density} · لوحة الأوامر: {palette} · الاختصارات: {shortcuts} · الإشعارات: {notifications} · الحفظ: {save} · التراجع: {undo} · دون اتصال: {offline}',
+      tableInfo: 'على الجوال: {phone} · العمود الأول ثابت: {sticky}',
+      tablePhoneCards: 'بطاقات',
+      tablePhoneScroll: 'تمرير أفقي',
+      yes: 'نعم',
+      no: 'لا',
+      // The data tables sample: three rows (the first selected), the bulk bar, the empty state, the pager.
+      'table.bulk': 'إجراءات على المحدد',
+      'table.selected': 'صف واحد محدد',
+      'table.action': 'أرشفة',
+      'table.name': 'العميل',
+      'table.status': 'الحالة',
+      'table.amount': 'المبلغ',
+      'table.aname': 'سارة أحمد',
+      'table.astatus': 'مدفوعة',
+      'table.aamount': '١٬٢٥٠ ر.س',
+      'table.bname': 'خالد العتيبي',
+      'table.bstatus': 'بالانتظار',
+      'table.bamount': '٤٨٠ ر.س',
+      'table.cname': 'منى سالم',
+      'table.cstatus': 'مدفوعة',
+      'table.camount': '٩٩٠ ر.س',
+      'table.emptyTitle': 'لا نتائج',
+      'table.emptyBody': 'جرّب كلمة أخرى.',
+      'table.pages': 'الصفحات',
+      'table.pone': '١',
+      'table.ptwo': '٢',
+      'table.pthree': '٣',
       // The number cards sample: a rise and a fall.
       'kpi.label': 'الإيرادات',
       'kpi.value': '١٬٢٥٠٬٠٠٠',
@@ -138,7 +167,9 @@
       'element.commerce': 'المتجر والدفع',
       'element.mobile-shell': 'شكل تطبيق الجوال',
       'element.app-icon': 'أيقونة التطبيق والبداية',
-      'element.app-flows': 'شاشات التطبيق الأساسية'
+      'element.app-flows': 'شاشات التطبيق الأساسية',
+      'element.web-shell': 'هيكل تطبيق الويب',
+      'element.data-table': 'جداول البيانات'
     },
     en: {
       title: 'Hawiya library review',
@@ -193,6 +224,34 @@
         'Features: {features} · Testimonials: {testimonials} · Questions: {faq} · Prices: {pricing} · Numbers: {stats} · Logos: {logos} · Call to action: {cta} · Team: {team} · Gallery: {gallery} · Contact: {contact} · Comparison: {compare} · Guarantee: {guarantee} · Reveal: {reveal} · Exit offer: {exitOffer}',
       chartsInfo:
         'Bars: {bars} · Line: {lines}, {weight} · Under the line: {area} · Grid: {grid} · Values: {labels} · Numbers: {numbers} · Change: {delta} · Live: {live}',
+      webShellInfo:
+        'Sidebar: {sidebar} · Top bar: {topbar} · Density: {density} · Command palette: {palette} · Shortcuts: {shortcuts} · Notifications: {notifications} · Saving: {save} · Undo: {undo} · Offline: {offline}',
+      tableInfo: 'On a phone: {phone} · First column stays: {sticky}',
+      tablePhoneCards: 'cards',
+      tablePhoneScroll: 'sideways scroll',
+      yes: 'yes',
+      no: 'no',
+      'table.bulk': 'Actions on the selection',
+      'table.selected': 'One row selected',
+      'table.action': 'Archive',
+      'table.name': 'Customer',
+      'table.status': 'Status',
+      'table.amount': 'Amount',
+      'table.aname': 'Sara Ahmed',
+      'table.astatus': 'Paid',
+      'table.aamount': 'SAR 1,250',
+      'table.bname': 'Khalid Alotaibi',
+      'table.bstatus': 'Pending',
+      'table.bamount': 'SAR 480',
+      'table.cname': 'Mona Salem',
+      'table.cstatus': 'Paid',
+      'table.camount': 'SAR 990',
+      'table.emptyTitle': 'No results',
+      'table.emptyBody': 'Try another word.',
+      'table.pages': 'Pages',
+      'table.pone': '1',
+      'table.ptwo': '2',
+      'table.pthree': '3',
       'kpi.label': 'Revenue',
       'kpi.value': '1,250,000',
       'kpi.delta': '▲ 12.4%',
@@ -272,7 +331,9 @@
       'element.commerce': 'Store and payment',
       'element.mobile-shell': 'Mobile app shell',
       'element.app-icon': 'App icon and splash',
-      'element.app-flows': 'Core app screens'
+      'element.app-flows': 'Core app screens',
+      'element.web-shell': 'Web app shell',
+      'element.data-table': 'Data tables'
     }
   };
 })();

@@ -101,6 +101,13 @@
  *   app-flows       (in schema) an app flows template is a setting whose seven parts (tokens.flows: welcome,
  *                   permissions, biometric, paywall, rating, offline, update) are values the identity can hold; the
  *                   default template exists
+ *   web-shell       (in schema) a web app shell template is a setting whose nine parts (tokens.webShell: sidebar,
+ *                   topbar, density, palette, shortcuts, notifications, save, undo, offline) are values the identity
+ *                   can hold; the default template exists
+ *   data-table      (in schema) a data tables template is a composite whose extras say how it shows on a phone
+ *                   (extras.phone: scroll | cards) and whether its first column stays (extras.stickyFirst: true |
+ *                   false); (recipe) its recipe has and styles every class of its contract, and styles a selected
+ *                   row (.hw-tr[aria-selected="true"]); the default template exists
  *   axes            (task 3.3, R-063) every two templates of one element differ in at least two of the element's
  *                   axes (library/axes.json); an axis may weigh 2 (the icon library: each library draws every
  *                   icon differently); an element whose axes weigh less than 2 in all (modes) needs every axis to
@@ -593,9 +600,11 @@ const CONTRACT = {
   ],
   // Header and menu, footer (add-ons batch 5): ctx.header and ctx.footer build them with these classes.
   header: ['hw-header', 'hw-brand', 'hw-nav', 'hw-nav-link', 'hw-header-actions', 'hw-menu-btn', 'hw-drawer'],
-  footer: ['hw-footer', 'hw-footer-cols', 'hw-footer-col', 'hw-footer-bottom', 'hw-footer-links']
+  footer: ['hw-footer', 'hw-footer-cols', 'hw-footer-col', 'hw-footer-bottom', 'hw-footer-links'],
+  // Data tables (add-ons batch 7): ctx.table builds the table, the bulk actions bar, the empty state and the pager.
+  'data-table': ['hw-table', 'hw-th', 'hw-td', 'hw-tr', 'hw-table-bar', 'hw-table-empty', 'hw-pager']
 };
-const COMPOSITE = ['buttons', 'cards', 'inputs', 'alerts', 'kpi', 'header', 'footer'];
+const COMPOSITE = ['buttons', 'cards', 'inputs', 'alerts', 'kpi', 'header', 'footer', 'data-table'];
 // "a button", "an input", ... (the element's name, singular).
 const one = (element) => {
   const name = element.replace(/s$/, '');
@@ -611,6 +620,9 @@ function contractProblems(element, r) {
     if (!inHtml.has(c)) out.push(`the recipe HTML has no element with the class "${c}" (the class contract)`);
     if (!styled.has(c)) out.push(`the recipe CSS does not style ".${c}" (the class contract)`);
   }
+  // A data table shows which rows are chosen (the bulk actions act on them).
+  if (element === 'data-table' && !blocks(r.css).some((b) => /\.hw-tr\[aria-selected="true"\]/.test(b.selector)))
+    out.push('the recipe CSS does not style a selected row (.hw-tr[aria-selected="true"], the class contract)');
   return out;
 }
 
@@ -755,6 +767,17 @@ function siteExtrasProblems(t) {
 // A first screen or ready sections template (add-ons batch 5, part B), or a store and payment template (part C): a
 // setting whose parts (tokens.hero, tokens.sections, tokens.commerce and extras.payments) are values the identity can
 // hold, and nothing else.
+// A data tables template: how it shows on a phone and whether its first column stays (ctx.table reads both).
+function tableProblems(t) {
+  const out = [];
+  const x = isObject(t.extras) ? t.extras : {};
+  if (!['scroll', 'cards'].includes(x.phone))
+    out.push('extras.phone: scroll or cards (how the table shows on a phone)');
+  if (typeof x.stickyFirst !== 'boolean')
+    out.push('extras.stickyFirst: true or false (whether the first column stays while the table scrolls sideways)');
+  return out;
+}
+
 function partedSettingProblems(t, element, group, parts, what) {
   const out = [];
   if (t.kind !== 'setting') out.push(`a ${what} template is a setting (kind is "${t.kind}")`);
@@ -959,7 +982,9 @@ function check({
     'commerce',
     'mobile-shell',
     'app-icon',
-    'app-flows'
+    'app-flows',
+    'web-shell',
+    'data-table'
   ]) {
     if (!hasFile.has(element)) continue;
     const hit = byId.get(resolve.DEFAULTS[element]);
@@ -1052,6 +1077,11 @@ function check({
       partedSettingProblems(t, 'app-flows', 'flows', resolve.FLOWS_PARTS, 'mobile app flows').forEach((m) =>
         say('schema', m)
       );
+    if (t.element === 'web-shell')
+      partedSettingProblems(t, 'web-shell', 'webShell', resolve.WEB_SHELL_PARTS, 'web app shell').forEach((m) =>
+        say('schema', m)
+      );
+    if (t.element === 'data-table') tableProblems(t).forEach((m) => say('schema', m));
     if (t.element === 'hero')
       partedSettingProblems(t, 'hero', 'hero', resolve.HERO_PARTS, 'first screen').forEach((m) => say('schema', m));
     if (t.element === 'sections')

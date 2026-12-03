@@ -41,7 +41,7 @@
   },
   "$defs": {
     "element": {
-      "enum": ["colors", "modes", "fonts", "type-scale", "radius", "shadows", "icons", "buttons", "cards", "spacing", "direction", "status", "motion", "inputs", "alerts", "locale", "account", "chart-colors", "charts", "kpi", "header", "footer", "site-extras", "hero", "sections", "commerce", "mobile-shell", "app-icon", "app-flows"]
+      "enum": ["colors", "modes", "fonts", "type-scale", "radius", "shadows", "icons", "buttons", "cards", "spacing", "direction", "status", "motion", "inputs", "alerts", "locale", "account", "chart-colors", "charts", "kpi", "header", "footer", "site-extras", "hero", "sections", "commerce", "mobile-shell", "app-icon", "app-flows", "web-shell", "data-table"]
     },
     "sector": {
       "enum": ["finance", "health", "government", "education", "technology", "commerce", "food", "culture", "media", "creative", "kids", "nature", "hospitality", "fashion", "realestate", "nonprofit", "professional"]

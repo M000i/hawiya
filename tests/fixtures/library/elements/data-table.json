@@ -1,0 +1,120 @@
+[
+  {
+    "id": "table-lined",
+    "element": "data-table",
+    "kind": "composite",
+    "name": {
+      "ar": "خطوط بين الصفوف",
+      "en": "Lined"
+    },
+    "tags": [
+      "minimal",
+      "corporate"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.4,
+      "density": 0.5,
+      "intensity": 0.3
+    },
+    "tokens": {
+      "table": {
+        "rowHeight": {
+          "$type": "dimension",
+          "$value": {
+            "value": 44,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "extras": {
+      "phone": "scroll",
+      "stickyFirst": false
+    },
+    "recipe": {
+      "html": "<div class=\"hw-table-box\"><div class=\"hw-table-bar\" role=\"region\" aria-label=\"{bulk}\"><span>{selected}</span><button type=\"button\">{action}</button></div><table class=\"hw-table\"><thead><tr class=\"hw-tr\"><th class=\"hw-th\" aria-sort=\"ascending\">{name}</th><th class=\"hw-th\">{status}</th><th class=\"hw-th\">{amount}</th></tr></thead><tbody><tr class=\"hw-tr\" aria-selected=\"true\"><td class=\"hw-td\">{aname}</td><td class=\"hw-td\">{astatus}</td><td class=\"hw-td\">{aamount}</td></tr><tr class=\"hw-tr\" aria-selected=\"false\"><td class=\"hw-td\">{bname}</td><td class=\"hw-td\">{bstatus}</td><td class=\"hw-td\">{bamount}</td></tr><tr class=\"hw-tr\" aria-selected=\"false\"><td class=\"hw-td\">{cname}</td><td class=\"hw-td\">{cstatus}</td><td class=\"hw-td\">{camount}</td></tr></tbody></table><div class=\"hw-table-empty\"><strong>{emptyTitle}</strong><p>{emptyBody}</p></div><nav class=\"hw-pager\" aria-label=\"{pages}\"><button type=\"button\" aria-current=\"page\">{pone}</button><button type=\"button\">{ptwo}</button><button type=\"button\">{pthree}</button></nav></div>",
+      "css": ".hw-table{inline-size:100%;border-collapse:separate;border-spacing:0;font-size:var(--font-size-sm,.875rem);color:var(--color-on-surface);background:var(--color-background)}.hw-th{padding-block:var(--space-2);padding-inline:var(--space-3);text-align:start;vertical-align:bottom;font-weight:600;color:var(--color-muted-text);background:var(--color-background);border-block-end:1px solid var(--color-control-border);white-space:nowrap}.hw-th[aria-sort]{color:var(--color-on-surface)}.hw-td{padding-block:var(--space-3);padding-inline:var(--space-3);text-align:start;vertical-align:middle;border-block-end:1px solid var(--color-border)}.hw-tr:hover>.hw-td{background:var(--color-surface)}.hw-tr[aria-selected=\"true\"]>.hw-td{background:var(--color-surface)}.hw-tr[aria-selected=\"true\"]>.hw-td:first-child{border-inline-start:3px solid var(--color-primary)}.hw-table-bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);margin-block-end:var(--space-2);padding-block:var(--space-2);padding-inline:var(--space-3);color:var(--color-on-primary);background:var(--color-primary);border-radius:var(--radius-md);font-size:var(--font-size-sm,.875rem);font-weight:600}.hw-table-bar button{padding-block:var(--space-1);padding-inline:var(--space-3);color:inherit;background:transparent;border:1px solid currentColor;border-radius:var(--radius-sm);font:inherit}.hw-table-empty{display:grid;justify-items:center;gap:var(--space-1);padding-block:var(--space-6);padding-inline:var(--space-4);text-align:center;color:var(--color-muted-text);background:var(--color-surface);border-radius:var(--radius-md)}.hw-table-empty strong{color:var(--color-on-surface)}.hw-table-empty p{margin:0}.hw-pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:var(--space-1);margin-block-start:var(--space-3)}.hw-pager button{min-inline-size:2.25rem;min-block-size:2.25rem;padding-inline:var(--space-2);color:var(--color-on-surface);background:var(--color-background);border:1px solid var(--color-border);border-radius:var(--radius-md);font:inherit;font-size:var(--font-size-sm,.875rem)}.hw-pager button:hover{background:var(--color-surface)}.hw-pager button[aria-current=\"page\"]{color:var(--color-on-primary);background:var(--color-primary);border-color:var(--color-primary);font-weight:700}.hw-pager button:disabled{color:var(--color-muted-text);background:var(--color-background)}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-03"
+    }
+  },
+  {
+    "id": "table-striped",
+    "element": "data-table",
+    "kind": "composite",
+    "name": {
+      "ar": "صفوف مخططة",
+      "en": "Striped"
+    },
+    "tags": [
+      "corporate",
+      "data-dense"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.4,
+      "density": 0.6,
+      "intensity": 0.4
+    },
+    "tokens": {
+      "table": {
+        "rowHeight": {
+          "$type": "dimension",
+          "$value": {
+            "value": 44,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "extras": {
+      "phone": "scroll",
+      "stickyFirst": false
+    },
+    "recipe": {
+      "html": "<div class=\"hw-table-box\"><div class=\"hw-table-bar\" role=\"region\" aria-label=\"{bulk}\"><span>{selected}</span><button type=\"button\">{action}</button></div><table class=\"hw-table\"><thead><tr class=\"hw-tr\"><th class=\"hw-th\" aria-sort=\"ascending\">{name}</th><th class=\"hw-th\">{status}</th><th class=\"hw-th\">{amount}</th></tr></thead><tbody><tr class=\"hw-tr\" aria-selected=\"true\"><td class=\"hw-td\">{aname}</td><td class=\"hw-td\">{astatus}</td><td class=\"hw-td\">{aamount}</td></tr><tr class=\"hw-tr\" aria-selected=\"false\"><td class=\"hw-td\">{bname}</td><td class=\"hw-td\">{bstatus}</td><td class=\"hw-td\">{bamount}</td></tr><tr class=\"hw-tr\" aria-selected=\"false\"><td class=\"hw-td\">{cname}</td><td class=\"hw-td\">{cstatus}</td><td class=\"hw-td\">{camount}</td></tr></tbody></table><div class=\"hw-table-empty\"><strong>{emptyTitle}</strong><p>{emptyBody}</p></div><nav class=\"hw-pager\" aria-label=\"{pages}\"><button type=\"button\" aria-current=\"page\">{pone}</button><button type=\"button\">{ptwo}</button><button type=\"button\">{pthree}</button></nav></div>",
+      "css": ".hw-table{inline-size:100%;border-collapse:separate;border-spacing:0;font-size:var(--font-size-sm,.875rem);color:var(--color-on-surface);background:var(--color-background)}.hw-th{padding-block:var(--space-2);padding-inline:var(--space-3);text-align:start;vertical-align:bottom;font-weight:700;color:var(--color-on-surface);background:var(--color-background);border-block-end:2px solid var(--color-control-border);white-space:nowrap}.hw-th[aria-sort]{color:var(--color-on-surface)}.hw-td{padding-block:var(--space-3);padding-inline:var(--space-3);text-align:start;vertical-align:middle}.hw-tr:nth-child(even)>.hw-td{background:var(--color-surface)}.hw-tr[aria-selected=\"true\"]>.hw-td{background:var(--color-background);border-block:1px solid var(--color-primary)}.hw-table-bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);margin-block-end:var(--space-2);padding-block:var(--space-2);padding-inline:var(--space-3);color:var(--color-on-primary);background:var(--color-primary);border-radius:var(--radius-md);font-size:var(--font-size-sm,.875rem);font-weight:600}.hw-table-bar button{padding-block:var(--space-1);padding-inline:var(--space-3);color:inherit;background:transparent;border:1px solid currentColor;border-radius:var(--radius-sm);font:inherit}.hw-table-empty{display:grid;justify-items:center;gap:var(--space-1);padding-block:var(--space-6);padding-inline:var(--space-4);text-align:center;color:var(--color-muted-text);background:var(--color-surface);border-radius:var(--radius-md)}.hw-table-empty strong{color:var(--color-on-surface)}.hw-table-empty p{margin:0}.hw-pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:var(--space-1);margin-block-start:var(--space-3)}.hw-pager button{min-inline-size:2.25rem;min-block-size:2.25rem;padding-inline:var(--space-2);color:var(--color-on-surface);background:var(--color-background);border:1px solid var(--color-border);border-radius:var(--radius-md);font:inherit;font-size:var(--font-size-sm,.875rem)}.hw-pager button:hover{background:var(--color-surface)}.hw-pager button[aria-current=\"page\"]{color:var(--color-on-primary);background:var(--color-primary);border-color:var(--color-primary);font-weight:700}.hw-pager button:disabled{color:var(--color-muted-text);background:var(--color-background)}"
+    },
+    "a11y": {
+      "contrast": "AA",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-03"
+    }
+  }
+]

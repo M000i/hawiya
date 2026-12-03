@@ -53,7 +53,10 @@ const FIRST = {
   // The app shell, the app icon and the app flows: the defaults and warm-friendly's own templates.
   'mobile-shell': ['shell-ios'],
   'app-icon': ['icon-gradient', 'icon-glyph'],
-  'app-flows': ['flows-standard', 'flows-quick']
+  'app-flows': ['flows-standard', 'flows-quick'],
+  // The web app shell and data tables: the defaults and warm-friendly's own templates.
+  'web-shell': ['webshell-calm', 'webshell-simple'],
+  'data-table': ['table-lined', 'table-cards']
 };
 const FIRST_IDENTITIES = ['calm-corporate', 'warm-friendly'];
 

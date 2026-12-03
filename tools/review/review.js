@@ -43,7 +43,9 @@
     'commerce',
     'mobile-shell',
     'app-icon',
-    'app-flows'
+    'app-flows',
+    'web-shell',
+    'data-table'
   ];
   var STATES = [
     { lang: 'ar', mode: 'light', key: 'stateArLight' },
@@ -228,9 +230,9 @@
 
   // Form fields and alerts do not show in the landing scene: their recipe's own sample is drawn instead, in the
   // state's language and mode, with the identity's variables (as the page's gallery draws it, elements/components.js).
-  var SAMPLED = ['inputs', 'alerts', 'kpi'];
+  var SAMPLED = ['inputs', 'alerts', 'kpi', 'data-table'];
   // Which component of the identity each sampled element names.
-  var COMPONENT = { inputs: 'input', alerts: 'alert', kpi: 'kpi' };
+  var COMPONENT = { inputs: 'input', alerts: 'alert', kpi: 'kpi', 'data-table': 'table' };
   var SAMPLE_CSS =
     ':host{all:initial;display:block}' +
     '.r-sample{box-sizing:border-box;display:grid;padding:16px;font-family:var(--font-body);font-size:16px;' +
@@ -246,12 +248,13 @@
     });
     return out;
   }
-  // A number cards sample: a rise and a fall, in the state's language (two cards, as the page's gallery draws them).
-  function kpiValues(lang) {
+  // A number cards sample (a rise and a fall, two cards, as the page's gallery draws them) or a data table's (three
+  // rows, one selected, the bulk bar, the empty state and the pager): its words in the state's language.
+  function prefixed(lang, prefix) {
     var table = R.text[lang] || R.text.ar;
     var out = {};
     Object.keys(table).forEach(function (k) {
-      if (k.indexOf('kpi.') === 0) out[k.slice(4)] = table[k];
+      if (k.indexOf(prefix) === 0) out[k.slice(prefix.length)] = table[k];
     });
     return out;
   }
@@ -271,7 +274,13 @@
       wrap.style.setProperty(p[0], p[1]);
     });
     wrap.style.setProperty('--line-height', String(identity.tokens.font.lineHeight[s.lang]));
-    var node = H.preview.fromRecipe(tpl.recipe, element === 'kpi' ? kpiValues(s.lang) : sampleValues(s.lang));
+    var values =
+      element === 'kpi'
+        ? prefixed(s.lang, 'kpi.')
+        : element === 'data-table'
+          ? prefixed(s.lang, 'table.')
+          : sampleValues(s.lang);
+    var node = H.preview.fromRecipe(tpl.recipe, values);
     if (element === 'alerts') H.preview.alertIcons(node, identity);
     wrap.appendChild(node);
     root.appendChild(style);
@@ -526,6 +535,26 @@
       });
       var info = { 'mobile-shell': 'shellInfo', 'app-icon': 'appIconInfo', 'app-flows': 'flowsInfo' }[element];
       box.appendChild(el('span', 'r-meta', t(info, av)));
+    } else if (element === 'web-shell') {
+      // The web app shell's nine parts (add-ons batch 7).
+      var wg = (tpl.tokens && tpl.tokens.webShell) || {};
+      var wv = {};
+      Object.keys(wg).forEach(function (k) {
+        wv[k] = wg[k] && wg[k].$value != null ? String(wg[k].$value) : '?';
+      });
+      box.appendChild(el('span', 'r-meta', t('webShellInfo', wv)));
+    } else if (element === 'data-table') {
+      // How a data table shows on a phone, and whether its first column stays (add-ons batch 7).
+      box.appendChild(
+        el(
+          'span',
+          'r-meta',
+          t('tableInfo', {
+            phone: t(ex.phone === 'cards' ? 'tablePhoneCards' : 'tablePhoneScroll'),
+            sticky: t(ex.stickyFirst === true ? 'yes' : 'no')
+          })
+        )
+      );
     } else if (element === 'footer') {
       var fl = tpl.tokens && tpl.tokens.footer && tpl.tokens.footer.layout;
       box.appendChild(

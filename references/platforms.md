@@ -34,6 +34,8 @@ Every element in the page suits the web, so a web project gets all of them.
 | Mobile app shell (iOS, Android or unified; navigation, header, sheets, lists, swipe, pull to refresh, haptics, touch size) | `mobile-shell` | yes |
 | App icon and splash (the icon's style, the splash screen, notifications) | `app-icon` | yes |
 | Core app screens (welcome, permissions, biometric sign-in, paywall, rating, offline, update) | `app-flows` | yes |
+| Web app shell (sidebar, top bar, density, command palette, shortcuts, notifications, saving, undo, offline) | `web-shell` | yes |
+| Data tables (lines, stripes, borders, density, cards on phones, a sticky first column) | `data-table` | yes |
 
 In the session file write `"platform": "web"` and `"elements"` with every name above, in this order.
 

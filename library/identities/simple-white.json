@@ -51,6 +51,8 @@
     "commerce": "commerce-minimal",
     "mobile-shell": "shell-ios",
     "app-icon": "icon-outline",
-    "app-flows": "flows-quick"
+    "app-flows": "flows-quick",
+    "web-shell": "webshell-simple",
+    "data-table": "table-lined"
   }
 }

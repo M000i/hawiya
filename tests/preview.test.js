@@ -41,7 +41,7 @@ test('cssVariables gives, for each mode, exactly the declarations tokens.css mak
 // Every example in picker/scenes (devices.js holds the device frames, app-kit.js the app kit, web.js, blocks.js and
 // shop.js the website kit; a
 // file still being written registers nothing).
-const KITS = ['devices.js', 'app-kit.js', 'web.js', 'blocks.js', 'shop.js'];
+const KITS = ['devices.js', 'app-kit.js', 'web.js', 'blocks.js', 'shop.js', 'webapp-kit.js'];
 // A file may register more than one (account.js: the account screens on the web and in the iPhone): each example
 // is named with its file.
 const FILES = fs
@@ -1317,4 +1317,41 @@ test('the app kit part C: classes by role, the round key, an empty list, a heade
   } finally {
     await c.close();
   }
+});
+
+/* ---------- the web app kit (add-ons batch 7, part A1): ctx.shell and ctx.table ---------- */
+
+test('the web app kit: words in both languages with the same shape, text-only DOM, logical CSS, its defaults', () => {
+  const ctx = { self: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'picker/scenes/webapp-kit.js'), 'utf8'), ctx);
+  const K = ctx.self.Hawiya.webApp;
+  const shape = (o) => JSON.stringify(o, (k, v) => (typeof v === 'string' ? 's' : typeof v === 'number' ? 'n' : v));
+  assert.equal(shape(K.text.en), shape(K.text.ar));
+  assert.match(JSON.stringify(K.text.ar), /[؀-ۿ]/);
+  assert.doesNotMatch(JSON.stringify(K.text.en), /[؀-ۿ]/);
+  const src = fs.readFileSync(path.join(__dirname, '..', 'picker/scenes/webapp-kit.js'), 'utf8');
+  assert.doesNotMatch(src, /innerHTML|insertAdjacentHTML|outerHTML|document\.write/);
+  assert.doesNotMatch(
+    K.css,
+    /(margin|padding|border|inset)-(left|right)|text-align:\s*(left|right)|(^|[\s;{])(left|right):|float:\s*(left|right)/
+  );
+  assert.doesNotMatch(K.css, /url\(|@import|@font-face|letter-spacing/);
+  // Only the identity's variables, the scene sizes and the kit's own (--wa-*).
+  const known = new Set(
+    generate
+      .cssVariables(ready('calm-corporate'), 'light')
+      .map((p) => p[0])
+      .concat(['--sc-small', '--sc-body', '--sc-h3', '--sc-view'])
+  );
+  for (const m of K.css.matchAll(/var\((--[a-z0-9-]+)/g)) assert.ok(known.has(m[1]) || /^--wa-/.test(m[1]), m[1]);
+  // An identity made before the elements is drawn with the defaults: the calm office shell, the lined table.
+  const calm = DATA.templates['web-shell'].find((t) => t.id === resolve.DEFAULTS['web-shell']);
+  const plain = (o) => JSON.parse(JSON.stringify(o)); // the kit runs in its own realm
+  assert.deepEqual(plain(K.SHELL_DEFAULT), resolve.partsOf('web-shell', calm).parts);
+  const lined = DATA.templates['data-table'].find((t) => t.id === resolve.DEFAULTS['data-table']);
+  assert.deepEqual(plain(K.TABLE_DEFAULT), lined.extras);
+  // Every class of the data tables contract is drawn by ctx.table, and laid out on a phone.
+  for (const cls of ['hw-table', 'hw-th', 'hw-td', 'hw-tr', 'hw-table-bar', 'hw-table-empty', 'hw-pager'])
+    assert.match(src, new RegExp(`'${cls}[ ']`), cls);
+  assert.match(K.css, /\.hw-table-wrap\[data-phone="cards"\]/);
 });
