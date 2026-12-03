@@ -960,6 +960,11 @@
 
     /* ---------- the desktop ---------- */
 
+    // A dock item that is the trash: its name, or an item drawn with its glyph (one with its own run).
+    function isTrash(it) {
+      return (typeof it === 'string' ? it : it && it.glyph) === 'trash';
+    }
+
     desk.frame = function (o) {
       o = o || {};
       var app = o.app || '';
@@ -999,7 +1004,10 @@
           ? { label: menus[0].label, items: (menus[0].items || []).slice() }
           : { label: T.file, items: [] };
         if (first.items.length) first.items.push('-');
-        first.items.push({ label: T.settings, keys: 'Ctrl+,', run: settings, disabled: !settings }, '-', {
+        // (An app without settings says so: o.settings === false leaves the item out.)
+        if (o.settings !== false || o.prefs)
+          first.items.push({ label: T.settings, keys: 'Ctrl+,', run: settings, disabled: !settings }, '-');
+        first.items.push({
           label: T.exit,
           keys: 'Alt+F4',
           run: function () {
@@ -1080,7 +1088,7 @@
           glyph: o.glyph,
           window: mainWin,
           taskbar: dockList.filter(function (it) {
-            return it !== 'trash';
+            return !isTrash(it);
           }),
           tray: trayOn ? [trayKey(o)] : [],
           flyout: trayOn && S.dvFly === 'dk-tray' ? trayWindow(o) : null,
@@ -1110,7 +1118,7 @@
           glyph: o.glyph,
           menus: menus,
           window: mainWin,
-          dock: o.dock === false ? null : dockList.indexOf('trash') === -1 ? dockList.concat(['trash']) : dockList,
+          dock: o.dock === false ? null : dockList.some(isTrash) ? dockList : dockList.concat(['trash']),
           settings: settings,
           extras: trayOn ? [trayKey(o)] : null,
           overlay: overlay

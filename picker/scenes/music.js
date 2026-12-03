@@ -4455,8 +4455,9 @@
       app: T.app,
       glyph: 'music',
       menus: menus,
-      // Help is the scene's own (the seventh menu).
+      // Help is the scene's own (the seventh menu). The app has no settings (Windows' File leaves the item out).
       help: 6,
+      settings: false,
       // The tray window (the shell's tray part «menubar»): a small player from the menu bar on a Mac, from the
       // notification area on Windows.
       tray: { label: T.app, glyph: 'music', body: trayBody },

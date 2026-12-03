@@ -5960,30 +5960,17 @@
         'photos',
         'calendar',
         'notes',
-        'settings'
-      ].concat(
-        // The dock's trash opens the app's Trash (Windows has no trash on the taskbar).
-        DK.platform === 'windows'
-          ? []
-          : [
-              {
-                glyph: 'trash',
-                run: function () {
-                  kit('dv-reopen');
-                  go('trash');
-                }
-              }
-            ]
-      )
+        'settings',
+        // The dock's trash opens the app's Trash (Windows has no trash on the taskbar: the kit leaves it out).
+        {
+          glyph: 'trash',
+          run: function () {
+            kit('dv-reopen');
+            go('trash');
+          }
+        }
+      ]
     });
-    // The kit adds a plain trash when it finds no 'trash' among the dock's names; this dock's own trash (above) is
-    // the one that opens the Trash, so the extra one and its divider go.
-    var extraTrash = desk.querySelector('[data-k="dv-dock-10"]');
-    if (extraTrash) {
-      if (extraTrash.previousSibling && extraTrash.previousSibling.classList.contains('dv-dock-sep'))
-        extraTrash.parentNode.removeChild(extraTrash.previousSibling);
-      extraTrash.parentNode.removeChild(extraTrash);
-    }
     desk.classList.add('fm-desk');
     var showing = winState === 'open' || winState === 'full';
     if (showing) {
