@@ -50,6 +50,7 @@
     "app-icon": "icon-gradient",
     "app-flows": "flows-quick",
     "web-shell": "webshell-pro",
-    "data-table": "table-sticky"
+    "data-table": "table-sticky",
+    "desktop-shell": "deskshell-mac"
   }
 }

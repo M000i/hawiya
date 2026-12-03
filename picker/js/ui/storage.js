@@ -52,6 +52,8 @@
  *   extensions.app.flows.
  *   Web apps (the web app shell, data tables; add-ons batch 7): the same, each on its own, for an identity without
  *   extensions.webApp.shell or extensions.components.table.
+ *   Desktop apps (the desktop app shell; add-ons batch 7, part B1): the same, for an identity without
+ *   extensions.desktopApp.shell.
  * - Entries in another format version, or damaged, stay in the list exactly as they were and cannot be opened.
  * - A list or draft that cannot be read at all is copied to a backup key before anything new is written there.
  */
@@ -120,6 +122,8 @@
     WEB.forEach(function (e) {
       if (olderWeb(identity, e)) delete c.selections[e];
     });
+    // The desktop app shell (part B1): the same.
+    if (olderDesk(identity)) delete c.selections['desktop-shell'];
     c.autoFilled = identity.autoFilled.slice();
     c.leaveToAI = identity.leaveToAI.slice();
     return c;
@@ -171,6 +175,11 @@
     if (element === 'data-table') return !(isObj(ext.components) && hasOwn(ext.components, 'table'));
     return !(isObj(ext.webApp) && hasOwn(ext.webApp, 'shell'));
   }
+  // The desktop app shell (part B1): an identity that chose it carries its parts in extensions.desktopApp.
+  function olderDesk(identity) {
+    var ext = identity.extensions || {};
+    return !(isObj(ext.desktopApp) && hasOwn(ext.desktopApp, 'shell'));
+  }
 
   /* The elements the rebuild filled with their default (stored before they existed): named in the choices too, and
      the autoFilled list taken from the rebuilt identity, which lists them. The locale of an older identity is the
@@ -185,6 +194,7 @@
       if (SITE.indexOf(e) !== -1 && olderSite(built, e)) return;
       if (APP.indexOf(e) !== -1 && olderApp(built, e)) return;
       if (WEB.indexOf(e) !== -1 && olderWeb(built, e)) return;
+      if (e === 'desktop-shell' && olderDesk(built)) return;
       if (!hasOwn(choices.selections, e)) choices.selections[e] = { template: built.selections[e].template };
     });
     if (Array.isArray(built.autoFilled)) choices.autoFilled = built.autoFilled.slice();

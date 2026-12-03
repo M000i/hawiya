@@ -51,6 +51,7 @@
     "app-icon": "icon-gradient",
     "app-flows": "flows-quick",
     "web-shell": "webshell-calm",
-    "data-table": "table-cards"
+    "data-table": "table-cards",
+    "desktop-shell": "deskshell-mac"
   }
 }

@@ -705,3 +705,44 @@ test('web apps: one line each for the web app shell and the data tables, only wh
     assert.ok(!text(without, lang).includes(D['describe.webApp']), lang);
   }
 });
+
+test('desktop apps: one line for the desktop app shell, only when chosen, with the platform shortcut key', () => {
+  for (const lang of ['ar', 'en']) {
+    const D = DICT[lang];
+    const fill = (str, v) => str.replace(/\{([a-zA-Z]+)\}/g, (all, k) => (k in v ? v[k] : all));
+    const ready = DATA.identities.find((i) => i.id === 'calm-corporate');
+    const selections = {};
+    for (const e of resolve.ELEMENTS) selections[e] = { template: ready.templates[e] };
+    selections['desktop-shell'] = { template: 'deskshell-windows', overrides: { tray: 'none', density: 'compact' } };
+    const chosen = resolve.resolve({ name: ready.name[lang], selections }, DATA);
+    const lines = text(chosen, lang).split('\n');
+    const at = lines.indexOf(D['describe.desktopApp'] + ':');
+    assert.ok(at > lines.indexOf(D['describe.webApp'] + ':'), lang);
+    const line =
+      '- ' +
+      fill(D['describe.desktopShell'], {
+        name: nameOf(lang)('desktop-shell', 'deskshell-windows'),
+        platform: D['gallery.deskShell.platform.windows'],
+        window: D['gallery.deskShell.window.unified'],
+        sidebar: D['gallery.deskShell.sidebar.translucent'],
+        toolbar: D['gallery.deskShell.toolbar.labels'],
+        statusbar: D['gallery.deskShell.statusbar.on'],
+        tabs: D['gallery.deskShell.tabs.on'],
+        density: D['gallery.deskShell.density.compact'],
+        tray: D['gallery.deskShell.tray.none'],
+        badge: D['gallery.deskShell.badge.on'],
+        notify: D['gallery.deskShell.notify.banner'],
+        mod: 'Ctrl'
+      });
+    assert.equal(lines[at + 1], line, lang);
+    assert.doesNotMatch(line, /\{/, lang);
+    // On a Mac the shortcuts are written with ⌘.
+    selections['desktop-shell'] = { template: 'deskshell-mac' };
+    const mac = text(resolve.resolve({ name: ready.name[lang], selections }, DATA), lang).split('\n');
+    assert.match(mac[mac.indexOf(D['describe.desktopApp'] + ':') + 1], /⌘/, lang);
+    // Not chosen: no part.
+    delete selections['desktop-shell'];
+    const none = text(resolve.resolve({ name: ready.name[lang], selections }, DATA), lang);
+    assert.ok(!none.includes(D['describe.desktopApp']), lang);
+  }
+});

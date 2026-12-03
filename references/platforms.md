@@ -36,6 +36,7 @@ Every element in the page suits the web, so a web project gets all of them.
 | Core app screens (welcome, permissions, biometric sign-in, paywall, rating, offline, update) | `app-flows` | yes |
 | Web app shell (sidebar, top bar, density, command palette, shortcuts, notifications, saving, undo, offline) | `web-shell` | yes |
 | Data tables (lines, stripes, borders, density, cards on phones, a sticky first column) | `data-table` | yes |
+| Desktop app shell (Mac, Windows or neutral; window, side column, toolbar, status bar, tabs, density, tray window, badge, notifications) | `desktop-shell` | yes |
 
 In the session file write `"platform": "web"` and `"elements"` with every name above, in this order.
 

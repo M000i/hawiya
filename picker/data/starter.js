@@ -26647,5 +26647,303 @@
         "reviewedAt": "2026-12-03"
       }
     }
+  ],
+  "desktop-shell": [
+    {
+      "id": "deskshell-mac",
+      "element": "desktop-shell",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0645\u0627\u0643 \u0623\u0635\u0644\u064a",
+        "en": "Native Mac"
+      },
+      "tags": [
+        "minimal",
+        "cupertino"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.7,
+        "density": 0.5,
+        "intensity": 0.4
+      },
+      "tokens": {
+        "desktopShell": {
+          "platform": {
+            "$value": "macos"
+          },
+          "window": {
+            "$value": "unified"
+          },
+          "sidebar": {
+            "$value": "translucent"
+          },
+          "toolbar": {
+            "$value": "icons"
+          },
+          "statusbar": {
+            "$value": "on"
+          },
+          "tabs": {
+            "$value": "on"
+          },
+          "density": {
+            "$value": "comfortable"
+          },
+          "tray": {
+            "$value": "none"
+          },
+          "badge": {
+            "$value": "off"
+          },
+          "notify": {
+            "$value": "banner"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-04"
+      }
+    },
+    {
+      "id": "deskshell-windows",
+      "element": "desktop-shell",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0648\u064a\u0646\u062f\u0648\u0632 \u0623\u0635\u0644\u064a",
+        "en": "Native Windows"
+      },
+      "tags": [
+        "corporate",
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.4
+      },
+      "tokens": {
+        "desktopShell": {
+          "platform": {
+            "$value": "windows"
+          },
+          "window": {
+            "$value": "unified"
+          },
+          "sidebar": {
+            "$value": "translucent"
+          },
+          "toolbar": {
+            "$value": "labels"
+          },
+          "statusbar": {
+            "$value": "on"
+          },
+          "tabs": {
+            "$value": "on"
+          },
+          "density": {
+            "$value": "comfortable"
+          },
+          "tray": {
+            "$value": "menubar"
+          },
+          "badge": {
+            "$value": "on"
+          },
+          "notify": {
+            "$value": "banner"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-04"
+      }
+    },
+    {
+      "id": "deskshell-neutral",
+      "element": "desktop-shell",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0645\u062d\u0627\u064a\u062f",
+        "en": "Neutral"
+      },
+      "tags": [
+        "minimal",
+        "soft"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.6,
+        "density": 0.4,
+        "intensity": 0.2
+      },
+      "tokens": {
+        "desktopShell": {
+          "platform": {
+            "$value": "neutral"
+          },
+          "window": {
+            "$value": "titled"
+          },
+          "sidebar": {
+            "$value": "solid"
+          },
+          "toolbar": {
+            "$value": "labels"
+          },
+          "statusbar": {
+            "$value": "off"
+          },
+          "tabs": {
+            "$value": "off"
+          },
+          "density": {
+            "$value": "comfortable"
+          },
+          "tray": {
+            "$value": "none"
+          },
+          "badge": {
+            "$value": "off"
+          },
+          "notify": {
+            "$value": "banner"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-04"
+      }
+    },
+    {
+      "id": "deskshell-compact",
+      "element": "desktop-shell",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0645\u0636\u063a\u0648\u0637",
+        "en": "Compact"
+      },
+      "tags": [
+        "data-dense",
+        "technical"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.4,
+        "density": 0.9,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "desktopShell": {
+          "platform": {
+            "$value": "macos"
+          },
+          "window": {
+            "$value": "unified"
+          },
+          "sidebar": {
+            "$value": "solid"
+          },
+          "toolbar": {
+            "$value": "icons"
+          },
+          "statusbar": {
+            "$value": "on"
+          },
+          "tabs": {
+            "$value": "on"
+          },
+          "density": {
+            "$value": "compact"
+          },
+          "tray": {
+            "$value": "menubar"
+          },
+          "badge": {
+            "$value": "on"
+          },
+          "notify": {
+            "$value": "none"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-04"
+      }
+    }
   ]
 });

@@ -50,6 +50,7 @@
     "app-icon": "icon-glyph",
     "app-flows": "flows-premium",
     "web-shell": "webshell-calm",
-    "data-table": "table-zebra-soft"
+    "data-table": "table-zebra-soft",
+    "desktop-shell": "deskshell-mac"
   }
 }

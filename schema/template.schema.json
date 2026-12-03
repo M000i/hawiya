@@ -113,7 +113,7 @@
     "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$", "maxLength": 64 },
     "element": {
       "description": "The elements that have templates (R-041..R-051). Ready identities (R-040) are stored separately.",
-      "enum": ["colors", "modes", "fonts", "type-scale", "radius", "shadows", "icons", "buttons", "cards", "spacing", "direction", "status", "motion", "inputs", "alerts", "locale", "account", "chart-colors", "charts", "kpi", "header", "footer", "site-extras", "hero", "sections", "commerce", "mobile-shell", "app-icon", "app-flows", "web-shell", "data-table"]
+      "enum": ["colors", "modes", "fonts", "type-scale", "radius", "shadows", "icons", "buttons", "cards", "spacing", "direction", "status", "motion", "inputs", "alerts", "locale", "account", "chart-colors", "charts", "kpi", "header", "footer", "site-extras", "hero", "sections", "commerce", "mobile-shell", "app-icon", "app-flows", "web-shell", "data-table", "desktop-shell"]
     },
     "tag": {
       "description": "The 16 fixed tags (project file, section 8).",

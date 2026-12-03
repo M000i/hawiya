@@ -53,6 +53,7 @@
     "app-icon": "icon-glyph",
     "app-flows": "flows-quick",
     "web-shell": "webshell-simple",
-    "data-table": "table-cards"
+    "data-table": "table-cards",
+    "desktop-shell": "deskshell-mac"
   }
 }

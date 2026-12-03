@@ -250,5 +250,17 @@
     { "id": "row", "name": { "ar": "ارتفاع الصف", "en": "Row height" }, "path": "/tokens/table/rowHeight/$value", "compare": "exact" },
     { "id": "phone", "name": { "ar": "على الجوال", "en": "On a phone" }, "path": "/extras/phone", "compare": "exact" },
     { "id": "sticky", "name": { "ar": "عمود أول ثابت", "en": "Sticky first column" }, "path": "/extras/stickyFirst", "compare": "exact" }
+  ],
+  "desktop-shell": [
+    { "id": "platform", "name": { "ar": "المنصة", "en": "Platform" }, "path": "/tokens/desktopShell/platform/$value", "compare": "exact" },
+    { "id": "window", "name": { "ar": "النافذة", "en": "Window" }, "path": "/tokens/desktopShell/window/$value", "compare": "exact" },
+    { "id": "sidebar", "name": { "ar": "العمود الجانبي", "en": "Side column" }, "path": "/tokens/desktopShell/sidebar/$value", "compare": "exact" },
+    { "id": "toolbar", "name": { "ar": "شريط الأدوات", "en": "Toolbar" }, "path": "/tokens/desktopShell/toolbar/$value", "compare": "exact" },
+    { "id": "statusbar", "name": { "ar": "شريط الحالة", "en": "Status bar" }, "path": "/tokens/desktopShell/statusbar/$value", "compare": "exact" },
+    { "id": "tabs", "name": { "ar": "التبويبات", "en": "Tabs" }, "path": "/tokens/desktopShell/tabs/$value", "compare": "exact" },
+    { "id": "density", "name": { "ar": "الكثافة", "en": "Density" }, "path": "/tokens/desktopShell/density/$value", "compare": "exact" },
+    { "id": "tray", "name": { "ar": "نافذة شريط القوائم", "en": "Tray window" }, "path": "/tokens/desktopShell/tray/$value", "compare": "exact" },
+    { "id": "badge", "name": { "ar": "عدّاد على الأيقونة", "en": "Icon badge" }, "path": "/tokens/desktopShell/badge/$value", "compare": "exact" },
+    { "id": "notify", "name": { "ar": "الإشعارات", "en": "Notifications" }, "path": "/tokens/desktopShell/notify/$value", "compare": "exact" }
   ]
  }

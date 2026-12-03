@@ -53,6 +53,7 @@
     "app-icon": "icon-gradient",
     "app-flows": "flows-standard",
     "web-shell": "webshell-calm",
-    "data-table": "table-lined"
+    "data-table": "table-lined",
+    "desktop-shell": "deskshell-windows"
   }
 }

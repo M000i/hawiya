@@ -48,7 +48,8 @@
     'app-icon',
     'app-flows',
     'web-shell',
-    'data-table'
+    'data-table',
+    'desktop-shell'
   ];
   var ID = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
   var pending = {};

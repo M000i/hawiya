@@ -57,7 +57,8 @@
     'app-icon': 'element.appIcon',
     'app-flows': 'element.appFlows',
     'web-shell': 'element.webShell',
-    'data-table': 'element.dataTable'
+    'data-table': 'element.dataTable',
+    'desktop-shell': 'element.desktopShell'
   };
   var TYPE = {
     landing: 'describe.type.landing',
@@ -339,6 +340,52 @@
     offline: { banner: 'gallery.webShell.offline.banner', none: 'gallery.webShell.offline.none' }
   };
   var TABLE_PHONE_WORDS = { scroll: 'describe.dataTable.scroll', cards: 'describe.dataTable.cards' };
+  // The desktop app shell's values (add-ons batch 7, part B1), in the gallery's words for them.
+  var DESK_SHELL_WORDS = {
+    platform: {
+      macos: 'gallery.deskShell.platform.macos',
+      windows: 'gallery.deskShell.platform.windows',
+      neutral: 'gallery.deskShell.platform.neutral'
+    },
+    window: {
+      unified: 'gallery.deskShell.window.unified',
+      titled: 'gallery.deskShell.window.titled',
+      frameless: 'gallery.deskShell.window.frameless'
+    },
+    sidebar: {
+      translucent: 'gallery.deskShell.sidebar.translucent',
+      solid: 'gallery.deskShell.sidebar.solid',
+      none: 'gallery.deskShell.sidebar.none'
+    },
+    toolbar: {
+      icons: 'gallery.deskShell.toolbar.icons',
+      labels: 'gallery.deskShell.toolbar.labels'
+    },
+    statusbar: {
+      on: 'gallery.deskShell.statusbar.on',
+      off: 'gallery.deskShell.statusbar.off'
+    },
+    tabs: {
+      on: 'gallery.deskShell.tabs.on',
+      off: 'gallery.deskShell.tabs.off'
+    },
+    density: {
+      comfortable: 'gallery.deskShell.density.comfortable',
+      compact: 'gallery.deskShell.density.compact'
+    },
+    tray: {
+      none: 'gallery.deskShell.tray.none',
+      menubar: 'gallery.deskShell.tray.menubar'
+    },
+    badge: {
+      on: 'gallery.deskShell.badge.on',
+      off: 'gallery.deskShell.badge.off'
+    },
+    notify: {
+      banner: 'gallery.deskShell.notify.banner',
+      none: 'gallery.deskShell.notify.none'
+    }
+  };
   var FLOWS_WORDS = {
     welcome: {
       swipe: 'gallery.flows.welcome.swipe',
@@ -726,6 +773,18 @@
           phone: word(TABLE_PHONE_WORDS, lay.phone === 'cards' ? 'cards' : 'scroll')
         })
       );
+    }
+
+    // The desktop app (part B1): one line for the desktop app shell, only for an identity that chose it.
+    var desk = ext.desktopApp && typeof ext.desktopApp === 'object' ? ext.desktopApp : {};
+    if (desk.shell) {
+      head(t('describe.desktopApp'));
+      var dw = { name: chosenName('desktop-shell') };
+      Object.keys(DESK_SHELL_WORDS).forEach(function (k) {
+        dw[k] = word(DESK_SHELL_WORDS[k], desk.shell[k]);
+      });
+      dw.mod = desk.shell.platform === 'windows' ? 'Ctrl' : '\u2318';
+      line(t('describe.desktopShell', dw));
     }
 
     var auto = identity.autoFilled || [];

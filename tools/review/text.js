@@ -61,6 +61,8 @@
       webShellInfo:
         'القائمة الجانبية: {sidebar} · الشريط العلوي: {topbar} · الكثافة: {density} · لوحة الأوامر: {palette} · الاختصارات: {shortcuts} · الإشعارات: {notifications} · الحفظ: {save} · التراجع: {undo} · دون اتصال: {offline}',
       tableInfo: 'على الجوال: {phone} · العمود الأول ثابت: {sticky}',
+      deskShellInfo:
+        'المنصة: {platform} · النافذة: {window} · العمود الجانبي: {sidebar} · شريط الأدوات: {toolbar} · شريط الحالة: {statusbar} · التبويبات: {tabs} · الكثافة: {density} · نافذة شريط القوائم: {tray} · عدّاد الأيقونة: {badge} · الإشعارات: {notify}',
       tablePhoneCards: 'بطاقات',
       tablePhoneScroll: 'تمرير أفقي',
       yes: 'نعم',
@@ -169,7 +171,8 @@
       'element.app-icon': 'أيقونة التطبيق والبداية',
       'element.app-flows': 'شاشات التطبيق الأساسية',
       'element.web-shell': 'هيكل تطبيق الويب',
-      'element.data-table': 'جداول البيانات'
+      'element.data-table': 'جداول البيانات',
+      'element.desktop-shell': 'شكل تطبيق الكمبيوتر'
     },
     en: {
       title: 'Hawiya library review',
@@ -227,6 +230,8 @@
       webShellInfo:
         'Sidebar: {sidebar} · Top bar: {topbar} · Density: {density} · Command palette: {palette} · Shortcuts: {shortcuts} · Notifications: {notifications} · Saving: {save} · Undo: {undo} · Offline: {offline}',
       tableInfo: 'On a phone: {phone} · First column stays: {sticky}',
+      deskShellInfo:
+        'Platform: {platform} · Window: {window} · Side column: {sidebar} · Toolbar: {toolbar} · Status bar: {statusbar} · Tabs: {tabs} · Density: {density} · Tray window: {tray} · Icon badge: {badge} · Notifications: {notify}',
       tablePhoneCards: 'cards',
       tablePhoneScroll: 'sideways scroll',
       yes: 'yes',
@@ -333,7 +338,8 @@
       'element.app-icon': 'App icon and splash',
       'element.app-flows': 'Core app screens',
       'element.web-shell': 'Web app shell',
-      'element.data-table': 'Data tables'
+      'element.data-table': 'Data tables',
+      'element.desktop-shell': 'Desktop app shell'
     }
   };
 })();

@@ -12,7 +12,7 @@
  *                                                      (DEFAULTS: status, motion, inputs, alerts, locale, account,
  *                                                      chart-colors, charts, kpi, header, footer, site-extras, hero,
  *                                                      sections, commerce, mobile-shell, app-icon, app-flows,
- *                                                      web-shell, data-table) may be left out
+ *                                                      web-shell, data-table, desktop-shell) may be left out
  *     project?: { type?: 'web-app' | ..., contrast?: 'AA' | 'AAA' },            defaults web-app, AA
  *                                                      (mobile-app, desktop-app, browser-extension: owner's request, 2026-11-30)
  *     motion?: 'none' | 'subtle' | 'medium' | 'strong',                        the level, as written before the
@@ -62,6 +62,9 @@
  *   web-shell   sidebar (full|rail|collapsible|top), topbar (search|breadcrumbs|minimal), density (comfortable|compact),
  *               palette (on|off), shortcuts (on|off), notifications (panel|page), save (auto|manual), undo (toast|none),
  *               offline (banner|none)
+ *   desktop-shell platform (macos|windows|neutral), window (unified|titled|frameless), sidebar
+ *               (translucent|solid|none), toolbar (icons|labels), statusbar (on|off), tabs (on|off), density
+ *               (comfortable|compact), tray (none|menubar), badge (on|off), notify (banner|none)
  *               (an adjustment's name is written in lowercase with hyphens; the identity names the part mobileMenu,
  *               toTop, stickyCta, exitOffer, productCard)
  *
@@ -132,6 +135,9 @@
  * .hw-tr, .hw-table-bar, .hw-table-empty, .hw-pager) → the template id in extensions.components.table, and how it lays
  * a table out (extras.phone: scroll | cards, extras.stickyFirst) in extensions.webApp.table. The same: only
  * for a chosen template; choices that do not name them take the defaults (webshell-calm, table-lined) and gain nothing.
+ * Part B1: the desktop app shell (a setting: ten parts in tokens.desktopShell: the platform, the window, the side
+ * column, the toolbar, the status bar, tabs, density, the tray window, the badge and notifications) →
+ * extensions.desktopApp.shell (after webApp), the same way (default deskshell-mac, today’s Mac look).
  *
  * The language and direction come from the direction template; colors are derived by modes.derive (both
  * modes, text at the project's contrast level); the type scale by scale.generate. The result is checked with the identity checker before it
@@ -183,7 +189,8 @@
     'app-icon',
     'app-flows',
     'web-shell',
-    'data-table'
+    'data-table',
+    'desktop-shell'
   ];
   // The default template of each add-on element, used when the choices do not name the element at all.
   var DEFAULTS = {
@@ -206,7 +213,8 @@
     'app-icon': 'icon-gradient',
     'app-flows': 'flows-standard',
     'web-shell': 'webshell-calm',
-    'data-table': 'table-lined'
+    'data-table': 'table-lined',
+    'desktop-shell': 'deskshell-mac'
   };
   // The locale element's parts (add-ons batch 2) and their values; numerals and calendar were the direction's.
   var LOCALE = {
@@ -360,6 +368,31 @@
     'undo',
     'offline'
   ];
+  // The desktop app shell's parts (add-ons batch 7, part B1) and their values (the first is the listing order).
+  var DESKTOP_SHELL = {
+    platform: ['macos', 'windows', 'neutral'],
+    window: ['unified', 'titled', 'frameless'],
+    sidebar: ['translucent', 'solid', 'none'],
+    toolbar: ['icons', 'labels'],
+    statusbar: ['on', 'off'],
+    tabs: ['on', 'off'],
+    density: ['comfortable', 'compact'],
+    tray: ['none', 'menubar'],
+    badge: ['on', 'off'],
+    notify: ['banner', 'none']
+  };
+  var DESKTOP_SHELL_PARTS = [
+    'platform',
+    'window',
+    'sidebar',
+    'toolbar',
+    'statusbar',
+    'tabs',
+    'density',
+    'tray',
+    'badge',
+    'notify'
+  ];
   // An adjustment's name for a part (adjustments are named in lowercase with hyphens): mobileMenu → mobile-menu.
   function kebab(part) {
     return part.replace(/[A-Z]/g, function (c) {
@@ -376,7 +409,8 @@
     'mobile-shell': { parts: SHELL_PARTS, values: SHELL, group: 'shell' },
     'app-icon': { parts: APP_ICON_PARTS, values: APP_ICON, group: 'appIcon' },
     'app-flows': { parts: FLOWS_PARTS, values: FLOWS, group: 'flows' },
-    'web-shell': { parts: WEB_SHELL_PARTS, values: WEB_SHELL, group: 'webShell' }
+    'web-shell': { parts: WEB_SHELL_PARTS, values: WEB_SHELL, group: 'webShell' },
+    'desktop-shell': { parts: DESKTOP_SHELL_PARTS, values: DESKTOP_SHELL, group: 'desktopShell' }
   };
   var STATUS = ['success', 'warning', 'danger', 'info'];
   var GENERIC = ['system-ui', 'sans-serif', 'serif', 'monospace', 'ui-sans-serif', 'ui-serif', 'ui-monospace'];
@@ -578,6 +612,13 @@
       var out = {};
       WEB_SHELL_PARTS.forEach(function (p) {
         out[p] = [oneOf(WEB_SHELL[p]), WEB_SHELL[p].join(', ')];
+      });
+      return out;
+    })(),
+    'desktop-shell': (function () {
+      var out = {};
+      DESKTOP_SHELL_PARTS.forEach(function (p) {
+        out[p] = [oneOf(DESKTOP_SHELL[p]), DESKTOP_SHELL[p].join(', ')];
       });
       return out;
     })()
@@ -1045,6 +1086,8 @@
     var appLegacy = {};
     // Web apps (add-ons batch 7): the same, each of the web app shell and the data tables on its own.
     var webLegacy = {};
+    // Desktop apps (add-ons batch 7, part B1): the same for the desktop app shell.
+    var deskLegacy = false;
     ELEMENTS.forEach(function (element) {
       var s = sel[element];
       // An add-on the choices do not name at all (made before it existed): its default, filled automatically.
@@ -1069,6 +1112,7 @@
           siteLegacy[element] = true;
         if (element === 'mobile-shell' || element === 'app-icon' || element === 'app-flows') appLegacy[element] = true;
         if (element === 'web-shell' || element === 'data-table') webLegacy[element] = true;
+        if (element === 'desktop-shell') deskLegacy = true;
         defaulted.push(element);
       }
       if (!s || typeof s !== 'object' || typeof s.template !== 'string') {
@@ -1212,6 +1256,8 @@
     var webShellParts = webLegacy['web-shell'] ? null : partsOf('web-shell', T['web-shell'], O['web-shell'], problems);
     // How the data tables template lays a table out (its id goes in components.table): only for a chosen template.
     var tableLayout = webLegacy['data-table'] ? null : tableOf(T['data-table'], problems);
+    // The desktop app shell (part B1): only for a chosen template.
+    var deskShellParts = deskLegacy ? null : partsOf('desktop-shell', T['desktop-shell'], O['desktop-shell'], problems);
 
     var identity = {
       schemaVersion: 1,
@@ -1289,7 +1335,8 @@
       if (webShellParts) webApp.shell = webShellParts;
       if (tableLayout) webApp.table = tableLayout;
     }
-    if (loc || account || chart || site || appExt || webApp) {
+    var desktopApp = deskShellParts ? { shell: deskShellParts } : null;
+    if (loc || account || chart || site || appExt || webApp || desktopApp) {
       var ext = identity.extensions;
       var rtl = ext.rtl;
       delete ext.rtl;
@@ -1303,6 +1350,7 @@
       if (site) ext.site = site;
       if (appExt) ext.app = appExt;
       if (webApp) ext.webApp = webApp;
+      if (desktopApp) ext.desktopApp = desktopApp;
       ext.rtl = rtl;
     }
 
@@ -1354,10 +1402,12 @@
     FLOWS_PARTS: FLOWS_PARTS.slice(),
     WEB_SHELL: JSON.parse(JSON.stringify(WEB_SHELL)),
     WEB_SHELL_PARTS: WEB_SHELL_PARTS.slice(),
+    DESKTOP_SHELL: JSON.parse(JSON.stringify(DESKTOP_SHELL)),
+    DESKTOP_SHELL_PARTS: DESKTOP_SHELL_PARTS.slice(),
     // A part's adjustment name (mobileMenu → mobile-menu).
     adjustment: kebab,
-    // A header, site extras, first screen, ready sections, store and payment, app shell, app icon, app flows or web app
-    // shell template's parts
+    // A header, site extras, first screen, ready sections, store and payment, app shell, app icon, app flows, web app
+    // shell or desktop app shell template's parts
     // (each adjusted or its own) and what keeps them from being read.
     partsOf: function (element, template, overrides) {
       var problems = [];

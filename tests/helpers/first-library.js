@@ -56,7 +56,9 @@ const FIRST = {
   'app-flows': ['flows-standard', 'flows-quick'],
   // The web app shell and data tables: the defaults and warm-friendly's own templates.
   'web-shell': ['webshell-calm', 'webshell-simple'],
-  'data-table': ['table-lined', 'table-cards']
+  'data-table': ['table-lined', 'table-cards'],
+  // The desktop app shell: the default and calm-corporate's own template.
+  'desktop-shell': ['deskshell-mac', 'deskshell-windows']
 };
 const FIRST_IDENTITIES = ['calm-corporate', 'warm-friendly'];
 

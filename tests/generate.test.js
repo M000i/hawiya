@@ -2195,3 +2195,101 @@ test('web apps: the DESIGN.md with every part passes the official check', () => 
     );
   }
 });
+
+/* ---------- desktop apps (add-ons batch 7, part B1): the desktop app shell ---------- */
+
+const DESK_SHELL = {
+  platform: 'windows',
+  window: 'titled',
+  sidebar: 'solid',
+  toolbar: 'labels',
+  statusbar: 'on',
+  tabs: 'on',
+  density: 'compact',
+  tray: 'menubar',
+  badge: 'on',
+  notify: 'banner'
+};
+// An identity from before the element with it chosen (written where resolve writes it: after the web app, before rtl).
+const withDesk = (base, shell = DESK_SHELL, tpl = 'deskshell-windows') => {
+  const id = structuredClone(base);
+  const rtl = id.extensions.rtl;
+  delete id.extensions.rtl;
+  id.extensions.desktopApp = { shell };
+  id.extensions.rtl = rtl;
+  id.selections['desktop-shell'] = { template: tpl };
+  return id;
+};
+
+test('desktop apps: DESIGN.md gains the Desktop app section only when chosen, before Arabic & Direction', () => {
+  for (const [f, base] of IDENTITIES) {
+    const before = generate.designMd(base);
+    assert.doesNotMatch(before, /## Desktop app|### Desktop app shell/, f);
+    const id = withDesk(base);
+    assert.equal(validateMod.check('identity', id).valid, true, f);
+    const after = generate.designMd(id);
+    const at = after.indexOf('## Desktop app\n');
+    assert.ok(at > 0 && at < after.indexOf('## Arabic & Direction'), f);
+    assert.equal(after.slice(0, at), before.slice(0, at), f);
+    assert.equal(after.slice(after.indexOf('## Arabic & Direction')), before.slice(before.indexOf('## Arabic & Direction')), f);
+    const section = after.slice(at, after.indexOf('## Arabic & Direction'));
+    assert.match(section, /### Desktop app shell \(`deskshell-windows`\)/);
+    assert.match(section, /\*\*Windows 11\*\*: the menus are inside the window/);
+    assert.match(section, /\*\*inside the window\*\*: a menu bar under the title bar/);
+    assert.match(section, /\*\*titled\*\*: a title bar/);
+    assert.match(section, /at the \*\*end\*\* of the title bar; close turns red on hover; in right-to-left the title bar mirrors/);
+    assert.match(section, /\*\*solid\*\*: an opaque surface/);
+    assert.match(section, /\*\*labels\*\*: each key an icon with its name/);
+    assert.match(section, /a bar along the bottom of the window/);
+    assert.match(section, /`role="tablist"`, in the title bar/);
+    assert.match(section, /\*\*compact\*\*: a lower title bar/);
+    assert.match(section, /a \*\*tray window\*\*/);
+    assert.match(section, /a count on the app's icon in the taskbar/);
+    assert.match(section, /a toast at the bottom end above the taskbar/);
+    assert.match(section, /Shift\+F10 or the Menu key/);
+    assert.match(section, /### Keyboard/);
+    assert.match(section, /with \*\*Ctrl\*\*: new Ctrl\+N/);
+    assert.match(section, /exit Alt\+F4/);
+    assert.match(section, /### About, settings and updates/);
+    assert.match(section, /"Update available"/);
+    assert.match(section, /`role="progressbar"`/);
+  }
+  // The Mac's words and the other values.
+  const [, base] = IDENTITIES[0];
+  const mac = generate.designMd(
+    withDesk(
+      base,
+      { ...DESK_SHELL, platform: 'macos', window: 'unified', sidebar: 'translucent', toolbar: 'icons', statusbar: 'off', tabs: 'off', density: 'comfortable', tray: 'none', badge: 'off', notify: 'none' },
+      'deskshell-mac'
+    )
+  );
+  assert.match(mac, /### Desktop app shell \(`deskshell-mac`\)/);
+  assert.match(mac, /\*\*macOS\*\*: the menu bar at the top of the screen/);
+  assert.match(mac, /at the \*\*start\*\* of the title bar/);
+  assert.match(mac, /\*\*unified\*\*: the toolbar sits in the title bar/);
+  assert.match(mac, /\*\*translucent\*\*: the platform's material/);
+  assert.match(mac, /\*\*icons\*\*: each key an icon with a name/);
+  assert.match(mac, /\*\*Status bar:\*\* none/);
+  assert.match(mac, /\*\*Tabs:\*\* none/);
+  assert.match(mac, /\*\*comfortable\*\*: the platform's usual sizes/);
+  assert.match(mac, /\*\*Tray:\*\* no tray window/);
+  assert.match(mac, /\*\*Badge:\*\* none/);
+  assert.match(mac, /\*\*Notifications:\*\* \*\*none\*\*/);
+  assert.match(mac, /with \*\*⌘\*\* \(Command\): new ⌘N/);
+  assert.match(mac, /Settings… \(⌘,\) in the app menu/);
+  const neutral = generate.designMd(withDesk(base, { ...DESK_SHELL, platform: 'neutral', window: 'frameless' }, 'deskshell-neutral'));
+  assert.match(neutral, /\*\*neutral\*\*: the identity's own look for the window/);
+  assert.match(neutral, /\*\*frameless\*\*: no title bar/);
+  assert.match(neutral, /the identity's icon keys at the \*\*end\*\* of the title bar/);
+});
+
+test('desktop apps: the DESIGN.md with every part passes the official check', () => {
+  for (const [f, base] of IDENTITIES.slice(0, 2)) {
+    const r = lint(generate.designMd(withDesk(withWeb(withApp(withPartC(withPartB(withSite(base))))))));
+    assert.deepEqual(
+      r.findings.filter((x) => x.severity === 'error' || x.severity === 'warning'),
+      [],
+      f
+    );
+  }
+});

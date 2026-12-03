@@ -1281,6 +1281,12 @@
       b.push(l);
     });
 
+    // Add-ons batch 7, part B1: the desktop app, only for an identity that chose its shell (it carries
+    // extensions.desktopApp); an identity made before the element keeps its bytes.
+    if (ext.desktopApp && ext.desktopApp.shell) desktopSection(id).forEach(function (l) {
+      b.push(l);
+    });
+
     b.push('## ' + AR_SECTION, '');
     if (id.project.language === 'ar') b.push('- Pages: `<html lang="ar" dir="rtl">`.');
     else if (id.project.language === 'en') b.push('- Pages: `<html lang="en" dir="ltr">`; Arabic passages inside get `lang="ar" dir="rtl"`.');
@@ -1755,6 +1761,86 @@
       out.push('- **Numbers, money and dates** align to the end in tabular figures, in the identity\'s locale (its digits, currency and calendar).');
       out.push('');
     }
+    return out;
+  }
+
+  /* ---------- Desktop apps (add-ons batch 7, part B1) ---------- */
+
+  var DESK_PLATFORM_TEXT = {
+    macos: '**macOS**: the menu bar at the top of the screen holds the app\'s menus, the window keys (close, minimize, zoom) sit at the start of the title bar, the dock at the bottom of the screen',
+    windows: '**Windows 11**: the menus are inside the window, the window keys (minimize, maximize or restore, close) sit at the end of the title bar, the taskbar at the bottom of the screen with the start key in its middle and the notification area at its end',
+    neutral: '**neutral**: the identity\'s own look for the window (its radius, shadow, surface and keys), inside a Mac frame: the menu bar at the top of the screen, the window keys at the end of the title bar drawn with the identity\'s icons'
+  };
+  var DESK_MENU_TEXT = {
+    macos: 'in the **menu bar at the top of the screen**: the app menu (About, Settings\u2026 \u2318,, Hide \u2318H, Quit \u2318Q), then File, Edit, View, Window and Help; a menu opens on a click or with the arrow keys, Esc closes it',
+    windows: '**inside the window**: a menu bar under the title bar (File, Edit, View, Help; Alt or F10 shows the access keys) or a command bar; the app\'s settings are a page or window of the app, and Alt+F4 closes it',
+    neutral: 'in the **menu bar at the top of the screen**, as on macOS: the app menu (About, Settings\u2026, Hide, Quit), then the app\'s own menus'
+  };
+  var WINDOW_TEXT = {
+    unified: '**unified**: the toolbar sits in the title bar beside the window keys (one band at the top)',
+    titled: '**titled**: a title bar with the window\'s title, the toolbar in its own band under it',
+    frameless: '**frameless**: no title bar; the window keys float over the top of the content, and the top of the side column (or of the content) is the place to drag the window'
+  };
+  var CONTROLS_TEXT = {
+    macos: 'Close, minimize and zoom are three round keys at the **start** of the title bar (top left; mirrored to the top right in right-to-left, as macOS does); their symbols show on hover and keyboard focus; zoom fills the screen and minimize sends the window to the dock',
+    windows: 'Minimize, maximize (restore when maximized) and close are three wide keys (about 46 by 32 px) at the **end** of the title bar; close turns red on hover; in right-to-left the title bar mirrors as Windows does: the keys at the top left, close outermost',
+    neutral: 'Minimize, full screen and close are the identity\'s icon keys at the **end** of the title bar, named (`aria-label`), close last'
+  };
+  var SIDE_TEXT = {
+    translucent: '**translucent**: the platform\'s material (a vibrancy blur of what is behind on macOS, Mica on Windows: a tinted, blurred backdrop of the desktop with the content layer opaque beside it); text on it keeps the identity\'s contrast',
+    solid: '**solid**: an opaque surface (the identity\'s surface color) with a hairline between it and the content',
+    none: '**none**: no side column; the places are reached from the toolbar or the menus'
+  };
+  var TOOL_TEXT = {
+    icons: '**icons**: each key an icon with a name (`aria-label`) and a tip on hover and keyboard focus; a key that toggles carries `aria-pressed`',
+    labels: '**labels**: each key an icon with its name written beside it'
+  };
+  var TRAY_TEXT = {
+    none: 'no tray window',
+    menubar: 'a **tray window**: an icon in the menu bar (macOS, at its end) or in the notification area of the taskbar (Windows) opens a small window (a dialog under or above the icon, with the app\'s most used controls); Esc or a click outside closes it and the focus goes back to the icon'
+  };
+  var NOTIFY_DESK_TEXT = {
+    banner: '**banners**: on macOS at the top end of the screen, on Windows a toast at the bottom end above the taskbar; each one names the app, says what happened (`role="status"`, never stealing the focus), has its actions and a close key, and goes after about five seconds',
+    none: '**none**: the app tells what happened inside its window only'
+  };
+
+  function desktopSection(id) {
+    var ext = id.extensions;
+    var shell = ext.desktopApp.shell;
+    var tpl = id.selections['desktop-shell'] && id.selections['desktop-shell'].template;
+    var win = shell.platform === 'windows';
+    var mod = function (k) {
+      return win ? 'Ctrl+' + k : '\u2318' + k;
+    };
+    var out = ['## Desktop app', ''];
+    out.push('How the desktop app is framed and behaves, following its platform\'s conventions. Every part uses logical properties and mirrors in right-to-left; the looks come from the identity\'s tokens and recipes.');
+    out.push('');
+    out.push('### Desktop app shell (`' + tpl + '`)');
+    out.push('');
+    out.push('- **Platform:** ' + DESK_PLATFORM_TEXT[shell.platform] + '.');
+    out.push('- **Menus:** ' + DESK_MENU_TEXT[shell.platform] + '. Every menu is `role="menu"` with `menuitem`s; the shortcut beside an item is written the platform\'s way and stays left-to-right in Arabic text.');
+    out.push('- **Window:** ' + WINDOW_TEXT[shell.window] + '. ' + CONTROLS_TEXT[shell.platform] + '. A double click on the title bar ' + (win ? 'maximizes and restores' : 'zooms') + ' the window. Each window is a region named by its title; with more than one, a click or the focus inside one brings it to the front (its title bar active, the others dimmed).');
+    out.push('- **Side column:** ' + SIDE_TEXT[shell.sidebar] + '.');
+    out.push('- **Toolbar:** ' + TOOL_TEXT[shell.toolbar] + '.');
+    out.push('- **Status bar:** ' + (shell.statusbar === 'on' ? 'a bar along the bottom of the window says the counts and the state of a task (`role="status"`, short words)' : 'none; counts and states show where they belong in the window') + '.');
+    out.push('- **Tabs:** ' + (shell.tabs === 'on' ? 'a document or a place per tab (`role="tablist"`, ' + (win ? 'in the title bar' : 'under the title bar') + '), each with a close key, and a key for a new tab; ' + mod('T') + ' opens one, ' + mod('W') + ' closes it, Ctrl+Tab moves to the next' : 'none; one document or place per window') + '.');
+    out.push('- **Density:** ' + (shell.density === 'compact' ? '**compact**: a lower title bar and toolbar, smaller rows and gaps; targets stay at least 24px' : '**comfortable**: the platform\'s usual sizes (rows about 28 to 32px, toolbar keys 28 to 32px)') + '.');
+    out.push('- **Tray:** ' + TRAY_TEXT[shell.tray] + '.');
+    out.push('- **Badge:** ' + (shell.badge === 'on' ? 'a count on the app\'s icon in the ' + (win ? 'taskbar' : 'dock') + ' (the icon\'s name says it too, for example "Mail, 3 unread"); it goes when nothing waits' : 'none on the app\'s icon') + '.');
+    out.push('- **Notifications:** ' + NOTIFY_DESK_TEXT[shell.notify] + '.');
+    out.push('- **Context menus:** a right click, Shift+F10 or the Menu key opens one where it was asked for, with rounded corners' + (win ? ' (about 8px, as Windows 11 draws them)' : '') + '; the arrow keys move, Enter runs, Esc closes and gives the focus back.');
+    out.push('');
+    out.push('### Keyboard');
+    out.push('');
+    out.push('- **Standard shortcuts** with ' + (win ? '**Ctrl**' : '**\u2318** (Command)') + ': new ' + mod('N') + ', open ' + mod('O') + ', save ' + mod('S') + ', find ' + mod('F') + ', undo ' + mod('Z') + ', redo ' + (win ? 'Ctrl+Y' : '\u21e7\u2318Z') + ', close the window ' + mod('W') + ', ' + (win ? 'exit Alt+F4' : 'quit \u2318Q, settings \u2318,, the next window \u2318`') + '. Never take a shortcut the system owns.');
+    out.push('- **Esc** closes what is open, the newest first (a menu, the tray window, a sheet or dialog), and the focus returns to what opened it. **Tab** stays inside a modal window or sheet.');
+    out.push('');
+    out.push('### About, settings and updates');
+    out.push('');
+    out.push('- **About:** a small window with the app\'s icon, name, version and copyright, and a key to close it.');
+    out.push('- **Settings:** ' + (win ? 'a window (or page) of the app with a navigation list at the start side and the settings beside it' : 'Settings\u2026 (\u2318,) in the app menu opens a window with a toolbar of panes') + '; a change applies at once, with no OK or Cancel.');
+    out.push('- **Updates:** a window says "Update available" with the version and what is new, and the keys Later and Install; installing shows its progress (`role="progressbar"` with its value), then asks to restart. The app never restarts without asking.');
+    out.push('');
     return out;
   }
 

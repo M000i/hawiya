@@ -1296,6 +1296,105 @@
               }
             }
           },
+          "desktopApp": {
+            "description": "Optional (add-ons batch 7, part B1, written by the picker only for what was chosen): a desktop app. shell = the desktop app shell (desktop shell template): the platform, the window, the side column, the toolbar, the status bar, tabs, density, the tray window, the badge and notifications.",
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "shell": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "platform",
+                  "window",
+                  "sidebar",
+                  "toolbar",
+                  "statusbar",
+                  "tabs",
+                  "density",
+                  "tray",
+                  "badge",
+                  "notify"
+                ],
+                "properties": {
+                  "platform": {
+                    "description": "the platform the app follows: macos (a Mac: the menu bar at the top of the screen, the window keys at the start of the title bar, the dock), windows (Windows 11: menus inside the window, the window keys at the end of the title bar, mirrored in right-to-left, the taskbar with its notification area) or neutral (the identity's own look for the window, inside the Mac frame)",
+                    "enum": [
+                      "macos",
+                      "windows",
+                      "neutral"
+                    ]
+                  },
+                  "window": {
+                    "description": "the window: unified (the toolbar sits in the title bar), titled (a title bar with the title, the toolbar under it) or frameless (no title bar: the window keys float over the content)",
+                    "enum": [
+                      "unified",
+                      "titled",
+                      "frameless"
+                    ]
+                  },
+                  "sidebar": {
+                    "description": "the window's side column: translucent (the platform's material: vibrancy on a Mac, Mica on Windows), solid (an opaque surface) or none",
+                    "enum": [
+                      "translucent",
+                      "solid",
+                      "none"
+                    ]
+                  },
+                  "toolbar": {
+                    "description": "the toolbar's keys: icons (an icon each, named, with a tip) or labels (an icon and its name)",
+                    "enum": [
+                      "icons",
+                      "labels"
+                    ]
+                  },
+                  "statusbar": {
+                    "description": "a status bar at the bottom of the window (counts, the state of a task)",
+                    "enum": [
+                      "on",
+                      "off"
+                    ]
+                  },
+                  "tabs": {
+                    "description": "tabs in the window (a document or a place per tab)",
+                    "enum": [
+                      "on",
+                      "off"
+                    ]
+                  },
+                  "density": {
+                    "description": "spacing in the window: comfortable or compact (smaller rows, toolbar and title bar)",
+                    "enum": [
+                      "comfortable",
+                      "compact"
+                    ]
+                  },
+                  "tray": {
+                    "description": "a small window from an icon in the menu bar (macOS) or the notification area of the taskbar (Windows): none or menubar",
+                    "enum": [
+                      "none",
+                      "menubar"
+                    ]
+                  },
+                  "badge": {
+                    "description": "a count on the app's icon in the dock or the taskbar",
+                    "enum": [
+                      "on",
+                      "off"
+                    ]
+                  },
+                  "notify": {
+                    "description": "notifications from the app: banner (a banner at the top end on a Mac, a toast at the bottom end on Windows) or none",
+                    "enum": [
+                      "banner",
+                      "none"
+                    ]
+                  }
+                }
+              }
+            }
+          },
           "rtl": {
             "type": "object",
             "additionalProperties": false,
@@ -1609,7 +1708,8 @@
           "app-icon",
           "app-flows",
           "web-shell",
-          "data-table"
+          "data-table",
+          "desktop-shell"
         ]
       },
       "motionDuration": {
@@ -2011,7 +2111,8 @@
           "app-icon",
           "app-flows",
           "web-shell",
-          "data-table"
+          "data-table",
+          "desktop-shell"
         ]
       },
       "tag": {
@@ -2142,7 +2243,8 @@
           "app-icon",
           "app-flows",
           "web-shell",
-          "data-table"
+          "data-table",
+          "desktop-shell"
         ]
       },
       "sector": {

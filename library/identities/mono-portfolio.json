@@ -51,6 +51,7 @@
     "app-icon": "icon-outline",
     "app-flows": "flows-quick",
     "web-shell": "webshell-calm",
-    "data-table": "table-borderless"
+    "data-table": "table-borderless",
+    "desktop-shell": "deskshell-neutral"
   }
 }

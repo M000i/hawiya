@@ -45,7 +45,8 @@
     'app-icon',
     'app-flows',
     'web-shell',
-    'data-table'
+    'data-table',
+    'desktop-shell'
   ];
   var STATES = [
     { lang: 'ar', mode: 'light', key: 'stateArLight' },
@@ -543,6 +544,14 @@
         wv[k] = wg[k] && wg[k].$value != null ? String(wg[k].$value) : '?';
       });
       box.appendChild(el('span', 'r-meta', t('webShellInfo', wv)));
+    } else if (element === 'desktop-shell') {
+      // The desktop app shell's ten parts (add-ons batch 7, part B1).
+      var dg = (tpl.tokens && tpl.tokens.desktopShell) || {};
+      var dv = {};
+      Object.keys(dg).forEach(function (k) {
+        dv[k] = dg[k] && dg[k].$value != null ? String(dg[k].$value) : '?';
+      });
+      box.appendChild(el('span', 'r-meta', t('deskShellInfo', dv)));
     } else if (element === 'data-table') {
       // How a data table shows on a phone, and whether its first column stays (add-ons batch 7).
       box.appendChild(

@@ -50,6 +50,7 @@
     "app-icon": "icon-outline",
     "app-flows": "flows-premium",
     "web-shell": "webshell-calm",
-    "data-table": "table-borderless"
+    "data-table": "table-borderless",
+    "desktop-shell": "deskshell-mac"
   }
 }

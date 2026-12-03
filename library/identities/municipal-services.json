@@ -51,6 +51,7 @@
     "app-icon": "icon-flat",
     "app-flows": "flows-secure",
     "web-shell": "webshell-simple",
-    "data-table": "table-sticky"
+    "data-table": "table-sticky",
+    "desktop-shell": "deskshell-windows"
   }
 }

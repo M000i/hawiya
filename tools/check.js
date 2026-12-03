@@ -108,6 +108,9 @@
  *                   (extras.phone: scroll | cards) and whether its first column stays (extras.stickyFirst: true |
  *                   false); (recipe) its recipe has and styles every class of its contract, and styles a selected
  *                   row (.hw-tr[aria-selected="true"]); the default template exists
+ *   desktop-shell   (in schema) a desktop app shell template is a setting whose ten parts (tokens.desktopShell:
+ *                   platform, window, sidebar, toolbar, statusbar, tabs, density, tray, badge, notify) are values
+ *                   the identity can hold; the default template exists
  *   axes            (task 3.3, R-063) every two templates of one element differ in at least two of the element's
  *                   axes (library/axes.json); an axis may weigh 2 (the icon library: each library draws every
  *                   icon differently); an element whose axes weigh less than 2 in all (modes) needs every axis to
@@ -984,7 +987,8 @@ function check({
     'app-icon',
     'app-flows',
     'web-shell',
-    'data-table'
+    'data-table',
+    'desktop-shell'
   ]) {
     if (!hasFile.has(element)) continue;
     const hit = byId.get(resolve.DEFAULTS[element]);
@@ -1082,6 +1086,14 @@ function check({
         say('schema', m)
       );
     if (t.element === 'data-table') tableProblems(t).forEach((m) => say('schema', m));
+    if (t.element === 'desktop-shell')
+      partedSettingProblems(
+        t,
+        'desktop-shell',
+        'desktopShell',
+        resolve.DESKTOP_SHELL_PARTS,
+        'desktop app shell'
+      ).forEach((m) => say('schema', m));
     if (t.element === 'hero')
       partedSettingProblems(t, 'hero', 'hero', resolve.HERO_PARTS, 'first screen').forEach((m) => say('schema', m));
     if (t.element === 'sections')

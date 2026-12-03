@@ -51,6 +51,7 @@
     "app-icon": "icon-gradient",
     "app-flows": "flows-premium",
     "web-shell": "webshell-team",
-    "data-table": "table-sticky"
+    "data-table": "table-sticky",
+    "desktop-shell": "deskshell-mac"
   }
 }

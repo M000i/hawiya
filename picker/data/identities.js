@@ -65,7 +65,8 @@
       "app-icon": "icon-gradient",
       "app-flows": "flows-premium",
       "web-shell": "webshell-team",
-      "data-table": "table-sticky"
+      "data-table": "table-sticky",
+      "desktop-shell": "deskshell-mac"
     }
   },
   {
@@ -121,7 +122,8 @@
       "app-icon": "icon-letter",
       "app-flows": "flows-standard",
       "web-shell": "webshell-calm",
-      "data-table": "table-lined"
+      "data-table": "table-lined",
+      "desktop-shell": "deskshell-mac"
     }
   },
   {
@@ -178,7 +180,8 @@
       "app-icon": "icon-letter",
       "app-flows": "flows-standard",
       "web-shell": "webshell-calm",
-      "data-table": "table-lined"
+      "data-table": "table-lined",
+      "desktop-shell": "deskshell-mac"
     }
   },
   {
@@ -232,7 +235,8 @@
       "app-icon": "icon-flat",
       "app-flows": "flows-standard",
       "web-shell": "webshell-team",
-      "data-table": "table-bordered"
+      "data-table": "table-bordered",
+      "desktop-shell": "deskshell-mac"
     }
   },
   {
@@ -288,7 +292,8 @@
       "app-icon": "icon-gradient",
       "app-flows": "flows-standard",
       "web-shell": "webshell-team",
-      "data-table": "table-zebra-soft"
+      "data-table": "table-zebra-soft",
+      "desktop-shell": "deskshell-mac"
     }
   },
   {
@@ -344,7 +349,8 @@
       "app-icon": "icon-flat",
       "app-flows": "flows-quick",
       "web-shell": "webshell-calm",
-      "data-table": "table-bordered"
+      "data-table": "table-bordered",
+      "desktop-shell": "deskshell-neutral"
     }
   },
   {
@@ -399,7 +405,8 @@
       "app-icon": "icon-gradient",
       "app-flows": "flows-quick",
       "web-shell": "webshell-pro",
-      "data-table": "table-sticky"
+      "data-table": "table-sticky",
+      "desktop-shell": "deskshell-mac"
     }
   },
   {
@@ -457,7 +464,8 @@
       "app-icon": "icon-gradient",
       "app-flows": "flows-standard",
       "web-shell": "webshell-calm",
-      "data-table": "table-lined"
+      "data-table": "table-lined",
+      "desktop-shell": "deskshell-windows"
     }
   },
   {
@@ -512,7 +520,8 @@
       "app-icon": "icon-gradient",
       "app-flows": "flows-standard",
       "web-shell": "webshell-team",
-      "data-table": "table-zebra-soft"
+      "data-table": "table-zebra-soft",
+      "desktop-shell": "deskshell-mac"
     }
   },
   {
@@ -570,7 +579,8 @@
       "app-icon": "icon-letter",
       "app-flows": "flows-standard",
       "web-shell": "webshell-calm",
-      "data-table": "table-lined"
+      "data-table": "table-lined",
+      "desktop-shell": "deskshell-mac"
     }
   },
   {
@@ -625,7 +635,8 @@
       "app-icon": "icon-letter",
       "app-flows": "flows-standard",
       "web-shell": "webshell-calm",
-      "data-table": "table-lined"
+      "data-table": "table-lined",
+      "desktop-shell": "deskshell-mac"
     }
   },
   {
@@ -681,7 +692,8 @@
       "app-icon": "icon-glyph",
       "app-flows": "flows-standard",
       "web-shell": "webshell-simple",
-      "data-table": "table-cards"
+      "data-table": "table-cards",
+      "desktop-shell": "deskshell-mac"
     }
   },
   {
@@ -737,7 +749,8 @@
       "app-icon": "icon-flat",
       "app-flows": "flows-quick",
       "web-shell": "webshell-calm",
-      "data-table": "table-lined"
+      "data-table": "table-lined",
+      "desktop-shell": "deskshell-mac"
     }
   },
   {
@@ -793,7 +806,8 @@
       "app-icon": "icon-glyph",
       "app-flows": "flows-standard",
       "web-shell": "webshell-calm",
-      "data-table": "table-cards"
+      "data-table": "table-cards",
+      "desktop-shell": "deskshell-mac"
     }
   },
   {
@@ -847,7 +861,8 @@
       "app-icon": "icon-letter",
       "app-flows": "flows-quick",
       "web-shell": "webshell-calm",
-      "data-table": "table-striped"
+      "data-table": "table-striped",
+      "desktop-shell": "deskshell-mac"
     }
   },
   {
@@ -902,7 +917,8 @@
       "app-icon": "icon-flat",
       "app-flows": "flows-quick",
       "web-shell": "webshell-pro",
-      "data-table": "table-compact"
+      "data-table": "table-compact",
+      "desktop-shell": "deskshell-compact"
     }
   },
   {
@@ -957,7 +973,8 @@
       "app-icon": "icon-outline",
       "app-flows": "flows-premium",
       "web-shell": "webshell-calm",
-      "data-table": "table-borderless"
+      "data-table": "table-borderless",
+      "desktop-shell": "deskshell-mac"
     }
   },
   {
@@ -1013,7 +1030,8 @@
       "app-icon": "icon-flat",
       "app-flows": "flows-quick",
       "web-shell": "webshell-pro",
-      "data-table": "table-bordered"
+      "data-table": "table-bordered",
+      "desktop-shell": "deskshell-compact"
     }
   },
   {
@@ -1070,7 +1088,8 @@
       "app-icon": "icon-glyph",
       "app-flows": "flows-standard",
       "web-shell": "webshell-calm",
-      "data-table": "table-lined"
+      "data-table": "table-lined",
+      "desktop-shell": "deskshell-mac"
     }
   },
   {
@@ -1126,7 +1145,8 @@
       "app-icon": "icon-letter",
       "app-flows": "flows-quick",
       "web-shell": "webshell-calm",
-      "data-table": "table-borderless"
+      "data-table": "table-borderless",
+      "desktop-shell": "deskshell-neutral"
     }
   },
   {
@@ -1182,7 +1202,8 @@
       "app-icon": "icon-gradient",
       "app-flows": "flows-quick",
       "web-shell": "webshell-calm",
-      "data-table": "table-cards"
+      "data-table": "table-cards",
+      "desktop-shell": "deskshell-mac"
     }
   },
   {
@@ -1238,7 +1259,8 @@
       "app-icon": "icon-flat",
       "app-flows": "flows-secure",
       "web-shell": "webshell-pro",
-      "data-table": "table-compact"
+      "data-table": "table-compact",
+      "desktop-shell": "deskshell-compact"
     }
   },
   {
@@ -1294,7 +1316,8 @@
       "app-icon": "icon-glyph",
       "app-flows": "flows-standard",
       "web-shell": "webshell-simple",
-      "data-table": "table-cards"
+      "data-table": "table-cards",
+      "desktop-shell": "deskshell-mac"
     }
   },
   {
@@ -1349,7 +1372,8 @@
       "app-icon": "icon-gradient",
       "app-flows": "flows-standard",
       "web-shell": "webshell-simple",
-      "data-table": "table-cards"
+      "data-table": "table-cards",
+      "desktop-shell": "deskshell-mac"
     }
   },
   {
@@ -1406,7 +1430,8 @@
       "app-icon": "icon-flat",
       "app-flows": "flows-secure",
       "web-shell": "webshell-simple",
-      "data-table": "table-striped"
+      "data-table": "table-striped",
+      "desktop-shell": "deskshell-windows"
     }
   },
   {
@@ -1462,7 +1487,8 @@
       "app-icon": "icon-glyph",
       "app-flows": "flows-standard",
       "web-shell": "webshell-calm",
-      "data-table": "table-lined"
+      "data-table": "table-lined",
+      "desktop-shell": "deskshell-mac"
     }
   },
   {
@@ -1518,7 +1544,8 @@
       "app-icon": "icon-letter",
       "app-flows": "flows-secure",
       "web-shell": "webshell-calm",
-      "data-table": "table-striped"
+      "data-table": "table-striped",
+      "desktop-shell": "deskshell-windows"
     }
   },
   {
@@ -1573,7 +1600,8 @@
       "app-icon": "icon-letter",
       "app-flows": "flows-standard",
       "web-shell": "webshell-calm",
-      "data-table": "table-borderless"
+      "data-table": "table-borderless",
+      "desktop-shell": "deskshell-neutral"
     }
   },
   {
@@ -1627,7 +1655,8 @@
       "app-icon": "icon-letter",
       "app-flows": "flows-secure",
       "web-shell": "webshell-calm",
-      "data-table": "table-striped"
+      "data-table": "table-striped",
+      "desktop-shell": "deskshell-windows"
     }
   },
   {
@@ -1684,7 +1713,8 @@
       "app-icon": "icon-letter",
       "app-flows": "flows-premium",
       "web-shell": "webshell-calm",
-      "data-table": "table-borderless"
+      "data-table": "table-borderless",
+      "desktop-shell": "deskshell-mac"
     }
   },
   {
@@ -1739,7 +1769,8 @@
       "app-icon": "icon-flat",
       "app-flows": "flows-secure",
       "web-shell": "webshell-calm",
-      "data-table": "table-striped"
+      "data-table": "table-striped",
+      "desktop-shell": "deskshell-windows"
     }
   },
   {
@@ -1795,7 +1826,8 @@
       "app-icon": "icon-outline",
       "app-flows": "flows-quick",
       "web-shell": "webshell-calm",
-      "data-table": "table-borderless"
+      "data-table": "table-borderless",
+      "desktop-shell": "deskshell-neutral"
     }
   },
   {
@@ -1851,7 +1883,8 @@
       "app-icon": "icon-flat",
       "app-flows": "flows-secure",
       "web-shell": "webshell-simple",
-      "data-table": "table-sticky"
+      "data-table": "table-sticky",
+      "desktop-shell": "deskshell-windows"
     }
   },
   {
@@ -1906,7 +1939,8 @@
       "app-icon": "icon-letter",
       "app-flows": "flows-premium",
       "web-shell": "webshell-calm",
-      "data-table": "table-borderless"
+      "data-table": "table-borderless",
+      "desktop-shell": "deskshell-mac"
     }
   },
   {
@@ -1961,7 +1995,8 @@
       "app-icon": "icon-glyph",
       "app-flows": "flows-premium",
       "web-shell": "webshell-calm",
-      "data-table": "table-zebra-soft"
+      "data-table": "table-zebra-soft",
+      "desktop-shell": "deskshell-mac"
     }
   },
   {
@@ -2018,7 +2053,8 @@
       "app-icon": "icon-gradient",
       "app-flows": "flows-standard",
       "web-shell": "webshell-team",
-      "data-table": "table-zebra-soft"
+      "data-table": "table-zebra-soft",
+      "desktop-shell": "deskshell-mac"
     }
   },
   {
@@ -2074,7 +2110,8 @@
       "app-icon": "icon-gradient",
       "app-flows": "flows-premium",
       "web-shell": "webshell-calm",
-      "data-table": "table-lined"
+      "data-table": "table-lined",
+      "desktop-shell": "deskshell-mac"
     }
   },
   {
@@ -2129,7 +2166,8 @@
       "app-icon": "icon-letter",
       "app-flows": "flows-premium",
       "web-shell": "webshell-calm",
-      "data-table": "table-borderless"
+      "data-table": "table-borderless",
+      "desktop-shell": "deskshell-mac"
     }
   },
   {
@@ -2185,7 +2223,8 @@
       "app-icon": "icon-gradient",
       "app-flows": "flows-premium",
       "web-shell": "webshell-team",
-      "data-table": "table-sticky"
+      "data-table": "table-sticky",
+      "desktop-shell": "deskshell-mac"
     }
   },
   {
@@ -2243,7 +2282,8 @@
       "app-icon": "icon-outline",
       "app-flows": "flows-quick",
       "web-shell": "webshell-simple",
-      "data-table": "table-lined"
+      "data-table": "table-lined",
+      "desktop-shell": "deskshell-neutral"
     }
   },
   {
@@ -2299,7 +2339,8 @@
       "app-icon": "icon-flat",
       "app-flows": "flows-secure",
       "web-shell": "webshell-pro",
-      "data-table": "table-striped"
+      "data-table": "table-striped",
+      "desktop-shell": "deskshell-compact"
     }
   },
   {
@@ -2355,7 +2396,8 @@
       "app-icon": "icon-flat",
       "app-flows": "flows-standard",
       "web-shell": "webshell-calm",
-      "data-table": "table-lined"
+      "data-table": "table-lined",
+      "desktop-shell": "deskshell-mac"
     }
   },
   {
@@ -2413,7 +2455,8 @@
       "app-icon": "icon-glyph",
       "app-flows": "flows-quick",
       "web-shell": "webshell-simple",
-      "data-table": "table-cards"
+      "data-table": "table-cards",
+      "desktop-shell": "deskshell-mac"
     }
   },
   {
@@ -2468,7 +2511,8 @@
       "app-icon": "icon-gradient",
       "app-flows": "flows-standard",
       "web-shell": "webshell-calm",
-      "data-table": "table-zebra-soft"
+      "data-table": "table-zebra-soft",
+      "desktop-shell": "deskshell-mac"
     }
   },
   {
@@ -2524,7 +2568,8 @@
       "app-icon": "icon-glyph",
       "app-flows": "flows-standard",
       "web-shell": "webshell-calm",
-      "data-table": "table-cards"
+      "data-table": "table-cards",
+      "desktop-shell": "deskshell-mac"
     }
   }
 ]);

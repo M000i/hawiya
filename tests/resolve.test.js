@@ -655,7 +655,8 @@ test('add-ons: the elements list ends with the add-ons, and each has a published
     'app-icon',
     'app-flows',
     'web-shell',
-    'data-table'
+    'data-table',
+    'desktop-shell'
   ]);
   assert.deepEqual(resolve.DEFAULTS, {
     status: 'status-classic',
@@ -677,7 +678,8 @@ test('add-ons: the elements list ends with the add-ons, and each has a published
     'app-icon': 'icon-gradient',
     'app-flows': 'flows-standard',
     'web-shell': 'webshell-calm',
-    'data-table': 'table-lined'
+    'data-table': 'table-lined',
+    'desktop-shell': 'deskshell-mac'
   });
   for (const [e, id] of Object.entries(resolve.DEFAULTS)) {
     assert.ok(E.includes(e), e);
@@ -944,7 +946,7 @@ test('locale: each template gives its five parts, and each part can be adjusted 
     assert.equal(validate.check('identity', id).valid, true, tpl);
     // The three new parts sit after the calendar, in the identity schema's order (then the account screens, the
     // charts, the website parts, the mobile app and the web app).
-    assert.deepEqual(Object.keys(id.extensions).slice(-11), [
+    assert.deepEqual(Object.keys(id.extensions).slice(-12), [
       'numerals',
       'calendar',
       'currency',
@@ -955,6 +957,7 @@ test('locale: each template gives its five parts, and each part can be adjusted 
       'site',
       'app',
       'webApp',
+      'desktopApp',
       'rtl'
     ]);
   }
@@ -1051,7 +1054,11 @@ test('account: each template gives its four parts, in extensions.account, after 
     assert.deepEqual(accountOf(id), parts, tpl);
     assert.deepEqual(Object.keys(accountOf(id)), ['layout', 'method', 'providers', 'signup'], tpl);
     assert.equal(validate.check('identity', id).valid, true, tpl);
-    assert.deepEqual(Object.keys(id.extensions).slice(-6), ['account', 'chart', 'site', 'app', 'webApp', 'rtl'], tpl);
+    assert.deepEqual(
+      Object.keys(id.extensions).slice(-7),
+      ['account', 'chart', 'site', 'app', 'webApp', 'desktopApp', 'rtl'],
+      tpl
+    );
     assert.deepEqual(id.selections.account, { template: tpl });
   }
 });
@@ -1378,7 +1385,11 @@ test('header: each template gives its two behavior parts in extensions.site.head
     assert.equal(id.extensions.components.header, tpl);
     // The website parts sit after the charts, before the mobile app, the web app and the right-to-left notes (the
     // identity schema's order).
-    assert.deepEqual(Object.keys(id.extensions).slice(-5), ['chart', 'site', 'app', 'webApp', 'rtl'], tpl);
+    assert.deepEqual(
+      Object.keys(id.extensions).slice(-6),
+      ['chart', 'site', 'app', 'webApp', 'desktopApp', 'rtl'],
+      tpl
+    );
     assert.deepEqual(Object.keys(id.extensions.site), ['header', 'extras', 'hero', 'sections', 'commerce'], tpl);
   }
   const c = fromIdentity('calm-corporate');
@@ -1751,7 +1762,7 @@ test('mobile apps: each app shell template gives its nine parts in extensions.ap
     assert.deepEqual(Object.values(id.extensions.app.shell), parts, tpl);
     // After the website parts, before the web app and the right-to-left notes; the shell before the icon, then the
     // flows (part B).
-    assert.deepEqual(Object.keys(id.extensions).slice(-4), ['site', 'app', 'webApp', 'rtl'], tpl);
+    assert.deepEqual(Object.keys(id.extensions).slice(-5), ['site', 'app', 'webApp', 'desktopApp', 'rtl'], tpl);
     assert.deepEqual(Object.keys(id.extensions.app), ['shell', 'icon', 'flows'], tpl);
   }
   for (const part of resolve.SHELL_PARTS)
@@ -1939,7 +1950,7 @@ test('web apps: each web app shell template gives its nine parts in extensions.w
     assert.deepEqual(Object.keys(id.extensions.webApp.shell), resolve.WEB_SHELL_PARTS, tpl);
     assert.deepEqual(Object.values(id.extensions.webApp.shell), parts, tpl);
     // After the mobile app, before the right-to-left notes (the identity schema's order).
-    assert.deepEqual(Object.keys(id.extensions).slice(-3), ['app', 'webApp', 'rtl'], tpl);
+    assert.deepEqual(Object.keys(id.extensions).slice(-4), ['app', 'webApp', 'desktopApp', 'rtl'], tpl);
     // The shell first, then the data tables' layout (fromIdentity chose both).
     assert.deepEqual(Object.keys(id.extensions.webApp), ['shell', 'table'], tpl);
   }
@@ -2051,4 +2062,106 @@ test('web apps: choices without them take the defaults, filled automatically, an
   assert.doesNotMatch(bundle.build(onlyShell).files['DESIGN.md'], /### Data tables/);
   assert.equal('table' in onlyShell.extensions.components, false);
   assert.deepEqual(onlyShell.autoFilled, ['data-table']);
+});
+
+/* ---------- desktop apps (add-ons batch 7, part B1): the desktop app shell ---------- */
+
+test('desktop apps: each desktop app shell template gives its ten parts in extensions.desktopApp.shell, each adjustable', () => {
+  const expected = {
+    'deskshell-mac': ['macos', 'unified', 'translucent', 'icons', 'on', 'on', 'comfortable', 'none', 'off', 'banner'],
+    'deskshell-windows': [
+      'windows',
+      'unified',
+      'translucent',
+      'labels',
+      'on',
+      'on',
+      'comfortable',
+      'menubar',
+      'on',
+      'banner'
+    ],
+    'deskshell-neutral': ['neutral', 'titled', 'solid', 'labels', 'off', 'off', 'comfortable', 'none', 'off', 'banner'],
+    'deskshell-compact': ['macos', 'unified', 'solid', 'icons', 'on', 'on', 'compact', 'menubar', 'on', 'none']
+  };
+  assert.deepEqual(
+    DATA.templates['desktop-shell'].map((t) => t.id),
+    Object.keys(expected)
+  );
+  assert.deepEqual(resolve.DESKTOP_SHELL_PARTS, [
+    'platform',
+    'window',
+    'sidebar',
+    'toolbar',
+    'statusbar',
+    'tabs',
+    'density',
+    'tray',
+    'badge',
+    'notify'
+  ]);
+  for (const [tpl, parts] of Object.entries(expected)) {
+    const c = fromIdentity('calm-corporate');
+    c.selections['desktop-shell'] = { template: tpl };
+    const id = resolve.resolve(c, FROZEN);
+    assert.equal(validate.check('identity', id).valid, true, tpl);
+    assert.deepEqual(Object.keys(id.extensions.desktopApp), ['shell'], tpl);
+    assert.deepEqual(Object.keys(id.extensions.desktopApp.shell), resolve.DESKTOP_SHELL_PARTS, tpl);
+    assert.deepEqual(Object.values(id.extensions.desktopApp.shell), parts, tpl);
+    // After the web app, before the right-to-left notes (the identity schema's order).
+    assert.deepEqual(Object.keys(id.extensions).slice(-3), ['webApp', 'desktopApp', 'rtl'], tpl);
+  }
+  for (const part of resolve.DESKTOP_SHELL_PARTS)
+    for (const v of resolve.DESKTOP_SHELL[part]) {
+      const c = fromIdentity('calm-corporate');
+      c.selections['desktop-shell'] = { template: 'deskshell-mac', overrides: { [part]: v } };
+      const id = resolve.resolve(c, FROZEN);
+      assert.equal(id.extensions.desktopApp.shell[part], v, `${part} ${v}`);
+      assert.equal(validate.check('identity', id).valid, true, `${part} ${v}`);
+    }
+  for (const [k, v] of [
+    ['platform', 'linux'],
+    ['window', 'floating'],
+    ['sidebar', 'glass'],
+    ['toolbar', 'text'],
+    ['statusbar', true],
+    ['tabs', 'yes'],
+    ['density', 'cozy'],
+    ['tray', 'dock'],
+    ['badge', 1],
+    ['notify', 'sound']
+  ]) {
+    const bad = fromIdentity('calm-corporate');
+    bad.selections['desktop-shell'] = { template: 'deskshell-mac', overrides: { [k]: v } };
+    refused(() => resolve.resolve(bad, FROZEN), /desktop-shell/);
+  }
+  const broken = JSON.parse(JSON.stringify(DATA.templates['desktop-shell'][0]));
+  broken.tokens.desktopShell.platform.$value = 'linux';
+  assert.match(
+    resolve.partsOf('desktop-shell', broken).problems.join(),
+    /no platform \(tokens\.desktopShell\.platform: macos, windows, neutral\)/
+  );
+  const bad = fromIdentity('calm-corporate');
+  bad.selections['desktop-shell'] = { template: 'deskshell-nope' };
+  refused(() => resolve.resolve(bad, FROZEN), /desktop-shell/);
+});
+
+test('desktop apps: choices without the desktop app shell take the default, filled automatically, and gain nothing', () => {
+  const c = fromIdentity('calm-corporate');
+  delete c.selections['desktop-shell'];
+  const id = resolve.resolve(c, FROZEN);
+  assert.deepEqual(id.autoFilled, ['desktop-shell']);
+  assert.deepEqual(id.selections['desktop-shell'], { template: 'deskshell-mac' });
+  assert.equal('desktopApp' in id.extensions, false);
+  const now = bundle.build(id).files;
+  const old = JSON.parse(JSON.stringify(id));
+  delete old.selections['desktop-shell'];
+  old.autoFilled = [];
+  const before = bundle.build(old).files;
+  for (const f of ['tokens.css', 'theme.css', 'style-guide.html']) assert.equal(now[f], before[f], f);
+  assert.doesNotMatch(now['DESIGN.md'], /## Desktop app/);
+  // Chosen, it is written, and DESIGN.md gains its section.
+  const chosen = resolve.resolve(fromIdentity('calm-corporate'), FROZEN);
+  assert.ok(chosen.extensions.desktopApp.shell);
+  assert.match(bundle.build(chosen).files['DESIGN.md'], /## Desktop app/);
 });
