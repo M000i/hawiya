@@ -280,6 +280,13 @@ test('on Windows: the taskbar, the start menu, the calendar, a toast; the window
   await expect(root).toHaveCount(1);
   // No logo: the start key draws the plain four squares.
   await expect(k(page, 'wn-start')).toHaveAttribute('aria-label', /.+/);
+  // The toolbar is a band of its own under the menus: it keeps its height and leaves the room to the notes.
+  const band = await app(page).evaluate((host) => {
+    const b = host.shadowRoot.querySelector('[data-dk-win="main"] .wn-toolbar-band');
+    return b ? b.getBoundingClientRect().height : 0;
+  });
+  expect(band).toBeGreaterThan(20);
+  expect(band).toBeLessThan(60);
   // The menus are inside the window; the first gains Settings and Exit, with Ctrl shortcuts.
   const menus = app(page).locator('[data-dk-win="main"] .wn-menubar');
   await expect(menus).toHaveCount(1);

@@ -1205,6 +1205,8 @@
     '.dk-win[data-frame="frameless"] .wn-titlebar { padding-inline-start: 4px; }',
     // The toolbar: icons (the name in a tip) or icons with their names.
     '.dk-toolbar { flex: 1; min-inline-size: 0; display: flex; align-items: center; gap: 4px; }',
+    // As a band of its own in a Windows window's column, the toolbar keeps its height and never grows.
+    '.dk-toolbar.wn-toolbar-band { flex: none; }',
     '.dk-tool { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; min-block-size: 28px; min-inline-size: 30px; padding: 0 8px; border: 0; border-radius: 6px; background: none; white-space: nowrap; cursor: default; }',
     '.dk-tool:hover:not(:disabled), .dk-tool[aria-pressed="true"] { background: color-mix(in srgb, var(--color-on-surface) 9%, transparent); }',
     '.dk-tool:disabled { opacity: 0.45; }',

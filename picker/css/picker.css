@@ -1642,6 +1642,9 @@
     align-self: stretch;
     max-inline-size: none;
     overflow: hidden;
+    /* The small desktops' docks, bars and menus keep their layers inside the card, so they never float over the
+       sticky preview when the panel scrolls under it. */
+    isolation: isolate;
   }
 
   .dd-sample {
@@ -1650,6 +1653,7 @@
     max-inline-size: none;
     overflow: hidden;
     border: var(--pk-border-hairline) solid var(--pk-color-border);
+    isolation: isolate;
   }
 
   /* The wide page inside scrolls sideways in its own box: the sample never widens the panel. */
