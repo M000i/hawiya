@@ -5950,6 +5950,8 @@
       menus: menus(),
       // Help is the scene's own (the kit adds nothing to it on a Mac; About on Windows is ours, above).
       help: 5,
+      // No settings window: Windows' File menu leaves «Settings…» out (the Mac's app menu keeps it dimmed).
+      settings: false,
       window: win,
       dock: [
         { glyph: 'files', open: true, label: T.app },

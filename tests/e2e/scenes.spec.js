@@ -186,6 +186,61 @@ test('at phone width the phone examples fit on Android and in the unified look, 
   expect(errors).toEqual([]);
 });
 
+// Add-ons batch 7, part B2: the five desktop examples follow the identity's desktop app shell. Each one, in each
+// platform (the Mac, Windows, the neutral look; and the compact Mac), fits a computer and a phone in both languages and
+// both modes: nothing stands out sideways.
+const ON_DESK = ['desktop', 'calendar', 'music', 'files', 'photos'];
+const DESK_SHELLS = [
+  ['deskshell-mac', 'mac'],
+  ['deskshell-windows', 'windows'],
+  ['deskshell-neutral', 'neutral'],
+  ['deskshell-compact', 'mac']
+];
+for (const [width, height] of [
+  [1280, 900],
+  [375, 800]
+]) {
+  test(`at ${width} wide the desktop examples fit in every desktop app shell, in both languages and modes`, async ({
+    page
+  }) => {
+    test.setTimeout(180000);
+    await page.setViewportSize({ width, height });
+    const errors = watchErrors(page);
+    await page.goto(PAGE);
+    for (const [shell, frame] of DESK_SHELLS) {
+      const ok = await page.evaluate(async (t) => {
+        await window.Hawiya.library.load('desktop-shell');
+        return window.Hawiya.state.change((c) => (c.selections['desktop-shell'] = { template: t }), ['desktop-shell']);
+      }, shell);
+      expect(ok).toBe(true);
+      for (const scene of ON_DESK) {
+        for (const lang of ['ar', 'en']) {
+          for (const mode of ['light', 'dark']) {
+            await show(page, scene, lang, mode);
+            const drawn = await page.evaluate(() => {
+              const r = document.getElementById('preview').shadowRoot;
+              const w = r.querySelector('.dk-win[data-dk-win="main"]');
+              return [
+                r.querySelector('.dv-win11') ? 'windows' : r.querySelector('.dv-mac') ? 'mac' : 'none',
+                w ? w.getAttribute('data-look') : null
+              ];
+            });
+            expect([scene, shell, drawn]).toEqual([
+              scene,
+              shell,
+              [frame === 'windows' ? 'windows' : 'mac', frame === 'mac' ? 'macos' : frame]
+            ]);
+            const s = await state(page);
+            expect([scene, shell, lang, mode, s.pageOverflow]).toEqual([scene, shell, lang, mode, 0]);
+            expect([scene, shell, lang, mode, s.outside <= 0]).toEqual([scene, shell, lang, mode, true]);
+          }
+        }
+      }
+    }
+    expect(errors).toEqual([]);
+  });
+}
+
 test('the examples in a device, and only they, carry the "approximate" label in the tool language', async ({
   page
 }) => {

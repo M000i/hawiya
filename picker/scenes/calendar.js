@@ -3353,6 +3353,8 @@
       glyph: 'calendar',
       menus: menus,
       help: 4,
+      // No settings window: Windows' File menu leaves «Settings…» out (the Mac's app menu keeps it dimmed).
+      settings: false,
       badge: later,
       // The tray window (when the shell has one): the rest of today, a key per event that opens it.
       tray: { glyph: 'calendar', label: T.ui.tray, body: trayBody },

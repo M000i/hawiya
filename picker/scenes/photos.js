@@ -5182,6 +5182,8 @@
       version: '1.0',
       menus: menus,
       help: 5,
+      // No settings window: Windows' File menu leaves «Settings…» out (the Mac's app menu keeps it dimmed).
+      settings: false,
       // The second window: the info of the photo in the viewer (or of the chosen ones); it follows the viewer.
       windows: [
         {
