@@ -127,6 +127,13 @@
  *                     offline, a spotlight tour, an onboarding checklist), drawn as the identity's web app shell says;
  *                     ctx.shell.parts is that shell (its own, or for an identity made before the element the one its
  *                     template gives). Its styles are in every scene.
+ *   ctx.windows(o), ctx.winWindow(o)
+ *                     a Windows 11 desktop and window (add-ons batch 7, part B1; scenes/devices.js), in CSS only
+ *   ctx.desk          the desktop app kit (add-ons batch 7, part B1, scenes/desktop-kit.js): a computer app's frame,
+ *                     window, toolbar, side column, status bar, tabs, context menus, settings, about and update
+ *                     windows, a tray window, a badge and notifications, drawn on a Mac, on Windows or neutral as the
+ *                     identity's desktop app shell says; ctx.desk.parts is that shell (its own, or for an identity
+ *                     made before the element the default template's). Its styles come with the device frames'.
  *   ctx.table(o)      a data table in the identity's data tables template (class contract .hw-table, .hw-th, .hw-td,
  *                     .hw-tr, .hw-table-bar, .hw-table-empty, .hw-pager; the recipe's CSS is in every scene): sorting,
  *                     filters and search, row selection with bulk actions, pages, an empty state, a loading skeleton,
@@ -757,6 +764,25 @@
     return { shell: shell, table: table };
   }
 
+  /* The identity's desktop app shell (add-ons batch 7, part B1): its own (extensions.desktopApp.shell), or for an
+     identity made before the element the one its template (or the default) gives. → { ...parts, present } */
+  function desktopOf(id) {
+    var own = id.extensions && id.extensions.desktopApp && id.extensions.desktopApp.shell;
+    var shell = own ? JSON.parse(JSON.stringify(own)) : null;
+    if (!shell && H.resolve && H.resolve.partsOf) {
+      var read = H.resolve.partsOf(
+        'desktop-shell',
+        siteTemplate(id, 'desktop-shell'),
+        (id.selections && id.selections['desktop-shell'] && id.selections['desktop-shell'].overrides) || {}
+      );
+      if (!read.problems.length) shell = read.parts;
+    }
+    if (!shell && H.deskKit) shell = JSON.parse(JSON.stringify(H.deskKit.DEFAULT));
+    shell = shell || {};
+    shell.present = !!own;
+    return shell;
+  }
+
   /* Scene sizes picked from the type scale around the base size (the names vary with the number of steps). */
   function sizes(id) {
     var ts = id.tokens.typeScale;
@@ -816,7 +842,10 @@
     var style = el('style');
     // A scene in a device (scene.device: phone, mac or browser) gets the frames' styles too (scenes/devices.js), and
     // so does a page that shows a device in itself (scene.kit: a phone in an app's landing page).
-    var kit = (scene.device || scene.kit) && H.devices ? H.devices.css + (H.appKit ? '\n' + H.appKit.css : '') : '';
+    var kit =
+      (scene.device || scene.kit) && H.devices
+        ? H.devices.css + (H.appKit ? '\n' + H.appKit.css : '') + (H.deskKit ? '\n' + H.deskKit.css : '')
+        : '';
     style.textContent = [
       BASE,
       kit,
@@ -1054,7 +1083,7 @@
       }
     );
     // The device frames (scenes/devices.js): an iPhone, an Android phone, a computer's desktop and window, a browser.
-    ['phone', 'android', 'mac', 'macWindow', 'browser'].forEach(function (name) {
+    ['phone', 'android', 'mac', 'macWindow', 'windows', 'winWindow', 'browser'].forEach(function (name) {
       ctx[name] = function (o) {
         return H.devices ? H.devices[name](ctx, o) : el('div');
       };
@@ -1066,6 +1095,8 @@
     ctx.table = function (o) {
       return H.webApp ? H.webApp.table(ctx, o, tableTpl) : el('div');
     };
+    // The desktop app kit (scenes/desktop-kit.js): a computer app as the identity's desktop app shell says.
+    ctx.desk = H.deskKit && H.devices ? H.deskKit.make(ctx, desktopOf(identity)) : null;
     wrap.appendChild(scene.render(ctx));
 
     return [style, wrap];
@@ -1255,6 +1286,8 @@
     appOf: appOf,
     // The identity's web app shell and data tables (the web app panels' samples).
     webAppOf: webAppOf,
+    // The identity's desktop app shell (the desktop app panel's samples).
+    desktopOf: desktopOf,
     sceneNodes: sceneNodes,
     hasControls: function () {
       return !!(shadow && shadow.querySelector(FOCUSABLE));

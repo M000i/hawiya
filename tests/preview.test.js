@@ -41,7 +41,7 @@ test('cssVariables gives, for each mode, exactly the declarations tokens.css mak
 // Every example in picker/scenes (devices.js holds the device frames, app-kit.js the app kit, web.js, blocks.js and
 // shop.js the website kit; a
 // file still being written registers nothing).
-const KITS = ['devices.js', 'app-kit.js', 'web.js', 'blocks.js', 'shop.js', 'webapp-kit.js'];
+const KITS = ['devices.js', 'app-kit.js', 'web.js', 'blocks.js', 'shop.js', 'webapp-kit.js', 'desktop-kit.js'];
 // A file may register more than one (account.js: the account screens on the web and in the iPhone): each example
 // is named with its file.
 const FILES = fs
@@ -1356,4 +1356,52 @@ test('the web app kit: words in both languages with the same shape, text-only DO
   for (const cls of ['hw-table', 'hw-th', 'hw-td', 'hw-tr', 'hw-table-bar', 'hw-table-empty', 'hw-pager'])
     assert.match(src, new RegExp(`'${cls}[ ']`), cls);
   assert.match(K.css, /\.hw-table-wrap\[data-phone="cards"\]/);
+});
+
+/* ---------- the desktop app kit (add-ons batch 7, part B1): ctx.desk, ctx.windows ---------- */
+
+test('the desktop app kit: words in both languages with the same shape, text-only DOM, logical CSS, its defaults', () => {
+  const ctx = { self: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'picker/scenes/desktop-kit.js'), 'utf8'), ctx);
+  const K = ctx.self.Hawiya.deskKit;
+  const shape = (o) => JSON.stringify(o, (k, v) => (typeof v === 'string' ? 's' : typeof v === 'number' ? 'n' : v));
+  assert.equal(shape(K.text.en), shape(K.text.ar));
+  assert.match(JSON.stringify(K.text.ar), /[؀-ۿ]/);
+  assert.doesNotMatch(JSON.stringify(K.text.en), /[؀-ۿ]/);
+  const src = fs.readFileSync(path.join(__dirname, '..', 'picker/scenes/desktop-kit.js'), 'utf8');
+  assert.doesNotMatch(src, /innerHTML|insertAdjacentHTML|outerHTML|document\.write/);
+  assert.doesNotMatch(
+    K.css,
+    /(margin|padding|border|inset)-(left|right)|text-align:\s*(left|right)|(^|[\s;{])(left|right):|float:\s*(left|right)/
+  );
+  assert.doesNotMatch(K.css, /url\(|@import|@font-face|letter-spacing/);
+  // Only the identity's variables, the scene sizes and the kit's own (--dk-*).
+  const known = new Set(
+    generate
+      .cssVariables(ready('calm-corporate'), 'light')
+      .map((p) => p[0])
+      .concat(['--sc-small', '--sc-body', '--sc-h3', '--sc-view'])
+  );
+  for (const m of K.css.matchAll(/var\((--[a-z0-9-]+)/g)) assert.ok(known.has(m[1]) || /^--dk-/.test(m[1]), m[1]);
+  // An identity made before the element is drawn with the default template's parts (deskshell-mac).
+  const mac = DATA.templates['desktop-shell'].find((t) => t.id === resolve.DEFAULTS['desktop-shell']);
+  assert.deepEqual(JSON.parse(JSON.stringify(K.DEFAULT)), resolve.partsOf('desktop-shell', mac).parts);
+  // The kit's state keys start with «dk» (the frames' with «dv», the web app kit's with «wa»).
+  for (const m of src.matchAll(/\b(?:S|s)\.([a-zA-Z]+)\s*=/g)) assert.match(m[1], /^(dk|dv)/, m[1]);
+});
+
+test('the Windows frame: no Microsoft logo or picture, the start key a plain four-square glyph, keys at the end', () => {
+  const file = path.join(__dirname, '..', 'picker/scenes/devices.js');
+  const src = fs.readFileSync(file, 'utf8');
+  const ctx = { self: {} };
+  vm.runInNewContext(src, ctx);
+  const D = ctx.self.Hawiya.devices;
+  assert.doesNotMatch(JSON.stringify(D.text), /Microsoft|Windows logo/i);
+  assert.doesNotMatch(D.css, /url\(|@import/);
+  // The start key draws the «squares» glyph; the window keys sit at the end of the title bar (mirrored by the
+  // direction: margin-inline-start: auto).
+  assert.match(src, /start\.appendChild\(glyph\('squares'\)\)/);
+  assert.match(D.css, /\.wn-controls \{[^}]*margin-inline-start: auto/);
+  assert.equal(typeof D.windows, 'function');
+  assert.equal(typeof D.winWindow, 'function');
 });
