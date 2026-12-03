@@ -165,11 +165,13 @@ test('the rows: each part an adjustment of the template; the live app follows; a
     topbar: 'breadcrumbs',
     density: 'compact'
   });
-  // The collapsible sidebar folds to the rail and back.
-  await k(page, 'wa-fold').click();
+  // The collapsible sidebar: the menu key at the start of the top bar folds it to the rail and back.
+  await expect(k(page, 'wa-menu')).toHaveAttribute('aria-expanded', 'true');
+  await k(page, 'wa-menu').click();
   expect((await live(page)).folded).toBe('true');
-  await expect(k(page, 'wa-fold')).toBeFocused();
-  await k(page, 'wa-fold').click();
+  await expect(k(page, 'wa-menu')).toBeFocused();
+  await expect(k(page, 'wa-menu')).toHaveAttribute('aria-expanded', 'false');
+  await k(page, 'wa-menu').click();
   expect((await live(page)).folded).toBe(null);
   // Top: no side column, the navigation in the top bar.
   await key(page, 'sidebar', 'top').click();

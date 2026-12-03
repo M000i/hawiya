@@ -1674,7 +1674,7 @@
   var SIDEBAR_TEXT = {
     full: 'a **side column** at the start side with an icon and a name for every destination, grouped under small headings; the current page is marked and carries `aria-current="page"`',
     rail: 'a **rail**: a narrow side column of icons only; each key is named (`aria-label`) and shows its name in a tip on hover and on keyboard focus; the current page carries `aria-current="page"`',
-    collapsible: 'a **side column that folds**: icons and names, with a key at its top that folds it to a rail of icons (`aria-expanded` on the key; the names then show in tips on hover and keyboard focus) and back; the current page carries `aria-current="page"`',
+    collapsible: 'a **side column that folds**: icons and names; the menu key at the start of the top bar folds it to a rail of icons (`aria-expanded` on the key; the names then show in tips on hover and keyboard focus) and back; the current page carries `aria-current="page"`',
     top: '**no side column**: the destinations are links in the top bar beside the brand; the current page carries `aria-current="page"`'
   };
   var TOPBAR_TEXT = {
@@ -1716,7 +1716,7 @@
     if (shell) {
       out.push('### Web app shell (`' + sel('web-shell') + '`)');
       out.push('');
-      out.push('- **Navigation:** ' + SIDEBAR_TEXT[shell.sidebar] + '. On a narrow screen (below about 40rem) the navigation moves into a **drawer** from the start side, opened by a menu key in the top bar: it is modal, the focus moves in and stays, Esc and the scrim close it and give the focus back to the key.');
+      out.push('- **Navigation:** ' + SIDEBAR_TEXT[shell.sidebar] + '. On a narrow screen (below about 34rem) the navigation moves into a **drawer** from the start side, opened by a menu key in the top bar: it is modal, the focus moves in and stays, Esc and the scrim close it and give the focus back to the key.');
       out.push('- **Top bar:** ' + TOPBAR_TEXT[shell.topbar] + '.');
       out.push('- **Density:** ' + (shell.density === 'compact' ? '**compact**: smaller paddings, rows and gaps (table rows about 32px), for people who work in the app all day; targets stay at least 24px' : '**comfortable**: the identity\'s spacing as it is (table rows about 44px)') + '.');
       out.push('- **Notifications:** ' + NOTIFY_TEXT[shell.notifications] + '. The bell key\'s name says how many are unread; the count on it is decoration.');

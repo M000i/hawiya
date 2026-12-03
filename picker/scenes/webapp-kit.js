@@ -27,9 +27,11 @@
  *                     onKey(e) (the scene's own keys first; return true when it used the key), main: node or [nodes],
  *                     label (the app's name for the landmarks) }.
  *                     sidebar full: icons and names; rail: icons, the name in a tip on hover and on keyboard focus;
- *                     collapsible: full, with a key that folds it to the rail; top: no side column, the navigation
- *                     in the top bar. On a narrow screen (up to 40rem) the side column (or the top navigation) moves
- *                     into a drawer from the start side, opened by the menu key (wa-menu); Esc and the scrim close it.
+ *                     collapsible: full, the menu key folds it to the rail; top: no side column, the navigation
+ *                     in the top bar. The menu key (wa-menu) at the start of the top bar folds the collapsible side
+ *                     column (as today's app does); on a narrow screen (up to 34rem) the side column (or the top
+ *                     navigation) moves into a drawer from the start side, opened by that key; Esc and the scrim close
+ *                     it.
  *                     The keys: Ctrl+K and ⌘K open the palette (palette on), «?» opens the shortcuts (shortcuts on, not
  *                     while typing), Ctrl+S and ⌘S save (save manual), Esc closes what is open, the newest first.
  *   shell.sidebar(o), shell.topbar(o)   the two parts alone (the frame builds them from the same o)
@@ -98,7 +100,6 @@
       menu: 'القائمة',
       close: 'إغلاق',
       fold: 'طيّ القائمة الجانبية',
-      unfold: 'فتح القائمة الجانبية',
       crumbs: 'مسار الصفحة',
       search: 'ابحث أو اكتب أمرًا…',
       searchField: 'بحث',
@@ -167,7 +168,6 @@
       menu: 'Menu',
       close: 'Close',
       fold: 'Fold the sidebar',
-      unfold: 'Open the sidebar',
       crumbs: 'Breadcrumbs',
       search: 'Search or type a command…',
       searchField: 'Search',
@@ -248,6 +248,8 @@
   var TABLE_DEFAULT = { phone: 'scroll', stickyFirst: false };
 
   var UNDO_MS = 6000;
+  // A narrow app (rem): the side column goes into the drawer (the CSS's container query says the same).
+  var NARROW = 34;
   var TOAST_MS = 4000;
   var SAVE_MS = 900;
   var FOCUSABLE = 'button, input, select, textarea, [tabindex]';
@@ -924,14 +926,6 @@
       side.setAttribute('aria-label', o.label || T.nav);
       var top = el('div', 'wa-side-head');
       top.appendChild(brandNode(o));
-      if (p.sidebar === 'collapsible') {
-        var folded = !!S.waFolded;
-        var fold = iconKey('wa-icon-key wa-fold', 'menu', folded ? T.unfold : T.fold, 'wa-fold', function () {
-          set({ waFolded: !S.waFolded, waFocus: 'wa-fold' });
-        });
-        fold.setAttribute('aria-expanded', String(!folded));
-        top.appendChild(fold);
-      }
       side.appendChild(top);
       side.appendChild(navGroups(o, 'side'));
       if (o.foot && o.foot.length) {
@@ -965,11 +959,16 @@
     function topbar(o) {
       o = o || {};
       var bar = el('header', 'wa-top');
-      // The menu key: on a narrow screen the navigation is in a drawer.
-      var menu = iconKey('wa-icon-key wa-menu', 'menu', T.menu, 'wa-menu', function () {
-        set({ waDrawer: true, waFocus: 'wa-drawer-close' });
+      // The menu key: on a narrow screen the navigation is in a drawer; on a wide one it folds the collapsible side
+      // column to its icons and back (as today's app does).
+      var folds = p.sidebar === 'collapsible';
+      var menu = iconKey('wa-icon-key wa-menu', 'menu', folds ? T.fold : T.menu, 'wa-menu', function (e) {
+        var appNode = e.currentTarget.closest('.wa-app');
+        var narrow = appNode && appNode.getBoundingClientRect().width <= NARROW * 16;
+        if (folds && !narrow) set({ waFolded: !S.waFolded, waFocus: 'wa-menu' });
+        else set({ waDrawer: true, waFocus: 'wa-drawer-close' });
       });
-      menu.setAttribute('aria-expanded', String(!!S.waDrawer));
+      menu.setAttribute('aria-expanded', String(!!S.waDrawer || (folds && !S.waFolded)));
       bar.appendChild(menu);
       if (p.sidebar === 'top') {
         bar.appendChild(brandNode(o));
@@ -1759,12 +1758,13 @@
 
   var CSS = [
     // The app's frame: the side column and the column with the top bar and the main area.
-    '.wa-app { --wa-pad: var(--space-3); --wa-item: var(--space-2); --wa-main: var(--space-5); --wa-gap: var(--space-4); display: grid; grid-template-columns: 13rem minmax(0, 1fr); min-block-size: 40rem; color: var(--color-on-surface); background: var(--color-background); }',
-    '.wa-app[data-density="compact"] { --wa-pad: var(--space-2); --wa-item: var(--space-1); --wa-main: var(--space-3); --wa-gap: var(--space-3); font-size: 0.94em; }',
+    '.wa-app { --wa-pad: var(--space-3); --wa-item: var(--space-2); --wa-main: var(--space-5); --wa-top: var(--space-4); --wa-gap: var(--space-4); display: grid; grid-template-columns: 13rem minmax(0, 1fr); min-block-size: 40rem; color: var(--color-on-surface); background: var(--color-background); }',
+    '.wa-app[data-density="compact"] { --wa-pad: var(--space-2); --wa-item: var(--space-1); --wa-main: var(--space-3); --wa-top: var(--space-3); --wa-gap: var(--space-3); font-size: 0.94em; }',
     '.wa-app[data-sidebar="rail"], .wa-app[data-folded="true"] { grid-template-columns: 4.25rem minmax(0, 1fr); }',
     '.wa-app[data-sidebar="top"] { grid-template-columns: minmax(0, 1fr); }',
-    ':where(.wa-app, .sc-layer) :where(button, input, select, textarea) { font: inherit; color: inherit; }',
-    ':where(.wa-app, .sc-layer) button:where(:not(.hw-btn)) { cursor: pointer; background: none; border: 0; padding: 0; text-align: inherit; }',
+    // (The layer is every scene's: only the kit's own overlays are reset.)
+    ':where(.wa-app, .wa-scrim, .wa-toasts, .wa-tour) :where(button, input, select, textarea) { font: inherit; color: inherit; }',
+    ':where(.wa-app, .wa-scrim, .wa-toasts, .wa-tour) button:where(:not(.hw-btn)) { cursor: pointer; background: none; border: 0; padding: 0; text-align: inherit; }',
     '.wa-side { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--wa-gap); padding: var(--wa-pad); min-inline-size: 0; background: var(--color-surface); border-inline-end: 1px solid var(--color-border); }',
     '.wa-side-head { display: flex; align-items: center; gap: var(--space-2); min-inline-size: 0; }',
     '.wa-brand { display: flex; align-items: center; gap: var(--space-2); flex: 1; min-inline-size: 0; padding: var(--space-2); font-family: var(--font-heading); font-weight: 700; }',
@@ -1792,7 +1792,7 @@
     ':is(.wa-app[data-sidebar="rail"], .wa-app[data-folded="true"]) .wa-side .wa-nav-item:is(:hover, :focus-visible) .wa-nav-label { opacity: 1; visibility: visible; }',
     // The column: the top bar and the main area.
     '.wa-col { display: grid; grid-template-rows: auto minmax(0, 1fr); min-inline-size: 0; }',
-    '.wa-top { position: relative; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding-block: var(--wa-pad); padding-inline: var(--wa-main); border-block-end: 1px solid var(--color-border); background: var(--color-background); }',
+    '.wa-top { position: relative; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding-block: var(--wa-top) 0; padding-inline: var(--wa-main); }',
     '.wa-app[data-sidebar="top"] .wa-top .wa-brand { flex: none; padding-inline: 0; }',
     '.wa-topnav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }',
     '.wa-topnav .wa-nav-item { inline-size: auto; padding-inline: var(--space-3); }',
@@ -1814,6 +1814,7 @@
     '.wa-icon-key:hover, .wa-icon-key[aria-expanded="true"], .wa-icon-key[aria-current="page"] { color: var(--color-on-surface); background: color-mix(in srgb, var(--color-on-surface) 7%, transparent); }',
     '.wa-fold { inline-size: 2rem; block-size: 2rem; border-color: transparent; }',
     '.wa-menu { display: none; }',
+    '.wa-app[data-sidebar="collapsible"] .wa-menu { display: inline-grid; }',
     '.wa-badge { position: absolute; inset-block-start: -5px; inset-inline-end: -5px; min-inline-size: 1.2rem; padding-inline: 3px; border-radius: var(--radius-full); color: var(--color-on-primary); background: var(--color-danger); border: 2px solid var(--color-background); font-size: 0.7rem; font-weight: 700; line-height: 1.3; text-align: center; font-variant-numeric: tabular-nums; }',
     '.wa-link { color: var(--color-accent-text); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }',
     '.wa-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); padding-block: var(--space-2); padding-inline: var(--space-3); color: var(--color-on-surface); background: var(--color-background); border: 1px solid var(--color-control-border); border-radius: var(--radius-md); font-weight: 700; font-size: var(--sc-small, 0.875rem); line-height: 1.3; }',
@@ -1841,7 +1842,7 @@
     '.wa-note[data-unread="false"] .wa-unread { background: transparent; }',
     '.wa-notes-none { padding: var(--space-3); color: var(--color-muted-text); }',
     // The main area and the offline banner.
-    '.wa-main { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--wa-gap); padding-block: var(--space-4) var(--space-5); padding-inline: var(--wa-main); min-inline-size: 0; }',
+    '.wa-main { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--wa-gap); padding-block: var(--wa-top) var(--space-5); padding-inline: var(--wa-main); min-inline-size: 0; }',
     '.wa-offline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding-block: var(--space-2); padding-inline: var(--space-3); color: var(--color-on-surface); background: var(--color-surface); border: 1px solid var(--color-warning); border-inline-start-width: 4px; border-radius: var(--radius-md); font-size: var(--sc-small, 0.875rem); }',
     '.wa-offline > span { flex: 1 1 14rem; min-inline-size: 0; }',
     '.wa-offline > .hw-icon { color: var(--color-warning); }',
@@ -1946,12 +1947,12 @@
     '  .hw-pager-info { flex: 1 1 100%; margin: 0; text-align: center; }',
     '}',
     // A narrow app: the side column (or the top navigation) goes into the drawer behind the menu key.
-    '@container (max-width: 40rem) {',
+    '@container (max-width: 34rem) {',
     '  .wa-app, .wa-app[data-sidebar="rail"], .wa-app[data-folded="true"] { grid-template-columns: minmax(0, 1fr); }',
     '  .wa-app > .wa-side, .wa-topnav { display: none; }',
     '  .wa-menu { display: inline-grid; }',
-    '  .wa-top { padding-inline: var(--space-3); }',
-    '  .wa-main { padding-inline: var(--space-3); }',
+    '  .wa-top { padding-block-start: var(--space-3); padding-inline: var(--space-3); }',
+    '  .wa-main { padding: var(--space-3); }',
     '  .wa-find .wa-kbd { display: none; }',
     '  .wa-find { flex-basis: 7rem; }',
     '  .wa-modal { padding: var(--space-4); }',

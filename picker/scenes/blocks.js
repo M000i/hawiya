@@ -512,12 +512,12 @@
     '.hw-plan li { display: flex; align-items: center; gap: var(--space-2); }',
     '.hw-plan li .hw-icon { color: var(--color-success); }',
     '.hw-plan > .hw-btn, .hw-plan > button { justify-self: stretch; justify-content: center; white-space: normal; }',
-    '.hw-table { inline-size: 100%; border-collapse: collapse; table-layout: fixed; font-size: var(--sc-small, 0.875rem); }',
-    '.hw-table :where(th, td) { padding: var(--space-2); text-align: center; border-block-end: 1px solid var(--color-border); overflow-wrap: anywhere; vertical-align: middle; }',
-    '.hw-table :where(th:first-child, td:first-child) { text-align: start; }',
-    '.hw-table thead th { font-family: var(--font-heading); font-size: 1.05em; }',
-    '.hw-table th[data-featured] { color: var(--color-accent-text); }',
-    '.hw-table .hw-btn, .hw-table button { max-inline-size: 100%; white-space: normal; font-size: 0.9em; }',
+    '.hw-block-table { inline-size: 100%; border-collapse: collapse; table-layout: fixed; font-size: var(--sc-small, 0.875rem); }',
+    '.hw-block-table :where(th, td) { padding: var(--space-2); text-align: center; border-block-end: 1px solid var(--color-border); overflow-wrap: anywhere; vertical-align: middle; }',
+    '.hw-block-table :where(th:first-child, td:first-child) { text-align: start; }',
+    '.hw-block-table thead th { font-family: var(--font-heading); font-size: 1.05em; }',
+    '.hw-block-table th[data-featured] { color: var(--color-accent-text); }',
+    '.hw-block-table .hw-btn, .hw-block-table button { max-inline-size: 100%; white-space: normal; font-size: 0.9em; }',
     '.hw-mark-yes { color: var(--color-success); font-weight: 700; }',
     '.hw-mark-no { color: var(--color-muted-text); }',
     // Numbers.
@@ -1237,7 +1237,7 @@
       sec.appendChild(period);
     }
     if (v === 'table') {
-      var table = ctx.el('table', 'hw-table');
+      var table = ctx.el('table', 'hw-block-table');
       var thead = ctx.el('thead');
       var hr = ctx.el('tr');
       hr.appendChild(ctx.el('th', null, W.feature));
@@ -1675,7 +1675,7 @@
     var W = words(ctx).compare;
     var cols = c.columns || [W.before, W.after];
     if (v === 'table') {
-      var table = ctx.el('table', 'hw-table');
+      var table = ctx.el('table', 'hw-block-table');
       var thead = ctx.el('thead');
       var hr = ctx.el('tr');
       hr.appendChild(ctx.el('td'));
