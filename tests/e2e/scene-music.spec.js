@@ -34,14 +34,24 @@ function watchErrors(page) {
   });
   return errors;
 }
+// The identity's desktop app shell (add-ons batch 7): the tests below were written for the Mac (deskshell-mac); the
+// first identity of the page is on Windows, so each test picks its shell.
+async function useShell(page, shell) {
+  const done = await page.evaluate(async (s) => {
+    await window.Hawiya.library.load('desktop-shell');
+    return window.Hawiya.state.change((c) => (c.selections['desktop-shell'] = { template: s }), ['desktop-shell']);
+  }, shell);
+  expect(done).toBe(true);
+}
 // Opened like a user: the project type first, then its example (the transitions are quick without motion).
-async function open(page, { width = 1440, height = 900, lang = 'ar' } = {}) {
+async function open(page, { width = 1440, height = 900, lang = 'ar', shell = 'deskshell-mac' } = {}) {
   await page.setViewportSize({ width, height });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.route('https://fonts.googleapis.com/**', (route) =>
     route.fulfill({ status: 200, contentType: 'text/css', body: '' })
   );
   await page.goto(PAGE);
+  await useShell(page, shell);
   await page.locator('#project-type').selectOption('desktop-app');
   await page.locator('[data-preview-scene="music"]').click();
   await page.locator(`[data-preview-lang="${lang}"]`).click();
@@ -730,5 +740,174 @@ test('at 375 px every page and every opened drawer, menu, sheet, panel and dialo
     await check(lang + ' search results');
   }
   expect(seen.filter((s) => s[1] > 0)).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+/* ---------- the identity's desktop app shell (add-ons batch 7, part B2): Windows, neutral, compact ---------- */
+
+const DESK = (() => {
+  const ctx = { self: {} };
+  require('vm').runInNewContext(
+    require('fs').readFileSync(path.join(__dirname, '../../picker/scenes/desktop-kit.js'), 'utf8'),
+    ctx
+  );
+  return ctx.self.Hawiya.deskKit.text;
+})();
+// The window keys at the end of the title bar (the left in Arabic, as Windows mirrors).
+const keysAtEnd = (page) =>
+  page.evaluate(() => {
+    const w = document.getElementById('preview').shadowRoot.querySelector('.mu-win');
+    const keys = w.querySelector('.wn-controls').getBoundingClientRect();
+    const head = w.querySelector('.wn-title').getBoundingClientRect();
+    return getComputedStyle(w).direction === 'rtl' ? keys.right <= head.left : keys.left >= head.right;
+  });
+const focused = (page) =>
+  page.evaluate(() => {
+    const a = document.getElementById('preview').shadowRoot.activeElement;
+    return a ? a.getAttribute('data-k') : null;
+  });
+
+test('Windows: a Windows 11 media app, the menus in the window with Ctrl keys, the player at the foot, the tray player', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page, { shell: 'deskshell-windows' });
+  await expect(scene(page, '.dv-win11')).toHaveCount(1);
+  await expect(scene(page, '.dv-mac')).toHaveCount(0);
+  const names = await scene(page, '.mu-win .wn-menubar-key').allTextContents();
+  expect(names).toEqual(['file', 'edit', 'song', 'view', 'controls', 'window', 'help'].map((m) => AR.menus[m][0]));
+  expect(await keysAtEnd(page)).toBe(true);
+  // The player is the window's foot, under the page; the panel keys say their names (the toolbar part's labels).
+  const bar = await scene(page, '.mu-win > .mu-tb').boundingBox();
+  const body = await scene(page, '.mu-win > .dv-win-body').boundingBox();
+  expect(bar.y).toBeGreaterThanOrEqual(body.y + body.height - 1);
+  await expect(scene(page, '.mu-tb [data-k="qu"] .dk-tool-label')).toHaveText(AR.player.queue);
+  // Song: Ctrl shortcuts; File ends with Exit (Alt+F4); Help has the About window.
+  await k(page, 'dv-menu-2').click();
+  await expect(k(page, 'dv-item-2-1')).toContainText('Ctrl+→');
+  await k(page, 'dv-item-2-1').click();
+  await expect(title(page)).toHaveText(AR.albums[0].tracks[2]);
+  await k(page, 'dv-menu-0').click();
+  await expect(scene(page, '.wn-menu kbd').filter({ hasText: 'Alt+F4' })).toHaveCount(1);
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('Escape');
+  await k(page, 'dv-menu-6').click();
+  await scene(page, '.wn-menu .dv-menu-item')
+    .filter({ hasText: DESK.ar.about.replace('{app}', AR.app) })
+    .click();
+  await expect(scene(page, '.dk-about')).toContainText(AR.app);
+  await k(page, 'dk-about-ok').click();
+  await expect(scene(page, '.dk-about')).toHaveCount(0);
+  // Ctrl+→ and Ctrl+← move through the songs; the shortcuts window says Ctrl.
+  await k(page, 'play').focus();
+  await page.keyboard.press('Control+ArrowLeft');
+  await expect(title(page)).toHaveText(AR.albums[0].tracks[1]);
+  await k(page, 'dv-menu-6').click();
+  await k(page, 'dv-item-6-0').click();
+  await expect(scene(page, '.mu-keys kbd').nth(1)).toHaveText('Ctrl+→');
+  await page.keyboard.press('Escape');
+  // The tray window: a key in the notification area opens a small player that plays and pauses; Esc closes it and
+  // gives the focus back to its key.
+  await k(page, 'dk-tray-key').click();
+  const tray = scene(page, '.dk-tray');
+  await expect(tray).toBeVisible();
+  await expect(tray).toContainText(AR.albums[0].tracks[1]);
+  await k(page, 'mt-play').click();
+  await expect(k(page, 'play')).toHaveAccessibleName(AR.player.pause);
+  await expect(k(page, 'mt-play')).toHaveAccessibleName(AR.player.pause);
+  expect(await focused(page)).toBe('mt-play');
+  await k(page, 'mt-next').click();
+  await expect(tray).toContainText(AR.albums[0].tracks[2]);
+  await k(page, 'mt-play').click();
+  await expect(k(page, 'play')).toHaveAccessibleName(AR.player.play);
+  await page.keyboard.press('Escape');
+  await expect(tray).toHaveCount(0);
+  expect(await focused(page)).toBe('dk-tray-key');
+  // English: the keys at the end are on the right; the mini player keeps no menus.
+  await page.locator('[data-preview-lang="en"]').click();
+  expect(await keysAtEnd(page)).toBe(true);
+  await k(page, 'dv-menu-3').click();
+  await k(page, 'dv-item-3-1').click();
+  await expect(scene(page, '.mu-mini')).toBeVisible();
+  await expect(scene(page, '.mu-mini .wn-menubar')).toHaveCount(0);
+  await k(page, 'mi-full').click();
+  await expect(scene(page, '.mu-mini')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('neutral and compact: the parts followed; the tray player in the Mac menu bar; a song that comes on its own while away', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page, { shell: 'deskshell-neutral' });
+  // The Mac's menu bar and dock; the window is the identity's own, its keys at the end; the player under the menus.
+  await expect(scene(page, '.dv-mac')).toHaveCount(1);
+  await expect(scene(page, '.mu-win')).toHaveAttribute('data-look', 'neutral');
+  expect(await keysAtEnd(page)).toBe(true);
+  await expect(k(page, 'dv-menu-4')).toHaveText(AR.menus.song[0]);
+  await expect(scene(page, '[data-k="dk-tray-key"]')).toHaveCount(0);
+  // Compact (a Mac): the Mac window, tighter rows, the tray key in the menu bar.
+  await useShell(page, 'deskshell-compact');
+  await expect(scene(page, '.mu-win .dv-lights')).toBeVisible();
+  await expect(scene(page, '.mu-win')).toHaveAttribute('data-density', 'compact');
+  expect((await k(page, 'sb-listen').boundingBox()).height).toBeLessThan(30);
+  await k(page, 'dk-tray-key').click();
+  await expect(scene(page, '.dv-mac .dk-tray')).toBeVisible();
+  await k(page, 'mt-play').click();
+  await expect(k(page, 'play')).toHaveAccessibleName(AR.player.pause);
+  await page.keyboard.press('Escape');
+  await expect(scene(page, '.dk-tray')).toHaveCount(0);
+  await k(page, 'play').click();
+  // A shell without a sidebar: hidden until View › Sidebar.
+  const none = await page.evaluate(() =>
+    window.Hawiya.state.change(
+      (c) => (c.selections['desktop-shell'] = { template: 'deskshell-mac', overrides: { sidebar: 'none' } }),
+      ['desktop-shell']
+    )
+  );
+  expect(none).toBe(true);
+  await expect(scene(page, '.mu-sidebar')).toHaveCount(0);
+  await k(page, 'dv-menu-5').click();
+  await expect(k(page, 'dv-item-5-0')).toHaveAttribute('aria-checked', 'false');
+  await k(page, 'dv-item-5-0').click();
+  await expect(scene(page, '.mu-sidebar')).toBeVisible();
+  // Notifications: a song that comes on its own while the window is in the dock says so (the shell's notify part).
+  await useShell(page, 'deskshell-mac');
+  await page.evaluate(() => window.Hawiya.preview.reset('music'));
+  await page.clock.install();
+  await k(page, 'play').click();
+  await k(page, 'dv-light-min').click();
+  // The banner stays a few seconds: the clock goes on by small steps until the song ends.
+  const note = scene(page, '.dk-banners .dk-note');
+  for (let i = 0; i < 120 && !(await note.count()); i++) await page.clock.runFor(2000);
+  await expect(note).toContainText(AR.albums[0].tracks[2]);
+  expect(errors).toEqual([]);
+});
+
+test('at 375 px the Windows and neutral looks fit, without the taskbar and the window menus, in both languages', async ({
+  page
+}) => {
+  test.setTimeout(90000);
+  const errors = watchErrors(page);
+  for (const shell of ['deskshell-windows', 'deskshell-neutral']) {
+    await open(page, { width: 375, height: 800, shell });
+    for (const lang of ['ar', 'en']) {
+      await page.locator(`[data-preview-lang="${lang}"]`).click();
+      await page.evaluate(() => window.Hawiya.preview.reset('music'));
+      const seen = [['start', await sideways(page)]];
+      await expect(scene(page, '.wn-taskbar')).toBeHidden();
+      await expect(scene(page, '.wn-menubar')).toBeHidden();
+      await expect(scene(page, '.mu-bottom')).toBeVisible();
+      await k(page, 'tb-menu').click();
+      seen.push(['drawer', await sideways(page)]);
+      await page.keyboard.press('Escape');
+      await k(page, 'bp-open').click();
+      seen.push(['now playing', await sideways(page)]);
+      await k(page, 'np-qu').click();
+      seen.push(['queue', await sideways(page)]);
+      await k(page, 'side-close').click();
+      expect([shell, lang, seen.filter((x) => x[1] > 0)]).toEqual([shell, lang, []]);
+    }
+  }
   expect(errors).toEqual([]);
 });

@@ -1230,8 +1230,18 @@
     var placed = []; // menus and popovers placed next to their key once on screen
     var desk = null;
     var win = null;
+    // The identity's desktop app shell (ctx.desk, add-ons batch 7, part B2): a Mac (today's look), Windows or the
+    // neutral look; its parts (the sidebar, the toolbar's names, density, the tray window, notifications).
+    var DK = ctx.desk;
+    var PT = DK.parts;
+    var onWin = DK.platform === 'windows';
 
     tidy();
+    // The sidebar as the shell says (none: hidden until View › Sidebar shows it), then as the user leaves it.
+    if (S.sideShell !== PT.sidebar) {
+      S.sideShell = PT.sidebar;
+      S.side = PT.sidebar !== 'none';
+    }
 
     /* ---------- small builders ---------- */
 
@@ -1567,10 +1577,16 @@
     }
     function next(auto) {
       if (!now || now.live) return;
+      var to = -1;
       if (auto && S.repeat === 2) ctx.set({ pos: 0 });
-      else if (S.at < S.list.length - 1) ctx.set({ at: S.at + 1, pos: 0 });
-      else if (S.repeat === 1) ctx.set({ at: 0, pos: 0 });
+      else if (S.at < S.list.length - 1) ctx.set({ at: (to = S.at + 1), pos: 0 });
+      else if (S.repeat === 1) ctx.set({ at: (to = 0), pos: 0 });
       else ctx.set({ pos: 0, playing: false });
+      // A song that comes on its own while the window is away (in the dock, closed) or small (the mini player): the
+      // system's notification says what plays now (the shell's notify part; none: nothing).
+      var away = S.mini || S.dvWin === 'min' || S.dvWin === 'closed';
+      var comes = auto && to !== -1 ? info(S.list[to]) : null;
+      if (comes && away) DK.notify({ title: comes.title, body: comes.who });
     }
     function prev() {
       if (!now || now.live) return;
@@ -2300,6 +2316,29 @@
       side.appendChild(seekBar('mi-seek'));
       body.appendChild(side);
       return body;
+    }
+
+    // The tray window's small player (the shell's tray part «menubar»): the song, previous / play-pause / next. The
+    // key pressed keeps the focus through the drawing that follows.
+    function trayBody() {
+      var box = el('div', 'mu-tray');
+      var top = el('div', 'mu-tray-top');
+      top.appendChild(songArt(now, 'mu-art--thumb'));
+      var tx = el('div', 'mu-mini-text');
+      tx.appendChild(el('strong', null, now ? now.title : ''));
+      tx.appendChild(el('span', null, now ? now.who : ''));
+      top.appendChild(tx);
+      box.appendChild(top);
+      box.appendChild(transport('mt-', false));
+      box.addEventListener(
+        'click',
+        function (e) {
+          var key = e.target.closest && e.target.closest('[data-k]');
+          if (key) ctx.keep({ focus: key.getAttribute('data-k') });
+        },
+        true
+      );
+      return box;
     }
 
     /* ---------- the sidebar (and the drawer on a narrow preview) ---------- */
@@ -4069,7 +4108,7 @@
           var dl = el('dl', 'mu-keys');
           D[1].forEach(function (row) {
             var dt = el('dt');
-            var kbd = el('kbd', null, row[0]);
+            var kbd = el('kbd', null, onWin ? row[0].replace(/⌘ /g, 'Ctrl+') : row[0]);
             kbd.setAttribute('dir', 'ltr');
             dt.appendChild(kbd);
             dl.appendChild(dt);
@@ -4354,12 +4393,15 @@
               toast('report');
             }
           }
-        ]
+        ].concat(
+          // On Windows «About» is in Help (on a Mac it is in the app's menu).
+          onWin ? ['-', { label: DK.text.about.replace('{app}', T.app), run: DK.about }] : []
+        )
       }
     ];
 
     if (S.mini) {
-      win = ctx.macWindow({ title: P.mini, body: miniBody() });
+      win = DK.window({ title: P.mini, glyph: 'music', body: miniBody() });
       win.classList.add('mu-win', 'mu-mini');
     } else {
       var main = el('div', 'mu-main');
@@ -4377,9 +4419,19 @@
       main.appendChild(bottomBar());
       if (S.np) main.appendChild(nowPlaying());
       drawToast(main);
-      win = ctx.macWindow({ title: T.app, toolbar: toolbar(), sidebar: S.side ? sidebar('sb') : null, body: main });
+      // The player is the window's toolbar: in the title bar on a Mac; on Windows and in the neutral look under the
+      // window's menus, and at its foot on a wide window (the player bar of a Windows media app). With the toolbar
+      // part's names, the lyrics, queue and output keys say their names (the transport keeps its icons).
+      var tbar = DK.labels(toolbar(), '.mu-tb-end .mu-panel-keys > button, .mu-tb-end .mu-out');
+      win = DK.window({
+        title: T.app,
+        glyph: 'music',
+        bar: tbar,
+        sidebar: S.side ? sidebar('sb') : null,
+        body: main
+      });
       win.classList.add('mu-win');
-      win.setAttribute('data-side', String(!!S.side));
+      win.setAttribute('data-mu-side', String(!!S.side));
       if (S.drawer) win.appendChild(drawer());
     }
     if (S.mini) drawToast(win);
@@ -4399,10 +4451,15 @@
     var shownWin = ctx.state.dvWin === 'min' || ctx.state.dvWin === 'closed' ? 'away' : 'here';
     if (was.win !== 'here' && shownWin === 'here') win.setAttribute('data-enter', 'true');
 
-    desk = ctx.mac({
+    desk = DK.frame({
       app: T.app,
       glyph: 'music',
       menus: menus,
+      // Help is the scene's own (the seventh menu).
+      help: 6,
+      // The tray window (the shell's tray part «menubar»): a small player from the menu bar on a Mac, from the
+      // notification area on Windows.
+      tray: { label: T.app, glyph: 'music', body: trayBody },
       window: win,
       dock: [
         'files',
@@ -4418,6 +4475,11 @@
       ]
     });
     desk.classList.add('mu-desk');
+    // The mini player stays small on Windows too: no menus in it (its key brings the full window back).
+    if (S.mini) {
+      var miniMenus = win.querySelector('.wn-menubar');
+      if (miniMenus) miniMenus.parentNode.removeChild(miniMenus);
+    }
 
     // The keyboard anywhere in the example: Space plays or pauses (not in a field), ⌘→ ⌘← move through the songs,
     // ⌘↑ ⌘↓ the volume, ⌘F searches, the keyboard's media keys work, Esc closes what is on top.
@@ -4660,15 +4722,27 @@
 
   var CSS = [
     // Plain keys take the app's look; the identity's button recipe keeps its own (low specificity on purpose).
-    ':where(.mu-win) button:where(:not(.hw-btn)) { cursor: default; background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; text-align: inherit; }',
+    ':where(.mu-win, .mu-tray) button:where(:not(.hw-btn)) { cursor: default; background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; text-align: inherit; }',
     ':where(.mu-win) input { font: inherit; color: inherit; }',
-    '.mu-win :focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 1px; }',
+    '.mu-win :focus-visible, .mu-tray :focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 1px; }',
     // The kit's window opens with a small zoom on every drawing; this one only when it comes on screen.
     '.mu-win.dv-window { animation: none; }',
     '.mu-win[data-enter] { animation: mu-open 0.3s cubic-bezier(0.2, 0.8, 0.3, 1); }',
     '@keyframes mu-open { from { transform: scale(0.96); opacity: 0; } }',
     '@keyframes mu-fade { from { opacity: 0; } }',
     '.mu-win .dv-titlebar { min-block-size: 54px; gap: 12px; padding-inline: 14px 10px; }',
+    // Windows and the neutral look (the desktop app shell, part B2): the player under the window's menus, and at the
+    // window's foot when the window is wide (a Windows media app's player bar); tighter rows when compact.
+    '.wn-window > .mu-tb { flex: none; min-block-size: 54px; gap: 12px; padding-block: 4px 8px; padding-inline: 12px; }',
+    '@container scene (min-width: 34.0625rem) { .wn-window.mu-win:not(.mu-mini) > .mu-tb { order: 5; padding-block: 8px; background: var(--color-surface); border-block-start: 1px solid color-mix(in srgb, var(--color-on-surface) 10%, transparent); border-block-end: 0; } }',
+    '.wn-window.mu-mini { overflow: visible; }',
+    '.dk-win[data-density="compact"] .mu-row { min-block-size: 30px; }',
+    '.dk-win[data-density="compact"] .mu-sidebar { gap: 10px; }',
+    '.dk-win[data-density="compact"] .mu-nav-item { min-block-size: 24px; }',
+    // The tray window's small player.
+    '.mu-tray { display: grid; gap: 10px; }',
+    '.mu-tray-top { display: flex; align-items: center; gap: 10px; min-inline-size: 0; }',
+    '.mu-tray .mu-transport { justify-content: center; }',
     '.mu-win .dv-sidebar { inline-size: 218px; }',
     '.mu-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }',
     '.mu-g { display: inline-flex; align-items: center; justify-content: center; flex: none; inline-size: 18px; block-size: 18px; }',
@@ -4741,7 +4815,7 @@
     '.mu-clear { inline-size: 22px; block-size: 22px; border-radius: 50%; }',
     '.mu-clear .mu-g { inline-size: 13px; block-size: 13px; }',
     '.mu-search--page { display: none; min-block-size: 38px; margin-block-end: 16px; }',
-    '.mu-win[data-side="false"] .mu-search--page { display: flex; }',
+    '.mu-win[data-mu-side="false"] .mu-search--page { display: flex; }',
     '.mu-group { display: grid; gap: 1px; }',
     '.mu-group-head { display: flex; align-items: center; justify-content: space-between; min-block-size: 22px; padding-inline: 8px 2px; font-size: 11px; font-weight: 700; color: var(--color-muted-text); }',
     '.mu-nav-item { display: flex; align-items: center; gap: 8px; inline-size: 100%; min-block-size: 30px; padding-inline: 8px; border-radius: 7px; transition: background-color 0.12s; }',
