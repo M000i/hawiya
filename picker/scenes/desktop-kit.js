@@ -46,6 +46,22 @@
  *   desk.notify({ title, body })   a notification: a banner at the top end on a Mac, a toast over the taskbar on
  *                      Windows; it goes after a few seconds or with its close key. notify none → nothing (false).
  *   desk.keys(k)       a shortcut in the platform's words: ⌘S on a Mac, Ctrl+S on Windows. desk.mod: ⌘ or Ctrl.
+ *
+ * For an example that draws its own window content (part B2: desktop, calendar, music, files, photos):
+ *   desk.window({ bar, title, glyph, sidebar, body, tabs, statusbar, k })   o.bar is the scene's own toolbar row: on
+ *                      a Mac the title bar (unified, today's look) or a band under the title (titled); on Windows and
+ *                      in the neutral look the command bar under the window's menus (class dk-cmdbar).
+ *   desk.frame(o)      also takes: o.settings (the scene's own settings, a function, when it has no o.prefs); o.help
+ *                      (the index of the scene's own Help menu in o.menus: the kit's items go at its end, «Check for
+ *                      updates…» only with o.update, and no About: the scene's own calls desk.about()); a dock that
+ *                      marks the app's own icon (open: true) is kept as given (the badge goes on that icon; Windows
+ *                      leaves the trash out). On Windows the menus' keys are said the Windows way (desk.keyText).
+ *   desk.menuBase      the key number of the scene's first menu (dv-menu-N): 2 on a Mac (after the system's and the
+ *                      app's menus), 0 on Windows (the window's own menu bar).
+ *   desk.keyText(s)    a shortcut written the Mac way (⇧⌘N) in the platform's words (Ctrl+Shift+N on Windows).
+ *   desk.controls(o)   the window keys of a window the scene draws itself: { k, label, onClose }: the Mac's lights
+ *                      (close works) or the Windows close key (put it at the end of the window's bar).
+ *   desk.labels(node, selector)   with toolbar «labels», each icon key there gets its name beside the icon.
  *   desk.text          the kit's words in the preview language.
  *
  * DOM by createElement and textContent only; logical properties only; the colors are the identity's.
@@ -201,6 +217,21 @@
     desk.keys = function (k) {
       return win ? 'Ctrl+' + k : '⌘' + k;
     };
+    // A shortcut written the Mac way (⇧⌘N, ⌥⌘L, ⌘,) in the platform's words (Ctrl+Shift+N, Ctrl+Alt+L, Ctrl+,).
+    desk.keyText = function (s) {
+      if (!win || typeof s !== 'string' || !/[⌘⌃⌥⇧⌫⌦↩⎋]/.test(s)) return s;
+      if (s === '⌃⌘F') return 'F11';
+      var mods = [];
+      if (/[⌘⌃]/.test(s)) mods.push('Ctrl');
+      if (/⌥/.test(s)) mods.push('Alt');
+      if (/⇧/.test(s)) mods.push('Shift');
+      var rest = s.replace(/[⌘⌃⌥⇧]/g, '');
+      rest = { '⌫': 'Del', '⌦': 'Del', '↩': 'Enter', '⎋': 'Esc', ' ': 'Space' }[rest] || rest;
+      return mods.concat(rest ? [rest] : []).join('+');
+    };
+    // Where the scene's first menu sits in the menu bar's keys (dv-menu-N): after the system's menu and the app's on a
+    // Mac, first in the window's menu bar on Windows.
+    desk.menuBase = win ? 0 : 2;
 
     /* ---------- the kit's windows: which are open, which is in front ---------- */
 
@@ -511,6 +542,7 @@
 
     desk.window = function (o) {
       o = o || {};
+      if (o.bar) return ownWindow(o);
       var bar = o.toolbar || null;
       var tabs = o.tabs || null;
       var w;
@@ -565,6 +597,111 @@
       w.setAttribute('data-look', P.platform);
       watch(w, 'main');
       return w;
+    };
+
+    // A window whose toolbar row the scene draws itself (o.bar: its node, with the scene's own keys, fields or player;
+    // part B2, the five desktop examples): on a Mac the row is the title bar (unified, as the examples were drawn
+    // before the element) or a band under the title (titled); on Windows and in the neutral look the title bar holds
+    // the app's icon and title (or o.tabs) and the row is the command bar under the window's menus.
+    function ownWindow(o) {
+      var bar = o.bar;
+      var tabs = o.tabs || null;
+      var w;
+      bar.classList.add('dk-own-bar');
+      if (win || P.platform === 'neutral') {
+        w = H.devices.winWindow(ctx, {
+          title: o.title,
+          glyph: o.glyph,
+          tabs: tabs,
+          sidebar: o.sidebar || null,
+          body: o.body,
+          statusbar: o.statusbar || null
+        });
+        bar.classList.add('wn-toolbar-band', 'dk-cmdbar');
+        var head = w.querySelector('.wn-titlebar');
+        head.parentNode.insertBefore(bar, head.nextSibling);
+      } else {
+        var titled = P.window === 'titled';
+        w = H.devices.macWindow(ctx, {
+          title: o.title,
+          toolbar: titled ? null : bar,
+          sidebar: o.sidebar || null,
+          body: o.body
+        });
+        var after = w.querySelector('.dv-titlebar');
+        if (tabs) {
+          after.parentNode.insertBefore(tabs, after.nextSibling);
+          after = tabs;
+        }
+        if (titled) {
+          bar.classList.add('dv-toolbar-slot', 'dk-band');
+          after.parentNode.insertBefore(bar, after.nextSibling);
+        }
+        if (o.statusbar) w.appendChild(o.statusbar);
+      }
+      w.classList.add('dk-win', 'dk-own');
+      w.setAttribute('data-k', o.k || 'dk-win-main');
+      w.setAttribute('data-frame', P.window);
+      w.setAttribute('data-side', P.sidebar);
+      w.setAttribute('data-density', P.density);
+      w.setAttribute('data-look', P.platform);
+      watch(w, 'main');
+      return w;
+    }
+
+    // A toolbar the scene draws itself follows the toolbar part: with «labels» each icon key matching selector gets
+    // its name (its aria-label) beside the icon (a phone keeps the icons only).
+    desk.labels = function (rootNode, selector) {
+      if (P.toolbar !== 'labels' || !rootNode) return rootNode;
+      Array.prototype.forEach.call(rootNode.querySelectorAll(selector || 'button[aria-label]'), function (b) {
+        var name = b.getAttribute('aria-label');
+        if (!name || b.querySelector('.dk-tool-label')) return;
+        b.appendChild(el('span', 'dk-tool-label', name));
+        b.setAttribute('data-labelled', 'true');
+        b.removeAttribute('title');
+      });
+      rootNode.setAttribute('data-labels', 'true');
+      return rootNode;
+    };
+
+    // The window keys of a window the scene draws itself (its settings, an inspector): on a Mac the three lights
+    // (close works, the other two dimmed), on Windows and in the neutral look the close key at the end of its bar.
+    // o: { k (the close key's data-k), label, onClose }.
+    desk.controls = function (o) {
+      o = o || {};
+      var box;
+      if (win || P.platform === 'neutral') {
+        box = el('div', 'wn-controls dk-controls');
+        var x = button('wn-ctl wn-ctl--close', o.k);
+        x.setAttribute('aria-label', o.label || '');
+        x.appendChild(frameGlyph('close'));
+        x.addEventListener('click', function () {
+          if (typeof o.onClose === 'function') o.onClose();
+        });
+        box.appendChild(x);
+        return box;
+      }
+      box = el('div', 'dv-lights');
+      [
+        ['close', 'close'],
+        ['min', 'minus'],
+        ['zoom', 'expand']
+      ].forEach(function (d) {
+        var b = button('dv-light dv-light--' + d[0], d[0] === 'close' ? o.k : null);
+        if (d[0] === 'close') {
+          b.setAttribute('aria-label', o.label || '');
+          b.addEventListener('click', function () {
+            if (typeof o.onClose === 'function') o.onClose();
+          });
+        } else {
+          b.disabled = true;
+          b.setAttribute('aria-hidden', 'true');
+          b.tabIndex = -1;
+        }
+        b.appendChild(frameGlyph(d[1]));
+        box.appendChild(b);
+      });
+      return box;
     };
 
     /* ---------- the kit's own windows ---------- */
@@ -827,16 +964,42 @@
       o = o || {};
       var app = o.app || '';
       var mainWin = o.window && o.window.nodeType ? o.window : desk.window(o.window || {});
-      var helpItems = [{ label: T.check, run: desk.checkUpdate }];
-      if (win) helpItems.push('-', { label: fill(T.about, { app: app }), run: desk.about });
-      var menus = (o.menus || []).slice();
+      // The kit's items of the Help menu: «Check for updates…», and on Windows «About». A scene with its own Help menu
+      // names it (o.help, its index in o.menus): the items go at its end, «Check for updates…» only with o.update.
+      var helpItems = [];
+      if (o.help == null || o.update) helpItems.push({ label: T.check, run: desk.checkUpdate });
+      // (A scene with its own Help menu has its own «About» there, which calls desk.about().)
+      if (win && o.help == null) {
+        if (helpItems.length) helpItems.push('-');
+        helpItems.push({ label: fill(T.about, { app: app }), run: desk.about });
+      }
+      // The scene's settings: the kit's window (o.prefs) or the scene's own (o.settings, a function).
+      var settings = o.prefs ? desk.prefs : typeof o.settings === 'function' ? o.settings : null;
+      var menus = (o.menus || []).map(function (m) {
+        // On Windows the shortcuts are said the Windows way (Ctrl+Shift+N for ⇧⌘N).
+        if (!win || !m) return m;
+        var copy = {};
+        Object.keys(m).forEach(function (key) {
+          copy[key] = m[key];
+        });
+        copy.items = (m.items || []).map(function (it) {
+          if (!it || it === '-' || !it.keys) return it;
+          var c = {};
+          Object.keys(it).forEach(function (key) {
+            c[key] = it[key];
+          });
+          c.keys = desk.keyText(it.keys);
+          return c;
+        });
+        return copy;
+      });
       if (win) {
         // Windows: the menus are inside the window; the first gains Settings and Exit.
         var first = menus[0]
           ? { label: menus[0].label, items: (menus[0].items || []).slice() }
           : { label: T.file, items: [] };
         if (first.items.length) first.items.push('-');
-        first.items.push({ label: T.settings, keys: 'Ctrl+,', run: desk.prefs, disabled: !o.prefs }, '-', {
+        first.items.push({ label: T.settings, keys: 'Ctrl+,', run: settings, disabled: !settings }, '-', {
           label: T.exit,
           keys: 'Alt+F4',
           run: function () {
@@ -845,17 +1008,43 @@
         });
         menus[0] = first;
       }
-      menus.push({ label: T.help, items: helpItems });
+      if (o.help != null && menus[o.help]) {
+        var help = menus[o.help];
+        if (helpItems.length)
+          menus[o.help] = {
+            label: help.label,
+            items: (help.items || []).concat(help.items && help.items.length ? ['-'] : [], helpItems)
+          };
+      } else menus.push({ label: T.help, items: helpItems });
       if (win && !mainWin.querySelector('.wn-menubar')) {
         var head = mainWin.querySelector('.wn-titlebar');
         head.parentNode.insertBefore(H.devices.winMenubar(ctx, menus), head.nextSibling);
       }
 
-      // The app's icon in the dock or on the taskbar, with its badge.
-      var own = { glyph: o.glyph || 'notes', label: app, open: true };
-      if (P.badge === 'on' && o.badge > 0) own.badge = o.badge;
-      var dockList = (o.dock || ['files', 'browser', 'mail']).slice();
-      dockList.splice(Math.min(1, dockList.length), 0, own);
+      // The app's icon in the dock or on the taskbar, with its badge. A scene that lists its own dock marks its app
+      // (open: true); the kit adds it otherwise.
+      var given = (o.dock || ['files', 'browser', 'mail']).slice();
+      var own = null;
+      given.forEach(function (it) {
+        if (it && typeof it === 'object' && it.open) own = it;
+      });
+      var dockList;
+      if (own) {
+        dockList = given.map(function (it) {
+          if (it !== own) return it;
+          var c = {};
+          Object.keys(it).forEach(function (key) {
+            c[key] = it[key];
+          });
+          if (P.badge === 'on' && o.badge > 0) c.badge = o.badge;
+          return c;
+        });
+      } else {
+        own = { glyph: o.glyph || 'notes', label: app, open: true };
+        if (P.badge === 'on' && o.badge > 0) own.badge = o.badge;
+        dockList = given;
+        dockList.splice(Math.min(1, dockList.length), 0, own);
+      }
 
       // The kit's windows over the main one.
       var wins = el('div', 'dk-wins');
@@ -890,7 +1079,9 @@
           app: app,
           glyph: o.glyph,
           window: mainWin,
-          taskbar: dockList,
+          taskbar: dockList.filter(function (it) {
+            return it !== 'trash';
+          }),
           tray: trayOn ? [trayKey(o)] : [],
           flyout: trayOn && S.dvFly === 'dk-tray' ? trayWindow(o) : null,
           toasts: notes(o),
@@ -919,8 +1110,8 @@
           glyph: o.glyph,
           menus: menus,
           window: mainWin,
-          dock: o.dock === false ? null : dockList.concat(['trash']),
-          settings: o.prefs ? desk.prefs : null,
+          dock: o.dock === false ? null : dockList.indexOf('trash') === -1 ? dockList.concat(['trash']) : dockList,
+          settings: settings,
           extras: trayOn ? [trayKey(o)] : null,
           overlay: overlay
         });
@@ -993,6 +1184,13 @@
     // The main window's frame: unified (the toolbar in the title bar), titled (a band under it), frameless.
     '.dk-unified { flex: 1; min-inline-size: 0; display: flex; align-items: center; gap: 10px; }',
     '.dk-wtitle { flex: none; max-inline-size: 30%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }',
+    // A toolbar the scene draws itself: on Windows the command bar under the menus (unified: on the window's material;
+    // titled: on the surface with a line); with labels, each key's name beside its icon.
+    '.dk-cmdbar { min-block-size: 42px; padding-block: 0 6px; }',
+    '.wn-window[data-frame="titled"] .dk-cmdbar, .wn-window[data-look="neutral"] .dk-cmdbar { padding-block: 5px; background: var(--color-surface); border-block-end: 1px solid color-mix(in srgb, var(--color-on-surface) 10%, transparent); }',
+    '.wn-window[data-frame="frameless"] .wn-title-text { display: none; }',
+    '.dk-own-bar button[data-labelled="true"] { grid-auto-flow: column; align-items: center; gap: 6px; inline-size: auto; padding-inline: 8px; white-space: nowrap; }',
+    '.dk-own-bar button[data-labelled="true"] .dk-tool-label { font-size: 12px; }',
     '.dk-band { flex: none; display: flex; align-items: center; gap: 4px; padding: 6px 10px; background: var(--color-surface); border-block-end: 1px solid color-mix(in srgb, var(--color-on-surface) 10%, transparent); }',
     '.dk-win[data-frame="frameless"] .dv-titlebar { background: var(--color-background); border-block-end: 0; }',
     '.dk-win[data-frame="frameless"] .dk-wtitle, .dk-win[data-frame="frameless"] .wn-title { display: none; }',
@@ -1093,7 +1291,7 @@
     '.dk-tray-h { font-size: 13px; }',
     '@media (prefers-reduced-motion: reduce) { .dk-note, .dk-tray, .dk-progress > span { animation: none; transition: none; } }',
     // A narrow preview: the frame goes; the kit's windows fill the screen, the banners the width.
-    '@container scene (max-width: 34rem) { .dv-sidebar.dk-side { display: none; } .dk-wins { inset: 28px 0 0; } .dv-win11 .dk-wins { inset: 0; } .dk-wins > .dk-second, .dk-wins > .dk-second[data-size="small"] { inset: 0; inline-size: auto; max-block-size: none; border-radius: 0; } .dk-banners { inset-inline: 8px; inline-size: auto; } .dk-tray { inset-inline: 8px; inline-size: auto; } .dk-wtitle { display: none; } .dk-tool-label { display: none; } }'
+    '@container scene (max-width: 34rem) { .wn-menubar { display: none; } .dv-sidebar.dk-side { display: none; } .dk-wins { inset: 28px 0 0; } .dv-win11 .dk-wins { inset: 0; } .dk-wins > .dk-second, .dk-wins > .dk-second[data-size="small"] { inset: 0; inline-size: auto; max-block-size: none; border-radius: 0; } .dk-banners { inset-inline: 8px; inline-size: auto; } .dk-tray { inset-inline: 8px; inline-size: auto; } .dk-wtitle { display: none; } .dk-tool-label { display: none; } }'
   ].join('\n');
 
   H.deskKit = { make: make, css: CSS, text: TEXT, DEFAULT: DEFAULT, parts: parts };
