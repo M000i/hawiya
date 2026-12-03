@@ -422,8 +422,8 @@
         edit: ['تحرير', 'تراجع', 'تحديد الكل', 'إلغاء التحديد', 'حذف'],
         image: ['الصورة', 'تدوير', 'المفضلة', 'إظهار أدوات التحرير', 'العودة إلى الأصل', 'أضف إلى ألبوم…', 'معلومات'],
         view: ['عرض', 'تكبير', 'تصغير', 'الشريط الجانبي', 'السنوات', 'الأشهر', 'كل الصور'],
-        window: ['نافذة', 'تصغير', 'ملء الشاشة', 'مكتبة الصور'],
-        help: ['مساعدة', 'مساعدة الصور', 'اختصارات لوحة المفاتيح']
+        window: ['نافذة', 'تصغير', 'ملء الشاشة', 'مكتبة الصور', 'نافذة المعلومات'],
+        help: ['مساعدة', 'مساعدة الصور', 'اختصارات لوحة المفاتيح', 'حول الصور']
       },
       toasts: {
         trashed: [
@@ -647,8 +647,8 @@
         edit: ['Edit', 'Undo', 'Select All', 'Deselect All', 'Delete'],
         image: ['Image', 'Rotate', 'Favourite', 'Show Edit Tools', 'Revert to Original', 'Add to Album…', 'Info'],
         view: ['View', 'Zoom In', 'Zoom Out', 'Sidebar', 'Years', 'Months', 'All Photos'],
-        window: ['Window', 'Minimize', 'Full Screen', 'Photos Library'],
-        help: ['Help', 'Photos Help', 'Keyboard Shortcuts']
+        window: ['Window', 'Minimize', 'Full Screen', 'Photos Library', 'Info Window'],
+        help: ['Help', 'Photos Help', 'Keyboard Shortcuts', 'About Photos']
       },
       toasts: {
         trashed: [
@@ -2259,6 +2259,24 @@
     var el = ctx.el;
     var rtl = ctx.lang === 'ar';
     var motion = ctx.live && !reduced();
+    // The identity's desktop app shell (ctx.desk, add-ons batch 7, part B2): a Mac (today's look), Windows or the
+    // neutral look. On a Mac the info shows in the window as before (and Window › Info Window opens it in a window of
+    // its own); on Windows and in the neutral look the info is always that second window, beside the viewer.
+    var DK = ctx.desk;
+    var PT = DK.parts;
+    var onMac = DK.platform === 'macos';
+    var infoOpen = DK.isOpen('info');
+    var infoIn = onMac && !!S.info && !infoOpen;
+    // The sidebar as the shell says (none: hidden until View › Sidebar shows it), then as the user leaves it.
+    if (S.sideShell !== PT.sidebar) {
+      S.sideShell = PT.sidebar;
+      S.sidebar = PT.sidebar !== 'none';
+    }
+    function toggleInfo() {
+      if (infoOpen) DK.close('info');
+      else if (onMac) ctx.set({ info: !S.info });
+      else DK.open('info');
+    }
 
     function num(n, o) {
       return ctx.num(n, o);
@@ -2498,6 +2516,15 @@
       ctx.later(5200, function (s) {
         if (s.toast && s.toast.id === id) s.toast = null;
       });
+    }
+    // The end of an import or an export is the app's notification (the shell's notify part): on a Mac as before, its
+    // message in the window; on Windows and in the neutral look the desktop's own (a toast over the taskbar, a banner
+    // at the top end); nothing when the shell shows no notifications.
+    function notifyDone(kind, n) {
+      if (PT.notify === 'none') return false;
+      if (onMac) return true;
+      DK.notify({ title: T.app, body: count(T.toasts[kind], n) });
+      return false;
     }
     function go(src, album) {
       ctx.set({
@@ -2830,7 +2857,7 @@
             mem.fresh = NEW.map(function (p) {
               return p.id;
             });
-            toast('imported', NEW.length);
+            if (notifyDone('imported', NEW.length)) toast('imported', NEW.length);
           });
       };
       ctx.later(300, stepI);
@@ -2846,6 +2873,7 @@
         if (s.toast && s.toast.id === id) {
           s.toast = null;
         }
+        if (!notifyDone('exported', list2.length)) return;
         var t2 = s.toastN + 1;
         s.toast = { k: 'exported', n: list2.length, a: '', id: t2 };
         s.toastN = t2;
@@ -2899,7 +2927,7 @@
         closePhoto();
         return true;
       }
-      if (S.info) {
+      if (infoIn) {
         ctx.set({ info: false, focus: 'tb-info' });
         return true;
       }
@@ -2945,6 +2973,14 @@
         return;
       }
       var low = key.length === 1 ? key.toLowerCase() : key;
+      // The info window (the kit's) takes its own keys; the shortcuts still work from it.
+      if (!mod && t.closest && t.closest('.dk-second')) return;
+      if (mod && (low === 'i' || e.code === 'KeyI')) {
+        e.preventDefault();
+        if (e.altKey) openInfoWindow();
+        else toggleInfo();
+        return;
+      }
       if (mod && low === 'a') {
         e.preventDefault();
         selectAll();
@@ -2974,7 +3010,7 @@
         e.preventDefault();
         openEdit();
       } else if (openP && !editing && !range && (key === 'ArrowLeft' || key === 'ArrowRight')) {
-        if (t.closest && t.closest('.dv-menu')) return;
+        if (t.closest && t.closest('.dv-menu, .dk-second')) return;
         e.preventDefault();
         step((key === 'ArrowLeft') === rtl ? 1 : -1);
       }
@@ -3075,10 +3111,8 @@
           {
             label: M.image[6],
             keys: '⌘I',
-            checked: !!S.info,
-            run: function () {
-              ctx.set({ info: !S.info });
-            }
+            checked: infoIn || infoOpen,
+            run: toggleInfo
           }
         ]
       },
@@ -3148,6 +3182,13 @@
             run: function () {
               ctx.set({ dvWin: S.dvWin === 'full' ? 'full' : 'open' });
             }
+          },
+          {
+            // The info in a window of its own (the desktop kit's): it comes to the front when it is behind.
+            label: M.window[4],
+            keys: '⌥⌘I',
+            checked: infoOpen,
+            run: openInfoWindow
           }
         ]
       },
@@ -3166,9 +3207,13 @@
               ctx.set({ sheet: 'help', focus: 'help-ok' });
             }
           }
-        ]
+        ].concat(DK.platform === 'windows' ? ['-', { label: M.help[3], run: DK.about }] : [])
       }
     ];
+    function openInfoWindow() {
+      if (S.info) S.info = false;
+      DK.open('info');
+    }
 
     /* ---------- the sidebar ---------- */
 
@@ -3458,15 +3503,7 @@
         tb.appendChild(el('span', 'ph-gap'));
         var tools = el('div', 'ph-tools-row');
         tools.appendChild(
-          ib(
-            'tb-info',
-            'info',
-            T.tools.info,
-            function () {
-              ctx.set({ info: !S.info });
-            },
-            { 'aria-pressed': String(!!S.info) }
-          )
+          ib('tb-info', 'info', T.tools.info, toggleInfo, { 'aria-pressed': String(infoIn || infoOpen) })
         );
         var fv = !!S.fav[openP.id];
         tools.appendChild(
@@ -3606,15 +3643,10 @@
       }
       if (gridShown)
         row2.appendChild(
-          ib(
-            'tb-info',
-            'info',
-            T.tools.info,
-            function () {
-              ctx.set({ info: !S.info });
-            },
-            { 'aria-pressed': String(!!S.info), 'data-wide': 'true' }
-          )
+          ib('tb-info', 'info', T.tools.info, toggleInfo, {
+            'aria-pressed': String(infoIn || infoOpen),
+            'data-wide': 'true'
+          })
         );
       row2.appendChild(ib('tb-play', 'play', T.tools.play, playNow, ids.length || isLib ? null : { disabled: '' }));
       tb.appendChild(row2);
@@ -4434,7 +4466,7 @@
       }
       box.appendChild(stage);
       if (editing) box.appendChild(editTools(p));
-      else if (S.info) {
+      else if (infoIn) {
         var aside = el('aside', 'ph-aside');
         aside.setAttribute('aria-label', T.info.title);
         var h = el('div', 'ph-float-h');
@@ -4882,7 +4914,7 @@
         T.help.items.forEach(function (it, i) {
           var r = el('div');
           var dt = el('dt');
-          var kb = el('kbd', null, KEYS[i]);
+          var kb = el('kbd', null, DK.keyText(KEYS[i]));
           kb.setAttribute('dir', 'ltr');
           dt.appendChild(kb);
           r.appendChild(dt);
@@ -5064,7 +5096,7 @@
     } else {
       var pane = gridPane();
       body.appendChild(pane);
-      if (S.info && gridShown) body.appendChild(infoFloat());
+      if (infoIn && gridShown) body.appendChild(infoFloat());
       // Back from the photo (or another view): the grid where it was. While it stays on screen, the engine keeps it.
       var paneKey = pane.getAttribute('data-scroll');
       var want = mem.pane !== paneKey ? mem.scroll[paneKey] : null;
@@ -5122,7 +5154,19 @@
     mem.fresh = null;
 
     var side = S.sidebar && !editing ? sidebar() : null;
-    var win = ctx.macWindow({ title: T.win, toolbar: toolbar(), sidebar: side, body: body });
+    var bar = DK.labels(toolbar(), '.ph-tb > .ph-ib, .ph-tools-row > .ph-ib');
+    // The status bar (Windows and the neutral look, when the shell shows one; the Mac's Photos has none): how many
+    // photos the view holds, how many are chosen, the thumbnails' size.
+    var foot = null;
+    if (!onMac && !openP && !editing) {
+      var shownN = S.src === 'library' && !q ? library.length : list.length;
+      foot = DK.statusbar([
+        count(T.photos, shownN),
+        sel.length ? count(T.picked, sel.length) : '',
+        gridShown ? num((S.size + 1) / SIZES.length, { style: 'percent' }) : ''
+      ]);
+    }
+    var win = DK.window({ title: T.win, glyph: 'photos', bar: bar, sidebar: side, body: body, statusbar: foot });
     win.classList.add('ph-win');
     var ws = S.dvWin || 'open';
     if (motion && (!mem.seen || (mem.ws !== ws && mem.ws !== 'open' && mem.ws !== 'full')))
@@ -5132,10 +5176,25 @@
     if (S.sheet) sheet(win);
     if (S.show) slideshow(win);
 
-    var desk = ctx.mac({
+    var desk = DK.frame({
       app: T.app,
       glyph: 'photos',
+      version: '1.0',
       menus: menus,
+      help: 5,
+      // The second window: the info of the photo in the viewer (or of the chosen ones); it follows the viewer.
+      windows: [
+        {
+          id: 'info',
+          title: T.info.title,
+          glyph: 'photos',
+          body: function () {
+            var box = el('div', 'ph-infowin');
+            box.appendChild(infoBody(openP ? [openP.id] : sel));
+            return box;
+          }
+        }
+      ],
       window: win,
       dock: [
         'files',
@@ -5223,6 +5282,11 @@
     '.ph-row.is-drop { background: color-mix(in srgb, var(--color-primary) 20%, transparent); box-shadow: inset 0 0 0 2px var(--color-primary); }',
     '.ph-row-name { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
     '.ph-row-n { flex: none; font-size: 11px; color: var(--color-muted-text); font-family: var(--font-numerals); }',
+    '.dk-win[data-density="compact"] .ph-row { min-block-size: 24px; padding-block: 1px; }',
+    '.dk-win[data-density="compact"] .ph-side-h { margin-block: 8px 2px; }',
+    '.dk-win[data-density="compact"] .ph-tb { padding-block: 4px; }',
+    '.dk-win[data-density="compact"] .ph-sec-h, .dk-win[data-density="compact"] .ph-phead { padding-block: 10px 6px; }',
+    '.dk-win[data-density="compact"] .ph-day-h { padding-block: 8px 4px; }',
     '.ph-naming { display: flex; align-items: center; gap: 6px; padding: 2px 4px 2px 8px; }',
     '.ph-naming .ph-g { color: var(--color-primary); }',
     '.ph-name { flex: 1; min-inline-size: 0; block-size: 26px; padding: 2px 6px; border: 0; border-radius: var(--radius-sm); background: var(--color-background); box-shadow: 0 0 0 2px var(--color-focus-ring); outline: none; }',
@@ -5357,6 +5421,12 @@
     '.ph-nav:disabled { opacity: 0; pointer-events: none; }',
     '.ph-nav.is-prev { inset-inline-start: 10px; }',
     '.ph-nav.is-next { inset-inline-end: 10px; }',
+    // The info in a window of its own (the desktop kit's second window, part B2): narrow, at the start of the desktop
+    // under the toolbar (the viewer's arrows and the tools at the end stay free), its content scrolling.
+    '.dk-wins > .dk-second[data-k="dk-win-info"] { inset-block-start: 96px; inset-inline-start: 16px; inline-size: min(290px, calc(100% - 24px)); max-block-size: calc(100% - 110px); }',
+    '.dv-win11 .dk-wins > .dk-second[data-k="dk-win-info"] { inset-block-start: 124px; max-block-size: calc(100% - 136px); }',
+    '.ph-infowin { padding: 10px 14px 14px; }',
+    '.ph-infowin .ph-info-h .ph-ib { inline-size: 28px; }',
     '.ph-aside { flex: none; inline-size: 272px; overflow-y: auto; padding: 0 14px 16px; border-inline-start: 1px solid color-mix(in srgb, var(--color-on-surface) 10%, transparent); background: var(--color-surface); animation: ph-side-in 0.28s cubic-bezier(0.2, 0.8, 0.3, 1); }',
     '@keyframes ph-side-in { from { opacity: 0; translate: 16px 0; } }',
     '.scene[dir="rtl"] .ph-aside { animation-name: ph-side-in-rtl; }',
@@ -5455,7 +5525,7 @@
     '@container scene (max-width: 52rem) { .ph-search { display: none; } .ph-range { inline-size: 64px; } .ph-aside { inline-size: 236px; } .ph-fit { inset: 14px 50px; } }',
     '@container scene (max-width: 44rem) { .ph-zoom { display: none; } .ph-mem-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ph-mem:nth-child(n+3) { display: none; } .ph-tb[data-mode="grid"] .ph-title strong { display: none; } .ph-src { display: block; } .ph-ib[data-k="tb-side"] { display: none; } }',
     // A narrow preview: the grid alone, a select for the sections, the viewer and the editor full width.
-    '@container scene (max-width: 34rem) { .ph-side.dv-sidebar { display: none; } .ph-src { display: block; max-inline-size: 9.5rem; } .ph-narrow { display: inline-flex; } [data-wide="true"] { display: none !important; } .ph-tb { padding-block: 6px; gap: 6px; } .ph-tb .ph-ib { inline-size: 28px; } .ph-tb[data-mode="grid"] .ph-title, .ph-tb[data-mode="photo"] .ph-title { display: none; } .ph-tb .ph-seg { display: none; } .ph-nseg { display: flex; margin: 10px 10px 0; } .ph-nseg > button, .ph-ntabs > button { flex: 1; justify-content: center; } .ph-ntabs { display: flex; } .ph-tb[data-mode="edit"] .ph-gap:first-of-type { display: none; } .ph-actbar { display: flex; } .ph-viewer { flex-direction: column; } .ph-aside { inline-size: auto; max-block-size: 50%; border-inline-start: 0; border-block-start: 1px solid color-mix(in srgb, var(--color-on-surface) 10%, transparent); animation-name: ph-rise; } .ph-fit { inset: 8px; } .ph-nav { inline-size: 32px; block-size: 32px; margin-block-start: -16px; } .ph-nav.is-prev { inset-inline-start: 4px; } .ph-nav.is-next { inset-inline-end: 4px; } .ph-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } .ph-etools { gap: 10px; padding-block-start: 10px; } .ph-float { inset-block-start: auto; inset-block-end: 8px; inset-inline: 8px; inline-size: auto; max-block-size: 60%; } .ph-sec-h, .ph-phead { padding: 12px 10px 6px; } .ph-mem-row, .ph-years, .ph-months, .ph-people, .ph-places { padding-inline: 10px; } .ph-mem-row { gap: 8px; } .ph-day-h { padding-inline: 10px; } .ph-people { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); } .ph-avatar { inline-size: 64px; block-size: 64px; font-size: 26px; } .ph-sheet { padding: 16px; } .ph-show-bar { gap: 0; } .ph-banner { margin: 8px 10px 0; padding: 6px 8px; gap: 8px; } .ph-banner-g { display: none; } .ph-banner-t { flex-basis: 7rem; } .ph-banner-t span { font-size: 11px; } }'
+    '@container scene (max-width: 34rem) { .dk-wins > .dk-second[data-k="dk-win-info"], .dv-win11 .dk-wins > .dk-second[data-k="dk-win-info"] { inset: 0; inline-size: auto; max-block-size: none; } .ph-side.dv-sidebar { display: none; } .ph-src { display: block; max-inline-size: 9.5rem; } .ph-narrow { display: inline-flex; } [data-wide="true"] { display: none !important; } .ph-tb { padding-block: 6px; gap: 6px; } .ph-tb .ph-ib { inline-size: 28px; } .ph-tb[data-mode="grid"] .ph-title, .ph-tb[data-mode="photo"] .ph-title { display: none; } .ph-tb .ph-seg { display: none; } .ph-nseg { display: flex; margin: 10px 10px 0; } .ph-nseg > button, .ph-ntabs > button { flex: 1; justify-content: center; } .ph-ntabs { display: flex; } .ph-tb[data-mode="edit"] .ph-gap:first-of-type { display: none; } .ph-actbar { display: flex; } .ph-viewer { flex-direction: column; } .ph-aside { inline-size: auto; max-block-size: 50%; border-inline-start: 0; border-block-start: 1px solid color-mix(in srgb, var(--color-on-surface) 10%, transparent); animation-name: ph-rise; } .ph-fit { inset: 8px; } .ph-nav { inline-size: 32px; block-size: 32px; margin-block-start: -16px; } .ph-nav.is-prev { inset-inline-start: 4px; } .ph-nav.is-next { inset-inline-end: 4px; } .ph-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } .ph-etools { gap: 10px; padding-block-start: 10px; } .ph-float { inset-block-start: auto; inset-block-end: 8px; inset-inline: 8px; inline-size: auto; max-block-size: 60%; } .ph-sec-h, .ph-phead { padding: 12px 10px 6px; } .ph-mem-row, .ph-years, .ph-months, .ph-people, .ph-places { padding-inline: 10px; } .ph-mem-row { gap: 8px; } .ph-day-h { padding-inline: 10px; } .ph-people { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); } .ph-avatar { inline-size: 64px; block-size: 64px; font-size: 26px; } .ph-sheet { padding: 16px; } .ph-show-bar { gap: 0; } .ph-banner { margin: 8px 10px 0; padding: 6px 8px; gap: 8px; } .ph-banner-g { display: none; } .ph-banner-t { flex-basis: 7rem; } .ph-banner-t span { font-size: 11px; } }'
   ].join('\n');
 
   H.scenes.photos = { css: CSS, render: render, text: TEXT, start: start, device: 'mac' };

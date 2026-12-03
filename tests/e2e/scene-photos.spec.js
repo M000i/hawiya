@@ -30,14 +30,24 @@ function watchErrors(page) {
   });
   return errors;
 }
+// The identity's desktop app shell (add-ons batch 7): the tests below were written for the Mac (deskshell-mac); the
+// first identity of the page is on Windows, so each test picks its shell.
+async function useShell(page, shell) {
+  const done = await page.evaluate(async (s) => {
+    await window.Hawiya.library.load('desktop-shell');
+    return window.Hawiya.state.change((c) => (c.selections['desktop-shell'] = { template: s }), ['desktop-shell']);
+  }, shell);
+  expect(done).toBe(true);
+}
 // Like a user: the desktop app project type shows its examples, then the key of this one.
-async function open(page, lang, width = 1440, height = 900) {
+async function open(page, lang, width = 1440, height = 900, shell = 'deskshell-mac') {
   await page.setViewportSize({ width, height });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.route('https://fonts.googleapis.com/**', (route) =>
     route.fulfill({ status: 200, contentType: 'text/css', body: '' })
   );
   await page.goto(PAGE);
+  await useShell(page, shell);
   await page.locator(`[data-preview-lang="${lang || 'ar'}"]`).click();
   await page.locator('#project-type').selectOption('desktop-app');
   await page.locator('[data-preview-scene="photos"]').click();
@@ -641,5 +651,201 @@ test('at 375 px every opened state fits, in both languages', async ({ page }) =>
     await page.keyboard.press('Escape');
   }
   expect(seen.filter((s) => s[1] > 0)).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+// Windows and the neutral look (add-ons batch 7, the identity's desktop app shell).
+// The window's menus on Windows: File (0), Edit, Image, View, Window, Help (5); a menu, then one of its items.
+const WIN = { file: 0, edit: 1, image: 2, view: 3, window: 4, help: 5 };
+const winItem = (page, label) =>
+  scene(page)
+    .locator('.wn-menu .dv-menu-item')
+    .filter({ has: page.locator('.dv-menu-label', { hasText: label }) });
+// The window's own keys (minimize, maximize, close) stand at its end: on the left in Arabic, on the right in English.
+const keysAtEnd = (page) =>
+  page.evaluate(() => {
+    const r = document.getElementById('preview').shadowRoot;
+    const w = r.querySelector('.ph-win');
+    const keys = w.querySelector('.wn-controls').getBoundingClientRect();
+    const title = w.querySelector('.wn-title').getBoundingClientRect();
+    return getComputedStyle(w).direction === 'rtl' ? keys.right <= title.left : keys.left >= title.right;
+  });
+const front = (page) => scene(page).locator('[data-dk-front]').first();
+const infoWin = (page) => k(page, 'dk-win-info');
+
+test('Windows: a Windows 11 app, the menus in the window with Ctrl keys, the keys at the end, a status bar', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page, 'ar', 1440, 900, 'deskshell-windows');
+  await expect(scene(page).locator('.dv-win11')).toHaveCount(1);
+  await expect(scene(page).locator('.dv-mac')).toHaveCount(0);
+  await expect(scene(page).locator('.wn-taskbar')).toBeVisible();
+  // The menus inside the window: File first, Help last; the window's keys at its end.
+  const names = await scene(page).locator('.wn-menubar-key').allTextContents();
+  expect(names).toEqual(['file', 'edit', 'image', 'view', 'window', 'help'].map((m) => AR.menus[m][0]));
+  expect(await keysAtEnd(page)).toBe(true);
+  // The toolbar is the command bar under the menus, its keys with their names (the Windows preset shows labels).
+  await expect(scene(page).locator('.ph-tb.dk-cmdbar, .dk-cmdbar .ph-tb').first()).toBeVisible();
+  await expect(k(page, 'tb-info').locator('.dk-tool-label')).toHaveText(AR.tools.info);
+  // Ctrl keys in the menus.
+  await k(page, 'dv-menu-' + WIN.file).click();
+  await expect(winItem(page, AR.menus.file[2]).locator('kbd')).toHaveText('Ctrl+Shift+I');
+  await page.keyboard.press('Escape');
+  await k(page, 'dv-menu-' + WIN.image).click();
+  await expect(winItem(page, AR.menus.image[6]).locator('kbd')).toHaveText('Ctrl+I');
+  await page.keyboard.press('Escape');
+  // A status bar: the number of photos, then the picked ones.
+  const status = scene(page).locator('.dk-status');
+  await expect(status).toContainText(count(AR.photos, 40));
+  await k(page, 't-1').click();
+  await expect(status).toContainText(count(AR.picked, 1));
+  // Ctrl+A picks all (the shortcuts are Ctrl on Windows).
+  await page.keyboard.press('Control+a');
+  await expect(status).toContainText(count(AR.picked, 40));
+  await page.keyboard.press('Escape');
+  // Help › About Photos is the kit's about window.
+  await k(page, 'dv-menu-' + WIN.help).click();
+  await winItem(page, AR.menus.help[3]).click();
+  await expect(k(page, 'dk-win-about')).toBeVisible();
+  await k(page, 'dk-about-ok').click();
+  await expect(k(page, 'dk-win-about')).toHaveCount(0);
+  // An import ends with a notification over the taskbar, not a toast in the window.
+  await k(page, 'dv-menu-' + WIN.file).click();
+  await winItem(page, AR.menus.file[2]).click();
+  await k(page, 'imp-go').click();
+  await expect(scene(page).locator('.wn-toasts .dk-note')).toBeVisible({ timeout: 8000 });
+  await expect(toast(page)).toHaveCount(0);
+  // English: the keys at the end are on the right, the menus in English.
+  await page.locator('[data-preview-lang="en"]').click();
+  expect(await keysAtEnd(page)).toBe(true);
+  await expect(k(page, 'dv-menu-' + WIN.file)).toHaveText(EN.menus.file[0]);
+  expect(errors).toEqual([]);
+});
+
+test('Windows: Info is a second window that follows the photo, in front or behind the main window, Esc closes it', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page, 'ar', 1440, 900, 'deskshell-windows');
+  await k(page, 't-3').dblclick();
+  await expect(scene(page).locator('.ph-viewer')).toBeVisible();
+  // Info opens the second window (no panel inside the viewer), in front.
+  await k(page, 'tb-info').click();
+  await expect(infoWin(page)).toBeVisible();
+  await expect(scene(page).locator('.ph-aside')).toHaveCount(0);
+  await expect(k(page, 'tb-info')).toHaveAttribute('aria-pressed', 'true');
+  await expect(front(page)).toHaveAttribute('data-dk-front', 'other');
+  const first = await infoWin(page).locator('.ph-info').textContent();
+  // It follows the photo of the viewer.
+  await k(page, 'v-next').click();
+  await expect(infoWin(page).locator('.ph-info')).not.toHaveText(first);
+  // A click in the main window brings it to the front; Ctrl+` brings the info window back.
+  await k(page, 'stage').click();
+  await expect(front(page)).toHaveAttribute('data-dk-front', 'main');
+  await page.keyboard.press('Control+`');
+  await expect(front(page)).toHaveAttribute('data-dk-front', 'other');
+  // Esc in the info window closes it, not the viewer.
+  await infoWin(page).locator('.ph-info').click();
+  await page.keyboard.press('Escape');
+  await expect(infoWin(page)).toHaveCount(0);
+  await expect(scene(page).locator('.ph-viewer')).toBeVisible();
+  await expect(k(page, 'tb-info')).toHaveAttribute('aria-pressed', 'false');
+  // Ctrl+I opens it again; Window › Info Window is checked, and closes it.
+  await page.keyboard.press('Control+i');
+  await expect(infoWin(page)).toBeVisible();
+  await k(page, 'dv-menu-' + WIN.window).click();
+  await expect(winItem(page, AR.menus.window[4])).toHaveAttribute('aria-checked', 'true');
+  await winItem(page, AR.menus.window[4]).click();
+  await expect(infoWin(page)).toBeVisible();
+  await k(page, 'tb-info').click();
+  await expect(infoWin(page)).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('Mac: Info stays in the window; Window › Info Window opens it as a second window as well', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page, 'ar');
+  await k(page, 't-3').dblclick();
+  await k(page, 'tb-info').click();
+  await expect(scene(page).locator('.ph-aside')).toBeVisible();
+  await expect(infoWin(page)).toHaveCount(0);
+  await menu(page, 'window', AR.menus.window[4]);
+  await expect(infoWin(page)).toBeVisible();
+  await expect(scene(page).locator('.ph-aside')).toHaveCount(0);
+  await page.keyboard.press('Meta+`');
+  await expect(front(page)).toHaveAttribute('data-dk-front', 'main');
+  await page.keyboard.press('Meta+`');
+  await expect(front(page)).toHaveAttribute('data-dk-front', 'other');
+  await infoWin(page).locator('.ph-info').click();
+  await page.keyboard.press('Escape');
+  await expect(infoWin(page)).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('neutral and compact: the identity window in the Mac frame, the shell parts followed (labels, status bar, sidebar)', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page, 'ar', 1440, 900, 'deskshell-neutral');
+  // The Mac's menu bar and dock; the window is the identity's own, its keys at the end; labels; no status bar.
+  await expect(scene(page).locator('.dv-mac')).toHaveCount(1);
+  await expect(scene(page).locator('.ph-win')).toHaveAttribute('data-look', 'neutral');
+  expect(await keysAtEnd(page)).toBe(true);
+  await expect(k(page, 'dv-menu-' + MENUS.file)).toHaveText(AR.menus.file[0]);
+  await expect(k(page, 'tb-info').locator('.dk-tool-label')).toHaveText(AR.tools.info);
+  await expect(scene(page).locator('.dk-status')).toHaveCount(0);
+  // Info is the second window here too.
+  await k(page, 't-1').click();
+  await k(page, 'tb-info').click();
+  await expect(infoWin(page)).toBeVisible();
+  await page.keyboard.press('Meta+i');
+  await expect(infoWin(page)).toHaveCount(0);
+  // Compact (a Mac): the Mac window, the sidebar rows tighter than the comfortable 28px.
+  await useShell(page, 'deskshell-compact');
+  await expect(scene(page).locator('.ph-win')).toHaveAttribute('data-density', 'compact');
+  expect((await k(page, 'side-library').boundingBox()).height).toBeLessThan(28);
+  // A shell without a sidebar: the side column is hidden until View › Sidebar shows it.
+  const none = await page.evaluate(async () =>
+    window.Hawiya.state.change(
+      (c) => (c.selections['desktop-shell'] = { template: 'deskshell-mac', overrides: { sidebar: 'none' } }),
+      ['desktop-shell']
+    )
+  );
+  expect(none).toBe(true);
+  await expect(scene(page).locator('.ph-side')).toBeHidden();
+  await menu(page, 'view', AR.menus.view[3]);
+  await expect(scene(page).locator('.ph-side')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('on a phone (375) the Windows and neutral looks fit, with the info window, in both languages', async ({
+  page
+}) => {
+  test.setTimeout(90000);
+  const errors = watchErrors(page);
+  for (const shell of ['deskshell-windows', 'deskshell-neutral']) {
+    await open(page, 'ar', 375, 800, shell);
+    for (const lang of ['ar', 'en']) {
+      await page.locator(`[data-preview-lang="${lang}"]`).click();
+      await page.evaluate(() => window.Hawiya.preview.reset('photos'));
+      const seen = [['grid', await sideways(page)]];
+      await expect(scene(page).locator('.wn-taskbar')).toBeHidden();
+      await k(page, 't-1').click();
+      await expect(scene(page).locator('.ph-viewer')).toBeVisible();
+      seen.push(['viewer', await sideways(page)]);
+      await k(page, 'tb-info').click();
+      await expect(infoWin(page)).toBeVisible();
+      seen.push(['info', await sideways(page)]);
+      await infoWin(page).locator('.ph-info').click();
+      await page.keyboard.press('Escape');
+      await expect(infoWin(page)).toHaveCount(0);
+      await k(page, 'tb-edit').click();
+      seen.push(['edit', await sideways(page)]);
+      await k(page, 'e-cancel').click();
+      const bad = seen.filter(([, n]) => n > 1);
+      expect([shell, lang, bad]).toEqual([shell, lang, []]);
+    }
+  }
   expect(errors).toEqual([]);
 });
