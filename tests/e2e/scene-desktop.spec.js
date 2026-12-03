@@ -42,14 +42,24 @@ function watchErrors(page) {
   });
   return errors;
 }
+// The identity's desktop app shell (add-ons batch 7): the tests below were written for the Mac (deskshell-mac); the
+// first identity of the page is on Windows, so each test picks its shell.
+async function useShell(page, shell) {
+  const done = await page.evaluate(async (s) => {
+    await window.Hawiya.library.load('desktop-shell');
+    return window.Hawiya.state.change((c) => (c.selections['desktop-shell'] = { template: s }), ['desktop-shell']);
+  }, shell);
+  expect(done).toBe(true);
+}
 // Opened like a user: the project type first, then its example.
-async function open(page, width = 1440, height = 900) {
+async function open(page, width = 1440, height = 900, shell = 'deskshell-mac') {
   await page.setViewportSize({ width, height });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.route('https://fonts.googleapis.com/**', (route) =>
     route.fulfill({ status: 200, contentType: 'text/css', body: '' })
   );
   await page.goto(PAGE);
+  await useShell(page, shell);
   await page.locator('#project-type').selectOption('desktop-app');
   await page.locator('[data-preview-scene="desktop"]').click();
   await page.locator('[data-preview-lang="ar"]').click();
@@ -682,6 +692,160 @@ test('on a phone (375) every opened state fits, the folders open from the toolba
     await look('closed');
     const bad = seen.filter(([, m]) => m.outside > 0 || m.sideways > 1);
     expect([lang, bad]).toEqual([lang, []]);
+  }
+  expect(errors).toEqual([]);
+});
+
+/* ---------- the identity's desktop app shell (add-ons batch 7, part B2): Windows, neutral, compact ---------- */
+
+const DESK = load('desktop-kit.js').deskKit.text;
+// Where the window keys sit against the title: at the end of the title bar (the left in Arabic, as Windows mirrors).
+const keysAtEnd = (page) =>
+  page.evaluate(() => {
+    const r = document.getElementById('preview').shadowRoot;
+    const w = r.querySelector('.nt-win');
+    const keys = w.querySelector('.wn-controls').getBoundingClientRect();
+    const title = w.querySelector('.wn-title').getBoundingClientRect();
+    return getComputedStyle(w).direction === 'rtl' ? keys.right <= title.left : keys.left >= title.right;
+  });
+
+test('Windows: a Windows 11 app, the menus in the window with Ctrl keys, the keys at the end, the update window', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page, 1440, 900, 'deskshell-windows');
+  await expect(scene(page, '.dv-win11')).toHaveCount(1);
+  await expect(scene(page, '.dv-mac')).toHaveCount(0);
+  await expect(scene(page, '.wn-taskbar')).toBeVisible();
+  // The menus inside the window: File first (dv-menu-0), then the app's; Help last.
+  const names = await scene(page, '.nt-win .wn-menubar-key').allTextContents();
+  expect(names).toEqual(['file', 'edit', 'format', 'view', 'window', 'help'].map((m) => AR.menus[m]));
+  expect(await keysAtEnd(page)).toBe(true);
+  // The toolbar is the command bar under the menus, with the keys' names (the Windows preset shows labels).
+  await expect(scene(page, '.nt-bar.dk-cmdbar')).toBeVisible();
+  await expect(scene(page, '.nt-bar [data-k="compose"] .dk-tool-label')).toHaveText(AR.tools.compose);
+  // File: Ctrl shortcuts, then Settings (Ctrl+,) and Exit (Alt+F4) as on Windows.
+  await k(page, 'dv-menu-0').click();
+  await expect(scene(page, '.wn-menu')).toBeVisible();
+  await expect(k(page, 'dv-item-0-0').locator('kbd')).toHaveText('Ctrl+N');
+  await expect(k(page, 'dv-item-0-1').locator('kbd')).toHaveText('Ctrl+Shift+N');
+  await expect(scene(page, '.wn-menu kbd').filter({ hasText: 'Alt+F4' })).toHaveCount(1);
+  await scene(page, '.wn-menu .dv-menu-item').filter({ hasText: DESK.ar.settings }).click();
+  await expect(scene(page, '.nt-panel')).toBeVisible();
+  // Its close key is a Windows close key at the end of its bar.
+  await expect(scene(page, '.nt-panel .wn-ctl--close')).toHaveAttribute('data-k', 'panel-close');
+  await k(page, 'panel-close').click();
+  await expect(scene(page, '.nt-panel')).toHaveCount(0);
+  // Ctrl+N makes a note (the shortcuts are Ctrl on Windows).
+  const before = (await titles(page)).length;
+  await k(page, 'search').click();
+  await page.keyboard.press('Control+n');
+  await expect(k(page, 'title')).toBeFocused();
+  await k(page, 'folder-all').click();
+  expect((await titles(page)).length).toBe(before + 1);
+  // Arrows move between the window's menus.
+  await k(page, 'dv-menu-0').click();
+  await page.keyboard.press('ArrowLeft');
+  await expect(k(page, 'dv-menu-1')).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Escape');
+  // Help › Check for updates: available → the download's progress → restart → the app says it was updated.
+  await k(page, 'dv-menu-5').click();
+  await scene(page, '.wn-menu .dv-menu-item').filter({ hasText: DESK.ar.check }).click();
+  await expect(k(page, 'dk-win-update')).toBeVisible();
+  await expect(k(page, 'dk-win-update')).toContainText(AR.update[0]);
+  await k(page, 'dk-upd-get').click();
+  await expect(scene(page, '[data-k="dk-win-update"] [role="progressbar"]')).toBeVisible();
+  await expect(k(page, 'dk-upd-restart')).toBeVisible({ timeout: 5000 });
+  await k(page, 'dk-upd-restart').click();
+  await expect(k(page, 'dk-win-update')).toHaveCount(0);
+  await expect(scene(page, '.wn-toasts .dk-note')).toContainText('1.1');
+  // Help › About is the kit's about window on Windows, with the new version.
+  await k(page, 'dv-menu-5').click();
+  await scene(page, '.wn-menu .dv-menu-item').filter({ hasText: AR.items.about }).click();
+  await expect(k(page, 'dk-win-about')).toContainText('1.1');
+  await k(page, 'dk-about-ok').click();
+  await expect(k(page, 'dk-win-about')).toHaveCount(0);
+  // English: the keys at the end are on the right.
+  await page.locator('[data-preview-lang="en"]').click();
+  expect(await keysAtEnd(page)).toBe(true);
+  // A note's delete: the notification is a toast over the taskbar, at the bottom.
+  await k(page, 'note-3').click({ button: 'right' });
+  await k(page, 'cm-4').click();
+  const toast = await scene(page, '.nt-toast').boundingBox();
+  const bar = await scene(page, '.wn-taskbar').boundingBox();
+  expect(toast.y + toast.height).toBeLessThanOrEqual(bar.y);
+  expect(toast.y).toBeGreaterThan(bar.y - 200);
+  expect(errors).toEqual([]);
+});
+
+test('neutral and compact: the identity window in the Mac frame, the shell parts followed (tabs, status bar, sidebar)', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page, 1440, 900, 'deskshell-neutral');
+  // The Mac's menu bar and dock; the window is the identity's own, its keys at the end.
+  await expect(scene(page, '.dv-mac')).toHaveCount(1);
+  await expect(scene(page, '.nt-win')).toHaveAttribute('data-look', 'neutral');
+  expect(await keysAtEnd(page)).toBe(true);
+  await expect(k(page, `dv-menu-${FILE}`)).toHaveText(AR.menus.file);
+  // Titled: the toolbar is a band under the title bar; labels; tabs off: one note at a time, no strip; status off.
+  await expect(scene(page, '.nt-bar.dk-cmdbar')).toBeVisible();
+  await expect(scene(page, '.nt-tab')).toHaveCount(0);
+  await expect(scene(page, '.nt-tabs')).toBeHidden();
+  await expect(scene(page, '.nt-status')).toHaveCount(0);
+  await expect(k(page, 'title')).toHaveValue(AR.notes[0][0]);
+  await k(page, 'note-2').click();
+  await expect(k(page, 'title')).toHaveValue(AR.notes[1][0]);
+  // The settings window: the close key at the end of its bar.
+  await page.keyboard.press('Meta+,');
+  await expect(scene(page, '.nt-panel .wn-ctl--close')).toBeVisible();
+  await k(page, 'panel-close').click();
+  await expect(scene(page, '.nt-panel')).toHaveCount(0);
+  // Compact (a Mac): the Mac window, rows tighter than the comfortable 28px.
+  await useShell(page, 'deskshell-compact');
+  await expect(scene(page, '.nt-win .dv-lights')).toBeVisible();
+  await expect(scene(page, '.nt-win')).toHaveAttribute('data-density', 'compact');
+  expect((await k(page, 'folder-all').boundingBox()).height).toBeLessThan(28);
+  // A shell without a sidebar: the side column is hidden until View › Sidebar shows it.
+  const none = await page.evaluate(async () => {
+    const H = window.Hawiya;
+    return H.state.change(
+      (c) => (c.selections['desktop-shell'] = { template: 'deskshell-mac', overrides: { sidebar: 'none' } }),
+      ['desktop-shell']
+    );
+  });
+  expect(none).toBe(true);
+  await expect(scene(page, '.nt-win .dv-sidebar')).toBeHidden();
+  await expect(k(page, 'side')).toHaveAttribute('aria-pressed', 'false');
+  await k(page, 'side').click();
+  await expect(scene(page, '.nt-win .dv-sidebar')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('on a phone (375) the Windows and neutral looks fit, without the taskbar and the window menus', async ({
+  page
+}) => {
+  test.setTimeout(90000);
+  const errors = watchErrors(page);
+  for (const shell of ['deskshell-windows', 'deskshell-neutral']) {
+    await open(page, 375, 800, shell);
+    for (const lang of ['ar', 'en']) {
+      await page.locator(`[data-preview-lang="${lang}"]`).click();
+      await page.evaluate(() => window.Hawiya.preview.reset('desktop'));
+      const seen = [['start', await fits(page)]];
+      await expect(scene(page, '.wn-taskbar')).toBeHidden();
+      await expect(scene(page, '.wn-menubar')).toBeHidden();
+      await k(page, 'drawer').click();
+      seen.push(['drawer', await fits(page)]);
+      await page.keyboard.press('Escape');
+      await k(page, 'note-3').click();
+      seen.push(['note', await fits(page)]);
+      await page.keyboard.press('Control+,');
+      seen.push(['prefs', await fits(page)]);
+      await k(page, 'panel-close').click();
+      const bad = seen.filter(([, m]) => m.outside > 0 || m.sideways > 1);
+      expect([shell, lang, bad]).toEqual([shell, lang, []]);
+    }
   }
   expect(errors).toEqual([]);
 });

@@ -41,6 +41,8 @@
   var TEXT = {
     ar: {
       app: 'ملاحظات',
+      // What is new in the update (Help › Check for updates…: the desktop kit's update window).
+      update: ['البحث في نص الملاحظات المقفلة', 'تصدير أسرع بصيغة PDF', 'إصلاحات في المزامنة'],
       menus: { file: 'ملف', edit: 'تحرير', format: 'تنسيق', view: 'عرض', window: 'نافذة', help: 'مساعدة' },
       items: {
         newNote: 'ملاحظة جديدة',
@@ -255,6 +257,8 @@
     },
     en: {
       app: 'Notes',
+      // What is new in the update (Help › Check for updates…: the desktop kit's update window).
+      update: ['Search inside locked notes', 'Faster PDF export', 'Sync fixes'],
       menus: { file: 'File', edit: 'Edit', format: 'Format', view: 'View', window: 'Window', help: 'Help' },
       items: {
         newNote: 'New Note',
@@ -517,9 +521,6 @@
   };
   var MIRROR = { recover: true };
 
-  // The menu bar holds the system's menu and the app's (the kit's) before this app's menus: File is the third.
-  var FIRST = 2;
-  var HELP = FIRST + 5;
   var DEFAULTS = { theme: 2, size: 14 };
 
   var CSS = [
@@ -564,7 +565,7 @@
 
     // The sidebar (in the kit's slot).
     '.nt-side { display: flex; flex-direction: column; gap: 1px; padding: 10px 8px; font-size: 13px; }',
-    '.nt-win[data-side="false"] .dv-sidebar { display: none; }',
+    '.nt-win[data-nt-side="false"] .dv-sidebar { display: none; }',
     '.nt-side > .hw-btn { inline-size: 100%; margin-block-end: 6px; }',
     '.nt-head { margin-block: 10px 3px; margin-inline: 8px; font-size: 11px; font-weight: 700; color: var(--color-muted-text); }',
     '.nt-row { display: flex; align-items: center; gap: 7px; inline-size: 100%; min-block-size: 28px; padding: 3px 8px; border: 0; border-radius: 7px; background: none; text-align: start; cursor: default; transition: background-color 0.12s ease-out; }',
@@ -652,8 +653,10 @@
     '.nt-tab:hover .nt-tab-x, .nt-tab[data-on="true"] .nt-tab-x, .nt-tab-x:focus-visible { opacity: 1; }',
     '.nt-tab-x .dv-glyph { inline-size: 11px; block-size: 11px; }',
     '.nt-back { display: none; align-self: center; margin-inline: 4px; }',
+    '.nt-tabs[data-solo="true"] { display: none; }',
     '.nt-back .dv-glyph { inline-size: 16px; block-size: 16px; }',
     '.nt-main[data-layout="gallery"][data-view="editor"] .nt-back { display: inline-grid; }',
+    '.nt-main[data-layout="gallery"][data-view="editor"] .nt-tabs[data-solo="true"] { display: flex; }',
     '.nt-fmt { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 3px 10px; border-block-end: 1px solid color-mix(in srgb, var(--color-on-surface) 8%, transparent); }',
     '.nt-fmt > .nt-tool { inline-size: 28px; block-size: 26px; font-family: var(--font-heading); font-size: 14px; font-weight: 700; }',
     '.nt-fmt > .nt-tool[data-f="i"] { font-style: italic; }',
@@ -787,11 +790,27 @@
     '.nt-appicon { inline-size: 34px; block-size: 34px; border-radius: 9px; }',
     '.nt-appicon .dv-glyph { inline-size: 20px; block-size: 20px; }',
 
+    // The desktop app shell (part B2). Windows and the neutral look: the settings window's close key at the end of its
+    // bar, Windows corners; on Windows the notification is a toast over the taskbar at the bottom end.
+    '.nt-panelbar > .dk-controls { position: absolute; inset-block-start: 0; inset-inline-end: 0; }',
+    '.nt-panelbar > .dk-controls .wn-ctl { min-block-size: 34px; }',
+    '.dv-win11 .nt-panel { border-radius: 8px; }',
+    '.dv-win11 .nt-panelbar > strong { justify-self: start; padding-inline: 2px 56px; }',
+    '.nt-panel:has(.dk-controls) .wn-ctl--close { border-start-end-radius: inherit; }',
+    '.dv-win11 .nt-toast { inset-block-start: auto; inset-block-end: 60px; border-radius: 8px; }',
+    '.dv-win11[data-win="full"] .nt-toast { inset-block-end: 58px; }',
+    // Compact: tighter rows in the sidebar and the notes list.
+    '.dk-win[data-density="compact"] .nt-row { min-block-size: 24px; padding-block: 1px; }',
+    '.dk-win[data-density="compact"] .nt-note { padding-block: 4px; }',
+    '.dk-win[data-density="compact"] .nt-group { margin-block: 6px 2px; }',
+    '.dk-win[data-density="compact"] .nt-tabs { min-block-size: 25px; }',
+
     // Narrower: the notes list and the open note take turns (a back key returns to the list).
     '@container scene (max-width: 52rem) {',
     '  .nt-main[data-layout="list"][data-list="true"] { grid-template-columns: minmax(0, 1fr); }',
     '  .nt-main[data-layout="list"][data-list="true"][data-view="list"] > .nt-editor, .nt-main[data-layout="list"][data-list="true"][data-view="editor"] > .nt-list { display: none; }',
     '  .nt-main[data-layout="list"][data-list="true"][data-view="editor"] .nt-back { display: inline-grid; }',
+    '  .nt-main[data-layout="list"][data-list="true"][data-view="editor"] .nt-tabs[data-solo="true"] { display: flex; }',
     '  .nt-search { flex-basis: 9rem; }',
     '}',
     // A phone: the kit hides the sidebar and the menus; the folders open over the window from the toolbar.
@@ -813,6 +832,7 @@
     '  .nt-hint { grid-column: 1; margin-block-start: -2px; }',
     '  .nt-sheet { inline-size: calc(100% - 16px); padding: 14px; }',
     '  .nt-toast { inset-inline: 8px; inline-size: auto; }',
+    '  .dv-win11 .nt-toast { inset-block-end: 8px; }',
     '  .nt-gallery { padding-inline: 10px; }',
     '}'
   ].join('\n');
@@ -887,6 +907,19 @@
     var el = ctx.el;
     var rtl = ctx.lang === 'ar';
     var I = T.items;
+    // The identity's desktop app shell (ctx.desk, add-ons batch 7, part B2): a Mac (today's look), Windows or the
+    // neutral look. The menu bar holds the system's menu and the app's before this app's menus on a Mac (File is the
+    // third, dv-menu-2); on Windows the window's own menu bar starts with File (dv-menu-0).
+    var DK = ctx.desk;
+    var PT = DK.parts;
+    var onWin = DK.platform === 'windows';
+    var FIRST = DK.menuBase;
+    var HELP = FIRST + 5;
+    // The sidebar as the shell says (none: hidden until View › Sidebar shows it), then as the user leaves it.
+    if (S.sideShell !== PT.sidebar) {
+      S.sideShell = PT.sidebar;
+      S.side = PT.sidebar !== 'none';
+    }
     made = {};
     pending = false;
     var prev = (memo && memo.get(S)) || {};
@@ -1619,7 +1652,7 @@
           {
             label: I.prevTab,
             keys: '⇧⌘[',
-            disabled: S.tabs.length < 2,
+            disabled: S.tabs.length < 2 || PT.tabs === 'off',
             run: function () {
               stepTab(-1, mk(4));
             }
@@ -1627,7 +1660,7 @@
           {
             label: I.nextTab,
             keys: '⇧⌘]',
-            disabled: S.tabs.length < 2,
+            disabled: S.tabs.length < 2 || PT.tabs === 'off',
             run: function () {
               stepTab(1, mk(4));
             }
@@ -1666,7 +1699,7 @@
           {
             label: I.about,
             run: function () {
-              ctx.set({ dvAbout: true });
+              DK.about();
             }
           }
         ]
@@ -1996,7 +2029,9 @@
     });
     back.classList.add('nt-back');
     tabs.appendChild(back);
-    S.tabs.forEach(function (id) {
+    // Tabs off (the shell): one note at a time, no strip (the narrow back key stays).
+    if (PT.tabs === 'off') tabs.setAttribute('data-solo', 'true');
+    (PT.tabs === 'off' ? [] : S.tabs).forEach(function (id) {
       var n = note(id);
       if (!n) return;
       var tab = el('div', 'nt-tab');
@@ -2172,7 +2207,8 @@
       facts.appendChild(el('span', null, T.status.langs[sl2]));
       facts.appendChild(el('span', 'nt-zoom', ctx.num(S.zoom, { style: 'percent' })));
       status.appendChild(facts);
-      editor.appendChild(status);
+      // The status bar follows the shell (off: none).
+      if (PT.statusbar !== 'off') editor.appendChild(status);
     }
     main.appendChild(editor);
 
@@ -2249,9 +2285,10 @@
 
     /* ------------------------------------------------------------ the window */
 
-    var winNode = ctx.macWindow({ title: T.app, toolbar: bar, sidebar: side, body: main });
+    DK.labels(bar, '.nt-bar > .nt-tool');
+    var winNode = DK.window({ title: T.app, glyph: 'notes', bar: bar, sidebar: side, body: main });
     winNode.classList.add('nt-win', 'nt-themed');
-    winNode.setAttribute('data-side', String(S.side));
+    winNode.setAttribute('data-nt-side', String(S.side));
     winNode.setAttribute('data-drawer', String(S.drawer));
     var force = o.theme === 1 && ctx.mode !== 'dark' ? 'dark' : o.theme === 0 && ctx.mode === 'dark' ? 'light' : '';
     if (force) winNode.setAttribute('data-force', force);
@@ -2522,14 +2559,18 @@
 
     /* ------------------------------------------------------------ the desktop */
 
-    var desk = ctx.mac({
+    var desk = DK.frame({
       app: T.app,
       glyph: 'notes',
+      version: '1.0',
       menus: menus,
-      // The app's menu: «Settings…» opens the settings window.
+      // The app's menu (on Windows File): «Settings…» opens the settings window.
       settings: function () {
-        openPanel('prefs', null, 'dv-menu-1');
+        openPanel('prefs', null, onWin ? mk(0) : 'dv-menu-1');
       },
+      // Help is the scene's own; the kit adds «Check for updates…» to it (the update window).
+      help: 5,
+      update: { version: '1.1', notes: T.update },
       window: winNode,
       dock: [
         'files',
@@ -2550,8 +2591,8 @@
     // The second window: settings or the keyboard shortcuts.
     if (S.panel) area.appendChild(panelWindow());
 
-    // The notification.
-    if (S.toast) {
+    // The notification (none when the shell shows none; on Windows a toast over the taskbar).
+    if (S.toast && PT.notify !== 'none') {
       var tn = el('div', 'nt-toast');
       tn.setAttribute('role', 'status');
       if (entering('toast-' + S.toast.t, true)) tn.setAttribute('data-enter', 'true');
@@ -2623,7 +2664,12 @@
       'pointerenter',
       function (e) {
         var still = pointer && Math.abs(e.clientX - pointer[0]) + Math.abs(e.clientY - pointer[1]) < 2;
-        if (still && e.target.classList && e.target.classList.contains('dv-menubar-key')) e.stopPropagation();
+        if (
+          still &&
+          e.target.classList &&
+          (e.target.classList.contains('dv-menubar-key') || e.target.classList.contains('wn-menubar-key'))
+        )
+          e.stopPropagation();
       },
       true
     );
@@ -2645,7 +2691,7 @@
       var t = e.target;
       if (e.defaultPrevented) {
         // The kit closed its menu or the about box: the focus goes back to the menu's name in the new drawing.
-        if (e.key === 'Escape' && t.closest && t.closest('.dv-menubar, .dv-about')) {
+        if (e.key === 'Escape' && t.closest && t.closest('.dv-menubar, .wn-menubar, .dv-about')) {
           var was = /^dv-(?:item|menu)-(\d+)/.exec(t.getAttribute('data-k') || '');
           focusK(t.closest('.dv-about') ? 'dv-menu-1' : 'dv-menu-' + (was ? was[1] : HELP));
         }
@@ -2662,8 +2708,13 @@
         return;
       }
       // In the menu bar's menus: to the next menu in the reading direction.
-      if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && S.dvMenu >= 0 && !inField && t.closest('.dv-menubar')) {
-        var keys = Array.prototype.filter.call(desk.querySelectorAll('.dv-menubar-key'), function (b) {
+      if (
+        (e.key === 'ArrowLeft' || e.key === 'ArrowRight') &&
+        S.dvMenu >= 0 &&
+        !inField &&
+        t.closest('.dv-menubar, .wn-menubar')
+      ) {
+        var keys = Array.prototype.filter.call(desk.querySelectorAll('.dv-menubar-key, .wn-menubar-key'), function (b) {
           return b.getClientRects().length;
         });
         var at = keys.indexOf(desk.querySelector('[data-k="dv-menu-' + S.dvMenu + '"]'));
@@ -2672,7 +2723,10 @@
         var to = Number(keys[(at + step + keys.length) % keys.length].getAttribute('data-k').slice(8));
         e.preventDefault();
         ctx.set({ dvMenu: to });
-        var first = to !== HELP && deskNode && deskNode.querySelector('.dv-menubar .dv-menu button:not(:disabled)');
+        var first =
+          to !== HELP &&
+          deskNode &&
+          deskNode.querySelector(':is(.dv-menubar, .wn-menubar) .dv-menu button:not(:disabled)');
         if (first) first.focus();
         return;
       }
@@ -2808,28 +2862,14 @@
         }
       });
       var head = el('header', 'nt-panelbar');
-      var lights = el('div', 'dv-lights');
-      [
-        ['close', 'close'],
-        ['min', 'minus'],
-        ['zoom', 'expand']
-      ].forEach(function (d) {
-        var b = key('button', 'dv-light dv-light--' + d[0], null, d[0] === 'close' ? 'panel-close' : null);
-        if (d[0] === 'close') {
-          b.setAttribute('aria-label', T.closePanel);
-          b.addEventListener('click', closePanel);
-        } else {
-          b.disabled = true;
-          b.setAttribute('aria-hidden', 'true');
-          b.tabIndex = -1;
-        }
-        b.appendChild(glyph(d[1]));
-        lights.appendChild(b);
-      });
-      head.appendChild(lights);
+      // The window keys: the Mac's three lights at the start, or the close key at the end on Windows.
+      var lights = DK.controls({ k: 'panel-close', label: T.closePanel, onClose: closePanel });
+      made['panel-close'] = lights.querySelector('[data-k="panel-close"]');
+      if (DK.platform === 'macos') head.appendChild(lights);
       var name = el('strong', null, isPrefs ? P.tabs[S.paneTab] : T.keysTitle);
       name.id = 'nt-panel-title';
       head.appendChild(name);
+      if (DK.platform !== 'macos') head.appendChild(lights);
       var bodyBox = el('div', 'nt-pbody');
       bodyBox.setAttribute('data-scroll', 'panel');
       if (isPrefs) {
@@ -3049,7 +3089,7 @@
         ul.appendChild(li);
       };
       ul.appendChild(el('li', 'nt-keyhead', T.app));
-      add(I.settings.replace('…', ''), '⌘,');
+      add(I.settings.replace('…', ''), DK.keyText('⌘,'));
       menus.forEach(function (m) {
         var withKeys = m.items.filter(function (it) {
           return it !== '-' && it.keys;
@@ -3057,7 +3097,7 @@
         if (!withKeys.length) return;
         ul.appendChild(el('li', 'nt-keyhead', m.label));
         withKeys.forEach(function (it) {
-          add(it.label, it.keys);
+          add(it.label, DK.keyText(it.keys));
         });
       });
       box.appendChild(ul);
