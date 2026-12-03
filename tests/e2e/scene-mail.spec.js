@@ -692,3 +692,180 @@ test("the locale: the dates on the messages follow the identity's calendar, amou
   );
   expect(errors).toEqual([]);
 });
+
+// Add-ons batch 7, part A2: the example keeps its own frame and follows the identity's web app shell (ctx.shell) for
+// the side column, the top bar, density, the palette, the shortcuts, undo and offline; the receipt is the identity's
+// data table (ctx.table).
+async function choose(page, element, template, overrides) {
+  const ok = await page.evaluate(
+    async ([e, t, o]) => {
+      await window.Hawiya.library.load(e);
+      return window.Hawiya.state.change(
+        (c) => {
+          c.selections[e] = o ? { template: t, overrides: o } : { template: t };
+        },
+        [e]
+      );
+    },
+    [element, template, overrides || null]
+  );
+  expect(ok).toBe(true);
+}
+const app = (page) => scene(page, '.ml-app');
+
+test('the calm office shell: Ctrl+K opens the palette (a folder, or a search), «?» lists its key, the side column folds', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await expect(app(page)).toHaveAttribute('data-sidebar', 'collapsible');
+  await k(page, 'open-1').focus();
+  await page.keyboard.press('Control+k');
+  await expect(k(page, 'wa-pal-q')).toBeFocused();
+  await page.keyboard.type(AR.folders.sent);
+  await scene(page, '[data-command="go-sent"]').click();
+  await expect(k(page, 'f-sent')).toHaveAttribute('aria-current', 'page');
+  await k(page, 'f-inbox').click();
+  await page.keyboard.press('Control+k');
+  await page.keyboard.type('الإطلاق');
+  await expect(scene(page, '.wa-option').first()).toContainText(AR.ui.searchMailFor.replace('{q}', 'الإطلاق'));
+  await page.keyboard.press('Enter');
+  await expect(k(page, 'search')).toHaveValue('الإطلاق');
+  await expect(rows(page).first()).toContainText('الإطلاق');
+  await k(page, 'search-clear').click();
+  // «?»: the example's own list, the palette's key first.
+  await k(page, 'open-1').focus();
+  await page.keyboard.press('?');
+  await expect(scene(page, '.ml-keys li').first()).toContainText('K');
+  await expect(scene(page, '[data-k="wa-keys"]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await k(page, 'fold').click();
+  await expect(app(page)).toHaveAttribute('data-folded', 'true');
+  expect(errors).toEqual([]);
+});
+
+test('compact for pros: a rail without a fold key, compact rows, and a reply written offline waits', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await choose(page, 'web-shell', 'webshell-pro');
+  await expect(app(page)).toHaveAttribute('data-sidebar', 'rail');
+  await expect(app(page)).toHaveAttribute('data-folded', 'true');
+  await expect(k(page, 'fold')).toBeHidden();
+  await expect(scene(page, '[data-dense="true"]')).toHaveCount(1);
+  await k(page, 'acct').click();
+  await k(page, 'acct-offline').click();
+  await expect(scene(page, '.wa-offline')).toBeVisible();
+  await k(page, 'open-1').click();
+  await k(page, 'smart-1').click();
+  await k(page, 'rp-send').click();
+  await expect(toast(page)).toContainText(AR.toasts.queued);
+  await expect(scene(page, '.wa-offline')).toContainText('1');
+  await k(page, 'acct').click();
+  await expect(k(page, 'acct-offline')).toHaveText(AR.ui.online);
+  await k(page, 'acct-offline').click();
+  await expect(scene(page, '.wa-offline')).toHaveCount(0);
+  await expect(scene(page, '.wa-toast')).toContainText('1');
+  expect(errors).toEqual([]);
+});
+
+test('simple: a search key in place of the field, no palette or shortcuts; without undo, nothing to take back', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page, 'en');
+  await choose(page, 'web-shell', 'webshell-simple');
+  await expect(app(page)).toHaveAttribute('data-topbar', 'minimal');
+  await expect(k(page, 'search')).toBeHidden();
+  await expect(k(page, 'help')).toHaveCount(0);
+  await k(page, 'search-open').click();
+  await expect(k(page, 'search')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await k(page, 'open-1').focus();
+  await page.keyboard.press('Control+k');
+  await page.keyboard.press('?');
+  await page.keyboard.press('e');
+  await expect(scene(page, '.wa-palette, .ml-keys')).toHaveCount(0);
+  await expect(k(page, 'open-1')).toHaveCount(1);
+  await k(page, 'settings').click();
+  await expect(k(page, 'set-keys')).toHaveCount(0);
+  await expect(k(page, 'set-smart')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  // Undo none: archiving says so, with nothing to take back, and the settings drop the undo send period.
+  await choose(page, 'web-shell', 'webshell-simple', { undo: 'none' });
+  await k(page, 'open-1').click();
+  await k(page, 'r-archive').click();
+  await expect(toast(page)).toContainText(EN.toasts.archived[0]);
+  await expect(k(page, 'toast-undo')).toHaveCount(0);
+  await k(page, 'settings').click();
+  await expect(k(page, 'set-undo')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('collaborative: breadcrumbs say the folder and the open conversation; the full side column has no fold key', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await choose(page, 'web-shell', 'webshell-team');
+  await expect(app(page)).toHaveAttribute('data-sidebar', 'full');
+  await expect(app(page)).not.toHaveAttribute('data-folded', 'true');
+  await expect(k(page, 'fold')).toBeHidden();
+  const crumbs = scene(page, '.ml-top .wa-crumbs');
+  await expect(crumbs.locator('[aria-current="page"]')).toHaveText(AR.folders.inbox);
+  await k(page, 'open-1').click();
+  await expect(crumbs.locator('[aria-current="page"]')).toHaveText(AR.threads[0].s);
+  await k(page, 'wa-crumb-0').click();
+  await expect(reading(page).locator('.ml-msg')).toHaveCount(0);
+  await expect(crumbs.locator('[aria-current="page"]')).toHaveText(AR.folders.inbox);
+  expect(errors).toEqual([]);
+});
+
+test('the receipt is a data table with its totals in rows under it', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await k(page, 'cat-updates').click();
+  await k(page, 'open-8').click();
+  const t = reading(page).locator('.hw-table');
+  await expect(t.locator('tbody tr')).toHaveCount(3);
+  await expect(t.locator('thead th')).toHaveCount(3);
+  await expect(t.locator('tfoot tr')).toHaveCount(4);
+  await expect(t.locator('tfoot tr[data-total="true"] th')).toHaveText(AR.receipt.total);
+  expect(errors).toEqual([]);
+});
+
+test('at phone width every shell puts the folders in the drawer, and nothing sticks out sideways', async ({ page }) => {
+  test.setTimeout(120000);
+  const errors = watchErrors(page);
+  await open(page, 'ar', 375, 800);
+  const seen = [];
+  for (const shell of ['webshell-calm', 'webshell-pro', 'webshell-simple', 'webshell-team']) {
+    await choose(page, 'web-shell', shell);
+    for (const lang of ['ar', 'en']) {
+      await page.locator(`[data-preview-lang="${lang}"]`).click();
+      await page.evaluate(() => window.Hawiya.preview.reset('mail'));
+      await expect(scene(page, '.ml-side')).toBeHidden();
+      seen.push([shell, lang, 'list', await sideways(page)]);
+      await k(page, 'fold').click();
+      await expect(scene(page, '.ml-drawer')).toBeVisible();
+      seen.push([shell, lang, 'drawer', await sideways(page)]);
+      await k(page, 'd-f-starred').click();
+      await expect(scene(page, '.ml-drawer')).toHaveCount(0);
+      await k(page, 'fold').click();
+      await k(page, 'd-f-inbox').click();
+      await k(page, 'open-1').click();
+      await expect(reading(page)).toBeVisible();
+      seen.push([shell, lang, 'reading', await sideways(page)]);
+      await k(page, 'r-back').click();
+      await k(page, 'acct').click();
+      if (await k(page, 'acct-offline').count()) {
+        await k(page, 'acct-offline').click();
+        await expect(scene(page, '.wa-offline')).toBeVisible();
+        seen.push([shell, lang, 'offline', await sideways(page)]);
+      } else await page.keyboard.press('Escape');
+    }
+  }
+  expect(seen.filter((s) => s[3] > 0)).toEqual([]);
+  expect(errors).toEqual([]);
+});

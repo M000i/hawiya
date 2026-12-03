@@ -522,6 +522,7 @@
       receipt: {
         items: ['بن إثيوبي مختص، {#250} غ', 'ورق ترشيح', 'كوب سيراميك'],
         head: ['الصنف', 'الكمية', 'المبلغ'],
+        caption: 'تفاصيل الطلب',
         sub: 'المجموع الفرعي',
         ship: 'التوصيل',
         total: 'الإجمالي',
@@ -535,6 +536,11 @@
         newMessage: 'رسالة جديدة',
         menu: 'القائمة الرئيسية',
         search: 'ابحث في البريد',
+        searchMailFor: 'ابحث في البريد عن «{q}»',
+        palFolders: 'المجلدات',
+        palActs: 'إجراءات',
+        offline: 'اعمل دون اتصال',
+        online: 'عُد إلى الاتصال',
         clearSearch: 'امسح البحث',
         help: 'اختصارات لوحة المفاتيح',
         settings: 'الإعدادات',
@@ -772,6 +778,7 @@
         ['Esc', 'إغلاق ما هو مفتوح']
       ],
       toasts: {
+        queued: 'ستُرسل الرسالة حين يعود الاتصال.',
         archived: ['أُرشفت المحادثة.', 'أُرشفت {n} محادثات.'],
         deleted: ['نُقلت المحادثة إلى المهملات.', 'نُقلت {n} محادثات إلى المهملات.'],
         read: ['حُدّدت المحادثة كمقروءة.', 'حُدّدت {n} محادثات كمقروءة.'],
@@ -1122,6 +1129,7 @@
       receipt: {
         items: ['Ethiopian specialty beans, {#250} g', 'Paper filters', 'Ceramic cup'],
         head: ['Item', 'Qty', 'Amount'],
+        caption: 'Order details',
         sub: 'Subtotal',
         ship: 'Delivery',
         total: 'Total',
@@ -1135,6 +1143,11 @@
         newMessage: 'New message',
         menu: 'Main menu',
         search: 'Search mail',
+        searchMailFor: 'Search mail for “{q}”',
+        palFolders: 'Folders',
+        palActs: 'Actions',
+        offline: 'Work offline',
+        online: 'Go back online',
         clearSearch: 'Clear search',
         help: 'Keyboard shortcuts',
         settings: 'Settings',
@@ -1380,6 +1393,7 @@
         ['Esc', 'Close what is open']
       ],
       toasts: {
+        queued: 'The message will be sent once you are back online.',
         archived: ['Conversation archived.', '{n} conversations archived.'],
         deleted: ['Conversation moved to Trash.', '{n} conversations moved to Trash.'],
         read: ['Conversation marked as read.', '{n} conversations marked as read.'],
@@ -1724,12 +1738,6 @@
     '.ml-alt { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); padding-block: var(--space-2); padding-inline: var(--space-4); color: var(--color-on-surface); background: var(--color-background); border: 1px solid var(--color-control-border); border-radius: var(--radius-full); font-size: var(--sc-small); font-weight: 700; line-height: 1.3; transition: background-color 0.15s, border-color 0.15s; }',
     '.ml-alt:hover { border-color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 6%, var(--color-background)); }',
     '.ml-alt[data-tone="danger"] { color: var(--color-danger); }',
-    '.ml-rcpt table { inline-size: 100%; border-collapse: collapse; }',
-    '.ml-rcpt th, .ml-rcpt td { padding-block: var(--space-2); padding-inline: var(--space-2); text-align: start; vertical-align: top; border-block-end: 1px solid var(--color-border); overflow-wrap: anywhere; }',
-    '.ml-rcpt th { color: var(--color-muted-text); font-weight: 700; }',
-    '.ml-rcpt th:not(:first-child), .ml-rcpt td:not(:first-child) { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }',
-    '.ml-rcpt tfoot td { border: 0; padding-block: 2px; }',
-    '.ml-rcpt tfoot tr[data-total] td { padding-block-start: var(--space-2); border-block-start: 2px solid var(--color-on-surface); font-size: var(--sc-body); font-weight: 800; }',
     '.ml-rcpt > p { margin: 0; color: var(--color-muted-text); }',
     '.ml-news { display: grid; gap: var(--space-4); padding: var(--space-5); background: color-mix(in srgb, var(--color-secondary) 7%, var(--color-background)); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }',
     '.ml-news-mast { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-3); padding-block-end: var(--space-3); border-block-end: 2px solid var(--color-on-surface); }',
@@ -1920,12 +1928,25 @@
     '@keyframes ml-count { from { transform: scaleX(1); } to { transform: scaleX(0); } }',
     '.ml-read[data-enter="true"] { animation: ml-fade 0.25s ease-out; }',
     // Narrower: one pane at a time; then the side column becomes a drawer.
+    // The identity's web app shell (add-ons batch 7, part A2): a side column that does not fold has no fold key on a
+    // wide screen; breadcrumbs after the brand; the search field on demand (minimal); the offline banner.
+    '@container (min-width: 34.0625rem) {',
+    '  .ml-app:not([data-sidebar="collapsible"]) [data-k="fold"] { display: none; }',
+    '  .ml-app:not([data-sidebar="collapsible"]):not([data-folded="true"]) .ml-brand { inline-size: calc(12.5rem - var(--space-2)); }',
+    '}',
+    '.ml-top > .wa-crumbs { flex: 0 1 auto; min-inline-size: 0; max-inline-size: 18rem; }',
+    '.ml-top > .wa-crumbs li { min-inline-size: 0; }',
+    '.ml-top > .wa-crumbs span, .ml-top > .wa-crumbs button { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
+    '.ml-search[hidden] { display: none; }',
+    '.ml-app[data-offline="true"] { grid-template-rows: auto auto minmax(0, 1fr); }',
+    '.ml-app > .wa-offline { margin-block: 0 var(--space-2); margin-inline: var(--space-2); }',
     '@container (max-width: 60rem) {',
     '  .ml-main { grid-template-columns: minmax(14rem, 0.9fr) minmax(0, 1.2fr); }',
     '  .ml-rhead, .ml-conv, .ml-smart, .ml-ract { padding-inline: var(--space-4); }',
     '  .ml-warn, .ml-reply { margin-inline: var(--space-4); }',
     '}',
     '@container (max-width: 52rem) {',
+    '  .ml-top > .wa-crumbs { display: none; }',
     '  .ml-main { grid-template-columns: minmax(0, 1fr); }',
     '  .ml-app[data-open="true"] .ml-list-pane { display: none; }',
     '  .ml-app:not([data-open="true"]) .ml-read { display: none; }',
@@ -2190,7 +2211,7 @@
       searching: false,
       chips: { from: null, att: false, unread: false },
       sort: 0,
-      dense: false,
+      dense: null,
       folded: false,
       drawer: false,
       pop: null,
@@ -2238,6 +2259,14 @@
     var S = ctx.state;
     var el = ctx.el;
     var live = ctx.live;
+    // The identity's web app shell (add-ons batch 7, part A2): the example keeps its own frame (its top bar, the
+    // side column that folds and is a drawer on a phone) and follows the shell's side column, top bar, density,
+    // palette, shortcuts, undo and offline; the receipt is the identity's data table.
+    var shell = ctx.shell;
+    var SP = shell.parts;
+    var foldNow = SP.sidebar === 'rail' || (SP.sidebar === 'collapsible' && !!S.folded);
+    var denseNow = S.dense == null ? SP.density === 'compact' : !!S.dense;
+    var keysOn = SP.shortcuts === 'on' && !!S.settings.keys;
     var was = live ? seen : {};
     var now = {};
     if (live) seen = now;
@@ -2307,12 +2336,6 @@
       return kb < 1000
         ? fill(T.fmt.kb, { n: n(kb) })
         : fill(T.fmt.mb, { n: ctx.num(kb / 1024, { maximumFractionDigits: 1 }) });
-    }
-    // A table cell with an amount in the identity's currency (ctx.money: the riyal sign as a node).
-    function moneyCell(v) {
-      var td = el('td');
-      td.appendChild(ctx.money(v, { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
-      return td;
     }
     function gb(v) {
       return fill(T.fmt.gb, { n: ctx.num(v, { maximumFractionDigits: 1 }) });
@@ -2729,6 +2752,8 @@
     /* ---------- changes ---------- */
 
     function toast(k, vals, undo, opts) {
+      // Without undo in the shell, the messages say what was done, with nothing to take back.
+      if (SP.undo === 'none') undo = null;
       var id = S.toastN + 1;
       var ms = (opts && opts.ms) || 4500;
       ctx.set({
@@ -3163,6 +3188,12 @@
           s.focus = 'compose';
         });
         m.err = null;
+        // Offline, it waits (the shell counts it) and goes once back online.
+        if (shell.isOffline()) {
+          shell.changed();
+          toast('queued');
+          return;
+        }
         toast(
           when ? 'scheduled' : 'sent',
           { when: when || null },
@@ -3203,6 +3234,11 @@
           s.focus = 'r-reply';
         });
         m.err = null;
+        if (shell.isOffline()) {
+          shell.changed();
+          toast('queued');
+          return;
+        }
         toast(
           'sent',
           {},
@@ -3355,13 +3391,19 @@
       }
       return false;
     }
+    // The example's keys come first (the shell calls it; true when used): what the shell opened closes first; the
+    // letters work when the shell has shortcuts and the settings keep them on; «?» opens the example's own list.
     function onKey(e) {
       if (e.key === 'Escape') {
-        if (!e.defaultPrevented && closeTop(e)) e.preventDefault();
-        return;
+        if (e.defaultPrevented || shell.isOpen() || !closeTop(e)) return false;
+        e.preventDefault();
+        return true;
       }
-      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || inField(e) || !S.settings.keys) return;
-      if (S.dialog || (e.target.closest && e.target.closest('.ml-menu, .ml-compose, .ml-reply, .ml-drawer'))) return;
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || inField(e) || shell.isOpen()) return false;
+      if (e.key === '?' && SP.shortcuts === 'on' && !S.settings.keys) return true;
+      if (!keysOn) return false;
+      if (S.dialog || (e.target.closest && e.target.closest('.ml-menu, .ml-compose, .ml-reply, .ml-drawer')))
+        return false;
       var key = e.key;
       var one = targets();
       var done = true;
@@ -3397,6 +3439,7 @@
       else if (key === '?') ctx.set({ dialog: 'keys', dlg: {}, focus: 'dlg-close', opener: 'help' });
       else done = false;
       if (done) e.preventDefault();
+      return done;
     }
     function outside(e) {
       if (!S.pop) return;
@@ -3434,12 +3477,13 @@
     /* ---------- the frame ---------- */
 
     var root = el('div', 'ml-app');
-    if (S.folded) root.setAttribute('data-folded', 'true');
+    root.setAttribute('data-sidebar', SP.sidebar);
+    root.setAttribute('data-topbar', SP.topbar);
+    if (foldNow) root.setAttribute('data-folded', 'true');
+    if (shell.isOffline()) root.setAttribute('data-offline', 'true');
     var openT = S.open != null ? th(S.open) : null;
     if (openT) root.setAttribute('data-open', 'true');
     if (S.compose) root.setAttribute('data-composing', 'true');
-    root.addEventListener('keydown', onKey);
-    ctx.layer.addEventListener('keydown', onKey);
     root.addEventListener('click', outside);
     ctx.layer.addEventListener('click', outside);
 
@@ -3452,9 +3496,9 @@
         function () {
           if (root.getBoundingClientRect().width < 34 * 16)
             ctx.set({ drawer: true, pop: null, focus: 'd-compose', opener: 'fold' });
-          else ctx.set({ folded: !S.folded });
+          else if (SP.sidebar === 'collapsible') ctx.set({ folded: !S.folded });
         },
-        { 'aria-expanded': String(S.drawer || !S.folded) }
+        { 'aria-expanded': String(S.drawer || !foldNow) }
       )
     );
     var brand = el('div', 'ml-brand');
@@ -3463,6 +3507,16 @@
     brand.appendChild(mark);
     brand.appendChild(el('strong', null, T.app));
     top.appendChild(brand);
+    // With breadcrumbs: the folder (or label), then the open conversation.
+    if (SP.topbar === 'breadcrumbs') {
+      var where = [{ label: S.folder === 'label' ? labelName(S.label) : T.folders[S.folder] || T.folders.inbox }];
+      if (openT) where.push({ label: subjectOf(openT) });
+      if (where.length > 1)
+        where[0].run = function () {
+          closeThread();
+        };
+      top.appendChild(shell.crumbs({ crumbs: where }));
+    }
 
     var sbox = el('div', 'ml-search');
     sbox.setAttribute('role', 'search');
@@ -3492,6 +3546,9 @@
       }
     });
     sbox.appendChild(sin);
+    // A top bar without a search field (minimal) shows it once the search key (or «/») asks for it.
+    var searchHidden = SP.topbar === 'minimal' && !S.searching && !S.q && !searchActive();
+    if (searchHidden) sbox.setAttribute('hidden', '');
     if (S.q || searchActive())
       sbox.appendChild(
         ib(
@@ -3507,17 +3564,24 @@
     top.appendChild(sbox);
 
     var tools = el('div', 'ml-tools');
-    tools.appendChild(
-      ib(
-        'help',
-        'help',
-        U.help,
-        function () {
-          ctx.set({ dialog: 'keys', dlg: {}, pop: null, focus: 'dlg-close', opener: 'help' });
-        },
-        { 'data-wide': '', 'aria-haspopup': 'dialog' }
-      )
-    );
+    if (searchHidden)
+      tools.appendChild(
+        ib('search-open', 'search', U.search, function () {
+          ctx.set({ searching: true, pop: null, focus: 'search' });
+        })
+      );
+    if (SP.shortcuts === 'on')
+      tools.appendChild(
+        ib(
+          'help',
+          'help',
+          U.help,
+          function () {
+            ctx.set({ dialog: 'keys', dlg: {}, pop: null, focus: 'dlg-close', opener: 'help' });
+          },
+          { 'data-wide': '', 'aria-haspopup': 'dialog' }
+        )
+      );
     tools.appendChild(
       ib(
         'settings',
@@ -3539,6 +3603,8 @@
     tools.appendChild(me);
     top.appendChild(tools);
     root.appendChild(top);
+    var offBar = shell.offline();
+    if (offBar) root.appendChild(offBar);
 
     function openSettings(opener) {
       ctx.set({
@@ -3575,7 +3641,7 @@
     };
     function sideContent(d) {
       var pre = d ? 'd-' : '';
-      var folded = S.folded && !d;
+      var folded = foldNow && !d;
       var parts = [];
       if (folded)
         parts.push(
@@ -4219,7 +4285,7 @@
         'list-' + (searchActive() ? 'search' : S.folder + (S.folder === 'inbox' ? S.cat : S.label || ''))
       );
       if (S.picked.length) ul.setAttribute('data-picking', 'true');
-      if (S.dense) ul.setAttribute('data-dense', 'true');
+      if (denseNow) ul.setAttribute('data-dense', 'true');
       if (S.loading)
         for (var sk = 0; sk < 3; sk++) {
           var skel = el('li', 'ml-skel');
@@ -4567,48 +4633,57 @@
       card.appendChild(foot);
       return card;
     }
+    // The receipt is a data table in the identity's template, its totals in rows under it.
     function receiptCard() {
       var R = T.receipt;
       var box = el('div', 'ml-card ml-rcpt');
-      var tbl = el('table');
-      var thead = el('thead');
-      var hr = el('tr');
-      R.head.forEach(function (h) {
-        var x = el('th', null, h);
-        x.setAttribute('scope', 'col');
-        hr.appendChild(x);
-      });
-      thead.appendChild(hr);
-      tbl.appendChild(thead);
-      var tbody = el('tbody');
       var sub = 0;
-      RECEIPT.items.forEach(function (it, i) {
-        var tr = el('tr');
-        tr.appendChild(el('td', null, say(R.items[i])));
-        tr.appendChild(el('td', null, n(it[0])));
-        tr.appendChild(moneyCell(it[0] * it[1]));
+      var rows = RECEIPT.items.map(function (it, i) {
         sub += it[0] * it[1];
-        tbody.appendChild(tr);
+        return { id: i, name: say(R.items[i]), qty: it[0], amount: it[0] * it[1] };
       });
-      tbl.appendChild(tbody);
-      var tfoot = el('tfoot');
       var total = sub + RECEIPT.ship;
-      [
-        [R.sub, sub],
-        [R.ship, RECEIPT.ship],
-        [R.total, total, true],
-        [R.vat, Math.round(((total * 15) / 115) * 100) / 100]
-      ].forEach(function (r) {
-        var tr = el('tr');
-        if (r[2]) tr.setAttribute('data-total', '');
-        var a = el('td', null, r[0]);
-        a.setAttribute('colspan', '2');
-        tr.appendChild(a);
-        tr.appendChild(moneyCell(r[1]));
-        tfoot.appendChild(tr);
-      });
-      tbl.appendChild(tfoot);
-      box.appendChild(tbl);
+      var money = function (v) {
+        return ctx.money(v, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      };
+      box.appendChild(
+        ctx.table({
+          k: 'rcpt',
+          caption: R.caption,
+          columns: [
+            {
+              id: 'item',
+              label: R.head[0],
+              cell: function (r) {
+                return r.name;
+              }
+            },
+            {
+              id: 'qty',
+              label: R.head[1],
+              align: 'end',
+              cell: function (r) {
+                return n(r.qty);
+              }
+            },
+            {
+              id: 'amount',
+              label: R.head[2],
+              align: 'end',
+              cell: function (r) {
+                return money(r.amount);
+              }
+            }
+          ],
+          rows: rows,
+          foot: [
+            { label: R.sub, value: money(sub) },
+            { label: R.ship, value: money(RECEIPT.ship) },
+            { label: R.total, value: money(total), total: true },
+            { label: R.vat, value: money(Math.round(((total * 15) / 115) * 100) / 100) }
+          ]
+        })
+      );
       box.appendChild(el('p', null, R.paid));
       box.appendChild(el('p', null, R.address));
       box.appendChild(
@@ -6058,7 +6133,7 @@
                 function () {
                   ctx.set({ dense: i === 1, focus: 'dens-' + i });
                 },
-                { role: 'menuitemradio', checked: S.dense === (i === 1) }
+                { role: 'menuitemradio', checked: denseNow === (i === 1) }
               )
             );
           });
@@ -6097,16 +6172,30 @@
             { icon: 'plus' }
           )
         );
-        menu.appendChild(
-          mi(
-            'acct-keys',
-            U.help,
-            function () {
-              ctx.set({ pop: null, dialog: 'keys', dlg: {}, focus: 'dlg-close', opener: 'acct' });
-            },
-            { icon: 'help' }
-          )
-        );
+        if (SP.shortcuts === 'on')
+          menu.appendChild(
+            mi(
+              'acct-keys',
+              U.help,
+              function () {
+                ctx.set({ pop: null, dialog: 'keys', dlg: {}, focus: 'dlg-close', opener: 'acct' });
+              },
+              { icon: 'help' }
+            )
+          );
+        // Working offline (when the shell shows it): what is sent waits, and goes once back online.
+        if (SP.offline === 'banner')
+          menu.appendChild(
+            mi(
+              'acct-offline',
+              shell.isOffline() ? U.online : U.offline,
+              function () {
+                ctx.set({ pop: null, focus: 'acct' });
+                shell.setOffline(!shell.isOffline());
+              },
+              { icon: 'clock' }
+            )
+          );
         menu.appendChild(
           mi(
             'acct-settings',
@@ -6336,16 +6425,19 @@
     if (S.dialog === 'keys') {
       var km = modal(U.help, 'keys', { wide: true });
       var kl = el('ul', 'ml-keys');
-      T.shortcuts.forEach(function (k) {
-        var li = el('li');
-        li.appendChild(el('span', null, k[1]));
-        var kbd = el('kbd', 'ml-kbd', k[0]);
-        kbd.setAttribute('dir', 'ltr');
-        li.appendChild(kbd);
-        kl.appendChild(li);
-      });
+      // With the shell's palette, its key comes first.
+      (SP.palette === 'on' ? [[shell.mod + ' K', shell.text.shortcutPalette]] : [])
+        .concat(T.shortcuts)
+        .forEach(function (k) {
+          var li = el('li');
+          li.appendChild(el('span', null, k[1]));
+          var kbd = el('kbd', 'ml-kbd', k[0]);
+          kbd.setAttribute('dir', 'ltr');
+          li.appendChild(kbd);
+          kl.appendChild(li);
+        });
       km.box.appendChild(kl);
-      km.box.appendChild(el('p', 'ml-modal-text', S.settings.keys ? U.shortcutsOn : U.shortcutsOff));
+      km.box.appendChild(el('p', 'ml-modal-text', keysOn ? U.shortcutsOn : U.shortcutsOff));
       ctx.layer.appendChild(km.wrap);
     }
 
@@ -6656,34 +6748,36 @@
 
       var s3 = el('section', 'ml-set');
       s3.appendChild(el('h4', null, U.general));
-      s3.appendChild(
-        field(
-          U.undoSend,
-          select(
-            'set-undo',
-            U.undoOptions.map(function (o) {
-              return say(o);
-            }),
-            set.undo,
-            function (v) {
-              keepSet('undo', v);
-            }
+      // The undo send period, when the shell undoes.
+      if (SP.undo !== 'none')
+        s3.appendChild(
+          field(
+            U.undoSend,
+            select(
+              'set-undo',
+              U.undoOptions.map(function (o) {
+                return say(o);
+              }),
+              set.undo,
+              function (v) {
+                keepSet('undo', v);
+              }
+            )
           )
-        )
+        );
+      [['smart', U.smartOn, 'set-smart'], SP.shortcuts === 'on' ? ['keys', U.keysOn, 'set-keys'] : null].forEach(
+        function (r) {
+          if (!r) return;
+          var row = el('div', 'ml-setrow');
+          var l = el('label', null, r[1]);
+          l.setAttribute('for', 'ml-sw-' + r[0]);
+          row.appendChild(l);
+          var x = toggle(r[2], set[r[0]], null, flipSet(r[0], r[2]));
+          x.id = 'ml-sw-' + r[0];
+          row.appendChild(x);
+          s3.appendChild(row);
+        }
       );
-      [
-        ['smart', U.smartOn, 'set-smart'],
-        ['keys', U.keysOn, 'set-keys']
-      ].forEach(function (r) {
-        var row = el('div', 'ml-setrow');
-        var l = el('label', null, r[1]);
-        l.setAttribute('for', 'ml-sw-' + r[0]);
-        row.appendChild(l);
-        var x = toggle(r[2], set[r[0]], null, flipSet(r[0], r[2]));
-        x.id = 'ml-sw-' + r[0];
-        row.appendChild(x);
-        s3.appendChild(row);
-      });
       sm.box.appendChild(s3);
       actions(sm.box, [
         alt(U.cancel, 'dlg-cancel', closeDialog),
@@ -6923,6 +7017,68 @@
       tw.appendChild(to);
       ctx.layer.appendChild(tw);
     }
+
+    /* ---------- the shell: the palette and the keys ---------- */
+
+    // The palette (Ctrl+K): search the mail for what is typed (Enter), go to a folder or a label, or an action.
+    var commands = [
+      {
+        id: 'search',
+        any: true,
+        group: U.search,
+        icon: 'search',
+        label: function (q) {
+          return q ? fill(U.searchMailFor, { q: q }) : U.search;
+        },
+        run: function (q) {
+          ctx.set({ q: q || '', searching: true, picked: [], cursor: null, open: null, pop: null, focus: 'search' });
+        }
+      }
+    ];
+    FOLDERS.forEach(function (f) {
+      commands.push({
+        id: 'go-' + f,
+        group: U.palFolders,
+        lead: icon(FICON[f]),
+        label: T.folders[f],
+        run: function () {
+          goFolder(f, 'f-' + f);
+        }
+      });
+    });
+    S.labels.forEach(function (l) {
+      var sw = el('span', 'ml-swatch');
+      sw.setAttribute('data-tone', TONES[l.tone]);
+      sw.setAttribute('aria-hidden', 'true');
+      commands.push({
+        id: 'label-' + l.id,
+        group: U.labels,
+        lead: sw,
+        label: labelName(l.id),
+        run: function () {
+          goLabel(l.id, 'lab-' + l.id);
+        }
+      });
+    });
+    commands.push({
+      id: 'compose',
+      group: U.palActs,
+      lead: icon('pencil'),
+      label: U.compose,
+      run: function () {
+        openCompose('compose');
+      }
+    });
+    commands.push({
+      id: 'settings',
+      group: U.palActs,
+      lead: icon('settings'),
+      label: U.settings,
+      run: function () {
+        openSettings('settings');
+      }
+    });
+    shell.attach(root, { commands: commands, search: { label: U.search }, onKey: onKey });
 
     /* ---------- once this drawing is on screen: menus placed, focus moved, carets put back ---------- */
 

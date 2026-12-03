@@ -2047,8 +2047,11 @@
     '.hw-skel { display: block; inline-size: 70%; block-size: 0.75em; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--color-on-surface) 12%, transparent); animation: wa-pulse 1.2s ease-in-out infinite; }',
     '@keyframes wa-pulse { 50% { opacity: 0.45; } }',
     '.hw-tr-group > .hw-th { padding-block-start: var(--space-4); color: var(--color-on-surface); }',
-    '.hw-tr--foot > th.hw-td { font-weight: 400; color: var(--color-muted-text); }',
-    '.hw-tr--foot[data-total="true"] > .hw-td { color: var(--color-on-surface); font-weight: 700; }',
+    // Totals under a table: tight rows without lines, the total under a strong line, larger.
+    '.hw-tr--foot > .hw-td { padding-block: var(--space-1); border-block: 0; background: none; }',
+    '.hw-tr--foot:first-child > .hw-td { padding-block-start: var(--space-2); }',
+    '.hw-tr--foot > th.hw-td { font-weight: 400; text-align: start; }',
+    '.hw-tr--foot[data-total="true"] > .hw-td { padding-block-start: var(--space-2); border-block-start: 2px solid var(--color-on-surface); font-size: var(--sc-body, 1rem); font-weight: 800; }',
     '.hw-pager-info { margin-inline-end: auto; color: var(--color-muted-text); font-size: var(--sc-small, 0.875rem); }',
     '.wa-app[data-density="compact"] :is(.hw-td, .hw-th) { padding-block: var(--space-1); }',
     // A narrow table: the rows become cards (phone: cards), or the table scrolls in its own box.
