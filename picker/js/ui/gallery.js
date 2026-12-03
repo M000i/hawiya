@@ -52,7 +52,8 @@
     { id: 'app-icon', key: 'element.appIcon' },
     { id: 'app-flows', key: 'element.appFlows' },
     { id: 'web-shell', key: 'element.webShell' },
-    { id: 'data-table', key: 'element.dataTable' }
+    { id: 'data-table', key: 'element.dataTable' },
+    { id: 'desktop-shell', key: 'element.desktopShell' }
   ];
 
   var els = {};

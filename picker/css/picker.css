@@ -1631,6 +1631,27 @@
     max-inline-size: none;
   }
 
+  /* The desktop app shell (add-ons batch 7, part B1, elements/desktop.js): each card draws a small computer; the live
+     desktop works, so its box is not a picture. */
+  #g-panel-desktop-shell .g-cards {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  }
+
+  .dd-card {
+    display: block;
+    align-self: stretch;
+    max-inline-size: none;
+    overflow: hidden;
+  }
+
+  .dd-sample {
+    display: block;
+    min-inline-size: 0;
+    max-inline-size: none;
+    overflow: hidden;
+    border: var(--pk-border-hairline) solid var(--pk-color-border);
+  }
+
   /* The wide page inside scrolls sideways in its own box: the sample never widens the panel. */
   .st-sample {
     min-inline-size: 0;

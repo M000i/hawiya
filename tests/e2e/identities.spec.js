@@ -37,7 +37,8 @@ const ELEMENTS = [
   'app-icon',
   'app-flows',
   'web-shell',
-  'data-table'
+  'data-table',
+  'desktop-shell'
 ];
 
 function watchErrors(page) {

@@ -290,7 +290,8 @@ test('a draft and saved identities from before the two elements still open, with
     'app-icon',
     'app-flows',
     'web-shell',
-    'data-table'
+    'data-table',
+    'desktop-shell'
   ]);
   await expect(page.locator('[data-element="inputs"] [data-auto-filled]')).toHaveCount(1);
   expect(await page.evaluate(() => window.Hawiya.state.chosen())).not.toContain('alerts');
