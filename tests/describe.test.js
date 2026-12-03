@@ -645,3 +645,63 @@ test('mobile apps part B: one line for the core app screens, only when chosen', 
     assert.ok(!text(without, lang).includes(D['describe.appFlows'].split('{')[0]), lang);
   }
 });
+
+test('web apps: one line each for the web app shell and the data tables, only when chosen', () => {
+  for (const lang of ['ar', 'en']) {
+    const D = DICT[lang];
+    const fill = (str, v) => str.replace(/\{([a-zA-Z]+)\}/g, (all, k) => (k in v ? v[k] : all));
+    const ready = DATA.identities.find((i) => i.id === 'calm-corporate');
+    const selections = {};
+    for (const e of resolve.ELEMENTS) selections[e] = { template: ready.templates[e] };
+    selections['web-shell'] = { template: 'webshell-pro', overrides: { sidebar: 'top', save: 'manual' } };
+    selections['data-table'] = { template: 'table-sticky' };
+    const chosen = resolve.resolve({ name: ready.name[lang], selections }, DATA);
+    const lines = text(chosen, lang).split('\n');
+    const at = lines.indexOf(D['describe.webApp'] + ':');
+    assert.ok(at > lines.indexOf(D['describe.app'] + ':'), lang);
+    const shell =
+      '- ' +
+      fill(D['describe.webShell'], {
+        name: nameOf(lang)('web-shell', 'webshell-pro'),
+        sidebar: D['gallery.webShell.sidebar.top'],
+        topbar: D['gallery.webShell.topbar.search'],
+        density: D['gallery.webShell.density.compact'],
+        palette: D['gallery.webShell.palette.on'],
+        shortcuts: D['gallery.webShell.shortcuts.on'],
+        notifications: D['gallery.webShell.notifications.panel'],
+        save: D['gallery.webShell.save.manual'],
+        undo: D['gallery.webShell.undo.toast'],
+        offline: D['gallery.webShell.offline.banner']
+      });
+    const table =
+      '- ' +
+      fill(D['describe.dataTable.sticky'], {
+        name: nameOf(lang)('data-table', 'table-sticky'),
+        phone: D['describe.dataTable.scroll']
+      });
+    assert.equal(lines[at + 1], shell, lang);
+    assert.equal(lines[at + 2], table, lang);
+    assert.doesNotMatch(shell + table, /\{/, lang);
+    // A cards table without a sticky column.
+    selections['data-table'] = { template: 'table-cards' };
+    const cards = text(resolve.resolve({ name: ready.name[lang], selections }, DATA), lang).split('\n');
+    assert.equal(
+      cards[cards.indexOf(D['describe.webApp'] + ':') + 2],
+      '- ' +
+        fill(D['describe.dataTable'], {
+          name: nameOf(lang)('data-table', 'table-cards'),
+          phone: D['describe.dataTable.cards']
+        }),
+      lang
+    );
+    // Each alone still opens the part; without both, no part.
+    const alone = structuredClone(chosen);
+    delete alone.extensions.webApp.shell;
+    const a = text(alone, lang).split('\n');
+    assert.equal(a[a.indexOf(D['describe.webApp'] + ':') + 1], table, lang);
+    const without = structuredClone(chosen);
+    delete without.extensions.webApp;
+    delete without.extensions.components.table;
+    assert.ok(!text(without, lang).includes(D['describe.webApp']), lang);
+  }
+});

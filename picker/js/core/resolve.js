@@ -129,7 +129,8 @@
  * Web apps (add-ons batch 7, «تطبيقات الويب والكمبيوتر»), part A1: two elements. The web app shell (a setting: nine
  * parts in tokens.webShell: the sidebar, the top bar, density, the command palette, shortcuts, notifications, saving,
  * undo and offline) → extensions.webApp.shell; data tables (composite, a class contract: .hw-table, .hw-th, .hw-td,
- * .hw-tr, .hw-table-bar, .hw-table-empty, .hw-pager) → the template id in extensions.components.table. The same: only
+ * .hw-tr, .hw-table-bar, .hw-table-empty, .hw-pager) → the template id in extensions.components.table, and how it lays
+ * a table out (extras.phone: scroll | cards, extras.stickyFirst) in extensions.webApp.table. The same: only
  * for a chosen template; choices that do not name them take the defaults (webshell-calm, table-lined) and gain nothing.
  *
  * The language and direction come from the direction template; colors are derived by modes.derive (both
@@ -347,6 +348,7 @@
     undo: ['toast', 'none'],
     offline: ['banner', 'none']
   };
+  var TABLE_PHONE = ['scroll', 'cards'];
   var WEB_SHELL_PARTS = [
     'sidebar',
     'topbar',
@@ -929,6 +931,19 @@
     return out;
   }
 
+  // A data tables template's layout (add-ons batch 7): on a narrow screen, cards or a sideways scroll; whether the
+  // first column stays.
+  function tableOf(t, problems) {
+    var x = (t && t.extras) || {};
+    if (TABLE_PHONE.indexOf(x.phone) === -1 || typeof x.stickyFirst !== 'boolean') {
+      problems.push(
+        'data-table: the template has no layout (extras.phone: scroll, cards; extras.stickyFirst: true, false)'
+      );
+      return null;
+    }
+    return { phone: x.phone, stickyFirst: x.stickyFirst };
+  }
+
   // The choices' list, plus the add-ons that took their default (each once, in element order).
   function autoFilled(given, defaulted) {
     if (given !== undefined && !Array.isArray(given)) return given; // the identity checker names it
@@ -1195,6 +1210,8 @@
     var flowsParts = appLegacy['app-flows'] ? null : partsOf('app-flows', T['app-flows'], O['app-flows'], problems);
     // The web app shell (add-ons batch 7): only for a chosen template.
     var webShellParts = webLegacy['web-shell'] ? null : partsOf('web-shell', T['web-shell'], O['web-shell'], problems);
+    // How the data tables template lays a table out (its id goes in components.table): only for a chosen template.
+    var tableLayout = webLegacy['data-table'] ? null : tableOf(T['data-table'], problems);
 
     var identity = {
       schemaVersion: 1,
@@ -1266,7 +1283,12 @@
       if (iconParts) appExt.icon = iconParts;
       if (flowsParts) appExt.flows = flowsParts;
     }
-    var webApp = webShellParts ? { shell: webShellParts } : null;
+    var webApp = null;
+    if (webShellParts || tableLayout) {
+      webApp = {};
+      if (webShellParts) webApp.shell = webShellParts;
+      if (tableLayout) webApp.table = tableLayout;
+    }
     if (loc || account || chart || site || appExt || webApp) {
       var ext = identity.extensions;
       var rtl = ext.rtl;

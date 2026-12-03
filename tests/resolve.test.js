@@ -1940,7 +1940,8 @@ test('web apps: each web app shell template gives its nine parts in extensions.w
     assert.deepEqual(Object.values(id.extensions.webApp.shell), parts, tpl);
     // After the mobile app, before the right-to-left notes (the identity schema's order).
     assert.deepEqual(Object.keys(id.extensions).slice(-3), ['app', 'webApp', 'rtl'], tpl);
-    assert.deepEqual(Object.keys(id.extensions.webApp), ['shell'], tpl);
+    // The shell first, then the data tables' layout (fromIdentity chose both).
+    assert.deepEqual(Object.keys(id.extensions.webApp), ['shell', 'table'], tpl);
   }
   for (const part of resolve.WEB_SHELL_PARTS)
     for (const v of resolve.WEB_SHELL[part]) {
@@ -1994,7 +1995,24 @@ test('web apps: a chosen data tables template is named in extensions.components.
     assert.equal(validate.check('identity', id).valid, true, t.id);
     assert.equal(id.extensions.components.table, t.id);
     assert.deepEqual(Object.keys(id.extensions.components).slice(-3), ['header', 'footer', 'table'], t.id);
+    // How it lays a table out, for the exports.
+    assert.deepEqual(id.extensions.webApp.table, { phone: t.extras.phone, stickyFirst: t.extras.stickyFirst }, t.id);
   }
+  assert.deepEqual(
+    DATA.templates['data-table'].filter((t) => t.extras.phone === 'cards').map((t) => t.id),
+    ['table-borderless', 'table-cards', 'table-zebra-soft']
+  );
+  assert.deepEqual(
+    DATA.templates['data-table'].filter((t) => t.extras.stickyFirst).map((t) => t.id),
+    ['table-sticky']
+  );
+  // A template whose layout cannot be read is refused.
+  const broken = JSON.parse(JSON.stringify(DATA.templates['data-table'][0]));
+  broken.extras.phone = 'list';
+  const lib = JSON.parse(JSON.stringify(FROZEN));
+  lib.templates['data-table'] = [broken];
+  const c = fromIdentity('calm-corporate');
+  refused(() => resolve.resolve(c, lib), /data-table: the template has no layout/);
   // A template id the library does not have is refused, never ignored.
   const bad = fromIdentity('calm-corporate');
   bad.selections['data-table'] = { template: 'table-nope' };
@@ -2023,13 +2041,14 @@ test('web apps: choices without them take the defaults, filled automatically, an
   const one = fromIdentity('calm-corporate');
   delete one.selections['web-shell'];
   const onlyTable = resolve.resolve(one, FROZEN);
-  assert.equal('webApp' in onlyTable.extensions, false);
+  assert.deepEqual(Object.keys(onlyTable.extensions.webApp), ['table']);
   assert.equal(onlyTable.extensions.components.table, 'table-lined');
   assert.deepEqual(onlyTable.autoFilled, ['web-shell']);
   const two = fromIdentity('calm-corporate');
   delete two.selections['data-table'];
   const onlyShell = resolve.resolve(two, FROZEN);
   assert.deepEqual(Object.keys(onlyShell.extensions.webApp), ['shell']);
+  assert.doesNotMatch(bundle.build(onlyShell).files['DESIGN.md'], /### Data tables/);
   assert.equal('table' in onlyShell.extensions.components, false);
   assert.deepEqual(onlyShell.autoFilled, ['data-table']);
 });

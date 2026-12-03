@@ -2095,3 +2095,103 @@ test('mobile apps part B: the DESIGN.md with the app flows passes the official c
     );
   }
 });
+
+/* ---------- web apps (add-ons batch 7, part A1): the web app shell and data tables ---------- */
+
+const WEB_SHELL = {
+  sidebar: 'rail',
+  topbar: 'breadcrumbs',
+  density: 'compact',
+  palette: 'on',
+  shortcuts: 'on',
+  notifications: 'panel',
+  save: 'manual',
+  undo: 'none',
+  offline: 'banner'
+};
+// An identity from before the elements with them chosen (written where resolve writes them: the shell and the table's
+// layout after app, before rtl; the table's id after the footer in components).
+const withWeb = (base, web = { shell: WEB_SHELL, table: { phone: 'cards', stickyFirst: true } }, tableId = 'table-sticky') => {
+  const id = structuredClone(base);
+  const rtl = id.extensions.rtl;
+  delete id.extensions.rtl;
+  id.extensions.webApp = web;
+  id.extensions.rtl = rtl;
+  if (web.shell) id.selections['web-shell'] = { template: 'webshell-pro' };
+  if (web.table) {
+    id.extensions.components.table = tableId;
+    id.selections['data-table'] = { template: tableId };
+  }
+  return id;
+};
+
+test('web apps: DESIGN.md gains the Web app section only when chosen, before Arabic & Direction', () => {
+  for (const [f, base] of IDENTITIES) {
+    const before = generate.designMd(base);
+    assert.doesNotMatch(before, /## Web app|### Web app shell|### Data tables/, f);
+    const id = withWeb(base);
+    assert.equal(validateMod.check('identity', id).valid, true, f);
+    const after = generate.designMd(id);
+    const at = after.indexOf('## Web app\n');
+    assert.ok(at > 0 && at < after.indexOf('## Arabic & Direction'), f);
+    assert.equal(after.slice(0, at), before.slice(0, at), f);
+    assert.equal(after.slice(after.indexOf('## Arabic & Direction')), before.slice(before.indexOf('## Arabic & Direction')), f);
+    const section = after.slice(at, after.indexOf('## Arabic & Direction'));
+    assert.match(section, /### Web app shell \(`webshell-pro`\)/);
+    assert.match(section, /a \*\*rail\*\*: a narrow side column of icons only/);
+    assert.match(section, /a \*\*drawer\*\* from the start side/);
+    assert.match(section, /\*\*breadcrumbs\*\*: a `<nav aria-label>`/);
+    assert.match(section, /\*\*compact\*\*: smaller paddings/);
+    assert.match(section, /a \*\*panel\*\* that opens under the bell key/);
+    assert.match(section, /\*\*a Save key\*\*: changes wait until it is pressed/);
+    assert.match(section, /\*\*a confirmation first\*\*/);
+    assert.match(section, /\*\*a banner\*\* at the top of the page/);
+    // The keyboard rules and the tour.
+    assert.match(section, /### Keyboard/);
+    assert.match(section, /\*\*Ctrl\+K\*\* \(and \*\*⌘K\*\* on a Mac\)/);
+    assert.match(section, /`role="combobox"`/);
+    assert.match(section, /\*\*\?\*\* \(when not typing in a field\) opens a dialog/);
+    assert.match(section, /\*\*Esc\*\* closes what is open, the newest first/);
+    assert.match(section, /### Onboarding and the tour/);
+    assert.match(section, /starts only from its key/);
+    // The data tables.
+    assert.match(section, /### Data tables \(`table-sticky`\)/);
+    assert.match(section, /`\.hw-tr` \(rows; a selected row carries `aria-selected="true"`\)/);
+    assert.match(section, /carries `aria-sort`/);
+    assert.match(section, /\*\*each row becomes a card\*\*/);
+    assert.match(section, /The \*\*first column stays\*\*/);
+  }
+  // The other values, and each one alone.
+  const [, base] = IDENTITIES[0];
+  const other = generate.designMd(
+    withWeb(base, {
+      shell: { ...WEB_SHELL, sidebar: 'top', topbar: 'minimal', density: 'comfortable', palette: 'off', shortcuts: 'off', notifications: 'page', save: 'auto', undo: 'toast', offline: 'none' }
+    })
+  );
+  assert.match(other, /\*\*no side column\*\*/);
+  assert.match(other, /the \*\*page title\*\* only/);
+  assert.match(other, /\*\*comfortable\*\*/);
+  assert.match(other, /\*\*Command palette:\*\* none/);
+  assert.match(other, /\*\*Shortcuts:\*\* no dialog of shortcuts/);
+  assert.match(other, /a \*\*page of their own\*\*/);
+  assert.match(other, /\*\*automatic\*\*: every change is saved/);
+  assert.match(other, /an \*\*"Undo" key\*\*/);
+  assert.match(other, /the save state says "Waiting for a connection"/);
+  assert.doesNotMatch(other, /### Data tables/);
+  const table = generate.designMd(withWeb(base, { table: { phone: 'scroll', stickyFirst: false } }, 'table-lined'));
+  assert.doesNotMatch(table, /### Web app shell|### Keyboard|### Onboarding/);
+  assert.match(table, /### Data tables \(`table-lined`\)/);
+  assert.match(table, /\*\*scrolls sideways in its own box\*\*/);
+  assert.doesNotMatch(table, /first column stays/);
+});
+
+test('web apps: the DESIGN.md with every part passes the official check', () => {
+  for (const [f, base] of IDENTITIES.slice(0, 2)) {
+    const r = lint(generate.designMd(withWeb(withApp(withPartC(withPartB(withSite(base)))))));
+    assert.deepEqual(
+      r.findings.filter((x) => x.severity === 'error' || x.severity === 'warning'),
+      [],
+      f
+    );
+  }
+});

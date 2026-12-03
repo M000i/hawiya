@@ -1260,6 +1260,15 @@
     "Core app screens: {name}; welcome: {welcome}, permissions: {permissions}, face or fingerprint sign-in: {biometric}, always with a passcode fallback, paywall: {paywall}, with the price, period, how to cancel and restore purchases, rating prompt: {rating}, after a good moment, then the store's own, offline: {offline}, update prompt: {update}.",
   'describe.appIcon':
     'App icon: {name}; style: {icon}, splash screen: {splash}, notifications: {notification}, glyph: {glyph}.',
+  'describe.webApp': 'Web app: its shell and its tables',
+  'describe.webShell':
+    'Web app shell: {name}; sidebar: {sidebar}, top bar: {topbar}, density: {density}, command palette (Ctrl+K and ⌘K): {palette}, keyboard shortcuts («?»): {shortcuts}, notifications: {notifications}, saving: {save}, after deleting: {undo}, when the connection drops: {offline}; a tour that starts only from its key, and Esc closes what is open and gives the focus back.',
+  'describe.dataTable':
+    'Data tables: {name}; sorting by column (aria-sort), filters and search, row selection with an actions bar, numbered pages, empty and loading states, a sticky header; on a phone: {phone}.',
+  'describe.dataTable.sticky':
+    'Data tables: {name}; sorting by column (aria-sort), filters and search, row selection with an actions bar, numbered pages, empty and loading states, a sticky header, and the first column stays while it scrolls sideways; on a phone: {phone}.',
+  'describe.dataTable.scroll': 'the table scrolls sideways in its own box',
+  'describe.dataTable.cards': 'each row becomes a card',
   'describe.sections.exit.none': 'no exit offer',
   'describe.sections.exit.once': 'an exit offer shown once',
   'describe.extras.none': 'none',

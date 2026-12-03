@@ -746,7 +746,8 @@
     shell.present = !!own;
     var comp = (id.extensions && id.extensions.components) || {};
     var tt = siteTemplate(id, 'data-table', 'table');
-    var tx = (tt && tt.extras) || {};
+    // The layout the identity carries (extensions.webApp.table), else the template's own.
+    var tx = (id.extensions && id.extensions.webApp && id.extensions.webApp.table) || (tt && tt.extras) || {};
     var table = {
       template: tt ? tt.id : null,
       phone: tx.phone === 'cards' ? 'cards' : 'scroll',

@@ -317,6 +317,28 @@
       user: 'gallery.appIcon.glyph.user'
     }
   };
+  // The web app shell's values (add-ons batch 7), in the gallery's words for them.
+  var WEB_SHELL_WORDS = {
+    sidebar: {
+      full: 'gallery.webShell.sidebar.full',
+      rail: 'gallery.webShell.sidebar.rail',
+      collapsible: 'gallery.webShell.sidebar.collapsible',
+      top: 'gallery.webShell.sidebar.top'
+    },
+    topbar: {
+      search: 'gallery.webShell.topbar.search',
+      breadcrumbs: 'gallery.webShell.topbar.breadcrumbs',
+      minimal: 'gallery.webShell.topbar.minimal'
+    },
+    density: { comfortable: 'gallery.webShell.density.comfortable', compact: 'gallery.webShell.density.compact' },
+    palette: { on: 'gallery.webShell.palette.on', off: 'gallery.webShell.palette.off' },
+    shortcuts: { on: 'gallery.webShell.shortcuts.on', off: 'gallery.webShell.shortcuts.off' },
+    notifications: { panel: 'gallery.webShell.notifications.panel', page: 'gallery.webShell.notifications.page' },
+    save: { auto: 'gallery.webShell.save.auto', manual: 'gallery.webShell.save.manual' },
+    undo: { toast: 'gallery.webShell.undo.toast', none: 'gallery.webShell.undo.none' },
+    offline: { banner: 'gallery.webShell.offline.banner', none: 'gallery.webShell.offline.none' }
+  };
+  var TABLE_PHONE_WORDS = { scroll: 'describe.dataTable.scroll', cards: 'describe.dataTable.cards' };
   var FLOWS_WORDS = {
     welcome: {
       swipe: 'gallery.flows.welcome.swipe',
@@ -683,6 +705,28 @@
       });
       line(t(d[3], w));
     });
+
+    // The web app (add-ons batch 7): one line each for the web app shell and the data tables, only for an identity
+    // that chose them.
+    var web = ext.webApp && typeof ext.webApp === 'object' ? ext.webApp : {};
+    var tableId = ext.components && ext.components.table;
+    if (web.shell || tableId) head(t('describe.webApp'));
+    if (web.shell) {
+      var ww = { name: chosenName('web-shell') };
+      Object.keys(WEB_SHELL_WORDS).forEach(function (k) {
+        ww[k] = word(WEB_SHELL_WORDS[k], web.shell[k]);
+      });
+      line(t('describe.webShell', ww));
+    }
+    if (tableId) {
+      var lay = web.table || {};
+      line(
+        t(lay.stickyFirst ? 'describe.dataTable.sticky' : 'describe.dataTable', {
+          name: chosenName('data-table'),
+          phone: word(TABLE_PHONE_WORDS, lay.phone === 'cards' ? 'cards' : 'scroll')
+        })
+      );
+    }
 
     var auto = identity.autoFilled || [];
     var leave = identity.leaveToAI || [];

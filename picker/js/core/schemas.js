@@ -1185,7 +1185,7 @@
             }
           },
           "webApp": {
-            "description": "Optional (add-ons batch 7, written by the picker only for what was chosen): a web app. shell = the web app shell (web shell template): the sidebar, the top bar, density, the command palette, shortcuts, notifications, saving, undo and offline.",
+            "description": "Optional (add-ons batch 7, written by the picker only for what was chosen): a web app. shell = the web app shell (web shell template): the sidebar, the top bar, density, the command palette, shortcuts, notifications, saving, undo and offline; table = how the data tables template lays a table out (its id is in components.table).",
             "type": "object",
             "additionalProperties": false,
             "minProperties": 1,
@@ -1270,6 +1270,27 @@
                       "banner",
                       "none"
                     ]
+                  }
+                }
+              },
+              "table": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "phone",
+                  "stickyFirst"
+                ],
+                "properties": {
+                  "phone": {
+                    "description": "on a narrow screen: scroll (the table scrolls sideways in its own box) or cards (each row a card, each cell named by its column)",
+                    "enum": [
+                      "scroll",
+                      "cards"
+                    ]
+                  },
+                  "stickyFirst": {
+                    "description": "the first column stays while the table scrolls sideways",
+                    "type": "boolean"
                   }
                 }
               }

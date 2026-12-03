@@ -1275,6 +1275,12 @@
       b.push(l);
     });
 
+    // Add-ons batch 7: the web app, only for an identity that chose its shell or its data tables (it carries
+    // extensions.webApp or components.table); an identity made before the elements keeps its bytes.
+    if ((ext.webApp && ext.webApp.shell) || ext.components.table) webAppSection(id).forEach(function (l) {
+      b.push(l);
+    });
+
     b.push('## ' + AR_SECTION, '');
     if (id.project.language === 'ar') b.push('- Pages: `<html lang="ar" dir="rtl">`.');
     else if (id.project.language === 'en') b.push('- Pages: `<html lang="en" dir="ltr">`; Arabic passages inside get `lang="ar" dir="rtl"`.');
@@ -1658,6 +1664,95 @@
       out.push('- **Rating:** ' + ASK_RATING_TEXT[f.rating] + ' in the app first, **only after a good moment** (an order picked up, a task done), never on launch, and **rarely** (once a version at most). A good answer leads to **the platform\'s own prompt** (iOS `requestReview`, Android the In-App Review API), named in words ("Rate us in the store"), never a store logo; a poor one asks what to improve, in the app.');
       out.push('- **Offline:** ' + OFFLINE_TEXT[f.offline] + ', with a retry key; what was saved stays readable, and an action that needs the network says so and waits.');
       out.push('- **Update:** ' + UPDATE_TEXT[f.update] + '. The key opens the store (Android in-app updates, flexible or immediate; iOS the App Store page).');
+      out.push('');
+    }
+    return out;
+  }
+
+  /* ---------- Web apps (add-ons batch 7) ---------- */
+
+  var SIDEBAR_TEXT = {
+    full: 'a **side column** at the start side with an icon and a name for every destination, grouped under small headings; the current page is marked and carries `aria-current="page"`',
+    rail: 'a **rail**: a narrow side column of icons only; each key is named (`aria-label`) and shows its name in a tip on hover and on keyboard focus; the current page carries `aria-current="page"`',
+    collapsible: 'a **side column that folds**: icons and names, with a key at its top that folds it to a rail of icons (`aria-expanded` on the key; the names then show in tips on hover and keyboard focus) and back; the current page carries `aria-current="page"`',
+    top: '**no side column**: the destinations are links in the top bar beside the brand; the current page carries `aria-current="page"`'
+  };
+  var TOPBAR_TEXT = {
+    search: 'a **search key** at the start of the top bar (it opens the command palette when there is one, or is a search field), then the save state, the notifications and the account at the end',
+    breadcrumbs: '**breadcrumbs**: a `<nav aria-label>` with an ordered list of the path, each level a link and the current page last with `aria-current="page"` (the separator is decoration); the save state, the notifications and the account at the end',
+    minimal: 'the **page title** only, then the save state, the notifications and the account at the end'
+  };
+  var NOTIFY_TEXT = {
+    panel: 'a **panel** that opens under the bell key (`aria-expanded`), a list of the notifications with the unread ones marked, each one a link to what it is about, and "Mark all as read"; Esc and a click outside close it and give the focus back to the bell',
+    page: 'a **page of their own**: the bell key opens it (and carries `aria-current="page"` there), with the unread ones marked and "Mark all as read"'
+  };
+  var SAVE_TEXT = {
+    auto: '**automatic**: every change is saved as it is made; the top bar says so in a status line (`role="status"`): a small spinner and "Saving\u2026", then "Saved just now"; never a Save key',
+    manual: '**a Save key**: changes wait until it is pressed (Ctrl+S and \u2318S too); while there are some, a dot and "Unsaved changes" stand beside the key, and leaving with unsaved changes asks first'
+  };
+  var UNDO_TEXT = {
+    toast: 'deleting happens **at once**, and a message at the bottom says what went with an **"Undo" key** for about six seconds (the identity\'s toast; the key is reachable from the keyboard and the message is a status, not an alert)',
+    none: '**a confirmation first**: a dialog (`role="alertdialog"`) names what will be deleted, the keys are Cancel and Delete (in the danger color), and nothing is deleted before Delete'
+  };
+  var OFFLINE_SHELL_TEXT = {
+    banner: 'when the connection drops, **a banner** at the top of the page says so in words (`role="status"`): changes are kept on this device and sent when the connection is back, with how many are waiting; when it returns, a message says they were sent',
+    none: 'no banner: the save state says "Waiting for a connection" with how many changes are waiting, and they are sent when the connection is back'
+  };
+  var PHONE_TABLE_TEXT = {
+    cards: 'on a narrow screen (below about 34rem) **each row becomes a card**: the header row stays only for assistive technology and every cell shows its column\'s name before its value',
+    scroll: 'on a narrow screen the table **scrolls sideways in its own box** (a focusable region with a name, so the arrow keys scroll it), the page itself never does'
+  };
+
+  function webAppSection(id) {
+    var ext = id.extensions;
+    var shell = ext.webApp && ext.webApp.shell;
+    var table = ext.components.table;
+    var sel = function (e) {
+      return id.selections[e] && id.selections[e].template;
+    };
+    var out = ['## Web app', ''];
+    out.push('How the web app is framed and behaves. Every part uses logical properties and mirrors in right-to-left; the looks come from the identity\'s tokens and recipes.');
+    out.push('');
+    if (shell) {
+      out.push('### Web app shell (`' + sel('web-shell') + '`)');
+      out.push('');
+      out.push('- **Navigation:** ' + SIDEBAR_TEXT[shell.sidebar] + '. On a narrow screen (below about 40rem) the navigation moves into a **drawer** from the start side, opened by a menu key in the top bar: it is modal, the focus moves in and stays, Esc and the scrim close it and give the focus back to the key.');
+      out.push('- **Top bar:** ' + TOPBAR_TEXT[shell.topbar] + '.');
+      out.push('- **Density:** ' + (shell.density === 'compact' ? '**compact**: smaller paddings, rows and gaps (table rows about 32px), for people who work in the app all day; targets stay at least 24px' : '**comfortable**: the identity\'s spacing as it is (table rows about 44px)') + '.');
+      out.push('- **Notifications:** ' + NOTIFY_TEXT[shell.notifications] + '. The bell key\'s name says how many are unread; the count on it is decoration.');
+      out.push('- **Saving:** ' + SAVE_TEXT[shell.save] + '.');
+      out.push('- **Deleting:** ' + UNDO_TEXT[shell.undo] + '.');
+      out.push('- **Offline:** ' + OFFLINE_SHELL_TEXT[shell.offline] + '.');
+      out.push('');
+      out.push('### Keyboard');
+      out.push('');
+      if (shell.palette === 'on')
+        out.push('- **Command palette:** **Ctrl+K** (and **\u2318K** on a Mac) opens it from anywhere in the app, and the search key opens it too (`aria-keyshortcuts`). It is a modal dialog with a search field (`role="combobox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`) over a list of commands (`role="listbox"`, options grouped under headings): typing filters, the up and down arrows choose, Enter runs the chosen command and closes it, Esc closes it, and the focus goes back where it was.');
+      else out.push('- **Command palette:** none; the top bar\'s search is a plain search field.');
+      if (shell.shortcuts === 'on')
+        out.push('- **Shortcuts:** **?** (when not typing in a field) opens a dialog listing every shortcut: the app\'s own and the palette, Save, ? and Esc. Single-letter shortcuts never fire while typing, and a person can see them all from that dialog.');
+      else out.push('- **Shortcuts:** no dialog of shortcuts; the app keeps only the standard ones (Esc, Enter, Tab).');
+      out.push('- **Esc** closes what is open, the newest first (the tour, the palette, a dialog, a panel, the drawer), and the focus returns to the key that opened it. **Tab** stays inside a modal dialog. Every action reachable with the pointer (a drag, a swipe) has a keyboard way too.');
+      out.push('');
+      out.push('### Onboarding and the tour');
+      out.push('');
+      out.push('- **A checklist** of the first steps (a list with a progress bar, `role="progressbar"` with its value in words), each step a key that starts it, ticked when done, with a key to hide it. It never covers the page.');
+      out.push('- **A spotlight tour** starts only from its key ("Start the tour"), never by itself on the first visit. Each step dims the page except a hole around what it shows, with a card (a modal dialog named by the step\'s title) that says "Step n of m" and has Back, Next (Finish on the last) and Skip; Esc skips, Tab stays in the card, the page under it is not clickable, and when it ends the focus goes back to the key that started it. A step whose target is hidden (in the drawer on a phone) points at the key that shows it.');
+      out.push('');
+    }
+    if (table) {
+      out.push('### Data tables (`' + table + '`)');
+      out.push('');
+      out.push('- **Classes:** `.hw-table` (a real `<table>` with a `<caption>`, visible or for assistive technology only), `.hw-th` (header cells with `scope="col"`), `.hw-tr` (rows; a selected row carries `aria-selected="true"`), `.hw-td` (cells), `.hw-table-bar` (the bulk actions bar), `.hw-table-empty` (the empty state) and `.hw-pager` (the pages).');
+      out.push('- **Sorting:** a sortable column\'s header holds a button; the header carries `aria-sort` (`ascending`, `descending`, or `none` on the other sortable columns), and the caption says how the table is sorted. The arrow beside the name is decoration.');
+      out.push('- **Filters and search:** filter chips as toggle buttons (`aria-pressed`, one at a time, "All" first) and a search field with a label; both filter the rows as they change and send the table back to its first page.');
+      out.push('- **Selection:** a checkbox per row (named by the row) and one in the header for the page (mixed when some are chosen). While rows are chosen, the bulk actions bar (a region with a name) says how many (`role="status"`) and holds the actions and "Clear the selection".');
+      out.push('- **Pages:** a `<nav aria-label>` with Previous, the page numbers (the current one with `aria-current="page"`, numbers in the identity\'s digits) and Next, and "Showing 1\u20135 of 12".');
+      out.push('- **Empty and loading:** an empty table says so in words with what to do next (`role="status"`); while loading, skeleton rows stand in (`aria-busy="true"` on the table, the movement off under reduced motion).');
+      out.push('- **Header:** the header row stays at the top while a long table scrolls (`position: sticky`).');
+      var lay = (ext.webApp && ext.webApp.table) || { phone: 'scroll', stickyFirst: false };
+      out.push('- **On a phone:** ' + PHONE_TABLE_TEXT[lay.phone] + '.' + (lay.stickyFirst ? ' The **first column stays** while the table scrolls sideways (`position: sticky; inset-inline-start: 0`, its cells filled so the rows pass under it).' : ''));
+      out.push('- **Numbers, money and dates** align to the end in tabular figures, in the identity\'s locale (its digits, currency and calendar).');
       out.push('');
     }
     return out;

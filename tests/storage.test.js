@@ -1764,7 +1764,7 @@ test('web apps: the web app shell and data tables chosen are kept with their par
   const only = JSON.parse(JSON.stringify(c));
   delete only.selections['web-shell'];
   const onlyTable = identity(only);
-  assert.equal('webApp' in onlyTable.extensions, false);
+  assert.deepEqual(onlyTable.extensions.webApp, { table: { phone: 'cards', stickyFirst: false } });
   assert.equal(s.save(onlyTable, id, s.open(id).updatedAt, true).ok, true);
   const again = s.open(id);
   assert.equal('web-shell' in again.choices.selections, false);

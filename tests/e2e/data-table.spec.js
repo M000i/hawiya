@@ -226,7 +226,8 @@ test('a draft from after the mobile apps reopens unchanged; the first choice wri
   id = await identity(page);
   expect(Object.keys(id.extensions.components).slice(-1)).toEqual(['table']);
   expect(id.extensions.components.table).toBe('table-bordered');
-  expect('webApp' in id.extensions).toBe(false);
+  // Only the table's layout, for the exports: no web app shell.
+  expect(id.extensions.webApp).toEqual({ table: { phone: 'scroll', stickyFirst: false } });
   await expect(panel(page).locator('[data-table-older]')).toBeHidden();
   expect(errors).toEqual([]);
 });
