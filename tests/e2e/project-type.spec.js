@@ -18,7 +18,7 @@ const SCENES = {
   '': ALL,
   website: ['site', 'store', 'blog', 'landing', 'form', 'account'],
   landing: ['landing', 'promo', 'course', 'event', 'launch'],
-  'web-app': ['app', 'chat', 'mail', 'dashboard', 'form', 'account'],
+  'web-app': ['app', 'chat', 'mail', 'dashboard', 'form', 'account', 'workspace'],
   dashboard: ['dashboard', 'analytics', 'finance', 'sales', 'servers', 'operations'],
   'mobile-app': ['mobile', 'wallet', 'delivery', 'fitness', 'travel', 'account-mobile', 'app-flows'],
   'desktop-app': ['desktop', 'calendar', 'music', 'files', 'photos'],
@@ -98,6 +98,9 @@ test('the example keys are named by what they show, in the tool language', async
   expect(await names()).toEqual(
     SCENES['mobile-app'].map((s) => ar['preview.example.' + s.replace('-mobile', 'Mobile').replace('-flows', 'Flows')])
   );
+  // The workspace (add-ons batch 7) is the seventh web app, named by what it is.
+  await choose(page, 'web-app');
+  expect((await names()).slice(-2)).toEqual([ar['preview.example.account'], ar['preview.example.workspace']]);
   await choose(page, 'website');
   expect(await names()).toEqual([
     ar['preview.example.site'],

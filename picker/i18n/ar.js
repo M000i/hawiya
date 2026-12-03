@@ -1005,6 +1005,7 @@
   'preview.example.accountMobile': 'الحساب والاشتراك',
   'preview.example.operations': 'مركز العمليات',
   'preview.example.appFlows': 'شاشات التطبيق',
+  'preview.example.workspace': 'مساحة العمل',
   'preview.full': 'ملء الشاشة',
   'preview.fullExit': 'الخروج من ملء الشاشة',
   'preview.approximate': 'تقريبي',

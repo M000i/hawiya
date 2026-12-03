@@ -76,16 +76,18 @@ test('every project type has five examples or more, each one a scene file', () =
   // The account screens (add-ons batch 3): a sixth example for websites and web apps, and in the iPhone for apps.
   const of = Object.fromEntries(lists);
   assert.deepEqual(of.website.slice(-1), ['account']);
-  assert.deepEqual(of['web-app'].slice(-1), ['account']);
+  // The workspace (add-ons batch 7, part A1): the seventh web app, after the account screens.
+  assert.deepEqual(of['web-app'].slice(-2), ['account', 'workspace']);
   // The core app screens (add-ons batch 6, part B): the seventh mobile app, after the account screens.
   assert.deepEqual(of['mobile-app'].slice(-2), ['account-mobile', 'app-flows']);
   // The operations centre (add-ons batch 4): the sixth dashboard.
   assert.deepEqual(of.dashboard.slice(-1), ['operations']);
   assert.deepEqual(
     lists.filter(([, scenes]) => scenes.length === 6).map(([t]) => t),
-    ['website', 'web-app', 'dashboard']
+    ['website', 'dashboard']
   );
   assert.equal(of['mobile-app'].length, 7);
+  assert.equal(of['web-app'].length, 7);
 });
 
 test('the device frames: text in both languages with the same shape, text-only DOM, logical CSS', () => {
