@@ -1,7 +1,10 @@
 /*
  * Preview scene: a file manager on a Mac desktop (owner's request, 2026-11-30: five examples per project type, «the
  * computer like a real one: an experience close to 100%»). Browser: window.Hawiya.scenes.files. Drawn on the device
- * kit (scenes/devices.js: ctx.mac, ctx.macWindow).
+ * kit (scenes/devices.js: ctx.mac, ctx.macWindow), through the desktop app kit (scenes/desktop-kit.js: ctx.desk), so it
+ * follows the identity's desktop app shell: a Mac (as before), a Windows 11 File Explorer (the menus in the window,
+ * tabs in the title bar, the command bar, Ctrl keys) or the neutral look, and the shell's parts (sidebar, toolbar
+ * names, status bar, tabs, density, notifications).
  *
  * The Mac's own file browser, working:
  *   - a believable folder tree (the system disk with Applications and the user's home: Desktop, Documents with Work,
@@ -23,6 +26,9 @@
  *     fonts; the arrows go to the next file), Get Info (kind, size, where, dates, tags, locked, comments), Go to
  *     Folder (⇧⌘G), the shortcuts' help;
  *   - the status bar («9 items, 12.4 GB available», or how many are selected) and the path bar of the selection;
+ *   - tabs (⌘T, File › New Tab; ⌘W closes the tab; ⇧⌘[ and ⇧⌘], or Ctrl+Tab, go to the previous and next): each keeps
+ *     its own folder and history; on a Mac the tab bar shows once a second tab opens, on Windows the tabs are always in
+ *     the title bar with «+»; a right click on a tab closes it;
  *     the menus File, Edit, View, Go, Window and Help do what they say.
  * On a narrow preview the window shows the list only, with a select for the places and a key for the actions.
  * Sample content in both preview languages, text-only DOM, logical properties, only the identity's CSS variables.
@@ -515,6 +521,8 @@
       go: ['رجوع', 'تقدّم', 'المجلد الأعلى', 'المجلد الرئيسي', 'الانتقال إلى مجلد…'],
       win: ['تصغير', 'تكبير', 'إحضار الكل إلى الأمام'],
       help: ['دليل الملفات', 'اختصارات لوحة المفاتيح'],
+      // Tabs (the desktop app shell, add-ons batch 7, part B2): new, close, previous, next, the tab bar's name.
+      tabs: ['لسان جديد', 'إغلاق اللسان', 'إظهار اللسان السابق', 'إظهار اللسان التالي', 'ألسنة المجلدات'],
       undoNames: {
         trash: 'النقل إلى سلة المهملات',
         move: 'النقل',
@@ -1005,6 +1013,8 @@
       go: ['Back', 'Forward', 'Enclosing Folder', 'Home', 'Go to Folder…'],
       win: ['Minimize', 'Zoom', 'Bring All to Front'],
       help: ['Files Help', 'Keyboard Shortcuts'],
+      // Tabs (the desktop app shell, add-ons batch 7, part B2): new, close, previous, next, the tab bar's name.
+      tabs: ['New Tab', 'Close Tab', 'Show Previous Tab', 'Show Next Tab', 'Folder tabs'],
       undoNames: {
         trash: 'Move to Trash',
         move: 'Move',
@@ -1773,8 +1783,26 @@
 
     // --- narrower windows
     '@container scene (max-width: 52rem) { .fm-anchor--group, .fm-anchor--share, .fm-anchor--tags { display: none; } .fm-anchor--more { display: block; } .fm-search { flex-basis: 160px; min-inline-size: 100px; } .fm-side.dv-sidebar { inline-size: 176px; } }',
+    // The desktop app shell (part B2). Windows and the neutral look: Quick Look's and Get Info's close key at the end of
+    // their bar; on Windows square-ish corners, no menu bar over the window to clear, and the notification is a toast
+    // over the taskbar at the bottom end.
+    '.fm-whead > .dk-controls { align-self: stretch; margin-inline: 2px -10px; }',
+    '.fm-whead > .dk-controls .wn-ctl { min-block-size: 40px; }',
+    '.fm-ql:has(.dk-controls) .wn-ctl--close, .fm-info:has(.dk-controls) .wn-ctl--close { border-start-end-radius: inherit; }',
+    '.fm-ql:has(.dk-controls) .fm-whead, .fm-info:has(.dk-controls) .fm-whead { padding-inline-start: 14px; }',
+    '.dv-win11 .fm-ql, .dv-win11 .fm-info { border-radius: 8px; }',
+    '.dv-win11 .fm-ql { inset-block-start: 20px; block-size: min(520px, calc(100% - 92px)); }',
+    '.dv-win11 .fm-info { inset-block-start: 14px; max-block-size: calc(100% - 76px); }',
+    // The File menu is long: on a short desktop it stops above the taskbar and scrolls.
+    '.fm-desk.dv-win11 .wn-menu { max-block-size: calc(max(var(--sc-view), 300px) - 146px); overflow-y: auto; }',
+    '.dv-win11 .fm-note { inset-block-start: auto; inset-block-end: 60px; border-radius: 8px; }',
+    '.dv-win11[data-win="full"] .fm-note { inset-block-end: 58px; }',
+    // Compact: tighter rows in the sidebar and the list.
+    '.dk-win[data-density="compact"] .fm-si { min-block-size: 24px; padding-block: 1px; }',
+    '.dk-win[data-density="compact"] .fm-side.dv-sidebar { gap: 6px; padding-block: 6px 10px; }',
+    '.dk-win[data-density="compact"] .fm-row > td { block-size: 22px; }',
     '@container scene (max-width: 44rem) { .fm-gal-top { grid-template-columns: minmax(0, 1fr); } .fm-gal-info { display: none; } .fm-title { display: none; } .fm-table th[data-col="kind"], .fm-wide .fm-table td[data-col="kind"] { display: none; } .fm-info { inset-inline-end: 10px; } }',
-    '@container scene (max-width: 34rem) { .fm-gap, .fm-side.dv-sidebar, .fm-views, .fm-bar > .fm-search, .fm-wide, .fm-pathbar, .fm-fwd { display: none; } .fm-place { display: block; } .fm-findkey { display: inline-grid; } .fm-narrow { display: block; } .fm-ql, .fm-info { inset-inline: 6px; inline-size: auto; margin-inline: 0; } .fm-ql { inset-block-start: 36px; block-size: calc(100% - 44px); } .fm-info { inset-block-start: 34px; max-block-size: calc(100% - 40px); } .fm-note { inset-inline-end: 8px; inline-size: calc(100% - 16px); } .fm-pop { max-inline-size: calc(100cqi - 24px); } }',
+    '@container scene (max-width: 34rem) { .fm-gap, .fm-side.dv-sidebar, .fm-views, .fm-bar > .fm-search, .fm-wide, .fm-pathbar, .fm-fwd { display: none; } .fm-place { display: block; } .fm-findkey { display: inline-grid; } .fm-narrow { display: block; } .fm-ql, .fm-info { inset-inline: 6px; inline-size: auto; margin-inline: 0; } .fm-ql { inset-block-start: 36px; block-size: calc(100% - 44px); } .fm-info { inset-block-start: 34px; max-block-size: calc(100% - 40px); } .fm-note { inset-inline-end: 8px; inline-size: calc(100% - 16px); } .dv-win11 .fm-note { inset-block-end: 8px; } .dv-win11 .fm-ql { inset-block-start: 6px; block-size: calc(100% - 12px); } .dv-win11 .fm-info { inset-block-start: 6px; max-block-size: calc(100% - 12px); } .fm-pop { max-inline-size: calc(100cqi - 24px); } }',
     '.fm-nsearch { display: none; }',
     '@container scene (max-width: 34rem) { .fm-nsearch { display: flex; } }'
   ].join('\n');
@@ -1929,6 +1957,25 @@
     var el = ctx.el;
     var rtl = ctx.lang === 'ar';
     var desk = null;
+    // The identity's desktop app shell (ctx.desk, add-ons batch 7, part B2): a Mac (today's look), Windows (File
+    // Explorer) or the neutral look. On a Mac the menu bar starts with the system's and the app's menus (File is
+    // dv-menu-2); on Windows the window's own menu bar starts with File (dv-menu-0).
+    var DK = ctx.desk;
+    var PT = DK.parts;
+    var MAC = DK.platform === 'macos';
+    // The sidebar as the shell says (none: hidden until View › Show Sidebar), then as the user leaves it.
+    if (S.sideShell !== PT.sidebar) {
+      S.sideShell = PT.sidebar;
+      S.sideBar = PT.sidebar !== 'none';
+    }
+    // Tabs: each keeps its own folder and history; the one in front lives in hist and at.
+    if (!Array.isArray(S.ftabs) || !S.ftabs.length) {
+      S.ftabs = [{ id: 1 }];
+      S.ftab = 1;
+      S.ftabN = 1;
+    }
+    var TABS_ON = PT.tabs !== 'off';
+    var MANY = TABS_ON && S.ftabs.length > 1;
     var collator =
       typeof Intl !== 'undefined' && Intl.Collator
         ? new Intl.Collator(rtl ? 'ar' : 'en', { numeric: true, sensitivity: 'base' })
@@ -3102,12 +3149,16 @@
     }
     // The window's own keys are the kit's: the menus press them.
     function kit(k) {
+      // Windows and the neutral look: the window keys at the end of the title bar are wn-ctl-*.
+      var w = /^dv-light-(close|min|zoom)$/.exec(k);
+      if (w && !MAC) k = 'wn-ctl-' + { close: 'close', min: 'min', zoom: 'max' }[w[1]];
       var b = desk && desk.querySelector('[data-k="' + k + '"]');
       if (b && !b.disabled) b.click();
     }
     function newWindow() {
       kit('dv-reopen');
       ctx.set(function (s) {
+        s.ftabs = [{ id: s.ftab }];
         s.hist = ['recents'];
         s.at = 0;
         s.sel = [];
@@ -3119,6 +3170,133 @@
         s.info = null;
         s.focus = 'pane';
       });
+    }
+
+    /* ---------- tabs ---------- */
+
+    function tabPlace(t) {
+      if (t.id === S.ftab) return LOC;
+      var l = t.hist && t.hist[t.at];
+      return l && (isVirtual(l) || (FS[l] && isDir(l) && shown(l))) ? l : 'documents';
+    }
+    // The tab in front keeps the window's place; a tab brought to the front gives it its own.
+    function keepTab(s) {
+      s.ftabs = s.ftabs.map(function (t) {
+        return t.id === s.ftab ? { id: t.id, hist: s.hist.slice(), at: s.at } : t;
+      });
+    }
+    function freshView(s) {
+      s.sel = [];
+      s.anchor = s.cur = null;
+      s.cols = [];
+      s.open = {};
+      s.q = '';
+      s.rename = null;
+      s.ql = null;
+      s.info = null;
+      calm(s);
+    }
+    function newTab() {
+      if (!TABS_ON) return;
+      var loc = LOC;
+      ctx.set(function (s) {
+        keepTab(s);
+        var id = (s.ftabN || 1) + 1;
+        s.ftabN = id;
+        var at = 0;
+        s.ftabs.forEach(function (t, i) {
+          if (t.id === s.ftab) at = i + 1;
+        });
+        s.ftabs = s.ftabs.slice(0, at).concat([{ id: id, hist: [loc], at: 0 }], s.ftabs.slice(at));
+        s.ftab = id;
+        s.hist = [loc];
+        s.at = 0;
+        freshView(s);
+        s.focus = 'pane';
+      });
+    }
+    function pickTab(id, focus) {
+      if (id === S.ftab) return;
+      ctx.set(function (s) {
+        keepTab(s);
+        var t = s.ftabs.filter(function (x) {
+          return x.id === id;
+        })[0];
+        if (!t) return;
+        s.ftab = id;
+        s.hist = (t.hist || ['documents']).slice();
+        s.at = Math.min(t.at || 0, s.hist.length - 1);
+        freshView(s);
+        s.focus = focus || 'pane';
+      });
+    }
+    function stepTab(d) {
+      if (!MANY) return;
+      var ids = S.ftabs.map(function (t) {
+        return t.id;
+      });
+      var i = ids.indexOf(S.ftab);
+      pickTab(ids[(i + d + ids.length) % ids.length]);
+    }
+    function closeTab(id) {
+      if (!MANY) {
+        kit('dv-light-close');
+        return;
+      }
+      ctx.set(function (s) {
+        keepTab(s);
+        var i = 0;
+        s.ftabs.forEach(function (t, j) {
+          if (t.id === id) i = j;
+        });
+        s.ftabs = s.ftabs.filter(function (t) {
+          return t.id !== id;
+        });
+        if (s.ftab === id) {
+          var t = s.ftabs[Math.min(i, s.ftabs.length - 1)];
+          s.ftab = t.id;
+          s.hist = (t.hist || ['documents']).slice();
+          s.at = Math.min(t.at || 0, s.hist.length - 1);
+          freshView(s);
+        }
+        s.focus = 'pane';
+      });
+    }
+    // The tab bar (the kit's): on a Mac once a second tab opens, on Windows always (in the title bar).
+    function tabBar() {
+      if (!TABS_ON || (MAC && !MANY)) return null;
+      var bar = DK.tabs({
+        label: T.tabs[4],
+        items: S.ftabs.map(function (t) {
+          return { id: String(t.id), label: placeName(tabPlace(t)) };
+        }),
+        active: String(S.ftab),
+        onPick: function (id) {
+          pickTab(+id, 'dk-tab-' + id);
+        },
+        onNew: newTab
+      });
+      if (!bar) return null;
+      bar.classList.add('fm-tabs-bar');
+      Array.prototype.forEach.call(bar.querySelectorAll('.dk-tab'), function (node) {
+        var id = +node.getAttribute('data-k').slice(7);
+        node.setAttribute('title', node.textContent);
+        DK.contextMenu(node, {
+          k: 'dk-tab-' + id,
+          label: node.textContent,
+          items: [
+            { label: T.tabs[0], keys: DK.keyText('⌘T'), run: newTab },
+            {
+              label: T.tabs[1],
+              keys: DK.keyText('⌘W'),
+              run: function () {
+                closeTab(id);
+              }
+            }
+          ]
+        });
+      });
+      return bar;
     }
 
     /* ---------- the keyboard ---------- */
@@ -3153,7 +3331,29 @@
     function onKey(e) {
       if (e.defaultPrevented) return;
       var t = e.target;
-      if (t.closest && t.closest('.dv-menubar, .dv-menu, .dv-about')) return;
+      // In the menu bar's menus (the Mac's, or the window's on Windows): the arrows go to the next menu in the
+      // reading direction, with the focus on its first item.
+      if (
+        (e.key === 'ArrowLeft' || e.key === 'ArrowRight') &&
+        S.dvMenu >= 0 &&
+        t.closest &&
+        t.closest('.dv-menubar, .wn-menubar')
+      ) {
+        var top = t.getRootNode();
+        var mkeys = Array.prototype.filter.call(top.querySelectorAll('.dv-menubar-key, .wn-menubar-key'), function (b) {
+          return b.getClientRects().length;
+        });
+        var at = mkeys.indexOf(top.querySelector('[data-k="dv-menu-' + S.dvMenu + '"]'));
+        if (at !== -1) {
+          var to = mkeys[(at + ((e.key === 'ArrowRight') !== rtl ? 1 : -1) + mkeys.length) % mkeys.length];
+          e.preventDefault();
+          ctx.set({ dvMenu: Number(to.getAttribute('data-k').slice(8)) });
+          var first = top.querySelector(':is(.dv-menubar, .wn-menubar) .dv-menu button:not(:disabled)');
+          if (first) first.focus();
+        }
+        return;
+      }
+      if (t.closest && t.closest('.dv-menubar, .wn-menubar, .dv-menu, .dv-about, .dk-win.dk-second')) return;
       var key = e.key;
       var code = e.code || '';
       var mod = e.metaKey || e.ctrlKey;
@@ -3179,9 +3379,19 @@
         return;
       }
       if (S.ctx || S.pop) return;
+      // Ctrl+Tab and Ctrl+Shift+Tab: the next and the previous tab.
+      if (e.ctrlKey && key === 'Tab' && MANY) {
+        e.preventDefault();
+        stepTab(e.shiftKey ? -1 : 1);
+        return;
+      }
       if (mod) {
         var hit = true;
-        if (code === 'KeyN' && e.shiftKey) newFolder();
+        if (code === 'KeyT' && TABS_ON) newTab();
+        else if (code === 'KeyW' && MANY) closeTab(S.ftab);
+        else if ((code === 'BracketLeft' || code === 'BracketRight') && e.shiftKey && MANY)
+          stepTab(code === 'BracketLeft' ? -1 : 1);
+        else if (code === 'KeyN' && e.shiftKey) newFolder();
         else if (code === 'KeyN') newWindow();
         else if (code === 'KeyG' && e.shiftKey) askAlert('goto');
         else if (code === 'KeyO' || (key === 'ArrowDown' && !e.shiftKey)) openSel();
@@ -5011,7 +5221,7 @@
       band(narrow);
       main.appendChild(narrow);
       if (S.pathBar) main.appendChild(pathBar());
-      if (S.statusBar) main.appendChild(statusBar());
+      if (S.statusBar && PT.statusbar !== 'off') main.appendChild(statusBar());
       return main;
     }
 
@@ -5032,7 +5242,8 @@
       box.setAttribute('data-k', 'fm-ql');
       box.tabIndex = -1;
       var head = el('div', 'fm-whead');
-      head.appendChild(ibtn('fm-wx', 'ql-x', 'close', T.ql[0], closeQL));
+      // The close key: a round key at the start on a Mac, the window's close key at the end elsewhere.
+      if (MAC) head.appendChild(ibtn('fm-wx', 'ql-x', 'close', T.ql[0], closeQL));
       var h = el('h3');
       h.id = 'fm-ql-title';
       h.appendChild(bdi(nameOf(id)));
@@ -5058,6 +5269,7 @@
           } else note({ k: 'opening', ids: [id] });
         })
       );
+      if (!MAC) head.appendChild(DK.controls({ k: 'ql-x', label: T.ql[0], onClose: closeQL }));
       box.appendChild(head);
       var st = stage(id);
       st.setAttribute('data-scroll', 'ql-stage');
@@ -5076,15 +5288,15 @@
       box.setAttribute('data-k', 'fm-info');
       box.tabIndex = -1;
       var head = el('div', 'fm-whead');
-      head.appendChild(
-        ibtn('fm-wx', 'info-x', 'close', T.closeKey, function () {
-          ctx.set({ info: null, focus: S.cur ? '@' + S.cur : 'pane' });
-        })
-      );
+      var closeInfo = function () {
+        ctx.set({ info: null, focus: S.cur ? '@' + S.cur : 'pane' });
+      };
+      if (MAC) head.appendChild(ibtn('fm-wx', 'info-x', 'close', T.closeKey, closeInfo));
       var h = el('h3');
       h.id = 'fm-info-title';
       h.appendChild(bdi(fill(T.info[0], { name: q(nameOf(id)) })));
       head.appendChild(h);
+      if (!MAC) head.appendChild(DK.controls({ k: 'info-x', label: T.closeKey, onClose: closeInfo }));
       box.appendChild(head);
       var bodyN = el('div', 'fm-info-body');
       bodyN.setAttribute('data-scroll', 'fm-info');
@@ -5307,7 +5519,7 @@
         box.appendChild(el('p', null, T.helpBox[1]));
         var dl = el('dl', 'fm-keys');
         T.keys.forEach(function (r) {
-          var dt = el('dt', null, r[0]);
+          var dt = el('dt', null, r[0].split(' ').map(DK.keyText).join(' '));
           dt.setAttribute('dir', 'ltr');
           dl.appendChild(dt);
           dl.appendChild(el('dd', null, r[1]));
@@ -5327,7 +5539,7 @@
     function noteBox() {
       var n = S.note;
       var busy = S.busy;
-      if (!n && !busy) return null;
+      if ((!n && !busy) || PT.notify === 'none') return null;
       var box = el('div', 'fm-note');
       box.setAttribute('role', 'status');
       if (since('note', busy ? 'b' + busy.n : n.id) < 380) box.classList.add('fm-new');
@@ -5361,7 +5573,7 @@
           err: n.err ? fill(T.errs[n.err], { name: q(n.arg || '') }) : ''
         });
       }
-      tx.appendChild(el('span', null, line));
+      tx.appendChild(el('span', null, MAC ? line : line.replace(/[⇧⌥⌃⌘]+[^\s.,،]/g, DK.keyText)));
       if (busy) {
         var pr = el('span', 'fm-progress');
         pr.setAttribute('role', 'progressbar');
@@ -5397,6 +5609,7 @@
           items: [
             { label: T.file[0], keys: '⌘N', run: newWindow },
             { label: T.file[1], keys: '⇧⌘N', run: newFolder, disabled: !creatable() },
+            TABS_ON ? { label: T.tabs[0], keys: '⌘T', run: newTab } : null,
             { label: T.file[2], keys: '⌘O', run: openSel, disabled: !any },
             {
               label: T.file[3],
@@ -5407,10 +5620,10 @@
               disabled: !any
             },
             {
-              label: T.file[4],
+              label: MANY ? T.tabs[1] : T.file[4],
               keys: '⌘W',
               run: function () {
-                kit('dv-light-close');
+                closeTab(S.ftab);
               }
             },
             '-',
@@ -5527,7 +5740,8 @@
             {
               label: T.view[2],
               keys: '⌘/',
-              checked: !!S.statusBar,
+              disabled: PT.statusbar === 'off',
+              checked: !!S.statusBar && PT.statusbar !== 'off',
               run: function () {
                 ctx.set({ statusBar: !S.statusBar, focus: 'pane' });
               }
@@ -5645,23 +5859,47 @@
                 kit('dv-light-zoom');
               }
             },
-            '-',
-            {
-              label: T.win[2],
-              run: function () {
-                kit('dv-reopen');
-                ctx.set({ focus: 'pane' });
+            '-'
+          ].concat(
+            TABS_ON
+              ? [
+                  {
+                    label: T.tabs[2],
+                    keys: '⇧⌘[',
+                    disabled: !MANY,
+                    run: function () {
+                      stepTab(-1);
+                    }
+                  },
+                  {
+                    label: T.tabs[3],
+                    keys: '⇧⌘]',
+                    disabled: !MANY,
+                    run: function () {
+                      stepTab(1);
+                    }
+                  },
+                  '-'
+                ]
+              : [],
+            [
+              {
+                label: T.win[2],
+                run: function () {
+                  kit('dv-reopen');
+                  ctx.set({ focus: 'pane' });
+                }
+              },
+              '-',
+              {
+                label: TITLE,
+                checked: true,
+                run: function () {
+                  ctx.set({ focus: 'pane' });
+                }
               }
-            },
-            '-',
-            {
-              label: TITLE,
-              checked: true,
-              run: function () {
-                ctx.set({ focus: 'pane' });
-              }
-            }
-          ]
+            ]
+          )
         },
         {
           label: T.menus[5],
@@ -5678,16 +5916,27 @@
                 askAlert('help');
               }
             }
-          ]
+          ].concat(
+            // Windows: About is in Help (a Mac has it in the app's menu).
+            DK.platform === 'windows' ? ['-', { label: fill(DK.text.about, { app: T.app }), run: DK.about }] : []
+          )
         }
-      ];
+      ].map(function (m) {
+        m.items = m.items.filter(function (it) {
+          return it;
+        });
+        return m;
+      });
     }
 
     /* ---------- put together ---------- */
 
-    var win = ctx.macWindow({
+    var bar = DK.labels(toolbar(), '.fm-anchor > .fm-tb');
+    var win = DK.window({
       title: TITLE,
-      toolbar: toolbar(),
+      glyph: 'files',
+      bar: bar,
+      tabs: tabBar(),
       sidebar: S.sideBar ? sidebar() : null,
       body: body()
     });
@@ -5695,10 +5944,12 @@
     var winState = S.dvWin === 'min' || S.dvWin === 'full' || S.dvWin === 'closed' ? S.dvWin : 'open';
     if (since('win', winState === 'closed' || winState === 'min' ? 'away' : 'here') < 320)
       win.classList.add('fm-opening');
-    desk = ctx.mac({
+    desk = DK.frame({
       app: T.app,
       glyph: 'files',
       menus: menus(),
+      // Help is the scene's own (the kit adds nothing to it on a Mac; About on Windows is ours, above).
+      help: 5,
       window: win,
       dock: [
         { glyph: 'files', open: true, label: T.app },
@@ -5709,16 +5960,30 @@
         'photos',
         'calendar',
         'notes',
-        'settings',
-        {
-          glyph: 'trash',
-          run: function () {
-            kit('dv-reopen');
-            go('trash');
-          }
-        }
-      ]
+        'settings'
+      ].concat(
+        // The dock's trash opens the app's Trash (Windows has no trash on the taskbar).
+        DK.platform === 'windows'
+          ? []
+          : [
+              {
+                glyph: 'trash',
+                run: function () {
+                  kit('dv-reopen');
+                  go('trash');
+                }
+              }
+            ]
+      )
     });
+    // The kit adds a plain trash when it finds no 'trash' among the dock's names; this dock's own trash (above) is
+    // the one that opens the Trash, so the extra one and its divider go.
+    var extraTrash = desk.querySelector('[data-k="dv-dock-10"]');
+    if (extraTrash) {
+      if (extraTrash.previousSibling && extraTrash.previousSibling.classList.contains('dv-dock-sep'))
+        extraTrash.parentNode.removeChild(extraTrash.previousSibling);
+      extraTrash.parentNode.removeChild(extraTrash);
+    }
     desk.classList.add('fm-desk');
     var showing = winState === 'open' || winState === 'full';
     if (showing) {

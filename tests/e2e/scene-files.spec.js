@@ -30,8 +30,20 @@ function watchErrors(page) {
   });
   return errors;
 }
-// Opened like a user: the project type first, then its example (the transitions are quick without motion).
-async function open(page, lang = 'ar', width = 1440, height = 900) {
+// The desktop app look (desktop-shell) picked in the identity: a template, or { template, overrides }.
+async function useShell(page, shell) {
+  const done = await page.evaluate(async (s) => {
+    await window.Hawiya.library.load('desktop-shell');
+    return window.Hawiya.state.change(
+      (c) => (c.selections['desktop-shell'] = typeof s === 'string' ? { template: s } : s),
+      ['desktop-shell']
+    );
+  }, shell);
+  expect(done).toBe(true);
+}
+// Opened like a user: the project type first, then its example (the transitions are quick without motion). The
+// page's default identity has the Windows look; the tests below pick the Mac (today's look) unless they say otherwise.
+async function open(page, lang = 'ar', width = 1440, height = 900, shell = 'deskshell-mac') {
   await page.setViewportSize({ width, height });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.route('https://fonts.googleapis.com/**', (route) =>
@@ -41,6 +53,7 @@ async function open(page, lang = 'ar', width = 1440, height = 900) {
   await page.locator('#project-type').selectOption('desktop-app');
   await page.locator('[data-preview-scene="files"]').click();
   await page.locator(`[data-preview-lang="${lang}"]`).click();
+  await useShell(page, shell);
 }
 const k = (page, key) => page.locator(`#preview [data-k="${key}"]`);
 const scene = (page, css) => page.locator(`#preview .scene ${css}`);
@@ -590,5 +603,213 @@ test('at 375 px the list, the place select, the actions key and every opened sta
     await check(lang + ' a tag');
   }
   expect(seen.filter((s) => s[1] > 0)).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+/* ---------- the desktop app look (desktop-shell, part B2) ---------- */
+
+// The window's keys at its end (after the tabs or the title in the reading direction).
+const keysAtEnd = (page) =>
+  page.evaluate(() => {
+    const w = document.getElementById('preview').shadowRoot.querySelector('.fm-win');
+    const keys = w.querySelector('.wn-controls').getBoundingClientRect();
+    const title = w.querySelector('.fm-tabs-bar, .wn-title').getBoundingClientRect();
+    return getComputedStyle(w).direction === 'rtl' ? keys.right <= title.left : keys.left >= title.right;
+  });
+const tabs = (page) => scene(page, '.fm-tabs-bar .dk-tab');
+
+test('Windows: a File Explorer window, folder tabs in the title bar, the menus in the window with Ctrl keys', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page, 'ar', 1440, 900, 'deskshell-windows');
+  await expect(scene(page, '.dv-win11')).toHaveCount(1);
+  await expect(scene(page, '.dv-mac')).toHaveCount(0);
+  await expect(scene(page, '.wn-taskbar')).toBeVisible();
+  await expect(scene(page, '.fm-win')).toHaveAttribute('data-look', 'windows');
+  // The toolbar is the command bar under the menus, with the keys' names; the status bar stays.
+  await expect(scene(page, '.fm-bar.dk-cmdbar')).toBeVisible();
+  await expect(scene(page, '.fm-bar .dk-tool-label').first()).toBeVisible();
+  await expect(status(page)).toHaveText('7 عناصر، 12.4 غ.ب متاحة');
+  // Tabs: always in the title bar, with a new-tab key; the window keys at the end.
+  await expect(scene(page, '.wn-titlebar .fm-tabs-bar')).toBeVisible();
+  await expect(tabs(page)).toHaveCount(1);
+  await expect(k(page, 'dk-tab-1')).toHaveText(AR.names.documents);
+  await expect(k(page, 'dk-tab-new')).toBeVisible();
+  expect(await keysAtEnd(page)).toBe(true);
+  // A new tab opens the same folder; each tab keeps its own folder and history.
+  await k(page, 'dk-tab-new').click();
+  await expect(tabs(page)).toHaveCount(2);
+  await expect(k(page, 'dk-tab-2')).toHaveAttribute('aria-selected', 'true');
+  await expect(title(page)).toHaveText(AR.names.documents);
+  await k(page, 'side-downloads').click();
+  await expect(title(page)).toHaveText(AR.names.downloads);
+  await expect(k(page, 'dk-tab-2')).toHaveText(AR.names.downloads);
+  await k(page, 'dk-tab-1').click();
+  await expect(k(page, 'dk-tab-1')).toHaveAttribute('aria-selected', 'true');
+  await expect(title(page)).toHaveText(AR.names.documents);
+  await expect(k(page, 'tb-back')).toBeDisabled();
+  await k(page, 'dk-tab-2').click();
+  await expect(title(page)).toHaveText(AR.names.downloads);
+  await k(page, 'tb-back').click();
+  await expect(title(page)).toHaveText(AR.names.documents);
+  // File: Ctrl shortcuts, New Tab (Ctrl+T), and Exit (Alt+F4) as on Windows.
+  await k(page, 'dv-menu-0').click();
+  await expect(scene(page, '.wn-menu')).toBeVisible();
+  await expect(k(page, 'dv-item-0-0').locator('kbd')).toHaveText('Ctrl+N');
+  await expect(k(page, 'dv-item-0-1').locator('kbd')).toHaveText('Ctrl+Shift+N');
+  await expect(scene(page, '.wn-menu .dv-menu-item').filter({ hasText: AR.tabs[0] }).locator('kbd')).toHaveText(
+    'Ctrl+T'
+  );
+  await expect(scene(page, '.wn-menu kbd').filter({ hasText: 'Alt+F4' })).toHaveCount(1);
+  // The arrows go to the next menu in the reading direction; Esc closes.
+  await page.keyboard.press('ArrowLeft');
+  await expect(k(page, 'dv-menu-1')).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Escape');
+  await expect(scene(page, '.wn-menu')).toHaveCount(0);
+  // Ctrl+T and Ctrl+W; Window › Show Next Tab; a tab's own menu closes it.
+  await k(page, 'it-work').click();
+  await page.keyboard.press('Control+t');
+  await expect(tabs(page)).toHaveCount(3);
+  await expect(k(page, 'dk-tab-3')).toHaveAttribute('aria-selected', 'true');
+  await page.keyboard.press('Control+w');
+  await expect(tabs(page)).toHaveCount(2);
+  await expect(scene(page, '.fm-win')).toBeVisible();
+  await k(page, 'dv-menu-4').click();
+  await scene(page, '.wn-menu .dv-menu-item').filter({ hasText: AR.tabs[3] }).click();
+  await expect(k(page, 'dk-tab-1')).toHaveAttribute('aria-selected', 'true');
+  await k(page, 'dk-tab-2').click({ button: 'right' });
+  await expect(k(page, 'dk-ctx-1')).toContainText(AR.tabs[1]);
+  await k(page, 'dk-ctx-1').click();
+  await expect(tabs(page)).toHaveCount(1);
+  await expect(k(page, 'dk-tab-1')).toHaveAttribute('aria-selected', 'true');
+  // Ctrl keys: Get Info, its close key a Windows close key at the end of its bar.
+  await k(page, 'it-notes').click();
+  await page.keyboard.press('Control+i');
+  await expect(scene(page, '.fm-info .wn-ctl--close')).toHaveAttribute('data-k', 'info-x');
+  await k(page, 'info-x').click();
+  await expect(scene(page, '.fm-info')).toHaveCount(0);
+  // The Shortcuts help says the keys the Windows way.
+  await k(page, 'dv-menu-5').click();
+  await scene(page, '.wn-menu .dv-menu-item').first().click();
+  await expect(scene(page, '.fm-alert dt').filter({ hasText: 'Ctrl+Shift+N' })).toHaveCount(1);
+  await expect(scene(page, '.fm-alert dt').filter({ hasText: '⌘' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  // A move to the Trash: the notification is a toast over the taskbar, at the bottom, with Ctrl keys.
+  await k(page, 'it-notes').click();
+  await page.keyboard.press('Control+Backspace');
+  await expect(note(page)).toBeVisible();
+  const toast = await note(page).boundingBox();
+  const bar = await scene(page, '.wn-taskbar').boundingBox();
+  expect(toast.y + toast.height).toBeLessThanOrEqual(bar.y);
+  expect(toast.y).toBeGreaterThan(bar.y - 200);
+  // In English the keys are at the end too.
+  await page.locator('[data-preview-lang="en"]').click();
+  await expect(k(page, 'dk-tab-1')).toHaveText(EN.names.documents);
+  expect(await keysAtEnd(page)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('Mac: the tab bar comes with a second tab (⌘T, File › New Tab) and goes with it (⌘W)', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page, 'en');
+  await expect(scene(page, '.dv-mac')).toHaveCount(1);
+  await expect(scene(page, '.fm-tabs-bar')).toHaveCount(0);
+  await emptySpot(page);
+  await page.keyboard.press('Meta+t');
+  await expect(tabs(page)).toHaveCount(2);
+  await expect(k(page, 'dk-tab-2')).toHaveAttribute('aria-selected', 'true');
+  await k(page, 'side-downloads').click();
+  await expect(k(page, 'dk-tab-2')).toHaveText(EN.names.downloads);
+  // ⇧⌘[ goes to the previous tab, with its own folder.
+  await page.keyboard.press('Meta+Shift+BracketLeft');
+  await expect(k(page, 'dk-tab-1')).toHaveAttribute('aria-selected', 'true');
+  await expect(title(page)).toHaveText(EN.names.documents);
+  // File › New Tab says ⌘T; File › Close says Close Tab while there are several.
+  await k(page, 'dv-menu-2').click();
+  await expect(scene(page, '.dv-menu .dv-menu-item').filter({ hasText: EN.tabs[0] }).locator('kbd')).toHaveText('⌘T');
+  await scene(page, '.dv-menu .dv-menu-item').filter({ hasText: EN.tabs[1] }).click();
+  await expect(scene(page, '.fm-tabs-bar')).toHaveCount(0);
+  await expect(title(page)).toHaveText(EN.names.downloads);
+  // With one tab ⌘W closes the window.
+  await emptySpot(page);
+  await page.keyboard.press('Meta+w');
+  await expect(scene(page, '.fm-win')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('neutral and compact: the shell parts followed (tabs off, status bar off, sidebar none, compact rows, no notes)', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page, 'ar', 1440, 900, 'deskshell-neutral');
+  // The Mac's menu bar and dock; the window is the identity's own, its keys at the end.
+  await expect(scene(page, '.dv-mac')).toHaveCount(1);
+  await expect(scene(page, '.fm-win')).toHaveAttribute('data-look', 'neutral');
+  expect(await keysAtEnd(page)).toBe(true);
+  await expect(scene(page, '.fm-bar.dk-cmdbar')).toBeVisible();
+  // Tabs off: no New Tab, ⌘T opens none; status bar off.
+  await expect(status(page)).toHaveCount(0);
+  await k(page, 'dv-menu-2').click();
+  await expect(scene(page, '.dv-menu .dv-menu-item').filter({ hasText: AR.tabs[0] })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await emptySpot(page);
+  await page.keyboard.press('Meta+t');
+  await expect(scene(page, '.fm-tabs-bar')).toHaveCount(0);
+  // Quick Look's close key at the end of its bar.
+  await k(page, 'it-notes').click();
+  await page.keyboard.press(' ');
+  await expect(scene(page, '.fm-ql .wn-ctl--close')).toHaveAttribute('data-k', 'ql-x');
+  await k(page, 'ql-x').click();
+  await expect(scene(page, '.fm-ql')).toHaveCount(0);
+  // Compact (a Mac): rows tighter than the comfortable 28px; notify none: no notification.
+  await useShell(page, 'deskshell-compact');
+  await expect(scene(page, '.fm-win')).toHaveAttribute('data-density', 'compact');
+  expect((await k(page, 'side-documents').boundingBox()).height).toBeLessThan(28);
+  await expect(scene(page, '.fm-win .dv-lights')).toBeVisible();
+  await k(page, 'it-notes').click();
+  await page.keyboard.press('Meta+Backspace');
+  await expect(k(page, 'it-notes')).toHaveCount(0);
+  await expect(note(page)).toHaveCount(0);
+  // A shell without a sidebar: hidden until View › Show Sidebar.
+  await useShell(page, { template: 'deskshell-mac', overrides: { sidebar: 'none' } });
+  await expect(scene(page, '.fm-side')).toHaveCount(0);
+  await emptySpot(page);
+  await page.keyboard.press('Meta+Alt+s');
+  await expect(scene(page, '.fm-side')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('on a phone (375) the Windows and neutral looks fit, in both languages', async ({ page }) => {
+  test.setTimeout(90000);
+  const errors = watchErrors(page);
+  for (const shell of ['deskshell-windows', 'deskshell-neutral']) {
+    await open(page, 'ar', 375, 800, shell);
+    const mod = shell === 'deskshell-windows' ? 'Control' : 'Meta';
+    for (const lang of ['ar', 'en']) {
+      await page.locator(`[data-preview-lang="${lang}"]`).click();
+      await page.evaluate(() => window.Hawiya.preview.reset('files'));
+      const seen = [['start', await sideways(page)]];
+      await expect(scene(page, '.wn-taskbar')).toBeHidden();
+      await expect(scene(page, '.fm-narrow')).toBeVisible();
+      await k(page, 'nl-notes').click();
+      await page.keyboard.press(' ');
+      await expect(scene(page, '.fm-ql')).toBeVisible();
+      seen.push(['quick look', await sideways(page)]);
+      await page.keyboard.press('Escape');
+      await page.keyboard.press(mod + '+i');
+      await expect(scene(page, '.fm-info')).toBeVisible();
+      seen.push(['info', await sideways(page)]);
+      await page.keyboard.press('Escape');
+      await k(page, 'tb-more').click();
+      seen.push(['more', await sideways(page)]);
+      await page.keyboard.press('Escape');
+      await k(page, 'nl-notes').click();
+      await page.keyboard.press(mod + '+Backspace');
+      await expect(note(page)).toBeVisible();
+      seen.push(['note', await sideways(page)]);
+      expect([shell, lang, seen.filter((s) => s[1] > 1)]).toEqual([shell, lang, []]);
+    }
+  }
   expect(errors).toEqual([]);
 });
