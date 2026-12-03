@@ -32,15 +32,34 @@ function watchErrors(page) {
 }
 const k = (page, key) => page.locator(`#preview [data-k="${key}"]`);
 const scene = (page, css) => page.locator(`#preview .scene ${css}`);
+// The identity's desktop app shell (add-ons batch 7): the tests below were written for the Mac (deskshell-mac); the
+// first identity of the page is on Windows, so each test picks its shell.
+async function useShell(page, shell, overrides) {
+  const done = await page.evaluate(
+    async ([s, o]) => {
+      await window.Hawiya.library.load('desktop-shell');
+      return window.Hawiya.state.change(
+        (c) => (c.selections['desktop-shell'] = o ? { template: s, overrides: o } : { template: s }),
+        ['desktop-shell']
+      );
+    },
+    [shell, overrides || null]
+  );
+  expect(done).toBe(true);
+}
 // Opened like a user: the project type, then its example. The notification for the next event comes a moment
 // after the app opens; it is closed (it has its own test) so it does not stand over the toolbar.
-async function open(page, { width = 1440, height = 900, lang = 'ar', banner = false } = {}) {
+async function open(
+  page,
+  { width = 1440, height = 900, lang = 'ar', banner = false, shell = 'deskshell-mac', overrides = null } = {}
+) {
   await page.setViewportSize({ width, height });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.route('https://fonts.googleapis.com/**', (route) =>
     route.fulfill({ status: 200, contentType: 'text/css', body: '' })
   );
   await page.goto(PAGE);
+  await useShell(page, shell, overrides);
   await page.locator('#project-type').selectOption('desktop-app');
   await page.locator('[data-preview-scene="calendar"]').click();
   await page.locator(`[data-preview-lang="${lang}"]`).click();
@@ -555,5 +574,155 @@ test("the locale: the day view title and the days in the labels follow the ident
   await expect(title.locator('strong')).toHaveText(
     L.date(day, 'ar', 'arab', 'both', { day: 'numeric', month: 'long', year: 'numeric' })
   );
+  expect(errors).toEqual([]);
+});
+
+/* ---------- the identity's desktop app shell (add-ons batch 7, part B2): Windows, neutral, compact ---------- */
+
+const kit = { self: {} };
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../../picker/scenes/desktop-kit.js'), 'utf8'), kit);
+const DESK = kit.self.Hawiya.deskKit.text;
+// The window keys sit at the end of the title bar: on the left in Arabic (Windows mirrors), on the right in English.
+const keysAtEnd = (page) =>
+  page.evaluate(() => {
+    const w = document.getElementById('preview').shadowRoot.querySelector('.cal-win');
+    const keys = w.querySelector('.wn-controls').getBoundingClientRect();
+    const title = w.querySelector('.wn-title').getBoundingClientRect();
+    return getComputedStyle(w).direction === 'rtl' ? keys.right <= title.left : keys.left >= title.right;
+  });
+// The events still to come today at 9:41 (the badge's count, as the tray window lists them).
+const LATER = 4;
+
+test('Windows: a Windows 11 app: the menus in the window with Ctrl keys, the keys at the end, a badge, the toast, the tray', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page, { shell: 'deskshell-windows', banner: true });
+  await expect(scene(page, '.dv-win11')).toHaveCount(1);
+  await expect(scene(page, '.dv-mac')).toHaveCount(0);
+  // The menus inside the window: File first (dv-menu-0), Help last; Ctrl shortcuts; Settings and Exit in File.
+  const names = await scene(page, '.cal-win .wn-menubar-key').allTextContents();
+  expect(names).toEqual(['file', 'edit', 'view', 'win', 'help'].map((m) => AR.menus[m][0]));
+  expect(await keysAtEnd(page)).toBe(true);
+  await k(page, 'dv-menu-0').click();
+  await expect(k(page, 'dv-item-0-0').locator('kbd')).toHaveText('Ctrl+N');
+  await expect(k(page, 'dv-item-0-1').locator('kbd')).toHaveText('Ctrl+Alt+N');
+  await expect(scene(page, '.wn-menu kbd').filter({ hasText: 'Alt+F4' })).toHaveCount(1);
+  await expect(scene(page, '.wn-menu .dv-menu-item').filter({ hasText: DESK.ar.exit })).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  // The toolbar is the command bar under the menus, with names beside the icons.
+  await expect(scene(page, '.cal-tb.dk-cmdbar')).toBeVisible();
+  await expect(scene(page, '[data-k="cal-add"] .dk-tool-label')).toHaveText(AR.ui.add);
+  // The badge on the taskbar's calendar: the events still to come today.
+  expect(LATER).toBeGreaterThan(0);
+  await expect(scene(page, '.wn-task-app[data-open] .dv-badge')).toHaveText(String(LATER));
+  // The notification for the next event: a toast over the taskbar, at the bottom.
+  const banner = scene(page, '.cal-banner');
+  await expect(banner).toContainText(AR.events[0][0]);
+  const b = await banner.boundingBox();
+  const bar = await scene(page, '.wn-taskbar').boundingBox();
+  expect(b.y + b.height).toBeLessThanOrEqual(bar.y);
+  expect(b.y).toBeGreaterThan(bar.y - 200);
+  await k(page, 'banner-close').click();
+  // Ctrl+N opens a new event; the shortcuts sheet says Ctrl.
+  await k(page, 'cal-today').click();
+  await page.keyboard.press('Control+n');
+  await expect(k(page, 'nd-title')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await k(page, 'dv-menu-4').click();
+  await k(page, 'dv-item-4-0').click();
+  await expect(scene(page, '.cal-keys kbd').first()).toHaveText('Ctrl+N');
+  await k(page, 'keys-ok').click();
+  // Help › About is the kit's about window.
+  await k(page, 'dv-menu-4').click();
+  await k(page, 'dv-item-4-1').click();
+  await expect(k(page, 'dk-win-about')).toContainText(AR.app);
+  await k(page, 'dk-about-ok').click();
+  // The tray: the rest of today; an event there opens it in the week.
+  await k(page, 'dk-tray-key').click();
+  await expect(scene(page, '.dk-tray')).toContainText(AR.ui.tray);
+  await expect(scene(page, '.dk-tray .cal-tray-ev')).toHaveCount(LATER);
+  await scene(page, '.dk-tray .cal-tray-ev').first().click();
+  await expect(scene(page, '.dk-tray')).toHaveCount(0);
+  await expect(scene(page, '.cal-ev[aria-pressed="true"]')).toHaveCount(1);
+  // English: the keys on the right.
+  await page.locator('[data-preview-lang="en"]').click();
+  expect(await keysAtEnd(page)).toBe(true);
+  await expect(k(page, 'dv-menu-0')).toHaveText(EN.menus.file[0]);
+  expect(errors).toEqual([]);
+});
+
+test('neutral and compact: the parts followed (no notification, a badge in the dock, no sidebar until its key)', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  // Neutral: the Mac's menu bar, the identity's window with its keys at the end, no badge, no tray.
+  await open(page, { shell: 'deskshell-neutral' });
+  await expect(scene(page, '.dv-mac')).toHaveCount(1);
+  await expect(scene(page, '.cal-win')).toHaveAttribute('data-look', 'neutral');
+  expect(await keysAtEnd(page)).toBe(true);
+  await expect(k(page, 'dv-menu-2')).toHaveText(AR.menus.file[0]);
+  await expect(scene(page, '.dv-badge')).toHaveCount(0);
+  await expect(k(page, 'dk-tray-key')).toHaveCount(0);
+  await expect(scene(page, '.cal-side')).toBeVisible();
+  // Compact: a Mac, tighter rows, the dock's badge, the tray from the menu bar, and no notification.
+  await useShell(page, 'deskshell-compact');
+  await expect(scene(page, '.cal-win .dv-lights')).toBeVisible();
+  await expect(scene(page, '.cal-win')).toHaveAttribute('data-density', 'compact');
+  await expect(scene(page, '.dv-dock-item[data-open="true"] .dv-badge')).toHaveText(String(LATER));
+  expect((await k(page, 'cal-work').boundingBox()).height).toBeLessThan(26);
+  await page.evaluate(() => window.Hawiya.preview.reset('calendar'));
+  await page.waitForTimeout(1500);
+  await expect(scene(page, '.cal-banner')).toHaveCount(0);
+  await k(page, 'dk-tray-key').click();
+  await expect(scene(page, '.dk-tray .cal-tray-ev')).toHaveCount(LATER);
+  await page.keyboard.press('Escape');
+  await expect(scene(page, '.dk-tray')).toHaveCount(0);
+  // A shell without a sidebar: the calendar list hides until its key shows it.
+  await useShell(page, 'deskshell-mac', { sidebar: 'none' });
+  await expect(scene(page, '.cal-side')).toHaveCount(0);
+  await k(page, 'cal-side-key').click();
+  await expect(scene(page, '.cal-side')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('at 375 px the Windows and neutral looks fit in both languages, without the taskbar and the window menus', async ({
+  page
+}) => {
+  test.setTimeout(120000);
+  const errors = watchErrors(page);
+  const seen = [];
+  for (const shell of ['deskshell-windows', 'deskshell-neutral']) {
+    await open(page, { width: 375, height: 800, shell, banner: true });
+    for (const lang of ['ar', 'en']) {
+      const check = async (what) => seen.push([shell, lang, what, await sideways(page)]);
+      await page.locator(`[data-preview-lang="${lang}"]`).click();
+      await page.evaluate(() => window.Hawiya.preview.reset('calendar'));
+      await expect(k(page, 'banner-close')).toBeVisible();
+      await check('notification');
+      await expect(scene(page, '.wn-taskbar')).toBeHidden();
+      await expect(scene(page, '.wn-menubar')).toBeHidden();
+      await k(page, 'banner-close').click();
+      await check('week');
+      await k(page, 'cal-side-key').click();
+      await expect(scene(page, '.cal-drawer[role="dialog"]')).toBeVisible();
+      await check('drawer');
+      await k(page, 'dr-mini-' + TODAY).click();
+      await k(page, 'ev-1-' + TODAY).dblclick();
+      await expect(k(page, 'insp-title')).toBeFocused();
+      await check('popover');
+      await page.keyboard.press('Escape');
+      await k(page, 'cal-add').click();
+      await k(page, 'nd-add').click();
+      await check('new event with errors');
+      await page.keyboard.press('Escape');
+      await k(page, 'view-2').click();
+      await check('month');
+      await k(page, 'view-3').click();
+      await check('year');
+      await k(page, 'view-1').click();
+    }
+  }
+  expect(seen.filter((s) => s[3] > 0)).toEqual([]);
   expect(errors).toEqual([]);
 });

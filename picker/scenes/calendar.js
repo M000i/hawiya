@@ -129,6 +129,9 @@
       views: ['يوم', 'أسبوع', 'شهر', 'سنة'],
       cals: { work: 'العمل', home: 'المنزل', family: 'العائلة', trips: 'الرحلات' },
       ui: {
+        // The tray window (the desktop app shell's tray part): the rest of today.
+        tray: 'بقية اليوم',
+        trayNone: 'لا أحداث أخرى اليوم.',
         views: 'طريقة العرض',
         sidebar: 'قائمة التقاويم',
         calendars: 'التقاويم',
@@ -309,6 +312,9 @@
       views: ['Day', 'Week', 'Month', 'Year'],
       cals: { work: 'Work', home: 'Home', family: 'Family', trips: 'Trips' },
       ui: {
+        // The tray window (the desktop app shell's tray part): the rest of today.
+        tray: 'Rest of today',
+        trayNone: 'No more events today.',
         views: 'View',
         sidebar: 'Calendar list',
         calendars: 'Calendars',
@@ -700,7 +706,8 @@
           '; color: var(--color-background); }',
         '[data-tone="' + t + '"] > .cal-dot, .cal-dot[data-tone="' + t + '"] { background: ' + c + '; }',
         '.cal-box[data-tone="' + t + '"] { border-color: ' + c + '; }',
-        '.cal-box[data-tone="' + t + '"][data-on="true"] { background: ' + c + '; }'
+        '.cal-box[data-tone="' + t + '"][data-on="true"] { background: ' + c + '; }',
+        '.cal-tray-ev[data-tone="' + t + '"] { border-inline-start-color: ' + c + '; }'
       ].join('\n');
     }).join('\n'),
     '.cal-mev[aria-pressed="true"] > .cal-dot { background: var(--color-background); }',
@@ -784,6 +791,18 @@
     '@keyframes cal-slide { from { opacity: 0; transform: translateX(48px); } }',
     '@keyframes cal-slide-rtl { from { opacity: 0; transform: translateX(-48px); } }',
     '.dv-mac[data-win="full"] .cal-banner { inset-block-start: 10px; }',
+    // The desktop app shell (part B2). On Windows the notification is a toast over the taskbar at the bottom end.
+    '.dv-win11 .cal-banner { inset-block-start: auto; inset-block-end: 60px; border-radius: 8px; animation-name: cal-rise; }',
+    // The tray window: the rest of today, each event a key with its calendar's colour at its start.
+    '.cal-tray { display: grid; gap: 4px; }',
+    '.cal-tray-ev { display: grid; gap: 1px; inline-size: 100%; margin: 0; padding-block: 5px; padding-inline: 10px; border: 0; border-inline-start: 3px solid var(--color-primary); border-radius: 6px; background: color-mix(in srgb, var(--color-on-surface) 5%, transparent); color: inherit; font: inherit; text-align: start; cursor: default; }',
+    '.cal-tray-ev:hover { background: ' + HOVER + '; }',
+    '.cal-tray-ev > small { font-family: var(--font-numerals); font-size: 11.5px; color: var(--color-muted-text); }',
+    '.cal-tray-ev > span { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }',
+    '.cal-tray-none { margin: 0; color: var(--color-muted-text); }',
+    // Compact: tighter rows in the calendar list and what is coming up.
+    '.dk-win[data-density="compact"] .cal-row { min-block-size: 22px; padding-block: 1px; }',
+    '.dk-win[data-density="compact"] .cal-up { padding-block: 2px; }',
     '.cal-banner button { margin: 0; border: 0; background: none; cursor: default; transition: background-color 0.15s; }',
     '.cal-banner-main { display: flex; align-items: center; gap: 10px; flex: 1; min-inline-size: 0; padding-block: 10px; padding-inline: 12px; text-align: start; }',
     '.cal-banner-main:hover { background: color-mix(in srgb, var(--color-on-surface) 5%, transparent); }',
@@ -847,6 +866,7 @@
     '  .cal-results { inset-inline: 8px; inline-size: auto; max-inline-size: none; }',
     '  .cal-sheet { inset-block-start: 8px; max-block-size: calc(100% - 16px); }',
     '  .cal-banner { inset-inline: 8px; inline-size: auto; }',
+    '  .dv-win11 .cal-banner { inset-block-end: 8px; }',
     '}',
     '@keyframes cal-up { from { transform: translateY(100%); } }'
   ].join('\n');
@@ -991,6 +1011,19 @@
     var afters = [];
     var desk = null;
     var win = null;
+    // The identity's desktop app shell (ctx.desk, add-ons batch 7, part B2): a Mac (today's look), Windows or the
+    // neutral look. The scene's menus are dv-menu-2… on a Mac (after the system's and the app's), dv-menu-0… on
+    // Windows (the window's own menu bar).
+    var DK = ctx.desk;
+    var PT = DK.parts;
+    var mk = function (i) {
+      return 'dv-menu-' + (DK.menuBase + i);
+    };
+    // The calendar list as the shell says (none: hidden until the list key shows it), then as the user leaves it.
+    if (S.sideShell !== PT.sidebar) {
+      S.sideShell = PT.sidebar;
+      S.side = PT.sidebar !== 'none';
+    }
 
     function el(tag, cls, text) {
       var n = document.createElement(tag);
@@ -2967,7 +3000,16 @@
     function keysSheet() {
       var dl = el('div', 'cal-keys');
       T.keys.rows.forEach(function (r) {
-        var kb = el('kbd', null, r[0]);
+        var kb = el(
+          'kbd',
+          null,
+          r[0]
+            .split(' – ')
+            .map(function (x) {
+              return DK.keyText(x);
+            })
+            .join(' – ')
+        );
         kb.setAttribute('dir', 'ltr');
         dl.appendChild(kb);
         dl.appendChild(el('span', null, r[1]));
@@ -3057,6 +3099,25 @@
       return b;
     }
 
+    function trayBody() {
+      var box = el('div', 'cal-tray');
+      var list = on(TODAY).filter(function (x) {
+        return !x.ev.all && x.ev.s > NOW;
+      });
+      if (!list.length) box.appendChild(el('p', 'cal-tray-none', T.ui.trayNone));
+      list.forEach(function (x) {
+        var b = btn('cal-tray-ev', 'tray-ev-' + x.ev.id, null, function () {
+          ctx.set({ dvFly: '', dkTray: false });
+          reveal(x.ev, TODAY);
+        });
+        b.setAttribute('data-tone', cal(x.ev.cal) ? cal(x.ev.cal).tone : 'primary');
+        b.appendChild(el('small', null, span(x.ev.s, x.ev.e)));
+        b.appendChild(el('span', null, title(x.ev)));
+        box.appendChild(b);
+      });
+      return box;
+    }
+
     /* ---------- the menus ---------- */
 
     var selEv = S.sel != null ? find(S.sel) : null;
@@ -3070,7 +3131,7 @@
             label: M.file[1],
             keys: '⌘N',
             run: function () {
-              openDialog('new', 'dv-menu-2');
+              openDialog('new', mk(0));
             }
           },
           { label: M.file[2], keys: '⌥⌘N', run: newCalendar },
@@ -3078,7 +3139,7 @@
           {
             label: M.file[3],
             run: function () {
-              openDialog('import', 'dv-menu-2');
+              openDialog('import', mk(0));
             }
           },
           '-',
@@ -3192,13 +3253,13 @@
           {
             label: M.help[1],
             run: function () {
-              openDialog('keys', 'dv-menu-6');
+              openDialog('keys', mk(4));
             }
           },
           {
             label: M.help[2],
             run: function () {
-              ctx.set({ dvAbout: true });
+              DK.about();
             }
           }
         ]
@@ -3250,7 +3311,8 @@
         side.appendChild(n);
       });
     }
-    win = ctx.macWindow({ title: T.app, toolbar: toolbar(), sidebar: side, body: main });
+    var bar = DK.labels(toolbar(), '.cal-tb > .cal-key');
+    win = DK.window({ title: T.app, glyph: 'calendar', bar: bar, sidebar: side, body: main });
     win.classList.add('cal-win');
 
     var insEv = S.insp != null ? find(S.insp) : null;
@@ -3282,10 +3344,18 @@
       if (patch) ctx.set(patch);
     });
 
-    desk = ctx.mac({
+    // The dock's (or the taskbar's) badge, when the shell shows badges: the events still to come today.
+    var later = on(TODAY).filter(function (x) {
+      return !x.ev.all && x.ev.s > NOW;
+    }).length;
+    desk = DK.frame({
       app: T.app,
       glyph: 'calendar',
       menus: menus,
+      help: 4,
+      badge: later,
+      // The tray window (when the shell has one): the rest of today, a key per event that opens it.
+      tray: { glyph: 'calendar', label: T.ui.tray, body: trayBody },
       window: win,
       dock: [
         'files',
@@ -3301,7 +3371,8 @@
       ]
     });
     if (ctx.live && S.banner === 0) bannerLater(900);
-    if (S.banner === 2) {
+    // The notification for the next event: none when the shell shows none; on Windows a toast over the taskbar.
+    if (S.banner === 2 && PT.notify !== 'none') {
       var bn = banner();
       if (bn) desk.appendChild(bn);
     }
