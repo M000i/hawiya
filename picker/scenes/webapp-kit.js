@@ -41,10 +41,13 @@
  *   shell.attach(node, o)   for an example that draws its own frame (a top bar across the whole app, its own narrow
  *                     screens): the palette, the shortcuts, the confirmation, the messages and the keys of the frame
  *                     (same o: commands, shortcuts, onKey, search, paletteHint, onPalette), without the frame. → node.
- *   shell.sidebar(o), shell.topbar(o)   the two parts alone (the frame builds them from the same o)
+ *   shell.sidebar(o), shell.topbar(o), shell.crumbs(o)   the parts alone (the frame builds them from the same o)
+ *   shell.isOpen()    true while the shell shows something over the page (palette, shortcuts, confirmation, tour)
  *   shell.palette(commands)   the command palette, opened by Ctrl+K / ⌘K or the search key: a dialog with a search
  *                     field (a combobox) over a list of commands [{ id, label, group, icon, hint, keywords, run }]
- *                     grouped by group (query: listed only once something is typed; extra: a node after the label); typing filters, the arrow keys choose, Enter runs, Esc closes and gives the
+ *                     grouped by group (query: listed only once something is typed; any: listed whatever is typed, its label
+ *                     may be a function of the query, run(q) gets it; lead: a node in place of the icon; extra: a node
+ *                     after the label); typing filters, the arrow keys choose, Enter runs, Esc closes and gives the
  *                     focus back. → the open palette (in ctx.layer), or null. shell.openPalette()
  *   shell.shortcuts(list)     the shortcuts dialog, opened by «?»: [{ keys: ['Ctrl', 'K'], label }] (the kit adds its own:
  *                     the palette, «?», Esc). → the open dialog (in ctx.layer), or null. shell.openShortcuts()
@@ -74,7 +77,7 @@
  *                     card. → the open tour (in ctx.layer), or null. The tour never opens by itself.
  *   shell.checklist(items, o)   an onboarding checklist: items [{ id, label, done, run }], the progress (n of m, a bar),
  *                     o: { title, tour: { label } (the identity's button: «ابدأ الجولة», data-k wa-tour-start), onDismiss }
- *   shell.parts, shell.text (the kit's words in the preview language), shell.narrow() (true on a narrow screen)
+ *   shell.parts, shell.text (the kit's words in the preview language), shell.mod (⌘ or Ctrl), shell.narrow() (true on a narrow screen)
  *
  *   ctx.table(o)      a data table in the identity's data tables template (class contract .hw-table, .hw-th, .hw-td,
  *                     .hw-tr with aria-selected, .hw-table-bar, .hw-table-empty, .hw-pager). o: { k, caption,
@@ -638,15 +641,21 @@
         .trim()
         .toLowerCase();
       return (reg.commands || []).filter(function (c) {
+        if (c.any) return true;
         if (!q) return !c.query;
-        var hay = [c.label, c.group || '', (c.keywords || []).join(' ')].join(' ').toLowerCase();
+        var hay = [labelOf(c), c.group || '', (c.keywords || []).join(' ')].join(' ').toLowerCase();
         return hay.indexOf(q) !== -1;
       });
     }
+    // A command's label may follow what is typed (a function of the query); so may what it does (run(q)).
+    function labelOf(c) {
+      return typeof c.label === 'function' ? c.label(String(S.waPq || '').trim()) : c.label;
+    }
     function runCommand(c) {
       var back = S.waPalette;
+      var q = String(S.waPq || '').trim();
       set({ waPalette: null, waPq: '', waPsel: 0, waFocus: back && back !== true ? back : null });
-      if (c && typeof c.run === 'function') c.run();
+      if (c && typeof c.run === 'function') c.run(q);
     }
     function palette(commands) {
       reg.commands = commands || [];
@@ -716,8 +725,8 @@
         o.setAttribute('role', 'option');
         o.setAttribute('aria-selected', String(i === sel));
         o.setAttribute('data-command', c.id);
-        o.appendChild(glyph(c.icon || 'arrow'));
-        o.appendChild(el('span', 'wa-option-label', c.label));
+        o.appendChild(c.lead || glyph(c.icon || 'arrow'));
+        o.appendChild(el('span', 'wa-option-label', labelOf(c)));
         if (c.extra) o.appendChild(c.extra);
         if (c.hint) {
           var h = el('kbd', 'wa-kbd', c.hint);
@@ -1392,10 +1401,13 @@
     return {
       parts: p,
       text: T,
+      // The modifier key's name on this computer (⌘ on a Mac, else Ctrl), as the shell's keys write it.
+      mod: mod,
       frame: frame,
       attach: attach,
       sidebar: sidebar,
       topbar: topbar,
+      crumbs: crumbs,
       palette: palette,
       openPalette: openPalette,
       shortcuts: shortcuts,
@@ -1415,6 +1427,11 @@
       },
       queued: function () {
         return S.waQueue || 0;
+      },
+      // True while the shell shows something over the page (the palette, the shortcuts, a confirmation, the tour):
+      // Esc is the shell's then.
+      isOpen: function () {
+        return !!(S.waPalette || S.waKeys || S.waConfirm || S.waTour != null);
       },
       dialog: function (o) {
         return layer(dialog(o));
@@ -1962,6 +1979,8 @@
     '.wa-palette { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; inline-size: min(34rem, 100%); max-block-size: 100%; overflow: hidden; color: var(--color-on-surface); background: var(--color-background); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }',
     '.wa-palette-q { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-block-end: 1px solid var(--color-border); color: var(--color-muted-text); }',
     '.wa-palette-q input { flex: 1; min-inline-size: 0; background: none; border: 0; outline: none; font-size: var(--sc-body, 1rem); color: var(--color-on-surface); }',
+    // The field's focus is the line under it (the page's focus ring would box the field inside the dialog).
+    '.wa-palette-q input:focus-visible { outline: none; }',
     '.wa-palette-q:focus-within { box-shadow: inset 0 -2px 0 var(--color-focus-ring); }',
     '.wa-palette-list { display: grid; align-content: start; gap: 2px; padding: var(--space-2); overflow-y: auto; font-size: var(--sc-small, 0.875rem); }',
     '.wa-palette-group { padding: var(--space-2) var(--space-2) var(--space-1); color: var(--color-muted-text); font-size: smaller; font-weight: 700; }',

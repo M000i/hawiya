@@ -46,7 +46,7 @@ const scene = (page) => page.locator('#preview');
 const k = (page, key) => scene(page).locator(`[data-k="${key}"]`);
 const row = (page, id) => scene(page).locator(`.ch-msgs [data-msg="${id}"]`);
 const lastMsg = (page) => scene(page).locator('.ch-msgs .ch-msg').last();
-const toast = (page) => scene(page).locator('.ch-toast');
+const toast = (page) => scene(page).locator('.wa-toast');
 const options = (page) => scene(page).locator('.ch-ac [role="option"]');
 const panel = (page) => scene(page).locator('.ch-panel');
 // The plural forms the example uses, with Latin digits (the default identity's).
@@ -310,9 +310,14 @@ test('opening a channel clears its unread count; notifications; a new channel ch
 test('search with filters: a result opens its conversation and lights the message up', async ({ page }) => {
   const errors = watchErrors(page);
   await open(page);
+  // The search key opens the palette (the identity's web app shell has one): what is typed, then Enter, searches
+  // the messages.
   await k(page, 'find').click();
-  await expect(k(page, 'sq')).toBeFocused();
+  await expect(k(page, 'wa-pal-q')).toBeFocused();
   await page.keyboard.type('الكبسة');
+  await expect(scene(page).locator('.wa-option').first()).toContainText(U.searchFor.replace('{q}', 'الكبسة'));
+  await page.keyboard.press('Enter');
+  await expect(k(page, 'sq')).toHaveValue('الكبسة');
   await expect(scene(page).locator('.ch-res')).toHaveCount(1);
   await expect(scene(page).locator('.ch-res-count')).toHaveText(plural(AR.plural.results, 1));
   await expect(k(page, 'res-14').locator('mark')).toHaveText('الكبسة');
@@ -325,6 +330,8 @@ test('search with filters: a result opens its conversation and lights the messag
   expect(msg.y).toBeLessThan(pane.y + pane.height);
   // Filters: has a file, from Reem, in #design.
   await k(page, 'find').click();
+  await page.keyboard.press('Enter');
+  await expect(k(page, 'sq')).toBeFocused();
   await k(page, 'sf-has').selectOption('1');
   await expect(scene(page).locator('.ch-res')).toHaveCount(3);
   await k(page, 'sf-from').selectOption('2');
@@ -500,6 +507,8 @@ test('at 375 px every state opened fits, in both languages', async ({ page }) =>
     await k(page, 'back').click();
     await k(page, 'find').click();
     await page.keyboard.type(lang === 'ar' ? 'مسار' : 'Masar');
+    await check(lang + ' palette');
+    await page.keyboard.press('Enter');
     await check(lang + ' search');
     await page.keyboard.press('Escape');
     await expect(scene(page).locator('.ch-side')).toBeVisible();
@@ -511,5 +520,178 @@ test('at 375 px every state opened fits, in both languages', async ({ page }) =>
     await k(page, 'back').click();
   }
   expect(seen.filter((s) => s[1] > 0)).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+// Add-ons batch 7, part A2: the example keeps its own frame and follows the identity's web app shell (ctx.shell) for
+// the palette, the shortcuts, the messages, offline, the side column's rail and the density.
+async function choose(page, element, template, overrides) {
+  const ok = await page.evaluate(
+    async ([e, t, o]) => {
+      await window.Hawiya.library.load(e);
+      return window.Hawiya.state.change(
+        (c) => {
+          c.selections[e] = o ? { template: t, overrides: o } : { template: t };
+        },
+        [e]
+      );
+    },
+    [element, template, overrides || null]
+  );
+  expect(ok).toBe(true);
+}
+const app = (page) => scene(page).locator('.ch-app');
+
+test('the calm office shell: Ctrl+K opens the palette to jump to a conversation, «?» and the workspace menu list the keys', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await expect(app(page)).toHaveAttribute('data-sidebar', 'collapsible');
+  await k(page, 'composer').click();
+  await page.keyboard.press('Control+k');
+  await expect(k(page, 'wa-pal-q')).toBeFocused();
+  await expect(scene(page).locator('[data-command="go-design"]')).toBeVisible();
+  await page.keyboard.type(AR.channels.design[0]);
+  await scene(page).locator('[data-command="go-design"]').click();
+  await expect(k(page, 'conv-design')).toHaveAttribute('aria-current', 'page');
+  await expect(scene(page).locator('.wa-palette')).toHaveCount(0);
+  // «?» away from a field: the example's keys, the palette's, not the old search line.
+  await k(page, 'conv-general').focus();
+  await page.keyboard.press('?');
+  const keys = scene(page).locator('[data-k="wa-keys"]');
+  await expect(keys).toBeVisible();
+  await expect(keys).toContainText(U.keyList[1][1]);
+  await expect(keys).not.toContainText(U.keyList[0][1]);
+  await page.keyboard.press('Escape');
+  await expect(keys).toHaveCount(0);
+  await expect(k(page, 'conv-general')).toBeFocused();
+  await k(page, 'ws').click();
+  await k(page, 'ws-keys').click();
+  await expect(keys).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(k(page, 'ws')).toBeFocused();
+  // Typing «?» in the composer stays text.
+  await k(page, 'composer').fill('');
+  await k(page, 'composer').press('?');
+  await expect(keys).toHaveCount(0);
+  await expect(k(page, 'composer')).toHaveValue('?');
+  expect(errors).toEqual([]);
+});
+
+test('compact for pros: a rail of marks, tighter rows, and messages written offline wait until back online', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await choose(page, 'web-shell', 'webshell-pro');
+  await expect(app(page)).toHaveAttribute('data-sidebar', 'rail');
+  await expect(app(page)).toHaveAttribute('data-density', 'compact');
+  const side = await scene(page).locator('.ch-side').boundingBox();
+  expect(side.width).toBeLessThan(80);
+  await expect(k(page, 'conv-general').locator('.ch-item-name')).toBeHidden();
+  await expect(k(page, 'conv-general')).toHaveAttribute('title', AR.channels.general[0]);
+  await k(page, 'conv-general').click();
+  await expect(k(page, 'conv-general')).toHaveAttribute('aria-current', 'page');
+  // Offline: the banner, a message waits (no one answers), then goes.
+  await k(page, 'me').click();
+  await k(page, 'me-offline').click();
+  await expect(scene(page).locator('.wa-offline')).toBeVisible();
+  await k(page, 'composer').fill('مرحبا');
+  await k(page, 'composer').press('Enter');
+  await expect(lastMsg(page).locator('[data-wait="true"]')).toHaveText(new RegExp(U.waitSend));
+  await expect(scene(page).locator('.wa-offline')).toContainText('1');
+  await k(page, 'me').click();
+  await expect(k(page, 'me-offline')).toHaveText(U.online);
+  await k(page, 'me-offline').click();
+  await expect(scene(page).locator('.wa-offline')).toHaveCount(0);
+  await expect(scene(page).locator('[data-wait="true"]')).toHaveCount(0);
+  await expect(toast(page)).toContainText('1');
+  expect(errors).toEqual([]);
+});
+
+test('simple: no palette (the search key and Ctrl+K open the search), no shortcuts, no offline item', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page, 'en');
+  await choose(page, 'web-shell', 'webshell-simple');
+  await expect(app(page)).toHaveAttribute('data-topbar', 'minimal');
+  // Minimal: the search is a key with its icon alone.
+  expect((await k(page, 'find').boundingBox()).width).toBeLessThan(48);
+  await k(page, 'find').click();
+  await expect(k(page, 'sq')).toBeFocused();
+  await expect(scene(page).locator('.wa-palette')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await k(page, 'composer').click();
+  await page.keyboard.press('Control+k');
+  await expect(k(page, 'sq')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await k(page, 'conv-general').focus();
+  await page.keyboard.press('?');
+  await expect(scene(page).locator('[data-k="wa-keys"]')).toHaveCount(0);
+  await k(page, 'ws').click();
+  await expect(k(page, 'ws-keys')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await k(page, 'me').click();
+  await expect(k(page, 'me-offline')).toHaveCount(0);
+  await expect(k(page, 'st-away')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('collaborative: breadcrumbs say where the user is, and the full side column stays', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await choose(page, 'web-shell', 'webshell-team');
+  const crumbs = scene(page).locator('.ch-top .wa-crumbs');
+  await expect(crumbs).toContainText(AR.ws[0]);
+  await expect(crumbs.locator('[aria-current="page"]')).toContainText(AR.channels.launch[0]);
+  await k(page, 'conv-general').click();
+  await expect(crumbs.locator('[aria-current="page"]')).toContainText(AR.channels.general[0]);
+  await k(page, 'nav-mentions').click();
+  await expect(crumbs.locator('[aria-current="page"]')).toHaveText(U.mentions);
+  await expect(k(page, 'conv-general').locator('.ch-item-name')).toBeVisible();
+  await k(page, 'find').click();
+  await expect(scene(page).locator('.wa-palette')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(k(page, 'find')).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
+test('at phone width every shell keeps the list and conversation screens, and nothing sticks out sideways', async ({
+  page
+}) => {
+  test.setTimeout(120000);
+  const errors = watchErrors(page);
+  await open(page, 'ar', 375, 800);
+  const seen = [];
+  for (const shell of ['webshell-calm', 'webshell-pro', 'webshell-simple', 'webshell-team']) {
+    await choose(page, 'web-shell', shell);
+    for (const lang of ['ar', 'en']) {
+      await page.locator(`[data-preview-lang="${lang}"]`).click();
+      await page.evaluate(() => window.Hawiya.preview.reset('chat'));
+      await expect(scene(page).locator('.ch-side')).toBeVisible();
+      await expect(k(page, 'conv-general').locator('.ch-item-name')).toBeVisible();
+      seen.push([shell, lang, 'list', await sideways(page)]);
+      await k(page, 'find').click();
+      seen.push([shell, lang, 'find', await sideways(page)]);
+      await page.keyboard.press('Escape');
+      if (shell !== 'webshell-simple') {
+        await k(page, 'me').click();
+        if (await k(page, 'me-offline').count()) {
+          await k(page, 'me-offline').click();
+          await expect(scene(page).locator('.wa-offline')).toBeVisible();
+          seen.push([shell, lang, 'offline', await sideways(page)]);
+        } else await page.keyboard.press('Escape');
+      }
+      await k(page, 'conv-general').click();
+      await expect(scene(page).locator('.ch-main')).toBeVisible();
+      await expect(scene(page).locator('.ch-side')).toBeHidden();
+      seen.push([shell, lang, 'conversation', await sideways(page)]);
+      await k(page, 'back').click();
+      await expect(scene(page).locator('.ch-side')).toBeVisible();
+    }
+  }
+  expect(seen.filter((s) => s[3] > 0)).toEqual([]);
   expect(errors).toEqual([]);
 });

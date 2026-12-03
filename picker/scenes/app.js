@@ -1079,13 +1079,13 @@
     // The example's keys, before the kit's (Ctrl+K, «?», Esc for its own layers): → true when used.
     function onKey(e) {
       if (e.key === 'Escape') {
-        if (e.defaultPrevented || S.waPalette || S.waKeys || S.waConfirm || S.waTour != null) return false;
+        if (e.defaultPrevented || shell.isOpen()) return false;
         if (!closeTop()) return false;
         e.preventDefault();
         return true;
       }
       if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'n' || e.key === 'N') && !inField(e)) {
-        if (S.dialog || S.waPalette || S.waKeys || S.open != null) return false;
+        if (S.dialog || shell.isOpen() || S.open != null) return false;
         e.preventDefault();
         newTask('todo', 'new-task');
         return true;

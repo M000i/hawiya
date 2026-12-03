@@ -416,6 +416,14 @@
         addWs: 'أضف مساحة عمل',
         search: 'ابحث في {ws}',
         keys: 'Ctrl K',
+        searchMsgs: 'ابحث في الرسائل',
+        searchFor: 'ابحث في الرسائل عن «{q}»',
+        palSearch: 'البحث',
+        palConvs: 'المحادثات',
+        palActs: 'إجراءات',
+        offline: 'اعمل دون اتصال',
+        online: 'عُد إلى الاتصال',
+        waitSend: 'بانتظار الاتصال',
         threads: 'المحادثات الفرعية',
         mentions: 'الإشارات',
         channels: 'القنوات',
@@ -737,6 +745,14 @@
         addWs: 'Add a workspace',
         search: 'Search {ws}',
         keys: 'Ctrl K',
+        searchMsgs: 'Search messages',
+        searchFor: 'Search messages for “{q}”',
+        palSearch: 'Search',
+        palConvs: 'Conversations',
+        palActs: 'Actions',
+        offline: 'Work offline',
+        online: 'Go back online',
+        waitSend: 'Waiting to send',
         threads: 'Threads',
         mentions: 'Mentions',
         channels: 'Channels',
@@ -1316,12 +1332,33 @@
     '.ch-brow-main small { color: var(--color-muted-text); overflow-wrap: anywhere; }',
     '.ch-ok { display: inline-flex; align-items: center; gap: 2px; color: var(--color-success); font-size: 0.72rem; font-weight: 700; }',
     '.ch-ok > .ch-g { inline-size: 1em; block-size: 1em; }',
-    '.ch-keys { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }',
-    '.ch-keys li { display: flex; justify-content: space-between; gap: var(--space-3); }',
-    '.ch-toasts { pointer-events: none; display: flex; align-items: end; justify-content: center; padding: var(--space-4); }',
-    '.ch-toast { pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); max-inline-size: 100%; padding: var(--space-2) var(--space-3); color: var(--color-background); background: var(--color-on-surface); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); font-size: var(--sc-small); animation: ch-rise 0.22s ease-out; }',
-    '.ch-toast.ch-still { animation: none; }',
-    '.ch-toast > .hw-icon { inline-size: 1.1em; block-size: 1.1em; }',
+    // The identity's web app shell (add-ons batch 7, part A2). The top bar: breadcrumbs at its start, a search key
+    // alone (minimal), the offline banner under it.
+    '.ch-top > .wa-crumbs { flex: 0 1 auto; min-inline-size: 0; }',
+    '.ch-top > .wa-crumbs li { min-inline-size: 0; }',
+    '.ch-top > .wa-crumbs span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
+    '.ch-find[data-minimal="true"] { flex: none; margin-inline: auto 0; padding: 0.35rem; }',
+    '.ch-find[data-minimal="true"] > :not(.hw-icon) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }',
+    '.ch-app[data-offline="true"] .ch-top { flex-wrap: wrap; }',
+    '.ch-top > .wa-offline { flex: 1 0 100%; }',
+    // Compact: tighter rows in the side column and between messages.
+    '.ch-app[data-density="compact"] .ch-item { min-block-size: 1.75rem; padding-block: 0.1rem; }',
+    '.ch-app[data-density="compact"] .ch-side-scroll { gap: var(--space-2); padding-block-start: var(--space-2); }',
+    '.ch-app[data-density="compact"] .ch-head { min-block-size: 2.75rem; padding-block: var(--space-1); }',
+    '.ch-app[data-density="compact"] .ch-msg { margin-block-start: var(--space-1); padding-block: 2px; }',
+    '.ch-app[data-density="compact"] .ch-msg[data-cont="true"] { padding-block: 0; }',
+    // The rail (a wide window): the side column shows the marks, the glyphs and the faces; the names are in a tip.
+    '@container (min-width: 44.0625rem) {',
+    '  .ch-app[data-sidebar="rail"] { grid-template-columns: 4.25rem minmax(0, 1fr); }',
+    '  .ch-app[data-sidebar="rail"][data-panel="true"] { grid-template-columns: 4.25rem minmax(0, 1fr) minmax(15rem, 19rem); }',
+    '  .ch-app[data-sidebar="rail"] .ch-ws { justify-content: center; padding-inline: 0; }',
+    '  .ch-app[data-sidebar="rail"] .ch-ws > :not(.ch-mark), .ch-app[data-sidebar="rail"] .ch-sec-head, .ch-app[data-sidebar="rail"] [data-k="more-channels"], .ch-app[data-sidebar="rail"] .ch-mini-menu { display: none; }',
+    '  .ch-app[data-sidebar="rail"] .ch-side-scroll { padding-inline: var(--space-2); }',
+    '  .ch-app[data-sidebar="rail"] .ch-group + .ch-group { padding-block-start: var(--space-2); border-block-start: 1px solid var(--color-border); }',
+    '  .ch-app[data-sidebar="rail"] .ch-item { position: relative; justify-content: center; padding-inline: 0; }',
+    '  .ch-app[data-sidebar="rail"] .ch-item > :not(.ch-g):not(.ch-av):not(.ch-badge) { display: none; }',
+    '  .ch-app[data-sidebar="rail"] .ch-item > .ch-badge { position: absolute; inset-block-start: 0; inset-inline-end: 0; min-inline-size: 1.2em; padding-inline: 0.25em; font-size: 0.62rem; }',
+    '}',
     // Narrower windows.
     '@container (max-width: 52rem) {',
     '  .ch-app[data-panel="true"] { grid-template-columns: 15rem minmax(0, 1fr); }',
@@ -1342,6 +1379,7 @@
     '  .ch-back { display: inline-grid; }',
     '  .ch-head { padding-inline: var(--space-2); gap: var(--space-1); }',
     '  .ch-kbd { display: none; }',
+    '  .ch-top > .wa-crumbs { display: none; }',
     '  .ch-count .ch-faces { display: none; }',
     '}',
     '@container (max-width: 34rem) {',
@@ -1452,8 +1490,6 @@
       pending: false,
       huddle: null,
       huddleN: 0,
-      toast: null,
-      toastN: 0,
       tick: 0,
       nextId: 1000,
       replyN: 0,
@@ -1530,6 +1566,11 @@
     var S = ctx.state;
     var el = ctx.el;
     var AR = ctx.lang === 'ar';
+    // The identity's web app shell (add-ons batch 7, part A2): the example keeps its own frame (a top bar across the
+    // app, the conversation list, list and conversation screens on a phone) and takes from the shell the command
+    // palette, the shortcuts dialog, the messages, offline, the side column's rail and the density.
+    var shell = ctx.shell;
+    var SP = shell.parts;
     var keyed = {};
     var shown = {};
     var rules;
@@ -1952,11 +1993,18 @@
     /* ---------- what the user does ---------- */
 
     function toast(key, v) {
-      var id = S.toastN + 1;
-      ctx.set({ toast: { k: key, v: v || {}, id: id }, toastN: id });
-      ctx.later(3800, function (s) {
-        if (s.toast && s.toast.id === id) s.toast = null;
-      });
+      v = v || {};
+      shell.toast(
+        fill(T.toasts[key], {
+          name: v.c ? title(v.c) : '',
+          ws: v.ws != null ? T.ws[v.ws] : T.ws[S.ws],
+          s: v.s ? U.status[v.s] : '',
+          v: v.nv != null ? U.notifOpts[v.nv][0] : '',
+          cmd: v.cmd || '',
+          file: v.f != null ? FILES[v.f].n : '',
+          t: v.t != null ? duration(v.t) : ''
+        })
+      );
     }
     function update(id, fn) {
       ctx.set(function (s) {
@@ -2143,6 +2191,9 @@
     function post(c, f) {
       var id = S.nextId;
       var m = newMsg(Object.assign({ id: id, c: c, t: NOW + S.tick }, f));
+      // Offline, the message waits and is sent once the app is back online.
+      var off = shell.isOffline();
+      if (off) m.wait = true;
       ctx.set(function (s) {
         s.msgs = s.msgs.concat([m]);
         s.nextId = id + 1;
@@ -2154,7 +2205,8 @@
         s.newLine = null;
         s.focus = 'composer';
       });
-      answer(c, m.x || '');
+      if (off) shell.changed();
+      else answer(c, m.x || '');
       return id;
     }
     // After the user writes, someone in the conversation types and answers (the assistant when it is asked).
@@ -2496,12 +2548,12 @@
       });
       toast('poll');
     }
-    function openSearch(inConv, opener) {
+    function openSearch(inConv, opener, q) {
       ctx.set(function (s) {
         if (s.view !== 'search') s.back = { view: s.view, screen: s.screen };
         s.view = 'search';
         s.screen = 'chat';
-        s.sq = '';
+        s.sq = q || '';
         s.sfrom = -1;
         s.shas = 0;
         s.sin = inConv || '';
@@ -2571,14 +2623,28 @@
       }
       return false;
     }
+    // The example's keys come first (the shell calls it); true when it used the key. What the shell opened (the
+    // palette, the shortcuts) closes before the example's own layers; Ctrl+K is the palette's when the shell has
+    // one, else it opens the search.
     function onKey(e) {
-      if (e.defaultPrevented) return;
+      if (e.defaultPrevented) return false;
       if (e.key === 'Escape') {
-        if (closeTop()) e.preventDefault();
+        if (shell.isOpen()) return false;
+        if (closeTop()) {
+          e.preventDefault();
+          return true;
+        }
       } else if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'k' || e.key === 'K')) {
+        if (SP.palette === 'on') return false;
         e.preventDefault();
         openSearch('', 'find');
+        return true;
       }
+      return false;
+    }
+    function openFind(opener) {
+      if (SP.palette === 'on') shell.openPalette(opener);
+      else openSearch('', opener);
     }
     function trap(box) {
       box.addEventListener('keydown', function (e) {
@@ -2609,9 +2675,11 @@
     var app = el('div', 'ch-app');
     app.setAttribute('data-screen', S.screen);
     if (S.panel && S.view === 'conv') app.setAttribute('data-panel', 'true');
-    app.addEventListener('keydown', onKey);
+    app.setAttribute('data-sidebar', SP.sidebar);
+    app.setAttribute('data-topbar', SP.topbar);
+    app.setAttribute('data-density', SP.density);
+    if (shell.isOffline()) app.setAttribute('data-offline', 'true');
     app.addEventListener('click', outside);
-    ctx.layer.addEventListener('keydown', onKey);
     ctx.layer.addEventListener('click', outside);
     var entering = VIEW.screen && VIEW.screen !== S.screen;
 
@@ -2634,22 +2702,36 @@
 
     function topBar() {
       var top = el('div', 'ch-top');
+      // With breadcrumbs, the top bar starts with the workspace and where the user is.
+      if (SP.topbar === 'breadcrumbs') {
+        var here =
+          S.view === 'search'
+            ? U.searchMsgs
+            : S.view === 'threads'
+              ? U.threads
+              : S.view === 'mentions'
+                ? U.mentions
+                : title(S.cur);
+        top.appendChild(shell.crumbs({ crumbs: [{ label: T.ws[S.ws] }, { label: here }] }));
+      }
       var find = b(
         'ch-find',
         'find',
         null,
         function () {
-          openSearch('', 'find');
+          openFind('find');
         },
         { 'aria-label': fill(U.search, { ws: T.ws[S.ws] }) }
       );
+      if (SP.palette === 'on') find.setAttribute('aria-haspopup', 'dialog');
       find.appendChild(ctx.icon('search'));
       find.appendChild(el('span', null, fill(U.search, { ws: T.ws[S.ws] })));
-      var kb = el('span', 'ch-kbd', U.keys);
+      var kb = el('span', 'ch-kbd', SP.palette === 'on' ? shell.mod + ' K' : U.keys);
       kb.setAttribute('dir', 'ltr');
       kb.setAttribute('aria-hidden', 'true');
       find.appendChild(kb);
       top.appendChild(find);
+      if (SP.topbar === 'minimal') find.setAttribute('data-minimal', 'true');
 
       var wrap = el('div', 'ch-me-wrap');
       wrap.setAttribute('data-pop', 'me');
@@ -2711,6 +2793,22 @@
             toast('prefs');
           })
         );
+        // Working offline (when the shell shows it): what is sent waits, and goes once back online.
+        if (SP.offline === 'banner')
+          p.appendChild(
+            mi('me-offline', glyph('clock'), shell.isOffline() ? U.online : U.offline, function () {
+              var going = !shell.isOffline();
+              ctx.set(function (s) {
+                s.pop = null;
+                s.focus = 'me';
+                if (!going)
+                  s.msgs = s.msgs.map(function (m) {
+                    return m.wait ? Object.assign({}, m, { wait: false }) : m;
+                  });
+              });
+              shell.setOffline(going);
+            })
+          );
         p.appendChild(el('hr'));
         p.appendChild(
           mi(
@@ -2727,6 +2825,8 @@
         wrap.appendChild(p);
       }
       top.appendChild(wrap);
+      var off = shell.offline();
+      if (off) top.appendChild(off);
       return top;
     }
 
@@ -2778,11 +2878,13 @@
             toast('prefs');
           })
         );
-        p.appendChild(
-          mi('ws-keys', glyph('code'), U.shortcuts, function () {
-            ctx.set({ pop: null, dialog: 'keys', focus: 'dlg-close', opener: 'ws' });
-          })
-        );
+        if (SP.shortcuts === 'on')
+          p.appendChild(
+            mi('ws-keys', glyph('code'), U.shortcuts, function () {
+              ctx.set({ pop: null });
+              shell.openShortcuts('ws');
+            })
+          );
         p.appendChild(el('hr'));
         p.appendChild(el('div', 'ch-pop-label', U.wsList));
         T.ws.forEach(function (w, i) {
@@ -2828,6 +2930,7 @@
         if (n[3]) it.setAttribute('data-unread', 'true');
         it.appendChild(glyph(n[1]));
         it.appendChild(el('span', 'ch-item-name', n[2]));
+        if (SP.sidebar === 'rail') it.setAttribute('title', n[2]);
         if (n[3]) {
           it.appendChild(el('span', 'ch-badge', ctx.num(n[3])));
           it.setAttribute('aria-label', n[2] + U.sep + fill(U.mentionsCount, { n: ctx.num(n[3]) }));
@@ -2926,6 +3029,7 @@
       if (S.view === 'conv' && S.cur === id) it.setAttribute('aria-current', 'page');
       if (hasUnread(id)) it.setAttribute('data-unread', 'true');
       if (muted) it.setAttribute('data-muted', 'true');
+      if (SP.sidebar === 'rail') it.setAttribute('title', dm ? full(dmWho(id)) : c.name);
       if (dm) it.appendChild(avatar(dmWho(id), 's', true));
       else it.appendChild(glyph(c.priv ? 'lock' : 'hash'));
       it.appendChild(el('span', 'ch-item-name', dm ? full(dmWho(id)) : c.name));
@@ -3302,9 +3406,10 @@
         if (text) {
           var tx = el('div', 'ch-text');
           rich(tx, text, sampleOf(m));
-          if (m.e) {
+          if (m.e || m.wait) {
             var lastP = tx.lastElementChild;
-            var mark = el('span', 'ch-edited', ' ' + U.edited);
+            var mark = el('span', 'ch-edited', ' ' + (m.wait ? U.waitSend : U.edited));
+            if (m.wait) mark.setAttribute('data-wait', 'true');
             if (lastP && lastP.tagName === 'P') lastP.appendChild(mark);
             else tx.appendChild(mark);
           }
@@ -4674,44 +4779,90 @@
       dialogKeys(dm2, yes);
     }
 
-    if (S.dialog === 'keys') {
-      var km = modal(U.keysTitle, 'keys');
-      var kl = el('ul', 'ch-keys');
-      U.keyList.forEach(function (k) {
-        var li = el('li');
-        li.appendChild(el('span', null, k[1]));
-        var kbd = el('kbd', 'ch-kbd', k[0]);
-        kbd.setAttribute('dir', 'ltr');
-        li.appendChild(kbd);
-        kl.appendChild(li);
-      });
-      km.appendChild(kl);
-    }
+    /* ---------- the shell: palette, shortcuts, messages, keys ---------- */
 
-    if (S.toast) {
-      var tw = el('div', 'ch-toasts');
-      var to = still(el('div', 'ch-toast'), 'toast-' + S.toast.id);
-      to.setAttribute('role', 'status');
-      to.appendChild(ctx.icon('check'));
-      var v = S.toast.v || {};
-      var txt = el('span');
-      plain(
-        txt,
-        fill(T.toasts[S.toast.k], {
-          name: v.c ? title(v.c) : '',
-          ws: v.ws != null ? T.ws[v.ws] : T.ws[S.ws],
-          s: v.s ? U.status[v.s] : '',
-          v: v.nv != null ? U.notifOpts[v.nv][0] : '',
-          cmd: v.cmd || '',
-          file: v.f != null ? FILES[v.f].n : '',
-          t: v.t != null ? duration(v.t) : ''
-        }),
-        false
-      );
-      to.appendChild(txt);
-      tw.appendChild(to);
-      ctx.layer.appendChild(tw);
-    }
+    // The palette: search the messages for what is typed (Enter), jump to a conversation, open a view or an action.
+    var commands = [
+      {
+        id: 'search',
+        any: true,
+        group: U.palSearch,
+        icon: 'search',
+        label: function (q) {
+          return q ? fill(U.searchFor, { q: q }) : U.searchMsgs;
+        },
+        run: function (q) {
+          openSearch('', 'find', q);
+        }
+      }
+    ];
+    var joinedNow = S.joined.filter(function (id) {
+      return allChannels().indexOf(id) !== -1;
+    });
+    joinedNow.concat(DMS, APPS).forEach(function (id) {
+      var dm = isDm(id);
+      var c = dm ? null : chan(id);
+      commands.push({
+        id: 'go-' + id,
+        group: U.palConvs,
+        lead: dm ? avatar(dmWho(id), 's', true) : glyph(c.priv ? 'lock' : 'hash'),
+        label: dm ? full(dmWho(id)) : c.name,
+        keywords: [title(id)],
+        run: function () {
+          openConv(id);
+        }
+      });
+    });
+    [
+      [
+        'threads',
+        glyph('thread'),
+        U.threads,
+        function () {
+          openView('threads');
+        }
+      ],
+      [
+        'mentions',
+        glyph('at'),
+        U.mentions,
+        function () {
+          openView('mentions');
+        }
+      ],
+      [
+        'create',
+        null,
+        U.createChannel,
+        function () {
+          openCreate('find');
+        }
+      ],
+      [
+        'browse',
+        glyph('hash'),
+        U.browse,
+        function () {
+          openBrowse('find');
+        }
+      ]
+    ].forEach(function (a) {
+      commands.push({ id: a[0], group: U.palActs, lead: a[1] || undefined, icon: 'plus', label: a[2], run: a[3] });
+    });
+    // The shortcuts dialog lists the example's keys (the shell adds the palette's, «?» and Esc).
+    var keyList = U.keyList
+      .filter(function (k) {
+        return k[0] !== 'Esc' && (k[0] !== U.keys || SP.palette !== 'on');
+      })
+      .map(function (k) {
+        return { keys: k[0] === '↑' ? [k[0]] : k[0].split(' '), label: k[1] };
+      });
+    shell.attach(app, {
+      commands: commands,
+      shortcuts: keyList,
+      search: { label: fill(U.search, { ws: T.ws[S.ws] }) },
+      onKey: onKey
+    });
 
     /* ---------- after the drawing is on screen ---------- */
 
