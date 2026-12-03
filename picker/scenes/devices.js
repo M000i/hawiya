@@ -37,14 +37,35 @@
  *         settings: what the app menu's «Settings…» does (the item is dimmed without it); glyph: the app's icon.
  *       A sheet, dialog, popup or window on screen already does not play its entrance again when the example is
  *       drawn again (class dv-still).
+ *       Optional (add-ons batch 7, part B1; nothing changes without them): extras, keys at the end of the menu bar
+ *       before the system's icons (a tray window's icon); overlay, nodes over the desktop (banners, a tray window);
+ *       a dock item's badge, a count on its icon (its name says it too).
  *   ctx.macWindow({ title, toolbar, sidebar, body, k })
  *       A window for ctx.mac: the three keys (close, minimize, full screen) work through the kit's state.
+ *       secondary: true (part B1): a second window (settings, about, an update): its close key runs onClose, the
+ *       other two are dimmed, and the title bar never fills the screen.
+ *   ctx.windows({ app, glyph, window, taskbar, tray, flyout, toasts, overlay, user })
+ *       A Windows 11 desktop (add-ons batch 7, part B1), drawn in CSS only with the identity's colors (no Microsoft
+ *       logo, wordmark or picture): a wallpaper, the window, the taskbar centred at the bottom (the start key, a
+ *       neutral four-square glyph; search; the apps, each with its running mark and an optional badge), the
+ *       notification area at the taskbar's end (o.tray: the scene's icon keys, then Wi-Fi, volume, battery and the
+ *       clock, whose key opens a calendar), the start menu (search, the pinned apps, the person, power), toasts at
+ *       the bottom end (o.toasts: nodes), and o.flyout, a node shown over the tray while ctx.state.dvFly names it.
+ *       The same window state as the Mac (dvWin: open, min, full, closed); maximize keeps the taskbar.
+ *         taskbar: ['files', ...] or { glyph, label, tone, open, run, badge } (open: the scene's own app).
+ *   ctx.winWindow({ title, glyph, toolbar, tabs, menus, sidebar, body, statusbar, k, secondary, onClose })
+ *       A window for ctx.windows: the app's icon and title at the start of the title bar (or the tabs, with the
+ *       toolbar in a band under it), minimize, maximize (restore) and close at its end, mirrored in right-to-left
+ *       as Windows does; menus: a menu bar inside the window (the Mac's menus, the same keys). Mica-like: the
+ *       window is a translucent, blurred tint of the desktop and its content an opaque layer beside the side column.
  *   ctx.browser({ tabs, active, onTab, onClose, onNew, url, secure, onBack, onForward, onReload, canBack,
  *                 canForward, tools, page, overlay, k })
  *       A browser window (tabs, the toolbar, the address field, the extensions' keys `tools`, the extensions menu,
  *       the profile), for ctx.mac({ window: ... }) or alone. `page` is the page; `overlay` nodes (an extension's
  *       popup: class dv-popup) stand over it under the toolbar. The popup starts closed (on a phone it would cover
  *       the page); an extension's key that was never opened has data-hint="true" (a few soft rings).
+ *
+ * In a narrow preview the Windows frame goes too: the window fills the screen, without the taskbar.
  *
  * Sample text of the frames themselves (the day in the clock, the names of the dock's apps, key names) is below in
  * both preview languages. DOM by createElement and textContent only; logical properties only; the colors are the
@@ -69,6 +90,22 @@
       status: ['الواي فاي', 'البطارية', 'البحث', 'مركز التحكم'],
       dock: 'شريط التطبيقات',
       shade: ['الإشعارات', 'إغلاق الإشعارات'],
+      badge: '{app}، {n} بانتظارك',
+      win: {
+        start: 'ابدأ',
+        search: 'بحث',
+        find: 'ابحث عن تطبيقات وإعدادات ومستندات',
+        pinned: 'المثبّتة',
+        power: 'تشغيل وإيقاف',
+        taskbar: 'شريط المهام',
+        hidden: 'إظهار الأيقونات المخفية',
+        clock: 'التاريخ والوقت',
+        calendar: 'التقويم',
+        month: ['الشهر السابق', 'الشهر التالي'],
+        keys: ['تصغير', 'تكبير', 'استعادة الحجم', 'إغلاق'],
+        closed: ['النافذة مغلقة', 'افتحها من جديد من أيقونة التطبيق في شريط المهام.', 'فتح النافذة'],
+        minimized: ['النافذة مصغّرة', 'أعدها من أيقونة التطبيق في شريط المهام.', 'إعادة النافذة']
+      },
       apps: {
         files: 'الملفات',
         browser: 'المتصفح',
@@ -111,6 +148,22 @@
       status: ['Wi-Fi', 'Battery', 'Search', 'Control Center'],
       dock: 'Dock',
       shade: ['Notifications', 'Close the notifications'],
+      badge: '{app}, {n} waiting',
+      win: {
+        start: 'Start',
+        search: 'Search',
+        find: 'Search for apps, settings and documents',
+        pinned: 'Pinned',
+        power: 'Power',
+        taskbar: 'Taskbar',
+        hidden: 'Show hidden icons',
+        clock: 'Date and time',
+        calendar: 'Calendar',
+        month: ['Previous month', 'Next month'],
+        keys: ['Minimize', 'Maximize', 'Restore down', 'Close'],
+        closed: ['The window is closed', 'Open it again from the app’s icon on the taskbar.', 'Open window'],
+        minimized: ['The window is minimized', 'Bring it back from the app’s icon on the taskbar.', 'Restore']
+      },
       apps: {
         files: 'Files',
         browser: 'Browser',
@@ -194,11 +247,29 @@
     menu: ['M5 7h14', 'M5 12h14', 'M5 17h14'],
     // The Material switch's thumb icons (the app kit, scenes/app-kit.js).
     check: ['M5.5 12.5l4.2 4.2 8.8-9.2'],
-    more: ['M6 12h.01', 'M12 12h.01', 'M18 12h.01']
+    more: ['M6 12h.01', 'M12 12h.01', 'M18 12h.01'],
+    // Windows (add-ons batch 7, part B1): the window keys, the tray, the calendar's steps.
+    maximize: ['M6.5 6.5h11v11h-11z'],
+    restore: ['M6.5 9.5h8v8h-8z', 'M9.5 9.5v-3h8v8h-3'],
+    up: ['M6 15l6-6 6 6'],
+    down: ['M6 9l6 6 6-6'],
+    power: ['M12 3.5v8', 'M17.7 6.8a8 8 0 1 1-11.4 0'],
+    volume: [
+      'M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z',
+      'M16 9a5 5 0 0 1 0 6',
+      'M19.4 18.4a9 9 0 0 0 0-12.8'
+    ]
   };
   var FILLED = {
     signal: ['M2 15h3.2v5H2z', 'M7 11.5h3.2V20H7z', 'M12 8h3.2v12H12z', 'M17 4h3.2v16H17z'],
-    logo: ['M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z']
+    logo: ['M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z'],
+    // The Windows start key: a neutral four-square glyph (the four squares of Lucide's layout-grid, ISC, filled).
+    squares: [
+      'M4 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z',
+      'M15 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z',
+      'M15 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z',
+      'M4 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z'
+    ]
   };
   // Glyphs that point forward or back: they turn around in right-to-left text.
   var MIRROR = { back: true, forward: true };
@@ -511,9 +582,10 @@
   function macWindow(ctx, o) {
     o = o || {};
     var T = TEXT[ctx.lang];
-    var state = winState(ctx);
+    var state = o.secondary ? 'open' : winState(ctx);
     var win = el('section', 'dv-window');
     if (o.title) win.setAttribute('aria-label', o.title);
+    if (o.secondary && o.k) win.setAttribute('data-k', o.k);
     win.appendChild(titlebar(ctx, T, state, o));
     var body = el('div', 'dv-win-body');
     if (o.sidebar) {
@@ -528,21 +600,29 @@
     return win;
   }
 
-  function lights(ctx, T, state) {
+  function lights(ctx, T, state, o) {
     var box = el('div', 'dv-lights');
+    var second = !!(o && o.secondary);
     var full = state === 'full';
     [
       ['close', T.keys[0], 'closed', 'close'],
       ['min', T.keys[1], 'min', 'minus'],
       ['zoom', full ? T.keys[3] : T.keys[2], full ? 'open' : 'full', 'expand']
     ].forEach(function (d) {
-      var b = key(el('button', 'dv-light dv-light--' + d[0]), 'dv-light-' + d[0]);
+      var b = key(
+        el('button', 'dv-light dv-light--' + d[0]),
+        second && o.k ? o.k + '-light-' + d[0] : 'dv-light-' + d[0]
+      );
       b.type = 'button';
       b.setAttribute('aria-label', d[1]);
-      if (d[0] === 'min' && full) b.disabled = true;
+      if ((d[0] === 'min' && full) || (second && d[0] !== 'close')) b.disabled = true;
       b.appendChild(glyph(d[3]));
       b.addEventListener('click', function (e) {
         e.stopPropagation();
+        if (second) {
+          if (typeof o.onClose === 'function') o.onClose();
+          return;
+        }
         ctx.set({ dvWin: d[2], dvMenu: -1 });
       });
       box.appendChild(b);
@@ -552,13 +632,14 @@
 
   function titlebar(ctx, T, state, o) {
     var bar = el('header', 'dv-titlebar');
-    bar.appendChild(lights(ctx, T, state));
+    bar.appendChild(lights(ctx, T, state, o));
     if (o.toolbar) {
       o.toolbar.classList.add('dv-toolbar-slot');
       bar.appendChild(o.toolbar);
     } else bar.appendChild(el('span', 'dv-title', o.title || ''));
     // A double click on the bar fills the screen, as on the real thing.
     bar.addEventListener('dblclick', function (e) {
+      if (o.secondary) return;
       if (e.target.closest && e.target.closest('button, input, select, textarea, [role="tab"]')) return;
       ctx.set({ dvWin: state === 'full' ? 'open' : 'full' });
     });
@@ -716,6 +797,14 @@
       lead.appendChild(cell);
     });
     bar.appendChild(lead);
+    // Keys of the scene at the end of the menu bar (a tray window's icon; part B1), only when given.
+    if (o.extras && o.extras.length) {
+      var extras = el('div', 'dv-menubar-extras');
+      o.extras.forEach(function (n) {
+        if (n) extras.appendChild(n);
+      });
+      bar.appendChild(extras);
+    }
     var end = el('div', 'dv-menubar-end');
     end.setAttribute('aria-hidden', 'true');
     end.appendChild(glyph('wifi'));
@@ -758,6 +847,10 @@
       area.appendChild(note);
     }
     desk.appendChild(area);
+    // Nodes over the desktop (banners, a tray window; part B1), only when given.
+    (o.overlay || []).forEach(function (n) {
+      if (n) desk.appendChild(n);
+    });
 
     if (ctx.state.dvAbout) {
       var veil = el('div', 'dv-about-veil');
@@ -809,10 +902,10 @@
         'dv-dock-' + i
       );
       b.type = 'button';
-      b.setAttribute('aria-label', label);
+      b.appendChild(glyph(d.glyph));
+      b.setAttribute('aria-label', badgeOn(ctx, T, b, label, d.badge));
       if (d.open) b.setAttribute('data-open', 'true');
       if (d.open && state === 'min') b.setAttribute('data-bounce', 'true');
-      b.appendChild(glyph(d.glyph));
       var tip = el('span', 'dv-tip', label);
       tip.setAttribute('aria-hidden', 'true');
       b.appendChild(tip);
@@ -823,6 +916,455 @@
       bar.appendChild(b);
     });
     return bar;
+  }
+
+  /* ---------------------------------------------------------------- Windows (add-ons batch 7, part B1) */
+
+  // The date the frames show: Sunday 6 December 2026 (the clock says 9:41, as everywhere in the kit).
+  var TODAY = [2026, 11, 6];
+
+  function today() {
+    return new Date(TODAY[0], TODAY[1], TODAY[2]);
+  }
+
+  // The short date under the clock: the identity's calendar and digits when the scene gives them (ctx.date).
+  function shortDate(ctx) {
+    var d = today();
+    var s = typeof ctx.date === 'function' ? ctx.date(d, { day: 'numeric', month: 'numeric', year: 'numeric' }) : '';
+    return s || ctx.num(TODAY[2]) + '/' + ctx.num(TODAY[1] + 1) + '/' + ctx.num(TODAY[0]);
+  }
+
+  // A count on a dock or taskbar icon; its name carries the number too.
+  function badgeOn(ctx, T, b, label, n) {
+    if (!(n > 0)) return label;
+    var dot = el('span', 'dv-badge', ctx.num(Math.min(n, 99)));
+    dot.setAttribute('aria-hidden', 'true');
+    b.appendChild(dot);
+    return fill(T.badge, { app: label, n: ctx.num(n) });
+  }
+
+  // Opens one of the frame's flyouts (dvFly: start, calendar, or a tray icon's key) and puts the focus in it.
+  function flyout(ctx, name) {
+    ctx.set({ dvFly: ctx.state.dvFly === name ? '' : name, dvMenu: -1 });
+  }
+  function flyoutFocus(root, box) {
+    Promise.resolve().then(function () {
+      var active = root.getRootNode && root.getRootNode().activeElement;
+      if (active && box.contains(active)) return;
+      var first = box.querySelector('input, button:not(:disabled), [tabindex="0"]');
+      if (first && first.isConnected) first.focus({ preventScroll: true });
+    });
+  }
+  // Esc in a flyout: it closes and the focus goes back to the key that opened it.
+  function flyoutKeys(ctx, box, opener) {
+    box.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      var root = box.getRootNode();
+      ctx.set({ dvFly: '' });
+      var back = root.querySelector && root.querySelector('[data-k="' + opener + '"]');
+      if (back) back.focus();
+    });
+  }
+
+  // The window keys of a Windows title bar: minimize, maximize (restore), close, at the end of the bar.
+  function winControls(ctx, T, state, o) {
+    var box = el('div', 'wn-controls');
+    var full = state === 'full';
+    var keys = o.secondary
+      ? [['close', T.keys[3], 'close']]
+      : [
+          ['min', T.keys[0], 'minus'],
+          ['max', full ? T.keys[2] : T.keys[1], full ? 'restore' : 'maximize'],
+          ['close', T.keys[3], 'close']
+        ];
+    keys.forEach(function (d) {
+      var b = key(el('button', 'wn-ctl wn-ctl--' + d[0]), (o.k ? o.k + '-' : 'wn-') + 'ctl-' + d[0]);
+      b.type = 'button';
+      b.setAttribute('aria-label', d[1]);
+      b.appendChild(glyph(d[2]));
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (o.secondary) {
+          if (typeof o.onClose === 'function') o.onClose();
+          return;
+        }
+        ctx.set({ dvWin: d[0] === 'min' ? 'min' : d[0] === 'close' ? 'closed' : full ? 'open' : 'full', dvMenu: -1 });
+      });
+      box.appendChild(b);
+    });
+    return box;
+  }
+
+  // A menu bar inside a Windows window (File, Edit, View...): the same menus and keys as the Mac's menu bar.
+  function winMenubar(ctx, menus) {
+    var open = typeof ctx.state.dvMenu === 'number' ? ctx.state.dvMenu : -1;
+    var bar = el('div', 'wn-menubar');
+    bar.setAttribute('role', 'menubar');
+    menus.forEach(function (m, i) {
+      var b = key(el('button', 'wn-menubar-key', m.label), 'dv-menu-' + i);
+      b.type = 'button';
+      b.setAttribute('role', 'menuitem');
+      b.setAttribute('aria-haspopup', 'menu');
+      b.setAttribute('aria-expanded', open === i ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        ctx.set({ dvMenu: open === i ? -1 : i });
+      });
+      b.addEventListener('pointermove', function (e) {
+        if (open !== -1 && open !== i && (e.movementX || e.movementY)) ctx.set({ dvMenu: i });
+      });
+      b.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown' && open !== i) {
+          e.preventDefault();
+          ctx.set({ dvMenu: i });
+        } else if (e.key === 'Escape' && open === i) {
+          e.preventDefault();
+          ctx.set({ dvMenu: -1 });
+        }
+      });
+      var cell = el('div', 'dv-menubar-cell');
+      cell.appendChild(b);
+      if (open === i) {
+        var list = menuItems(ctx, m.items || [], i);
+        list.classList.add('wn-menu');
+        cell.appendChild(list);
+        Promise.resolve().then(function () {
+          var first = list.querySelector('button:not(:disabled)');
+          var active = list.getRootNode && list.getRootNode().activeElement;
+          if (first && active && active.classList && active.classList.contains('wn-menubar-key')) first.focus();
+        });
+      }
+      bar.appendChild(cell);
+    });
+    return bar;
+  }
+
+  /* A Windows 11 window: the app's icon and title (or the toolbar, or tabs) at the start of the title bar, the window
+     keys at its end; the menus inside the window; the side column and the content. o: { title, glyph, toolbar, tabs,
+     menus, sidebar, body, statusbar, k, secondary, onClose } */
+  function winWindow(ctx, o) {
+    o = o || {};
+    var T = TEXT[ctx.lang].win;
+    var state = o.secondary ? 'open' : winState(ctx);
+    var win = el('section', 'dv-window wn-window');
+    if (o.title) win.setAttribute('aria-label', o.title);
+    if (o.k) win.setAttribute('data-k', o.k);
+    var bar = el('header', 'wn-titlebar');
+    if (o.tabs) {
+      o.tabs.classList.add('wn-title-tabs');
+      bar.appendChild(o.tabs);
+    } else {
+      var head = el('div', 'wn-title');
+      var icon = el('span', 'wn-app-icon');
+      icon.setAttribute('aria-hidden', 'true');
+      icon.appendChild(glyph(o.glyph || 'notes'));
+      head.appendChild(icon);
+      head.appendChild(el('span', 'wn-title-text', o.title || ''));
+      bar.appendChild(head);
+      if (o.toolbar) {
+        o.toolbar.classList.add('wn-toolbar-slot');
+        bar.appendChild(o.toolbar);
+      }
+    }
+    bar.appendChild(winControls(ctx, T, state, o));
+    if (!o.secondary)
+      bar.addEventListener('dblclick', function (e) {
+        if (e.target.closest && e.target.closest('button, input, select, textarea, [role="tab"]')) return;
+        ctx.set({ dvWin: state === 'full' ? 'open' : 'full' });
+      });
+    win.appendChild(bar);
+    if (o.menus && o.menus.length) {
+      win.appendChild(winMenubar(ctx, o.menus));
+      // A menu open: a click elsewhere in the window closes it (the window sits over the desktop's catcher then).
+      if (typeof ctx.state.dvMenu === 'number' && ctx.state.dvMenu !== -1) {
+        var inside = el('div', 'dv-catch wn-catch');
+        inside.addEventListener('pointerdown', function () {
+          ctx.set({ dvMenu: -1 });
+        });
+        win.appendChild(inside);
+      }
+    }
+    if (o.tabs && o.toolbar) {
+      o.toolbar.classList.add('wn-toolbar-band');
+      win.appendChild(o.toolbar);
+    }
+    var body = el('div', 'dv-win-body');
+    if (o.sidebar) {
+      o.sidebar.classList.add('dv-sidebar');
+      body.appendChild(o.sidebar);
+    }
+    if (o.body) {
+      o.body.classList.add('dv-win-main');
+      body.appendChild(o.body);
+    }
+    win.appendChild(body);
+    if (o.statusbar) win.appendChild(o.statusbar);
+    return win;
+  }
+
+  // The calendar under the clock: the month of today, today marked, the previous and next months.
+  function calendarFlyout(ctx, T) {
+    var box = el('div', 'wn-flyout wn-cal');
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', T.calendar);
+    var shift = typeof ctx.state.dvCalM === 'number' ? ctx.state.dvCalM : 0;
+    var first = new Date(TODAY[0], TODAY[1] + shift, 1);
+    var long =
+      typeof ctx.date === 'function' ? ctx.date(today(), { weekday: 'long', day: 'numeric', month: 'long' }) : '';
+    box.appendChild(el('strong', 'wn-cal-today', long || T.calendar));
+    var head = el('div', 'wn-cal-head');
+    var month;
+    try {
+      month = new Intl.DateTimeFormat(ctx.lang === 'ar' ? 'ar-u-ca-gregory' : 'en', { month: 'long' }).format(first);
+    } catch (e) {
+      month = String(first.getMonth() + 1);
+    }
+    var title = el('span', 'wn-cal-month', month + ' ' + ctx.num(first.getFullYear(), { useGrouping: false }));
+    title.setAttribute('aria-live', 'polite');
+    head.appendChild(title);
+    [
+      ['back', T.month[0], -1, 'wn-cal-prev'],
+      ['forward', T.month[1], 1, 'wn-cal-next']
+    ].forEach(function (d) {
+      var b = key(el('button', 'wn-cal-step'), d[3]);
+      b.type = 'button';
+      b.setAttribute('aria-label', d[1]);
+      b.appendChild(glyph(d[0] === 'back' ? 'up' : 'down'));
+      b.addEventListener('click', function () {
+        ctx.set({ dvCalM: shift + d[2] });
+      });
+      head.appendChild(b);
+    });
+    box.appendChild(head);
+    var grid = el('table', 'wn-cal-grid');
+    grid.setAttribute('aria-label', title.textContent);
+    var thead = el('thead');
+    var row = el('tr');
+    for (var w = 0; w < 7; w++) {
+      var name;
+      try {
+        name = new Intl.DateTimeFormat(ctx.lang === 'ar' ? 'ar' : 'en', { weekday: 'narrow' }).format(
+          new Date(2026, 10, 29 + w)
+        );
+      } catch (e) {
+        name = String(w);
+      }
+      var th = el('th', 'wn-cal-wd', name);
+      th.setAttribute('scope', 'col');
+      row.appendChild(th);
+    }
+    thead.appendChild(row);
+    grid.appendChild(thead);
+    var tbody = el('tbody');
+    var start = new Date(first.getFullYear(), first.getMonth(), 1 - first.getDay());
+    for (var r = 0; r < 6; r++) {
+      row = el('tr');
+      for (var c = 0; c < 7; c++) {
+        var d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + r * 7 + c);
+        var cell = el('td', 'wn-cal-day', ctx.num(d.getDate()));
+        if (d.getMonth() !== first.getMonth()) cell.setAttribute('data-out', 'true');
+        if (d.getFullYear() === TODAY[0] && d.getMonth() === TODAY[1] && d.getDate() === TODAY[2])
+          cell.setAttribute('aria-current', 'date');
+        row.appendChild(cell);
+      }
+      tbody.appendChild(row);
+    }
+    grid.appendChild(tbody);
+    box.appendChild(grid);
+    flyoutKeys(ctx, box, 'wn-clock');
+    return box;
+  }
+
+  // The start menu: a search field, the pinned apps, the person and the power key.
+  function startMenu(ctx, T, o) {
+    var box = el('div', 'wn-flyout wn-start');
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', T.start);
+    var field = key(el('input', 'wn-start-search'), 'wn-start-q');
+    field.type = 'search';
+    field.setAttribute('aria-label', T.find);
+    field.placeholder = T.find;
+    box.appendChild(field);
+    box.appendChild(el('strong', 'wn-start-h', T.pinned));
+    var grid = el('div', 'wn-start-grid');
+    (o.taskbar || []).concat(['settings']).forEach(function (it, i) {
+      var d = typeof it === 'string' ? { glyph: it } : it;
+      var label = d.label || TEXT[ctx.lang].apps[d.glyph] || '';
+      var b = key(el('button', 'wn-start-app'), 'wn-start-' + i);
+      b.type = 'button';
+      var tile = el('span', 'dv-tile dv-tile--' + (d.tone || TONES[d.glyph] || 'primary'));
+      tile.setAttribute('aria-hidden', 'true');
+      tile.appendChild(glyph(d.glyph));
+      b.appendChild(tile);
+      b.appendChild(el('span', null, label));
+      b.addEventListener('click', function () {
+        ctx.set({ dvFly: '' });
+        if (d.open && winState(ctx) !== 'open' && winState(ctx) !== 'full') ctx.set({ dvWin: 'open' });
+        if (typeof d.run === 'function') d.run();
+      });
+      grid.appendChild(b);
+    });
+    box.appendChild(grid);
+    var foot = el('div', 'wn-start-foot');
+    var me = el('span', 'wn-start-me');
+    var face = el('span', 'dv-me', (o.user || ctx.brand || 'S').charAt(0));
+    face.setAttribute('aria-hidden', 'true');
+    me.appendChild(face);
+    me.appendChild(el('span', null, o.user || ctx.brand || ''));
+    foot.appendChild(me);
+    var power = key(el('button', 'dv-tool wn-power'), 'wn-power');
+    power.type = 'button';
+    power.setAttribute('aria-label', T.power);
+    power.appendChild(glyph('power'));
+    power.addEventListener('click', function () {
+      ctx.set({ dvFly: '' });
+    });
+    foot.appendChild(power);
+    box.appendChild(foot);
+    flyoutKeys(ctx, box, 'wn-start');
+    return box;
+  }
+
+  /* A Windows 11 desktop: a wallpaper from the identity's colors, the window, the taskbar centred at the bottom (the
+     start key, a neutral four-square glyph, search, the apps), the notification area at its end (o.tray's icons, the
+     system's, the clock with its calendar), toasts at the bottom end. o: { app, glyph, window, taskbar, tray, flyout,
+     toasts, overlay, badge, user } (see the head of this file). */
+  function windows(ctx, o) {
+    o = o || {};
+    var T = TEXT[ctx.lang].win;
+    var state = winState(ctx);
+    var fly = typeof ctx.state.dvFly === 'string' ? ctx.state.dvFly : '';
+    var desk = el('div', 'dv-win11');
+    desk.setAttribute('data-win', state);
+
+    var area = el('div', 'dv-desk wn-area');
+    if (state === 'open' || state === 'full') {
+      if (o.window) area.appendChild(o.window);
+    } else {
+      var note = el('div', 'dv-empty');
+      var words = state === 'min' ? T.minimized : T.closed;
+      note.appendChild(el('strong', null, words[0]));
+      note.appendChild(el('span', null, words[1]));
+      var again = key(el('button', 'dv-empty-key', words[2]), 'dv-reopen');
+      again.type = 'button';
+      again.addEventListener('click', function () {
+        ctx.set({ dvWin: 'open' });
+      });
+      note.appendChild(again);
+      area.appendChild(note);
+    }
+    desk.appendChild(area);
+
+    (o.overlay || []).forEach(function (n) {
+      if (n) desk.appendChild(n);
+    });
+
+    // A click outside an open menu or flyout closes it.
+    var menuOpen = typeof ctx.state.dvMenu === 'number' && ctx.state.dvMenu !== -1;
+    if (menuOpen) desk.setAttribute('data-menu', 'open');
+    if (fly || menuOpen) {
+      var catcher = el('div', 'dv-catch');
+      catcher.addEventListener('pointerdown', function () {
+        ctx.set({ dvFly: '', dvMenu: -1 });
+      });
+      desk.appendChild(catcher);
+    }
+
+    if (o.toasts && o.toasts.length) {
+      var toasts = el('div', 'wn-toasts');
+      o.toasts.forEach(function (n) {
+        if (n) toasts.appendChild(n);
+      });
+      desk.appendChild(toasts);
+    }
+
+    var bar = el('nav', 'wn-taskbar');
+    bar.setAttribute('aria-label', T.taskbar);
+    var mid = el('div', 'wn-task-mid');
+    var start = key(el('button', 'wn-task wn-start-key'), 'wn-start');
+    start.type = 'button';
+    start.setAttribute('aria-label', T.start);
+    start.setAttribute('aria-haspopup', 'dialog');
+    start.setAttribute('aria-expanded', fly === 'start' ? 'true' : 'false');
+    start.appendChild(glyph('squares'));
+    start.addEventListener('click', function () {
+      flyout(ctx, 'start');
+    });
+    mid.appendChild(start);
+    var find = key(el('button', 'wn-task wn-find'), 'wn-search');
+    find.type = 'button';
+    find.setAttribute('aria-label', T.search);
+    find.appendChild(glyph('search'));
+    find.addEventListener('click', function () {
+      flyout(ctx, 'start');
+    });
+    mid.appendChild(find);
+    (o.taskbar || []).forEach(function (it, i) {
+      var d = typeof it === 'string' ? { glyph: it } : it;
+      var label = d.label || TEXT[ctx.lang].apps[d.glyph] || '';
+      var b = key(el('button', 'wn-task wn-task-app'), 'wn-task-' + i);
+      b.type = 'button';
+      var tile = el('span', 'dv-tile dv-tile--' + (d.tone || TONES[d.glyph] || 'primary'));
+      tile.setAttribute('aria-hidden', 'true');
+      tile.appendChild(glyph(d.glyph));
+      b.appendChild(tile);
+      if (d.open) b.setAttribute('data-open', state === 'open' || state === 'full' ? 'active' : 'true');
+      b.setAttribute('aria-label', badgeOn(ctx, TEXT[ctx.lang], b, label, d.badge));
+      var tip = el('span', 'dv-tip', label);
+      tip.setAttribute('aria-hidden', 'true');
+      b.appendChild(tip);
+      b.addEventListener('click', function () {
+        if (d.open) ctx.set({ dvWin: state === 'open' || state === 'full' ? 'min' : 'open', dvFly: '' });
+        if (typeof d.run === 'function') d.run();
+      });
+      mid.appendChild(b);
+    });
+    bar.appendChild(mid);
+
+    var tray = el('div', 'wn-tray');
+    var more = key(el('button', 'wn-tray-key'), 'wn-hidden');
+    more.type = 'button';
+    more.setAttribute('aria-label', T.hidden);
+    more.appendChild(glyph('up'));
+    tray.appendChild(more);
+    (o.tray || []).forEach(function (n) {
+      if (n) tray.appendChild(n);
+    });
+    var sys = el('span', 'wn-sys');
+    sys.setAttribute('aria-hidden', 'true');
+    sys.appendChild(glyph('wifi'));
+    sys.appendChild(glyph('volume'));
+    sys.appendChild(battery());
+    tray.appendChild(sys);
+    var clockKey = key(el('button', 'wn-tray-key wn-clock'), 'wn-clock');
+    clockKey.type = 'button';
+    clockKey.setAttribute('aria-haspopup', 'dialog');
+    clockKey.setAttribute('aria-expanded', fly === 'calendar' ? 'true' : 'false');
+    clockKey.setAttribute('aria-label', T.clock + ': ' + clock(ctx) + ' ' + shortDate(ctx));
+    var time = el('span', 'wn-time', clock(ctx));
+    time.setAttribute('aria-hidden', 'true');
+    var date = el('span', 'wn-date', shortDate(ctx));
+    date.setAttribute('aria-hidden', 'true');
+    clockKey.appendChild(time);
+    clockKey.appendChild(date);
+    clockKey.addEventListener('click', function () {
+      flyout(ctx, 'calendar');
+    });
+    tray.appendChild(clockKey);
+    bar.appendChild(tray);
+    desk.appendChild(bar);
+
+    var box = null;
+    if (fly === 'start') box = startMenu(ctx, T, o);
+    else if (fly === 'calendar') box = calendarFlyout(ctx, T);
+    else if (fly && o.flyout) box = o.flyout;
+    if (box) {
+      desk.appendChild(box);
+      flyoutFocus(desk, box);
+    }
+    settle(ctx, desk, '.dv-window, .wn-flyout, .dv-popup, .dv-about, .wn-toast', 'dvSeenWin');
+    return desk;
   }
 
   /* ---------------------------------------------------------------- the browser */
@@ -1351,6 +1893,113 @@
     '.scene[dir="rtl"] .dv-popup { transform-origin: 10% 0; }',
     '@keyframes dv-pop-in { from { opacity: 0; transform: scale(0.94) translateY(-6px); } }',
 
+    // --- the Mac's additions (add-ons batch 7, part B1): keys at the end of the menu bar, a count on a dock icon
+    '.dv-menubar-extras { display: flex; align-items: center; gap: 2px; flex: none; margin-inline-start: auto; }',
+    '.dv-menubar-extras + .dv-menubar-end { margin-inline-start: 10px; }',
+    '.dv-menubar-extras button { display: inline-grid; place-items: center; block-size: 22px; min-inline-size: 28px; padding: 0 5px; border: 0; border-radius: 6px; background: none; cursor: default; }',
+    '.dv-menubar-extras button[aria-expanded="true"] { background: color-mix(in srgb, var(--color-on-surface) 14%, transparent); }',
+    '.dv-menubar-extras .dv-glyph { inline-size: 16px; block-size: 16px; }',
+    '.dv-badge { position: absolute; z-index: 1; inset-block-start: -5px; inset-inline-end: -5px; display: grid; place-items: center; min-inline-size: 20px; block-size: 20px; padding-inline: 5px; border-radius: 10px; font-family: var(--font-numerals); font-size: 11px; font-weight: 700; line-height: 1; color: var(--color-background); background: var(--color-danger); box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); }',
+    // --- Windows 11: the desktop
+    '.dv-win11 { position: relative; display: flex; flex-direction: column; block-size: max(var(--sc-view), 300px); overflow: hidden; font-family: var(--font-body); font-size: 13px; line-height: 1.45; color: var(--color-on-surface); background: radial-gradient(70% 80% at 50% 115%, var(--color-primary-400), transparent 68%), radial-gradient(60% 70% at 22% 100%, var(--color-secondary-300), transparent 70%), radial-gradient(55% 65% at 80% 96%, var(--color-primary-300), transparent 70%), linear-gradient(180deg, var(--color-primary-50), var(--color-primary-200)); }',
+    '.scene[data-mode="dark"] .dv-win11 { background: radial-gradient(70% 80% at 50% 115%, var(--color-primary-700), transparent 68%), radial-gradient(60% 70% at 22% 100%, var(--color-secondary-800), transparent 70%), radial-gradient(55% 65% at 80% 96%, var(--color-primary-800), transparent 70%), linear-gradient(180deg, var(--color-neutral-950), var(--color-primary-950)); }',
+    '.dv-win11 :where(button, input, select, textarea) { font: inherit; color: inherit; }',
+    '.dv-win11 .wn-area { padding-block-end: 60px; }',
+    '.dv-win11[data-win="full"] .wn-area { padding: 0 0 48px; }',
+    // The window: Mica-like (a tinted, blurred backdrop of the desktop), the content an opaque layer beside the side column.
+    '.wn-window { border-radius: 8px; background: color-mix(in srgb, var(--color-background) 88%, transparent); -webkit-backdrop-filter: blur(60px) saturate(1.6); backdrop-filter: blur(60px) saturate(1.6); box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-on-surface) 14%, transparent), 0 32px 64px -16px rgb(0 0 0 / 0.42), 0 2px 20px rgb(0 0 0 / 0.14); animation: wn-open 0.22s cubic-bezier(0.1, 0.9, 0.2, 1); }',
+    '.dv-win11[data-win="full"] .wn-window { border-radius: 0; box-shadow: none; }',
+    '@keyframes wn-open { from { transform: scale(0.94); opacity: 0; } }',
+    '.wn-titlebar { flex: none; display: flex; align-items: stretch; gap: 10px; min-block-size: 40px; padding-inline-start: 12px; user-select: none; }',
+    '.wn-title { display: flex; align-items: center; gap: 10px; min-inline-size: 0; font-size: 12px; }',
+    '.wn-title-text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
+    '.wn-app-icon { display: grid; place-items: center; flex: none; inline-size: 18px; block-size: 18px; border-radius: 4px; color: var(--color-on-primary); background: var(--color-primary); }',
+    '.wn-app-icon .dv-glyph { inline-size: 12px; block-size: 12px; }',
+    '.wn-toolbar-slot { flex: 1; min-inline-size: 0; display: flex; align-items: center; gap: 6px; }',
+    '.wn-title-tabs { flex: 1; min-inline-size: 0; align-self: flex-end; }',
+    '.wn-toolbar-band { flex: none; display: flex; align-items: center; gap: 4px; padding-block: 2px 8px; padding-inline: 10px; }',
+    '.wn-controls { display: flex; flex: none; margin-inline-start: auto; }',
+    '.wn-ctl { display: grid; place-items: center; inline-size: 46px; min-block-size: 40px; padding: 0; border: 0; background: none; color: var(--color-on-surface); cursor: default; }',
+    '.wn-ctl--close { border-start-end-radius: 8px; }',
+    '.dv-win11[data-win="full"] .wn-ctl--close { border-radius: 0; }',
+    '.wn-ctl .dv-glyph { inline-size: 14px; block-size: 14px; }',
+    '.wn-ctl .dv-glyph svg path { stroke-width: 1.3; }',
+    '.wn-ctl:hover { background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); }',
+    '.wn-ctl--close:hover { background: #c42b1c; color: #fff; }',
+    '.dv-win11 .wn-ctl:focus-visible { outline-offset: -3px; }',
+    '.wn-window[data-active="false"] .wn-titlebar { color: var(--color-muted-text); }',
+    // Menus inside the window, and their lists with Windows 11's rounded corners.
+    '.dv-win11[data-menu="open"] > .dv-desk.wn-area { z-index: 66; }',
+    '.wn-catch { z-index: 5; }',
+    '.wn-menubar { position: relative; z-index: 6; flex: none; display: flex; gap: 2px; padding-block: 0 4px; padding-inline: 6px; }',
+    '.wn-menubar-key { display: inline-flex; align-items: center; block-size: 28px; padding: 0 10px; border: 0; border-radius: 4px; background: none; cursor: default; white-space: nowrap; }',
+    '.wn-menubar-key:hover, .wn-menubar-key[aria-expanded="true"] { background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); }',
+    '.dv-menu.wn-menu { inset-block-start: calc(100% + 2px); padding: 4px; border-radius: 8px; background: color-mix(in srgb, var(--color-background) 95%, transparent); border: 1px solid color-mix(in srgb, var(--color-on-surface) 12%, transparent); box-shadow: 0 8px 16px rgb(0 0 0 / 0.14); animation: wn-drop 0.16s cubic-bezier(0.1, 0.9, 0.2, 1); }',
+    '.wn-menu .dv-menu-item { min-block-size: 30px; padding-block: 5px; padding-inline: 6px 12px; border-radius: 4px; }',
+    '.wn-menu .dv-menu-item:hover:not(:disabled), .wn-menu .dv-menu-item:focus-visible { background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); color: var(--color-on-surface); }',
+    '.wn-menu .dv-menu-item:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: -2px; }',
+    '.wn-menu .dv-menu-item:hover:not(:disabled) kbd, .wn-menu .dv-menu-item:focus-visible kbd { color: var(--color-muted-text); }',
+    '@keyframes wn-drop { from { transform: translateY(-8px); opacity: 0; } }',
+    '.wn-window .dv-win-body { background: none; }',
+    '.wn-window .dv-sidebar { background: none; border-inline-end: 0; }',
+    '.wn-window .dv-win-main { background: var(--color-background); }',
+    '.wn-window .dv-sidebar + .dv-win-main { border-start-start-radius: 8px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-on-surface) 8%, transparent); }',
+    '.wn-window[data-side="solid"] { background: var(--color-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }',
+    '.wn-window[data-side="solid"] .dv-sidebar + .dv-win-main { border-start-start-radius: 0; box-shadow: none; border-inline-start: 1px solid color-mix(in srgb, var(--color-on-surface) 10%, transparent); }',
+    // The taskbar: the start key, search and the apps in the middle; the notification area at its end.
+    '.wn-taskbar { position: absolute; z-index: 60; inset-block-end: 0; inset-inline: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; block-size: 48px; padding-inline: 12px 8px; background: color-mix(in srgb, var(--color-background) 82%, transparent); -webkit-backdrop-filter: blur(40px) saturate(1.8); backdrop-filter: blur(40px) saturate(1.8); border-block-start: 1px solid color-mix(in srgb, var(--color-on-surface) 10%, transparent); }',
+    '.wn-task-mid { grid-column: 2; display: flex; align-items: center; gap: 4px; }',
+    '.wn-task { position: relative; display: grid; place-items: center; inline-size: 40px; block-size: 40px; padding: 0; border: 0; border-radius: 4px; background: none; cursor: default; }',
+    '.wn-task:hover, .wn-task[aria-expanded="true"], .wn-tray-key:hover, .wn-tray-key[aria-expanded="true"] { background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); }',
+    '.wn-start-key { color: var(--color-accent-text); }',
+    '.wn-start-key .dv-glyph { inline-size: 22px; block-size: 22px; }',
+    '.wn-find .dv-glyph { inline-size: 20px; block-size: 20px; }',
+    '.wn-task .dv-tile { inline-size: 26px; block-size: 26px; border-radius: 6px; }',
+    '.wn-task .dv-tile .dv-glyph { inline-size: 16px; block-size: 16px; }',
+    '.wn-task-app[data-open]::after { content: ""; position: absolute; inset-block-end: 2px; inset-inline: 0; margin-inline: auto; inline-size: 6px; block-size: 3px; border-radius: 2px; background: var(--color-muted-text); }',
+    '.wn-task-app[data-open="active"]::after { inline-size: 16px; background: var(--color-accent-text); }',
+    '.wn-task-app .dv-badge { inset-block-start: 0; inset-inline-end: 0; min-inline-size: 16px; block-size: 16px; font-size: 10px; }',
+    '.wn-task-app .dv-tip { inset-block-end: calc(100% + 10px); }',
+    '.wn-task-app:hover .dv-tip, .wn-task-app:focus-visible .dv-tip { opacity: 1; }',
+    '.wn-tray { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 2px; min-inline-size: 0; }',
+    '.wn-tray-key { position: relative; display: grid; place-items: center; min-inline-size: 32px; block-size: 40px; padding: 0 6px; border: 0; border-radius: 4px; background: none; cursor: default; }',
+    '.wn-tray-key .dv-glyph { inline-size: 16px; block-size: 16px; }',
+    '.wn-sys { display: flex; align-items: center; gap: 8px; padding-inline: 8px; }',
+    '.wn-sys .dv-glyph { inline-size: 16px; block-size: 16px; }',
+    '.wn-sys .dv-battery { inline-size: 22px; block-size: 11px; }',
+    '.wn-clock { justify-items: end; align-content: center; padding-inline: 8px; font-family: var(--font-numerals); font-size: 12px; line-height: 1.3; white-space: nowrap; }',
+    // The flyouts over the taskbar: the start menu, the calendar, a tray window.
+    '.wn-flyout { position: absolute; z-index: 80; inset-block-end: 56px; border-radius: 8px; color: var(--color-on-surface); background: color-mix(in srgb, var(--color-background) 94%, transparent); -webkit-backdrop-filter: blur(60px) saturate(1.6); backdrop-filter: blur(60px) saturate(1.6); border: 1px solid color-mix(in srgb, var(--color-on-surface) 12%, transparent); box-shadow: 0 32px 64px -16px rgb(0 0 0 / 0.36); animation: wn-rise 0.22s cubic-bezier(0.1, 0.9, 0.2, 1); }',
+    '@keyframes wn-rise { from { transform: translateY(16px); opacity: 0; } }',
+    '.wn-cal { inset-inline-end: 12px; display: grid; gap: 10px; inline-size: min(300px, calc(100% - 24px)); padding: 14px; }',
+    '.wn-cal-today { font-size: 14px; }',
+    '.wn-cal-head { display: flex; align-items: center; gap: 4px; }',
+    '.wn-cal-month { flex: 1; font-weight: 600; }',
+    '.wn-cal-step { display: grid; place-items: center; inline-size: 32px; block-size: 32px; padding: 0; border: 0; border-radius: 4px; background: none; cursor: default; }',
+    '.wn-cal-step:hover { background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); }',
+    '.wn-cal-step .dv-glyph { inline-size: 16px; block-size: 16px; }',
+    '.wn-cal-grid { inline-size: 100%; border-collapse: collapse; table-layout: fixed; text-align: center; font-family: var(--font-numerals); }',
+    '.wn-cal-wd { padding-block: 4px; font-size: 12px; font-weight: 600; }',
+    '.wn-cal-day { block-size: 36px; padding: 0; }',
+    '.wn-cal-day[data-out="true"] { color: var(--color-muted-text); }',
+    '.wn-cal-day[aria-current="date"] { font-weight: 700; color: var(--color-on-primary); background: radial-gradient(circle closest-side, var(--color-primary) 94%, transparent 100%); }',
+    '.wn-start { inset-inline: 0; display: grid; gap: 14px; inline-size: min(540px, calc(100% - 24px)); margin-inline: auto; padding: 20px 24px 0; overflow: hidden; }',
+    '.wn-start-search { block-size: 36px; padding-inline: 14px; border: 1px solid var(--color-control-border); border-radius: 18px; background: var(--color-background); }',
+    '.wn-start-h { font-size: 13px; }',
+    '.wn-start-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 4px; }',
+    '.wn-start-app { display: grid; justify-items: center; gap: 6px; padding: 10px 4px; border: 0; border-radius: 4px; background: none; font-size: 12px; cursor: default; }',
+    '.wn-start-app:hover { background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); }',
+    '.wn-start-app .dv-tile { inline-size: 34px; block-size: 34px; border-radius: 8px; }',
+    '.wn-start-app .dv-tile .dv-glyph { inline-size: 20px; block-size: 20px; }',
+    '.wn-start-foot { display: flex; align-items: center; justify-content: space-between; margin-inline: -24px; padding: 10px 24px; border-block-start: 1px solid color-mix(in srgb, var(--color-on-surface) 10%, transparent); background: color-mix(in srgb, var(--color-on-surface) 4%, transparent); }',
+    '.wn-start-me { display: flex; align-items: center; gap: 10px; min-inline-size: 0; }',
+    '.wn-start-me .dv-me { margin: 0; }',
+    '.wn-toasts { position: absolute; z-index: 75; inset-block-end: 60px; inset-inline-end: 12px; display: grid; gap: 8px; inline-size: min(364px, calc(100% - 24px)); }',
+    // Not much room: the notification area keeps the tray icons and the clock.
+    '@container scene (max-width: 48rem) { .wn-sys, .wn-date, .wn-tray-key[data-k="wn-hidden"] { display: none; } .wn-task-mid { gap: 2px; } }',
+    // A narrow preview: the Windows frame goes, the window fills the screen.
+    '@container scene (max-width: 34rem) { .wn-taskbar, .wn-flyout { display: none; } .dv-win11 .wn-area { padding: 0; } .wn-window { border-radius: 0; } .wn-ctl--min, .wn-ctl--max { display: none; } .wn-ctl--close { border-radius: 0; } .wn-toasts { inset-block-end: 8px; inset-inline: 8px; inline-size: auto; } }',
+
     // A narrow preview: the window fills the screen; the menu bar keeps the app's name and the clock.
     '@container scene (max-width: 34rem) { .dv-desk { padding: 0 !important; } .dv-window { border-radius: 0; } .dv-menubar-extra, .dv-menubar-end > :not(.dv-clock):not(.dv-battery) { display: none; } .dv-dock { display: none; } .dv-sidebar { display: none; } .dv-title { padding-inline-end: 0; } .dv-tab { flex-basis: 44px; } .dv-tab.is-on { flex: 1 1 140px; } .dv-tab:not(.is-on) .dv-tab-title, .dv-tab:not(.is-on) .dv-tab-x { display: none; } .dv-toolbar .dv-tool[data-k="dv-forward"], .dv-toolbar .dv-tool[data-k="dv-reload"], .dv-star { display: none; } .dv-popup { inset-inline: 8px; inline-size: auto; } }'
   ].join('\n');
@@ -1360,6 +2009,9 @@
     android: android,
     mac: mac,
     macWindow: macWindow,
+    windows: windows,
+    winWindow: winWindow,
+    winMenubar: winMenubar,
     browser: browser,
     glyph: glyph,
     css: CSS,
