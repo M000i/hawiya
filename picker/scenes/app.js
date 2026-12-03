@@ -202,6 +202,8 @@
         deleteText: 'تُحذف المهمة وتعليقاتها. يمكنك التراجع خلال ثوانٍ.',
         deleteYes: 'نعم، احذف',
         members: 'أعضاء المشروع',
+        offline: 'اعمل دون اتصال',
+        online: 'عُد إلى الاتصال',
         shortcutList: [
           ['Ctrl K', 'لوحة الأوامر'],
           ['N', 'مهمة جديدة'],
@@ -402,6 +404,8 @@
         deleteText: 'The task and its comments go. You can undo it for a few seconds.',
         deleteYes: 'Yes, delete',
         members: 'Project members',
+        offline: 'Work offline',
+        online: 'Go back online',
         shortcutList: [
           ['Ctrl K', 'Command palette'],
           ['N', 'New task'],
@@ -432,26 +436,34 @@
   };
 
   var CSS = [
-    ':where(.sc-app, .sc-layer) :where(button, input, select, textarea) { font: inherit; color: inherit; }',
-    ':where(.sc-app, .sc-layer) button:where(:not(.hw-btn)) { cursor: pointer; background: none; border: 0; padding: 0; text-align: inherit; }',
-    ':where(.sc-app, .sc-layer) :focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }',
-    '.sc-app { display: grid; grid-template-columns: 13rem minmax(0, 1fr); min-block-size: 40rem; }',
-    '.sc-app[data-folded="true"] { grid-template-columns: 4.25rem minmax(0, 1fr); }',
+    ':where(.sc-shell, .sc-layer) :where(button, input, select, textarea) { font: inherit; color: inherit; }',
+    ':where(.sc-shell, .sc-layer) button:where(:not(.hw-btn)) { cursor: pointer; background: none; border: 0; padding: 0; text-align: inherit; }',
+    ':where(.sc-shell, .sc-layer) :focus-visible { outline: 3px solid var(--color-focus-ring); outline-offset: 2px; }',
+    // The frame is the web app kit's (.wa-app, ctx.shell): here the workspace switcher at its head, the invite at its
+    // foot, and what the folded side column (the rail) keeps of them.
+    '.sc-ws-wrap { position: relative; flex: 1; min-inline-size: 0; }',
+    '.wa-top .sc-ws-wrap { flex: none; }',
+    '.sc-shell.sc-shell:is([data-folded="true"], [data-sidebar="rail"]) > .wa-side > .wa-side-foot { display: grid; }',
+    '.sc-shell:is([data-folded="true"], [data-sidebar="rail"]) > .wa-side .sc-ws > :not(.sc-mark), .sc-shell:is([data-folded="true"], [data-sidebar="rail"]) > .wa-side .sc-invite > span:last-child { display: none; }',
+    '.sc-shell:is([data-folded="true"], [data-sidebar="rail"]) > .wa-side .sc-invite { justify-content: center; }',
+    '.sc-shell:is([data-folded="true"], [data-sidebar="rail"]) > .wa-side .sc-ws { justify-content: center; }',
+    // Compact: the board and the cards closer together.
+    '.sc-shell[data-density="compact"] .sc-board { gap: var(--space-2); }',
+    '.sc-shell[data-density="compact"] .sc-col { gap: var(--space-1); padding: var(--space-1); }',
+    '.sc-shell[data-density="compact"] .sc-card { gap: var(--space-1); padding: var(--space-2); }',
+    '.sc-shell[data-density="compact"] .sc-start { gap: var(--space-2); padding: var(--space-3); }',
+    '.sc-shell[data-density="compact"] .sc-cal-cell { min-block-size: 4.5rem; }',
+    // The alerts as a page.
+    '.sc-alerts-page { display: grid; gap: var(--space-3); justify-items: start; }',
+    '.sc-alerts-page > h2 { margin: 0; font-family: var(--font-heading); font-size: var(--sc-h2); line-height: 1.25; }',
+    '.sc-alerts-page > .wa-notes { inline-size: min(36rem, 100%); }',
     // The side column.
-    '.sc-side { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-4); padding: var(--space-3); background: var(--color-surface); border-inline-end: 1px solid var(--color-border); min-inline-size: 0; }',
     '.sc-ws { display: flex; align-items: center; gap: var(--space-2); inline-size: 100%; padding: var(--space-2); border-radius: var(--radius-md); font-weight: 700; }',
     '.sc-ws:hover, .sc-ws[aria-expanded="true"] { background: color-mix(in srgb, var(--color-on-surface) 7%, transparent); }',
     '.sc-ws > span:nth-child(2) { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; font-family: var(--font-heading); }',
     '.sc-ws > .hw-icon { transform: rotate(90deg); color: var(--color-muted-text); }',
     '.scene[dir="rtl"] .sc-ws > .hw-icon[data-mirror="true"] { transform: rotate(-90deg); }',
     '.sc-mark { flex: none; display: grid; place-items: center; inline-size: 1.6rem; block-size: 1.6rem; border-radius: var(--radius-sm); color: var(--color-on-primary); background: linear-gradient(135deg, var(--color-primary), var(--color-secondary)); font-size: var(--sc-small); }',
-    '.sc-group { display: grid; gap: 2px; }',
-    '.sc-group-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding-inline: var(--space-2); margin-block-end: var(--space-1); color: var(--color-muted-text); font-size: var(--sc-small); font-weight: 700; }',
-    '.sc-item { display: flex; align-items: center; gap: var(--space-2); inline-size: 100%; padding-block: var(--space-2); padding-inline: var(--space-2); border-radius: var(--radius-md); color: var(--color-muted-text); font-size: var(--sc-small); transition: background-color 0.15s, color 0.15s; }',
-    '.sc-item > span:nth-child(2) { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }',
-    '.sc-item:hover { color: var(--color-on-surface); background: color-mix(in srgb, var(--color-on-surface) 6%, transparent); }',
-    '.sc-item[aria-current="page"], .sc-item[aria-pressed="true"] { color: var(--color-accent-text); background: color-mix(in srgb, var(--color-primary) 12%, transparent); font-weight: 700; }',
-    '.sc-item small { color: var(--color-muted-text); font-variant-numeric: tabular-nums; }',
     '.sc-swatch { flex: none; inline-size: 0.7rem; block-size: 0.7rem; margin-inline: 0.3rem; border-radius: 3px; background: var(--color-primary); }',
     '[data-color="secondary"] > .sc-swatch, .sc-swatch[data-color="secondary"] { background: var(--color-secondary); }',
     '[data-color="success"] > .sc-swatch, .sc-swatch[data-color="success"] { background: var(--color-success); }',
@@ -459,19 +471,9 @@
     '.sc-mini { display: inline-grid; place-items: center; inline-size: 1.6rem; block-size: 1.6rem; border-radius: var(--radius-sm); color: var(--color-muted-text); }',
     '.sc-mini:hover { color: var(--color-on-surface); background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); }',
     '.sc-invite { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3); border: 1px dashed var(--color-control-border); border-radius: var(--radius-md); color: var(--color-accent-text); font-size: var(--sc-small); font-weight: 700; }',
-    '.sc-app[data-folded="true"] .sc-side .sc-item > span:not(.hw-icon):not(.sc-swatch), .sc-app[data-folded="true"] .sc-side .sc-item small, .sc-app[data-folded="true"] .sc-side .sc-group-head, .sc-app[data-folded="true"] .sc-side .sc-ws > :not(.sc-mark), .sc-app[data-folded="true"] .sc-invite > span:last-child { display: none; }',
-    '.sc-app[data-folded="true"] .sc-side .sc-item, .sc-app[data-folded="true"] .sc-invite { justify-content: center; }',
     // The main column, the top bar and menus.
-    '.sc-main { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-4); padding: var(--space-4) var(--space-5) var(--space-5); min-inline-size: 0; }',
-    '.sc-bar-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }',
-    '.sc-find { display: flex; align-items: center; gap: var(--space-2); flex: 1 1 12rem; min-inline-size: 0; max-inline-size: 26rem; padding-block: var(--space-2); padding-inline: var(--space-3); color: var(--color-muted-text); background: var(--color-background); border: 1px solid var(--color-control-border); border-radius: var(--radius-md); font-size: var(--sc-small); transition: border-color 0.15s; }',
-    '.sc-find:hover { border-color: var(--color-primary); }',
-    '.sc-find > span:nth-child(2) { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
-    '.sc-kbd { padding-inline: var(--space-1); border: 1px solid var(--color-border); border-block-end-width: 2px; border-radius: var(--radius-sm); font-size: var(--sc-small); white-space: nowrap; font-family: var(--font-numerals); }',
-    '.sc-tools { position: relative; display: flex; align-items: center; gap: var(--space-2); margin-inline-start: auto; }',
     '.sc-iconbtn { position: relative; display: inline-grid; place-items: center; flex: none; inline-size: 2.25rem; block-size: 2.25rem; color: var(--color-muted-text); border: 1px solid var(--color-border); border-radius: var(--radius-md); transition: background-color 0.15s, color 0.15s; }',
     '.sc-iconbtn:hover, .sc-iconbtn[aria-expanded="true"] { color: var(--color-on-surface); background: color-mix(in srgb, var(--color-on-surface) 7%, transparent); }',
-    '.sc-dot { position: absolute; inset-block-start: -5px; inset-inline-end: -5px; min-inline-size: 1.2rem; padding-inline: 3px; border-radius: var(--radius-full); color: var(--color-on-primary); background: var(--color-danger); border: 2px solid var(--color-background); font-size: 0.7rem; font-weight: 700; line-height: 1.3; text-align: center; font-variant-numeric: tabular-nums; }',
     '.sc-me-btn { display: inline-flex; border-radius: var(--radius-full); }',
     '.sc-pop { position: absolute; z-index: 6; inset-block-start: calc(100% + var(--space-2)); inset-inline-end: 0; display: grid; gap: var(--space-1); inline-size: min(20rem, 90cqi); padding: var(--space-2); color: var(--color-on-surface); background: var(--color-background); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); font-size: var(--sc-small); animation: sc-drop 0.16s ease-out; }',
     '.sc-pop[data-side="start"] { inset-inline: 0 auto; }',
@@ -484,8 +486,6 @@
     '.sc-pop-item small { color: var(--color-muted-text); }',
     '.sc-pop-item[data-tone="danger"] { color: var(--color-danger); font-weight: 700; }',
     '.sc-pop-item[data-tone="danger"] .hw-icon { transform: rotate(180deg); }',
-    '.sc-unread { flex: none; align-self: start; inline-size: 0.55rem; block-size: 0.55rem; margin-block-start: 0.5em; border-radius: 50%; background: var(--color-primary); }',
-    '.sc-pop-item[data-read="true"] .sc-unread { background: transparent; }',
     '.sc-pop hr { inline-size: 100%; margin-block: var(--space-1); border: 0; border-block-start: 1px solid var(--color-border); }',
     '.sc-avatar { display: inline-grid; place-items: center; flex: none; inline-size: 1.9em; block-size: 1.9em; border-radius: var(--radius-full); font-size: var(--sc-small); font-weight: 700; color: var(--color-accent-text); background: color-mix(in srgb, var(--color-primary) 16%, var(--color-background)); border: 2px solid var(--color-background); }',
     '.sc-avatar[data-p="1"] { color: var(--color-secondary); background: color-mix(in srgb, var(--color-secondary) 16%, var(--color-background)); }',
@@ -569,24 +569,15 @@
     '.sc-add-form { display: grid; gap: var(--space-2); }',
     '.sc-add-form > div { display: flex; flex-wrap: wrap; gap: var(--space-2); }',
     // The list.
-    '.sc-table { inline-size: 100%; border-collapse: collapse; font-size: var(--sc-small); }',
-    '.sc-table th, .sc-table td { padding-block: var(--space-2); padding-inline: var(--space-2); text-align: start; vertical-align: middle; border-block-end: 1px solid var(--color-border); overflow-wrap: anywhere; }',
-    '.sc-table th { color: var(--color-muted-text); font-weight: 700; }',
-    '.sc-table th button { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; }',
-    '.sc-table th button .hw-icon { inline-size: 1em; block-size: 1em; transform: rotate(90deg); opacity: 0.35; }',
-    '.scene[dir="rtl"] .sc-table th button .hw-icon[data-mirror="true"] { transform: rotate(-90deg); }',
-    '.sc-table th[aria-sort] button .hw-icon { opacity: 1; }',
-    '.sc-table th[aria-sort="ascending"] button .hw-icon { transform: rotate(-90deg); }',
-    '.scene[dir="rtl"] .sc-table th[aria-sort="ascending"] button .hw-icon[data-mirror="true"] { transform: rotate(90deg); }',
-    '.sc-table tr[data-group] th { padding-block-start: var(--space-4); color: var(--color-on-surface); font-size: var(--sc-small); }',
-    '.sc-table tr[data-group] th span { display: inline-flex; align-items: center; gap: var(--space-2); }',
-    '.sc-table tr[data-on="true"] td { background: color-mix(in srgb, var(--color-primary) 8%, transparent); }',
-    '.sc-table td[data-col="due"] { font-variant-numeric: tabular-nums; white-space: nowrap; }',
     '.sc-row-title { font-weight: 700; color: var(--color-on-surface); }',
     '.sc-row-title:hover { color: var(--color-accent-text); text-decoration: underline; }',
-    '.sc-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding-block: var(--space-2); padding-inline: var(--space-3); color: var(--color-on-primary); background: var(--color-primary); border-radius: var(--radius-md); font-size: var(--sc-small); animation: sc-drop 0.16s ease-out; }',
-    '.sc-bulk strong { margin-inline-end: auto; }',
-    '.sc-bulk button { padding-block: 2px; padding-inline: var(--space-2); border-radius: var(--radius-sm); font-weight: 700; border: 1px solid color-mix(in srgb, var(--color-on-primary) 45%, transparent); }',
+    // The list (the identity's data table): the group heads, the title key, the due date.
+    '.sc-group-label { display: inline-flex; align-items: center; gap: var(--space-2); }',
+    '.sc-group-label small { color: var(--color-muted-text); font-weight: 400; font-variant-numeric: tabular-nums; }',
+    // The columns the list drops on a narrow preview answer to the scene's width (not the table's own box).
+    '[data-table="list"] { container-type: normal; }',
+    '[data-table="list"] .hw-td[data-col="due"] { font-variant-numeric: tabular-nums; white-space: nowrap; }',
+    '.wa-option[aria-selected="true"] .sc-label { color: var(--color-on-primary); background: color-mix(in srgb, var(--color-on-primary) 18%, transparent); }',
     // The calendar.
     '.sc-cal-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }',
     '.sc-cal-head strong { min-inline-size: 9rem; text-align: center; font-family: var(--font-heading); }',
@@ -636,8 +627,6 @@
     '.sc-modal p { margin: 0; color: var(--color-muted-text); font-size: var(--sc-small); }',
     '.sc-modal-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: var(--space-2); }',
     '.sc-danger-btn { padding-block: var(--space-2); padding-inline: var(--space-4); color: var(--color-background); background: var(--color-danger); border-radius: var(--radius-md); font-weight: 700; }',
-    '.sc-keys { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: var(--sc-small); }',
-    '.sc-keys li { display: flex; justify-content: space-between; gap: var(--space-3); }',
     '.sc-side-panel { position: absolute; inset-block: 0; inset-inline-end: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; inline-size: min(30rem, 100%); background: var(--color-background); border-inline-start: 1px solid var(--color-border); box-shadow: var(--shadow-lg); animation: sc-in-plus 0.22s ease-out; }',
     '.scene[dir="rtl"] .sc-side-panel { animation-name: sc-in-minus; }',
     '.sc-panel-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-block-end: 1px solid var(--color-border); }',
@@ -666,32 +655,11 @@
     '.sc-log li { display: flex; align-items: center; gap: var(--space-2); }',
     '.sc-log b { color: var(--color-on-surface); }',
     '.sc-panel-foot { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-block-start: 1px solid var(--color-border); background: var(--color-surface); }',
-    '.sc-palette-wrap { display: grid; justify-items: center; align-content: start; padding: var(--space-5) var(--space-3); }',
-    '.sc-palette { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; inline-size: min(34rem, 100%); max-block-size: 100%; overflow: hidden; background: var(--color-background); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); animation: sc-pop 0.16s ease-out; }',
-    '.sc-palette-q { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); border-block-end: 1px solid var(--color-border); color: var(--color-muted-text); }',
-    '.sc-palette-q input { flex: 1; min-inline-size: 0; background: none; border: 0; outline: none; font-size: var(--sc-body); color: var(--color-on-surface); }',
-    '.sc-palette-list { display: grid; align-content: start; gap: 2px; padding: var(--space-2); overflow-y: auto; font-size: var(--sc-small); }',
-    '.sc-palette-list > small { padding: var(--space-2) var(--space-2) var(--space-1); color: var(--color-muted-text); font-weight: 700; }',
-    '.sc-option { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-md); cursor: pointer; }',
-    '.sc-option > span:nth-child(2) { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }',
-    '.sc-option[aria-selected="true"] { color: var(--color-on-primary); background: var(--color-primary); }',
-    '.sc-option[aria-selected="true"] .sc-label { color: var(--color-on-primary); background: color-mix(in srgb, var(--color-on-primary) 18%, transparent); }',
-    '.sc-palette-foot { padding: var(--space-2) var(--space-4); border-block-start: 1px solid var(--color-border); color: var(--color-muted-text); font-size: var(--sc-small); }',
-    '.sc-toasts { pointer-events: none; display: flex; align-items: end; justify-content: center; padding: var(--space-4); }',
     // The toast's look is the identity's alerts template (.hw-toast, ctx.alert); here only its place and entrance.
-    '.sc-toast { pointer-events: auto; flex-wrap: wrap; gap: var(--space-2) var(--space-3); max-inline-size: 100%; animation: sc-rise 0.22s ease-out; }',
-    '@keyframes sc-rise { from { opacity: 0; transform: translateY(8px); } }',
-    '.sc-toast button { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }',
-    '.sc-drawer { position: absolute; inset-block: 0; inset-inline-start: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-4); inline-size: min(17rem, 85%); padding: var(--space-3); background: var(--color-surface); box-shadow: var(--shadow-lg); overflow-y: auto; animation: sc-in-minus 0.22s ease-out; }',
-    '.scene[dir="rtl"] .sc-drawer { animation-name: sc-in-plus; }',
-    '@container (max-width: 44rem) { .sc-table [data-col="who"] { display: none; } }',
+    '@container (max-width: 44rem) { [data-table="list"] [data-col="who"] { display: none; } }',
     '@container (max-width: 34rem) {',
-    '  .sc-app, .sc-app[data-folded="true"] { grid-template-columns: minmax(0, 1fr); }',
-    '  .sc-app > .sc-side { display: none; }',
-    '  .sc-main { padding: var(--space-3); }',
-    '  .sc-find .sc-kbd, .sc-top .sc-faces { display: none; }',
-    '  .sc-find { flex-basis: 7rem; }',
-    '  .sc-table [data-col="pri"], .sc-table [data-col="check"] { display: none; }',
+    '  .sc-top .sc-faces { display: none; }',
+    '  [data-table="list"] [data-col="pri"] { display: none; }',
     '  .sc-cal-cell { min-block-size: 3.2rem; }',
     '  .sc-cal-chip { font-size: 0; block-size: 0.4rem; padding: 0; }',
     '  .sc-cal-more { display: none; }',
@@ -701,8 +669,6 @@
 
   function start() {
     return {
-      folded: false,
-      drawer: false,
       pop: null,
       ws: 0,
       project: 0,
@@ -740,24 +706,16 @@
       menuFor: null,
       adding: null,
       addText: '',
-      palette: false,
-      pq: '',
-      psel: 0,
       unread: [true, true, false],
+      alertsPage: false,
       dialog: null,
       draft: null,
       errors: {},
       comment: '',
       newItem: '',
-      sort: 'due',
-      dir: 1,
-      picked: [],
       month: 0,
       onboarding: true,
       steps: [true, false, false, false],
-      toast: null,
-      toastN: 0,
-      undo: null,
       focus: null,
       opener: null
     };
@@ -775,6 +733,10 @@
     var el = ctx.el;
     var U = T.ui;
     var keyed = {};
+    // The web app kit (scenes/webapp-kit.js): the frame, the palette, the shortcuts, the alerts, saving, undo and
+    // offline follow the identity's web app shell.
+    var shell = ctx.shell;
+    var SP = shell.parts;
 
     /* ---------- small builders ---------- */
 
@@ -945,15 +907,14 @@
 
     /* ---------- state changes ---------- */
 
-    function toast(key, value, undo) {
-      var id = S.toastN + 1;
-      ctx.set({ toast: { k: key, v: value == null ? null : value, id: id }, toastN: id, undo: undo || null });
-      ctx.later(4500, function (s) {
-        if (s.toast && s.toast.id === id) {
-          s.toast = null;
-          s.undo = null;
-        }
-      });
+    // A message at the bottom (the kit's): with «undo» when the shell offers it and there is something to undo.
+    function toast(key, value, u) {
+      var text = fill(T.toasts[key], { col: value ? T.columns[value] : '' });
+      if (u)
+        shell.undo(text, function () {
+          undo(u);
+        });
+      else shell.toast(text);
     }
     function update(id, fn) {
       ctx.set(function (s) {
@@ -964,6 +925,7 @@
           return copy;
         });
       });
+      shell.changed();
     }
     function move(id, col) {
       var t = task(id);
@@ -989,7 +951,6 @@
         people: false,
         menuFor: null,
         pop: null,
-        palette: false,
         comment: '',
         newItem: '',
         focus: 'panel-close',
@@ -1002,7 +963,6 @@
         draft: { title: '', status: COLUMNS.indexOf(status || 'todo'), who: 0, due: null, label: 0, pri: 1 },
         errors: {},
         pop: null,
-        palette: false,
         focus: 'nt-title',
         opener: opener || null
       });
@@ -1030,6 +990,7 @@
         s.steps = s.steps.slice();
         s.steps[2] = true;
       });
+      shell.changed();
       toast('added', fields.status, { k: 'add', id: id });
       return id;
     }
@@ -1047,15 +1008,12 @@
         s.open = null;
         s.dialog = null;
         s.menuFor = null;
-        s.picked = s.picked.filter(function (x) {
-          return x !== id;
-        });
         s.focus = 'new-task';
       });
+      shell.changed();
       toast('removed', null, { k: 'remove', task: gone, at: at });
     }
-    function undo() {
-      var u = S.undo;
+    function undo(u) {
       if (!u) return;
       if (u.k === 'add')
         ctx.set(function (s) {
@@ -1084,13 +1042,10 @@
             return c;
           });
         });
-      ctx.set({ toast: null, undo: null });
     }
+    // The example's own layers, the newest first (the kit closes its own: the palette, the shortcuts, the alerts, the
+    // drawer).
     function closeTop() {
-      if (S.palette) {
-        ctx.set({ palette: false, focus: S.opener || 'find' });
-        return true;
-      }
       if (S.dialog) {
         ctx.set({ dialog: null, errors: {}, focus: S.opener });
         return true;
@@ -1111,8 +1066,8 @@
         ctx.set({ menuFor: null, focus: 'menu-' + S.menuFor });
         return true;
       }
-      if (S.pop || S.drawer) {
-        ctx.set({ pop: null, drawer: false, focus: S.pop ? 'pop-' + S.pop : 'fold' });
+      if (S.pop) {
+        ctx.set({ pop: null, focus: (S.waDrawer ? 'd-' : '') + 'pop-' + S.pop });
         return true;
       }
       return false;
@@ -1121,29 +1076,21 @@
       var t = e.target;
       return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT');
     }
+    // The example's keys, before the kit's (Ctrl+K, «?», Esc for its own layers): → true when used.
     function onKey(e) {
       if (e.key === 'Escape') {
-        if (closeTop()) e.preventDefault();
-      } else if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+        if (e.defaultPrevented || S.waPalette || S.waKeys || S.waConfirm || S.waTour != null) return false;
+        if (!closeTop()) return false;
         e.preventDefault();
-        openPalette();
-      } else if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'n' || e.key === 'N') && !inField(e)) {
-        if (!S.dialog && !S.palette && S.open == null) {
-          e.preventDefault();
-          newTask('todo', 'new-task');
-        }
+        return true;
       }
-    }
-    function openPalette() {
-      ctx.set(function (s) {
-        s.palette = true;
-        s.pq = '';
-        s.psel = 0;
-        s.pop = null;
-        s.focus = 'pal-q';
-        s.steps = s.steps.slice();
-        s.steps[3] = true;
-      });
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === 'n' || e.key === 'N') && !inField(e)) {
+        if (S.dialog || S.waPalette || S.waKeys || S.open != null) return false;
+        e.preventDefault();
+        newTask('todo', 'new-task');
+        return true;
+      }
+      return false;
     }
     function trap(box) {
       box.addEventListener('keydown', function (e) {
@@ -1175,25 +1122,20 @@
       });
     }
 
-    /* ---------- the frame ---------- */
+    /* ---------- the frame's parts (the kit draws the frame: shell.frame at the end) ---------- */
 
-    var root = el('div', 'sc-app');
-    if (S.folded) root.setAttribute('data-folded', 'true');
-    root.addEventListener('keydown', onKey);
-    ctx.layer.addEventListener('keydown', onKey);
     // A click outside an open menu closes it (in the page and in the layer over it).
     function outside(e) {
-      if (S.pop && !e.target.closest('[data-pop]')) ctx.set({ pop: null });
+      if (S.pop && !e.target.closest('[data-pop="' + S.pop + '"]')) ctx.set({ pop: null });
       else if (S.menuFor != null && !e.target.closest('[data-menu]')) ctx.set({ menuFor: null });
       else if (S.people && !e.target.closest('[data-pop="people"]')) ctx.set({ people: false });
     }
-    root.addEventListener('click', outside);
     ctx.layer.addEventListener('click', outside);
 
-    function sideContent(inDrawer) {
-      var box = document.createDocumentFragment();
-      var wsWrap = el('div');
-      wsWrap.style.position = 'relative';
+    // The workspace switcher at the head of the side column (and of the drawer, and of the top bar with a top menu).
+    function wsSwitcher(where) {
+      var inDrawer = where === 'drawer';
+      var wsWrap = el('div', 'sc-ws-wrap');
       wsWrap.setAttribute('data-pop', 'ws');
       var ws = b(
         'sc-ws',
@@ -1212,7 +1154,9 @@
       ws.appendChild(el('span', null, T.ws[S.ws]));
       ws.appendChild(ctx.icon('chevron'));
       wsWrap.appendChild(ws);
-      if (S.pop === 'ws') {
+      // The menu opens where its key is on screen (the side column is hidden while the drawer is open).
+      var here = S.waDrawer ? inDrawer : !inDrawer;
+      if (S.pop === 'ws' && here) {
         var wp = el('div', 'sc-pop');
         wp.setAttribute('data-side', 'start');
         wp.setAttribute('role', 'menu');
@@ -1223,7 +1167,7 @@
             'ws-' + i,
             null,
             function () {
-              ctx.set({ ws: i, pop: null, focus: 'pop-ws' });
+              ctx.set({ ws: i, pop: null, focus: (inDrawer ? 'd-' : '') + 'pop-ws' });
               toast('ws');
             },
             { role: 'menuitemradio', 'aria-checked': String(i === S.ws) }
@@ -1251,190 +1195,111 @@
         wp.appendChild(nw);
         wsWrap.appendChild(wp);
       }
-      box.appendChild(wsWrap);
+      return wsWrap;
+    }
 
-      var nav = el('div', 'sc-group');
-      [
-        [
-          'home',
-          function () {
-            ctx.set({ view: 0, mine: false, drawer: false });
-          },
-          S.view === 0 && !S.mine
-        ],
-        [
-          'check',
-          function () {
-            ctx.set({ mine: !S.mine, drawer: false });
-          },
-          S.mine
-        ],
-        [
-          'clock',
-          function () {
-            ctx.set({ view: 2, drawer: false });
-          },
-          S.view === 2
+    // The navigation: home, my tasks and the calendar (keys that switch a view on), then the projects.
+    var mineCount = S.tasks.filter(function (t) {
+      return t.who.indexOf(0) !== -1 && t.status !== 'done';
+    }).length;
+    var groups = [
+      {
+        items: [
+          { id: 'nav-0', label: T.nav[0], icon: 'home', pressed: S.view === 0 && !S.mine && !S.alertsPage },
+          { id: 'nav-1', label: T.nav[1], icon: 'check', pressed: S.mine, badge: mineCount },
+          { id: 'nav-2', label: T.nav[2], icon: 'clock', pressed: S.view === 2 && !S.alertsPage }
         ]
-      ].forEach(function (n, i) {
-        var it = b('sc-item', (inDrawer ? 'd-' : '') + 'nav-' + i, null, n[1], { 'aria-pressed': String(n[2]) });
-        if (S.folded && !inDrawer) it.setAttribute('aria-label', T.nav[i]);
-        it.appendChild(ctx.icon(n[0]));
-        it.appendChild(el('span', null, T.nav[i]));
-        if (i === 1) {
-          var mine = S.tasks.filter(function (t) {
-            return t.who.indexOf(0) !== -1 && t.status !== 'done';
-          }).length;
-          it.appendChild(el('small', null, ctx.num(mine)));
-        }
-        nav.appendChild(it);
-      });
-      box.appendChild(nav);
-
-      var projects = el('div', 'sc-group');
-      var ph = el('div', 'sc-group-head');
-      ph.appendChild(el('span', null, T.projectsTitle));
-      ph.appendChild(
-        ib('sc-mini', (inDrawer ? 'd-' : '') + 'add-project', 'plus', T.addProject, function () {
-          ctx.set({
-            dialog: 'project',
-            draft: { name: '', color: 0 },
-            errors: {},
-            drawer: false,
-            focus: 'np-name',
-            opener: 'add-project'
-          });
+      },
+      {
+        title: T.projectsTitle,
+        action: {
+          label: T.addProject,
+          icon: 'plus',
+          run: function () {
+            ctx.set({
+              dialog: 'project',
+              draft: { name: '', color: 0 },
+              errors: {},
+              focus: 'np-name',
+              opener: 'wa-group-1'
+            });
+          }
+        },
+        items: S.projects.map(function (pr, i) {
+          return {
+            id: 'project-' + i,
+            label: projectName(i),
+            color: pr.color,
+            badge: S.tasks.filter(function (t) {
+              return t.project === i && t.status !== 'done';
+            }).length
+          };
         })
-      );
-      projects.appendChild(ph);
-      S.projects.forEach(function (p, i) {
-        var it = b('sc-item', (inDrawer ? 'd-' : '') + 'project-' + i, null, function () {
-          ctx.set({ project: i, drawer: false, picked: [], open: null });
-          ctx.reveal(0);
-        });
-        it.setAttribute('data-color', p.color);
-        if (i === S.project) it.setAttribute('aria-current', 'page');
-        if (S.folded && !inDrawer) it.setAttribute('aria-label', projectName(i));
-        it.appendChild(el('span', 'sc-swatch'));
-        it.appendChild(el('span', null, projectName(i)));
-        var count = S.tasks.filter(function (t) {
-          return t.project === i && t.status !== 'done';
-        }).length;
-        it.appendChild(el('small', null, ctx.num(count)));
-        projects.appendChild(it);
-      });
-      box.appendChild(projects);
-
+      }
+    ];
+    function onNav(id) {
+      if (id === 'nav-0') ctx.set({ view: 0, mine: false, alertsPage: false });
+      else if (id === 'nav-1') ctx.set({ mine: !S.mine, alertsPage: false });
+      else if (id === 'nav-2') ctx.set({ view: 2, alertsPage: false });
+      else {
+        ctx.set({ project: Number(id.slice(8)), open: null, alertsPage: false });
+        ctx.reveal(0);
+      }
+    }
+    function invite(inDrawer) {
       var inv = b('sc-invite', (inDrawer ? 'd-' : '') + 'invite', null, function () {
         step(1);
         toast('invited');
       });
-      if (S.folded && !inDrawer) inv.setAttribute('aria-label', T.invite);
+      if (!inDrawer && (SP.sidebar === 'rail' || (SP.sidebar === 'collapsible' && S.waFolded)))
+        inv.setAttribute('aria-label', T.invite);
       inv.appendChild(ctx.icon('user'));
       inv.appendChild(el('span', null, T.invite));
-      box.appendChild(inv);
-      return box;
+      return inv;
     }
 
-    var side = el('nav', 'sc-side');
-    side.setAttribute('aria-label', T.projectsTitle);
-    side.appendChild(sideContent(false));
-    root.appendChild(side);
-
-    var main = el('main', 'sc-main');
-    var bar = el('div', 'sc-bar-top');
-    bar.appendChild(
-      ib(
-        'sc-iconbtn',
-        'fold',
-        'menu',
-        U.fold,
-        function () {
-          if (root.getBoundingClientRect().width < 34 * 16) ctx.set({ drawer: true, focus: 'd-nav-0', opener: 'fold' });
-          else ctx.set({ folded: !S.folded });
-        },
-        { 'aria-expanded': String(S.drawer || !S.folded) }
-      )
-    );
-    var find = b(
-      'sc-find',
-      'find',
-      null,
-      function () {
-        ctx.set({ opener: 'find' });
-        openPalette();
+    // The alerts (the kit's notifications: a panel under the bell, or a page of their own).
+    function openAlert(i) {
+      var a = T.alerts[i];
+      var read = S.unread.slice();
+      read[i] = false;
+      var target = S.tasks.filter(function (t) {
+        return t.t === a[3];
+      })[0];
+      ctx.set({ unread: read, pop: null });
+      if (target) {
+        ctx.set({ project: target.project });
+        openTask(target.id, SP.notifications === 'page' ? 'wa-note-' + i : 'wa-bell');
+      }
+    }
+    var alertItems = T.alerts.map(function (a, i) {
+      return {
+        id: String(i),
+        title: T.people[a[0]][0],
+        body: a[1],
+        time: a[2],
+        unread: S.unread[i],
+        lead: avatar(a[0]),
+        inline: true
+      };
+    });
+    var alerts = {
+      title: U.alerts,
+      items: alertItems,
+      current: S.alertsPage,
+      onOpen: function (n) {
+        openAlert(Number(n.id));
       },
-      { 'aria-haspopup': 'dialog' }
-    );
-    find.appendChild(ctx.icon('search'));
-    find.appendChild(el('span', null, U.search));
-    var kb = el('span', 'sc-kbd', U.keys);
-    kb.setAttribute('dir', 'ltr');
-    kb.setAttribute('aria-hidden', 'true');
-    find.appendChild(kb);
-    bar.appendChild(find);
-
-    var tools = el('div', 'sc-tools');
-    var unread = S.unread.filter(Boolean).length;
-    var bellWrap = el('div');
-    bellWrap.setAttribute('data-pop', 'alerts');
-    var bell = ib(
-      'sc-iconbtn',
-      'pop-alerts',
-      'bell',
-      U.alerts,
-      function () {
-        ctx.set({ pop: S.pop === 'alerts' ? null : 'alerts' });
+      onReadAll: function () {
+        ctx.set({ unread: [false, false, false] });
       },
-      { 'aria-expanded': String(S.pop === 'alerts'), 'aria-haspopup': 'true' }
-    );
-    if (unread) {
-      var dot = el('span', 'sc-dot', ctx.num(unread));
-      dot.setAttribute('aria-hidden', 'true');
-      bell.appendChild(dot);
-    }
-    bellWrap.appendChild(bell);
-    if (S.pop === 'alerts') {
-      var ap = el('div', 'sc-pop');
-      ap.setAttribute('role', 'dialog');
-      ap.setAttribute('aria-label', U.alerts);
-      var aph = el('div', 'sc-pop-head');
-      aph.appendChild(el('strong', null, U.alerts));
-      if (unread)
-        aph.appendChild(
-          b(null, 'mark-read', U.markRead, function () {
-            ctx.set({ unread: [false, false, false], focus: 'pop-alerts' });
-          })
-        );
-      ap.appendChild(aph);
-      T.alerts.forEach(function (a, i) {
-        var it = b('sc-pop-item', 'alert-' + i, null, function () {
-          var read = S.unread.slice();
-          read[i] = false;
-          var target = S.tasks.filter(function (t) {
-            return t.t === a[3];
-          })[0];
-          ctx.set({ unread: read, pop: null });
-          if (target) {
-            ctx.set({ project: target.project });
-            openTask(target.id, 'pop-alerts');
-          }
-        });
-        if (!S.unread[i]) it.setAttribute('data-read', 'true');
-        it.appendChild(el('span', 'sc-unread'));
-        it.appendChild(avatar(a[0]));
-        var tx = el('span');
-        var line = el('span');
-        line.appendChild(el('strong', null, T.people[a[0]][0]));
-        line.appendChild(document.createTextNode(' ' + a[1]));
-        tx.appendChild(line);
-        tx.appendChild(el('small', null, a[2]));
-        it.appendChild(tx);
-        ap.appendChild(it);
-      });
-      bellWrap.appendChild(ap);
-    }
-    tools.appendChild(bellWrap);
+      onPage: function () {
+        ctx.set({ alertsPage: true, pop: null, focus: 'wa-bell' });
+      }
+    };
+
+    // The account menu: the profile, the shortcuts (when the shell has them), working offline (when it shows
+    // offline), and signing out.
     var meWrap = el('div');
     meWrap.setAttribute('data-pop', 'me');
     var meBtn = b(
@@ -1442,7 +1307,7 @@
       'pop-me',
       null,
       function () {
-        ctx.set({ pop: S.pop === 'me' ? null : 'me' });
+        ctx.set({ pop: S.pop === 'me' ? null : 'me', waBell: false });
       },
       { 'aria-label': U.account, 'aria-expanded': String(S.pop === 'me'), 'aria-haspopup': 'true' }
     );
@@ -1462,26 +1327,41 @@
       who.appendChild(whoT);
       mp.appendChild(who);
       mp.appendChild(el('hr'));
-      [
+      var meItems = [
         [
+          'me-0',
           'user',
           U.profile,
           function () {
             ctx.set({ pop: null });
             toast('profile');
           }
-        ],
-        [
+        ]
+      ];
+      if (SP.shortcuts === 'on')
+        meItems.push([
+          'me-1',
           'settings',
           U.shortcuts,
           function () {
-            ctx.set({ pop: null, dialog: 'keys', focus: 'modal-close', opener: 'pop-me' });
+            ctx.set({ pop: null });
+            shell.openShortcuts('pop-me');
           }
-        ]
-      ].forEach(function (m, i) {
-        var it = b('sc-pop-item', 'me-' + i, null, m[2], { role: 'menuitem' });
-        it.appendChild(ctx.icon(m[0]));
-        it.appendChild(el('span', null, m[1]));
+        ]);
+      if (SP.offline === 'banner')
+        meItems.push([
+          'me-2',
+          'clock',
+          shell.isOffline() ? U.online : U.offline,
+          function () {
+            ctx.set({ pop: null, focus: 'pop-me' });
+            shell.setOffline(!shell.isOffline());
+          }
+        ]);
+      meItems.forEach(function (m) {
+        var it = b('sc-pop-item', m[0], null, m[3], { role: 'menuitem' });
+        it.appendChild(ctx.icon(m[1]));
+        it.appendChild(el('span', null, m[2]));
         mp.appendChild(it);
       });
       mp.appendChild(el('hr'));
@@ -1500,10 +1380,12 @@
       mp.appendChild(out);
       meWrap.appendChild(mp);
     }
-    tools.appendChild(meWrap);
-    bar.appendChild(tools);
-    main.appendChild(bar);
-
+    var mainNodes = [];
+    var main = {
+      appendChild: function (n) {
+        mainNodes.push(n);
+      }
+    };
     /* ---------- the project ---------- */
 
     var top = el('div', 'sc-top');
@@ -1568,10 +1450,7 @@
                 step(1);
                 toast('invited');
               } else if (i === 2) newTask('todo', 'step-2');
-              else if (i === 3) {
-                ctx.set({ opener: 'step-3' });
-                openPalette();
-              }
+              else if (i === 3) shell.openPalette('step-3');
             })
           );
         ol.appendChild(li);
@@ -1589,7 +1468,7 @@
         'view-' + i,
         null,
         function () {
-          ctx.set({ view: i, picked: [] });
+          ctx.set({ view: i });
         },
         { role: 'tab', 'aria-selected': String(i === S.view) }
       );
@@ -1667,7 +1546,22 @@
     else if (S.view === 1) main.appendChild(table(list));
     else main.appendChild(calendar(list));
 
-    root.appendChild(main);
+    // The alerts as a page of their own (notifications: page).
+    if (S.alertsPage) {
+      var ap = el('section', 'sc-alerts-page');
+      ap.setAttribute('aria-labelledby', 'sc-alerts-title');
+      var aph = el('h2', null, U.alerts);
+      aph.id = 'sc-alerts-title';
+      ap.appendChild(aph);
+      ap.appendChild(shell.notificationsPage(alertItems, alerts));
+      if (S.unread.some(Boolean))
+        ap.appendChild(
+          b('sc-alt', 'mark-read', U.markRead, function () {
+            ctx.set({ unread: [false, false, false], focus: 'wa-bell' });
+          })
+        );
+      mainNodes = [ap];
+    }
 
     /* ---------- the three views ---------- */
 
@@ -1839,164 +1733,97 @@
       return c;
     }
 
+    // The list: the identity's data table (ctx.table), the rows grouped by status, sortable, ticks with a bulk «done».
     function table(list) {
-      var box = el('div');
-      box.style.display = 'grid';
-      box.style.gap = 'var(--space-3)';
-      if (S.picked.length) {
-        var bulk = el('div', 'sc-bulk');
-        bulk.setAttribute('role', 'status');
-        bulk.appendChild(el('strong', null, fill(U.picked, { n: ctx.num(S.picked.length) })));
-        bulk.appendChild(
-          b(null, 'bulk-done', U.markDone, function () {
-            var was = {};
-            S.picked.forEach(function (id) {
-              was[id] = task(id).status;
-            });
-            ctx.set(function (s) {
-              s.tasks = s.tasks.map(function (t) {
-                if (s.picked.indexOf(t.id) === -1) return t;
-                var c = JSON.parse(JSON.stringify(t));
-                c.status = 'done';
-                return c;
-              });
-              s.picked = [];
-              s.focus = 'pick-all';
-            });
-            toast('doneMany', null, { k: 'many', was: was });
-          })
-        );
-        bulk.appendChild(
-          b(null, 'bulk-clear', U.clear, function () {
-            ctx.set({ picked: [], focus: 'pick-all' });
-          })
-        );
-        box.appendChild(bulk);
-      }
-      var tb = el('table', 'sc-table');
-      var thead = el('thead');
-      var hr = el('tr');
-      var th0 = el('th');
-      th0.setAttribute('data-col', 'check');
-      var ids = list.map(function (t) {
-        return t.id;
-      });
-      var allOn =
-        ids.length &&
-        ids.every(function (id) {
-          return S.picked.indexOf(id) !== -1;
-        });
-      var someOn = ids.some(function (id) {
-        return S.picked.indexOf(id) !== -1;
-      });
-      th0.appendChild(
-        tick('pick-all', allOn ? true : someOn ? 'mixed' : false, U.pickAll, function () {
-          ctx.set({ picked: allOn ? [] : ids });
-        })
-      );
-      hr.appendChild(th0);
-      [
-        ['title', null],
-        [null, 'who'],
-        ['due', null],
-        ['pri', 'pri']
-      ].forEach(function (c, i) {
-        var th = el('th');
-        if (c[1]) th.setAttribute('data-col', c[1]);
-        if (!c[0]) th.textContent = U.head[i];
-        else {
-          if (S.sort === c[0]) th.setAttribute('aria-sort', S.dir > 0 ? 'ascending' : 'descending');
-          var sb = b(
-            null,
-            'sort-' + c[0],
-            null,
-            function () {
-              ctx.set({ sort: c[0], dir: S.sort === c[0] ? -S.dir : 1 });
+      return ctx.table({
+        k: 'list',
+        caption: projectName(S.project),
+        columns: [
+          {
+            id: 'title',
+            label: U.head[0],
+            sortable: true,
+            value: titleOf,
+            cell: function (t) {
+              var c = document.createDocumentFragment();
+              c.appendChild(
+                b('sc-row-title', 'open-' + t.id, titleOf(t), function () {
+                  openTask(t.id, 'open-' + t.id);
+                })
+              );
+              c.appendChild(document.createTextNode(' '));
+              c.appendChild(label(t.label));
+              return c;
+            }
+          },
+          { id: 'who', label: U.head[1], cell: faces_ },
+          {
+            id: 'due',
+            label: U.head[2],
+            sortable: true,
+            value: function (t) {
+              return t.due == null ? 99 : t.due;
             },
-            { 'aria-label': fill(U.sortBy, { name: U.head[i] }) }
-          );
-          sb.appendChild(el('span', null, U.head[i]));
-          sb.appendChild(ctx.icon('chevron'));
-          th.appendChild(sb);
-        }
-        hr.appendChild(th);
-      });
-      thead.appendChild(hr);
-      tb.appendChild(thead);
-      var tbody = el('tbody');
-      var by = S.sort;
-      COLUMNS.forEach(function (col) {
-        var rows = list
-          .filter(function (t) {
-            return t.status === col;
-          })
-          .sort(function (a, c) {
-            var x =
-              by === 'title'
-                ? titleOf(a).localeCompare(titleOf(c))
-                : by === 'pri'
-                  ? PRIORITIES.indexOf(a.pri) - PRIORITIES.indexOf(c.pri)
-                  : (a.due == null ? 99 : a.due) - (c.due == null ? 99 : c.due);
-            return (x || a.id - c.id) * S.dir;
-          });
-        if (!rows.length) return;
-        var gr = el('tr');
-        gr.setAttribute('data-group', col);
-        var gth = el('th');
-        gth.setAttribute('colspan', '5');
-        gth.setAttribute('scope', 'colgroup');
-        var gs = el('span');
-        gs.appendChild(el('span', null, T.columns[col]));
-        gs.appendChild(el('small', null, ctx.num(rows.length)));
-        gth.appendChild(gs);
-        gr.appendChild(gth);
-        tbody.appendChild(gr);
-        rows.forEach(function (t) {
-          var tr = el('tr');
-          var on = S.picked.indexOf(t.id) !== -1;
-          if (on) tr.setAttribute('data-on', 'true');
-          var c0 = el('td');
-          c0.setAttribute('data-col', 'check');
-          c0.appendChild(
-            tick('pick-' + t.id, on, fill(U.pick, { name: titleOf(t) }), function () {
-              ctx.set(function (s) {
-                s.picked =
-                  s.picked.indexOf(t.id) === -1
-                    ? s.picked.concat([t.id])
-                    : s.picked.filter(function (x) {
-                        return x !== t.id;
-                      });
+            cell: function (t) {
+              var d = el('span', 'sc-due', date(t.due));
+              if (t.due === TODAY && t.status !== 'done') d.setAttribute('data-today', 'true');
+              return d;
+            }
+          },
+          {
+            id: 'pri',
+            label: U.head[3],
+            sortable: true,
+            value: function (t) {
+              return PRIORITIES.indexOf(t.pri);
+            },
+            cell: function (t) {
+              return pri(t.pri);
+            }
+          }
+        ],
+        rows: list,
+        sort: { col: 'due', dir: 'asc' },
+        select: true,
+        bulk: [
+          {
+            id: 'done',
+            label: U.markDone,
+            run: function (ids) {
+              var was = {};
+              ids.forEach(function (id) {
+                was[id] = task(id).status;
               });
-            })
-          );
-          tr.appendChild(c0);
-          var c1 = el('td');
-          c1.appendChild(
-            b('sc-row-title', 'open-' + t.id, titleOf(t), function () {
-              openTask(t.id, 'open-' + t.id);
-            })
-          );
-          c1.appendChild(document.createTextNode(' '));
-          c1.appendChild(label(t.label));
-          tr.appendChild(c1);
-          var c2 = el('td');
-          c2.setAttribute('data-col', 'who');
-          c2.appendChild(faces(t.who));
-          tr.appendChild(c2);
-          var c3 = el('td', 'sc-due', date(t.due));
-          c3.setAttribute('data-col', 'due');
-          if (t.due === TODAY && t.status !== 'done') c3.setAttribute('data-today', 'true');
-          tr.appendChild(c3);
-          var c4 = el('td');
-          c4.setAttribute('data-col', 'pri');
-          c4.appendChild(pri(t.pri));
-          tr.appendChild(c4);
-          tbody.appendChild(tr);
-        });
+              ctx.set(function (s) {
+                s.tasks = s.tasks.map(function (t) {
+                  if (ids.indexOf(t.id) === -1) return t;
+                  var c = JSON.parse(JSON.stringify(t));
+                  c.status = 'done';
+                  return c;
+                });
+                s.waFocus = 'list-all';
+              });
+              shell.changed();
+              toast('doneMany', null, { k: 'many', was: was });
+            }
+          }
+        ],
+        group: {
+          of: function (t) {
+            return t.status;
+          },
+          order: COLUMNS,
+          label: function (col, rows) {
+            var gs = el('span', 'sc-group-label');
+            gs.appendChild(el('span', null, T.columns[col]));
+            gs.appendChild(el('small', null, ctx.num(rows.length)));
+            return gs;
+          }
+        }
       });
-      tb.appendChild(tbody);
-      box.appendChild(tb);
-      return box;
+    }
+    function faces_(t) {
+      return faces(t.who);
     }
 
     function calendar(list) {
@@ -2123,23 +1950,6 @@
       );
       a.appendChild(go);
       box.appendChild(a);
-    }
-
-    if (S.drawer) {
-      var dv = veil(function () {
-        ctx.set({ drawer: false, focus: 'fold' });
-      });
-      var drawer = el('nav', 'sc-drawer');
-      drawer.setAttribute('aria-label', T.projectsTitle);
-      drawer.appendChild(
-        ib('sc-iconbtn', 'drawer-close', 'close', U.close, function () {
-          ctx.set({ drawer: false, focus: 'fold' });
-        })
-      );
-      drawer.appendChild(sideContent(true));
-      dv.appendChild(drawer);
-      trap(drawer);
-      ctx.layer.appendChild(dv);
     }
 
     var open = S.open != null ? task(S.open) : null;
@@ -2647,142 +2457,93 @@
       );
     }
 
-    if (S.dialog === 'keys') {
-      var km = modal(U.shortcuts, 'dlg-keys');
-      var kl = el('ul', 'sc-keys');
-      U.shortcutList.forEach(function (k) {
-        var li = el('li');
-        li.appendChild(el('span', null, k[1]));
-        var kbd = el('kbd', 'sc-kbd', k[0]);
-        kbd.setAttribute('dir', 'ltr');
-        li.appendChild(kbd);
-        kl.appendChild(li);
-      });
-      km.appendChild(kl);
-    }
+    /* ---------- the frame (the kit's), with the palette's commands and the shortcuts ---------- */
 
-    if (S.palette) {
-      var q = S.pq.trim().toLowerCase();
-      var results = [];
-      T.commands.forEach(function (c, i) {
-        if (!q || c[1].toLowerCase().indexOf(q) !== -1) results.push({ kind: 'cmd', i: i, icon: c[0], text: c[1] });
-      });
-      S.tasks.forEach(function (t) {
-        var name = titleOf(t);
-        if (q && name.toLowerCase().indexOf(q) !== -1)
-          results.push({ kind: 'task', id: t.id, text: name, label: t.label });
-      });
-      if (!q)
-        S.tasks
-          .filter(function (t) {
-            return t.project === S.project && t.status !== 'done';
-          })
-          .slice(0, 3)
-          .forEach(function (t) {
-            results.push({ kind: 'task', id: t.id, text: titleOf(t), label: t.label });
-          });
-      var sel = Math.max(0, Math.min(S.psel, results.length - 1));
-      function run(r) {
-        if (!r) return;
-        if (r.kind === 'task') {
-          var tk = task(r.id);
-          ctx.set({ palette: false, project: tk.project });
-          openTask(r.id, 'find');
-          return;
-        }
-        ctx.set({ palette: false });
-        if (r.i === 0) newTask('todo', 'find');
-        else if (r.i <= 3) ctx.set({ view: r.i - 1, focus: 'view-' + (r.i - 1) });
-        else if (r.i === 4)
-          ctx.set({ dialog: 'project', draft: { name: '', color: 0 }, errors: {}, focus: 'np-name', opener: 'find' });
-        else {
-          step(1);
-          ctx.set({ focus: 'find' });
-          toast('invited');
-        }
+    var back = S.waPalette && S.waPalette !== true ? S.waPalette : 'wa-search';
+    function runCommand(i) {
+      if (i === 0) newTask('todo', back);
+      else if (i <= 3) ctx.set({ view: i - 1, alertsPage: false, focus: 'view-' + (i - 1) });
+      else if (i === 4)
+        ctx.set({ dialog: 'project', draft: { name: '', color: 0 }, errors: {}, focus: 'np-name', opener: back });
+      else {
+        step(1);
+        toast('invited');
       }
-      var pw = veil(function () {
-        ctx.set({ palette: false, focus: S.opener || 'find' });
-      }, 'sc-palette-wrap');
-      var pal = el('div', 'sc-palette');
-      pal.setAttribute('role', 'dialog');
-      pal.setAttribute('aria-modal', 'true');
-      pal.setAttribute('aria-label', U.search);
-      var pqb = el('div', 'sc-palette-q');
-      pqb.appendChild(ctx.icon('search'));
-      var pin = el('input');
-      pin.type = 'text';
-      pin.value = S.pq;
-      pin.placeholder = U.search;
-      pin.setAttribute('data-k', 'pal-q');
-      keyed['pal-q'] = pin;
-      pin.setAttribute('role', 'combobox');
-      pin.setAttribute('aria-expanded', 'true');
-      pin.setAttribute('aria-controls', 'sc-pal-list');
-      pin.setAttribute('aria-autocomplete', 'list');
-      pin.setAttribute('aria-label', U.search);
-      if (results.length) pin.setAttribute('aria-activedescendant', 'sc-pal-' + sel);
-      pin.addEventListener('input', function () {
-        ctx.set({ pq: pin.value, psel: 0 });
-      });
-      pin.addEventListener('keydown', function (e) {
-        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-          e.preventDefault();
-          var n = results.length;
-          if (!n) return;
-          ctx.set({ psel: (sel + (e.key === 'ArrowDown' ? 1 : -1) + n) % n });
-        } else if (e.key === 'Enter') {
-          e.preventDefault();
-          run(results[sel]);
-        }
-      });
-      pqb.appendChild(pin);
-      pal.appendChild(pqb);
-      var plist = el('div', 'sc-palette-list');
-      plist.id = 'sc-pal-list';
-      plist.setAttribute('role', 'listbox');
-      plist.setAttribute('aria-label', U.search);
-      plist.setAttribute('data-scroll', 'palette');
-      var lastKind = null;
-      results.forEach(function (r, i) {
-        if (r.kind !== lastKind) {
-          var g = el('small', null, r.kind === 'cmd' ? U.commandsTitle : U.tasksTitle);
-          g.setAttribute('role', 'presentation');
-          plist.appendChild(g);
-          lastKind = r.kind;
-        }
-        var o = el('div', 'sc-option');
-        o.id = 'sc-pal-' + i;
-        o.setAttribute('role', 'option');
-        o.setAttribute('aria-selected', String(i === sel));
-        o.appendChild(ctx.icon(r.kind === 'cmd' ? r.icon : 'check'));
-        o.appendChild(el('span', null, r.text));
-        if (r.kind === 'task') o.appendChild(label(r.label));
-        o.addEventListener('mousemove', function () {
-          if (S.psel !== i) ctx.set({ psel: i });
-        });
-        o.addEventListener('click', function () {
-          run(r);
-        });
-        plist.appendChild(o);
-      });
-      if (!results.length) plist.appendChild(el('p', 'sc-sub', U.noResults));
-      pal.appendChild(plist);
-      var pf = el('div', 'sc-palette-foot', U.paletteHint);
-      pal.appendChild(pf);
-      pw.appendChild(pal);
-      trap(pal);
-      ctx.layer.appendChild(pw);
     }
+    // The commands, then the tasks: the first three open ones of the project before anything is typed, every task
+    // whose title has what is typed after.
+    var commands = T.commands.map(function (c, i) {
+      return {
+        id: 'cmd-' + i,
+        label: c[1],
+        icon: c[0],
+        group: U.commandsTitle,
+        run: function () {
+          runCommand(i);
+        }
+      };
+    });
+    var firstOpen = S.tasks
+      .filter(function (t) {
+        return t.project === S.project && t.status !== 'done';
+      })
+      .slice(0, 3)
+      .map(function (t) {
+        return t.id;
+      });
+    S.tasks.forEach(function (t) {
+      commands.push({
+        id: 'task-' + t.id,
+        label: titleOf(t),
+        icon: 'check',
+        group: U.tasksTitle,
+        query: firstOpen.indexOf(t.id) === -1,
+        extra: label(t.label),
+        run: function () {
+          ctx.set({ project: t.project, alertsPage: false });
+          openTask(t.id, back);
+        }
+      });
+    });
 
-    if (S.toast) {
-      var tw = el('div', 'sc-toasts');
-      var to = ctx.alert('toast', fill(T.toasts[S.toast.k], { col: S.toast.v ? T.columns[S.toast.v] : '' }));
-      to.classList.add('sc-toast');
-      if (S.undo) to.appendChild(b('hw-toast-action', 'toast-undo', U.undo, undo));
-      tw.appendChild(to);
-      ctx.layer.appendChild(tw);
-    }
+    var root = shell.frame({
+      label: T.projectsTitle,
+      head: wsSwitcher,
+      groups: groups,
+      active: 'project-' + S.project,
+      onNav: onNav,
+      foot: [invite(false)],
+      drawerFoot: [invite(true)],
+      title: S.alertsPage ? U.alerts : projectName(S.project),
+      crumbs: [
+        {
+          label: T.ws[S.ws],
+          run: function () {
+            ctx.set({ view: 0, mine: false, alertsPage: false });
+          }
+        },
+        { label: S.alertsPage ? U.alerts : projectName(S.project) }
+      ],
+      search: { label: U.search },
+      paletteHint: U.paletteHint,
+      onPalette: function () {
+        if (!S.steps[3])
+          ctx.set(function (s) {
+            s.steps = s.steps.slice();
+            s.steps[3] = true;
+          });
+      },
+      notifications: alerts,
+      // The save state shows once something changed (and always with a Save key, or while offline).
+      save: SP.save === 'manual' || !!S.waSaving || !!S.waSaved || shell.isOffline(),
+      actions: [meWrap],
+      commands: commands,
+      shortcuts: [{ keys: ['N'], label: U.shortcutList[1][1] }],
+      onKey: onKey,
+      main: mainNodes
+    });
+    root.classList.add('sc-shell');
+    root.addEventListener('click', outside);
 
     focusLater();
     return root;

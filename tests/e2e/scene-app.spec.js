@@ -38,7 +38,7 @@ const k = (page, key) => scene(page).locator(`[data-k="${key}"]`);
 const column = (page, col) => scene(page).locator(`.sc-col[data-col="${col}"]`);
 const count = (page, col) => column(page, col).locator('.sc-col-head small');
 const panel = (page) => scene(page).locator('.sc-side-panel');
-const toast = (page) => scene(page).locator('.sc-toast');
+const toast = (page) => scene(page).locator('.wa-toast');
 const sideways = (page) =>
   page.evaluate(() => {
     const wrap = document.getElementById('preview').shadowRoot.querySelector('.scene');
@@ -65,7 +65,7 @@ test('the board: counts, a card menu that moves the card (and undo), a quick add
   await expect(count(page, 'todo')).toHaveText('2');
   await expect(count(page, 'review')).toHaveText('3');
   await expect(toast(page)).toContainText(AR.columns.review);
-  await k(page, 'toast-undo').click();
+  await k(page, 'wa-undo').click();
   await expect(count(page, 'todo')).toHaveText('3');
   // Quick add at the bottom of a column.
   await k(page, 'add-doing').click();
@@ -123,7 +123,7 @@ test('the task panel: checklist, a new item, a comment, status, people, priority
   await expect(scene(page).locator('[role="alertdialog"]')).toBeVisible();
   await k(page, 'remove-yes').click();
   await expect(scene(page).locator('.sc-board')).not.toContainText(AR.tasks[0][0]);
-  await k(page, 'toast-undo').click();
+  await k(page, 'wa-undo').click();
   await expect(column(page, 'done')).toContainText(AR.tasks[0][0]);
   expect(errors).toEqual([]);
 });
@@ -144,17 +144,17 @@ test('a new task: N opens the dialog, it checks the title, and the task lands in
   await expect(dialog).toHaveCount(0);
   await expect(column(page, 'review')).toContainText('تجهيز العرض');
   await expect(toast(page)).toContainText(AR.columns.review);
-  await k(page, 'toast-undo').click();
+  await k(page, 'wa-undo').click();
   await expect(column(page, 'review')).not.toContainText('تجهيز العرض');
 });
 
 test('the command palette: Ctrl+K, filtering, arrows and Enter run commands and open tasks', async ({ page }) => {
   const errors = watchErrors(page);
   await open(page);
-  await k(page, 'find').click();
-  const pal = scene(page).locator('.sc-palette');
+  await k(page, 'wa-search').click();
+  const pal = scene(page).locator('.wa-palette');
   await expect(pal).toBeVisible();
-  await expect(k(page, 'pal-q')).toBeFocused();
+  await expect(k(page, 'wa-pal-q')).toBeFocused();
   await expect(scene(page).locator('.sc-start li[data-done="true"]')).toHaveCount(2);
   await page.keyboard.type('التقويم');
   await expect(pal.locator('[role="option"]')).toHaveCount(1);
@@ -173,7 +173,7 @@ test('the command palette: Ctrl+K, filtering, arrows and Enter run commands and 
   await page.keyboard.press('Control+k');
   await page.keyboard.press('ArrowDown');
   await expect(pal.locator('[role="option"][aria-selected="true"]')).toContainText(AR.commands[1][1]);
-  await expect(k(page, 'pal-q')).toHaveAttribute('aria-activedescendant', 'sc-pal-1');
+  await expect(k(page, 'wa-pal-q')).toHaveAttribute('aria-activedescendant', 'wa-pal-1');
   await page.keyboard.press('Escape');
   await expect(pal).toHaveCount(0);
   expect(errors).toEqual([]);
@@ -185,13 +185,13 @@ test('the list and the calendar: groups, sorting, a bulk «done» with undo, mon
   await open(page);
   await k(page, 'view-1').click();
   await expect(scene(page).locator('tr[data-group]')).toHaveCount(4);
-  await k(page, 'sort-title').click();
+  await k(page, 'list-sort-title').click();
   await expect(scene(page).locator('th[aria-sort="ascending"]')).toHaveCount(1);
-  await k(page, 'pick-all').click();
-  await expect(scene(page).locator('.sc-bulk')).toContainText('8');
-  await k(page, 'bulk-done').click();
+  await k(page, 'list-all').click();
+  await expect(scene(page).locator('.hw-table-bar')).toContainText('8');
+  await k(page, 'list-bulk-done').click();
   await expect(scene(page).locator('tr[data-group]')).toHaveCount(1);
-  await k(page, 'toast-undo').click();
+  await k(page, 'wa-undo').click();
   await expect(scene(page).locator('tr[data-group]')).toHaveCount(4);
   await k(page, 'view-2').click();
   const cal = scene(page).locator('.sc-cal-head strong');
@@ -223,21 +223,21 @@ test('filters, an empty project, a new project, the alerts, and the state throug
   await k(page, 'clear-filters').click();
   await expect(scene(page).locator('.sc-card')).toHaveCount(8);
   // An empty project, then a new one.
-  await k(page, 'project-2').click();
+  await k(page, 'wa-nav-project-2').click();
   await expect(scene(page).locator('.sc-empty')).toContainText(AR.ui.empty[0]);
-  await k(page, 'add-project').click();
+  await k(page, 'wa-group-1').click();
   await k(page, 'np-add').click();
   await expect(k(page, 'np-name')).toHaveAttribute('aria-invalid', 'true');
   await k(page, 'np-name').fill('حملة العيد');
   await k(page, 'np-color-2').click();
   await k(page, 'np-add').click();
   await expect(scene(page).locator('.sc-title h2')).toHaveText('حملة العيد');
-  await expect(k(page, 'project-3')).toHaveAttribute('aria-current', 'page');
+  await expect(k(page, 'wa-nav-project-3')).toHaveAttribute('aria-current', 'page');
   // Alerts: read, and one opens its task.
-  await k(page, 'pop-alerts').click();
-  await k(page, 'mark-read').click();
-  await expect(scene(page).locator('.sc-dot')).toHaveCount(0);
-  await k(page, 'alert-1').click();
+  await k(page, 'wa-bell').click();
+  await k(page, 'wa-bell-all').click();
+  await expect(scene(page).locator('.wa-badge')).toHaveCount(0);
+  await k(page, 'wa-bell-1').click();
   await expect(k(page, 't-title')).toHaveValue(AR.tasks[3][0]);
   await page.keyboard.press('Escape');
   await k(page, 'view-1').click();
@@ -250,7 +250,8 @@ test('filters, an empty project, a new project, the alerts, and the state throug
   await expect(k(page, 'view-1')).toHaveAttribute('aria-selected', 'true');
   await expect(scene(page).locator('.sc-title h2')).toHaveText(EN.projects[0]);
   await expect(scene(page).locator('.sc-start')).toHaveCount(0);
-  await expect(k(page, 'project-3')).toContainText('حملة العيد');
+  // (warm-friendly's web app shell has a top menu: the project is in the top bar.)
+  await expect(scene(page).locator('[data-nav="project-3"]').first()).toContainText('حملة العيد');
   await expect(scene(page).locator('tr[data-group] th').first()).toContainText(EN.columns.todo);
   expect(errors).toEqual([]);
 });
@@ -269,8 +270,8 @@ test('at 375 px every view and every opened panel, dialog, menu and the palette 
     await page.locator(`[data-preview-lang="${lang}"]`).click();
     await page.evaluate(() => window.Hawiya.preview.reset('app'));
     await check(lang + ' board');
-    await k(page, 'fold').click();
-    await expect(scene(page).locator('.sc-drawer')).toBeVisible();
+    await k(page, 'wa-menu').click();
+    await expect(scene(page).locator('.wa-drawer')).toBeVisible();
     await check(lang + ' drawer');
     await k(page, 'd-pop-ws').click();
     await check(lang + ' workspaces');
@@ -282,7 +283,7 @@ test('at 375 px every view and every opened panel, dialog, menu and the palette 
     await k(page, 'add-todo').click();
     await check(lang + ' quick add');
     await page.keyboard.press('Escape');
-    await k(page, 'pop-alerts').click();
+    await k(page, 'wa-bell').click();
     await check(lang + ' alerts');
     await k(page, 'pop-me').click();
     await check(lang + ' account');
@@ -301,21 +302,227 @@ test('at 375 px every view and every opened panel, dialog, menu and the palette 
     await k(page, 'nt-add').click();
     await check(lang + ' new task with an error');
     await page.keyboard.press('Escape');
-    await k(page, 'find').click();
+    await k(page, 'wa-search').click();
     await check(lang + ' palette');
     await page.keyboard.press('Escape');
     await k(page, 'view-1').click();
     await check(lang + ' list');
     await k(page, 'view-2').click();
     await check(lang + ' calendar');
-    await k(page, 'fold').click();
-    await k(page, 'd-project-2').click();
+    await k(page, 'wa-menu').click();
+    await k(page, 'wa-d-project-2').click();
     await check(lang + ' empty project');
-    await k(page, 'fold').click();
-    await k(page, 'd-add-project').click();
+    await k(page, 'wa-menu').click();
+    await k(page, 'wa-d-group-1').click();
     await check(lang + ' new project');
     await page.keyboard.press('Escape');
   }
   expect(seen.filter((s) => s[1] > 0)).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+// Add-ons batch 7, part A2: the example follows the identity's web app shell (ctx.shell) and data tables (ctx.table).
+async function choose(page, element, template, overrides) {
+  const ok = await page.evaluate(
+    async ([e, t, o]) => {
+      await window.Hawiya.library.load(e);
+      return window.Hawiya.state.change(
+        (c) => {
+          c.selections[e] = o ? { template: t, overrides: o } : { template: t };
+        },
+        [e]
+      );
+    },
+    [element, template, overrides || null]
+  );
+  expect(ok).toBe(true);
+}
+const frame = (page) => scene(page).locator('.wa-app');
+
+test('the calm office shell: the side column folds, «?» lists the shortcuts, the palette runs a command, saving shows', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await expect(frame(page)).toHaveAttribute('data-sidebar', 'collapsible');
+  // Nothing about saving before a change.
+  await expect(scene(page).locator('.wa-save')).toHaveCount(0);
+  await k(page, 'wa-menu').click();
+  await expect(frame(page)).toHaveAttribute('data-folded', 'true');
+  await expect(k(page, 'wa-nav-project-0')).toHaveAttribute('aria-label', /.+/);
+  await k(page, 'wa-menu').click();
+  await expect(frame(page)).not.toHaveAttribute('data-folded', 'true');
+  // «?» from the page opens the shortcuts; N is among them; Esc gives the focus back.
+  await k(page, 'open-3').focus();
+  await page.keyboard.press('?');
+  const keys = scene(page).locator('[data-k="wa-keys"]');
+  await expect(keys).toBeVisible();
+  await expect(keys).toContainText(AR.ui.shortcutList[1][1]);
+  await page.keyboard.press('Escape');
+  await expect(keys).toHaveCount(0);
+  await expect(k(page, 'open-3')).toBeFocused();
+  // The account menu opens the same dialog.
+  await k(page, 'pop-me').click();
+  await k(page, 'me-1').click();
+  await expect(keys).toBeVisible();
+  await page.keyboard.press('Escape');
+  // The palette: a command by typing, and the getting-started card ticks itself.
+  await page.keyboard.press('Control+k');
+  await page.keyboard.type('القائمة');
+  await page.keyboard.press('Enter');
+  await expect(k(page, 'view-1')).toHaveAttribute('aria-selected', 'true');
+  await expect(scene(page).locator('.sc-start li[data-done="true"]')).toHaveCount(2);
+  // A change: the save state says it is saving, then saved.
+  await k(page, 'view-0').click();
+  await k(page, 'menu-2').click();
+  await k(page, 'move-2-done').click();
+  await expect(scene(page).locator('.wa-save')).toBeVisible();
+  await expect(scene(page).locator('.wa-save')).toContainText('حُفظ قبل لحظات');
+  expect(errors).toEqual([]);
+});
+
+test('compact for pros: a rail with tips, compact rows, offline from the account menu queues the changes', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await choose(page, 'web-shell', 'webshell-pro');
+  await expect(frame(page)).toHaveAttribute('data-sidebar', 'rail');
+  await expect(frame(page)).toHaveAttribute('data-density', 'compact');
+  await expect(k(page, 'wa-menu')).toBeHidden();
+  // The rail: icons only, the name in a tip on hover.
+  const item = k(page, 'wa-nav-project-1');
+  await expect(item).toHaveAttribute('aria-label', new RegExp(AR.projects[1]));
+  await expect(item.locator('.wa-nav-label')).toBeHidden();
+  await item.hover();
+  await expect(item.locator('.wa-nav-label')).toBeVisible();
+  // Offline: the banner, a change waits, then it is sent.
+  await k(page, 'pop-me').click();
+  await k(page, 'me-2').click();
+  await expect(scene(page).locator('.wa-offline')).toBeVisible();
+  await k(page, 'menu-2').click();
+  await k(page, 'move-2-done').click();
+  await expect(scene(page).locator('.wa-offline')).toContainText('1');
+  await expect(scene(page).locator('.wa-save')).toHaveAttribute('data-state', 'waiting');
+  await k(page, 'pop-me').click();
+  await k(page, 'me-2').click();
+  await expect(scene(page).locator('.wa-offline')).toHaveCount(0);
+  await expect(scene(page).locator('.wa-toast', { hasText: 'عاد الاتصال' })).toContainText('1');
+  await expect(scene(page).locator('.wa-save')).toHaveAttribute('data-state', /saving|saved/);
+  expect(errors).toEqual([]);
+});
+
+test('simple with a top menu: the navigation on top, no palette or shortcuts, the alerts as a page, a Save key', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page, 'en');
+  await choose(page, 'web-shell', 'webshell-simple');
+  await expect(frame(page)).toHaveAttribute('data-sidebar', 'top');
+  await expect(scene(page).locator('.wa-side')).toHaveCount(0);
+  await k(page, 'wa-t-project-1').click();
+  await expect(scene(page).locator('.sc-title h2')).toHaveText(EN.projects[1]);
+  await k(page, 'wa-t-project-0').click();
+  // No palette, no shortcuts: Ctrl+K and «?» do nothing, the account menu has no shortcuts item.
+  await expect(k(page, 'wa-search')).toHaveCount(0);
+  await k(page, 'open-3').focus();
+  await page.keyboard.press('Control+k');
+  await page.keyboard.press('?');
+  await expect(scene(page).locator('.wa-palette, [data-k="wa-keys"]')).toHaveCount(0);
+  await k(page, 'pop-me').click();
+  await expect(k(page, 'me-1')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  // The alerts are a page.
+  await k(page, 'wa-bell').click();
+  await expect(scene(page).locator('.sc-alerts-page h2')).toHaveText(EN.ui.alerts);
+  await expect(k(page, 'wa-bell')).toHaveAttribute('aria-current', 'page');
+  await k(page, 'wa-note-1').click();
+  await expect(k(page, 't-title')).toHaveValue(EN.tasks[3][0]);
+  await page.keyboard.press('Escape');
+  await k(page, 'wa-t-nav-0').click();
+  // Manual saving: a change leaves the Save key on, Ctrl+S saves.
+  await expect(k(page, 'wa-save')).toBeDisabled();
+  await k(page, 'menu-2').click();
+  await k(page, 'move-2-done').click();
+  await expect(k(page, 'wa-save')).toBeEnabled();
+  await expect(scene(page).locator('.wa-save')).toHaveAttribute('data-state', 'dirty');
+  await k(page, 'open-3').focus();
+  await page.keyboard.press('Control+s');
+  await expect(scene(page).locator('.wa-save')).toHaveAttribute('data-state', 'clean');
+  await expect(k(page, 'wa-save')).toBeDisabled();
+  expect(errors).toEqual([]);
+});
+
+test('collaborative: the full side column, breadcrumbs, undo by the shell, and the list as the identity data table', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await choose(page, 'web-shell', 'webshell-team');
+  await expect(frame(page)).toHaveAttribute('data-sidebar', 'full');
+  await expect(k(page, 'wa-menu')).toBeHidden();
+  const crumbs = scene(page).locator('.wa-crumbs');
+  await expect(crumbs).toContainText(AR.ws[0]);
+  await expect(crumbs.locator('[aria-current="page"]')).toHaveText(AR.projects[0]);
+  await k(page, 'wa-nav-project-1').click();
+  await expect(crumbs.locator('[aria-current="page"]')).toHaveText(AR.projects[1]);
+  await k(page, 'wa-crumb-0').click();
+  await k(page, 'wa-search').click();
+  await expect(scene(page).locator('.wa-palette')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(k(page, 'wa-search')).toBeFocused();
+  // The list: sorting by a column, a bulk action with the shell's undo; undo none drops the key.
+  await k(page, 'wa-nav-project-0').click();
+  await k(page, 'view-1').click();
+  await expect(scene(page).locator('.hw-table')).toBeVisible();
+  await k(page, 'list-sort-pri').click();
+  await expect(scene(page).locator('th[data-col="pri"]')).toHaveAttribute('aria-sort', 'ascending');
+  await k(page, 'list-row-1').check();
+  await k(page, 'list-bulk-done').click();
+  await expect(scene(page).locator('tr[data-group="done"]')).toBeVisible();
+  await k(page, 'wa-undo').click();
+  await choose(page, 'web-shell', 'webshell-team', { undo: 'none' });
+  await k(page, 'list-row-1').check();
+  await k(page, 'list-bulk-done').click();
+  await expect(scene(page).locator('.wa-toast')).toBeVisible();
+  await expect(k(page, 'wa-undo')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('at phone width every shell puts the navigation in a drawer, and nothing sticks out sideways', async ({
+  page
+}) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const errors = watchErrors(page);
+  await open(page);
+  const seen = [];
+  for (const shell of ['webshell-calm', 'webshell-pro', 'webshell-simple', 'webshell-team']) {
+    await choose(page, 'web-shell', shell);
+    for (const lang of ['ar', 'en']) {
+      await page.locator(`[data-preview-lang="${lang}"]`).click();
+      await page.evaluate(() => window.Hawiya.preview.reset('app'));
+      await expect(scene(page).locator('.wa-side')).toBeHidden();
+      seen.push([shell, lang, 'board', await sideways(page)]);
+      await k(page, 'wa-menu').click();
+      await expect(scene(page).locator('.wa-drawer')).toBeVisible();
+      await expect(k(page, 'wa-d-project-1')).toBeVisible();
+      seen.push([shell, lang, 'drawer', await sideways(page)]);
+      await k(page, 'wa-d-project-1').click();
+      await expect(scene(page).locator('.wa-drawer')).toHaveCount(0);
+      await k(page, 'wa-menu').click();
+      await k(page, 'wa-d-project-0').click();
+      await k(page, 'view-1').click();
+      seen.push([shell, lang, 'list', await sideways(page)]);
+      await k(page, 'view-0').click();
+      await k(page, 'menu-2').click();
+      await k(page, 'move-2-done').click();
+      seen.push([shell, lang, 'saved', await sideways(page)]);
+      await k(page, 'wa-bell').click();
+      seen.push([shell, lang, 'alerts', await sideways(page)]);
+    }
+  }
+  expect(seen.filter((s) => s[3] > 0)).toEqual([]);
   expect(errors).toEqual([]);
 });

@@ -18,12 +18,15 @@
  *   shell.frame(o)    the whole app: <div class="wa-app"> with the sidebar (<nav class="wa-side">), the top bar
  *                     (<header class="wa-top">) and the main area (<main class="wa-main">), data-sidebar, data-density
  *                     and data-folded. o: { brand: { name, mark }, head (a node in place of the brand: a workspace
- *                     switcher), groups: [{ title, items: [{ id, label, icon, badge, color }] }], active, onNav(id),
- *                     foot: [nodes] (under the navigation), title, crumbs: [{ label, run }] (the last one is the page),
- *                     search: { label } (the search key's words), onSearch(q) (with the palette off, the top bar's
- *                     search field), notifications: { items, onOpen(item), onReadAll(), onPage(), current },
+ *                     switcher; or a function(where: side | top | drawer) giving one for each place),
+ *                     groups: [{ title, action, items: [{ id, label, icon, badge, color, pressed }] }] (pressed: a
+ *                     toggle, aria-pressed, drawn as the current item), active, onNav(id),
+ *                     foot: [nodes] (under the navigation), drawerFoot: [nodes], title, crumbs: [{ label, run }] (the last one is the page),
+ *                     search: { label } (the search key's words, and the palette field's), onSearch(q) (with the palette off, the top bar's
+ *                     search field), notifications: { items, title, onOpen(item), onReadAll(), onPage(), current },
  *                     save: true (the save state in the top bar), actions: [nodes] (the top bar's own keys, after the
- *                     shell's), commands: [...] (the palette's, see palette), shortcuts: [...] (see shortcuts),
+ *                     shell's), commands: [...] (the palette's, see palette), shortcuts: [...] (see shortcuts), paletteHint (the palette's foot words),
+ *                     onPalette() (called when the palette opens),
  *                     onKey(e) (the scene's own keys first; return true when it used the key), main: node or [nodes],
  *                     label (the app's name for the landmarks) }.
  *                     sidebar full: icons and names; rail: icons, the name in a tip on hover and on keyboard focus;
@@ -34,16 +37,21 @@
  *                     it.
  *                     The keys: Ctrl+K and ⌘K open the palette (palette on), «?» opens the shortcuts (shortcuts on, not
  *                     while typing), Ctrl+S and ⌘S save (save manual), Esc closes what is open, the newest first.
+ *                     A new message replaces an undo still showing (and an undo a message).
+ *   shell.attach(node, o)   for an example that draws its own frame (a top bar across the whole app, its own narrow
+ *                     screens): the palette, the shortcuts, the confirmation, the messages and the keys of the frame
+ *                     (same o: commands, shortcuts, onKey, search, paletteHint, onPalette), without the frame. → node.
  *   shell.sidebar(o), shell.topbar(o)   the two parts alone (the frame builds them from the same o)
  *   shell.palette(commands)   the command palette, opened by Ctrl+K / ⌘K or the search key: a dialog with a search
  *                     field (a combobox) over a list of commands [{ id, label, group, icon, hint, keywords, run }]
- *                     grouped by group; typing filters, the arrow keys choose, Enter runs, Esc closes and gives the
+ *                     grouped by group (query: listed only once something is typed; extra: a node after the label); typing filters, the arrow keys choose, Enter runs, Esc closes and gives the
  *                     focus back. → the open palette (in ctx.layer), or null. shell.openPalette()
  *   shell.shortcuts(list)     the shortcuts dialog, opened by «?»: [{ keys: ['Ctrl', 'K'], label }] (the kit adds its own:
  *                     the palette, «?», Esc). → the open dialog (in ctx.layer), or null. shell.openShortcuts()
  *   shell.notifications(items, o)   the bell key with the unread count: panel opens a panel under it (each item opens,
  *                     «mark all as read»); page calls o.onPage() (aria-current when o.current). items [{ id, title,
- *                     body, time, unread, icon }]. shell.notificationsPage(items, o) is that page's list.
+ *                     body, time, unread, icon, lead (a node before the text: a face), inline (title and body on one
+ *                     line) }]. shell.notificationsPage(items, o) is that page's list.
  *   shell.saveState()  auto: «كل التغييرات محفوظة», then «حُفظ قبل لحظات» / "Saved just now" after a change, or a spinner
  *                     and «جارٍ الحفظ…» while saving;
  *                     manual: a dot and «تغييرات غير محفوظة» while there are some, and the Save key (wa-save).
@@ -75,7 +83,8 @@
  *                     it), open (the cell is a key that calls o.onOpen(row)) }], rows: [{ id, ... }],
  *                     sort: { col, dir: asc | desc }, filters: [{ id, label, test(row) }], filterLabel,
  *                     search: { label, text(row) }, select: true, bulk: [{ id, label, tone, run(ids) }],
- *                     pageSize, empty: { title, body, action (a node) }, loading, onOpen(row), height (the scroll
+ *                     group: { of(row), order: [...], label(group, rows) } (a header row per group, in that order),
+ *                     foot: [{ label, value }] (rows under the table: totals, the value in the last column), pageSize, empty: { title, body, action (a node) }, loading, onOpen(row), height (the scroll
  *                     box's height: the header row stays) }. Sorting by a column (a key in its header, aria-sort),
  *                     filter chips and a search field, row selection with the bulk actions bar (a box per row and one
  *                     for the page), pages (their numbers through ctx.num), an empty state, a loading skeleton
@@ -84,7 +93,7 @@
  *                     Its state lives in ctx.state['table-' + k]: { sort, filter, q, sel, page }.
  *
  * The kit keeps its own state in ctx.state (keys starting with «wa»): waFolded, waDrawer, waPalette, waPq, waPsel,
- * waKeys, waBell, waSaving, waDirty, waSaved, waUndo, waToast, waConfirm, waOffline, waQueue, waTour, waFocus, waN.
+ * waKeys, waBell, waSaving, waDirty, waSaved, waUndo, waToast, waConfirm, waOffline, waQueue, waTour, waFocus, waN, waSaveN.
  *
  * Sample words in both preview languages (TEXT). Text-only DOM, logical properties, only the identity's CSS variables.
  */
@@ -278,7 +287,7 @@
     var rtl = ctx.lang !== 'en';
     var mod = isMac() ? '⌘' : 'Ctrl';
     // What this drawing registered (the frame reads them).
-    var reg = { commands: null, shortcuts: null, palette: null, keys: null, tour: null };
+    var reg = { commands: null, shortcuts: null, palette: null, keys: null, tour: null, o: {} };
 
     function el(tag, cls, text) {
       var n = document.createElement(tag);
@@ -384,10 +393,10 @@
         set({ waDirty: true });
         return;
       }
-      var n = (S.waN || 0) + 1;
-      set({ waSaving: true, waN: n });
+      var n = (S.waSaveN || 0) + 1;
+      set({ waSaving: true, waSaveN: n });
       later(SAVE_MS, function (s) {
-        if (s.waN !== n) return;
+        if (s.waSaveN !== n) return;
         s.waSaving = false;
         s.waSaved = true;
       });
@@ -397,20 +406,25 @@
         set({ waFocus: 'wa-save' });
         return;
       }
-      var n = (S.waN || 0) + 1;
-      set({ waSaving: true, waN: n });
+      var n = (S.waSaveN || 0) + 1;
+      set({ waSaving: true, waSaveN: n });
       later(SAVE_MS / 2, function (s) {
-        if (s.waN !== n) return;
+        if (s.waSaveN !== n) return;
         s.waSaving = false;
         s.waDirty = false;
         s.waSaved = true;
-        s.waToast = { text: T.savedToast, id: n };
+        s.waToast = { text: T.savedToast, id: 'save-' + n };
+        s.waUndo = null;
+        later(TOAST_MS, function (s2) {
+          if (s2.waToast && s2.waToast.id === 'save-' + n) s2.waToast = null;
+        });
       });
     }
     function toast(text, o) {
       o = o || {};
       var n = (S.waN || 0) + 1;
-      set({ waToast: { text: text, action: o.action || null, k: o.k || null, id: n }, waN: n });
+      // The newest message wins: it replaces an undo still showing, as an undo replaces a message.
+      set({ waToast: { text: text, action: o.action || null, k: o.k || null, id: n }, waUndo: null, waN: n });
       later(TOAST_MS, function (s) {
         if (s.waToast && s.waToast.id === n) s.waToast = null;
       });
@@ -617,13 +631,14 @@
     function openPalette(from) {
       if (p.palette !== 'on') return;
       set({ waPalette: from || 'wa-search', waPq: '', waPsel: 0, waBell: false, waDrawer: false, waFocus: 'wa-pal-q' });
+      if (typeof reg.o.onPalette === 'function') reg.o.onPalette();
     }
     function paletteResults() {
       var q = String(S.waPq || '')
         .trim()
         .toLowerCase();
       return (reg.commands || []).filter(function (c) {
-        if (!q) return true;
+        if (!q) return !c.query;
         var hay = [c.label, c.group || '', (c.keywords || []).join(' ')].join(' ').toLowerCase();
         return hay.indexOf(q) !== -1;
       });
@@ -652,8 +667,8 @@
       var input = key(el('input'), 'wa-pal-q');
       input.type = 'text';
       input.value = S.waPq || '';
-      input.placeholder = T.search;
-      input.setAttribute('aria-label', T.palette);
+      input.placeholder = (reg.o.search && reg.o.search.label) || T.search;
+      input.setAttribute('aria-label', (reg.o.search && reg.o.search.label) || T.palette);
       input.setAttribute('role', 'combobox');
       input.setAttribute('aria-expanded', 'true');
       input.setAttribute('aria-autocomplete', 'list');
@@ -703,6 +718,7 @@
         o.setAttribute('data-command', c.id);
         o.appendChild(glyph(c.icon || 'arrow'));
         o.appendChild(el('span', 'wa-option-label', c.label));
+        if (c.extra) o.appendChild(c.extra);
         if (c.hint) {
           var h = el('kbd', 'wa-kbd', c.hint);
           h.setAttribute('aria-hidden', 'true');
@@ -718,7 +734,7 @@
       });
       if (!results.length) list.appendChild(el('p', 'wa-palette-none', T.noResults));
       box.appendChild(list);
-      box.appendChild(el('div', 'wa-palette-foot', T.paletteHint));
+      box.appendChild(el('div', 'wa-palette-foot', reg.o.paletteHint || T.paletteHint));
       trap(box);
       wrap.appendChild(box);
       reg.palette = wrap;
@@ -751,6 +767,7 @@
       shortcutList(list).forEach(function (s) {
         var row = el('div', 'wa-keys-row');
         var dt = el('dt');
+        dt.setAttribute('dir', 'ltr');
         (s.keys || []).forEach(function (k, i) {
           if (i) dt.appendChild(el('span', 'wa-plus', '+'));
           dt.appendChild(el('kbd', 'wa-kbd', k));
@@ -783,9 +800,18 @@
         var dot = el('span', 'wa-unread');
         dot.setAttribute('aria-hidden', 'true');
         b.appendChild(dot);
+        if (n.lead) b.appendChild(n.lead);
         var text = el('span', 'wa-note-text');
-        text.appendChild(el('strong', null, n.title));
-        if (n.body) text.appendChild(el('span', null, n.body));
+        if (n.inline) {
+          // The title and the words after it on one line (who did what).
+          var line = el('span');
+          line.appendChild(el('strong', null, n.title));
+          if (n.body) line.appendChild(document.createTextNode(' ' + n.body));
+          text.appendChild(line);
+        } else {
+          text.appendChild(el('strong', null, n.title));
+          if (n.body) text.appendChild(el('span', null, n.body));
+        }
         if (n.time) text.appendChild(el('small', null, n.time));
         b.appendChild(text);
         li.appendChild(b);
@@ -802,7 +828,8 @@
       var count = unreadOf(items);
       var wrap = el('div', 'wa-bell-wrap');
       wrap.setAttribute('data-pop', 'bell');
-      var label = T.notifications + (count ? ' — ' + fill(T.unread, { n: ctx.num ? ctx.num(count) : count }) : '');
+      var title = o.title || T.notifications;
+      var label = title + (count ? ' — ' + fill(T.unread, { n: ctx.num ? ctx.num(count) : count }) : '');
       var bell = iconKey('wa-icon-key wa-bell', 'bell', label, 'wa-bell', function () {
         if (p.notifications === 'page') {
           if (o.onPage) o.onPage();
@@ -824,9 +851,9 @@
         var pop = el('div', 'wa-pop');
         pop.id = 'wa-bell-panel';
         pop.setAttribute('role', 'region');
-        pop.setAttribute('aria-label', T.notifications);
+        pop.setAttribute('aria-label', title);
         var head = el('div', 'wa-pop-head');
-        head.appendChild(el('strong', null, T.notifications));
+        head.appendChild(el('strong', null, title));
         if (count && o.onReadAll)
           head.appendChild(
             button('wa-link', T.readAll, 'wa-bell-all', function () {
@@ -855,6 +882,8 @@
       b.setAttribute('data-nav', it.id);
       if (it.color) b.setAttribute('data-color', it.color);
       if (o.active === it.id) b.setAttribute('aria-current', 'page');
+      // A key that turns a view on and off (a filter in the navigation): pressed, drawn as the current page.
+      if (it.pressed != null) b.setAttribute('aria-pressed', String(!!it.pressed));
       if (it.color) {
         var sw = el('span', 'wa-swatch');
         sw.setAttribute('aria-hidden', 'true');
@@ -879,8 +908,8 @@
     function railNow() {
       return p.sidebar === 'rail' || (p.sidebar === 'collapsible' && !!S.waFolded);
     }
-    function brandNode(o) {
-      if (o.head) return o.head;
+    function brandNode(o, where) {
+      if (o.head) return typeof o.head === 'function' ? o.head(where || 'side') : o.head;
       var b = el('div', 'wa-brand');
       var mark = el('span', 'wa-mark', (o.brand && o.brand.mark) || ((o.brand && o.brand.name) || T.app).slice(0, 1));
       mark.setAttribute('aria-hidden', 'true');
@@ -925,7 +954,7 @@
       var side = el('nav', 'wa-side');
       side.setAttribute('aria-label', o.label || T.nav);
       var top = el('div', 'wa-side-head');
-      top.appendChild(brandNode(o));
+      top.appendChild(brandNode(o, 'side'));
       side.appendChild(top);
       side.appendChild(navGroups(o, 'side'));
       if (o.foot && o.foot.length) {
@@ -971,7 +1000,7 @@
       menu.setAttribute('aria-expanded', String(!!S.waDrawer || (folds && !S.waFolded)));
       bar.appendChild(menu);
       if (p.sidebar === 'top') {
-        bar.appendChild(brandNode(o));
+        bar.appendChild(brandNode(o, 'top'));
         var tn = el('nav', 'wa-topnav');
         tn.setAttribute('aria-label', o.label || T.nav);
         (o.groups || []).forEach(function (g) {
@@ -992,6 +1021,7 @@
           find.appendChild(glyph('search'));
           find.appendChild(el('span', 'wa-find-text', (o.search && o.search.label) || T.search));
           var kb = el('kbd', 'wa-kbd', mod + ' K');
+          kb.setAttribute('dir', 'ltr');
           kb.setAttribute('aria-hidden', 'true');
           find.appendChild(kb);
           lead.appendChild(find);
@@ -1041,8 +1071,9 @@
       var wrap = scrim('wa-drawer-wrap', close);
       var box = el('nav', 'wa-drawer');
       box.setAttribute('aria-label', o.label || T.nav);
+      box.setAttribute('data-density', p.density);
       var head = el('div', 'wa-side-head');
-      head.appendChild(brandNode(o));
+      head.appendChild(brandNode(o, 'drawer'));
       head.appendChild(iconKey('wa-icon-key', 'close', T.close, 'wa-drawer-close', close));
       box.appendChild(head);
       box.appendChild(navGroups(o, 'drawer'));
@@ -1290,31 +1321,14 @@
       return false;
     }
 
-    function frame(o) {
-      o = o || {};
-      var app = el('div', 'wa-app');
-      app.setAttribute('data-sidebar', p.sidebar);
-      app.setAttribute('data-topbar', p.topbar);
-      app.setAttribute('data-density', p.density);
-      if (p.sidebar === 'collapsible' && S.waFolded) app.setAttribute('data-folded', 'true');
-      var side = sidebar(o);
-      if (side) app.appendChild(side);
-      var col = el('div', 'wa-col');
-      col.appendChild(topbar(o));
-      var main = el('main', 'wa-main');
-      main.setAttribute('data-scroll', o.k ? o.k + '-main' : 'wa-main');
-      var off = offline();
-      if (off) main.appendChild(off);
-      [].concat(o.main || []).forEach(function (n) {
-        if (n) main.appendChild(n);
-      });
-      col.appendChild(main);
-      app.appendChild(col);
-      // What the frame draws over the page (in the layer).
+    // What the kit draws over a page (the palette, the shortcuts, a confirmation, the messages) and the keys it
+    // answers, on the app's node and on the layer. The frame does it; a scene that draws its own frame calls
+    // shell.attach(node, o) with the same o (commands, shortcuts, search, paletteHint, onPalette, onKey).
+    function wire(app, o) {
+      reg.o = o;
       if (o.commands) palette(o.commands);
       if (o.shortcuts) shortcuts(o.shortcuts);
       else if (p.shortcuts === 'on') shortcuts([]);
-      layer(drawer(o));
       layer(confirmDialog());
       layer(messages());
       function onKey(e) {
@@ -1346,11 +1360,40 @@
       focusLater();
       return app;
     }
+    function attach(node, o) {
+      return wire(node, o || {});
+    }
+
+    function frame(o) {
+      o = o || {};
+      reg.o = o;
+      var app = el('div', 'wa-app');
+      app.setAttribute('data-sidebar', p.sidebar);
+      app.setAttribute('data-topbar', p.topbar);
+      app.setAttribute('data-density', p.density);
+      if (p.sidebar === 'collapsible' && S.waFolded) app.setAttribute('data-folded', 'true');
+      var side = sidebar(o);
+      if (side) app.appendChild(side);
+      var col = el('div', 'wa-col');
+      col.appendChild(topbar(o));
+      var main = el('main', 'wa-main');
+      main.setAttribute('data-scroll', o.k ? o.k + '-main' : 'wa-main');
+      var off = offline();
+      if (off) main.appendChild(off);
+      [].concat(o.main || []).forEach(function (n) {
+        if (n) main.appendChild(n);
+      });
+      col.appendChild(main);
+      app.appendChild(col);
+      layer(drawer(o));
+      return wire(app, o);
+    }
 
     return {
       parts: p,
       text: T,
       frame: frame,
+      attach: attach,
       sidebar: sidebar,
       topbar: topbar,
       palette: palette,
@@ -1448,6 +1491,34 @@
           return v == null ? '' : String(v);
         })
         .join(' ');
+    }
+    // Rows under group heads (o.group: { of(row) → its group, order: [groups], label(group, rows) → a text or a node }):
+    // a head row (tr.hw-tr-group, data-group) before each group's rows, in the group order; empty groups are left out.
+    function grouped(list) {
+      if (!o.group || !o.group.of) return list;
+      var order = (o.group.order || []).slice();
+      list.forEach(function (r) {
+        var g = o.group.of(r);
+        if (order.indexOf(g) === -1) order.push(g);
+      });
+      var out = [];
+      order.forEach(function (g) {
+        var rows = list.filter(function (r) {
+          return o.group.of(r) === g;
+        });
+        if (!rows.length) return;
+        var gr = el('tr', 'hw-tr-group');
+        gr.setAttribute('data-group', g);
+        var th = el('th', 'hw-th hw-th--group');
+        th.setAttribute('colspan', String(cols.length + (o.select ? 1 : 0)));
+        th.setAttribute('scope', 'colgroup');
+        var label = o.group.label ? o.group.label(g, rows) : g;
+        th.appendChild(label && typeof label === 'object' && label.nodeType ? label : document.createTextNode(label));
+        gr.appendChild(th);
+        out.push({ groupHead: gr });
+        out = out.concat(rows);
+      });
+      return out;
     }
     function nameOf(row) {
       var first = cols[0];
@@ -1657,7 +1728,11 @@
         tbody.appendChild(sr);
       }
     } else
-      slice.forEach(function (r) {
+      grouped(slice).forEach(function (r) {
+        if (r.groupHead) {
+          tbody.appendChild(r.groupHead);
+          return;
+        }
         var tr = el('tr', 'hw-tr');
         tr.setAttribute('data-row', r.id);
         if (o.select) {
@@ -1703,6 +1778,28 @@
         tbody.appendChild(tr);
       });
     tbl.appendChild(tbody);
+    // Rows under the body (totals): [{ label, value (a node or a text), total }]; the value in the last column.
+    if (o.foot && o.foot.length) {
+      var tfoot = el('tfoot');
+      o.foot.forEach(function (f) {
+        var tr = el('tr', 'hw-tr hw-tr--foot');
+        if (f.total) tr.setAttribute('data-total', 'true');
+        var th = el('th', 'hw-td');
+        th.setAttribute('scope', 'row');
+        th.setAttribute('colspan', String(cols.length - 1 + (o.select ? 1 : 0)));
+        th.textContent = f.label;
+        tr.appendChild(th);
+        var last = cols[cols.length - 1] || {};
+        var td = el('td', 'hw-td');
+        td.setAttribute('data-label', f.label);
+        if (last.align === 'end') td.setAttribute('data-align', 'end');
+        var v = f.value;
+        td.appendChild(v && typeof v === 'object' && v.nodeType ? v : document.createTextNode(String(v)));
+        tr.appendChild(td);
+        tfoot.appendChild(tr);
+      });
+      tbl.appendChild(tfoot);
+    }
     scroll.appendChild(tbl);
     wrap.appendChild(scroll);
 
@@ -1774,7 +1871,7 @@
     '.wa-group-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding-inline: var(--space-2); margin-block-end: var(--space-1); color: var(--color-muted-text); font-size: var(--sc-small, 0.875rem); font-weight: 700; }',
     '.wa-nav-item { position: relative; display: flex; align-items: center; gap: var(--space-2); inline-size: 100%; padding-block: var(--wa-item); padding-inline: var(--space-2); border-radius: var(--radius-md); color: var(--color-muted-text); font-size: var(--sc-small, 0.875rem); transition: background-color 0.15s, color 0.15s; }',
     '.wa-nav-item:hover { color: var(--color-on-surface); background: color-mix(in srgb, var(--color-on-surface) 6%, transparent); }',
-    '.wa-nav-item[aria-current="page"] { color: var(--color-accent-text); background: color-mix(in srgb, var(--color-primary) 12%, transparent); font-weight: 700; }',
+    '.wa-nav-item:is([aria-current="page"], [aria-pressed="true"]) { color: var(--color-accent-text); background: color-mix(in srgb, var(--color-primary) 12%, transparent); font-weight: 700; }',
     '.wa-nav-label { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }',
     '.wa-nav-badge { color: var(--color-muted-text); font-variant-numeric: tabular-nums; }',
     '.wa-swatch { flex: none; inline-size: 0.7rem; block-size: 0.7rem; margin-inline: 0.3rem; border-radius: 3px; background: var(--color-primary); }',
@@ -1830,15 +1927,16 @@
     '.wa-spin { inline-size: 0.9rem; block-size: 0.9rem; border: 2px solid var(--color-border); border-block-start-color: var(--color-primary); border-radius: 50%; animation: wa-spin 0.8s linear infinite; }',
     '@keyframes wa-spin { to { transform: rotate(360deg); } }',
     // The notifications panel.
-    '.wa-bell-wrap { position: relative; }',
-    '.wa-pop { position: absolute; z-index: 6; inset-block-start: calc(100% + var(--space-2)); inset-inline-end: 0; display: grid; gap: var(--space-1); inline-size: min(22rem, 90cqi); padding: var(--space-2); color: var(--color-on-surface); background: var(--color-background); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); font-size: var(--sc-small, 0.875rem); }',
+    '.wa-bell-wrap { display: inline-flex; }',
+    '.wa-pop { position: absolute; z-index: 6; inset-block-start: calc(100% + var(--space-2)); inset-inline-end: 0; display: grid; gap: var(--space-1); inline-size: min(20rem, 90cqi); padding: var(--space-2); color: var(--color-on-surface); background: var(--color-background); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); font-size: var(--sc-small, 0.875rem); }',
     '.wa-pop-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-1) var(--space-2); }',
+    '.wa-pop-head .wa-link { text-decoration: none; }',
     '.wa-notes { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }',
-    '.wa-note { display: flex; align-items: start; gap: var(--space-2); inline-size: 100%; padding: var(--space-2); border-radius: var(--radius-md); }',
+    '.wa-note { display: flex; align-items: center; gap: var(--space-2); inline-size: 100%; padding: var(--space-2); border-radius: var(--radius-md); }',
     '.wa-note:hover { background: color-mix(in srgb, var(--color-on-surface) 6%, transparent); }',
-    '.wa-note-text { display: grid; gap: 2px; flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }',
+    '.wa-note-text { display: grid; flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }',
     '.wa-note-text small { color: var(--color-muted-text); }',
-    '.wa-unread { flex: none; inline-size: 0.55rem; block-size: 0.55rem; margin-block-start: 0.5em; border-radius: 50%; background: var(--color-primary); }',
+    '.wa-unread { flex: none; align-self: start; inline-size: 0.55rem; block-size: 0.55rem; margin-block-start: 0.5em; border-radius: 50%; background: var(--color-primary); }',
     '.wa-note[data-unread="false"] .wa-unread { background: transparent; }',
     '.wa-notes-none { padding: var(--space-3); color: var(--color-muted-text); }',
     // The main area and the offline banner.
@@ -1847,9 +1945,9 @@
     '.wa-offline > span { flex: 1 1 14rem; min-inline-size: 0; }',
     '.wa-offline > .hw-icon { color: var(--color-warning); }',
     // Overlays (in the layer): the scrim, dialogs, the palette, the drawer, the messages.
-    '.wa-scrim { background: rgb(0 0 0 / 0.45); }',
-    '.wa-modal-wrap { display: grid; place-items: center; padding: var(--space-4); }',
-    '.wa-modal { display: grid; gap: var(--space-3); inline-size: min(30rem, 100%); max-block-size: 100%; overflow-y: auto; padding: var(--space-5); color: var(--color-on-surface); background: var(--color-background); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }',
+    '.wa-scrim { overflow: clip; background: color-mix(in srgb, var(--color-neutral-950, #000) 45%, transparent); }',
+    '.wa-modal-wrap { display: grid; place-items: center; padding: var(--space-3); }',
+    '.wa-modal { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); inline-size: min(30rem, 100%); max-block-size: 100%; overflow-y: auto; padding: var(--space-5); color: var(--color-on-surface); background: var(--color-background); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }',
     '.wa-modal-head { display: flex; align-items: start; justify-content: space-between; gap: var(--space-3); }',
     '.wa-modal-title { margin: 0; font-family: var(--font-heading); font-size: var(--sc-h3, 1.25rem); line-height: 1.3; }',
     '.wa-modal-body { display: grid; gap: var(--space-3); }',
@@ -1858,7 +1956,7 @@
     '.wa-keys { display: grid; gap: var(--space-2); margin: 0; font-size: var(--sc-small, 0.875rem); }',
     '.wa-keys-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }',
     '.wa-keys dt { display: inline-flex; align-items: center; gap: var(--space-1); }',
-    '.wa-keys dd { margin: 0; }',
+    '.wa-keys dd { order: -1; margin: 0; }',
     '.wa-plus { color: var(--color-muted-text); }',
     '.wa-palette-wrap { display: grid; justify-items: center; align-content: start; padding: var(--space-5) var(--space-3); }',
     '.wa-palette { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; inline-size: min(34rem, 100%); max-block-size: 100%; overflow: hidden; color: var(--color-on-surface); background: var(--color-background); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }',
@@ -1866,14 +1964,15 @@
     '.wa-palette-q input { flex: 1; min-inline-size: 0; background: none; border: 0; outline: none; font-size: var(--sc-body, 1rem); color: var(--color-on-surface); }',
     '.wa-palette-q:focus-within { box-shadow: inset 0 -2px 0 var(--color-focus-ring); }',
     '.wa-palette-list { display: grid; align-content: start; gap: 2px; padding: var(--space-2); overflow-y: auto; font-size: var(--sc-small, 0.875rem); }',
-    '.wa-palette-group { padding: var(--space-2) var(--space-2) var(--space-1); color: var(--color-muted-text); font-weight: 700; }',
+    '.wa-palette-group { padding: var(--space-2) var(--space-2) var(--space-1); color: var(--color-muted-text); font-size: smaller; font-weight: 700; }',
     '.wa-palette-none { margin: 0; padding: var(--space-3); color: var(--color-muted-text); }',
     '.wa-option { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2); border-radius: var(--radius-md); cursor: pointer; }',
     '.wa-option-label { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }',
     '.wa-option[aria-selected="true"] { color: var(--color-on-primary); background: var(--color-primary); }',
     '.wa-option[aria-selected="true"] .wa-kbd { border-color: currentColor; }',
     '.wa-palette-foot { padding: var(--space-2) var(--space-4); border-block-start: 1px solid var(--color-border); color: var(--color-muted-text); font-size: var(--sc-small, 0.875rem); }',
-    '.wa-drawer { position: absolute; inset-block: 0; inset-inline-start: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-4); inline-size: min(17rem, 85%); padding: var(--space-3); overflow-y: auto; color: var(--color-on-surface); background: var(--color-surface); box-shadow: var(--shadow-lg); }',
+    '.wa-drawer { --wa-item: var(--space-2); --wa-gap: var(--space-4); position: absolute; inset-block: 0; inset-inline-start: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-4); inline-size: min(17rem, 85%); padding: var(--space-3); overflow-y: auto; color: var(--color-on-surface); background: var(--color-surface); box-shadow: var(--shadow-lg); }',
+    '.wa-drawer[data-density="compact"] { --wa-item: var(--space-1); --wa-gap: var(--space-3); font-size: 0.94em; }',
     '.wa-toasts { pointer-events: none; display: flex; align-items: end; justify-content: center; padding: var(--space-4); }',
     '.wa-toast { pointer-events: auto; flex-wrap: wrap; gap: var(--space-2) var(--space-3); max-inline-size: 100%; }',
     '.wa-toast button { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }',
@@ -1928,6 +2027,9 @@
     '.hw-cell-open:hover { color: var(--color-accent-text); }',
     '.hw-skel { display: block; inline-size: 70%; block-size: 0.75em; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--color-on-surface) 12%, transparent); animation: wa-pulse 1.2s ease-in-out infinite; }',
     '@keyframes wa-pulse { 50% { opacity: 0.45; } }',
+    '.hw-tr-group > .hw-th { padding-block-start: var(--space-4); color: var(--color-on-surface); }',
+    '.hw-tr--foot > th.hw-td { font-weight: 400; color: var(--color-muted-text); }',
+    '.hw-tr--foot[data-total="true"] > .hw-td { color: var(--color-on-surface); font-weight: 700; }',
     '.hw-pager-info { margin-inline-end: auto; color: var(--color-muted-text); font-size: var(--sc-small, 0.875rem); }',
     '.wa-app[data-density="compact"] :is(.hw-td, .hw-th) { padding-block: var(--space-1); }',
     // A narrow table: the rows become cards (phone: cards), or the table scrolls in its own box.
@@ -1952,9 +2054,11 @@
     '  .wa-app > .wa-side, .wa-topnav { display: none; }',
     '  .wa-menu { display: inline-grid; }',
     '  .wa-top { padding-block-start: var(--space-3); padding-inline: var(--space-3); }',
-    '  .wa-main { padding: var(--space-3); }',
+    '  .wa-main { padding-block: var(--wa-gap) var(--space-3); padding-inline: var(--space-3); }',
     '  .wa-find .wa-kbd { display: none; }',
-    '  .wa-find { flex-basis: 7rem; }',
+    // The save state keeps its mark (and the Save key); its words are read, not shown.
+    '  .wa-save-status > span:last-child:not(.wa-spin) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }',
+    '  .wa-find, .wa-top-lead { flex-basis: 7rem; }',
     '  .wa-modal { padding: var(--space-4); }',
     '}',
     '@media (prefers-reduced-motion: reduce) { .wa-spin, .hw-skel { animation: none !important; } .wa-tour-hole { transition: none !important; } }'
