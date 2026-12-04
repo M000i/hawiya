@@ -55,7 +55,7 @@ const k = (page, key) => page.locator(`#preview [data-k="${key}"]`);
 const scene = (page, css) => page.locator(`#preview .scene ${css}`);
 const item = (page, menu, i) => k(page, `dv-item-${menu}-${i}`);
 const latin = (s) => String(s).replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
-const badge = async (page) => latin(await scene(page, '.tt-badge').textContent());
+const badge = async (page) => latin(await scene(page, '.xt-badge').textContent());
 const strip = (page) => scene(page, '.dv-tabs .dv-tab');
 const order = (page) =>
   scene(page, '.dv-tabs .dv-tab-key').evaluateAll((list) => list.map((b) => b.getAttribute('data-k').slice(7)));
@@ -106,8 +106,19 @@ const fits = (page) =>
       who
     };
   });
+// A template of a setting element not in the starter data (the extension's look and pages).
+async function choose(page, element, template) {
+  const ok = await page.evaluate(
+    async ([e, t]) => {
+      await window.Hawiya.library.load(e);
+      return window.Hawiya.state.change((c) => (c.selections[e] = { template: t }), [e]);
+    },
+    [element, template]
+  );
+  expect(ok).toBe(true);
+}
 async function popup(page) {
-  await k(page, 'ext').click();
+  await k(page, 'xt-action').click();
   await expect(scene(page, '.tt-pop')).toBeVisible();
 }
 
@@ -127,9 +138,9 @@ test('the first state: fourteen tabs crowd the strip, the badge counts them, the
   await expect(strip(page)).toHaveCount(14);
   expect(await badge(page)).toBe('14');
   // Nothing covers the page at first: the popup is closed and its key calls for a look until it is opened once.
-  await expect(k(page, 'ext')).toHaveAttribute('aria-expanded', 'false');
+  await expect(k(page, 'xt-action')).toHaveAttribute('aria-expanded', 'false');
   await expect(scene(page, '.tt-pop')).toHaveCount(0);
-  await expect(k(page, 'ext')).toHaveAttribute('data-hint', 'true');
+  await expect(k(page, 'xt-action')).toHaveAttribute('data-hint', 'true');
   // Pinned tabs first, three asleep, one group with its name before its tabs and its colour under them.
   await expect(scene(page, '.dv-tab.tt-pinned')).toHaveCount(2);
   await expect(scene(page, '.dv-tab[data-sleep="true"]')).toHaveCount(3);
@@ -155,8 +166,8 @@ test('the popup: search every open tab as it is typed, the matches marked, arrow
   const errors = watchErrors(page);
   await open(page);
   await popup(page);
-  await expect(k(page, 'ext')).toHaveAttribute('aria-expanded', 'true');
-  await expect(k(page, 'ext')).not.toHaveAttribute('data-hint', 'true');
+  await expect(k(page, 'xt-action')).toHaveAttribute('aria-expanded', 'true');
+  await expect(k(page, 'xt-action')).not.toHaveAttribute('data-hint', 'true');
   expect(await focused(page)).toBe('pop-q');
   await page.keyboard.type('nakhla');
   const options = scene(page, '.tt-res [role="option"]');
@@ -189,7 +200,7 @@ test('the popup: search every open tab as it is typed, the matches marked, arrow
   await expect(k(page, 'pop-q')).toHaveValue('');
   await page.keyboard.press('Escape');
   await expect(scene(page, '.tt-pop')).toHaveCount(0);
-  expect(await focused(page)).toBe('ext');
+  expect(await focused(page)).toBe('xt-action');
   // A tab of the other window comes here when it is chosen.
   await popup(page);
   await k(page, 'pop-q').fill(AR.pages.maps[0].t);
@@ -233,7 +244,7 @@ test('close duplicates counts them and asks first, then closes them: the count d
   // The tab in front and the pinned one stayed; the copies went.
   for (const id of [1, 3, 8]) await expect(k(page, `dv-tab-${id}`)).toHaveCount(1);
   for (const id of [6, 12, 14]) await expect(k(page, `dv-tab-${id}`)).toHaveCount(0);
-  await k(page, 'pview-2').click();
+  await k(page, 'xt-ptab-closed').click();
   // The last one closed comes first.
   await expect(scene(page, '.tt-pop .tt-list .tt-t').first()).toHaveText(AR.pages.news[0].t);
   await expect(scene(page, '.tt-pop .tt-list .tt-u').first()).toContainText(AR.ago.zero);
@@ -356,7 +367,7 @@ test('sessions: save this one by name, restore one (the strip fills again), dele
   const errors = watchErrors(page);
   await open(page);
   await popup(page);
-  await k(page, 'pview-1').click();
+  await k(page, 'xt-ptab-sessions').click();
   await expect(scene(page, '.tt-sess strong')).toHaveText(AR.sess.names);
   await k(page, 'sess-save').click();
   await expect(k(page, 'sess-name')).toBeFocused();
@@ -385,7 +396,7 @@ test('sessions: save this one by name, restore one (the strip fills again), dele
   await k(page, 'dv-tab-x-9').click();
   await expect(strip(page)).toHaveCount(17);
   await popup(page);
-  await k(page, 'pview-2').click();
+  await k(page, 'xt-ptab-closed').click();
   await expect(scene(page, '.tt-pop .tt-list .tt-t').first()).toHaveText(AR.pages.code[1].t);
   await expect(scene(page, '.tt-pop .tt-list .tt-t')).toHaveCount(4);
   await k(page, 'reopen-0').click();
@@ -450,7 +461,7 @@ test('the dashboard: cards by group, select several to close, drag to reorder, t
   await expect(scene(page, '.tt-paper h1')).toHaveText(AR.pages.docs[1].t);
   // The shortcuts and the settings, from the popup's settings key.
   await popup(page);
-  await k(page, 'pop-set').click();
+  await k(page, 'xt-pop-settings').click();
   await expect(k(page, 'dnav-2')).toHaveAttribute('aria-selected', 'true');
   await expect(strip(page)).toHaveCount(13);
   await k(page, 'dnav-1').click();
@@ -461,7 +472,7 @@ test('the dashboard: cards by group, select several to close, drag to reorder, t
   // The badge switch.
   await k(page, 'set-badge').click();
   await expect(k(page, 'set-badge')).toHaveAttribute('aria-checked', 'false');
-  await expect(scene(page, '.tt-badge')).toHaveCount(0);
+  await expect(scene(page, '.xt-badge')).toHaveCount(0);
   await k(page, 'set-badge').click();
   expect(await badge(page)).toBe('13');
   // Sites that never sleep: a wrong address is refused, a right one added, one removed.
@@ -571,7 +582,7 @@ test('English: the same tool left to right, and what was done stays through a ne
   await page.keyboard.press('Enter');
   await expect(scene(page, '.tt-inbox')).toBeVisible();
   await popup(page);
-  await k(page, 'pview-1').click();
+  await k(page, 'xt-ptab-sessions').click();
   await expect(scene(page, '.tt-sess strong')).toHaveText(EN.sess.names);
   await expect(scene(page, '.tt-sess small').first()).toHaveText('4 tabs · 27 November');
   expect(errors).toEqual([]);
@@ -603,10 +614,10 @@ test('on a phone (375) every opened state fits, in both languages', async ({ pag
     await k(page, 'confirm-no').click();
     await k(page, 'by-1').click();
     await look('by window');
-    await k(page, 'pview-1').click();
+    await k(page, 'xt-ptab-sessions').click();
     await k(page, 'sess-save').click();
     await look('sessions');
-    await k(page, 'pview-2').click();
+    await k(page, 'xt-ptab-closed').click();
     await look('closed');
     await k(page, 'pop-dash').click();
     await look('dashboard');
@@ -633,5 +644,227 @@ test('on a phone (375) every opened state fits, in both languages', async ({ pag
     const bad = seen.filter(([, m]) => m.outside > 0 || m.sideways > 1);
     expect([lang, bad]).toEqual([lang, []]);
   }
+  expect(errors).toEqual([]);
+});
+
+// The extension on the kit (ctx.ext, ext-shell and ext-pages). The default look (standard, medium) is the one above.
+test('the kit’s parts at the default look: the extensions menu, the right-click item, Remove and the goodbye page', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await expect(scene(page, '.xt-badge')).toHaveAttribute('data-color', 'primary');
+  expect(latin(await k(page, 'xt-action').getAttribute('aria-label'))).toBe(
+    `${AR.name}: ${AR.count.many.replace('{n}', '14')}`
+  );
+  // The extensions menu: open, pin, options (the dashboard's settings), remove.
+  await k(page, 'dv-puzzle').click();
+  await expect(scene(page, '.xt-extmenu')).toBeVisible();
+  await k(page, 'xt-em-pin').click();
+  await expect(k(page, 'xt-action')).toHaveCount(0);
+  await k(page, 'xt-em-pin').click();
+  await expect(k(page, 'xt-action')).toHaveCount(1);
+  await k(page, 'xt-em-open').click();
+  await expect(scene(page, '.tt-pop')).toBeVisible();
+  expect(await focused(page)).toBe('pop-q');
+  await page.keyboard.press('Escape');
+  await k(page, 'dv-puzzle').click();
+  await k(page, 'xt-em-options').click();
+  await expect(k(page, 'dnav-2')).toHaveAttribute('aria-selected', 'true');
+  await expect(k(page, 'dv-url')).toHaveValue('extension://tidy-tabs/dashboard');
+  // The right-click menu on a page: the browser's items, then the extension's one item (single).
+  await k(page, 'dv-tab-3').click();
+  await k(page, 'site').click({ button: 'right', position: { x: 40, y: 40 } });
+  await expect(k(page, 'xt-ctx')).toBeVisible();
+  const mine = scene(page, '.xt-mitem[data-ext="true"]');
+  await expect(mine).toHaveText(AR.ext.menu[0]);
+  await mine.click();
+  await expect(scene(page, '.tt-pop')).toBeVisible();
+  expect(await focused(page)).toBe('gname-field');
+  await page.keyboard.press('Enter');
+  await expect(scene(page, '.tt-chip')).toHaveCount(2);
+  // Remove asks first, then the extension goes (its key, its dashboard) and the goodbye page opens.
+  await page.keyboard.press('Escape');
+  await k(page, 'dv-puzzle').click();
+  await k(page, 'xt-em-remove').click();
+  await k(page, 'xt-ask-yes').click();
+  await expect(k(page, 'xt-action')).toHaveCount(0);
+  await expect(scene(page, '.xt-bye')).toBeVisible();
+  await expect(k(page, 'dv-url')).toHaveValue('tidy-tabs.app/goodbye');
+  await expect(scene(page, '.xt-survey')).toHaveCount(0);
+  await page.keyboard.press('Alt+Shift+KeyT');
+  await expect(scene(page, '.tt-pop')).toHaveCount(0);
+  await k(page, 'dv-tab-new').click();
+  await expect(scene(page, '.tt-newtab .tt-widget')).toHaveCount(0);
+  // Installed again from the goodbye page: the key and the dashboard are back.
+  await scene(page, '.dv-tab.is-on .dv-tab-x').click();
+  await expect(scene(page, '.xt-bye')).toBeVisible();
+  await k(page, 'xt-bye-again').click();
+  await expect(k(page, 'xt-action')).toHaveCount(1);
+  await expect(scene(page, '.tt-dash')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('compact look and full pages (English): one view with keys, the submenu, the address bar keyword, the new tab page, the survey', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await page.locator('[data-preview-lang="en"]').click();
+  await choose(page, 'ext-shell', 'extshell-compact');
+  await choose(page, 'ext-pages', 'extpages-full');
+  await expect(scene(page, '.xt-action .xt-tile')).toHaveAttribute('data-icon', 'glyph-on-color');
+  await expect(scene(page, '.xt-badge')).toHaveAttribute('data-dot', 'true');
+  await popup(page);
+  await expect(scene(page, '.tt-pop')).toHaveAttribute('data-size', 'compact');
+  await expect(scene(page, '.xt-ptabs')).toHaveCount(0);
+  await k(page, 'xt-view-sessions').click();
+  await expect(scene(page, '.tt-sess strong')).toHaveText(EN.sess.names);
+  await expect(k(page, 'xt-pop-back')).toBeVisible();
+  // A search from any view lists the tabs.
+  await k(page, 'pop-q').fill('inbox');
+  await expect(scene(page, '.tt-res [role="option"]')).toHaveCount(2);
+  await k(page, 'xt-pop-back').click();
+  await expect(scene(page, '.tt-meter')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(scene(page, '.tt-pop')).toHaveCount(0);
+  // The right-click menu: the extension's name with all its items.
+  await k(page, 'site').click({ button: 'right', position: { x: 40, y: 40 } });
+  await k(page, 'xt-ctx-ext').click();
+  await expect(scene(page, '.xt-sub .xt-mitem')).toHaveText(EN.ext.menu);
+  await k(page, 'xt-sub-1').click();
+  await expect(scene(page, '.tt-toast')).toContainText('asleep');
+  // The address bar: the keyword, a space, then a few letters lists the open tabs; Enter switches to one.
+  await k(page, 'dv-url').fill(EN.ext.keyword + ' ');
+  await page.keyboard.type('inbox');
+  await expect(scene(page, '.xt-sug')).toHaveCount(2);
+  await expect(scene(page, '.xt-sug').first()).toContainText('Inbox');
+  await page.keyboard.press('Enter');
+  await expect(scene(page, '.tt-inbox')).toBeVisible();
+  // The new tab page is the extension's (dashboard); its key gives the browser's page back.
+  await k(page, 'dv-tab-new').click();
+  await expect(scene(page, '.xt-newtab')).toBeVisible();
+  await expect(scene(page, '.xt-newtab .xt-widget h3')).toHaveText([EN.name, EN.pop.views[1], EN.pop.views[2]]);
+  await k(page, 'nt-sess-1').click();
+  await expect(strip(page)).toHaveCount(19);
+  await k(page, 'dv-tab-new').click();
+  await k(page, 'xt-nt-restore').click();
+  await expect(scene(page, '.xt-newtab')).toHaveCount(0);
+  await expect(scene(page, '.tt-newtab .tt-tiles')).toBeVisible();
+  // Remove: the goodbye page asks why (the survey).
+  await k(page, 'dv-puzzle').click();
+  await k(page, 'xt-em-remove').click();
+  await k(page, 'xt-ask-yes').click();
+  await expect(scene(page, '.xt-survey')).toBeVisible();
+  await expect(scene(page, '.xt-survey .xt-radio')).toHaveText(EN.ext.reasons);
+  expect(errors).toEqual([]);
+});
+
+test('side panel look and light pages: a list of views, the settings in the side panel, the browser’s own new tab, no goodbye page', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await choose(page, 'ext-shell', 'extshell-sidepanel');
+  await choose(page, 'ext-pages', 'extpages-light');
+  await expect(scene(page, '.xt-badge')).toHaveAttribute('data-color', 'neutral');
+  await popup(page);
+  await expect(scene(page, '.tt-pop')).toHaveAttribute('data-size', 'wide');
+  await expect(scene(page, '.xt-vrow')).toHaveCount(3);
+  await k(page, 'xt-view-closed').click();
+  await expect(scene(page, '.tt-pop [data-k^="closed-"]')).toHaveCount(3);
+  // The settings key opens the side panel (no options page on this look).
+  await k(page, 'xt-pop-settings').click();
+  await expect(k(page, 'xt-side')).toBeVisible();
+  await expect(scene(page, '.tt-pop')).toHaveCount(0);
+  await k(page, 'side-set-badge').click();
+  await expect(scene(page, '.xt-badge')).toHaveCount(0);
+  await k(page, 'side-set-badge').click();
+  await k(page, 'dv-puzzle').click();
+  await expect(k(page, 'xt-em-options')).toHaveCount(0);
+  await expect(k(page, 'xt-em-side')).toBeVisible();
+  await page.keyboard.press('Escape');
+  // The right-click menu holds the extension's first item only (light pages: single).
+  await k(page, 'site').click({ button: 'right', position: { x: 40, y: 40 } });
+  await expect(scene(page, '.xt-mitem[data-ext="true"]')).toHaveText(AR.ext.menu[0]);
+  await page.keyboard.press('Escape');
+  // The new tab is the browser's own, without the extension's widget.
+  await k(page, 'dv-tab-new').click();
+  await expect(scene(page, '.tt-newtab .tt-tiles')).toBeVisible();
+  await expect(scene(page, '.tt-widget')).toHaveCount(0);
+  // Remove: no goodbye page.
+  await k(page, 'dv-puzzle').click();
+  await k(page, 'xt-em-remove').click();
+  await k(page, 'xt-ask-yes').click();
+  await expect(k(page, 'xt-action')).toHaveCount(0);
+  await expect(scene(page, '.xt-bye')).toHaveCount(0);
+  await expect(k(page, 'xt-side')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('simple look (English): the compact toolbar beside the address field, a letter and no badge', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await page.locator('[data-preview-lang="en"]').click();
+  await choose(page, 'ext-shell', 'extshell-simple');
+  await expect(scene(page, '.xt-browser')).toHaveAttribute('data-xt-look', 'safari');
+  await expect(scene(page, '.xt-action .xt-letter')).toHaveText(EN.dash.letter);
+  await expect(scene(page, '.xt-badge')).toHaveCount(0);
+  await popup(page);
+  await expect(scene(page, '.tt-pop .xt-pop-head .xt-tile')).toHaveAttribute('data-icon', 'letter');
+  await k(page, 'xt-view-closed').click();
+  await expect(scene(page, '.tt-pop [data-k^="closed-"]')).toHaveCount(3);
+  await k(page, 'xt-pop-settings').click();
+  await expect(k(page, 'dnav-2')).toHaveAttribute('aria-selected', 'true');
+  expect(errors).toEqual([]);
+});
+
+test('on a phone (375) every look’s new states fit, in both languages', async ({ page }) => {
+  test.setTimeout(120000);
+  const errors = watchErrors(page);
+  await open(page, 375, 800);
+  const bad = [];
+  for (const [shell, pages] of [
+    ['extshell-compact', 'extpages-full'],
+    ['extshell-sidepanel', 'extpages-light'],
+    ['extshell-simple', 'extpages-medium']
+  ]) {
+    await choose(page, 'ext-shell', shell);
+    await choose(page, 'ext-pages', pages);
+    for (const lang of ['ar', 'en']) {
+      await page.locator(`[data-preview-lang="${lang}"]`).click();
+      await page.evaluate(() => window.Hawiya.preview.reset('tabs'));
+      const look = async (what) => {
+        const m = await fits(page);
+        if (m.outside > 0 || m.sideways > 1) bad.push([shell, lang, what, m]);
+      };
+      await look('start');
+      await popup(page);
+      await look('popup');
+      const other = k(page, 'xt-view-sessions');
+      if (await other.count()) {
+        await other.click();
+        await look('view');
+      }
+      await k(page, 'xt-pop-settings').click();
+      await look('settings');
+      await page.evaluate(() => window.Hawiya.preview.reset('tabs'));
+      await k(page, 'site').click({ button: 'right', position: { x: 20, y: 20 } });
+      await look('right-click');
+      if (await k(page, 'xt-ctx-ext').count()) {
+        await k(page, 'xt-ctx-ext').click();
+        await look('submenu');
+      }
+      await page.keyboard.press('Escape');
+      await k(page, 'dv-tab-new').click();
+      await look('new tab');
+      await k(page, 'dv-puzzle').click();
+      await look('extensions');
+      await k(page, 'xt-em-remove').click();
+      await k(page, 'xt-ask-yes').click();
+      await look('removed');
+    }
+  }
+  expect(bad).toEqual([]);
   expect(errors).toEqual([]);
 });

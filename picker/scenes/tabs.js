@@ -1,17 +1,23 @@
 /*
  * Preview scene «tabs»: a tab manager browser extension (owner's requests, 2026-11-30: five examples per project
- * type, «an experience close to 100%»). Browser: window.Hawiya.scenes.tabs. Drawn on the device kit
- * (scenes/devices.js): a browser (ctx.browser) on a Mac desktop (ctx.mac), crowded with fourteen open tabs the way it
- * really gets.
+ * type, «an experience close to 100%»). Browser: window.Hawiya.scenes.tabs. Drawn on the extension kit
+ * (scenes/ext-kit.js, ctx.ext, add-ons batch 8): a browser (ext.browser) on a Mac desktop (ctx.mac), crowded with
+ * fourteen open tabs the way it really gets. Its key, badge, popup, extensions menu, settings surface and right-click
+ * item follow the identity's extension look (ext-shell), its new tab and goodbye pages and the address-bar keyword its
+ * extension pages (ext-pages); with the default ones it looks as it did before the kit. It shows nothing inside web
+ * pages (ext-shell inpage has nothing to change here).
  *
  * «Tidy Tabs» (تبويبات مرتّبة), working:
  *   - the browser: its tabs switch, close and open; pinned tabs stand first and small; tab groups show on the strip
  *     as a coloured name (a click folds and unfolds the group) and a coloured line under each of their tabs; sleeping
  *     tabs are dimmed and wake (they load again) when opened; back, forward and reload per tab; the address field
- *     opens a known site (or the «cannot reach» page); the star marks the page; the extensions key opens a small
- *     menu; the menus: File (new tab, reopen the closed tab, close the tab, close the window), View (reload, full
+ *     opens a known site (or the «cannot reach» page); the star marks the page; the menus: File (new tab, reopen the closed tab, close the tab, close the window), View (reload, full
  *     screen), History (back, forward, the recently closed), Tab (next, previous, pin, duplicate, to a new group, out
  *     of its group, close the others) and Window (minimize, the dashboard, the open tabs); the shortcuts work too;
+ *     a right click on a page adds the tab to a new group (or, as a submenu, also sleeps the others, saves the
+ *     session, opens the dashboard); the keyword «تب» / "tab" in the address field lists the open tabs (omnibox on);
+ *     the extensions menu (the kit's) opens, pins, gives the options and removes it (then the goodbye page, as
+ *     ext-pages says, with a key to install it again);
  *   - nothing covers the page at first: the popup is closed and its key calls for a look (the kit's soft rings) until
  *     it is opened once;
  *   - the extension's key, with a badge of the open tabs count (a setting hides it), opens the popup: a search of all
@@ -58,7 +64,23 @@
       closeTab: 'إغلاق التبويب: {t}',
       sleepingTab: '{t} (نائم)',
       star: 'في المفضلة',
-      extMenu: ['الإضافات', 'تقرأ التبويبات وترتّبها', 'خيارات الإضافة'],
+      ext: {
+        views: ['قائمة التبويبات', 'الجلسات المحفوظة', 'التبويبات المغلقة'],
+        sessCount: {
+          zero: 'لا جلسات',
+          one: 'جلسة واحدة',
+          two: 'جلستان',
+          few: '{n} جلسات',
+          many: '{n} جلسة',
+          other: '{n} جلسة'
+        },
+        menu: ['أضف التبويب إلى مجموعة جديدة', 'أسبت التبويبات الأخرى', 'احفظ هذه الجلسة', 'افتح لوحة التبويبات'],
+        keyword: 'تب',
+        dash: 'لوحة التبويبات كلها',
+        gone: 'الإضافة غير مثبّتة',
+        bye: 'أُزيلت الإضافة',
+        reasons: ['لم أعد أحتاج إليها', 'أبطأت المتصفح', 'لم أفهم طريقة عملها', 'وجدت أداة أخرى']
+      },
       count: {
         zero: 'لا تبويبات',
         one: 'تبويب واحد',
@@ -501,7 +523,33 @@
       closeTab: 'Close tab: {t}',
       sleepingTab: '{t} (sleeping)',
       star: 'Bookmarked',
-      extMenu: ['Extensions', 'Reads and arranges your tabs', 'Extension options'],
+      ext: {
+        views: ['The tab list', 'Saved sessions', 'Closed tabs'],
+        sessCount: {
+          zero: 'no sessions',
+          one: '{n} session',
+          two: '{n} sessions',
+          few: '{n} sessions',
+          many: '{n} sessions',
+          other: '{n} sessions'
+        },
+        menu: [
+          'Add the tab to a new group',
+          'Put the other tabs to sleep',
+          'Save this session',
+          'Open the tab dashboard'
+        ],
+        keyword: 'tab',
+        dash: 'The whole tab dashboard',
+        gone: 'The extension is not installed',
+        bye: 'Extension removed',
+        reasons: [
+          'I no longer need it',
+          'It slowed the browser',
+          'I did not understand how it works',
+          'I found another tool'
+        ]
+      },
       count: {
         zero: 'No tabs',
         one: '{n} tab',
@@ -994,7 +1042,9 @@
     recipe: { domain: 'tabkha.com', paths: ['/r/chicken-kabsa'], tone: 'warning', mem: 110, kind: 'doc' }
   };
   var ORDER = ['mail', 'cal', 'docs', 'code', 'shop', 'news', 'video', 'travel', 'maps', 'recipe'];
-  var INNER = { newtab: 35, dash: 70, offline: 20 }; // the browser's own pages
+  var INNER = { newtab: 35, dash: 70, offline: 20, bye: 20 }; // the browser's own pages
+  var VIEWS = ['tabs', 'sessions', 'closed']; // the popup's views (the kit's xtView)
+  var BYE_URL = 'tidy-tabs.app/goodbye';
   var TONES = ['primary', 'success', 'warning', 'info', 'danger', 'secondary'];
   var AFTER = [0, 5, 15, 30, 60, 120]; // «sleep idle tabs after» (minutes; 0 never)
   var KEYS = ['⌥⇧T', '⌥⇧S', '⌥⇧D', '⌥⇧G', '⌥⇧L', '⌥⇧M', '⌥ ← →'];
@@ -1033,7 +1083,8 @@
   var CSS = [
     // The browser window: macOS sizes; the kit's frame.
     '.tt-win { font-size: 13px; }',
-    '.tt-win .hw-icon { inline-size: 1.15em; block-size: 1.15em; padding: 0; background: none; border: 0; border-radius: 0; }',
+    // (Without weight: the kit's parts size their own icons.)
+    ':where(.tt-win) .hw-icon { inline-size: 1.15em; block-size: 1.15em; padding: 0; background: none; border: 0; border-radius: 0; }',
     '.tt-win :where(button) { cursor: default; }',
     '.tt-win :where(input, select, textarea) { font: inherit; color: inherit; }',
     // Site icons in the identity's colours (the kit has primary, secondary and neutral).
@@ -1065,11 +1116,9 @@
     '.tt-chip[data-tone="warning"] { background: var(--color-warning); color: var(--color-neutral-950); }',
     '.tt-chip[data-tone="danger"] { background: var(--color-danger); color: var(--color-neutral-50); }',
     '.tt-chip[data-tone="info"] { background: var(--color-info); color: var(--color-neutral-50); }',
-    // The extension's key and its badge.
-    '.tt-extkey { position: relative; }',
-    '.tt-extkey[aria-expanded="true"], .tt-win .dv-tool[data-k="dv-puzzle"][aria-expanded="true"] { background: color-mix(in srgb, var(--color-on-surface) 12%, transparent); }',
+    // The extension's key (the kit's): its mark in the toolbar's color, as the browser's own keys.
+    '.tt-win .xt-action > .xt-tile[data-icon="glyph"] { color: inherit; }',
     '.tt-win .dv-tool[aria-pressed="true"] { color: var(--color-warning); }',
-    '.tt-badge { position: absolute; inset-block-start: 0; inset-inline-end: -3px; min-inline-size: 17px; block-size: 15px; padding-inline: 4px; border-radius: 8px; color: var(--color-on-primary); background: var(--color-primary); box-shadow: 0 0 0 1.5px var(--color-background); font-family: var(--font-numerals); font-size: 10px; font-weight: 700; line-height: 15px; text-align: center; font-variant-numeric: tabular-nums; }',
     '.tt-logo { display: inline-grid; place-items: center; flex: none; inline-size: 28px; block-size: 28px; border-radius: 8px; color: var(--color-on-primary); background: linear-gradient(160deg, color-mix(in srgb, var(--color-primary) 75%, var(--color-background)), var(--color-primary)); }',
     '.tt-logo .dv-glyph { inline-size: 18px; block-size: 18px; }',
     '.tt-win .dv-glyph svg path { vector-effect: non-scaling-stroke; }',
@@ -1077,10 +1126,14 @@
 
     // The popup (the kit's .dv-popup frame): a head, the search, the sections, then its own scrolling body.
     '.tt-pop { block-size: min(560px, calc(100% - 96px)); font-size: 13px; line-height: 1.4; }',
-    '.tt-pophead { flex: none; display: flex; align-items: center; gap: 8px; padding-block: 10px 8px; padding-inline: 12px 8px; }',
-    '.tt-pophead > span:nth-child(2) { display: grid; flex: 1; min-inline-size: 0; line-height: 1.25; }',
-    '.tt-pophead strong { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
-    '.tt-pophead small { font-size: 11.5px; color: var(--color-muted-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }',
+    '.tt-pop .xt-pop-head { gap: 8px; padding-block: 10px 8px; padding-inline: 12px 8px; }',
+    '.tt-pop .xt-pop-keys { gap: 8px; }',
+    '.tt-pop[data-size="compact"] .xt-pop-keys { gap: 0; }',
+    '.tt-pop .xt-pop-keys .xt-iconkey { border-radius: 7px; color: color-mix(in srgb, var(--color-on-surface) 78%, transparent); transition: background-color 0.15s ease-out, color 0.15s ease-out; }',
+    '.tt-pop-who { display: contents; }',
+    '.tt-pop-who > span:last-child { display: grid; flex: 1; min-inline-size: 0; line-height: 1.25; }',
+    '.tt-pop-who strong { display: block; font-family: inherit; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal; }',
+    '.tt-pop-who small { font-size: 11.5px; color: var(--color-muted-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }',
     '.tt-key { display: inline-grid; place-items: center; flex: none; inline-size: 28px; block-size: 28px; padding: 0; border: 0; border-radius: 7px; background: none; color: color-mix(in srgb, var(--color-on-surface) 78%, transparent); transition: background-color 0.15s ease-out, color 0.15s ease-out; }',
     '.tt-key:hover:not(:disabled) { background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); color: var(--color-on-surface); }',
     '.tt-key:disabled { opacity: 0.35; }',
@@ -1089,11 +1142,11 @@
     '.tt-find:focus-within { background: var(--color-background); box-shadow: 0 0 0 2px var(--color-focus-ring); }',
     '.tt-find input { flex: 1; min-inline-size: 0; padding: 0; border: 0; background: none; outline: none; font-size: 13px; color: var(--color-on-surface); }',
     '.tt-find .hw-icon { inline-size: 15px; block-size: 15px; }',
-    '.tt-seg { flex: none; display: flex; gap: 2px; margin: 8px 10px 0; padding: 2px; border-radius: 9px; background: color-mix(in srgb, var(--color-on-surface) 6%, transparent); }',
-    '.tt-seg > button { flex: 1; min-inline-size: 0; min-block-size: 26px; padding: 2px 6px; border: 0; border-radius: 7px; background: none; font-size: 12px; font-weight: 600; color: var(--color-muted-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: background-color 0.15s ease-out, color 0.15s ease-out; }',
-    '.tt-seg > button[aria-selected="true"], .tt-seg > button[aria-pressed="true"] { background: var(--color-background); color: var(--color-on-surface); box-shadow: 0 1px 3px color-mix(in srgb, var(--color-on-surface) 18%, transparent); }',
-    '.scene[data-mode="dark"] .tt-seg > button[aria-selected="true"], .scene[data-mode="dark"] .tt-seg > button[aria-pressed="true"] { background: color-mix(in srgb, var(--color-on-surface) 16%, var(--color-background)); }',
-    '.tt-body { position: relative; flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px 10px 12px; }',
+    '.tt-seg, .tt-pop .xt-ptabs { flex: none; display: flex; gap: 2px; margin: 8px 10px 0; padding: 2px; border-radius: 9px; background: color-mix(in srgb, var(--color-on-surface) 6%, transparent); }',
+    '.tt-seg > button, .tt-pop .xt-ptabs > button { flex: 1; min-inline-size: 0; min-block-size: 26px; padding: 2px 6px; border: 0; border-radius: 7px; background: none; font-size: 12px; font-weight: 600; color: var(--color-muted-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: background-color 0.15s ease-out, color 0.15s ease-out; }',
+    '.tt-seg > button[aria-selected="true"], .tt-seg > button[aria-pressed="true"], .tt-pop .xt-ptabs > button[aria-selected="true"] { background: var(--color-background); color: var(--color-on-surface); font-weight: 600; box-shadow: 0 1px 3px color-mix(in srgb, var(--color-on-surface) 18%, transparent); }',
+    '.scene[data-mode="dark"] .tt-seg > button[aria-selected="true"], .scene[data-mode="dark"] .tt-seg > button[aria-pressed="true"], .scene[data-mode="dark"] .tt-pop .xt-ptabs > button[aria-selected="true"] { background: color-mix(in srgb, var(--color-on-surface) 16%, var(--color-background)); }',
+    '.tt-pop .xt-ppanel { position: relative; flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px 10px 12px; }',
     '.tt-meter { display: grid; gap: 5px; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--color-on-surface) 5%, transparent); }',
     '.tt-meter-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; }',
     '.tt-meter-top strong { font-size: 12px; }',
@@ -1206,13 +1259,6 @@
     '.tt-pop > .tt-toast { z-index: 6; inset-block-end: 10px; inset-inline: 10px; inline-size: auto; max-inline-size: none; }',
     '.tt-toast > button { flex: none; min-block-size: 26px; padding: 2px 10px; border: 0; border-radius: 7px; background: color-mix(in srgb, var(--color-background) 18%, transparent); color: inherit; font-weight: 700; }',
     '.tt-toast .hw-icon { inline-size: 15px; block-size: 15px; }',
-    '.tt-extmenu { position: absolute; z-index: 50; inset-block-start: 86px; inset-inline-end: 10px; display: grid; gap: 2px; inline-size: min(260px, calc(100% - 20px)); padding: 8px; border-radius: 12px; background: var(--color-background); border: 1px solid color-mix(in srgb, var(--color-on-surface) 14%, transparent); box-shadow: 0 18px 50px -12px color-mix(in srgb, var(--color-neutral-950) 40%, transparent); }',
-    '.tt-extmenu[data-enter="true"] { animation: tt-pop 0.18s ease-out; }',
-    '.tt-extmenu > strong { padding: 2px 6px 6px; font-size: 12px; color: var(--color-muted-text); }',
-    '.tt-extrow { display: flex; align-items: center; gap: 8px; inline-size: 100%; padding: 6px; border: 0; border-radius: 8px; background: none; text-align: start; }',
-    '.tt-extrow:hover, .tt-extrow:focus-visible { background: color-mix(in srgb, var(--color-on-surface) 7%, transparent); }',
-    '.tt-extrow > span:nth-child(2) { display: grid; flex: 1; min-inline-size: 0; }',
-    '.tt-extrow small { font-size: 11px; color: var(--color-muted-text); }',
     '@keyframes tt-in { from { opacity: 0; transform: translateY(-4px); } }',
     '@keyframes tt-fade { from { opacity: 0; } }',
     '@keyframes tt-pop { from { opacity: 0; transform: scale(0.95); } }',
@@ -1451,6 +1497,14 @@
     '.tt-thumb[data-kind="newtab"] > i:nth-child(n + 3) { justify-self: center; inline-size: 40%; }',
 
     // The dashboard's settings and shortcuts.
+    '.tt-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }',
+    '.tt-side .tt-setrow, .tt-side .tt-exbox { padding: 10px 12px; }',
+    '.tt-side > .xt-link { justify-self: start; }',
+    '.tt-newtab--ext { display: block; padding: 0; background: none; }',
+    '.xt-widget > .tt-widget { inline-size: auto; padding: 0; background: none; box-shadow: none; }',
+    '.tt-ntlist { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }',
+    '.tt-ntlist > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }',
+    '.tt-ntlist > li > span { min-inline-size: 0; overflow-wrap: anywhere; }',
     '.tt-settings { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; max-inline-size: 42rem; }',
     '.tt-setrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 14px; border-radius: 12px; background: var(--color-background); box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-on-surface) 9%, transparent); }',
     '.tt-setrow > span, .tt-setrow > label { display: grid; flex: 1 1 14rem; min-inline-size: 0; gap: 2px; font-weight: 600; }',
@@ -1508,7 +1562,6 @@
     '  .tt-dash { padding: 12px 12px 24px; }',
     '  .tt-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 130px), 1fr)); gap: 8px; }',
     '  .tt-toast { inset-inline: 8px; inline-size: auto; max-inline-size: none; }',
-    '  .tt-extmenu { inset-inline: 8px; inline-size: auto; }',
     '  .tt-sitebar { padding-inline: 12px; }',
     '}'
   ].join('\n');
@@ -1585,9 +1638,7 @@
       nextGroup: 2,
       nextSession: 3,
       active: 3,
-      popup: false,
-      opened: false,
-      view: 0,
+      installed: true,
       by: 0,
       q: '',
       pick: 0,
@@ -1598,7 +1649,6 @@
       saving: false,
       sname: '',
       sbad: false,
-      ext: false,
       toast: null,
       tick: 0,
       loading: null,
@@ -1643,6 +1693,7 @@
     var el = ctx.el;
     var rtl = ctx.lang === 'ar';
     var P = T.pop;
+    var ext = ctx.ext;
     made = {};
     pending = false;
     var prev = (memo && memo.get(S)) || {};
@@ -1650,10 +1701,20 @@
     if (memo) memo.set(S, now);
     var winState = S.dvWin === 'min' || S.dvWin === 'full' || S.dvWin === 'closed' ? S.dvWin : 'open';
     var shown = winState === 'open' || winState === 'full';
-    if (!shown) {
-      S.popup = false;
-      S.ext = false;
+    if (!shown || S.installed === false) {
+      S.xtPop = false;
+      S.xtMenu = false;
     }
+    // What only lives in the popup ends with it (however it closed: its key, Esc, a click outside).
+    if (!S.xtPop) {
+      S.q = '';
+      S.pick = 0;
+      S.more = null;
+      S.confirm = false;
+      S.saving = false;
+    }
+    // The kit keeps what was typed in the address field too: it goes when the scene's own does.
+    if (typeof S.typed !== 'string') S.xtTyped = null;
     // The window opens again on a new tab after its last tab closed it.
     if (!S.tabs.length) {
       var fresh = mkTab(['newtab', 0]);
@@ -1662,6 +1723,27 @@
     }
     if (!tabOf(S.active)) S.active = S.tabs[0].id;
     var focusLater = null;
+
+    // The extension on the kit (ctx.ext): its key with the open tabs as its badge (the setting hides it), its popup,
+    // its options (the dashboard's settings, or the side panel), Remove and the goodbye page.
+    ext.use({
+      name: T.name,
+      icon: 'menu',
+      letter: T.dash.letter,
+      mark: function () {
+        return glyph('stack');
+      },
+      installed: S.installed !== false,
+      badge: S.opts.badge ? S.tabs.length : 0,
+      badgeLabel: plural(T.count, S.tabs.length),
+      onOptions:
+        ext.shell.settings === 'side-panel'
+          ? null
+          : function () {
+              openDash(2);
+            },
+      onRemove: removeIt
+    });
 
     /* ------------------------------------------------------------ helpers */
 
@@ -1790,6 +1872,7 @@
       if (sp[0] === 'newtab') return T.newtab.title;
       if (sp[0] === 'dash') return T.dash.title;
       if (sp[0] === 'offline') return String(sp[1]);
+      if (sp[0] === 'bye') return T.ext.bye;
       var p = pageText(sp);
       // A message other than the first one opened: its subject.
       if (sp[0] === 'mail' && sp[1] === 1 && S.msg > 0) return T.pages.mail[0].rows[S.msg][1];
@@ -1797,24 +1880,26 @@
     }
     function letterOf(sp) {
       if (T.sites[sp[0]]) return T.sites[sp[0]][1];
-      if (sp[0] === 'dash') return T.dash.letter;
+      if (sp[0] === 'dash' || sp[0] === 'bye') return T.dash.letter;
       if (sp[0] === 'newtab') return '+';
       return '!';
     }
     function toneOf(sp) {
       if (SITES[sp[0]]) return SITES[sp[0]].tone;
-      return sp[0] === 'dash' ? 'primary' : 'neutral';
+      return sp[0] === 'dash' || sp[0] === 'bye' ? 'primary' : 'neutral';
     }
     function domainOf(sp) {
       if (SITES[sp[0]]) return SITES[sp[0]].domain;
       if (sp[0] === 'dash') return 'tidy-tabs';
       if (sp[0] === 'offline') return String(sp[1]);
+      if (sp[0] === 'bye') return 'tidy-tabs.app';
       return '';
     }
     function urlOf(sp) {
       if (SITES[sp[0]]) return SITES[sp[0]].domain + (SITES[sp[0]].paths[sp[1]] || '');
       if (sp[0] === 'dash') return DASH_URL;
       if (sp[0] === 'offline') return String(sp[1]);
+      if (sp[0] === 'bye') return BYE_URL;
       return '';
     }
     function memOf(t) {
@@ -2062,8 +2147,8 @@
       if (was) was.idle = 0;
       S.active = t.id;
       S.typed = null;
-      S.popup = false;
-      S.ext = false;
+      S.xtPop = false;
+      S.xtMenu = false;
       tidy();
       setThen({}, sp ? 'dv-tab-' + t.id : 'dv-url');
     }
@@ -2088,8 +2173,8 @@
     // The last tab closes the window, as in a real browser; it opens again on a new tab.
     function lastClosed() {
       if (S.tabs.length) return false;
-      S.popup = false;
-      S.ext = false;
+      S.xtPop = false;
+      S.xtMenu = false;
       S.groups = [];
       var t = mkTab(['newtab', 0]);
       S.tabs = [t];
@@ -2445,29 +2530,34 @@
       var next = S.sessions[i] || S.sessions[i - 1];
       setThen({}, next ? 'sdel-' + next.id : 'sess-save', 'toast-undo');
     }
-    function openPopup(view, then) {
-      S.popup = true;
-      S.opened = true;
-      S.ext = false;
+    // The popup (the kit's: ext.open, ext.close) on one of its views, the focus on one of its keys (else the
+    // search).
+    function openPopup(view, then, focus) {
+      if (S.installed === false) return;
       S.q = '';
       S.pick = 0;
       S.more = null;
       S.confirm = false;
-      if (view != null) S.view = view;
+      S.saving = false;
       if (then) then();
-      ctx.set({});
+      ext.open(view != null ? VIEWS[view] : null);
+      if (focus) popFocus(focus);
     }
-    function closePopup(focus) {
+    function popFocus(name) {
+      if (focusK(name)) ctx.keep({ xtFocus: null });
+    }
+    function closePopup() {
       if (S.renaming) commitRename();
-      setThen({ popup: false, more: null, confirm: false, saving: false, q: '' }, focus || 'ext');
+      ext.close();
     }
     function openDash(sec) {
       var t = S.tabs.filter(function (x) {
         return cur(x)[0] === 'dash';
       })[0];
+      if (S.installed === false) return;
       S.dsec = sec || 0;
-      S.popup = false;
-      S.ext = false;
+      S.xtPop = false;
+      S.xtMenu = false;
       if (t) switchTab(t.id, 'dnav-' + S.dsec);
       else {
         var d = mkTab(['dash', 0]);
@@ -2495,7 +2585,7 @@
     function pickResult(t) {
       if (!t) return;
       if (otherOf(t.id)) bringHere(t.id);
-      S.popup = false;
+      S.xtPop = false;
       S.q = '';
       S.pick = 0;
       switchTab(t.id, 'dv-tab-' + t.id);
@@ -2537,43 +2627,107 @@
 
     /* ------------------------------------------------------------ the extension's key and popup */
 
-    function extKey() {
-      var n = S.tabs.length;
-      var b = key('dv-tool tt-extkey', null, 'ext');
-      b.setAttribute('aria-label', T.name + ': ' + plural(T.count, n));
-      b.title = T.name;
-      b.setAttribute('aria-haspopup', 'dialog');
-      b.setAttribute('aria-expanded', String(!!S.popup));
-      // Until the popup has been opened once, the key calls for a look (the kit's soft rings).
-      if (!S.opened) b.setAttribute('data-hint', 'true');
-      b.appendChild(glyph('stack'));
-      if (S.opts.badge) {
-        var badge = el('span', 'tt-badge', ctx.num(n));
-        badge.setAttribute('aria-hidden', 'true');
-        b.appendChild(badge);
+    // Tab › Add to a new group (and the right-click menu): the popup opens on the new group's name.
+    function toNewGroup() {
+      S.by = 0;
+      if (S.installed === false) {
+        moveTo(S.active, 'new');
+        commitRename();
+        ctx.set({});
+        return;
       }
-      b.addEventListener('click', function () {
-        if (S.popup) closePopup('ext');
-        else {
-          openPopup(null);
-          focusK('pop-q');
-        }
+      openPopup(0);
+      moveTo(S.active, 'new');
+      popFocus('gname-field');
+      var f = made['gname-field'];
+      if (f && ctx.live) f.select();
+    }
+    // Save this session: the popup opens on the form with a name suggested.
+    function saveAsk() {
+      openPopup(
+        1,
+        function () {
+          S.saving = true;
+          S.sbad = false;
+          S.sname = fill(T.sess.suggest, { d: ctx.num(TODAY[1]) + ' ' + T.months[TODAY[0]] });
+        },
+        'sess-name'
+      );
+    }
+    // Remove (the kit's extensions menu, asked first): its pages close, the goodbye page opens (as ext-pages says).
+    function removeIt() {
+      S.tabs = S.tabs.filter(function (t) {
+        return cur(t)[0] !== 'dash';
       });
-      return b;
+      S.installed = false;
+      S.xtPop = false;
+      S.xtSide = false;
+      if (ext.pages.uninstall !== 'none') newTab(['bye', 0]);
+      else if (!lastClosed()) {
+        if (!tabOf(S.active)) S.active = S.tabs[0].id;
+        setThen({}, 'dv-puzzle');
+      }
+    }
+    // The side panel (ext-shell settings side-panel or both): the settings, and the way to the dashboard.
+    function sideNode() {
+      var box = el('div', 'tt-side');
+      settings(box, 'side-');
+      var all = key('xt-link', T.ext.dash, 'side-dash');
+      all.addEventListener('click', function () {
+        openDash(0);
+      });
+      box.appendChild(all);
+      return box;
+    }
+    // The right-click menu on a web page: the browser's items, then the extension's (one, or its name with all).
+    function pageMenu(node) {
+      var B = ext.text.browser;
+      var M2 = T.ext.menu;
+      node.setAttribute('data-k', 'site');
+      return ext.contextMenu(node, {
+        k: 'page',
+        browser: [
+          { label: B[0], run: back, disabled: here.at === 0 },
+          { label: B[1], run: reload },
+          '-',
+          { label: B[2], disabled: true }
+        ],
+        items: [
+          { id: 'group', label: M2[0], run: toNewGroup },
+          {
+            id: 'sleep',
+            label: M2[1],
+            run: function () {
+              sleepOthers('page');
+            }
+          },
+          { id: 'save', label: M2[2], run: saveAsk },
+          {
+            id: 'dash',
+            label: M2[3],
+            run: function () {
+              openDash(0);
+            }
+          }
+        ]
+      });
     }
 
+    // The popup (ext.popup): the head (the extension's mark, its name, what it holds, the dashboard key, then the
+    // kit's settings and close keys), the search of every open tab, then its three views as the shell reaches them
+    // (tabs: a row of tabs; single: keys in the head; list: a list). While a search is typed its results stand in
+    // the view and no tab is chosen.
     function popupNode() {
-      var pop = el('div', 'dv-popup tt-pop');
-      pop.setAttribute('role', 'dialog');
-      pop.setAttribute('aria-labelledby', 'tt-pop-name');
-      var head = el('div', 'tt-pophead');
-      var logo = el('span', 'tt-logo');
-      logo.appendChild(glyph('stack'));
-      head.appendChild(logo);
+      var found = results();
+      if (S.pick >= found.length) S.pick = 0;
+      var who = el('span', 'tt-pop-who');
+      if (ext.shell.icon === 'glyph') {
+        var logo = el('span', 'tt-logo');
+        logo.appendChild(glyph('stack'));
+        who.appendChild(logo);
+      } else who.appendChild(ext.tile('xt-tile--head'));
       var hs = el('span');
-      var name = el('strong', null, T.name);
-      name.id = 'tt-pop-name';
-      hs.appendChild(name);
+      hs.appendChild(el('strong', null, T.name));
       hs.appendChild(
         el(
           'small',
@@ -2581,27 +2735,12 @@
           fill(P.count, { c: plural(T.count, S.tabs.length), g: plural(T.groupsCount, S.groups.length) })
         )
       );
-      head.appendChild(hs);
-      head.appendChild(
-        iconKey('tt-key', glyph('grid'), P.dash, 'pop-dash', function () {
-          openDash(0);
-        })
-      );
-      head.appendChild(
-        iconKey('tt-key', icon('settings'), P.settings, 'pop-set', function () {
-          openDash(2);
-        })
-      );
-      head.appendChild(
-        iconKey('tt-key', icon('close'), P.close, 'pop-x', function () {
-          closePopup('ext');
-        })
-      );
-      pop.appendChild(head);
+      who.appendChild(hs);
+      var dash = iconKey('tt-key', glyph('grid'), P.dash, 'pop-dash', function () {
+        openDash(0);
+      });
 
       // The search of all open tabs.
-      var found = results();
-      if (S.pick >= found.length) S.pick = 0;
       var find = el('label', 'tt-find');
       find.appendChild(icon('search'));
       var q = k(el('input'), 'pop-q');
@@ -2619,7 +2758,8 @@
         q.setAttribute('aria-activedescendant', 'tt-res-' + found[S.pick].id);
       }
       q.addEventListener('input', function () {
-        ctx.set({ q: q.value, pick: 0, more: null });
+        // On a list of views (layout list) the results open in the first view.
+        ctx.set({ q: q.value, pick: 0, more: null, xtView: S.xtView || (q.value ? VIEWS[0] : '') });
       });
       q.addEventListener('keydown', function (e) {
         var list = results();
@@ -2634,39 +2774,69 @@
         }
       });
       find.appendChild(q);
-      pop.appendChild(find);
 
-      // The sections.
-      var seg = el('div', 'tt-seg');
-      seg.setAttribute('role', 'tablist');
-      seg.setAttribute('aria-label', P.viewsLabel);
-      P.views.forEach(function (label, i) {
-        var b = key(null, label, 'pview-' + i);
-        b.setAttribute('role', 'tab');
-        b.setAttribute('aria-selected', String(S.view === i && !S.q));
-        b.addEventListener('click', function () {
-          setThen({ view: i, q: '', more: null, saving: false, confirm: false }, 'pview-' + i);
+      function view(i, fn, summary) {
+        return {
+          id: VIEWS[i],
+          label: P.views[i],
+          icon: ['menu', 'home', 'clock'][i],
+          summary: summary,
+          body: function () {
+            var f = document.createDocumentFragment();
+            if (S.q) f.appendChild(resultsNode(found));
+            else fn(f);
+            return f;
+          }
+        };
+      }
+      var pop = ext.popup(
+        [
+          view(0, tabsView, plural(T.count, S.tabs.length)),
+          view(1, sessionsView, plural(T.ext.sessCount, S.sessions.length)),
+          view(2, closedView, plural(T.count, S.closed.length))
+        ],
+        {
+          title: who,
+          keys: [dash],
+          before: [find],
+          focus: 'pop-q',
+          after: [S.confirm ? confirmNode() : null, S.toast ? toastNode() : null]
+        }
+      );
+      pop.classList.add('tt-pop');
+      // A search chooses no view; choosing one (a tab, a key of the head, the back key) ends the search (and what was
+      // open in the last view).
+      if (S.q)
+        Array.prototype.forEach.call(pop.querySelectorAll('.xt-ptabs > [aria-selected]'), function (t) {
+          t.setAttribute('aria-selected', 'false');
         });
-        b.addEventListener('keydown', function (e) {
-          if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-          e.preventDefault();
-          var d = (e.key === 'ArrowRight') !== rtl ? 1 : -1;
-          var to = (i + d + 3) % 3;
-          setThen({ view: to, q: '', more: null, saving: false }, 'pview-' + to);
-        });
-        seg.appendChild(b);
+      function leave(e) {
+        var t = e.target && e.target.closest ? e.target.closest('[data-k]') : null;
+        if (!t || !/^xt-(ptab-|view-|pop-back$)/.test(t.getAttribute('data-k'))) return;
+        if (e.type === 'keydown' && !/^(ArrowLeft|ArrowRight|Home|End)$/.test(e.key)) return;
+        S.q = '';
+        S.more = null;
+        S.saving = false;
+      }
+      pop.addEventListener('click', leave, true);
+      pop.addEventListener('keydown', leave, true);
+      // Esc closes what is open inside the popup first (the search, a name being typed, the question, a tab's
+      // options, the session form); then the kit closes the popup.
+      pop.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' || e.defaultPrevented) return;
+        var t = e.target;
+        if (S.q && t.getAttribute && t.getAttribute('data-k') === 'pop-q') setThen({ q: '', pick: 0 }, 'pop-q');
+        else if (S.renaming) {
+          var gid = S.renaming;
+          setThen({ renaming: null }, 'gname-' + gid);
+        } else if (S.confirm) setThen({ confirm: false }, 'act-dups');
+        else if (S.more != null) {
+          var mid = S.more;
+          setThen({ more: null }, 'more-' + mid);
+        } else if (S.saving) setThen({ saving: false, sbad: false }, 'sess-save');
+        else return;
+        e.preventDefault();
       });
-      pop.appendChild(seg);
-
-      var body = el('div', 'tt-body');
-      body.setAttribute('data-scroll', 'pop-body-' + (S.q ? 'q' : S.view));
-      if (S.q) body.appendChild(resultsNode(found));
-      else if (S.view === 1) sessionsView(body);
-      else if (S.view === 2) closedView(body);
-      else tabsView(body);
-      pop.appendChild(body);
-
-      if (S.confirm) pop.appendChild(confirmNode());
       return pop;
     }
 
@@ -3284,44 +3454,6 @@
       body.appendChild(ul);
     }
 
-    function extMenuNode() {
-      var m = el('div', 'tt-extmenu');
-      m.setAttribute('role', 'menu');
-      m.setAttribute('aria-label', T.extMenu[0]);
-      if (entering('extmenu', true)) m.setAttribute('data-enter', 'true');
-      m.appendChild(el('strong', null, T.extMenu[0]));
-      var r = key('tt-extrow', null, 'em-open');
-      r.setAttribute('role', 'menuitem');
-      var lg = el('span', 'tt-logo');
-      lg.appendChild(glyph('stack'));
-      r.appendChild(lg);
-      var tx = el('span');
-      tx.appendChild(el('strong', null, T.name));
-      tx.appendChild(el('small', null, T.extMenu[1]));
-      r.appendChild(tx);
-      r.addEventListener('click', function () {
-        openPopup(null);
-        focusK('pop-q');
-      });
-      m.appendChild(r);
-      var o = key('tt-extrow', null, 'em-options');
-      o.setAttribute('role', 'menuitem');
-      o.appendChild(icon('settings'));
-      o.appendChild(el('span', null, T.extMenu[2]));
-      o.addEventListener('click', function () {
-        openDash(2);
-      });
-      m.appendChild(o);
-      m.addEventListener('keydown', function (e) {
-        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-        e.preventDefault();
-        var items = [r, o];
-        var i = items.indexOf(e.target);
-        items[(i + 1) % 2].focus();
-      });
-      return m;
-    }
-
     function toastNode() {
       var a = S.toast.a || {};
       var vals = {
@@ -3351,7 +3483,7 @@
         u.addEventListener('click', function () {
           putBack(S.toast.undo);
           S.toast = null;
-          setThen({}, S.popup ? 'pop-q' : 'dv-tab-' + S.active);
+          setThen({}, S.xtPop ? 'pop-q' : 'dv-tab-' + S.active);
         });
         tn.appendChild(u);
       }
@@ -3399,8 +3531,10 @@
         wrap0.appendChild(sk);
         return wrap0;
       }
-      if (s === 'dash') return dashboard();
+      // The dashboard is the extension's page: gone with it.
+      if (s === 'dash') return S.installed === false ? offlinePage(DASH_URL) : dashboard();
       if (s === 'newtab') return newTabPage();
+      if (s === 'bye') return byePage();
       if (s === 'offline') return offlinePage(sp[1]);
       var p = pageText(sp);
       var wrap = el('div', 'tt-site');
@@ -3889,8 +4023,13 @@
       return paper;
     }
 
+    // The new tab: the browser's (a search, the sites visited most) with the extension's widget (minimal, today's
+    // look), without it (none, or the extension removed), or the extension's own page (dashboard: the widget, the
+    // sessions and the closed tabs; a key gives the browser's page back).
     function newTabPage() {
       var N = T.newtab;
+      var mine = S.installed !== false && ext.pages.newtab !== 'none';
+      if (mine && ext.pages.newtab === 'dashboard' && !S.ntOff) return extNewTab();
       var page = el('div', 'tt-newtab');
       var find = el('label', 'tt-bigfind');
       find.appendChild(icon('search'));
@@ -3920,6 +4059,11 @@
         ul.appendChild(li);
       });
       page.appendChild(ul);
+      if (mine) page.appendChild(widget());
+      return page;
+    }
+    function widget() {
+      var N = T.newtab;
       var w = el('div', 'tt-widget');
       var lg = el('span', 'tt-logo');
       lg.appendChild(glyph('stack'));
@@ -3946,7 +4090,64 @@
           )
         );
       }
-      page.appendChild(w);
+      return w;
+    }
+    function extNewTab() {
+      var page = el('div', 'tt-newtab tt-newtab--ext');
+      var sess = el('ul', 'tt-ntlist');
+      S.sessions.slice(0, 4).forEach(function (s) {
+        var li = el('li');
+        li.appendChild(el('span', null, sessName(s)));
+        var b = key('xt-link', T.sess.restore, 'nt-sess-' + s.id);
+        b.setAttribute('aria-label', fill(T.sess.restoreLabel, { s: sessName(s) }));
+        b.addEventListener('click', function () {
+          restoreSession(s.id);
+        });
+        li.appendChild(b);
+        sess.appendChild(li);
+      });
+      var shut = el('ul', 'tt-ntlist');
+      S.closed.slice(0, 4).forEach(function (c, i) {
+        var li = el('li');
+        li.appendChild(el('span', null, titleOf(c.sp)));
+        var b = key('xt-link', T.closedView.reopen, 'nt-reopen-' + i);
+        b.setAttribute('aria-label', fill(T.closedView.reopenLabel, { t: titleOf(c.sp) }));
+        b.addEventListener('click', function () {
+          reopen(i);
+        });
+        li.appendChild(b);
+        shut.appendChild(li);
+      });
+      page.appendChild(
+        ext.newTab({
+          search: { onSearch: go },
+          widgets: [
+            { id: 'tabs', title: T.name, body: widget() },
+            { id: 'sessions', title: P.views[1], body: S.sessions.length ? sess : el('p', 'tt-note', T.sess.empty[0]) },
+            {
+              id: 'closed',
+              title: P.views[2],
+              body: S.closed.length ? shut : el('p', 'tt-note', T.closedView.empty[0])
+            }
+          ],
+          onRestore: function () {
+            setThen({ ntOff: true }, 'nt-q');
+          }
+        })
+      );
+      return page;
+    }
+    // The goodbye page after Remove (ext-pages uninstall: survey or simple); its key installs the extension again.
+    function byePage() {
+      var page = el('div', 'tt-newtab tt-newtab--ext');
+      var bye = ext.uninstall({
+        reasons: T.ext.reasons,
+        onReinstall: function () {
+          S.installed = true;
+          nav(['dash', 0]);
+        }
+      });
+      if (bye) page.appendChild(bye);
       return page;
     }
 
@@ -4282,21 +4483,23 @@
       page.appendChild(el('p', 'tt-note', D.keysNote));
     }
 
-    function settings(page) {
+    // The settings: in the dashboard, and in the side panel (pre «side-» keeps their keys and ids apart).
+    function settings(page, pre) {
+      pre = pre || '';
       var D = T.dash.set;
       var box = el('div', 'tt-settings');
       var r1 = el('div', 'tt-setrow');
       var l1 = el('span');
       var lt = el('label', null, D.after);
-      lt.htmlFor = 'tt-after';
+      lt.htmlFor = 'tt-' + pre + 'after';
       l1.appendChild(lt);
       var hint = el('small', null, D.afterHint);
-      hint.id = 'tt-after-hint';
+      hint.id = 'tt-' + pre + 'after-hint';
       l1.appendChild(hint);
       r1.appendChild(l1);
-      var sel = k(el('select', 'tt-select'), 'set-after');
-      sel.id = 'tt-after';
-      sel.setAttribute('aria-describedby', 'tt-after-hint');
+      var sel = k(el('select', 'tt-select'), pre + 'set-after');
+      sel.id = 'tt-' + pre + 'after';
+      sel.setAttribute('aria-describedby', 'tt-' + pre + 'after-hint');
       AFTER.forEach(function (m) {
         var o = el('option', null, plural(T.minutes, m));
         o.value = String(m);
@@ -4306,7 +4509,7 @@
       sel.addEventListener('change', function () {
         S.opts.after = Number(sel.value);
         sleepIdle();
-        setThen({}, 'set-after');
+        setThen({}, pre + 'set-after');
       });
       r1.appendChild(sel);
       box.appendChild(r1);
@@ -4316,14 +4519,14 @@
       ].forEach(function (o) {
         var r = el('div', 'tt-setrow');
         var lab = el('span', null, o[1]);
-        lab.id = 'tt-set-' + o[0];
+        lab.id = 'tt-' + pre + 'set-' + o[0];
         r.appendChild(lab);
-        var sw = switchRole(S.opts[o[0]], o[1], 'set-' + o[0], function () {
+        var sw = switchRole(S.opts[o[0]], o[1], pre + 'set-' + o[0], function () {
           S.opts[o[0]] = !S.opts[o[0]];
-          setThen({}, 'set-' + o[0]);
+          setThen({}, pre + 'set-' + o[0]);
         });
         sw.removeAttribute('aria-label');
-        sw.setAttribute('aria-labelledby', 'tt-set-' + o[0]);
+        sw.setAttribute('aria-labelledby', 'tt-' + pre + 'set-' + o[0]);
         r.appendChild(sw);
         box.appendChild(r);
       });
@@ -4336,10 +4539,10 @@
         if (entering('ex-' + d, true) && prev.exSeen) li.setAttribute('data-enter', 'true');
         li.appendChild(bdi(d));
         li.appendChild(
-          iconKey('tt-mini', icon('close'), fill(D.exRemove, { s: d }), 'exrm-' + i, function () {
+          iconKey('tt-mini', icon('close'), fill(D.exRemove, { s: d }), pre + 'exrm-' + i, function () {
             var list = S.exclude.slice();
             list.splice(i, 1);
-            setThen({ exclude: list }, list.length ? 'exrm-' + Math.min(i, list.length - 1) : 'ex-add');
+            setThen({ exclude: list }, list.length ? pre + 'exrm-' + Math.min(i, list.length - 1) : pre + 'ex-add');
           })
         );
         ul.appendChild(li);
@@ -4348,7 +4551,7 @@
       if (!S.exclude.length) ex.appendChild(el('p', 'tt-note', D.exEmpty));
       else ex.appendChild(ul);
       var add = el('div', 'tt-exadd');
-      var f = k(el('input', 'tt-field'), 'ex-add');
+      var f = k(el('input', 'tt-field'), pre + 'ex-add');
       f.value = S.exAdd;
       f.placeholder = 'example.com';
       f.setAttribute('dir', 'ltr');
@@ -4356,7 +4559,7 @@
       f.setAttribute('spellcheck', 'false');
       if (S.exBad) {
         f.setAttribute('aria-invalid', 'true');
-        f.setAttribute('aria-describedby', 'tt-ex-err');
+        f.setAttribute('aria-describedby', 'tt-' + pre + 'ex-err');
       }
       function addSite() {
         var v = String(f.value || '')
@@ -4366,14 +4569,14 @@
           .replace(/^www\./, '')
           .replace(/\/.*$/, '');
         if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(v)) {
-          setThen({ exAdd: f.value, exBad: 1 }, 'ex-add');
+          setThen({ exAdd: f.value, exBad: 1 }, pre + 'ex-add');
           return;
         }
         if (S.exclude.indexOf(v) !== -1) {
-          setThen({ exAdd: f.value, exBad: 2 }, 'ex-add');
+          setThen({ exAdd: f.value, exBad: 2 }, pre + 'ex-add');
           return;
         }
-        setThen({ exclude: S.exclude.concat([v]), exAdd: '', exBad: 0 }, 'ex-add');
+        setThen({ exclude: S.exclude.concat([v]), exAdd: '', exBad: 0 }, pre + 'ex-add');
       }
       f.addEventListener('input', function () {
         ctx.keep({ exAdd: f.value });
@@ -4386,13 +4589,13 @@
         }
       });
       add.appendChild(f);
-      var ab = key('tt-btn', D.exAdd, 'ex-addkey');
+      var ab = key('tt-btn', D.exAdd, pre + 'ex-addkey');
       ab.addEventListener('click', addSite);
       add.appendChild(ab);
       ex.appendChild(add);
       if (S.exBad) {
         var err = el('p', 'tt-err', D.exBad[S.exBad - 1]);
-        err.id = 'tt-ex-err';
+        err.id = 'tt-' + pre + 'ex-err';
         err.setAttribute('role', 'alert');
         ex.appendChild(err);
       }
@@ -4436,7 +4639,7 @@
             label: T.file[3],
             keys: '⇧⌘W',
             run: function () {
-              setThen({ dvWin: 'closed', popup: false, ext: false }, 'dv-reopen');
+              setThen({ dvWin: 'closed', xtPop: false, xtMenu: false }, 'dv-reopen');
             }
           }
         ]
@@ -4507,14 +4710,7 @@
           },
           {
             label: T.tabMenu[5],
-            run: function () {
-              moveTo(S.active, 'new');
-              S.by = 0;
-              openPopup(0);
-              focusK('gname-field');
-              var f = made['gname-field'];
-              if (f && ctx.live) f.select();
-            }
+            run: toNewGroup
           },
           {
             label: T.tabMenu[6],
@@ -4534,7 +4730,7 @@
             label: T.winMenu[0],
             keys: '⌘M',
             run: function () {
-              ctx.set({ dvWin: 'min', popup: false });
+              ctx.set({ dvWin: 'min', xtPop: false });
             }
           },
           {
@@ -4561,17 +4757,14 @@
 
     /* ------------------------------------------------------------ the browser window */
 
+    // A notification stands at the foot of the popup while it is open (popupNode), else at the foot of the window.
     var overlay = [];
-    if (S.popup && shown) overlay.push(popupNode());
-    if (S.ext && shown) overlay.push(extMenuNode());
-    // A notification stands at the foot of the popup while it is open, else at the foot of the window.
-    if (S.toast && shown) {
-      if (S.popup) overlay[0].appendChild(toastNode());
-      else overlay.push(toastNode());
-    }
+    if (S.toast && shown && !S.xtPop) overlay.push(toastNode());
     now.page = here.id + ':' + here.at;
+    var content = pageNode(here);
+    if (SITES[hereSp[0]] && !(S.loading && S.loading.id === here.id)) pageMenu(content);
 
-    var win = ctx.browser({
+    var win = ext.browser({
       label: T.browser,
       tabs: S.tabs.map(function (t) {
         var sp = cur(t);
@@ -4595,14 +4788,38 @@
       onReload: reload,
       canBack: here.at > 0,
       canForward: here.at < here.h.length - 1,
-      tools: [extKey()],
-      onExtensions: function () {
-        setThen({ ext: !S.ext, popup: false }, S.ext ? 'dv-puzzle' : 'em-open');
-      },
+      // The extension's key: the kit's, with a badge of the open tabs (a setting hides it).
+      action: { label: T.name + ': ' + plural(T.count, S.tabs.length), title: T.name },
       me: T.me,
-      page: pageNode(here),
+      page: content,
       overlay: overlay,
-      k: 'page-' + here.id + '-' + here.at
+      k: 'page-' + here.id + '-' + here.at,
+      popup: popupNode,
+      side: sideNode,
+      sideTitle: T.name,
+      // The address bar: the keyword, then a few letters, lists the open tabs to switch to.
+      omnibox: {
+        keyword: T.ext.keyword,
+        suggest: function (text) {
+          var nq = norm(String(text || '').trim());
+          return S.tabs
+            .filter(function (t) {
+              var sp = cur(t);
+              return !nq || norm([titleOf(sp), domainOf(sp), siteName(sp[0])].join(' ')).indexOf(nq) !== -1;
+            })
+            .slice(0, 6)
+            .map(function (t) {
+              var sp = cur(t);
+              return {
+                label: titleOf(sp),
+                detail: domainOf(sp) || siteName(sp[0]),
+                run: function () {
+                  switchTab(t.id, 'dv-tab-' + t.id);
+                }
+              };
+            });
+        }
+      }
     });
     win.classList.add('tt-win');
     var pageBox = win.querySelector('.dv-page');
@@ -4659,11 +4876,6 @@
         setThen({ stars: list }, 'dv-star');
       });
     }
-    var puzzle = win.querySelector('[data-k="dv-puzzle"]');
-    if (puzzle) {
-      puzzle.setAttribute('aria-haspopup', 'menu');
-      puzzle.setAttribute('aria-expanded', String(!!S.ext));
-    }
     var field = win.querySelector('[data-k="dv-url"]');
     if (field) {
       if (hereSp[0] === 'newtab') field.placeholder = T.newtab.search;
@@ -4679,7 +4891,7 @@
       glyph: 'browser',
       menus: menus,
       settings: function () {
-        openDash(2);
+        if (S.installed !== false) ext.openSettings();
       },
       window: win,
       dock: [
@@ -4708,15 +4920,11 @@
           commitRename();
           closed = true;
         }
-        if (S.popup && !t.closest('.tt-pop') && !t.closest('[data-k="ext"]') && !t.closest('.tt-toast')) {
-          S.popup = false;
-          S.more = null;
-          S.confirm = false;
-          S.saving = false;
-          closed = true;
-        }
-        if (S.ext && !t.closest('.tt-extmenu') && !t.closest('[data-k="dv-puzzle"]')) {
-          S.ext = false;
+        // Inside the window the kit closes the popup and the extensions menu; a click outside it (the menu bar, the
+        // dock) closes them too.
+        if ((S.xtPop || S.xtMenu) && !t.closest('.xt-browser')) {
+          S.xtPop = false;
+          S.xtMenu = false;
           closed = true;
         }
         if (closed) pending = true;
@@ -4753,34 +4961,29 @@
     /* ------------------------------------------------------------ the keyboard */
 
     function onKey(e) {
-      var t = e.target;
       if (e.defaultPrevented) return;
       var code = String(e.code || '');
       var c = /^Key[A-Z]$/.test(code) ? code.slice(3).toLowerCase() : '';
       // The extension's own shortcuts: Alt Shift and a letter.
       if (e.altKey && e.shiftKey && !e.metaKey && !e.ctrlKey && c) {
+        if (S.installed === false) return;
         var fn = {
           t: function () {
-            if (S.popup) closePopup('ext');
-            else {
-              openPopup(0);
-              focusK('pop-q');
-            }
+            if (S.xtPop) closePopup();
+            else openPopup(0);
           },
           s: function () {
-            openPopup(1, function () {
-              S.saving = true;
-              S.sbad = false;
-              S.sname = fill(T.sess.suggest, { d: ctx.num(TODAY[1]) + ' ' + T.months[TODAY[0]] });
-            });
-            focusK('sess-name');
+            saveAsk();
           },
           d: function () {
             if (!dupes().length) return;
-            openPopup(0, function () {
-              S.confirm = true;
-            });
-            focusK('confirm-no');
+            openPopup(
+              0,
+              function () {
+                S.confirm = true;
+              },
+              'confirm-no'
+            );
           },
           g: function () {
             groupBySite();
@@ -4827,20 +5030,6 @@
         }
         return;
       }
-      if (e.key !== 'Escape') return;
-      if (S.q && t.getAttribute && t.getAttribute('data-k') === 'pop-q') setThen({ q: '', pick: 0 }, 'pop-q');
-      else if (S.renaming) {
-        var gid = S.renaming;
-        setThen({ renaming: null }, 'gname-' + gid);
-      } else if (S.confirm) setThen({ confirm: false }, 'act-dups');
-      else if (S.more != null && t.closest && t.closest('.tt-pop')) {
-        var mid = S.more;
-        setThen({ more: null }, 'more-' + mid);
-      } else if (S.saving && t.closest && t.closest('.tt-pop')) setThen({ saving: false, sbad: false }, 'sess-save');
-      else if (S.ext) setThen({ ext: false }, 'dv-puzzle');
-      else if (S.popup) closePopup('ext');
-      else return;
-      e.preventDefault();
     }
   }
 
