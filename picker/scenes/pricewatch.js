@@ -595,9 +595,6 @@
         return t.p === i;
       })[0];
     }
-    function say(m, values) {
-      return fill(T.toasts[m], values || {});
-    }
     function toast(m, values, o) {
       o = o || {};
       ctx.set({ toast: { m: m, v: values || {}, view: !!o.view, keep: true } });
