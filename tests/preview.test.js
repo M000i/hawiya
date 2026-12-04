@@ -41,7 +41,16 @@ test('cssVariables gives, for each mode, exactly the declarations tokens.css mak
 // Every example in picker/scenes (devices.js holds the device frames, app-kit.js the app kit, web.js, blocks.js and
 // shop.js the website kit; a
 // file still being written registers nothing).
-const KITS = ['devices.js', 'app-kit.js', 'web.js', 'blocks.js', 'shop.js', 'webapp-kit.js', 'desktop-kit.js'];
+const KITS = [
+  'devices.js',
+  'app-kit.js',
+  'web.js',
+  'blocks.js',
+  'shop.js',
+  'webapp-kit.js',
+  'desktop-kit.js',
+  'ext-kit.js'
+];
 // A file may register more than one (account.js: the account screens on the web and in the iPhone): each example
 // is named with its file.
 const FILES = fs
@@ -82,9 +91,11 @@ test('every project type has five examples or more, each one a scene file', () =
   assert.deepEqual(of['mobile-app'].slice(-2), ['account-mobile', 'app-flows']);
   // The operations centre (add-ons batch 4): the sixth dashboard.
   assert.deepEqual(of.dashboard.slice(-1), ['operations']);
+  // The price tracker (add-ons batch 8, part A): the sixth browser extension, built with the extension kit.
+  assert.deepEqual(of['browser-extension'].slice(-1), ['pricewatch']);
   assert.deepEqual(
     lists.filter(([, scenes]) => scenes.length === 6).map(([t]) => t),
-    ['website', 'dashboard']
+    ['website', 'dashboard', 'browser-extension']
   );
   assert.equal(of['mobile-app'].length, 7);
   assert.equal(of['web-app'].length, 7);
@@ -1388,6 +1399,48 @@ test('the desktop app kit: words in both languages with the same shape, text-onl
   assert.deepEqual(JSON.parse(JSON.stringify(K.DEFAULT)), resolve.partsOf('desktop-shell', mac).parts);
   // The kit's state keys start with «dk» (the frames' with «dv», the web app kit's with «wa»).
   for (const m of src.matchAll(/\b(?:S|s)\.([a-zA-Z]+)\s*=/g)) assert.match(m[1], /^(dk|dv)/, m[1]);
+});
+
+/* ---------- the browser extension kit (add-ons batch 8, part A): ctx.ext ---------- */
+
+test('the extension kit: words in both languages with the same shape, text-only DOM, logical CSS, its defaults', () => {
+  const ctx = { self: {} };
+  const src = fs.readFileSync(path.join(__dirname, '..', 'picker/scenes/ext-kit.js'), 'utf8');
+  vm.runInNewContext(src, ctx);
+  const K = ctx.self.Hawiya.extKit;
+  const shape = (o) => JSON.stringify(o, (k, v) => (typeof v === 'string' ? 's' : typeof v === 'number' ? 'n' : v));
+  assert.equal(shape(K.text.en), shape(K.text.ar));
+  assert.match(JSON.stringify(K.text.ar), /[؀-ۿ]/);
+  assert.doesNotMatch(JSON.stringify(K.text.en), /[؀-ۿ]/);
+  assert.doesNotMatch(src, /innerHTML|insertAdjacentHTML|outerHTML|document\.write/);
+  assert.doesNotMatch(
+    K.css,
+    /(margin|padding|border|inset)-(left|right)|text-align:\s*(left|right)|(^|[\s;{])(left|right):|float:\s*(left|right)/
+  );
+  assert.doesNotMatch(K.css, /url\(|@import|@font-face|letter-spacing/);
+  // No browser maker's name, logo or picture: the browser is drawn neutral (chromium and safari are only the names of
+  // the two toolbar layouts).
+  assert.doesNotMatch(JSON.stringify(K.text), /chrom|safari|firefox|mozilla|google|apple|microsoft|\bedge\b/i);
+  assert.doesNotMatch(src, /<svg[^>]*logo|\.png|\.jpg|\.svg['"]/i);
+  // Only the identity's variables, the scene sizes and the kit's own (--xt-*).
+  const known = new Set(
+    generate
+      .cssVariables(ready('calm-corporate'), 'light')
+      .map((p) => p[0])
+      .concat(['--sc-small', '--sc-body', '--sc-h2', '--sc-h3', '--line-height'])
+  );
+  for (const m of K.css.matchAll(/var\((--[a-z0-9-]+)/g)) assert.ok(known.has(m[1]) || /^--xt-/.test(m[1]), m[1]);
+  // An identity made before the elements is drawn with the default templates' parts.
+  for (const [element, key] of [
+    ['ext-shell', 'DEFAULT_SHELL'],
+    ['ext-pages', 'DEFAULT_PAGES']
+  ]) {
+    const tpl = DATA.templates[element].find((t) => t.id === resolve.DEFAULTS[element]);
+    assert.deepEqual(JSON.parse(JSON.stringify(K[key])), resolve.partsOf(element, tpl).parts, element);
+  }
+  // The kit's state keys start with «xt» (the frames' with «dv»).
+  for (const m of src.matchAll(/\b(?:S|s)\.([a-zA-Z]+)\s*=(?!=)/g)) assert.match(m[1], /^(xt|dv)/, m[1]);
+  for (const m of src.matchAll(/ctx\.(?:set|keep)\(\{\s*([a-zA-Z]+):/g)) assert.match(m[1], /^xt/, m[1]);
 });
 
 test('the Windows frame: no Microsoft logo or picture, the start key a plain four-square glyph, keys at the end', () => {

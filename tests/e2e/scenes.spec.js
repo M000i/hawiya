@@ -9,7 +9,16 @@ const PAGE = pathToFileURL(path.join(__dirname, '../../picker/index.html')).href
 const ar = require('../../picker/i18n/ar.js');
 const en = require('../../picker/i18n/en.js');
 const fs = require('fs');
-const KITS = ['devices.js', 'app-kit.js', 'web.js', 'blocks.js', 'shop.js', 'webapp-kit.js', 'desktop-kit.js'];
+const KITS = [
+  'devices.js',
+  'app-kit.js',
+  'web.js',
+  'blocks.js',
+  'shop.js',
+  'webapp-kit.js',
+  'desktop-kit.js',
+  'ext-kit.js'
+];
 // Every example in picker/scenes (devices.js holds the frames, web.js, blocks.js and shop.js the website kit; a file still being written
 // registers nothing). A
 // file may register more than one (account.js: the account screens on the web and in the iPhone).

@@ -29,8 +29,8 @@
   // the first is shown when the type is chosen. The account screens (add-ons batch 3) come sixth: on the web for
   // websites and web apps, in the iPhone for mobile apps; the operations centre (add-ons batch 4) is the sixth
   // dashboard; the core app screens (add-ons batch 6) are the seventh mobile app; the team's workspace (add-ons batch 7)
-  // is the seventh web app. A type's own examples are named by
-  // what they are (Tasks, Wallet); a shared one keeps its general name (Landing page, Form).
+  // is the seventh web app; the price tracker (add-ons batch 8) is the sixth browser extension. A type's own examples
+  // are named by what they are (Tasks, Wallet); a shared one keeps its general name (Landing page, Form).
   var SCENES = {
     website: ['site', 'store', 'blog', 'landing', 'form', 'account'],
     landing: ['landing', 'promo', 'course', 'event', 'launch'],
@@ -39,7 +39,7 @@
     'html-page': ['landing', 'promo', 'course', 'event', 'launch'],
     'mobile-app': ['mobile', 'wallet', 'delivery', 'fitness', 'travel', 'account-mobile', 'app-flows'],
     'desktop-app': ['desktop', 'calendar', 'music', 'files', 'photos'],
-    'browser-extension': ['extension', 'passwords', 'translate', 'blocker', 'tabs']
+    'browser-extension': ['extension', 'passwords', 'translate', 'blocker', 'tabs', 'pricewatch']
   };
   // Shown while no type is chosen: one example of each kind, as before.
   var LEAD = ['site', 'landing', 'app', 'dashboard', 'form', 'mobile', 'desktop', 'extension'];
@@ -59,7 +59,8 @@
     { scene: 'account-mobile', key: 'preview.example.accountMobile' },
     { scene: 'operations', key: 'preview.example.operations' },
     { scene: 'app-flows', key: 'preview.example.appFlows' },
-    { scene: 'workspace', key: 'preview.example.workspace' }
+    { scene: 'workspace', key: 'preview.example.workspace' },
+    { scene: 'pricewatch', key: 'preview.example.pricewatch' }
   ];
   var OWN = [
     { scene: 'site', key: 'preview.example.site' },
@@ -73,7 +74,8 @@
     { scene: 'account-mobile', key: 'preview.example.accountMobile' },
     { scene: 'operations', key: 'preview.example.operations' },
     { scene: 'app-flows', key: 'preview.example.appFlows' },
-    { scene: 'workspace', key: 'preview.example.workspace' }
+    { scene: 'workspace', key: 'preview.example.workspace' },
+    { scene: 'pricewatch', key: 'preview.example.pricewatch' }
   ];
 
   var select = null;

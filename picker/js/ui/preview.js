@@ -134,6 +134,12 @@
  *                     windows, a tray window, a badge and notifications, drawn on a Mac, on Windows or neutral as the
  *                     identity's desktop app shell says; ctx.desk.parts is that shell (its own, or for an identity
  *                     made before the element the default template's). Its styles come with the device frames'.
+ *   ctx.ext           the browser extension kit (add-ons batch 8, part A, scenes/ext-kit.js): an extension's toolbar
+ *                     key and badge, popup, side panel, options page, in-page parts, right-click item, install,
+ *                     welcome, new tab, address-bar suggestions, news, site switch and goodbye page, drawn as the
+ *                     identity's extension look and pages say; ctx.ext.shell and ctx.ext.pages are those (their own,
+ *                     or for an identity made before the elements the ones their templates give). Its styles come
+ *                     with the device frames'.
  *   ctx.table(o)      a data table in the identity's data tables template (class contract .hw-table, .hw-th, .hw-td,
  *                     .hw-tr, .hw-table-bar, .hw-table-empty, .hw-pager; the recipe's CSS is in every scene): sorting,
  *                     filters and search, row selection with bulk actions, pages, an empty state, a loading skeleton,
@@ -783,6 +789,32 @@
     return shell;
   }
 
+  /* The identity's extension look and pages (add-ons batch 8, part A): its own (extensions.browserExt.shell / .pages),
+     or for an identity made before the elements the ones their templates (or the defaults) give.
+     → { shell: { ...parts, present }, pages: { ...parts, present } } */
+  function extOf(id) {
+    var own = (id.extensions && id.extensions.browserExt) || {};
+    function one(key, element, fallback) {
+      var out = own[key] ? JSON.parse(JSON.stringify(own[key])) : null;
+      if (!out && H.resolve && H.resolve.partsOf) {
+        var read = H.resolve.partsOf(
+          element,
+          siteTemplate(id, element),
+          (id.selections && id.selections[element] && id.selections[element].overrides) || {}
+        );
+        if (!read.problems.length) out = read.parts;
+      }
+      if (!out && H.extKit) out = JSON.parse(JSON.stringify(H.extKit[fallback]));
+      out = out || {};
+      out.present = !!own[key];
+      return out;
+    }
+    return {
+      shell: one('shell', 'ext-shell', 'DEFAULT_SHELL'),
+      pages: one('pages', 'ext-pages', 'DEFAULT_PAGES')
+    };
+  }
+
   /* Scene sizes picked from the type scale around the base size (the names vary with the number of steps). */
   function sizes(id) {
     var ts = id.tokens.typeScale;
@@ -844,7 +876,10 @@
     // so does a page that shows a device in itself (scene.kit: a phone in an app's landing page).
     var kit =
       (scene.device || scene.kit) && H.devices
-        ? H.devices.css + (H.appKit ? '\n' + H.appKit.css : '') + (H.deskKit ? '\n' + H.deskKit.css : '')
+        ? H.devices.css +
+          (H.appKit ? '\n' + H.appKit.css : '') +
+          (H.deskKit ? '\n' + H.deskKit.css : '') +
+          (H.extKit ? '\n' + H.extKit.css : '')
         : '';
     style.textContent = [
       BASE,
@@ -1097,6 +1132,8 @@
     };
     // The desktop app kit (scenes/desktop-kit.js): a computer app as the identity's desktop app shell says.
     ctx.desk = H.deskKit && H.devices ? H.deskKit.make(ctx, desktopOf(identity)) : null;
+    // The browser extension kit (scenes/ext-kit.js): an extension as the identity's extension look and pages say.
+    ctx.ext = H.extKit && H.devices ? H.extKit.make(ctx, extOf(identity)) : null;
     wrap.appendChild(scene.render(ctx));
 
     return [style, wrap];
@@ -1288,6 +1325,8 @@
     webAppOf: webAppOf,
     // The identity's desktop app shell (the desktop app panel's samples).
     desktopOf: desktopOf,
+    // The identity's extension look and pages (the extension panels' samples).
+    extOf: extOf,
     sceneNodes: sceneNodes,
     hasControls: function () {
       return !!(shadow && shadow.querySelector(FOCUSABLE));
