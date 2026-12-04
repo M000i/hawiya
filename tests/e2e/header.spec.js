@@ -218,7 +218,9 @@ test('a draft and saved identities from before the element reopen unchanged, and
     'app-flows',
     'web-shell',
     'data-table',
-    'desktop-shell'
+    'desktop-shell',
+    'ext-shell',
+    'ext-pages'
   ]);
   const md = await page.evaluate(() => window.Hawiya.generate.designMd(window.Hawiya.state.identity()));
   expect(md).not.toContain('hw-header');

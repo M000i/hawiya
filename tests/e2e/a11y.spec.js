@@ -37,6 +37,9 @@ const focused = (page) =>
     let ring = cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 2;
     // A color swatch is a hidden radio input: its ring is drawn on the swatch next to it.
     if (!ring && el.matches('.swatch input')) ring = getComputedStyle(el.nextElementSibling).outlineStyle !== 'none';
+    // A browser's address field (the extension panels' live browser): its ring is drawn around the address bar.
+    if (!ring && el.matches('.dv-omni > input'))
+      ring = getComputedStyle(el.parentNode).boxShadow.includes('0px 0px 0px 2px');
     const r = el.getBoundingClientRect();
     const key = [el.tagName, el.id, el.className, el.getAttribute('data-template'), el.getAttribute('data-identity')]
       .filter(Boolean)

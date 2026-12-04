@@ -1656,6 +1656,32 @@
     isolation: isolate;
   }
 
+  /* The extension look and pages (add-ons batch 8, part A, elements/extension.js): each card draws a small browser;
+     the live browser works, so its box is not a picture. */
+  #g-panel-ext-shell .g-cards,
+  #g-panel-ext-pages .g-cards {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  }
+
+  .xe-card {
+    display: block;
+    align-self: stretch;
+    max-inline-size: none;
+    overflow: hidden;
+    /* The small browsers' popups and menus keep their layers inside the card, so they never float over the sticky
+       preview when the panel scrolls under it. */
+    isolation: isolate;
+  }
+
+  .xe-sample {
+    display: block;
+    min-inline-size: 0;
+    max-inline-size: none;
+    overflow: hidden;
+    border: var(--pk-border-hairline) solid var(--pk-color-border);
+    isolation: isolate;
+  }
+
   /* The wide page inside scrolls sideways in its own box: the sample never widens the panel. */
   .st-sample {
     min-inline-size: 0;

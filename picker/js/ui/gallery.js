@@ -53,7 +53,9 @@
     { id: 'app-flows', key: 'element.appFlows' },
     { id: 'web-shell', key: 'element.webShell' },
     { id: 'data-table', key: 'element.dataTable' },
-    { id: 'desktop-shell', key: 'element.desktopShell' }
+    { id: 'desktop-shell', key: 'element.desktopShell' },
+    { id: 'ext-shell', key: 'element.extShell' },
+    { id: 'ext-pages', key: 'element.extPages' }
   ];
 
   var els = {};

@@ -38,7 +38,9 @@ const ELEMENTS = [
   'app-flows',
   'web-shell',
   'data-table',
-  'desktop-shell'
+  'desktop-shell',
+  'ext-shell',
+  'ext-pages'
 ];
 
 function watchErrors(page) {

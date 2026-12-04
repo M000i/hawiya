@@ -176,7 +176,9 @@ test('a draft and saved identities from before the element reopen unchanged, and
     'app-flows',
     'web-shell',
     'data-table',
-    'desktop-shell'
+    'desktop-shell',
+    'ext-shell',
+    'ext-pages'
   ]);
   // The panel shows the default it is built with, and says the colors are not in its files yet.
   await openColors(page);

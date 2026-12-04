@@ -158,7 +158,9 @@ test('a draft and saved identities from before the status element still open, wi
     'app-flows',
     'web-shell',
     'data-table',
-    'desktop-shell'
+    'desktop-shell',
+    'ext-shell',
+    'ext-pages'
   ]);
   // Filled automatically: the status entry carries the mark, and is not counted as chosen.
   await expect(page.locator('[data-element="status"] [data-auto-filled]')).toHaveCount(1);

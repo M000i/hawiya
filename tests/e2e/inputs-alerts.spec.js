@@ -291,7 +291,9 @@ test('a draft and saved identities from before the two elements still open, with
     'app-flows',
     'web-shell',
     'data-table',
-    'desktop-shell'
+    'desktop-shell',
+    'ext-shell',
+    'ext-pages'
   ]);
   await expect(page.locator('[data-element="inputs"] [data-auto-filled]')).toHaveCount(1);
   expect(await page.evaluate(() => window.Hawiya.state.chosen())).not.toContain('alerts');
