@@ -1584,6 +1584,119 @@
               }
             }
           },
+          "details": {
+            "description": "Explicit design detail presets selected by the user, across layouts and interface patterns.",
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": false,
+            "properties": {
+              "layout-grid": {
+                "enum": [
+                  "balanced",
+                  "editorial",
+                  "wide"
+                ]
+              },
+              "surface-layers": {
+                "enum": [
+                  "flat",
+                  "raised",
+                  "inset"
+                ]
+              },
+              "image-treatment": {
+                "enum": [
+                  "editorial",
+                  "catalog",
+                  "portrait"
+                ]
+              },
+              "interaction-states": {
+                "enum": [
+                  "outline",
+                  "fill",
+                  "underline"
+                ]
+              },
+              "borders-dividers": {
+                "enum": [
+                  "fine",
+                  "strong",
+                  "dashed"
+                ]
+              },
+              "empty-states": {
+                "enum": [
+                  "illustrated",
+                  "compact",
+                  "inline"
+                ]
+              },
+              "dialogs-panels": {
+                "enum": [
+                  "center",
+                  "side",
+                  "bottom"
+                ]
+              },
+              "loading-progress": {
+                "enum": [
+                  "skeleton",
+                  "inline",
+                  "progress"
+                ]
+              },
+              "form-validation": {
+                "enum": [
+                  "summary",
+                  "inline",
+                  "progressive"
+                ]
+              },
+              "section-backgrounds": {
+                "enum": [
+                  "plain",
+                  "gradient",
+                  "geometric"
+                ]
+              },
+              "search-filters": {
+                "enum": [
+                  "inline",
+                  "facets",
+                  "disclosure"
+                ]
+              },
+              "illustrations": {
+                "enum": [
+                  "outline",
+                  "filled",
+                  "geometric"
+                ]
+              },
+              "workflow-steps": {
+                "enum": [
+                  "horizontal",
+                  "vertical",
+                  "compact"
+                ]
+              },
+              "recovery-states": {
+                "enum": [
+                  "inline",
+                  "panel",
+                  "page"
+                ]
+              },
+              "brand-logo": {
+                "enum": [
+                  "wordmark",
+                  "adaptive",
+                  "symbol"
+                ]
+              }
+            }
+          },
           "rtl": {
             "type": "object",
             "additionalProperties": false,

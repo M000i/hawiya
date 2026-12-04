@@ -23,6 +23,7 @@ const UI = [
   'picker/js/ui/identities.js',
   'picker/js/ui/library.js',
   'picker/js/ui/gallery.js',
+  'picker/js/ui/design-details.js',
   'picker/js/ui/elements/numeric.js',
   'picker/js/ui/elements/colors.js',
   'picker/js/ui/elements/fonts.js',
@@ -98,6 +99,8 @@ test('every key the page uses exists, and every key is used', () => {
     // i18n.say(element, 'key') and i18n.say(element, condition ? 'key' : null) fill a message that stays in the page.
     for (const m of src.matchAll(/\bsay\(([^;]*?)\);/g))
       for (const k of m[1].matchAll(/'([a-zA-Z]+(?:\.[a-zA-Z]+)+)'/g)) used.add(k[1]);
+    // Design details call their bilingual label helper with keys for the shared labels.
+    if (file.endsWith('design-details.js')) for (const m of src.matchAll(/'(details\.[a-zA-Z]+)'/g)) used.add(m[1]);
     // state.js shows panel messages through note('key', params).
     for (const m of src.matchAll(/\bnote\('([a-zA-Z.]+)'/g)) used.add(m[1]);
     // export.js keeps messages as ['name', params] parts, read as 'export.' + name.
@@ -131,7 +134,7 @@ test('no visible text is written in the page code', () => {
     // name (font family) or data (the export JSON) that is the same in both languages.
     // A style sheet (css, e.g. a library recipe drawn in a gallery sample) is not visible text.
     const allowed =
-      /^(t\(|H\.i18n\.plural\(|text\(|''$|parts \? text\(parts\) : ''$|key \? t\(key, params\) : ''$|families\(f\)\.join\(' \+ '\)$|item\.name \|\| t\(|item\.status === 'ok' \? formatTime\(item\.updatedAt\) : statusText\(item\.status\)$|ctx\.t\(|text$|css$|summary\(entry\)$|def\.unit === 'px' \? t\(|JSON\.stringify\(bundle\))/;
+      /^(t\(|H\.i18n\.plural\(|text\(|''$|parts \? text\(parts\) : ''$|key \? t\(key, params\) : ''$|families\(f\)\.join\(' \+ '\)$|item\.name \|\| t\(|item\.status === 'ok' \? formatTime\(item\.updatedAt\) : statusText\(item\.status\)$|ctx\.t\(|text$|H\.i18n\.t\(key\)$|css$|summary\(entry\)$|def\.unit === 'px' \? t\(|JSON\.stringify\(bundle\))/;
     // A small el(tag, class, text) helper writes library content; it must never get literal text.
     assert.doesNotMatch(src, /\bel\('[a-z0-9]+', [^,)]+, ['"][^'"]/, `${file} passes literal text to el()`);
     for (const m of src.matchAll(/textContent\s*=\s*([^;]+);/g)) {

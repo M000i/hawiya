@@ -1,0 +1,44 @@
+.hd-demo {
+  background: var(--color-background);
+  color: var(--color-on-surface);
+  font-family: var(--font-body);
+  line-height: var(--line-height);
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+
+.hd-demo *,
+.hd-demo *::before,
+.hd-demo *::after {
+  box-sizing: border-box;
+}
+
+.hd-demo :where(h2, h3, h4, p, figure, ul, ol) {
+  margin-block: 0;
+}
+
+.hd-demo :where(button, input, select, textarea) {
+  font: inherit;
+}
+
+.hd-demo button:not(:disabled) {
+  cursor: pointer;
+}
+
+.hd-demo :focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.hd-demo [hidden] {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hd-demo *,
+  .hd-demo *::before,
+  .hd-demo *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -248,6 +248,15 @@
     });
   }
 
+  function designDetails() {
+    if (typeof module === 'object' && module.exports) return require('./design-details.js');
+    return (typeof self !== 'undefined' ? self.Hawiya : window.Hawiya).designDetails;
+  }
+
+  function detailPairs(id) {
+    return id.extensions.details ? designDetails().variables(id.extensions.details) : [];
+  }
+
   function tokensJson(id) {
     var t = id.tokens;
     var color = { $type: 'color' };
@@ -349,6 +358,9 @@
       autoFilled: id.autoFilled,
       leaveToAI: id.leaveToAI
     };
+    if (id.extensions.details) {
+      ext.detailVariables = Object.fromEntries(detailPairs(id));
+    }
     var doc = {
       $description:
         'Design tokens of the Hawiya identity \u201c' + id.name + '\u201d (DTCG format 2025.10). ' + GENERATED +
@@ -624,7 +636,7 @@
     t.spacing.scale.forEach(function (px, i) {
       out.push(['--space-' + i, px + 'px']);
     });
-    return out.concat(motionPairs(id));
+    return out.concat(motionPairs(id), detailPairs(id));
   }
 
   function tokensCss(id) {
@@ -695,7 +707,7 @@
     theme.push({ comment: 'spacing unit: p-4 = 4 \u00d7 --spacing' });
     theme.push(['--spacing', t.spacing.unit + 'px']);
 
-    var light = [['color-scheme', 'light']].concat(shadowPairs(t, 'light', SHADOW_VAR), motionPairs(id));
+    var light = [['color-scheme', 'light']].concat(shadowPairs(t, 'light', SHADOW_VAR), motionPairs(id), detailPairs(id));
     var still = motionStillPairs(id);
     var dark = [['color-scheme', 'dark']].concat(colorPairs(t, 'dark'), chartPairs(id, 'dark'), shadowPairs(t, 'dark', SHADOW_VAR));
     var lines = [
@@ -1302,6 +1314,21 @@
     if (ext.browserExt) extensionSection(id).forEach(function (l) {
       b.push(l);
     });
+
+    if (ext.details) {
+      b.push('## Design details', '');
+      designDetails().selected(ext.details).forEach(function (entry) {
+        b.push('- **' + entry.detail.label.en + ' \u2014 ' + entry.option.label.en + '.** ' + entry.option.guidance.en);
+      });
+      var detailsCss = detailPairs(id);
+      if (detailsCss.length) {
+        b.push('', 'The selected values are available in `tokens.css` and `theme.css` as CSS custom properties:');
+        detailsCss.forEach(function (pair) {
+          b.push('- `' + pair[0] + '` \u2014 `' + pair[1] + '`');
+        });
+      }
+      b.push('');
+    }
 
     b.push('## ' + AR_SECTION, '');
     if (id.project.language === 'ar') b.push('- Pages: `<html lang="ar" dir="rtl">`.');
@@ -2327,6 +2354,14 @@
     if (layout) {
       lines.push('<section class="shared" data-section="layout"><h2>' + escapeHtml(layout.name[lang]) + '</h2>');
       lines.push('<p>' + escapeHtml(layout.description[lang]) + '</p></section>');
+    }
+    if (id.extensions.details) {
+      lines.push('<section class="shared" data-section="details"><h2>' + (lang === 'ar' ? '\u062a\u0641\u0627\u0635\u064a\u0644 \u0627\u0644\u062a\u0635\u0645\u064a\u0645' : 'Design details') + '</h2><dl>');
+      designDetails().selected(id.extensions.details).forEach(function (entry) {
+        var name = entry.detail.label[lang] + ' \u2014 ' + entry.option.label[lang];
+        lines.push('<dt><strong>' + escapeHtml(name) + '</strong></dt><dd>' + escapeHtml(entry.option.guidance[lang]) + '</dd>');
+      });
+      lines.push('</dl></section>');
     }
     lines.push('<section class="shared" data-section="ramps"><h2>' + label('ramps') + '</h2>');
     RAMPS.forEach(function (r) {

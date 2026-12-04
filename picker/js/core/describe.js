@@ -500,6 +500,11 @@
     return (g && g.Hawiya && g.Hawiya.locale) || null;
   }
 
+  function designDetails() {
+    if (typeof module === 'object' && module.exports) return require('./design-details.js');
+    return (typeof self !== 'undefined' ? self.Hawiya : window.Hawiya).designDetails;
+  }
+
   function text(identity, dict, templateName, options) {
     var typeChosen = !(options && options.typeChosen === false);
     if (!identity || typeof identity !== 'object') throw new Error('Hawiya.describe: no identity');
@@ -895,6 +900,22 @@
       });
       line(t(x[3], xw));
     });
+
+    if (ext.details) {
+      var detailLang = options && options.lang === 'en' ? 'en' : 'ar';
+      head(t('describe.details'));
+      designDetails()
+        .selected(ext.details)
+        .forEach(function (entry) {
+          line(
+            entry.detail.label[detailLang] +
+              ' — ' +
+              entry.option.label[detailLang] +
+              '. ' +
+              entry.option.guidance[detailLang]
+          );
+        });
+    }
 
     var auto = identity.autoFilled || [];
     var leave = identity.leaveToAI || [];

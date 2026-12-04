@@ -214,6 +214,43 @@
   var memory = {}; // scene name → what the user did in it, kept while the page is open
   var inside = false; // the keyboard is inside the example: its controls are in the Tab order
   var drawing = false; // a redraw is replacing the example (its focus moves on without leaving)
+  // The main scenes use matching visual choices. Behavioral variants have independent interactive examples
+  // in the detail picker so exploring a success, error or modal leaves the current scene's state alone.
+  var DETAIL_STYLES = {
+    'layout-grid': [
+      '.scene :is(.sc-main, .sc-page, .st-main, .bl-main) { inline-size: 100%; max-inline-size: var(--detail-layout-grid-content-max); margin-inline: auto; }',
+      '.scene :is(.hw-grid, .st-grid, .hw-hero-in, .bl-hero) { gap: var(--detail-layout-grid-gutter); }'
+    ],
+    'surface-layers': [
+      '.scene :is(.hw-card, .st-card, .hw-feature-card) { border-color: var(--detail-surface-layers-card-border); box-shadow: var(--detail-surface-layers-card-shadow); }'
+    ],
+    'image-treatment': [
+      '.scene :is(.bl-hero > .bl-art, .bl-card > .bl-art, .st-card-pic .st-art, .hw-product-pic) { aspect-ratio: var(--detail-image-treatment-aspect-ratio); }',
+      '.scene :is(.hw-hero-media, .st-card-pic, .bl-figure) img { object-fit: var(--detail-image-treatment-object-fit); object-position: var(--detail-image-treatment-object-position); }'
+    ],
+    'interaction-states': [
+      '.scene :is(button, a[href], input, select, textarea, [tabindex]):focus-visible { outline: var(--detail-interaction-states-focus-width) solid var(--color-focus-ring); outline-offset: var(--detail-interaction-states-focus-offset); }'
+    ],
+    'borders-dividers': [
+      '.scene :is(.hw-card, .st-card, .hw-feature-card) { border-width: var(--detail-borders-dividers-width); border-style: var(--detail-borders-dividers-style); }',
+      '.scene hr { border-width: 0; border-block-start: var(--detail-borders-dividers-divider-width) var(--detail-borders-dividers-divider-style) var(--color-border); }'
+    ],
+    'section-backgrounds': [
+      '.scene :is(.hw-cta, .st-news) { background-image: var(--detail-section-backgrounds-image); background-size: var(--detail-section-backgrounds-size); }'
+    ]
+  };
+
+  function detailCss(settings) {
+    return Object.keys(DETAIL_STYLES)
+      .filter(function (id) {
+        return settings && settings[id];
+      })
+      .flatMap(function (id) {
+        return DETAIL_STYLES[id];
+      })
+      .join('\n');
+  }
+
   var FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]';
   // What the drawing on screen asked to hear when the stage's window scrolls (ctx.onScroll), and where it was.
   var scrollFns = [];
@@ -898,7 +935,9 @@
       H.webApp ? H.webApp.css : '',
       recipeCss(tableTpl),
       scene.css
-    ].join('\n');
+    ]
+      .concat(identity.extensions.details ? [detailCss(identity.extensions.details)] : [])
+      .join('\n');
 
     var wrap = el('div', 'scene');
     wrap.setAttribute('dir', L === 'ar' ? 'rtl' : 'ltr');

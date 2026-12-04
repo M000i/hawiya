@@ -140,6 +140,7 @@
 
   /* Do the current choices equal this ready identity exactly (every template, no adjustment)? */
   function matches(identity, choices) {
+    if (choices.details) return false;
     return H.resolve.ELEMENTS.every(function (e) {
       var s = choices.selections[e];
       return s && s.template === identity.templates[e] && !s.overrides;
@@ -164,6 +165,7 @@
       });
       // The identity's motion comes with its look (its motion template); a level kept from an older draft goes.
       delete c.motion;
+      delete c.details;
       if (identity.layout) c.layout = { id: identity.id, name: identity.name, description: identity.description };
       else delete c.layout;
       // A name the user typed is theirs; a ready identity's name follows the identity picked.
