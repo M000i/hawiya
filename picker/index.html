@@ -11,8 +11,6 @@
   </head>
   <body>
     <!-- Every visible text comes from picker/i18n/ (data-i18n); this file holds none (task 2.3). -->
-    <!-- «المنصّة» (owner's choice, 2026-11-30): the stage with the live example stays in view; the choices
-         are panels under it, one at a time, picked from the dock that floats at the bottom (dock.js). -->
     <header class="top">
       <div class="brand">
         <h1 data-i18n="app.name"></h1>
@@ -38,533 +36,652 @@
       </div>
     </header>
 
-    <section class="preview-wrap" id="preview-wrap" aria-labelledby="preview-title">
-      <div class="preview-head">
-        <h2 id="preview-title" data-i18n="preview.title"></h2>
-        <div class="preview-scenes">
-          <div class="seg seg-scenes" role="radiogroup" data-i18n-attr="aria-label:preview.sceneLabel">
-            <button
-              type="button"
-              data-preview-scene="identity-layout"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.identityLayout"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="site"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.scene.site"
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="landing"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.scene.landing"
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="app"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.scene.app"
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="dashboard"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.scene.dashboard"
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="form"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.scene.form"
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="mobile"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.scene.mobile"
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="desktop"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.scene.desktop"
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="extension"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.scene.extension"
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="store"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.store"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="blog"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.blog"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="promo"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.promo"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="course"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.course"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="event"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.event"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="launch"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.launch"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="chat"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.chat"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="mail"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.mail"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="analytics"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.analytics"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="finance"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.finance"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="sales"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.sales"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="servers"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.servers"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="wallet"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.wallet"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="delivery"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.delivery"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="fitness"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.fitness"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="travel"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.travel"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="calendar"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.calendar"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="music"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.music"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="files"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.files"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="photos"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.photos"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="passwords"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.passwords"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="translate"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.translate"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="blocker"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.blocker"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="tabs"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.tabs"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="pricewatch"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.pricewatch"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="operations"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.operations"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="account"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.account"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="account-mobile"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.accountMobile"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="app-flows"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.appFlows"
-              hidden
-            ></button>
-            <button
-              type="button"
-              data-preview-scene="workspace"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.example.workspace"
-              hidden
-            ></button>
+    <main class="workspace">
+      <section class="preview-wrap" id="preview-wrap" aria-labelledby="preview-title">
+        <div class="preview-head">
+          <h2 id="preview-title" data-i18n="preview.title"></h2>
+          <div class="preview-scenes">
+            <div class="seg seg-scenes" role="radiogroup" data-i18n-attr="aria-label:preview.sceneLabel">
+              <button
+                type="button"
+                data-preview-scene="identity-layout"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.identityLayout"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="site"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.scene.site"
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="landing"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.scene.landing"
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="app"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.scene.app"
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="dashboard"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.scene.dashboard"
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="form"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.scene.form"
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="mobile"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.scene.mobile"
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="desktop"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.scene.desktop"
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="extension"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.scene.extension"
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="store"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.store"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="blog"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.blog"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="promo"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.promo"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="course"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.course"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="event"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.event"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="launch"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.launch"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="chat"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.chat"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="mail"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.mail"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="analytics"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.analytics"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="finance"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.finance"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="sales"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.sales"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="servers"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.servers"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="wallet"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.wallet"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="delivery"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.delivery"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="fitness"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.fitness"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="travel"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.travel"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="calendar"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.calendar"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="music"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.music"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="files"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.files"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="photos"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.photos"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="passwords"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.passwords"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="translate"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.translate"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="blocker"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.blocker"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="tabs"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.tabs"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="pricewatch"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.pricewatch"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="operations"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.operations"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="account"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.account"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="account-mobile"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.accountMobile"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="app-flows"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.appFlows"
+                hidden
+              ></button>
+              <button
+                type="button"
+                data-preview-scene="workspace"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.example.workspace"
+                hidden
+              ></button>
+            </div>
+            <span class="approx-badge" id="approx-badge" data-i18n="preview.approximate" hidden></span>
           </div>
-          <span class="approx-badge" id="approx-badge" data-i18n="preview.approximate" hidden></span>
-        </div>
-        <div class="preview-controls">
-          <div class="seg" role="radiogroup" data-i18n-attr="aria-label:preview.langLabel">
-            <button
-              type="button"
-              data-preview-lang="ar"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.ar"
-            ></button>
-            <button
-              type="button"
-              data-preview-lang="en"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.en"
-            ></button>
+          <div class="preview-controls">
+            <div class="seg" role="radiogroup" data-i18n-attr="aria-label:preview.langLabel">
+              <button
+                type="button"
+                data-preview-lang="ar"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.ar"
+              ></button>
+              <button
+                type="button"
+                data-preview-lang="en"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.en"
+              ></button>
+            </div>
+            <div class="seg" role="radiogroup" data-i18n-attr="aria-label:preview.modeLabel">
+              <button
+                type="button"
+                data-preview-mode="light"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.light"
+              ></button>
+              <button
+                type="button"
+                data-preview-mode="dark"
+                role="radio"
+                aria-checked="false"
+                data-i18n="preview.dark"
+              ></button>
+            </div>
           </div>
-          <div class="seg" role="radiogroup" data-i18n-attr="aria-label:preview.modeLabel">
-            <button
-              type="button"
-              data-preview-mode="light"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.light"
-            ></button>
-            <button
-              type="button"
-              data-preview-mode="dark"
-              role="radio"
-              aria-checked="false"
-              data-i18n="preview.dark"
-            ></button>
+        </div>
+        <div class="stage">
+          <div class="stage-glow" id="stage-glow" aria-hidden="true"></div>
+          <!-- The window scrolls on its own when the example is taller than it (app.js gives it a tab stop then). -->
+          <div class="stage-window" id="stage-window" role="group" aria-labelledby="preview-title">
+            <div id="preview" class="preview"></div>
           </div>
         </div>
-      </div>
-      <div class="stage">
-        <div class="stage-glow" id="stage-glow" aria-hidden="true"></div>
-        <!-- The window scrolls on its own when the example is taller than it (app.js gives it a tab stop then). -->
-        <div class="stage-window" id="stage-window" role="group" aria-labelledby="preview-title">
-          <div id="preview" class="preview"></div>
-        </div>
-      </div>
-      <p class="stage-caption">
-        <strong id="stage-name" dir="auto"></strong
-        ><button
-          type="button"
-          class="stage-full-key"
-          id="stage-full"
-          aria-pressed="false"
-          data-i18n="preview.full"
-        ></button
-        ><span id="mobile-notice" data-i18n="notice.mobile" hidden></span
-        ><span class="stage-hint" data-i18n="preview.tryHint"></span>
-      </p>
-      <div class="rules" id="rules" aria-live="polite" hidden></div>
-    </section>
+        <p class="stage-caption">
+          <strong id="stage-name" dir="auto"></strong
+          ><button
+            type="button"
+            class="stage-full-key"
+            id="stage-full"
+            aria-pressed="false"
+            data-i18n="preview.full"
+          ></button
+          ><span id="mobile-notice" data-i18n="notice.mobile" hidden></span
+          ><span class="stage-hint" data-i18n="preview.tryHint"></span>
+        </p>
+        <div class="rules" id="rules" aria-live="polite" hidden></div>
+      </section>
 
-    <main class="layout">
-      <p class="notice notice-warn" id="fonts-offline" role="status"></p>
-      <p class="notice notice-warn" id="storage-warning" role="alert"></p>
-      <p class="notice notice-warn" id="port-fallback" role="status"></p>
-      <form class="controls" id="controls" autocomplete="off">
-        <div
-          class="tray-panel"
-          id="panel-identities"
-          role="tabpanel"
-          aria-labelledby="tab-identities"
-          data-panel="identities"
-          hidden
-        >
-          <section class="group identities" aria-labelledby="identity-title">
-            <div class="identity-heading">
-              <h2 id="identity-title" data-i18n="identity.title"></h2>
-              <div
-                class="seg identity-filter"
-                id="identity-filter"
-                role="radiogroup"
-                data-i18n-attr="aria-label:identity.filter"
-              >
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked="true"
-                  aria-controls="identity-list"
-                  data-identity-filter="all"
-                  data-i18n="identity.filterAll"
-                ></button>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked="false"
-                  aria-controls="identity-list"
-                  data-identity-filter="new"
-                  data-i18n="identity.filterNew"
-                ></button>
-              </div>
+      <div class="workspace-tools">
+        <nav class="dock" data-i18n-attr="aria-label:dock.label">
+          <div class="dock-tabs" id="dock" role="tablist" data-i18n-attr="aria-label:dock.label">
+            <button
+              type="button"
+              role="tab"
+              class="dock-tab"
+              id="tab-identities"
+              aria-controls="panel-identities"
+              aria-selected="false"
+              tabindex="-1"
+              data-tab="identities"
+            >
+              <span data-i18n="dock.identities"></span><small class="dock-value" data-dock-value="identities"></small>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="dock-tab"
+              id="tab-color"
+              aria-controls="panel-color"
+              aria-selected="false"
+              tabindex="-1"
+              data-tab="color"
+            >
+              <span data-i18n="dock.color"></span><small class="dock-value" data-dock-value="color" dir="ltr"></small>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="dock-tab"
+              id="tab-font"
+              aria-controls="panel-font"
+              aria-selected="false"
+              tabindex="-1"
+              data-tab="font"
+            >
+              <span data-i18n="dock.font"></span><small class="dock-value" data-dock-value="font" dir="ltr"></small>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="dock-tab"
+              id="tab-radius"
+              aria-controls="panel-radius"
+              aria-selected="false"
+              tabindex="-1"
+              data-tab="radius"
+            >
+              <span data-i18n="dock.radius"></span><small class="dock-value" data-dock-value="radius" dir="ltr"></small>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="dock-tab"
+              id="tab-advanced"
+              aria-controls="panel-advanced"
+              aria-selected="false"
+              tabindex="-1"
+              data-tab="advanced"
+            >
+              <span data-i18n="dock.advanced"></span><small class="dock-value" data-dock-value="advanced"></small>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="dock-tab"
+              id="tab-guided"
+              aria-controls="panel-guided"
+              aria-selected="false"
+              tabindex="-1"
+              data-tab="guided"
+            >
+              <span data-i18n="dock.guided"></span><small class="dock-value" data-dock-value="guided"></small>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="dock-tab"
+              id="tab-saved"
+              aria-controls="panel-saved"
+              aria-selected="false"
+              tabindex="-1"
+              data-tab="saved"
+            >
+              <span data-i18n="dock.saved"></span><small class="dock-value" data-dock-value="saved"></small>
+            </button>
+          </div>
+        </nav>
+
+        <div class="layout">
+          <p class="notice notice-warn" id="fonts-offline" role="status"></p>
+          <p class="notice notice-warn" id="storage-warning" role="alert"></p>
+          <p class="notice notice-warn" id="port-fallback" role="status"></p>
+          <form class="controls" id="controls" autocomplete="off">
+            <div
+              class="tray-panel"
+              id="panel-identities"
+              role="tabpanel"
+              aria-labelledby="tab-identities"
+              data-panel="identities"
+              hidden
+            >
+              <section class="group identities" aria-labelledby="identity-title">
+                <div class="identity-heading">
+                  <h2 id="identity-title" data-i18n="identity.title"></h2>
+                  <div
+                    class="seg identity-filter"
+                    id="identity-filter"
+                    role="radiogroup"
+                    data-i18n-attr="aria-label:identity.filter"
+                  >
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked="true"
+                      aria-controls="identity-list"
+                      data-identity-filter="all"
+                      data-i18n="identity.filterAll"
+                    ></button>
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked="false"
+                      aria-controls="identity-list"
+                      data-identity-filter="new"
+                      data-i18n="identity.filterNew"
+                    ></button>
+                  </div>
+                </div>
+                <p class="note identity-lead" data-i18n="identity.lead"></p>
+                <p class="note identity-ranked" id="identity-ranked" data-i18n="identity.ranked" hidden></p>
+                <div class="identity-list" id="identity-list" aria-labelledby="identity-title"></div>
+                <p class="note" id="identity-empty" data-i18n="identity.empty" hidden></p>
+              </section>
             </div>
-            <p class="note identity-lead" data-i18n="identity.lead"></p>
-            <p class="note identity-ranked" id="identity-ranked" data-i18n="identity.ranked" hidden></p>
-            <div class="identity-list" id="identity-list" aria-labelledby="identity-title"></div>
-            <p class="note" id="identity-empty" data-i18n="identity.empty" hidden></p>
-          </section>
-        </div>
 
-        <div class="tray-panel" id="panel-color" role="tabpanel" aria-labelledby="tab-color" data-panel="color" hidden>
-          <fieldset class="group">
-            <legend data-i18n="color.legend"></legend>
-            <div class="swatches" id="swatches"></div>
-            <label class="custom-color">
-              <span data-i18n="color.custom"></span>
-              <input type="color" id="color-input" name="color-custom" />
-            </label>
-          </fieldset>
-        </div>
-
-        <div class="tray-panel" id="panel-font" role="tabpanel" aria-labelledby="tab-font" data-panel="font" hidden>
-          <fieldset class="group">
-            <legend data-i18n="font.legend"></legend>
-            <div class="fonts" id="fonts"></div>
-          </fieldset>
-        </div>
-
-        <div
-          class="tray-panel"
-          id="panel-radius"
-          role="tabpanel"
-          aria-labelledby="tab-radius"
-          data-panel="radius"
-          hidden
-        >
-          <fieldset class="group">
-            <legend data-i18n="radius.legend"></legend>
-            <div class="radius-row">
-              <input
-                type="range"
-                id="radius-input"
-                name="radius"
-                min="0"
-                max="24"
-                step="2"
-                data-i18n-attr="aria-label:radius.legend"
-              />
-              <output id="radius-value" for="radius-input" dir="ltr"></output>
+            <div
+              class="tray-panel"
+              id="panel-color"
+              role="tabpanel"
+              aria-labelledby="tab-color"
+              data-panel="color"
+              hidden
+            >
+              <fieldset class="group">
+                <legend data-i18n="color.legend"></legend>
+                <div class="swatches" id="swatches"></div>
+                <label class="custom-color">
+                  <span data-i18n="color.custom"></span>
+                  <input type="color" id="color-input" name="color-custom" />
+                </label>
+              </fieldset>
             </div>
-          </fieldset>
-        </div>
 
-        <div
-          class="tray-panel"
-          id="panel-advanced"
-          role="tabpanel"
-          aria-labelledby="tab-advanced"
-          data-panel="advanced"
-          hidden
-        >
-          <section class="group autofill" id="autofill" aria-labelledby="autofill-title" hidden>
-            <h2 id="autofill-title" data-i18n="autofill.title"></h2>
-            <p class="note" id="autofill-lead"></p>
-            <button type="button" id="autofill-btn" class="export-btn" data-i18n="autofill.button"></button>
-            <p class="note" id="autofill-note" role="status" aria-live="polite"></p>
-          </section>
-
-          <section class="group advanced" aria-labelledby="advanced-title">
-            <h2 id="advanced-title" data-i18n="advanced.title"></h2>
-            <p class="note identity-lead" data-i18n="advanced.lead"></p>
-            <ul class="element-list" id="element-list"></ul>
-          </section>
-        </div>
-
-        <div
-          class="tray-panel"
-          id="panel-guided"
-          role="tabpanel"
-          aria-labelledby="tab-guided"
-          data-panel="guided"
-          hidden
-        >
-          <section class="group guided" id="guided" aria-labelledby="guided-title">
-            <h2 id="guided-title" data-i18n="guided.title"></h2>
-            <p class="note identity-lead" data-i18n="guided.lead"></p>
-            <button type="button" id="guided-start" class="secondary-btn" data-i18n="guided.start"></button>
-            <div id="guided-body" class="guided-body" hidden>
-              <p id="guided-progress" class="note gd-progress"></p>
-              <div id="guided-question">
-                <h3 id="guided-heading" class="gd-heading" tabindex="-1"></h3>
-                <p id="guided-hint" class="note"></p>
-                <div id="guided-options" class="gd-all"></div>
-              </div>
-              <p id="guided-done" class="gd-done" tabindex="-1" hidden></p>
-              <div class="gd-nav">
-                <button type="button" id="guided-back" class="secondary-btn" data-i18n="guided.back"></button>
-                <button type="button" id="guided-next" class="secondary-btn gd-next"></button>
-                <button type="button" id="guided-advanced" class="secondary-btn" data-i18n="guided.toAdvanced"></button>
-              </div>
+            <div class="tray-panel" id="panel-font" role="tabpanel" aria-labelledby="tab-font" data-panel="font" hidden>
+              <fieldset class="group">
+                <legend data-i18n="font.legend"></legend>
+                <div class="fonts" id="fonts"></div>
+              </fieldset>
             </div>
-            <p id="guided-note" class="note gd-note" role="status" aria-live="polite"></p>
-          </section>
-        </div>
 
-        <div class="tray-panel" id="panel-saved" role="tabpanel" aria-labelledby="tab-saved" data-panel="saved" hidden>
-          <section class="group saved" aria-labelledby="saved-title">
-            <h2 id="saved-title" data-i18n="saved.title"></h2>
-            <label class="field" for="identity-name">
-              <span data-i18n="saved.nameLabel"></span>
-              <input type="text" id="identity-name" name="identity-name" maxlength="80" dir="auto" autocomplete="off" />
-            </label>
-            <p class="field-error" id="identity-name-error" data-i18n="saved.nameInvalid" hidden></p>
-            <div class="saved-actions">
-              <button type="button" id="save-btn" class="secondary-btn" data-i18n="saved.save"></button>
-              <button type="button" id="save-new-btn" class="secondary-btn" data-i18n="saved.saveNew"></button>
+            <div
+              class="tray-panel"
+              id="panel-radius"
+              role="tabpanel"
+              aria-labelledby="tab-radius"
+              data-panel="radius"
+              hidden
+            >
+              <fieldset class="group">
+                <legend data-i18n="radius.legend"></legend>
+                <div class="radius-row">
+                  <input
+                    type="range"
+                    id="radius-input"
+                    name="radius"
+                    min="0"
+                    max="24"
+                    step="2"
+                    data-i18n-attr="aria-label:radius.legend"
+                  />
+                  <output id="radius-value" for="radius-input" dir="ltr"></output>
+                </div>
+              </fieldset>
             </div>
-            <p class="note" id="saved-note" role="status" aria-live="polite"></p>
-            <p class="note" id="saved-empty" data-i18n="saved.empty"></p>
-            <ul class="saved-list" id="saved-list"></ul>
-          </section>
+
+            <div
+              class="tray-panel"
+              id="panel-advanced"
+              role="tabpanel"
+              aria-labelledby="tab-advanced"
+              data-panel="advanced"
+              hidden
+            >
+              <section class="group autofill" id="autofill" aria-labelledby="autofill-title" hidden>
+                <h2 id="autofill-title" data-i18n="autofill.title"></h2>
+                <p class="note" id="autofill-lead"></p>
+                <button type="button" id="autofill-btn" class="export-btn" data-i18n="autofill.button"></button>
+                <p class="note" id="autofill-note" role="status" aria-live="polite"></p>
+              </section>
+
+              <section class="group advanced" aria-labelledby="advanced-title">
+                <h2 id="advanced-title" data-i18n="advanced.title"></h2>
+                <p class="note identity-lead" data-i18n="advanced.lead"></p>
+                <ul class="element-list" id="element-list"></ul>
+              </section>
+            </div>
+
+            <div
+              class="tray-panel"
+              id="panel-guided"
+              role="tabpanel"
+              aria-labelledby="tab-guided"
+              data-panel="guided"
+              hidden
+            >
+              <section class="group guided" id="guided" aria-labelledby="guided-title">
+                <h2 id="guided-title" data-i18n="guided.title"></h2>
+                <p class="note identity-lead" data-i18n="guided.lead"></p>
+                <button type="button" id="guided-start" class="secondary-btn" data-i18n="guided.start"></button>
+                <div id="guided-body" class="guided-body" hidden>
+                  <p id="guided-progress" class="note gd-progress"></p>
+                  <div id="guided-question">
+                    <h3 id="guided-heading" class="gd-heading" tabindex="-1"></h3>
+                    <p id="guided-hint" class="note"></p>
+                    <div id="guided-options" class="gd-all"></div>
+                  </div>
+                  <p id="guided-done" class="gd-done" tabindex="-1" hidden></p>
+                  <div class="gd-nav">
+                    <button type="button" id="guided-back" class="secondary-btn" data-i18n="guided.back"></button>
+                    <button type="button" id="guided-next" class="secondary-btn gd-next"></button>
+                    <button
+                      type="button"
+                      id="guided-advanced"
+                      class="secondary-btn"
+                      data-i18n="guided.toAdvanced"
+                    ></button>
+                  </div>
+                </div>
+                <p id="guided-note" class="note gd-note" role="status" aria-live="polite"></p>
+              </section>
+            </div>
+
+            <div
+              class="tray-panel"
+              id="panel-saved"
+              role="tabpanel"
+              aria-labelledby="tab-saved"
+              data-panel="saved"
+              hidden
+            >
+              <section class="group saved" aria-labelledby="saved-title">
+                <h2 id="saved-title" data-i18n="saved.title"></h2>
+                <label class="field" for="identity-name">
+                  <span data-i18n="saved.nameLabel"></span>
+                  <input
+                    type="text"
+                    id="identity-name"
+                    name="identity-name"
+                    maxlength="80"
+                    dir="auto"
+                    autocomplete="off"
+                  />
+                </label>
+                <p class="field-error" id="identity-name-error" data-i18n="saved.nameInvalid" hidden></p>
+                <div class="saved-actions">
+                  <button type="button" id="save-btn" class="secondary-btn" data-i18n="saved.save"></button>
+                  <button type="button" id="save-new-btn" class="secondary-btn" data-i18n="saved.saveNew"></button>
+                </div>
+                <p class="note" id="saved-note" role="status" aria-live="polite"></p>
+                <p class="note" id="saved-empty" data-i18n="saved.empty"></p>
+                <ul class="saved-list" id="saved-list"></ul>
+              </section>
+            </div>
+          </form>
         </div>
 
         <!-- «Describe your choices» and the export: a sheet over the page, opened from the bar (dock.js). -->
@@ -606,97 +723,8 @@
             </div>
           </section>
         </div>
-      </form>
-    </main>
-
-    <nav class="dock" data-i18n-attr="aria-label:dock.label">
-      <div class="dock-tabs" id="dock" role="tablist" data-i18n-attr="aria-label:dock.label">
-        <button
-          type="button"
-          role="tab"
-          class="dock-tab"
-          id="tab-identities"
-          aria-controls="panel-identities"
-          aria-selected="false"
-          tabindex="-1"
-          data-tab="identities"
-        >
-          <span data-i18n="dock.identities"></span><small class="dock-value" data-dock-value="identities"></small>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          class="dock-tab"
-          id="tab-color"
-          aria-controls="panel-color"
-          aria-selected="false"
-          tabindex="-1"
-          data-tab="color"
-        >
-          <span data-i18n="dock.color"></span><small class="dock-value" data-dock-value="color" dir="ltr"></small>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          class="dock-tab"
-          id="tab-font"
-          aria-controls="panel-font"
-          aria-selected="false"
-          tabindex="-1"
-          data-tab="font"
-        >
-          <span data-i18n="dock.font"></span><small class="dock-value" data-dock-value="font" dir="ltr"></small>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          class="dock-tab"
-          id="tab-radius"
-          aria-controls="panel-radius"
-          aria-selected="false"
-          tabindex="-1"
-          data-tab="radius"
-        >
-          <span data-i18n="dock.radius"></span><small class="dock-value" data-dock-value="radius" dir="ltr"></small>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          class="dock-tab"
-          id="tab-advanced"
-          aria-controls="panel-advanced"
-          aria-selected="false"
-          tabindex="-1"
-          data-tab="advanced"
-        >
-          <span data-i18n="dock.advanced"></span><small class="dock-value" data-dock-value="advanced"></small>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          class="dock-tab"
-          id="tab-guided"
-          aria-controls="panel-guided"
-          aria-selected="false"
-          tabindex="-1"
-          data-tab="guided"
-        >
-          <span data-i18n="dock.guided"></span><small class="dock-value" data-dock-value="guided"></small>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          class="dock-tab"
-          id="tab-saved"
-          aria-controls="panel-saved"
-          aria-selected="false"
-          tabindex="-1"
-          data-tab="saved"
-        >
-          <span data-i18n="dock.saved"></span><small class="dock-value" data-dock-value="saved"></small>
-        </button>
       </div>
-    </nav>
+    </main>
 
     <!-- In a landmark of its own, so every part of the page is inside one (axe-core: region). -->
     <footer class="foot">

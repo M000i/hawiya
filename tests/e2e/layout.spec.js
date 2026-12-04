@@ -1,7 +1,5 @@
-// The Stage design (owner's choice, 2026-11-30; it replaces the two-column layout of tasks 10.1 and 10.2, R-111):
-// the live example sits in a stage that stays at the top of the screen on every device, the open panel of choices
-// scrolls under it, and the dock floats at the bottom. What is measured here: the stage stays in view, nothing that
-// takes the focus hides under the stage or the dock, the window scrolls by itself, and phones keep the first cards.
+// The desktop workspace puts the live example beside a scrollable catalog. Smaller screens keep the stacked
+// stage and bottom dock. Check independent scrolling, keyboard visibility and the first mobile cards.
 'use strict';
 const { test, expect } = require('./stage-test.js');
 const path = require('path');
@@ -9,11 +7,12 @@ const { pathToFileURL } = require('url');
 
 const PAGE = pathToFileURL(path.join(__dirname, '../../picker/index.html')).href;
 const ELEMENTS = require('../../picker/js/core/resolve.js').ELEMENTS;
-const SCREENS = [
-  { width: 1440, height: 900 },
+const DESKTOP = { width: 1440, height: 900 };
+const STACKED = [
   { width: 1100, height: 600 },
   { width: 375, height: 800 }
 ];
+const TOOLS_PANE = '.workspace-tools .layout';
 
 function watchErrors(page) {
   const errors = [];
@@ -62,7 +61,7 @@ const frame = (page) =>
     };
   });
 
-for (const viewport of SCREENS) {
+for (const viewport of STACKED) {
   test(`${viewport.width}x${viewport.height}: the stage stays in view while a long panel scrolls, in both languages`, async ({
     page
   }) => {
@@ -101,38 +100,121 @@ for (const viewport of SCREENS) {
   });
 }
 
-test('every control that takes the focus is in the clear: not under the stage, not under the dock', async ({
+test('on desktop, the catalog scrolls beside the stage in both languages', async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  const errors = watchErrors(page);
+  await start(page);
+  await openGalleries(page);
+  const pane = page.locator(TOOLS_PANE);
+  const stage = page.locator('#stage-window');
+  for (const lang of ['ar', 'en']) {
+    if (lang === 'en') await page.locator('#lang-toggle').click();
+    await pane.evaluate((el) => {
+      el.scrollTop = 0;
+    });
+    const [desktop, toolBox] = await Promise.all([frame(page), pane.boundingBox()]);
+    expect(desktop.stage.right, lang).toBeLessThanOrEqual(toolBox.x + 1);
+    expect(desktop.dock.bottom, lang).toBeLessThanOrEqual(toolBox.y + 1);
+    expect(desktop.window.bottom - desktop.window.top, lang).toBeGreaterThan(DESKTOP.height * 0.75);
+    expect(desktop.window.top, lang).toBeGreaterThanOrEqual(0);
+    expect(desktop.window.bottom, lang).toBeLessThanOrEqual(DESKTOP.height);
+    await stage.evaluate((el) => {
+      el.scrollTop = 0;
+    });
+
+    for (const id of ['g-panel-fonts', 'g-panel-direction']) {
+      await page.locator('#' + id).evaluate((el) => el.scrollIntoView({ block: 'start' }));
+      const [after, toolScroll, target] = await Promise.all([
+        frame(page),
+        pane.evaluate((el) => el.scrollTop),
+        page.locator('#' + id).boundingBox()
+      ]);
+      expect(toolScroll, `${lang} ${id}`).toBeGreaterThan(0);
+      expect(target.y, `${lang} ${id}`).toBeGreaterThanOrEqual(toolBox.y - 1);
+      expect(target.y, `${lang} ${id}`).toBeLessThan(toolBox.y + toolBox.height);
+      expect(after.scrolled, lang).toBe(0);
+      expect(after.window, lang).toEqual(desktop.window);
+      expect(after.dock, lang).toEqual(desktop.dock);
+      expect(await stage.evaluate((el) => el.scrollTop)).toBe(0);
+    }
+    const toolScroll = await pane.evaluate((el) => el.scrollTop);
+    await stage.evaluate((el) => {
+      el.scrollTop = 100;
+    });
+    expect(await stage.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    expect(await pane.evaluate((el) => el.scrollTop)).toBe(toolScroll);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(
+      0
+    );
+  }
+  expect(errors).toEqual([]);
+});
+
+test('desktop sidebar choices keep the selected website preview', async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
+  await start(page);
+  await page.locator('#project-type').selectOption('website');
+  const blog = page.locator('[data-preview-scene="blog"]');
+  await blog.click();
+
+  for (const tab of ['color', 'font', 'identities']) {
+    await page.locator('#tab-' + tab).click();
+    await expect(page.locator('#panel-' + tab)).toBeVisible();
+    await expect(blog).toHaveAttribute('aria-checked', 'true');
+  }
+  const identity = page.locator('#identity-list [data-identity="station-route"]');
+  await identity.click();
+  await expect(identity).toHaveAttribute('aria-checked', 'true');
+  await expect(blog).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('#preview [data-scene="blog"]')).toBeVisible();
+});
+
+test('focused controls remain visible inside the catalog on desktop and below the stage on mobile', async ({
   page
 }) => {
-  for (const viewport of [SCREENS[0], SCREENS[2]]) {
+  for (const [viewport, desktop] of [
+    [DESKTOP, true],
+    [STACKED[1], false]
+  ]) {
     await page.setViewportSize(viewport);
     await start(page);
     await openGalleries(page);
-    await page.evaluate(() => {
+    await page.evaluate((selector) => {
       window.scrollTo(0, 0);
+      document.querySelector(selector).scrollTop = 0;
       if (document.activeElement) document.activeElement.blur();
-    });
+    }, TOOLS_PANE);
     const covered = [];
     let inPanel = 0;
     for (let i = 0; i < 90; i++) {
       await page.keyboard.press('Tab');
-      const hit = await page.evaluate(() => {
-        const el = document.activeElement;
-        if (!el || !el.closest('.tray-panel')) return null;
-        const r = el.getBoundingClientRect();
-        const stage = document.getElementById('preview-wrap').getBoundingClientRect();
-        const dock = document.getElementById('dock').getBoundingClientRect();
-        // The middle of what shows of it, between the stage and the dock.
-        const y = (Math.max(r.top, stage.bottom) + Math.min(r.bottom, dock.top)) / 2;
-        const at = document.elementFromPoint(r.left + r.width / 2, y);
-        const clear = r.bottom > stage.bottom && r.top < dock.top && !!at && (el.contains(at) || at.contains(el));
-        return {
-          clear,
-          what: el.tagName + '#' + el.id + '.' + el.className,
-          top: Math.round(r.top),
-          bottom: Math.round(r.bottom)
-        };
-      });
+      const hit = await page.evaluate(
+        ({ desktop, selector }) => {
+          const el = document.activeElement;
+          if (!el || !el.closest('.tray-panel')) return null;
+          const r = el.getBoundingClientRect();
+          const area = desktop
+            ? document.querySelector(selector).getBoundingClientRect()
+            : {
+                top: document.getElementById('preview-wrap').getBoundingClientRect().bottom,
+                bottom: document.getElementById('dock').getBoundingClientRect().top,
+                left: 0,
+                right: window.innerWidth
+              };
+          const top = Math.max(r.top, area.top);
+          const bottom = Math.min(r.bottom, area.bottom);
+          const left = Math.max(r.left, area.left);
+          const right = Math.min(r.right, area.right);
+          const at = top < bottom && left < right && document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
+          return {
+            clear: !!at && (el.contains(at) || at.contains(el)),
+            what: el.tagName + '#' + el.id + '.' + el.className,
+            top: Math.round(r.top),
+            bottom: Math.round(r.bottom)
+          };
+        },
+        { desktop, selector: TOOLS_PANE }
+      );
       if (!hit) continue;
       inPanel++;
       if (!hit.clear) covered.push(hit);
@@ -154,7 +236,7 @@ test('the window scrolls by itself when the example is taller: a tab stop then, 
       stop: b.getAttribute('tabindex'),
       at: Math.round(b.scrollTop)
     }));
-  // The landing page example is taller than a 600 px screen's window.
+  // The complete landing page example is taller than the preview window.
   await page.locator('[data-preview-scene="landing"]').click();
   await expect.poll(async () => (await state()).stop).toBe('0');
   expect((await state()).inner).toBeGreaterThan(50);
@@ -179,24 +261,31 @@ test('the window scrolls by itself when the example is taller: a tab stop then, 
   await expect(box).not.toHaveAttribute('tabindex');
 });
 
-test('the rule messages stay with the stage while the page scrolls', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+test('the rule messages stay with the stage while the desktop catalog scrolls', async ({ page }) => {
+  await page.setViewportSize(DESKTOP);
   await start(page);
   await openGalleries(page);
   await page.locator('[data-contrast-level="AAA"]').click(); // a blocking message with its suggestion
   await expect(page.locator('#rules [data-rules-block]')).toBeVisible();
+  const pane = page.locator(TOOLS_PANE);
+  await pane.evaluate((el) => {
+    el.scrollTop = 0;
+  });
+  await page.locator('#g-panel-direction').evaluate((el) => el.scrollIntoView({ block: 'start' }));
   const m = await page.evaluate(() => {
-    document.getElementById('g-panel-direction').scrollIntoView({ block: 'start' });
-    const rules = document.getElementById('rules').getBoundingClientRect();
-    const stage = document.getElementById('preview-wrap').getBoundingClientRect();
+    const rules = document.getElementById('rules');
+    const stage = document.getElementById('preview-wrap');
+    const r = rules.getBoundingClientRect();
+    const s = stage.getBoundingClientRect();
     return {
       scrolled: window.scrollY,
-      inStage: document.getElementById('preview-wrap').contains(document.getElementById('rules')),
-      shows: rules.top >= 0 && rules.bottom <= stage.bottom + 1 && rules.height > 20,
-      stageFits: stage.bottom < window.innerHeight
+      inStage: stage.contains(rules),
+      shows: r.top >= s.top - 1 && r.bottom <= s.bottom + 1 && r.height > 20,
+      stageFits: s.top >= 0 && s.bottom <= window.innerHeight + 1
     };
   });
-  expect(m.scrolled).toBeGreaterThan(900);
+  expect(await pane.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  expect(m.scrolled).toBe(0);
   expect([m.inStage, m.shows, m.stageFits]).toEqual([true, true, true]);
 });
 
@@ -205,7 +294,8 @@ test('phones: the first card shows on the first screen above the dock, and every
 }) => {
   for (const viewport of [
     { width: 375, height: 800 },
-    { width: 360, height: 640 }
+    { width: 360, height: 640 },
+    { width: 320, height: 800 }
   ]) {
     await page.setViewportSize(viewport);
     await start(page);
@@ -223,7 +313,8 @@ test('phones: the first card shows on the first screen above the dock, and every
         true
       ]);
       if (viewport.height === 800) {
-        expect([lang, card.y + card.height <= m.dock.top]).toEqual([lang, true]);
+        // Leave a full touch target visible even when localized text needs extra lines.
+        expect(Math.min(card.height, m.dock.top - card.y), lang).toBeGreaterThanOrEqual(44);
       }
       // Every card that shows between the stage and the dock can be tapped at the middle of what shows.
       const blocked = await page.evaluate(() => {

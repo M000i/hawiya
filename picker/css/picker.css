@@ -2389,6 +2389,180 @@
     }
   }
 
+  /* On a wide screen the example and the tools each scroll inside the workspace. */
+  @media (min-width: 70rem) and (min-height: 36rem) {
+    :root {
+      scroll-padding-block: 0;
+    }
+
+    body {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      block-size: 100dvh;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--pk-size-workspace-tools);
+      grid-template-areas: 'preview tools';
+      gap: var(--pk-space-4);
+      min-block-size: 0;
+      padding-block: var(--pk-space-1) var(--pk-space-2);
+      padding-inline: var(--pk-space-5);
+    }
+
+    /* The tools stay on the physical right, while each pane keeps the interface's writing direction. */
+    :root[dir='rtl'] .workspace {
+      grid-template-columns: var(--pk-size-workspace-tools) minmax(0, 1fr);
+      grid-template-areas: 'tools preview';
+    }
+
+    .preview-wrap {
+      grid-area: preview;
+    }
+
+    .preview-wrap:not(.is-full) {
+      position: relative;
+      inset-block-start: auto;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      min-block-size: 0;
+      min-inline-size: 0;
+      padding: 0;
+    }
+
+    .preview-wrap:not(.is-full) > * {
+      inline-size: 100%;
+      min-inline-size: 0;
+    }
+
+    .preview-wrap:not(.is-full) .stage {
+      min-block-size: 0;
+    }
+
+    .preview-wrap:not(.is-full) .stage-window {
+      block-size: 100%;
+    }
+
+    .preview-wrap:not(.is-full) .stage-caption {
+      align-items: center;
+    }
+
+    .preview-wrap:not(.is-full) .stage-hint {
+      flex-basis: auto;
+    }
+
+    .workspace-tools {
+      grid-area: tools;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: var(--pk-space-2);
+      min-block-size: 0;
+      min-inline-size: 0;
+      padding: var(--pk-space-3);
+      background: var(--pk-color-surface);
+      border: var(--pk-border-hairline) solid var(--pk-color-border);
+      border-radius: var(--pk-radius-xl);
+    }
+
+    .workspace-tools .dock {
+      position: static;
+      display: block;
+      padding: 0;
+      pointer-events: auto;
+    }
+
+    .workspace-tools .dock-tabs {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      background: var(--pk-color-surface-sunken);
+      border: var(--pk-border-hairline) solid var(--pk-color-border);
+      border-radius: var(--pk-radius-lg);
+      box-shadow: none;
+    }
+
+    .workspace-tools .dock-tab {
+      grid-column: span 4;
+      min-inline-size: 0;
+      padding-inline: var(--pk-space-1);
+      border-radius: var(--pk-radius-md);
+      color: var(--pk-color-on-surface);
+      font-size: var(--pk-font-size-sm);
+      overflow-wrap: anywhere;
+    }
+
+    .workspace-tools .dock-tab:nth-child(-n + 4) {
+      grid-column: span 3;
+    }
+
+    .workspace-tools .dock-value {
+      max-inline-size: 100%;
+      color: var(--pk-color-muted-text);
+    }
+
+    .workspace-tools .dock-tab[aria-selected='true'] {
+      color: var(--pk-color-on-primary);
+      background: var(--pk-color-primary);
+    }
+
+    .workspace-tools .dock-tab[aria-selected='true'] .dock-value {
+      color: var(--pk-color-on-primary);
+    }
+
+    .workspace-tools .dock-tab:focus-visible {
+      outline-color: var(--pk-color-focus-ring);
+    }
+
+    .workspace-tools .dock-tab[aria-selected='true']:focus-visible {
+      outline-color: var(--pk-color-on-primary);
+    }
+
+    .workspace-tools .layout,
+    .workspace-tools .sheet {
+      grid-area: 2 / 1;
+      min-block-size: 0;
+      min-inline-size: 0;
+    }
+
+    .workspace-tools .layout {
+      position: relative;
+      display: block;
+      padding: var(--pk-focus-room);
+      overflow: auto;
+      scroll-padding-block: var(--pk-space-3);
+      scrollbar-gutter: stable;
+    }
+
+    .workspace-tools .tray-panel {
+      padding: var(--pk-space-1) var(--pk-space-1) var(--pk-space-3);
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .workspace-tools .sheet {
+      position: relative;
+      inset: auto;
+      inline-size: 100%;
+      padding: var(--pk-space-4);
+      box-shadow: none;
+    }
+
+    .workspace-tools:has(> .sheet:not([hidden])) .layout {
+      visibility: hidden;
+    }
+
+    .foot {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      padding-block: 0 var(--pk-space-2);
+    }
+
+    .foot > * {
+      inline-size: 100%;
+      margin: 0;
+    }
+  }
+
   /* Touch screens: every control is at least 44px (design system: control heights). The Export and floating
      buttons are already 48px. */
   @media (pointer: coarse) {

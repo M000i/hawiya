@@ -138,6 +138,7 @@
     /* «المنصّة»: the widest the stage, the panel and the dock grow; the window's height leaves room for the bar,
        the first rows of a panel and the dock on a laptop, and for the panel on a phone; the sheet's width */
     --pk-size-stage-max: 60rem;
+    --pk-size-workspace-tools: clamp(20rem, 25%, 30rem);
     --pk-size-stage: clamp(220px, calc(100dvh - 30rem), 560px);
     --pk-size-stage-narrow: clamp(180px, 31dvh, 300px);
     --pk-size-dock-room: 104px;

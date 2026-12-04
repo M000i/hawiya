@@ -2,9 +2,9 @@
  * The Stage design (owner's choice, 2026-11-30): the dock, its panels, the stage's light and the description sheet.
  * Browser: window.Hawiya.dock. Loads after state.js, app.js and project-type.js.
  *
- * The dock is a tab list that floats at the bottom of the page: one tab per group of choices (ready identities,
- * color, font, corners, every part, guided questions, saved identities). One panel shows at a time under the
- * stage. The first four tabs carry the current value under their name, so the choice is read without opening them.
+ * The dock picks one panel at a time: ready identities, color, font, corners, every part, guided questions,
+ * or saved identities. On a wide screen it sits above the tools; on a narrow screen it floats at the bottom.
+ * The first four tabs carry the current value under their name.
  *   - keyboard: one Tab stop; the arrows move between tabs and open them (ArrowLeft is next on a right-to-left
  *     page), Home and End go to the first and the last;
  *   - the stage's floor light takes the identity's primary color, and the caption its name;
@@ -29,6 +29,7 @@
 
   function show(name, focus) {
     if (!panelOf(name)) return;
+    var changed = open !== name;
     open = name;
     tabs.forEach(function (tab) {
       var on = tab.getAttribute('data-tab') === name;
@@ -37,8 +38,10 @@
       panelOf(tab.getAttribute('data-tab')).hidden = !on;
       if (on && focus) tab.focus();
       // The dock scrolls sideways on a narrow screen: the open tab is brought into it.
-      if (on && tab.scrollIntoView) tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      if (on && els.dock.scrollWidth > els.dock.clientWidth && tab.scrollIntoView)
+        tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     });
+    if (changed && els.panels) els.panels.scrollTop = 0;
     document.dispatchEvent(new CustomEvent('hawiya:dock', { detail: { panel: name } }));
   }
 
@@ -99,6 +102,7 @@
 
   function init() {
     els.dock = document.getElementById('dock');
+    els.panels = document.querySelector('.workspace-tools .layout');
     els.name = document.getElementById('stage-name');
     els.glow = document.getElementById('stage-glow');
     els.wrap = document.getElementById('preview-wrap');

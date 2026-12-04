@@ -27,15 +27,18 @@ test('the full-screen key covers the screen with the example and comes back', as
   const key = page.locator('#stage-full');
   const wrap = page.locator('#preview-wrap');
   await expect(key).toHaveText(ar['preview.full']);
-  const small = await page.locator('#stage-window').evaluate((w) => w.clientHeight);
+  const stage = page.locator('#stage-window');
+  const small = await stage.boundingBox();
   await key.click();
   await expect(wrap).toHaveClass(/is-full/);
   await expect(key).toHaveAttribute('aria-pressed', 'true');
   await expect(key).toHaveText(ar['preview.fullExit']);
   const box = await wrap.boundingBox();
   expect([box.x, box.y, Math.round(box.width), Math.round(box.height)]).toEqual([0, 0, 1280, 860]);
-  const big = await page.locator('#stage-window').evaluate((w) => w.clientHeight);
-  expect(big).toBeGreaterThan(small + 150);
+  const enlarged = await stage.boundingBox();
+  expect(enlarged.width).toBeGreaterThan(small.width + 240);
+  expect(enlarged.height).toBeGreaterThan(small.height);
+  const stageHeight = await stage.evaluate((w) => w.clientHeight);
   // The example knows the new height (its dialogs and devices are sized by it).
   await expect
     .poll(() =>
@@ -43,7 +46,7 @@ test('the full-screen key covers the screen with the example and comes back', as
         document.getElementById('preview').shadowRoot.querySelector('.scene').style.getPropertyValue('--sc-view')
       )
     )
-    .toBe(big + 'px');
+    .toBe(stageHeight + 'px');
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe('hidden');
   // Esc inside the example is the example's: the keyboard leaves it first, the next Esc leaves full screen.
   await page.locator('#stage-window').focus();

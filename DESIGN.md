@@ -15,7 +15,7 @@ How Hawiya's own interface looks and behaves (the picker page, `picker/`, and th
 
 ## Tokens
 
-All in `picker/css/tokens.css` (264 lines), every custom property `--pk-`. Colours are literal hex inside `light-dark()`; dark shadows sit in a `prefers-color-scheme: dark` block. Layers on every file: `@layer tokens, reset, base, layout, components, utilities;`.
+All in `picker/css/tokens.css`, every custom property `--pk-`. Colours are literal hex inside `light-dark()`; dark shadows sit in a `prefers-color-scheme: dark` block. Layers on every file: `@layer tokens, reset, base, layout, components, utilities;`.
 
 | Family | Key values |
 |---|---|
@@ -24,7 +24,7 @@ All in `picker/css/tokens.css` (264 lines), every custom property `--pk-`. Colou
 | Radius | `sm` 4, `md` 8, `lg` 12, `xl` 18 (stage window), `2xl` 22 (panels, sheet, welcome), `full` 999 (pills) |
 | Shadow | `md` (rule alerts), `lg` (dock, sheet, welcome), `stage` (the stage window), `tray` (the open panel) |
 | Type | IBM Plex Sans + Sans Arabic + Mono, shipped in `picker/fonts/` as `pk-sans`, `pk-sans-arabic`, `pk-mono`. Sizes in rem: `xs` .8125, `sm` .875, `md` .9375, `base` 1, `lg` 1.125, `2xl` 1.75, `display` 2.5. Leading 1.7 Arabic, 1.5 English |
-| Size | controls 32 / 40 / 48px, 44px under a coarse pointer; `stage-max` 60rem; `stage` `clamp(220px, calc(100dvh - 30rem), 560px)`; `stage-narrow` `clamp(180px, 31dvh, 300px)`; `dock-room` 104px; `dock-tab` 6.5rem (5.25rem narrow); `sheet` 26rem, `sheet-top` 4.5rem; `card-min` 15rem; `welcome` 60rem; `rules-max` 22dvh |
+| Size | controls 32 / 40 / 48px, 44px under a coarse pointer; `stage-max` 60rem in the stacked layout; `workspace-tools` 25% with a 20–30rem range; `stage` `clamp(220px, calc(100dvh - 30rem), 560px)`; `stage-narrow` `clamp(180px, 31dvh, 300px)`; `dock-room` 104px; `dock-tab` 6.5rem (5.25rem narrow); `sheet` 26rem, `sheet-top` 4.5rem; `card-min` 15rem; `welcome` 60rem; `rules-max` 22dvh |
 | Focus | 3px outline at 2px offset; 6px focus room inside scroll boxes |
 | Z | `raised` 1, `sticky` 5, `floating` 20, `sheet` 30 |
 | Motion | `duration-fast` .2s, `-enter` .45s, `-light` .9s, `-note` 1.1s; `ease-out` `cubic-bezier(0.16, 1, 0.3, 1)` |
@@ -32,29 +32,26 @@ All in `picker/css/tokens.css` (264 lines), every custom property `--pk-`. Colou
 
 Never declare an identity's names (`--color-*`, `--font-*`, `--space-*`, `--radius-*`, `--shadow-*`…), never change `html { font-size }`, never use `color-mix()` or `oklch()` in a colour a test reads. `tests/ui-css.test.js` guards these.
 
-## Layout: the Stage «المنصّة» (owner's choice, 2026-11-30)
+## Workspace layout
 
 ```
-header.top            the name, «نوع المشروع», the language key, «وصف اختياراتك»   (scrolls away)
-section.preview-wrap  the stage: keys, lit window, caption, rule alerts            (sticky at the top)
-main.layout           warnings, then one .tray-panel at a time, and the .sheet
-nav.dock              the tab list that picks the panel                           (fixed, bottom centre)
-footer.foot           the session note and the fonts notice, 104px kept free under the dock
+header.top             app name, project type, language and description
+main.workspace
+  section.preview-wrap preview controls, interactive stage, caption and rule alerts
+  div.workspace-tools
+    nav.dock           tabs for choosing a panel
+    div.layout         warnings and the active editing panel
+    div.sheet          description and export
+footer.foot            session and fonts notices
 ```
 
-- **Bar** (`.top`). `h1` «هوية», the tagline (`.sub`, hidden under 760px), `.type-row` with `select.type-select#project-type`, and `.top-actions`: `.lang-toggle` («English») and `.sheet-open` («وصف اختياراتك»).
-- **Stage** (`.preview-wrap`, at most 60rem wide, centred, on the page ground).
-  - `.preview-head`: `h2` «المعاينة» (visually hidden), `.seg.seg-scenes` with the chosen type's examples, `.approx-badge` «تقريبي» for any example in a device frame, and `.preview-controls` (language, mode).
-  - `.stage` (isolated) > `.stage-glow` (the identity's primary, blurred 80px, 0.4 opacity) + `.stage-window` (radius `xl`, `shadow-stage`, `--pk-size-stage` tall, scrolls) > `#preview.preview` (the shadow root host).
-  - `.stage-caption`: the identity's name, `.stage-full-key` «ملء الشاشة» (`aria-pressed`), `#mobile-notice` for phone examples only, `.stage-hint`.
-  - `.rules`: the rule alerts, at most 22dvh, scrolling past that.
-- **Panels** (`.tray-panel`, `role="tabpanel"`): identities, colour, font, corners, every element («الاختيار التفصيلي» with «كمّل الباقي عني»), guided questions, saved identities. Surface, radius `2xl`, `shadow-tray`, rises in with `pk-rise`. Groups inside lose their own box.
-- **Dock** (`nav.dock > .dock-tabs[role=tablist] > .dock-tab[role=tab]`): an ink pill track with seven tabs «الهوية، اللون، الخط، الزوايا، كل العناصر، اختر معي، هوياتي». The first four show the current value under the name (`.dock-value`). The open tab is the surface colour.
-- **Sheet** (`.sheet[role=dialog]`, «الوصف والتصدير»): «وصف اختياراتك» (the copyable description, «نسخ الوصف») and «التصدير». 26rem at the inline end on a wide screen; from the bottom, full width, at most 86dvh under 760px.
-- **Welcome** (`dialog.welcome`, built by `welcome.js`): «ما نوع مشروعك؟» on the first visit, eight answers with drawings, asked once (`hawiya.welcome` in local storage).
-- **Narrow** is `(max-width: 759.98px)`, the only width query: gutters 16px, the shorter stage window, the project type on its own bar line, the stage keys and the dock scroll sideways, the sheet from the bottom. **Short** `(max-height: 519.98px)` unpins the stage.
-- **Full screen** (`.preview-wrap.is-full`, `html.pk-full`): the stage section covers the screen, above the sheet.
-- **Scroll padding** on `:root`: `var(--pk-size-stage-pad) var(--pk-size-dock-room)`; `dock.js` writes the pinned stage's height. Never put `transform`, `filter`, `contain` or `container` on `body` or `main`: the fixed parts would be trapped.
+- **Wide workspace** (`min-width: 70rem` and `min-height: 36rem`). The tools stay on the right in both languages. The preview fills the remaining width and height. The stage window and editing panels scroll independently. The dock sits at the top of the tools and its selected tab uses the primary colour. The description sheet occupies the editing panel while open.
+- **Stacked workspace**. The preview is at most 60rem wide and sticks to the top as the page scrolls. The dock floats at bottom centre with 104px of footer space reserved, and the description sheet is 26rem wide at the inline end. The root scroll padding uses `--pk-size-stage-pad` and `--pk-size-dock-room`. `dock.js` writes the pinned stage's height.
+- **Narrow and short screens**. At `max-width: 759.98px`, gutters are 16px, the stage window is shorter, the project type gets its own line, the stage keys and dock scroll sideways, and the sheet opens from the bottom at full width and at most 86dvh. At `max-height: 519.98px`, the stage stops sticking to the top.
+- **Stage**. `.preview-head` contains the visually hidden title, example tabs, approximate badge for device frames and the language and mode controls. `.stage` contains a glow tinted by the current identity and the scrolling `.stage-window` around the `#preview` shadow host. The caption includes the identity name, full-screen key, phone-example notice and interaction hint. Rule alerts below it scroll past 22dvh.
+- **Panels** (`.tray-panel`, `role="tabpanel"`) cover identities, colour, font, corners, detailed choices, guided questions and saved identities. The first four dock tabs show their current value.
+- **Welcome** (`dialog.welcome`, built by `welcome.js`) asks for the project type once, with the answer tracked in `hawiya.welcome`.
+- **Full screen** (`.preview-wrap.is-full`, `html.pk-full`) covers the screen above the sheet. Keep `body` and `main` free of `transform`, `filter`, `contain` and `container` so fixed elements are positioned relative to the viewport.
 
 ## Components and their classes
 

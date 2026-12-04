@@ -18,6 +18,7 @@ const PICKER_CSS = fs
 const ALL_CSS = PICKER_CSS.concat(['tools/review/review.css']);
 const IDENTITY_NAMES = /^--(color|font|space|radius|shadow|line-height|sc|text|leading|hawiya|hw)(-|$)|^--spacing$/;
 const NARROW = '(max-width: 759.98px)';
+const WORKSPACE = '(min-width: 70rem) and (min-height: 36rem)';
 
 const LAYERS = '@layer tokens, reset, base, layout, components, utilities;';
 const COLOR_LITERAL = /#[0-9a-fA-F]{3,8}\b|\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(|\b(white|black)\b/;
@@ -122,20 +123,19 @@ test("the tool CSS declares none of the identity's custom property names", () =>
   }
 });
 
-// The Stage design (2026-11-30): the page no longer switches behaviour by width in JavaScript (the preview is in view
-// on every screen), so the one width query lives in the CSS only.
-test('the narrow-screen query is one string everywhere in the CSS, and app.js asks for no width (R-111)', () => {
+// Page layout responds to screen size in CSS. The preview is available at every size.
+test('the layout width queries have consistent definitions and app.js asks for no width (R-111)', () => {
   assert.doesNotMatch(read('picker/js/ui/app.js'), /matchMedia\(/);
-  let found = 0;
+  const found = new Set();
   for (const f of PICKER_CSS) {
     for (const m of css(f).matchAll(/@media\s+([^{]+)\{/g)) {
       const q = m[1].trim();
       if (!/width/.test(q)) continue;
-      assert.equal(q, NARROW, f);
-      found++;
+      assert.ok(q === NARROW || q === WORKSPACE, `${f}: ${q}`);
+      found.add(q);
     }
   }
-  assert.ok(found > 0, 'the CSS has the narrow-screen query');
+  assert.deepEqual(found, new Set([NARROW, WORKSPACE]));
 });
 
 test('the tool CSS keeps its guards: no root font size, no smooth scrolling, no outside files, no text in content', () => {
