@@ -158,7 +158,7 @@
       if (i.id === id) identity = i;
     });
     if (!identity) return false;
-    var changed = H.state.change(function (c) {
+    return H.state.change(function (c) {
       H.resolve.ELEMENTS.forEach(function (e) {
         c.selections[e] = { template: identity.templates[e] };
       });
@@ -169,8 +169,6 @@
       // A name the user typed is theirs; a ready identity's name follows the identity picked.
       if (isReadyName(c.name)) c.name = identity.name.ar;
     }, 'all'); // a ready identity is a choice for every element (nothing left to fill)
-    if (changed && identity.layout && H.preview.scene() !== 'identity-layout') H.preview.setScene('identity-layout');
-    return changed;
   }
 
   function card(identity, fit, best) {

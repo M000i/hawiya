@@ -128,6 +128,8 @@ test('the catalog filter shows exactly the 40 new identities and still lets them
   const station = catalog.locator('[data-identity="station-route"]');
   await station.click();
   await expect(station).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('[data-preview-scene="landing"]')).toHaveAttribute('aria-checked', 'true');
+  await page.locator('[data-preview-scene="identity-layout"]').click();
   await expect(page.locator('#preview [data-layout="station-route"]')).toBeVisible();
 
   await all.click();
@@ -142,6 +144,8 @@ test('one click fills all elements with a complete, valid identity and the previ
   await page.goto(PAGE);
   await page.locator('[data-preview-mode="light"]').click();
   const ready = await library(page);
+  const landing = page.locator('[data-preview-scene="landing"]');
+  const layoutTab = page.locator('[data-preview-scene="identity-layout"]');
   for (const r of [...ready].reverse()) {
     await page.locator(`[data-identity="${r.id}"]`).click();
     const result = await page.evaluate(() => {
@@ -153,12 +157,14 @@ test('one click fills all elements with a complete, valid identity and the previ
     for (const e of ELEMENTS) expect(result.id.selections[e]).toEqual({ template: r.templates[e] });
     await expect(page.locator(`[data-identity="${r.id}"]`)).toHaveAttribute('aria-checked', 'true');
     await expect(page.locator('#identity-list [data-identity][aria-checked="true"]')).toHaveCount(1);
+    await expect(landing).toHaveAttribute('aria-checked', 'true');
     if (r.layout) {
       expect(result.id.extensions.layout).toEqual({ id: r.id, name: r.name, description: r.description });
+      await layoutTab.click();
       const layout = page.locator(`#preview [data-layout="${r.id}"]`);
       await expect(layout.locator('h2').first()).toHaveText(r.name.ar);
       await expect(layout.locator('.identity-layout-body > *')).toHaveCount(1);
-      await page.locator('[data-preview-scene="landing"]').click();
+      await landing.click();
     } else {
       expect(result.id.extensions.layout).toBeUndefined();
     }
@@ -194,16 +200,51 @@ test('one click fills all elements with a complete, valid identity and the previ
   expect(errors).toEqual([]);
 });
 
+test('changing a ready identity keeps the chosen preview scene', async ({ page }) => {
+  await page.goto(PAGE);
+  await page.locator('#project-type').selectOption('website');
+  const catalog = page.locator('#identity-list');
+  const layoutTab = page.locator('[data-preview-scene="identity-layout"]');
+  for (const [scene, id] of [
+    ['store', 'station-route'],
+    ['landing', 'glass-navigation'],
+    ['blog', 'dot-matrix-display']
+  ]) {
+    const sceneTab = page.locator(`[data-preview-scene="${scene}"]`);
+    const identity = catalog.locator(`[data-identity="${id}"]`);
+    await sceneTab.click();
+    await identity.click();
+    await expect(identity).toHaveAttribute('aria-checked', 'true');
+    await expect(sceneTab).toHaveAttribute('aria-checked', 'true');
+    await expect(page.locator(`#preview [data-scene="${scene}"]`)).toBeVisible();
+  }
+
+  await layoutTab.click();
+  await expect(page.locator('#preview [data-layout="dot-matrix-display"]')).toBeVisible();
+  await catalog.locator('[data-identity="station-route"]').click();
+  await expect(layoutTab).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('#preview [data-layout="station-route"]')).toBeVisible();
+
+  await catalog.locator('[data-identity="calm-corporate"]').click();
+  await expect(layoutTab).toBeHidden();
+  await expect(page.locator('[data-preview-scene="blog"]')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('#preview [data-scene="blog"]')).toBeVisible();
+});
+
 test('a layout stays with the identity through project type, language, editing, reload and export', async ({
   page
 }) => {
   await page.goto(PAGE);
   await page.locator('#project-type').selectOption('mobile-app');
   const route = page.locator('[data-identity="station-route"]');
+  const mobileTab = page.locator('[data-preview-scene="mobile"]');
+  const layoutTab = page.locator('[data-preview-scene="identity-layout"]');
   await route.click();
+  await expect(mobileTab).toHaveAttribute('aria-checked', 'true');
+  await layoutTab.click();
   const preview = page.locator('#preview [data-layout="station-route"]');
   await expect(preview.locator('h2').first()).toHaveText('محطة ومسار');
-  await expect(page.locator('[data-preview-scene="identity-layout"]')).toHaveAttribute('aria-checked', 'true');
+  await expect(layoutTab).toHaveAttribute('aria-checked', 'true');
   await expect(page.locator('#describe-text')).toHaveValue(/تكوين الواجهة/);
 
   await page.locator('#lang-toggle').click();
@@ -213,6 +254,9 @@ test('a layout stays with the identity through project type, language, editing, 
   await expect(page.locator('#describe-text')).toHaveValue(/Interface layout/);
 
   await page.reload();
+  await expect(route).toHaveAttribute('aria-checked', 'true');
+  await expect(mobileTab).toHaveAttribute('aria-checked', 'true');
+  await layoutTab.click();
   await expect(preview).toBeVisible();
   await page.locator('#export-btn').click();
   await expect(page.locator('html')).toHaveAttribute('data-hawiya-export', 'ready');
@@ -222,7 +266,7 @@ test('a layout stays with the identity through project type, language, editing, 
   expect(files['style-guide.html']).toContain('data-section="layout"');
 
   await page.locator('[data-identity="calm-corporate"]').click();
-  await expect(page.locator('[data-preview-scene="identity-layout"]')).toBeHidden();
+  await expect(layoutTab).toBeHidden();
   await expect(page.locator('#preview [data-layout]')).toHaveCount(0);
 });
 

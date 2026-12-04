@@ -1289,12 +1289,10 @@
       var layout = id.extensions.layout;
       var layoutScene = H.scenes && H.scenes['identity-layout'];
       var available = layout && layoutScene && layoutScene.has(layout.id);
-      if (available && (!previous || previous.id !== layout.id)) {
-        delete memory['identity-layout'];
-        sceneName = 'identity-layout';
-      } else if (!available && sceneName === 'identity-layout') {
-        sceneName = regularScene;
-      }
+      if (available && (!previous || previous.id !== layout.id)) delete memory['identity-layout'];
+      // The selected scene stays in place while the identity changes. Only a layout the new identity cannot show
+      // needs to fall back, and it returns to the user's last regular example.
+      if (!available && sceneName === 'identity-layout') sceneName = regularScene;
       identity = id;
       draw();
     },

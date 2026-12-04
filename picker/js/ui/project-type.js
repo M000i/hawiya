@@ -2,10 +2,9 @@
  * «Project type» (owner's request, 2026-11-30): what the user builds (a website, a web app, a mobile app, a desktop
  * app, a browser extension, ...). The choice is the identity's project type (choices.project.type); «Not decided
  * yet» leaves it unset (the identity then names its default, web-app, but nothing says the user chose it).
- * The preview shows only the examples of the chosen type (five or more each): the other scene keys are hidden;
- * «Not decided» shows one example of each kind. Opening the page and
- * choosing a type (here or in the welcome question) show its first example; other changes (a ready identity) move the
- * scene on screen to that first example only when the scene is not one of its examples.
+ * The preview shows the examples of the chosen type (five or more each) and the identity layout when available.
+ * «Not decided» shows one regular example of each kind. Opening the page or choosing a type shows its first example.
+ * An identity change keeps the current example. If a type change makes it unavailable, use a regular example.
  * One compact list (a native select) at the top, so the ready identities stay on the first screen.
  * Browser only: loads after state.js, preview.js and app.js (the scene keys are wired there).
  */
@@ -126,8 +125,8 @@
     })
       ? type
       : '';
-    var allowed = scenesFor(type);
-    var shown = allowed || LEAD;
+    var examples = scenesFor(type) || LEAD;
+    var shown = examples;
     var layout = H.state.choices().layout;
     var layoutScene = H.scenes && H.scenes['identity-layout'];
     if (layout && layoutScene && layoutScene.has(layout.id)) shown = ['identity-layout'].concat(shown);
@@ -148,7 +147,7 @@
         var b = bar.querySelector('[data-preview-scene="' + name + '"]');
         if (b) bar.appendChild(b);
       });
-    if (shown.indexOf(H.preview.scene()) === -1) H.preview.setScene(shown[0]);
+    if (shown.indexOf(H.preview.scene()) === -1) H.preview.setScene(examples[0]);
   }
 
   function init() {
@@ -166,7 +165,7 @@
     });
     document.addEventListener('hawiya:state', sync);
     sync();
-    if (H.preview.scene() !== 'identity-layout') openFirst(chosen());
+    openFirst(chosen());
   }
 
   // welcome.js asks the same question on the first visit, with these options and this choice.
