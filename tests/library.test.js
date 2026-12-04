@@ -71,11 +71,12 @@ test('the published library: every template reviewed (about 250 or more), no dra
   // The two first identities differ in most choices, so they show the range of the library. (The locale, numbers,
   // dates and currency, is not a style: every ready identity keeps the default's, the numbers it had before. The
   // account screens neither: most keep the default card. Nor the app shell, iOS or Android, nor the desktop app
-  // shell, Mac or Windows: the platform is the project's, so most keep the default iPhone shell and Mac look.)
+  // shell, Mac or Windows, nor the browser extension's look, which draws the browser: the platform is the project's,
+  // so most keep the default iPhone shell, Mac look and standard extension.)
   const a = sel.data.identities.find((i) => i.id === 'calm-corporate');
   const b = sel.data.identities.find((i) => i.id === 'warm-friendly');
   const same = build.ELEMENTS.filter(
-    (e) => !['locale', 'account', 'mobile-shell', 'desktop-shell'].includes(e) && a.templates[e] === b.templates[e]
+    (e) => !['locale', 'account', 'mobile-shell', 'desktop-shell', 'ext-shell'].includes(e) && a.templates[e] === b.templates[e]
   );
   assert.ok(same.length <= 2, `identities share ${same.join(', ')}`);
 });

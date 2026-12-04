@@ -52,6 +52,8 @@
     "app-flows": "flows-standard",
     "web-shell": "webshell-calm",
     "data-table": "table-cards",
-    "desktop-shell": "deskshell-mac"
+    "desktop-shell": "deskshell-mac",
+    "ext-shell": "extshell-standard",
+    "ext-pages": "extpages-medium"
   }
 }

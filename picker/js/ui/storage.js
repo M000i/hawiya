@@ -54,6 +54,8 @@
  *   extensions.webApp.shell or extensions.components.table.
  *   Desktop apps (the desktop app shell; add-ons batch 7, part B1): the same, for an identity without
  *   extensions.desktopApp.shell.
+ *   Browser extensions (the extension's look and pages; add-ons batch 8): the same, each on its own, for an identity
+ *   without extensions.browserExt.shell or extensions.browserExt.pages.
  * - Entries in another format version, or damaged, stay in the list exactly as they were and cannot be opened.
  * - A list or draft that cannot be read at all is copied to a backup key before anything new is written there.
  */
@@ -124,6 +126,10 @@
     });
     // The desktop app shell (part B1): the same.
     if (olderDesk(identity)) delete c.selections['desktop-shell'];
+    // The browser extension elements (add-ons batch 8): the same, each on its own.
+    EXT.forEach(function (e) {
+      if (olderExt(identity, e)) delete c.selections[e];
+    });
     c.autoFilled = identity.autoFilled.slice();
     c.leaveToAI = identity.leaveToAI.slice();
     return c;
@@ -180,6 +186,14 @@
     var ext = identity.extensions || {};
     return !(isObj(ext.desktopApp) && hasOwn(ext.desktopApp, 'shell'));
   }
+  // The browser extension elements (add-ons batch 8): an identity that chose one carries its parts in
+  // extensions.browserExt (shell: the look, pages: the pages).
+  var EXT = ['ext-shell', 'ext-pages'];
+  var EXT_PART = { 'ext-shell': 'shell', 'ext-pages': 'pages' };
+  function olderExt(identity, element) {
+    var ext = identity.extensions || {};
+    return !(isObj(ext.browserExt) && hasOwn(ext.browserExt, EXT_PART[element]));
+  }
 
   /* The elements the rebuild filled with their default (stored before they existed): named in the choices too, and
      the autoFilled list taken from the rebuilt identity, which lists them. The locale of an older identity is the
@@ -195,6 +209,7 @@
       if (APP.indexOf(e) !== -1 && olderApp(built, e)) return;
       if (WEB.indexOf(e) !== -1 && olderWeb(built, e)) return;
       if (e === 'desktop-shell' && olderDesk(built)) return;
+      if (EXT.indexOf(e) !== -1 && olderExt(built, e)) return;
       if (!hasOwn(choices.selections, e)) choices.selections[e] = { template: built.selections[e].template };
     });
     if (Array.isArray(built.autoFilled)) choices.autoFilled = built.autoFilled.slice();

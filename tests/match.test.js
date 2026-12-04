@@ -119,6 +119,8 @@ test('ready identities: the marked template is the expected one for each element
       'web-shell': null, // the web app shell is a setting; the data tables are marked, like the cards
       'data-table': 'table-lined',
       'desktop-shell': null, // the desktop app shell is a setting too
+      'ext-shell': null, // so are the browser extension's look and pages
+      'ext-pages': null,
       modes: null,
       motion: null, // a setting, like modes and direction: nothing is marked
       radius: 'radius-medium',
@@ -185,7 +187,9 @@ test('add-ons (status...) do not vote: the profile, the marks and the ranking of
     'app-flows',
     'web-shell',
     'data-table',
-    'desktop-shell'
+    'desktop-shell',
+    'ext-shell',
+    'ext-pages'
   ]);
   for (const id of data.identities.map((i) => i.id)) {
     const sel = selectionsOf(id);

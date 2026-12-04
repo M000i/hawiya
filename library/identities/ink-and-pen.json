@@ -51,6 +51,8 @@
     "app-flows": "flows-standard",
     "web-shell": "webshell-calm",
     "data-table": "table-borderless",
-    "desktop-shell": "deskshell-neutral"
+    "desktop-shell": "deskshell-neutral",
+    "ext-shell": "extshell-simple",
+    "ext-pages": "extpages-light"
   }
 }

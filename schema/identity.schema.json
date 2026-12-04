@@ -1379,6 +1379,172 @@
             }
           }
         },
+        "browserExt": {
+          "description": "Optional (add-ons batch 8, written by the picker only for what was chosen): a browser extension. shell = the extension's look (ext-shell template): the popup, how its views are reached, the toolbar icon and its badge, where the settings live, what shows in web pages and the browser it is drawn in; pages = the extension's pages (ext-pages template): welcome, permissions, the right-click menu, the address bar keyword, the new tab page, the per-site switch, what's new and the goodbye page.",
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "shell": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "popup",
+                "layout",
+                "icon",
+                "badge",
+                "badgeColor",
+                "settings",
+                "inpage",
+                "browser"
+              ],
+              "properties": {
+                "popup": {
+                  "description": "the toolbar popup's size: standard (about 370 px wide, today's), compact (about 300 px, a few rows) or wide (about 420 px, room for a list beside its details)",
+                  "enum": [
+                    "standard",
+                    "compact",
+                    "wide"
+                  ]
+                },
+                "layout": {
+                  "description": "how the popup's views are reached: tabs (a row of tabs at the top), single (one view, its other parts behind keys) or list (a list of places; each opens in the popup with a back key)",
+                  "enum": [
+                    "tabs",
+                    "single",
+                    "list"
+                  ]
+                },
+                "icon": {
+                  "description": "the extension's toolbar icon: glyph (the identity's icon, in its accent color), glyph-on-color (the icon in on-primary on a primary tile), letter (the first letter of the name on a tile) or outline (the icon's outline, in the toolbar's color)",
+                  "enum": [
+                    "glyph",
+                    "glyph-on-color",
+                    "letter",
+                    "outline"
+                  ]
+                },
+                "badge": {
+                  "description": "the badge on the toolbar icon: count (a number, at most 4 characters), dot (a dot only) or none",
+                  "enum": [
+                    "count",
+                    "dot",
+                    "none"
+                  ]
+                },
+                "badgeColor": {
+                  "description": "the badge's color: primary, danger or neutral (the toolbar's text color)",
+                  "enum": [
+                    "primary",
+                    "danger",
+                    "neutral"
+                  ]
+                },
+                "settings": {
+                  "description": "where the extension's settings live: options (a full options page in a tab), side-panel (the browser's side panel) or both",
+                  "enum": [
+                    "options",
+                    "side-panel",
+                    "both"
+                  ]
+                },
+                "inpage": {
+                  "description": "what the extension shows inside web pages: float (a small bar beside a selection), card (a card at the end corner of the page), inline (marks inside the text) or none",
+                  "enum": [
+                    "float",
+                    "card",
+                    "inline",
+                    "none"
+                  ]
+                },
+                "browser": {
+                  "description": "the browser it is drawn in: chromium (tabs above a toolbar, the extensions behind a puzzle key) or safari (a compact toolbar, the extensions beside the address field); both drawn neutrally, with no browser maker's logo",
+                  "enum": [
+                    "chromium",
+                    "safari"
+                  ]
+                }
+              }
+            },
+            "pages": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "welcome",
+                "permissions",
+                "contextMenu",
+                "omnibox",
+                "newtab",
+                "siteToggle",
+                "whatsNew",
+                "uninstall"
+              ],
+              "properties": {
+                "welcome": {
+                  "description": "the welcome page after install: steps (three steps: pin the icon, the permissions, a first try), single (one page) or none",
+                  "enum": [
+                    "steps",
+                    "single",
+                    "none"
+                  ]
+                },
+                "permissions": {
+                  "description": "the permissions: explain (a card before the browser's install dialog says why each one is needed, in plain words) or dialog-only (the browser's dialog alone)",
+                  "enum": [
+                    "explain",
+                    "dialog-only"
+                  ]
+                },
+                "contextMenu": {
+                  "description": "the right-click menu: single (one item) or submenu (the extension's name with its items)",
+                  "enum": [
+                    "single",
+                    "submenu"
+                  ]
+                },
+                "omnibox": {
+                  "description": "a keyword in the address bar shows the extension's suggestions: on or off",
+                  "enum": [
+                    "on",
+                    "off"
+                  ]
+                },
+                "newtab": {
+                  "description": "the new tab page: none (the browser keeps its own), minimal (a search and a few of the extension's items) or dashboard (the extension's own page)",
+                  "enum": [
+                    "none",
+                    "minimal",
+                    "dashboard"
+                  ]
+                },
+                "siteToggle": {
+                  "description": "turning the extension off on one site: popup (a switch in the popup), options (a list of sites in the settings) or both",
+                  "enum": [
+                    "popup",
+                    "options",
+                    "both"
+                  ]
+                },
+                "whatsNew": {
+                  "description": "after an update: page (a \"what's new\" page in a tab), badge-dot (a dot on the icon, the notes in the popup) or none",
+                  "enum": [
+                    "page",
+                    "badge-dot",
+                    "none"
+                  ]
+                },
+                "uninstall": {
+                  "description": "the page that opens on uninstall: survey (a short \"why are you leaving?\" with reasons and a reinstall key), simple (a goodbye and a reinstall key) or none",
+                  "enum": [
+                    "survey",
+                    "simple",
+                    "none"
+                  ]
+                }
+              }
+            }
+          }
+        },
         "rtl": {
           "type": "object",
           "additionalProperties": false,
@@ -1693,7 +1859,9 @@
         "app-flows",
         "web-shell",
         "data-table",
-        "desktop-shell"
+        "desktop-shell",
+        "ext-shell",
+        "ext-pages"
       ]
     },
     "motionDuration": {

@@ -46,7 +46,9 @@
     'app-flows',
     'web-shell',
     'data-table',
-    'desktop-shell'
+    'desktop-shell',
+    'ext-shell',
+    'ext-pages'
   ];
   var STATES = [
     { lang: 'ar', mode: 'light', key: 'stateArLight' },
@@ -552,6 +554,14 @@
         dv[k] = dg[k] && dg[k].$value != null ? String(dg[k].$value) : '?';
       });
       box.appendChild(el('span', 'r-meta', t('deskShellInfo', dv)));
+    } else if (element === 'ext-shell' || element === 'ext-pages') {
+      // The browser extension's look and pages (add-ons batch 8, part A): eight parts each.
+      var xg = (tpl.tokens && tpl.tokens[element === 'ext-shell' ? 'extShell' : 'extPages']) || {};
+      var xv = {};
+      Object.keys(xg).forEach(function (k) {
+        xv[k] = xg[k] && xg[k].$value != null ? String(xg[k].$value) : '?';
+      });
+      box.appendChild(el('span', 'r-meta', t(element === 'ext-shell' ? 'extShellInfo' : 'extPagesInfo', xv)));
     } else if (element === 'data-table') {
       // How a data table shows on a phone, and whether its first column stays (add-ons batch 7).
       box.appendChild(

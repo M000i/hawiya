@@ -262,5 +262,25 @@
     { "id": "tray", "name": { "ar": "نافذة شريط القوائم", "en": "Tray window" }, "path": "/tokens/desktopShell/tray/$value", "compare": "exact" },
     { "id": "badge", "name": { "ar": "عدّاد على الأيقونة", "en": "Icon badge" }, "path": "/tokens/desktopShell/badge/$value", "compare": "exact" },
     { "id": "notify", "name": { "ar": "الإشعارات", "en": "Notifications" }, "path": "/tokens/desktopShell/notify/$value", "compare": "exact" }
+  ],
+  "ext-shell": [
+    { "id": "popup", "name": { "ar": "نافذة الإضافة", "en": "Popup" }, "path": "/tokens/extShell/popup/$value", "compare": "exact" },
+    { "id": "layout", "name": { "ar": "الوصول إلى الأقسام", "en": "Views" }, "path": "/tokens/extShell/layout/$value", "compare": "exact" },
+    { "id": "icon", "name": { "ar": "الأيقونة", "en": "Icon" }, "path": "/tokens/extShell/icon/$value", "compare": "exact" },
+    { "id": "badge", "name": { "ar": "العدّاد", "en": "Badge" }, "path": "/tokens/extShell/badge/$value", "compare": "exact" },
+    { "id": "badge-color", "name": { "ar": "لون العدّاد", "en": "Badge colour" }, "path": "/tokens/extShell/badgeColor/$value", "compare": "exact" },
+    { "id": "settings", "name": { "ar": "الإعدادات", "en": "Settings" }, "path": "/tokens/extShell/settings/$value", "compare": "exact" },
+    { "id": "inpage", "name": { "ar": "داخل الصفحات", "en": "In web pages" }, "path": "/tokens/extShell/inpage/$value", "compare": "exact" },
+    { "id": "browser", "name": { "ar": "المتصفح", "en": "Browser" }, "path": "/tokens/extShell/browser/$value", "compare": "exact" }
+  ],
+  "ext-pages": [
+    { "id": "welcome", "name": { "ar": "الترحيب", "en": "Welcome" }, "path": "/tokens/extPages/welcome/$value", "compare": "exact" },
+    { "id": "permissions", "name": { "ar": "الأذونات", "en": "Permissions" }, "path": "/tokens/extPages/permissions/$value", "compare": "exact" },
+    { "id": "context-menu", "name": { "ar": "القائمة بالزر الأيمن", "en": "Right-click menu" }, "path": "/tokens/extPages/contextMenu/$value", "compare": "exact" },
+    { "id": "omnibox", "name": { "ar": "شريط العنوان", "en": "Address bar" }, "path": "/tokens/extPages/omnibox/$value", "compare": "exact" },
+    { "id": "newtab", "name": { "ar": "التبويب الجديد", "en": "New tab" }, "path": "/tokens/extPages/newtab/$value", "compare": "exact" },
+    { "id": "site-toggle", "name": { "ar": "مفتاح الموقع", "en": "Site switch" }, "path": "/tokens/extPages/siteToggle/$value", "compare": "exact" },
+    { "id": "whats-new", "name": { "ar": "ما الجديد", "en": "What's new" }, "path": "/tokens/extPages/whatsNew/$value", "compare": "exact" },
+    { "id": "uninstall", "name": { "ar": "صفحة الوداع", "en": "Goodbye page" }, "path": "/tokens/extPages/uninstall/$value", "compare": "exact" }
   ]
  }

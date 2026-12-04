@@ -746,3 +746,57 @@ test('desktop apps: one line for the desktop app shell, only when chosen, with t
     assert.ok(!none.includes(D['describe.desktopApp']), lang);
   }
 });
+
+test('browser extensions: one line each for the look and the pages, only when chosen', () => {
+  for (const lang of ['ar', 'en']) {
+    const D = DICT[lang];
+    const fill = (str, v) => str.replace(/\{([a-zA-Z]+)\}/g, (all, k) => (k in v ? v[k] : all));
+    const ready = DATA.identities.find((i) => i.id === 'calm-corporate');
+    const selections = {};
+    for (const e of resolve.ELEMENTS) selections[e] = { template: ready.templates[e] };
+    selections['ext-shell'] = { template: 'extshell-sidepanel', overrides: { 'badge-color': 'danger' } };
+    selections['ext-pages'] = { template: 'extpages-full', overrides: { 'whats-new': 'badge-dot' } };
+    const chosen = resolve.resolve({ name: ready.name[lang], selections }, DATA);
+    const lines = text(chosen, lang).split('\n');
+    const at = lines.indexOf(D['describe.browserExt'] + ':');
+    assert.ok(at > lines.indexOf(D['describe.desktopApp'] + ':'), lang);
+    const shell =
+      '- ' +
+      fill(D['describe.extShell'], {
+        name: nameOf(lang)('ext-shell', 'extshell-sidepanel'),
+        popup: D['gallery.extShell.popup.wide'],
+        layout: D['gallery.extShell.layout.list'],
+        icon: D['gallery.extShell.icon.glyph'],
+        badge: D['gallery.extShell.badge.count'],
+        badgeColor: D['gallery.extShell.badgeColor.danger'],
+        settings: D['gallery.extShell.settings.sidePanel'],
+        inpage: D['gallery.extShell.inpage.card'],
+        browser: D['gallery.extShell.browser.chromium']
+      });
+    const pages =
+      '- ' +
+      fill(D['describe.extPages'], {
+        name: nameOf(lang)('ext-pages', 'extpages-full'),
+        welcome: D['gallery.extPages.welcome.steps'],
+        permissions: D['gallery.extPages.permissions.explain'],
+        contextMenu: D['gallery.extPages.contextMenu.submenu'],
+        omnibox: D['gallery.extPages.omnibox.on'],
+        newtab: D['gallery.extPages.newtab.dashboard'],
+        siteToggle: D['gallery.extPages.siteToggle.both'],
+        whatsNew: D['gallery.extPages.whatsNew.badgeDot'],
+        uninstall: D['gallery.extPages.uninstall.survey']
+      });
+    assert.equal(lines[at + 1], shell, lang);
+    assert.equal(lines[at + 2], pages, lang);
+    assert.doesNotMatch(shell + pages, /\{/, lang);
+    // Only the pages chosen: one line under the head.
+    delete selections['ext-shell'];
+    const onlyPages = text(resolve.resolve({ name: ready.name[lang], selections }, DATA), lang).split('\n');
+    const at2 = onlyPages.indexOf(D['describe.browserExt'] + ':');
+    assert.ok(onlyPages[at2 + 1].startsWith('- ' + D['describe.extPages'].split('{')[0]), lang);
+    // Neither: no part.
+    delete selections['ext-pages'];
+    const none = text(resolve.resolve({ name: ready.name[lang], selections }, DATA), lang);
+    assert.ok(!none.includes(D['describe.browserExt']), lang);
+  }
+});

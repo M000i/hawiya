@@ -12,7 +12,8 @@
  *                                                      (DEFAULTS: status, motion, inputs, alerts, locale, account,
  *                                                      chart-colors, charts, kpi, header, footer, site-extras, hero,
  *                                                      sections, commerce, mobile-shell, app-icon, app-flows,
- *                                                      web-shell, data-table, desktop-shell) may be left out
+ *                                                      web-shell, data-table, desktop-shell, ext-shell, ext-pages)
+ *                                                      may be left out
  *     project?: { type?: 'web-app' | ..., contrast?: 'AA' | 'AAA' },            defaults web-app, AA
  *                                                      (mobile-app, desktop-app, browser-extension: owner's request, 2026-11-30)
  *     motion?: 'none' | 'subtle' | 'medium' | 'strong',                        the level, as written before the
@@ -65,8 +66,14 @@
  *   desktop-shell platform (macos|windows|neutral), window (unified|titled|frameless), sidebar
  *               (translucent|solid|none), toolbar (icons|labels), statusbar (on|off), tabs (on|off), density
  *               (comfortable|compact), tray (none|menubar), badge (on|off), notify (banner|none)
+ *   ext-shell   popup (standard|compact|wide), layout (tabs|single|list), icon (glyph|glyph-on-color|letter|outline),
+ *               badge (count|dot|none), badgeColor (primary|danger|neutral), settings (options|side-panel|both),
+ *               inpage (float|card|inline|none), browser (chromium|safari)
+ *   ext-pages   welcome (steps|single|none), permissions (explain|dialog-only), contextMenu (single|submenu), omnibox
+ *               (on|off), newtab (none|minimal|dashboard), siteToggle (popup|options|both), whatsNew
+ *               (page|badge-dot|none), uninstall (survey|simple|none)
  *               (an adjustment's name is written in lowercase with hyphens; the identity names the part mobileMenu,
- *               toTop, stickyCta, exitOffer, productCard)
+ *               toTop, stickyCta, exitOffer, productCard, badgeColor, contextMenu, siteToggle, whatsNew)
  *
  * Add-on elements (added after the first eleven) have a default template (DEFAULTS). An add-on whose key is absent
  * from the selections gets it, is written into the identity's selections and is added to autoFilled, so choices and
@@ -138,6 +145,9 @@
  * Part B1: the desktop app shell (a setting: ten parts in tokens.desktopShell: the platform, the window, the side
  * column, the toolbar, the status bar, tabs, density, the tray window, the badge and notifications) →
  * extensions.desktopApp.shell (after webApp), the same way (default deskshell-mac, today’s Mac look).
+ * Browser extensions (add-ons batch 8): the extension's look (a setting: eight parts in tokens.extShell) and its
+ * pages (a setting: eight parts in tokens.extPages) → extensions.browserExt.shell and .pages (after desktopApp),
+ * each the same way (defaults extshell-standard, today’s look, and extpages-medium).
  *
  * The language and direction come from the direction template; colors are derived by modes.derive (both
  * modes, text at the project's contrast level); the type scale by scale.generate. The result is checked with the identity checker before it
@@ -190,7 +200,9 @@
     'app-flows',
     'web-shell',
     'data-table',
-    'desktop-shell'
+    'desktop-shell',
+    'ext-shell',
+    'ext-pages'
   ];
   // The default template of each add-on element, used when the choices do not name the element at all.
   var DEFAULTS = {
@@ -214,7 +226,9 @@
     'app-flows': 'flows-standard',
     'web-shell': 'webshell-calm',
     'data-table': 'table-lined',
-    'desktop-shell': 'deskshell-mac'
+    'desktop-shell': 'deskshell-mac',
+    'ext-shell': 'extshell-standard',
+    'ext-pages': 'extpages-medium'
   };
   // The locale element's parts (add-ons batch 2) and their values; numerals and calendar were the direction's.
   var LOCALE = {
@@ -393,6 +407,38 @@
     'badge',
     'notify'
   ];
+  // The browser extension's look and pages (add-ons batch 8) and their values (the first is the listing order).
+  var EXT_SHELL = {
+    popup: ['standard', 'compact', 'wide'],
+    layout: ['tabs', 'single', 'list'],
+    icon: ['glyph', 'glyph-on-color', 'letter', 'outline'],
+    badge: ['count', 'dot', 'none'],
+    badgeColor: ['primary', 'danger', 'neutral'],
+    settings: ['options', 'side-panel', 'both'],
+    inpage: ['float', 'card', 'inline', 'none'],
+    browser: ['chromium', 'safari']
+  };
+  var EXT_SHELL_PARTS = ['popup', 'layout', 'icon', 'badge', 'badgeColor', 'settings', 'inpage', 'browser'];
+  var EXT_PAGES = {
+    welcome: ['steps', 'single', 'none'],
+    permissions: ['explain', 'dialog-only'],
+    contextMenu: ['single', 'submenu'],
+    omnibox: ['on', 'off'],
+    newtab: ['none', 'minimal', 'dashboard'],
+    siteToggle: ['popup', 'options', 'both'],
+    whatsNew: ['page', 'badge-dot', 'none'],
+    uninstall: ['survey', 'simple', 'none']
+  };
+  var EXT_PAGES_PARTS = [
+    'welcome',
+    'permissions',
+    'contextMenu',
+    'omnibox',
+    'newtab',
+    'siteToggle',
+    'whatsNew',
+    'uninstall'
+  ];
   // An adjustment's name for a part (adjustments are named in lowercase with hyphens): mobileMenu → mobile-menu.
   function kebab(part) {
     return part.replace(/[A-Z]/g, function (c) {
@@ -410,7 +456,9 @@
     'app-icon': { parts: APP_ICON_PARTS, values: APP_ICON, group: 'appIcon' },
     'app-flows': { parts: FLOWS_PARTS, values: FLOWS, group: 'flows' },
     'web-shell': { parts: WEB_SHELL_PARTS, values: WEB_SHELL, group: 'webShell' },
-    'desktop-shell': { parts: DESKTOP_SHELL_PARTS, values: DESKTOP_SHELL, group: 'desktopShell' }
+    'desktop-shell': { parts: DESKTOP_SHELL_PARTS, values: DESKTOP_SHELL, group: 'desktopShell' },
+    'ext-shell': { parts: EXT_SHELL_PARTS, values: EXT_SHELL, group: 'extShell' },
+    'ext-pages': { parts: EXT_PAGES_PARTS, values: EXT_PAGES, group: 'extPages' }
   };
   var STATUS = ['success', 'warning', 'danger', 'info'];
   var GENERIC = ['system-ui', 'sans-serif', 'serif', 'monospace', 'ui-sans-serif', 'ui-serif', 'ui-monospace'];
@@ -619,6 +667,20 @@
       var out = {};
       DESKTOP_SHELL_PARTS.forEach(function (p) {
         out[p] = [oneOf(DESKTOP_SHELL[p]), DESKTOP_SHELL[p].join(', ')];
+      });
+      return out;
+    })(),
+    'ext-shell': (function () {
+      var out = {};
+      EXT_SHELL_PARTS.forEach(function (p) {
+        out[kebab(p)] = [oneOf(EXT_SHELL[p]), EXT_SHELL[p].join(', ')];
+      });
+      return out;
+    })(),
+    'ext-pages': (function () {
+      var out = {};
+      EXT_PAGES_PARTS.forEach(function (p) {
+        out[kebab(p)] = [oneOf(EXT_PAGES[p]), EXT_PAGES[p].join(', ')];
       });
       return out;
     })()
@@ -1088,6 +1150,8 @@
     var webLegacy = {};
     // Desktop apps (add-ons batch 7, part B1): the same for the desktop app shell.
     var deskLegacy = false;
+    // Browser extensions (add-ons batch 8): the same, each of the look and the pages on its own.
+    var extLegacy = {};
     ELEMENTS.forEach(function (element) {
       var s = sel[element];
       // An add-on the choices do not name at all (made before it existed): its default, filled automatically.
@@ -1113,6 +1177,7 @@
         if (element === 'mobile-shell' || element === 'app-icon' || element === 'app-flows') appLegacy[element] = true;
         if (element === 'web-shell' || element === 'data-table') webLegacy[element] = true;
         if (element === 'desktop-shell') deskLegacy = true;
+        if (element === 'ext-shell' || element === 'ext-pages') extLegacy[element] = true;
         defaulted.push(element);
       }
       if (!s || typeof s !== 'object' || typeof s.template !== 'string') {
@@ -1258,6 +1323,9 @@
     var tableLayout = webLegacy['data-table'] ? null : tableOf(T['data-table'], problems);
     // The desktop app shell (part B1): only for a chosen template.
     var deskShellParts = deskLegacy ? null : partsOf('desktop-shell', T['desktop-shell'], O['desktop-shell'], problems);
+    // The browser extension's look and pages (batch 8): only for a chosen template.
+    var extShellParts = extLegacy['ext-shell'] ? null : partsOf('ext-shell', T['ext-shell'], O['ext-shell'], problems);
+    var extPagesParts = extLegacy['ext-pages'] ? null : partsOf('ext-pages', T['ext-pages'], O['ext-pages'], problems);
 
     var identity = {
       schemaVersion: 1,
@@ -1336,7 +1404,13 @@
       if (tableLayout) webApp.table = tableLayout;
     }
     var desktopApp = deskShellParts ? { shell: deskShellParts } : null;
-    if (loc || account || chart || site || appExt || webApp || desktopApp) {
+    var browserExt = null;
+    if (extShellParts || extPagesParts) {
+      browserExt = {};
+      if (extShellParts) browserExt.shell = extShellParts;
+      if (extPagesParts) browserExt.pages = extPagesParts;
+    }
+    if (loc || account || chart || site || appExt || webApp || desktopApp || browserExt) {
       var ext = identity.extensions;
       var rtl = ext.rtl;
       delete ext.rtl;
@@ -1351,6 +1425,7 @@
       if (appExt) ext.app = appExt;
       if (webApp) ext.webApp = webApp;
       if (desktopApp) ext.desktopApp = desktopApp;
+      if (browserExt) ext.browserExt = browserExt;
       ext.rtl = rtl;
     }
 
@@ -1404,10 +1479,14 @@
     WEB_SHELL_PARTS: WEB_SHELL_PARTS.slice(),
     DESKTOP_SHELL: JSON.parse(JSON.stringify(DESKTOP_SHELL)),
     DESKTOP_SHELL_PARTS: DESKTOP_SHELL_PARTS.slice(),
+    EXT_SHELL: JSON.parse(JSON.stringify(EXT_SHELL)),
+    EXT_SHELL_PARTS: EXT_SHELL_PARTS.slice(),
+    EXT_PAGES: JSON.parse(JSON.stringify(EXT_PAGES)),
+    EXT_PAGES_PARTS: EXT_PAGES_PARTS.slice(),
     // A part's adjustment name (mobileMenu → mobile-menu).
     adjustment: kebab,
     // A header, site extras, first screen, ready sections, store and payment, app shell, app icon, app flows, web app
-    // shell or desktop app shell template's parts
+    // shell, desktop app shell, browser extension look or pages template's parts
     // (each adjusted or its own) and what keeps them from being read.
     partsOf: function (element, template, overrides) {
       var problems = [];

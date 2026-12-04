@@ -52,6 +52,8 @@
     "app-flows": "flows-secure",
     "web-shell": "webshell-pro",
     "data-table": "table-striped",
-    "desktop-shell": "deskshell-compact"
+    "desktop-shell": "deskshell-compact",
+    "ext-shell": "extshell-compact",
+    "ext-pages": "extpages-medium"
   }
 }

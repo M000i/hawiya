@@ -2293,3 +2293,113 @@ test('desktop apps: the DESIGN.md with every part passes the official check', ()
     );
   }
 });
+
+/* ---------- browser extensions (add-ons batch 8): the extension's look and pages ---------- */
+
+const EXT_SHELL = {
+  popup: 'wide',
+  layout: 'list',
+  icon: 'glyph-on-color',
+  badge: 'count',
+  badgeColor: 'danger',
+  settings: 'side-panel',
+  inpage: 'card',
+  browser: 'safari'
+};
+const EXT_PAGES = {
+  welcome: 'steps',
+  permissions: 'explain',
+  contextMenu: 'submenu',
+  omnibox: 'on',
+  newtab: 'dashboard',
+  siteToggle: 'both',
+  whatsNew: 'page',
+  uninstall: 'survey'
+};
+// An identity from before the elements with them chosen (written where resolve writes them: after the desktop app,
+// before rtl).
+const withExt = (base, bx = { shell: EXT_SHELL, pages: EXT_PAGES }) => {
+  const id = structuredClone(base);
+  const rtl = id.extensions.rtl;
+  delete id.extensions.rtl;
+  id.extensions.browserExt = bx;
+  id.extensions.rtl = rtl;
+  if (bx.shell) id.selections['ext-shell'] = { template: 'extshell-sidepanel' };
+  if (bx.pages) id.selections['ext-pages'] = { template: 'extpages-full' };
+  return id;
+};
+
+test('browser extensions: DESIGN.md gains the Browser extension section only when chosen, before Arabic & Direction', () => {
+  for (const [f, base] of IDENTITIES) {
+    const before = generate.designMd(base);
+    assert.doesNotMatch(before, /## Browser extension|### Extension look|### Extension pages/, f);
+    const id = withExt(base);
+    assert.equal(validateMod.check('identity', id).valid, true, f);
+    const after = generate.designMd(id);
+    const at = after.indexOf('## Browser extension\n');
+    assert.ok(at > 0 && at < after.indexOf('## Arabic & Direction'), f);
+    assert.equal(after.slice(0, at), before.slice(0, at), f);
+    assert.equal(
+      after.slice(after.indexOf('## Arabic & Direction')),
+      before.slice(before.indexOf('## Arabic & Direction')),
+      f
+    );
+    const section = after.slice(at, after.indexOf('## Arabic & Direction'));
+    assert.match(section, /never with a browser maker's logo/);
+    assert.match(section, /### Extension look \(`extshell-sidepanel`\)/);
+    assert.match(section, /\*\*wide\*\*: about 420px wide/);
+    assert.match(section, /The popup is small and fast: .*no long forms \(those belong in the side panel\)/);
+    assert.match(section, /Esc or a click outside closes it and gives the focus back to the icon/);
+    assert.match(section, /\*\*a list of places\*\*/);
+    assert.match(section, /\*\*a glyph on a colored tile\*\*/);
+    assert.match(section, /It must read at 16px/);
+    assert.match(section, /at most 4 characters \(`999\+` beyond\)/);
+    assert.match(section, /`danger` with the background's color for its digits/);
+    assert.match(section, /\*\*the side panel\*\*/);
+    assert.match(section, /\*\*a card\*\* at the page's end corner/);
+    assert.match(section, /\*\*one compact bar\*\*/);
+    assert.match(section, /### Extension pages \(`extpages-full`\)/);
+    assert.match(section, /ask only for the permissions the extension needs, .* and say why in plain words/);
+    assert.match(section, /\*\*explained first\*\*/);
+    assert.match(section, /\*\*three steps\*\*: pin the icon/);
+    assert.match(section, /\*\*a submenu\*\* under the extension's name/);
+    assert.match(section, /a keyword \(the extension's short name\) then a space/);
+    assert.match(section, /Never change the new tab page without saying so/);
+    assert.match(section, /The site switch is always one click away/);
+    assert.match(section, /The uninstall page is optional and short/);
+  }
+  const [, base] = IDENTITIES[0];
+  // The other values, and each of the two alone.
+  const plain = generate.designMd(
+    withExt(base, {
+      shell: { ...EXT_SHELL, popup: 'standard', layout: 'tabs', icon: 'glyph', badge: 'none', settings: 'options', inpage: 'none', browser: 'chromium' }
+    })
+  );
+  assert.match(plain, /### Extension look/);
+  assert.doesNotMatch(plain, /### Extension pages/);
+  assert.match(plain, /\(those belong in the options page\)/);
+  assert.match(plain, /\*\*Badge:\*\* \*\*none\*\*\./);
+  assert.match(plain, /\*\*nothing\*\*: the extension works from its popup only\.\n/);
+  assert.match(plain, /\*\*tabs above a toolbar\*\* \(Chromium browsers\)/);
+  const light = generate.designMd(
+    withExt(base, {
+      pages: { welcome: 'none', permissions: 'dialog-only', contextMenu: 'single', omnibox: 'off', newtab: 'none', siteToggle: 'popup', whatsNew: 'none', uninstall: 'none' }
+    })
+  );
+  assert.doesNotMatch(light, /### Extension look/);
+  assert.match(light, /\*\*the browser's dialog only\*\*/);
+  assert.match(light, /no keyword; the address bar stays the browser's/);
+  assert.match(light, /\*\*the browser's own\*\*: the extension leaves the new tab page alone\.\n/);
+  assert.match(light, /\*\*none\*\*: nothing opens\.\n/);
+});
+
+test('browser extensions: the DESIGN.md with every part passes the official check', () => {
+  for (const [f, base] of IDENTITIES.slice(0, 2)) {
+    const r = lint(generate.designMd(withExt(withDesk(withWeb(withApp(withPartC(withPartB(withSite(base)))))))));
+    assert.deepEqual(
+      r.findings.filter((x) => x.severity === 'error' || x.severity === 'warning'),
+      [],
+      f
+    );
+  }
+});

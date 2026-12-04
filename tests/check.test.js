@@ -2571,3 +2571,46 @@ test('desktop apps: older choices are built with the default, so a missing one i
     clean(d);
   }
 });
+
+/* ---------- browser extensions (add-ons batch 8): the extension's look and pages ---------- */
+
+test("browser extensions: the extension's look and pages are settings whose parts the identity can hold", () => {
+  const c = copy();
+  try {
+    c.edit('elements/ext-shell.json', (l) => {
+      c.find(l, 'extshell-compact').kind = 'curated';
+      c.find(l, 'extshell-standard').tokens.extShell.browser.$value = 'netscape';
+    });
+    c.edit('elements/ext-pages.json', (l) => {
+      // A copy of the full pages with only its omnibox changed: one axis apart, and a part it cannot hold.
+      const twin = JSON.parse(JSON.stringify(c.find(l, 'extpages-full')));
+      twin.id = 'extpages-twin';
+      twin.tokens.extPages.omnibox.$value = 'off';
+      twin.tokens.extPages.sounds = { $value: 'on' };
+      l.push(twin);
+    });
+    const p = c.run().problems;
+    assert.ok(has(p, 'schema', 'extshell-compact', /a browser extension look template is a setting/), show(p));
+    assert.ok(
+      has(p, 'schema', 'extshell-standard', /no browser \(tokens\.extShell\.browser: chromium, safari\)/),
+      show(p)
+    );
+    assert.ok(has(p, 'schema', 'extpages-twin', /tokens\.extPages has no part sounds/), show(p));
+    assert.ok(has(p, 'axes', 'extpages-twin', /extpages-full/), show(p));
+  } finally {
+    clean(c);
+  }
+});
+
+test('browser extensions: older choices are built with the defaults, so a missing one is named', () => {
+  const d = copy();
+  try {
+    d.edit('elements/ext-pages.json', (l) => l.filter((t) => t.id !== 'extpages-medium'));
+    for (const f of fs.readdirSync(path.join(d.lib, 'identities')))
+      d.edit(`identities/${f}`, (i) => ({ ...i, templates: { ...i.templates, 'ext-pages': 'extpages-full' } }));
+    const p = d.run().problems;
+    assert.ok(has(p, 'schema', null, /"extpages-medium" is missing: older choices/), show(p));
+  } finally {
+    clean(d);
+  }
+});

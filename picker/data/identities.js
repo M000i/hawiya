@@ -66,7 +66,9 @@
       "app-flows": "flows-premium",
       "web-shell": "webshell-team",
       "data-table": "table-sticky",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-full"
     }
   },
   {
@@ -123,7 +125,9 @@
       "app-flows": "flows-standard",
       "web-shell": "webshell-calm",
       "data-table": "table-lined",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -181,7 +185,9 @@
       "app-flows": "flows-standard",
       "web-shell": "webshell-calm",
       "data-table": "table-lined",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -236,7 +242,9 @@
       "app-flows": "flows-standard",
       "web-shell": "webshell-team",
       "data-table": "table-bordered",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -293,7 +301,9 @@
       "app-flows": "flows-standard",
       "web-shell": "webshell-team",
       "data-table": "table-zebra-soft",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-full"
     }
   },
   {
@@ -350,7 +360,9 @@
       "app-flows": "flows-quick",
       "web-shell": "webshell-calm",
       "data-table": "table-bordered",
-      "desktop-shell": "deskshell-neutral"
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
     }
   },
   {
@@ -406,7 +418,9 @@
       "app-flows": "flows-quick",
       "web-shell": "webshell-pro",
       "data-table": "table-sticky",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -465,7 +479,9 @@
       "app-flows": "flows-standard",
       "web-shell": "webshell-calm",
       "data-table": "table-lined",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -521,7 +537,9 @@
       "app-flows": "flows-standard",
       "web-shell": "webshell-team",
       "data-table": "table-zebra-soft",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-full"
     }
   },
   {
@@ -580,7 +598,9 @@
       "app-flows": "flows-standard",
       "web-shell": "webshell-calm",
       "data-table": "table-lined",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -636,7 +656,9 @@
       "app-flows": "flows-standard",
       "web-shell": "webshell-calm",
       "data-table": "table-lined",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-sidepanel",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -693,7 +715,9 @@
       "app-flows": "flows-standard",
       "web-shell": "webshell-simple",
       "data-table": "table-cards",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -750,7 +774,9 @@
       "app-flows": "flows-quick",
       "web-shell": "webshell-calm",
       "data-table": "table-lined",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -807,7 +833,9 @@
       "app-flows": "flows-standard",
       "web-shell": "webshell-calm",
       "data-table": "table-cards",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -862,7 +890,9 @@
       "app-flows": "flows-quick",
       "web-shell": "webshell-calm",
       "data-table": "table-striped",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-sidepanel",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -918,7 +948,9 @@
       "app-flows": "flows-quick",
       "web-shell": "webshell-pro",
       "data-table": "table-compact",
-      "desktop-shell": "deskshell-compact"
+      "desktop-shell": "deskshell-compact",
+      "ext-shell": "extshell-compact",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -974,7 +1006,9 @@
       "app-flows": "flows-premium",
       "web-shell": "webshell-calm",
       "data-table": "table-borderless",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -1031,7 +1065,9 @@
       "app-flows": "flows-quick",
       "web-shell": "webshell-pro",
       "data-table": "table-bordered",
-      "desktop-shell": "deskshell-compact"
+      "desktop-shell": "deskshell-compact",
+      "ext-shell": "extshell-compact",
+      "ext-pages": "extpages-light"
     }
   },
   {
@@ -1089,7 +1125,9 @@
       "app-flows": "flows-standard",
       "web-shell": "webshell-calm",
       "data-table": "table-lined",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -1146,7 +1184,9 @@
       "app-flows": "flows-quick",
       "web-shell": "webshell-calm",
       "data-table": "table-borderless",
-      "desktop-shell": "deskshell-neutral"
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -1203,7 +1243,9 @@
       "app-flows": "flows-quick",
       "web-shell": "webshell-calm",
       "data-table": "table-cards",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -1260,7 +1302,9 @@
       "app-flows": "flows-secure",
       "web-shell": "webshell-pro",
       "data-table": "table-compact",
-      "desktop-shell": "deskshell-compact"
+      "desktop-shell": "deskshell-compact",
+      "ext-shell": "extshell-compact",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -1317,7 +1361,9 @@
       "app-flows": "flows-standard",
       "web-shell": "webshell-simple",
       "data-table": "table-cards",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -1373,7 +1419,9 @@
       "app-flows": "flows-standard",
       "web-shell": "webshell-simple",
       "data-table": "table-cards",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -1431,7 +1479,9 @@
       "app-flows": "flows-secure",
       "web-shell": "webshell-simple",
       "data-table": "table-striped",
-      "desktop-shell": "deskshell-windows"
+      "desktop-shell": "deskshell-windows",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -1488,7 +1538,9 @@
       "app-flows": "flows-standard",
       "web-shell": "webshell-calm",
       "data-table": "table-lined",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -1545,7 +1597,9 @@
       "app-flows": "flows-secure",
       "web-shell": "webshell-calm",
       "data-table": "table-striped",
-      "desktop-shell": "deskshell-windows"
+      "desktop-shell": "deskshell-windows",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -1601,7 +1655,9 @@
       "app-flows": "flows-standard",
       "web-shell": "webshell-calm",
       "data-table": "table-borderless",
-      "desktop-shell": "deskshell-neutral"
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
     }
   },
   {
@@ -1656,7 +1712,9 @@
       "app-flows": "flows-secure",
       "web-shell": "webshell-calm",
       "data-table": "table-striped",
-      "desktop-shell": "deskshell-windows"
+      "desktop-shell": "deskshell-windows",
+      "ext-shell": "extshell-sidepanel",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -1714,7 +1772,9 @@
       "app-flows": "flows-premium",
       "web-shell": "webshell-calm",
       "data-table": "table-borderless",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -1770,7 +1830,9 @@
       "app-flows": "flows-secure",
       "web-shell": "webshell-calm",
       "data-table": "table-striped",
-      "desktop-shell": "deskshell-windows"
+      "desktop-shell": "deskshell-windows",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -1827,7 +1889,9 @@
       "app-flows": "flows-quick",
       "web-shell": "webshell-calm",
       "data-table": "table-borderless",
-      "desktop-shell": "deskshell-neutral"
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
     }
   },
   {
@@ -1884,7 +1948,9 @@
       "app-flows": "flows-secure",
       "web-shell": "webshell-simple",
       "data-table": "table-sticky",
-      "desktop-shell": "deskshell-windows"
+      "desktop-shell": "deskshell-windows",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -1940,7 +2006,9 @@
       "app-flows": "flows-premium",
       "web-shell": "webshell-calm",
       "data-table": "table-borderless",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -1996,7 +2064,9 @@
       "app-flows": "flows-premium",
       "web-shell": "webshell-calm",
       "data-table": "table-zebra-soft",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -2054,7 +2124,9 @@
       "app-flows": "flows-standard",
       "web-shell": "webshell-team",
       "data-table": "table-zebra-soft",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-full"
     }
   },
   {
@@ -2111,7 +2183,9 @@
       "app-flows": "flows-premium",
       "web-shell": "webshell-calm",
       "data-table": "table-lined",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -2167,7 +2241,9 @@
       "app-flows": "flows-premium",
       "web-shell": "webshell-calm",
       "data-table": "table-borderless",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -2224,7 +2300,9 @@
       "app-flows": "flows-premium",
       "web-shell": "webshell-team",
       "data-table": "table-sticky",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-full"
     }
   },
   {
@@ -2283,7 +2361,9 @@
       "app-flows": "flows-quick",
       "web-shell": "webshell-simple",
       "data-table": "table-lined",
-      "desktop-shell": "deskshell-neutral"
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
     }
   },
   {
@@ -2340,7 +2420,9 @@
       "app-flows": "flows-secure",
       "web-shell": "webshell-pro",
       "data-table": "table-striped",
-      "desktop-shell": "deskshell-compact"
+      "desktop-shell": "deskshell-compact",
+      "ext-shell": "extshell-compact",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -2397,7 +2479,9 @@
       "app-flows": "flows-standard",
       "web-shell": "webshell-calm",
       "data-table": "table-lined",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -2456,7 +2540,9 @@
       "app-flows": "flows-quick",
       "web-shell": "webshell-simple",
       "data-table": "table-cards",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-full"
     }
   },
   {
@@ -2512,7 +2598,9 @@
       "app-flows": "flows-standard",
       "web-shell": "webshell-calm",
       "data-table": "table-zebra-soft",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-medium"
     }
   },
   {
@@ -2569,7 +2657,9 @@
       "app-flows": "flows-standard",
       "web-shell": "webshell-calm",
       "data-table": "table-cards",
-      "desktop-shell": "deskshell-mac"
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-medium"
     }
   }
 ]);

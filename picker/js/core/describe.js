@@ -58,7 +58,9 @@
     'app-flows': 'element.appFlows',
     'web-shell': 'element.webShell',
     'data-table': 'element.dataTable',
-    'desktop-shell': 'element.desktopShell'
+    'desktop-shell': 'element.desktopShell',
+    'ext-shell': 'element.extShell',
+    'ext-pages': 'element.extPages'
   };
   var TYPE = {
     landing: 'describe.type.landing',
@@ -384,6 +386,89 @@
     notify: {
       banner: 'gallery.deskShell.notify.banner',
       none: 'gallery.deskShell.notify.none'
+    }
+  };
+  // The browser extension's look and pages (add-ons batch 8), in the gallery's words for them.
+  var EXT_SHELL_WORDS = {
+    popup: {
+      standard: 'gallery.extShell.popup.standard',
+      compact: 'gallery.extShell.popup.compact',
+      wide: 'gallery.extShell.popup.wide'
+    },
+    layout: {
+      tabs: 'gallery.extShell.layout.tabs',
+      single: 'gallery.extShell.layout.single',
+      list: 'gallery.extShell.layout.list'
+    },
+    icon: {
+      glyph: 'gallery.extShell.icon.glyph',
+      'glyph-on-color': 'gallery.extShell.icon.glyphOnColor',
+      letter: 'gallery.extShell.icon.letter',
+      outline: 'gallery.extShell.icon.outline'
+    },
+    badge: {
+      count: 'gallery.extShell.badge.count',
+      dot: 'gallery.extShell.badge.dot',
+      none: 'gallery.extShell.badge.none'
+    },
+    badgeColor: {
+      primary: 'gallery.extShell.badgeColor.primary',
+      danger: 'gallery.extShell.badgeColor.danger',
+      neutral: 'gallery.extShell.badgeColor.neutral'
+    },
+    settings: {
+      options: 'gallery.extShell.settings.options',
+      'side-panel': 'gallery.extShell.settings.sidePanel',
+      both: 'gallery.extShell.settings.both'
+    },
+    inpage: {
+      float: 'gallery.extShell.inpage.float',
+      card: 'gallery.extShell.inpage.card',
+      inline: 'gallery.extShell.inpage.inline',
+      none: 'gallery.extShell.inpage.none'
+    },
+    browser: {
+      chromium: 'gallery.extShell.browser.chromium',
+      safari: 'gallery.extShell.browser.safari'
+    }
+  };
+  var EXT_PAGES_WORDS = {
+    welcome: {
+      steps: 'gallery.extPages.welcome.steps',
+      single: 'gallery.extPages.welcome.single',
+      none: 'gallery.extPages.welcome.none'
+    },
+    permissions: {
+      explain: 'gallery.extPages.permissions.explain',
+      'dialog-only': 'gallery.extPages.permissions.dialogOnly'
+    },
+    contextMenu: {
+      single: 'gallery.extPages.contextMenu.single',
+      submenu: 'gallery.extPages.contextMenu.submenu'
+    },
+    omnibox: {
+      on: 'gallery.extPages.omnibox.on',
+      off: 'gallery.extPages.omnibox.off'
+    },
+    newtab: {
+      none: 'gallery.extPages.newtab.none',
+      minimal: 'gallery.extPages.newtab.minimal',
+      dashboard: 'gallery.extPages.newtab.dashboard'
+    },
+    siteToggle: {
+      popup: 'gallery.extPages.siteToggle.popup',
+      options: 'gallery.extPages.siteToggle.options',
+      both: 'gallery.extPages.siteToggle.both'
+    },
+    whatsNew: {
+      page: 'gallery.extPages.whatsNew.page',
+      'badge-dot': 'gallery.extPages.whatsNew.badgeDot',
+      none: 'gallery.extPages.whatsNew.none'
+    },
+    uninstall: {
+      survey: 'gallery.extPages.uninstall.survey',
+      simple: 'gallery.extPages.uninstall.simple',
+      none: 'gallery.extPages.uninstall.none'
     }
   };
   var FLOWS_WORDS = {
@@ -786,6 +871,22 @@
       dw.mod = desk.shell.platform === 'windows' ? 'Ctrl' : '\u2318';
       line(t('describe.desktopShell', dw));
     }
+
+    // The browser extension (add-ons batch 8): one line each for its look and its pages, only for what was chosen.
+    var bx = ext.browserExt && typeof ext.browserExt === 'object' ? ext.browserExt : {};
+    if (bx.shell || bx.pages) head(t('describe.browserExt'));
+    [
+      ['shell', 'ext-shell', EXT_SHELL_WORDS, 'describe.extShell'],
+      ['pages', 'ext-pages', EXT_PAGES_WORDS, 'describe.extPages']
+    ].forEach(function (x) {
+      var got = bx[x[0]];
+      if (!got) return;
+      var xw = { name: chosenName(x[1]) };
+      Object.keys(x[2]).forEach(function (k) {
+        xw[k] = word(x[2][k], got[k]);
+      });
+      line(t(x[3], xw));
+    });
 
     var auto = identity.autoFilled || [];
     var leave = identity.leaveToAI || [];

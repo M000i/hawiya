@@ -58,7 +58,10 @@ const FIRST = {
   'web-shell': ['webshell-calm', 'webshell-simple'],
   'data-table': ['table-lined', 'table-cards'],
   // The desktop app shell: the default (both identities' own) and the Windows look, for the tests that choose it.
-  'desktop-shell': ['deskshell-mac', 'deskshell-windows']
+  'desktop-shell': ['deskshell-mac', 'deskshell-windows'],
+  // The browser extension's look and pages: the defaults, one more look for the tests, and warm-friendly's pages.
+  'ext-shell': ['extshell-standard', 'extshell-compact'],
+  'ext-pages': ['extpages-medium', 'extpages-full']
 };
 const FIRST_IDENTITIES = ['calm-corporate', 'warm-friendly'];
 

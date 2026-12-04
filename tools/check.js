@@ -111,6 +111,12 @@
  *   desktop-shell   (in schema) a desktop app shell template is a setting whose ten parts (tokens.desktopShell:
  *                   platform, window, sidebar, toolbar, statusbar, tabs, density, tray, badge, notify) are values
  *                   the identity can hold; the default template exists
+ *   ext-shell       (in schema) a browser extension look template is a setting whose eight parts (tokens.extShell:
+ *                   popup, layout, icon, badge, badgeColor, settings, inpage, browser) are values the identity can
+ *                   hold; the default template exists
+ *   ext-pages       (in schema) a browser extension pages template is a setting whose eight parts (tokens.extPages:
+ *                   welcome, permissions, contextMenu, omnibox, newtab, siteToggle, whatsNew, uninstall) are values
+ *                   the identity can hold; the default template exists
  *   axes            (task 3.3, R-063) every two templates of one element differ in at least two of the element's
  *                   axes (library/axes.json); an axis may weigh 2 (the icon library: each library draws every
  *                   icon differently); an element whose axes weigh less than 2 in all (modes) needs every axis to
@@ -988,7 +994,9 @@ function check({
     'app-flows',
     'web-shell',
     'data-table',
-    'desktop-shell'
+    'desktop-shell',
+    'ext-shell',
+    'ext-pages'
   ]) {
     if (!hasFile.has(element)) continue;
     const hit = byId.get(resolve.DEFAULTS[element]);
@@ -1094,6 +1102,14 @@ function check({
         resolve.DESKTOP_SHELL_PARTS,
         'desktop app shell'
       ).forEach((m) => say('schema', m));
+    if (t.element === 'ext-shell')
+      partedSettingProblems(t, 'ext-shell', 'extShell', resolve.EXT_SHELL_PARTS, 'browser extension look').forEach(
+        (m) => say('schema', m)
+      );
+    if (t.element === 'ext-pages')
+      partedSettingProblems(t, 'ext-pages', 'extPages', resolve.EXT_PAGES_PARTS, 'browser extension pages').forEach(
+        (m) => say('schema', m)
+      );
     if (t.element === 'hero')
       partedSettingProblems(t, 'hero', 'hero', resolve.HERO_PARTS, 'first screen').forEach((m) => say('schema', m));
     if (t.element === 'sections')

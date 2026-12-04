@@ -61,6 +61,10 @@
       webShellInfo:
         'القائمة الجانبية: {sidebar} · الشريط العلوي: {topbar} · الكثافة: {density} · لوحة الأوامر: {palette} · الاختصارات: {shortcuts} · الإشعارات: {notifications} · الحفظ: {save} · التراجع: {undo} · دون اتصال: {offline}',
       tableInfo: 'على الجوال: {phone} · العمود الأول ثابت: {sticky}',
+      extShellInfo:
+        'النافذة: {popup} · الوصول إلى الأقسام: {layout} · الأيقونة: {icon} · العدّاد: {badge} · لون العدّاد: {badgeColor} · الإعدادات: {settings} · داخل الصفحات: {inpage} · المتصفح: {browser}',
+      extPagesInfo:
+        'الترحيب: {welcome} · الأذونات: {permissions} · القائمة بالزر الأيمن: {contextMenu} · شريط العنوان: {omnibox} · التبويب الجديد: {newtab} · مفتاح الموقع: {siteToggle} · ما الجديد: {whatsNew} · صفحة الوداع: {uninstall}',
       deskShellInfo:
         'المنصة: {platform} · النافذة: {window} · العمود الجانبي: {sidebar} · شريط الأدوات: {toolbar} · شريط الحالة: {statusbar} · التبويبات: {tabs} · الكثافة: {density} · نافذة شريط القوائم: {tray} · عدّاد الأيقونة: {badge} · الإشعارات: {notify}',
       tablePhoneCards: 'بطاقات',
@@ -172,7 +176,9 @@
       'element.app-flows': 'شاشات التطبيق الأساسية',
       'element.web-shell': 'هيكل تطبيق الويب',
       'element.data-table': 'جداول البيانات',
-      'element.desktop-shell': 'شكل تطبيق الكمبيوتر'
+      'element.desktop-shell': 'شكل تطبيق الكمبيوتر',
+      'element.ext-shell': 'شكل الإضافة',
+      'element.ext-pages': 'صفحات الإضافة'
     },
     en: {
       title: 'Hawiya library review',
@@ -230,6 +236,10 @@
       webShellInfo:
         'Sidebar: {sidebar} · Top bar: {topbar} · Density: {density} · Command palette: {palette} · Shortcuts: {shortcuts} · Notifications: {notifications} · Saving: {save} · Undo: {undo} · Offline: {offline}',
       tableInfo: 'On a phone: {phone} · First column stays: {sticky}',
+      extShellInfo:
+        'Popup: {popup} · Views: {layout} · Icon: {icon} · Badge: {badge} · Badge colour: {badgeColor} · Settings: {settings} · In pages: {inpage} · Browser: {browser}',
+      extPagesInfo:
+        "Welcome: {welcome} · Permissions: {permissions} · Right-click menu: {contextMenu} · Address bar: {omnibox} · New tab: {newtab} · Site switch: {siteToggle} · What's new: {whatsNew} · Goodbye page: {uninstall}",
       deskShellInfo:
         'Platform: {platform} · Window: {window} · Side column: {sidebar} · Toolbar: {toolbar} · Status bar: {statusbar} · Tabs: {tabs} · Density: {density} · Tray window: {tray} · Icon badge: {badge} · Notifications: {notify}',
       tablePhoneCards: 'cards',
@@ -339,7 +349,9 @@
       'element.app-flows': 'Core app screens',
       'element.web-shell': 'Web app shell',
       'element.data-table': 'Data tables',
-      'element.desktop-shell': 'Desktop app shell'
+      'element.desktop-shell': 'Desktop app shell',
+      'element.ext-shell': 'Browser extension look',
+      'element.ext-pages': 'Browser extension pages'
     }
   };
 })();

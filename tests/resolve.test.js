@@ -656,7 +656,9 @@ test('add-ons: the elements list ends with the add-ons, and each has a published
     'app-flows',
     'web-shell',
     'data-table',
-    'desktop-shell'
+    'desktop-shell',
+    'ext-shell',
+    'ext-pages'
   ]);
   assert.deepEqual(resolve.DEFAULTS, {
     status: 'status-classic',
@@ -679,7 +681,9 @@ test('add-ons: the elements list ends with the add-ons, and each has a published
     'app-flows': 'flows-standard',
     'web-shell': 'webshell-calm',
     'data-table': 'table-lined',
-    'desktop-shell': 'deskshell-mac'
+    'desktop-shell': 'deskshell-mac',
+    'ext-shell': 'extshell-standard',
+    'ext-pages': 'extpages-medium'
   });
   for (const [e, id] of Object.entries(resolve.DEFAULTS)) {
     assert.ok(E.includes(e), e);
@@ -946,7 +950,7 @@ test('locale: each template gives its five parts, and each part can be adjusted 
     assert.equal(validate.check('identity', id).valid, true, tpl);
     // The three new parts sit after the calendar, in the identity schema's order (then the account screens, the
     // charts, the website parts, the mobile app and the web app).
-    assert.deepEqual(Object.keys(id.extensions).slice(-12), [
+    assert.deepEqual(Object.keys(id.extensions).slice(-13), [
       'numerals',
       'calendar',
       'currency',
@@ -958,6 +962,7 @@ test('locale: each template gives its five parts, and each part can be adjusted 
       'app',
       'webApp',
       'desktopApp',
+      'browserExt',
       'rtl'
     ]);
   }
@@ -1055,8 +1060,8 @@ test('account: each template gives its four parts, in extensions.account, after 
     assert.deepEqual(Object.keys(accountOf(id)), ['layout', 'method', 'providers', 'signup'], tpl);
     assert.equal(validate.check('identity', id).valid, true, tpl);
     assert.deepEqual(
-      Object.keys(id.extensions).slice(-7),
-      ['account', 'chart', 'site', 'app', 'webApp', 'desktopApp', 'rtl'],
+      Object.keys(id.extensions).slice(-8),
+      ['account', 'chart', 'site', 'app', 'webApp', 'desktopApp', 'browserExt', 'rtl'],
       tpl
     );
     assert.deepEqual(id.selections.account, { template: tpl });
@@ -1386,8 +1391,8 @@ test('header: each template gives its two behavior parts in extensions.site.head
     // The website parts sit after the charts, before the mobile app, the web app and the right-to-left notes (the
     // identity schema's order).
     assert.deepEqual(
-      Object.keys(id.extensions).slice(-6),
-      ['chart', 'site', 'app', 'webApp', 'desktopApp', 'rtl'],
+      Object.keys(id.extensions).slice(-7),
+      ['chart', 'site', 'app', 'webApp', 'desktopApp', 'browserExt', 'rtl'],
       tpl
     );
     assert.deepEqual(Object.keys(id.extensions.site), ['header', 'extras', 'hero', 'sections', 'commerce'], tpl);
@@ -1762,7 +1767,11 @@ test('mobile apps: each app shell template gives its nine parts in extensions.ap
     assert.deepEqual(Object.values(id.extensions.app.shell), parts, tpl);
     // After the website parts, before the web app and the right-to-left notes; the shell before the icon, then the
     // flows (part B).
-    assert.deepEqual(Object.keys(id.extensions).slice(-5), ['site', 'app', 'webApp', 'desktopApp', 'rtl'], tpl);
+    assert.deepEqual(
+      Object.keys(id.extensions).slice(-6),
+      ['site', 'app', 'webApp', 'desktopApp', 'browserExt', 'rtl'],
+      tpl
+    );
     assert.deepEqual(Object.keys(id.extensions.app), ['shell', 'icon', 'flows'], tpl);
   }
   for (const part of resolve.SHELL_PARTS)
@@ -1950,7 +1959,7 @@ test('web apps: each web app shell template gives its nine parts in extensions.w
     assert.deepEqual(Object.keys(id.extensions.webApp.shell), resolve.WEB_SHELL_PARTS, tpl);
     assert.deepEqual(Object.values(id.extensions.webApp.shell), parts, tpl);
     // After the mobile app, before the right-to-left notes (the identity schema's order).
-    assert.deepEqual(Object.keys(id.extensions).slice(-4), ['app', 'webApp', 'desktopApp', 'rtl'], tpl);
+    assert.deepEqual(Object.keys(id.extensions).slice(-5), ['app', 'webApp', 'desktopApp', 'browserExt', 'rtl'], tpl);
     // The shell first, then the data tables' layout (fromIdentity chose both).
     assert.deepEqual(Object.keys(id.extensions.webApp), ['shell', 'table'], tpl);
   }
@@ -2109,7 +2118,7 @@ test('desktop apps: each desktop app shell template gives its ten parts in exten
     assert.deepEqual(Object.keys(id.extensions.desktopApp.shell), resolve.DESKTOP_SHELL_PARTS, tpl);
     assert.deepEqual(Object.values(id.extensions.desktopApp.shell), parts, tpl);
     // After the web app, before the right-to-left notes (the identity schema's order).
-    assert.deepEqual(Object.keys(id.extensions).slice(-3), ['webApp', 'desktopApp', 'rtl'], tpl);
+    assert.deepEqual(Object.keys(id.extensions).slice(-4), ['webApp', 'desktopApp', 'browserExt', 'rtl'], tpl);
   }
   for (const part of resolve.DESKTOP_SHELL_PARTS)
     for (const v of resolve.DESKTOP_SHELL[part]) {
@@ -2164,4 +2173,122 @@ test('desktop apps: choices without the desktop app shell take the default, fill
   const chosen = resolve.resolve(fromIdentity('calm-corporate'), FROZEN);
   assert.ok(chosen.extensions.desktopApp.shell);
   assert.match(bundle.build(chosen).files['DESIGN.md'], /## Desktop app/);
+});
+
+/* ---------- browser extensions (add-ons batch 8): the extension's look and pages ---------- */
+
+test('browser extensions: each look and pages template gives its eight parts in extensions.browserExt, each adjustable', () => {
+  const expected = {
+    'ext-shell': {
+      'extshell-standard': ['standard', 'tabs', 'glyph', 'count', 'primary', 'options', 'float', 'chromium'],
+      'extshell-compact': ['compact', 'single', 'glyph-on-color', 'dot', 'primary', 'options', 'inline', 'chromium'],
+      'extshell-sidepanel': ['wide', 'list', 'glyph', 'count', 'neutral', 'side-panel', 'card', 'chromium'],
+      'extshell-simple': ['compact', 'single', 'letter', 'none', 'neutral', 'options', 'none', 'safari']
+    },
+    'ext-pages': {
+      'extpages-medium': ['steps', 'explain', 'single', 'off', 'minimal', 'popup', 'badge-dot', 'simple'],
+      'extpages-full': ['steps', 'explain', 'submenu', 'on', 'dashboard', 'both', 'page', 'survey'],
+      'extpages-light': ['none', 'dialog-only', 'single', 'off', 'none', 'popup', 'none', 'none']
+    }
+  };
+  assert.deepEqual(resolve.EXT_SHELL_PARTS, [
+    'popup',
+    'layout',
+    'icon',
+    'badge',
+    'badgeColor',
+    'settings',
+    'inpage',
+    'browser'
+  ]);
+  assert.deepEqual(resolve.EXT_PAGES_PARTS, [
+    'welcome',
+    'permissions',
+    'contextMenu',
+    'omnibox',
+    'newtab',
+    'siteToggle',
+    'whatsNew',
+    'uninstall'
+  ]);
+  const KEY = { 'ext-shell': 'shell', 'ext-pages': 'pages' };
+  const PARTS = { 'ext-shell': resolve.EXT_SHELL_PARTS, 'ext-pages': resolve.EXT_PAGES_PARTS };
+  const VALUES = { 'ext-shell': resolve.EXT_SHELL, 'ext-pages': resolve.EXT_PAGES };
+  for (const [element, list] of Object.entries(expected)) {
+    assert.deepEqual(
+      DATA.templates[element].map((t) => t.id),
+      Object.keys(list)
+    );
+    for (const [tpl, parts] of Object.entries(list)) {
+      const c = fromIdentity('calm-corporate');
+      c.selections[element] = { template: tpl };
+      const id = resolve.resolve(c, FROZEN);
+      assert.equal(validate.check('identity', id).valid, true, tpl);
+      assert.deepEqual(Object.keys(id.extensions.browserExt), ['shell', 'pages'], tpl);
+      assert.deepEqual(Object.keys(id.extensions.browserExt[KEY[element]]), PARTS[element], tpl);
+      assert.deepEqual(Object.values(id.extensions.browserExt[KEY[element]]), parts, tpl);
+      // After the desktop app, before the right-to-left notes (the identity schema's order).
+      assert.deepEqual(Object.keys(id.extensions).slice(-3), ['desktopApp', 'browserExt', 'rtl'], tpl);
+    }
+    for (const part of PARTS[element])
+      for (const v of VALUES[element][part]) {
+        const c = fromIdentity('calm-corporate');
+        c.selections[element] = {
+          template: resolve.DEFAULTS[element],
+          overrides: { [resolve.adjustment(part)]: v }
+        };
+        const id = resolve.resolve(c, FROZEN);
+        assert.equal(id.extensions.browserExt[KEY[element]][part], v, `${part} ${v}`);
+        assert.equal(validate.check('identity', id).valid, true, `${part} ${v}`);
+      }
+    for (const part of PARTS[element]) {
+      const bad = fromIdentity('calm-corporate');
+      bad.selections[element] = {
+        template: resolve.DEFAULTS[element],
+        overrides: { [resolve.adjustment(part)]: 'nope' }
+      };
+      refused(() => resolve.resolve(bad, FROZEN), new RegExp(element));
+    }
+    const missing = fromIdentity('calm-corporate');
+    missing.selections[element] = { template: element.replace('ext-', 'ext') + '-nope' };
+    refused(() => resolve.resolve(missing, FROZEN), new RegExp(element));
+  }
+  // The adjustments are named in lowercase with hyphens.
+  assert.equal(resolve.adjustment('badgeColor'), 'badge-color');
+  assert.equal(resolve.adjustment('siteToggle'), 'site-toggle');
+  const broken = JSON.parse(JSON.stringify(DATA.templates['ext-shell'][0]));
+  broken.tokens.extShell.browser.$value = 'netscape';
+  assert.match(
+    resolve.partsOf('ext-shell', broken).problems.join(),
+    /no browser \(tokens\.extShell\.browser: chromium, safari\)/
+  );
+});
+
+test('browser extensions: choices without them take the defaults, filled automatically, and gain nothing', () => {
+  const c = fromIdentity('calm-corporate');
+  delete c.selections['ext-shell'];
+  delete c.selections['ext-pages'];
+  const id = resolve.resolve(c, FROZEN);
+  assert.deepEqual(id.autoFilled, ['ext-shell', 'ext-pages']);
+  assert.deepEqual(id.selections['ext-shell'], { template: 'extshell-standard' });
+  assert.deepEqual(id.selections['ext-pages'], { template: 'extpages-medium' });
+  assert.equal('browserExt' in id.extensions, false);
+  const now = bundle.build(id).files;
+  const old = JSON.parse(JSON.stringify(id));
+  delete old.selections['ext-shell'];
+  delete old.selections['ext-pages'];
+  old.autoFilled = [];
+  const before = bundle.build(old).files;
+  for (const f of ['tokens.css', 'theme.css', 'style-guide.html']) assert.equal(now[f], before[f], f);
+  assert.doesNotMatch(now['DESIGN.md'], /## Browser extension/);
+  // Only one of them chosen: only it is written.
+  const onlyPages = fromIdentity('calm-corporate');
+  delete onlyPages.selections['ext-shell'];
+  const p = resolve.resolve(onlyPages, FROZEN);
+  assert.deepEqual(Object.keys(p.extensions.browserExt), ['pages']);
+  assert.deepEqual(p.autoFilled, ['ext-shell']);
+  // Both chosen: written, and DESIGN.md gains its section.
+  const chosen = resolve.resolve(fromIdentity('calm-corporate'), FROZEN);
+  assert.deepEqual(Object.keys(chosen.extensions.browserExt), ['shell', 'pages']);
+  assert.match(bundle.build(chosen).files['DESIGN.md'], /## Browser extension/);
 });

@@ -1,0 +1,274 @@
+[
+  {
+    "id": "extshell-standard",
+    "element": "ext-shell",
+    "kind": "setting",
+    "name": {
+      "ar": "قياسي",
+      "en": "Standard"
+    },
+    "tags": [
+      "minimal",
+      "corporate"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.6,
+      "density": 0.5,
+      "intensity": 0.4
+    },
+    "tokens": {
+      "extShell": {
+        "popup": {
+          "$value": "standard"
+        },
+        "layout": {
+          "$value": "tabs"
+        },
+        "icon": {
+          "$value": "glyph"
+        },
+        "badge": {
+          "$value": "count"
+        },
+        "badgeColor": {
+          "$value": "primary"
+        },
+        "settings": {
+          "$value": "options"
+        },
+        "inpage": {
+          "$value": "float"
+        },
+        "browser": {
+          "$value": "chromium"
+        }
+      }
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-04"
+    }
+  },
+  {
+    "id": "extshell-compact",
+    "element": "ext-shell",
+    "kind": "setting",
+    "name": {
+      "ar": "مضغوط",
+      "en": "Compact"
+    },
+    "tags": [
+      "data-dense",
+      "technical"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.4,
+      "density": 0.9,
+      "intensity": 0.5
+    },
+    "tokens": {
+      "extShell": {
+        "popup": {
+          "$value": "compact"
+        },
+        "layout": {
+          "$value": "single"
+        },
+        "icon": {
+          "$value": "glyph-on-color"
+        },
+        "badge": {
+          "$value": "dot"
+        },
+        "badgeColor": {
+          "$value": "primary"
+        },
+        "settings": {
+          "$value": "options"
+        },
+        "inpage": {
+          "$value": "inline"
+        },
+        "browser": {
+          "$value": "chromium"
+        }
+      }
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-04"
+    }
+  },
+  {
+    "id": "extshell-sidepanel",
+    "element": "ext-shell",
+    "kind": "setting",
+    "name": {
+      "ar": "لوحة جانبية",
+      "en": "Side panel first"
+    },
+    "tags": [
+      "editorial",
+      "corporate"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.5,
+      "density": 0.4,
+      "intensity": 0.4
+    },
+    "tokens": {
+      "extShell": {
+        "popup": {
+          "$value": "wide"
+        },
+        "layout": {
+          "$value": "list"
+        },
+        "icon": {
+          "$value": "glyph"
+        },
+        "badge": {
+          "$value": "count"
+        },
+        "badgeColor": {
+          "$value": "neutral"
+        },
+        "settings": {
+          "$value": "side-panel"
+        },
+        "inpage": {
+          "$value": "card"
+        },
+        "browser": {
+          "$value": "chromium"
+        }
+      }
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-04"
+    }
+  },
+  {
+    "id": "extshell-simple",
+    "element": "ext-shell",
+    "kind": "setting",
+    "name": {
+      "ar": "بسيط",
+      "en": "Simple"
+    },
+    "tags": [
+      "minimal",
+      "soft"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0.6,
+      "density": 0.4,
+      "intensity": 0.2
+    },
+    "tokens": {
+      "extShell": {
+        "popup": {
+          "$value": "compact"
+        },
+        "layout": {
+          "$value": "single"
+        },
+        "icon": {
+          "$value": "letter"
+        },
+        "badge": {
+          "$value": "none"
+        },
+        "badgeColor": {
+          "$value": "neutral"
+        },
+        "settings": {
+          "$value": "options"
+        },
+        "inpage": {
+          "$value": "none"
+        },
+        "browser": {
+          "$value": "safari"
+        }
+      }
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": null
+    },
+    "rtl": {
+      "supported": true
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-04"
+    }
+  }
+]

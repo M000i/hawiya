@@ -1287,6 +1287,12 @@
       b.push(l);
     });
 
+    // Add-ons batch 8: the browser extension, only for an identity that chose its look or its pages (it carries
+    // extensions.browserExt); an identity made before the elements keeps its bytes.
+    if (ext.browserExt) extensionSection(id).forEach(function (l) {
+      b.push(l);
+    });
+
     b.push('## ' + AR_SECTION, '');
     if (id.project.language === 'ar') b.push('- Pages: `<html lang="ar" dir="rtl">`.');
     else if (id.project.language === 'en') b.push('- Pages: `<html lang="en" dir="ltr">`; Arabic passages inside get `lang="ar" dir="rtl"`.');
@@ -1841,6 +1847,116 @@
     out.push('- **Settings:** ' + (win ? 'a window (or page) of the app with a navigation list at the start side and the settings beside it' : 'Settings\u2026 (\u2318,) in the app menu opens a window with a toolbar of panes') + '; a change applies at once, with no OK or Cancel.');
     out.push('- **Updates:** a window says "Update available" with the version and what is new, and the keys Later and Install; installing shows its progress (`role="progressbar"` with its value), then asks to restart. The app never restarts without asking.');
     out.push('');
+    return out;
+  }
+
+  /* ---------- Browser extensions (add-ons batch 8) ---------- */
+
+  var EXT_POPUP_TEXT = {
+    standard: '**standard**: about 370px wide, as tall as its content up to about 560px (then its middle scrolls)',
+    compact: '**compact**: about 300px wide and a few rows high: the one answer and one or two keys',
+    wide: '**wide**: about 420px wide, room for a list beside the chosen item\'s details'
+  };
+  var EXT_LAYOUT_TEXT = {
+    tabs: '**tabs** at the top of the popup (`role="tablist"`; the arrow keys move between them, following the reading direction)',
+    single: '**one view**: the main view only; its other parts open behind keys at its foot, each with a back key',
+    list: '**a list of places**: the popup opens on a list; each place opens in the popup with a back key at its top'
+  };
+  var EXT_ICON_TEXT = {
+    glyph: '**a glyph** in the identity\'s accent color, on the toolbar\'s own background',
+    'glyph-on-color': '**a glyph on a colored tile**: the glyph in `on-primary` on a `primary` rounded tile',
+    letter: '**the first letter** of the extension\'s name on a `primary` rounded tile',
+    outline: '**an outline glyph** in the toolbar\'s text color, like the browser\'s own keys'
+  };
+  var EXT_BADGE_TEXT = {
+    count: '**a count**: at most 4 characters (`999+` beyond), in the identity\'s digits',
+    dot: '**a dot**: something waits, with no number',
+    none: '**none**'
+  };
+  var EXT_BADGE_COLOR_TEXT = { primary: '`primary` with `on-primary`', danger: '`danger` with the background\'s color for its digits (only for what needs action)', neutral: 'the toolbar\'s text color with the background\'s' };
+  var EXT_SETTINGS_TEXT = {
+    options: '**an options page** in a tab of its own (`options_ui`, opened from the popup\'s settings key and from the extensions menu)',
+    'side-panel': '**the side panel**: the browser\'s panel at the window\'s end side (`side_panel`); it stays open beside the page while the user browses, so the settings and the longer work live there',
+    both: '**both**: the side panel for the work beside the page, the options page for the settings'
+  };
+  var EXT_INPAGE_TEXT = {
+    float: '**a small floating bar** beside what the user selected, with two or three keys',
+    card: '**a card** at the page\'s end corner (bottom end), with a close key; it never covers the page\'s own controls',
+    inline: '**marks inside the text**: small chips after what the extension found, each opening its details on a click',
+    none: '**nothing**: the extension works from its popup only'
+  };
+  var EXT_BROWSER_TEXT = {
+    chromium: '**tabs above a toolbar** (Chromium browsers): the extensions\' keys at the toolbar\'s end, the others behind the extensions (puzzle) key, from which an extension is pinned',
+    safari: '**one compact bar**: the extensions\' keys beside the address field, the tabs in a row under it'
+  };
+  var EXT_WELCOME_TEXT = {
+    steps: '**three steps**: pin the icon (shown on a small picture of the toolbar), what the permissions are for, and a first try on a sample page',
+    single: '**one page**: what the extension does, and a key for a first try',
+    none: '**none**: the first popup says it all'
+  };
+  var EXT_PERM_TEXT = {
+    explain: '**explained first**: before the browser\'s install dialog, the extension\'s own card lists each permission with why it is needed, in plain words, and a key that goes on to the browser\'s dialog',
+    'dialog-only': '**the browser\'s dialog only**: the permissions read as the browser words them'
+  };
+  var EXT_CTX_TEXT = {
+    single: '**one item** in the browser\'s menu, named with the extension (for example "Track this product with ...")',
+    submenu: '**a submenu** under the extension\'s name, holding its items (the arrow keys open and leave it)'
+  };
+  var EXT_NEWTAB_TEXT = {
+    none: '**the browser\'s own**: the extension leaves the new tab page alone',
+    minimal: '**simple**: a search field and a few of the extension\'s items',
+    dashboard: '**a dashboard**: the extension\'s own page, its items and numbers'
+  };
+  var EXT_SITE_TEXT = {
+    popup: '**a switch in the popup**: "On this site", for the site of the tab in front',
+    options: '**a list of sites in the settings**: the sites it is off on, each removable, and a field to add one',
+    both: '**both**: the switch in the popup, and the list in the settings'
+  };
+  var EXT_NEWS_TEXT = {
+    page: '**a page** in a new tab, only for a big update; a small one changes nothing on screen',
+    'badge-dot': '**a dot on the icon**: the notes wait at the top of the popup, and the dot goes once they were seen',
+    none: '**none**'
+  };
+  var EXT_BYE_TEXT = {
+    survey: '**a short survey**: "Why are you leaving?" with a few reasons to tick (none required), a send key and a reinstall key',
+    simple: '**a simple goodbye**: thanks, and a reinstall key',
+    none: '**none**: nothing opens'
+  };
+
+  function extensionSection(id) {
+    var bx = id.extensions.browserExt;
+    var out = ['## Browser extension', ''];
+    out.push('How the browser extension looks and behaves, following the browsers\' extension conventions (Manifest V3). The extension\'s own parts (its popup, side panel and pages) take the identity\'s tokens and recipes; the browser\'s own parts (the install dialog, the permission prompt, the right-click menu, the address bar\'s suggestions, the side panel\'s frame) stay the browser\'s and are drawn neutrally, never with a browser maker\'s logo. Every part uses logical properties and mirrors in right-to-left.');
+    out.push('');
+    if (bx.shell) {
+      var s = bx.shell;
+      var stpl = id.selections['ext-shell'] && id.selections['ext-shell'].template;
+      out.push('### Extension look (`' + stpl + '`)');
+      out.push('');
+      out.push('- **Popup:** ' + EXT_POPUP_TEXT[s.popup] + '. The popup is small and fast: it shows the one thing the user came for at once and holds no long forms (those belong in the ' + (s.settings === 'options' ? 'options page' : 'side panel') + '). It is a `dialog` named by the extension; the focus moves into it when it opens, and Esc or a click outside closes it and gives the focus back to the icon.');
+      out.push('- **Views:** ' + EXT_LAYOUT_TEXT[s.layout] + '.');
+      out.push('- **Toolbar icon:** ' + EXT_ICON_TEXT[s.icon] + '. It must read at 16px: one simple shape, drawn at 16, 32, 48 and 128px, no words inside it. The key is named by the extension (`aria-label`), says `aria-haspopup="dialog"` and `aria-expanded`.');
+      out.push('- **Badge:** ' + EXT_BADGE_TEXT[s.badge] + (s.badge === 'none' ? '' : ', ' + EXT_BADGE_COLOR_TEXT[s.badgeColor] + ', at the icon\'s top end with a ring of the toolbar\'s color; the icon\'s name says it in words too ("3 price drops")') + '.');
+      out.push('- **Settings:** ' + EXT_SETTINGS_TEXT[s.settings] + '.');
+      out.push('- **In web pages:** ' + EXT_INPAGE_TEXT[s.inpage] + '.' + (s.inpage === 'none' ? '' : ' What the extension adds to a page lives in its own shadow root (the page\'s styles never reach it), is named for assistive technology, closes with Esc and never steals the focus from the page.'));
+      out.push('- **Browser:** ' + EXT_BROWSER_TEXT[s.browser] + '. Until the icon is pinned, the popup opens from the extensions menu; on a phone-sized window the popup spans the window.');
+      out.push('');
+    }
+    if (bx.pages) {
+      var p = bx.pages;
+      var ptpl = id.selections['ext-pages'] && id.selections['ext-pages'].template;
+      out.push('### Extension pages (`' + ptpl + '`)');
+      out.push('');
+      out.push('- **Permissions:** ask only for the permissions the extension needs, when it needs them (an optional permission asked the first time its feature is used), and say why in plain words. ' + EXT_PERM_TEXT[p.permissions] + '.');
+      out.push('- **Welcome page** (opened once, after install): ' + EXT_WELCOME_TEXT[p.welcome] + '.');
+      out.push('- **Right-click menu:** ' + EXT_CTX_TEXT[p.contextMenu] + '; only on what it acts on (an image, a link, a selection).');
+      out.push('- **Address bar:** ' + (p.omnibox === 'on' ? 'a keyword (the extension\'s short name) then a space switches the address bar to the extension: its name shows at the start of the field, its suggestions under it (`role="listbox"`; the arrow keys choose, Enter opens, Esc leaves the keyword)' : 'no keyword; the address bar stays the browser\'s') + '.');
+      out.push('- **New tab page:** ' + EXT_NEWTAB_TEXT[p.newtab] + '.' + (p.newtab === 'none' ? '' : ' Never change the new tab page without saying so: the page names the extension and offers the way back to the browser\'s own page.'));
+      out.push('- **Off on one site:** ' + EXT_SITE_TEXT[p.siteToggle] + '. The site switch is always one click away, and it says the site it acts on.');
+      out.push('- **What\'s new:** ' + EXT_NEWS_TEXT[p.whatsNew] + '.');
+      out.push('- **Goodbye page:** ' + EXT_BYE_TEXT[p.uninstall] + '.' + (p.uninstall === 'none' ? '' : ' The uninstall page is optional and short: it never blocks, never asks for an account, and the extension is already gone when it opens.'));
+      out.push('');
+    }
     return out;
   }
 
