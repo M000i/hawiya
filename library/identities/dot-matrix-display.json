@@ -1,0 +1,62 @@
+{
+  "id": "dot-matrix-display",
+  "name": {
+    "ar": "شاشة نقطية",
+    "en": "Dot-matrix display"
+  },
+  "description": {
+    "ar": "واجهة بالأبيض والفحمي، وخط نقطي للأرقام والعناوين القصيرة. تظهر نقطة حمراء مع تسمية الحالة، لتطبيقات الأجهزة والعدادات والإضافات.",
+    "en": "White and charcoal surfaces, with a dot-matrix face for numbers and short headings. A red status dot sits beside its label in device apps, counters and extensions."
+  },
+  "tags": [
+    "retro",
+    "minimal",
+    "technical"
+  ],
+  "sectors": [
+    "technology",
+    "creative"
+  ],
+  "types": [
+    "mobile-app",
+    "browser-extension",
+    "dashboard"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-shadcn-rose",
+    "modes": "modes-light-first",
+    "fonts": "pair-changa-sora",
+    "type-scale": "scale-dense-ui",
+    "radius": "radius-close-steps",
+    "shadows": "shadow-flat",
+    "icons": "icons-tabler-thin-square",
+    "buttons": "button-compact-outline-square",
+    "cards": "card-outline-sharp",
+    "spacing": "spacing-grid-3",
+    "direction": "direction-both",
+    "status": "status-deep",
+    "motion": "motion-none",
+    "inputs": "input-underline",
+    "alerts": "alert-line",
+    "locale": "locale-sa-modern",
+    "account": "account-plain",
+    "chart-colors": "chart-brand",
+    "charts": "charts-minimal",
+    "kpi": "kpi-big",
+    "header": "header-minimal",
+    "footer": "footer-line",
+    "site-extras": "extras-simple",
+    "hero": "hero-type",
+    "sections": "sections-technical",
+    "commerce": "commerce-catalog",
+    "mobile-shell": "shell-simple",
+    "app-icon": "icon-glyph",
+    "app-flows": "flows-quick",
+    "web-shell": "webshell-simple",
+    "data-table": "table-borderless",
+    "desktop-shell": "deskshell-neutral",
+    "ext-shell": "extshell-compact",
+    "ext-pages": "extpages-light"
+  }
+}

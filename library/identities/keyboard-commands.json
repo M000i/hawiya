@@ -1,0 +1,62 @@
+{
+  "id": "keyboard-commands",
+  "name": {
+    "ar": "أوامر لوحة المفاتيح",
+    "en": "Keyboard commands"
+  },
+  "description": {
+    "ar": "حقل أوامر عائم فوق مساحة هادئة، بنتائج متقاربة وشارات مفاتيح واضحة. يناسب أدوات الإنتاجية لسطح المكتب وإضافات المتصفح.",
+    "en": "A floating command field over a quiet workspace, with compact results and visible keycaps for desktop productivity tools and browser extensions."
+  },
+  "tags": [
+    "minimal",
+    "technical",
+    "data-dense"
+  ],
+  "sectors": [
+    "professional",
+    "technology"
+  ],
+  "types": [
+    "desktop-app",
+    "browser-extension",
+    "web-app"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-tailwind-stone-emerald",
+    "modes": "modes-system",
+    "fonts": "pair-fustat-geist",
+    "type-scale": "scale-dense-ui",
+    "radius": "radius-uniform",
+    "shadows": "shadow-floating",
+    "icons": "icons-lucide-outline",
+    "buttons": "button-key-press",
+    "cards": "card-clear-panel",
+    "spacing": "spacing-compact",
+    "direction": "direction-both",
+    "status": "status-soft",
+    "motion": "motion-subtle",
+    "inputs": "input-raised",
+    "alerts": "alert-floating",
+    "locale": "locale-sa-modern",
+    "account": "account-plain",
+    "chart-colors": "chart-calm",
+    "charts": "charts-minimal",
+    "kpi": "kpi-plain",
+    "header": "header-search",
+    "footer": "footer-line",
+    "site-extras": "extras-simple",
+    "hero": "hero-form",
+    "sections": "sections-technical",
+    "commerce": "commerce-catalog",
+    "mobile-shell": "shell-ios",
+    "app-icon": "icon-glyph",
+    "app-flows": "flows-quick",
+    "web-shell": "webshell-simple",
+    "data-table": "table-borderless",
+    "desktop-shell": "deskshell-compact",
+    "ext-shell": "extshell-compact",
+    "ext-pages": "extpages-light"
+  }
+}

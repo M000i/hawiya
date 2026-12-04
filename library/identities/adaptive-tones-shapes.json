@@ -1,0 +1,61 @@
+{
+  "id": "adaptive-tones-shapes",
+  "name": {
+    "ar": "ألوان وأشكال متكيّفة",
+    "en": "Adaptive colors and shapes"
+  },
+  "description": {
+    "ar": "درجات بنفسجية متقاربة، وأشكال تتنوع بين الدائري والزوايا المحددة، وعناوين مرنة. تناسب تطبيقات الجوال الشخصية التي تغيّر نبرة الألوان مع الاختيارات.",
+    "en": "Layered purple tones, distinct round and angular shapes and flexible headings suit personal mobile apps that adapt their colors to user preferences."
+  },
+  "tags": [
+    "material",
+    "soft",
+    "vivid"
+  ],
+  "sectors": [
+    "technology",
+    "creative"
+  ],
+  "types": [
+    "mobile-app",
+    "web-app"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-tweakcn-pastel-dreams",
+    "modes": "modes-system",
+    "fonts": "pair-alexandria-plus-jakarta-sans",
+    "type-scale": "scale-mobile",
+    "radius": "radius-contrast",
+    "shadows": "shadow-tinted-violet",
+    "icons": "icons-material-symbols-rounded",
+    "buttons": "button-soft",
+    "cards": "card-soft-round",
+    "spacing": "spacing-grid-8-fine",
+    "direction": "direction-both",
+    "status": "status-soft",
+    "motion": "motion-strong",
+    "inputs": "input-soft",
+    "alerts": "alert-pill",
+    "locale": "locale-sa-modern",
+    "account": "account-phone",
+    "chart-colors": "chart-vivid",
+    "charts": "charts-soft",
+    "kpi": "kpi-soft",
+    "header": "header-pill",
+    "footer": "footer-line",
+    "site-extras": "extras-simple",
+    "hero": "hero-centered",
+    "sections": "sections-warm",
+    "commerce": "commerce-saudi",
+    "mobile-shell": "shell-android",
+    "app-icon": "icon-glyph",
+    "app-flows": "flows-quick",
+    "web-shell": "webshell-simple",
+    "data-table": "table-cards",
+    "desktop-shell": "deskshell-mac",
+    "ext-shell": "extshell-standard",
+    "ext-pages": "extpages-full"
+  }
+}

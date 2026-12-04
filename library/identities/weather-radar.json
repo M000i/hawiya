@@ -1,0 +1,63 @@
+{
+  "id": "weather-radar",
+  "name": {
+    "ar": "رادار الطقس",
+    "en": "Weather radar"
+  },
+  "description": {
+    "ar": "كحلي بارد مع طبقات خريطة شفافة، وتدرّج يوضح شدة الظاهرة، وشريط زمني بأرقام مقروءة لعرض تغيّرها.",
+    "en": "Cool navy carries translucent map overlays, an intensity scale and a legible timeline for stepping through changing conditions."
+  },
+  "tags": [
+    "technical",
+    "vivid",
+    "data-dense"
+  ],
+  "sectors": [
+    "nature",
+    "technology",
+    "government"
+  ],
+  "types": [
+    "dashboard",
+    "mobile-app",
+    "web-app"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-tailwind-navy-violet",
+    "modes": "modes-dark-first",
+    "fonts": "pair-plex-arabic-plex-sans",
+    "type-scale": "scale-dashboard",
+    "radius": "radius-subtle",
+    "shadows": "shadow-ring",
+    "icons": "icons-tabler-light",
+    "buttons": "button-compact-outline-square",
+    "cards": "card-clear-panel",
+    "spacing": "spacing-grid-6",
+    "direction": "direction-both",
+    "status": "status-cool",
+    "motion": "motion-subtle",
+    "inputs": "input-minimal",
+    "alerts": "alert-banner",
+    "locale": "locale-sa-modern",
+    "account": "account-card",
+    "chart-colors": "chart-vivid",
+    "charts": "charts-technical",
+    "kpi": "kpi-icon",
+    "header": "header-search",
+    "footer": "footer-dark",
+    "site-extras": "extras-simple",
+    "hero": "hero-overlay",
+    "sections": "sections-technical",
+    "commerce": "commerce-minimal",
+    "mobile-shell": "shell-unified",
+    "app-icon": "icon-glyph",
+    "app-flows": "flows-quick",
+    "web-shell": "webshell-pro",
+    "data-table": "table-compact",
+    "desktop-shell": "deskshell-neutral",
+    "ext-shell": "extshell-simple",
+    "ext-pages": "extpages-light"
+  }
+}

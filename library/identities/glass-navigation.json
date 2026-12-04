@@ -1,0 +1,62 @@
+{
+  "id": "glass-navigation",
+  "name": {
+    "ar": "التنقّل الزجاجي",
+    "en": "Glass navigation"
+  },
+  "description": {
+    "ar": "شريط تنقّل زجاجي عائم فوق الصور، وحواف مستديرة مع ظل خفيف. يبقى النص على أسطح مصمتة، لمعارض الأعمال والمواقع التي تعتمد على التصوير.",
+    "en": "A floating glass navigation bar over photography, rounded edges and a soft shadow. Solid surfaces support reading on portfolios and photo-led sites."
+  },
+  "tags": [
+    "glass",
+    "cupertino",
+    "minimal"
+  ],
+  "sectors": [
+    "creative",
+    "media",
+    "hospitality"
+  ],
+  "types": [
+    "website",
+    "landing"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-tweakcn-modern-minimal",
+    "modes": "modes-system",
+    "fonts": "pair-beiruti-instrument-sans",
+    "type-scale": "scale-major-third",
+    "radius": "radius-close-steps",
+    "shadows": "shadow-layered",
+    "icons": "icons-lucide-light",
+    "buttons": "button-quiet",
+    "cards": "card-background-soft",
+    "spacing": "spacing-airy",
+    "direction": "direction-both",
+    "status": "status-cool",
+    "motion": "motion-subtle",
+    "inputs": "input-pill",
+    "alerts": "alert-pill",
+    "locale": "locale-sa-modern",
+    "account": "account-card",
+    "chart-colors": "chart-calm",
+    "charts": "charts-minimal",
+    "kpi": "kpi-big",
+    "header": "header-floating",
+    "footer": "footer-line",
+    "site-extras": "extras-simple",
+    "hero": "hero-overlay",
+    "sections": "sections-simple",
+    "commerce": "commerce-minimal",
+    "mobile-shell": "shell-ios",
+    "app-icon": "icon-outline",
+    "app-flows": "flows-quick",
+    "web-shell": "webshell-calm",
+    "data-table": "table-borderless",
+    "desktop-shell": "deskshell-neutral",
+    "ext-shell": "extshell-simple",
+    "ext-pages": "extpages-light"
+  }
+}

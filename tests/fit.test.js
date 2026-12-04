@@ -63,9 +63,9 @@ test('brand color: near hue 2 points, close 1, far or gray 0', () => {
 });
 
 test('every library identity lists the sectors and project types it suits', () => {
-  const schema = require('../picker/js/core/schemas.js').session;
-  const sectors = schema.$defs.sector.enum;
-  const types = schema.properties.type.enum;
+  const schemas = require('../picker/js/core/schemas.js');
+  const sectors = schemas.session.$defs.sector.enum;
+  const types = schemas.identity.properties.project.properties.type.enum;
   for (const i of identities) {
     assert.ok(Array.isArray(i.sectors) && i.sectors.length > 0, `${i.id}: no sectors`);
     assert.ok(Array.isArray(i.types) && i.types.length > 0, `${i.id}: no types`);

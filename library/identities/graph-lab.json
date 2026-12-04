@@ -1,0 +1,62 @@
+{
+  "id": "graph-lab",
+  "name": {
+    "ar": "مختبر بياني",
+    "en": "Graph lab"
+  },
+  "description": {
+    "ar": "دفتر أبيض بشبكة رسم زرقاء ومرجانية، مع صيغ واضحة وأشرطة لتغيير القيم، للتعليم التفاعلي واستكشاف البيانات.",
+    "en": "A white workbook with a blue-and-coral plot grid, readable formulas, and controls for adjusting values, for interactive learning and data exploration."
+  },
+  "tags": [
+    "technical",
+    "data-dense",
+    "minimal"
+  ],
+  "sectors": [
+    "education",
+    "technology"
+  ],
+  "types": [
+    "web-app",
+    "dashboard",
+    "desktop-app"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-tailwind-sky-red",
+    "modes": "modes-light-only",
+    "fonts": "pair-readex-pro-ibm-plex-sans",
+    "type-scale": "scale-dense-ui",
+    "radius": "radius-subtle",
+    "shadows": "shadow-flat",
+    "icons": "icons-carbon-regular",
+    "buttons": "button-compact-outline-square",
+    "cards": "card-data",
+    "spacing": "spacing-grid-6",
+    "direction": "direction-both",
+    "status": "status-cool",
+    "motion": "motion-none",
+    "inputs": "input-underline",
+    "alerts": "alert-outline",
+    "locale": "locale-sa-modern",
+    "account": "account-card",
+    "chart-colors": "chart-brand",
+    "charts": "charts-technical",
+    "kpi": "kpi-row",
+    "header": "header-underline",
+    "footer": "footer-line",
+    "site-extras": "extras-simple",
+    "hero": "hero-split",
+    "sections": "sections-technical",
+    "commerce": "commerce-minimal",
+    "mobile-shell": "shell-ios",
+    "app-icon": "icon-outline",
+    "app-flows": "flows-quick",
+    "web-shell": "webshell-pro",
+    "data-table": "table-lined",
+    "desktop-shell": "deskshell-compact",
+    "ext-shell": "extshell-simple",
+    "ext-pages": "extpages-light"
+  }
+}

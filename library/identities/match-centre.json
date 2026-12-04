@@ -1,0 +1,61 @@
+{
+  "id": "match-centre",
+  "name": {
+    "ar": "نتيجة ومجريات المباراة",
+    "en": "Match score and timeline"
+  },
+  "description": {
+    "ar": "خلفية فحمية وأصفر رياضي، وأرقام نتيجة ثقيلة بين الفريقين، مع شريط دقائق يبيّن الأهداف والتبديلات والبطاقات برموز واضحة.",
+    "en": "Charcoal and energetic yellow frame heavyweight scores between teams and a minute strip with distinct goal, substitution and card markers."
+  },
+  "tags": [
+    "vivid",
+    "data-dense"
+  ],
+  "sectors": [
+    "media",
+    "technology"
+  ],
+  "types": [
+    "dashboard",
+    "mobile-app",
+    "web-app"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-tailwind-indigo-yellow",
+    "modes": "modes-dark-first",
+    "fonts": "pair-changa-sora",
+    "type-scale": "scale-poster",
+    "radius": "radius-sharp-to-round",
+    "shadows": "shadow-crisp",
+    "icons": "icons-phosphor-bold",
+    "buttons": "button-large-square-primary",
+    "cards": "card-header",
+    "spacing": "spacing-grid-5",
+    "direction": "direction-both",
+    "status": "status-vivid",
+    "motion": "motion-subtle",
+    "inputs": "input-bold",
+    "alerts": "alert-bold",
+    "locale": "locale-sa-modern",
+    "account": "account-card",
+    "chart-colors": "chart-okabe-ito",
+    "charts": "charts-bold",
+    "kpi": "kpi-split",
+    "header": "header-underline",
+    "footer": "footer-dark",
+    "site-extras": "extras-simple",
+    "hero": "hero-type",
+    "sections": "sections-bold",
+    "commerce": "commerce-minimal",
+    "mobile-shell": "shell-unified",
+    "app-icon": "icon-glyph",
+    "app-flows": "flows-quick",
+    "web-shell": "webshell-team",
+    "data-table": "table-zebra-soft",
+    "desktop-shell": "deskshell-neutral",
+    "ext-shell": "extshell-simple",
+    "ext-pages": "extpages-light"
+  }
+}

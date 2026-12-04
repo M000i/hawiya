@@ -209,6 +209,7 @@
   var shadow = null;
   var identity = null;
   var sceneName = 'landing';
+  var regularScene = sceneName;
   var chosen = { lang: null, mode: null }; // null = follow the identity
   var memory = {}; // scene name → what the user did in it, kept while the page is open
   var inside = false; // the keyboard is inside the example: its controls are in the Tab order
@@ -937,6 +938,7 @@
       mode: M,
       el: el,
       brand: identity.name,
+      layout: identity.extensions.layout,
       state: state,
       live: !!live,
       layer: layer,
@@ -1283,6 +1285,16 @@
       }
     },
     render: function (id) {
+      var previous = identity && identity.extensions.layout;
+      var layout = id.extensions.layout;
+      var layoutScene = H.scenes && H.scenes['identity-layout'];
+      var available = layout && layoutScene && layoutScene.has(layout.id);
+      if (available && (!previous || previous.id !== layout.id)) {
+        delete memory['identity-layout'];
+        sceneName = 'identity-layout';
+      } else if (!available && sceneName === 'identity-layout') {
+        sceneName = regularScene;
+      }
       identity = id;
       draw();
     },
@@ -1293,6 +1305,12 @@
     },
     setScene: function (name) {
       if (!H.scenes || !Object.prototype.hasOwnProperty.call(H.scenes, name)) return;
+      if (name === 'identity-layout') {
+        var layout = identity && identity.extensions.layout;
+        if (!layout || !H.scenes[name].has(layout.id)) return;
+      } else {
+        regularScene = name;
+      }
       sceneName = name;
       draw();
     },

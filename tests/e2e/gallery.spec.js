@@ -264,9 +264,9 @@ test('a saved identity that uses a non-starter template opens on a fresh page (i
 test('the ready identity entry shows the cards; template names follow the interface language', async ({ page }) => {
   await page.goto(PAGE);
   await toggle(page, 'identities').click();
-  // Every ready identity is published: 14 until 2026-11-24, 45 since 2026-11-25 (task 6.4, B-108).
+  // Both the original choices and the new identities with a dedicated layout are published.
   const published = await page.evaluate(() => window.Hawiya.data.identities.length);
-  expect(published).toBe(45);
+  expect(published).toBe(85);
   await expect(panel(page, 'identities').locator('[data-identity]')).toHaveCount(published);
   await panel(page, 'identities').locator('[data-identity="warm-friendly"]').click();
   await expect(page.locator('#identity-list [data-identity="warm-friendly"]')).toHaveAttribute('aria-checked', 'true');

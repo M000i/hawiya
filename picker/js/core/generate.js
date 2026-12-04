@@ -995,6 +995,16 @@
     if (id.leaveToAI.length) b.push('- Left to your judgment, within these tokens: ' + list(id.leaveToAI) + '.');
     b.push('');
 
+    if (ext.layout) {
+      b.push('## Interface layout', '');
+      var guidanceLanguages = id.project.language === 'ar+en' ? ['ar', 'en'] : [id.project.language];
+      guidanceLanguages.forEach(function (lang) {
+        var guidance = ext.layout.name[lang] + ' \u2014 ' + ext.layout.description[lang];
+        b.push('- ' + guidance.replace(/[\\`*_[\]]/g, '\\$&'));
+      });
+      b.push('');
+    }
+
     b.push('## Colors', '');
     b.push('Two modes share the same roles. In the tokens above the light value has the plain name (`primary`) and the dark value a `dark-` prefix (`dark-primary`). In code both live under one variable (`--color-primary` in tokens.css, `bg-primary` in Tailwind) that switches with the mode.');
     b.push('');
@@ -2313,6 +2323,11 @@
     lines = lines.concat(fontLinks(t));
     lines.push('<style>', sgCss(id), '</style>', '</head>', '<body data-mode="light">');
     lines.push('<header class="page"><h1 dir="auto">' + name + '</h1><p>' + label('title') + '</p></header>');
+    var layout = id.extensions.layout;
+    if (layout) {
+      lines.push('<section class="shared" data-section="layout"><h2>' + escapeHtml(layout.name[lang]) + '</h2>');
+      lines.push('<p>' + escapeHtml(layout.description[lang]) + '</p></section>');
+    }
     lines.push('<section class="shared" data-section="ramps"><h2>' + label('ramps') + '</h2>');
     RAMPS.forEach(function (r) {
       lines.push('<h3><code>' + r + '</code></h3><div class="ramp">' + RAMP_STEPS.map(function (step) {

@@ -1,0 +1,62 @@
+{
+  "id": "hand-drawn-poster",
+  "name": {
+    "ar": "ملصق مرسوم باليد",
+    "en": "Hand-drawn poster"
+  },
+  "description": {
+    "ar": "عنوان ثقيل بروح الرسم اليدوي فوق الصورة، مع تاريخ بارز وزر حجز واضح. يناسب المهرجانات والحفلات وفعاليات المجتمع.",
+    "en": "A heavy hand-drawn headline over imagery, with a prominent date and ticket action for festivals, concerts and community events."
+  },
+  "tags": [
+    "editorial",
+    "playful",
+    "vivid"
+  ],
+  "sectors": [
+    "culture",
+    "creative",
+    "media"
+  ],
+  "types": [
+    "landing",
+    "website"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-primer-pink-yellow",
+    "modes": "modes-light-first",
+    "fonts": "pair-playpen-sans-arabic",
+    "type-scale": "scale-poster",
+    "radius": "radius-contrast",
+    "shadows": "shadow-contact",
+    "icons": "icons-phosphor-bold-rounded",
+    "buttons": "button-large-square-primary",
+    "cards": "card-bottom-accent-secondary",
+    "spacing": "spacing-wide-stepped",
+    "direction": "direction-both",
+    "status": "status-vivid",
+    "motion": "motion-subtle",
+    "inputs": "input-roomy",
+    "alerts": "alert-banner",
+    "locale": "locale-sa-modern",
+    "account": "account-phone",
+    "chart-colors": "chart-vivid",
+    "charts": "charts-bold",
+    "kpi": "kpi-big",
+    "header": "header-transparent",
+    "footer": "footer-brand",
+    "site-extras": "extras-campaign",
+    "hero": "hero-overlay",
+    "sections": "sections-bold",
+    "commerce": "commerce-classic",
+    "mobile-shell": "shell-ios",
+    "app-icon": "icon-letter",
+    "app-flows": "flows-standard",
+    "web-shell": "webshell-team",
+    "data-table": "table-bordered",
+    "desktop-shell": "deskshell-mac",
+    "ext-shell": "extshell-standard",
+    "ext-pages": "extpages-medium"
+  }
+}

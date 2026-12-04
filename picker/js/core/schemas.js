@@ -1561,6 +1561,29 @@
               }
             }
           },
+          "layout": {
+            "description": "The ready identity's layout guidance. Survives edits, saving and export.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "description"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 80,
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+              },
+              "name": {
+                "$ref": "#/$defs/layoutText"
+              },
+              "description": {
+                "$ref": "#/$defs/layoutText"
+              }
+            }
+          },
           "rtl": {
             "type": "object",
             "additionalProperties": false,
@@ -1634,6 +1657,28 @@
       }
     },
     "$defs": {
+      "layoutText": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ar",
+          "en"
+        ],
+        "properties": {
+          "ar": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029<>]+$"
+          },
+          "en": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029<>]+$"
+          }
+        }
+      },
       "id": {
         "type": "string",
         "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",

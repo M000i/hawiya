@@ -1,0 +1,62 @@
+{
+  "id": "data-notebook",
+  "name": {
+    "ar": "دفتر بيانات",
+    "en": "Data notebook"
+  },
+  "description": {
+    "ar": "خلفية بيضاء تجمع فقرات القراءة والرسوم التفاعلية في السطر نفسه، مع خلايا جدول محددة ومعادلات بخط ثابت العرض.",
+    "en": "A white notebook that combines prose with inline interactive plots, ruled table cells and monospaced formulas."
+  },
+  "tags": [
+    "editorial",
+    "technical",
+    "data-dense"
+  ],
+  "sectors": [
+    "technology",
+    "education",
+    "professional"
+  ],
+  "types": [
+    "web-app",
+    "desktop-app"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-tweakcn-amethyst-haze",
+    "modes": "modes-light-only",
+    "fonts": "pair-readex-pro-ibm-plex-sans",
+    "type-scale": "scale-long-reading",
+    "radius": "radius-sharp",
+    "shadows": "shadow-flat",
+    "icons": "icons-carbon-regular",
+    "buttons": "button-quiet",
+    "cards": "card-ledger",
+    "spacing": "spacing-grid-8-fine",
+    "direction": "direction-both",
+    "status": "status-cool",
+    "motion": "motion-subtle",
+    "inputs": "input-underline",
+    "alerts": "alert-line",
+    "locale": "locale-sa-modern",
+    "account": "account-card",
+    "chart-colors": "chart-okabe-ito",
+    "charts": "charts-clean",
+    "kpi": "kpi-plain",
+    "header": "header-minimal",
+    "footer": "footer-line",
+    "site-extras": "extras-simple",
+    "hero": "hero-type",
+    "sections": "sections-technical",
+    "commerce": "commerce-minimal",
+    "mobile-shell": "shell-ios",
+    "app-icon": "icon-outline",
+    "app-flows": "flows-quick",
+    "web-shell": "webshell-pro",
+    "data-table": "table-bordered",
+    "desktop-shell": "deskshell-neutral",
+    "ext-shell": "extshell-simple",
+    "ext-pages": "extpages-light"
+  }
+}

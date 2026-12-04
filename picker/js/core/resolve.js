@@ -1109,7 +1109,7 @@
     if (!lib || !lib.templates) throw ResolveError(['no library data (load picker/data or pass it)']);
     if (!choices || typeof choices !== 'object') throw ResolveError(['expected the choices object']);
     Object.keys(choices).forEach(function (k) {
-      if (['name', 'selections', 'project', 'motion', 'autoFilled', 'leaveToAI'].indexOf(k) === -1)
+      if (['name', 'selections', 'project', 'motion', 'autoFilled', 'leaveToAI', 'layout'].indexOf(k) === -1)
         problems.push('unknown choice "' + k + '"');
     });
     var project = choices.project === undefined ? {} : choices.project;
@@ -1410,7 +1410,17 @@
       if (extShellParts) browserExt.shell = extShellParts;
       if (extPagesParts) browserExt.pages = extPagesParts;
     }
-    if (loc || account || chart || site || appExt || webApp || desktopApp || browserExt) {
+    if (
+      loc ||
+      account ||
+      chart ||
+      site ||
+      appExt ||
+      webApp ||
+      desktopApp ||
+      browserExt ||
+      choices.layout !== undefined
+    ) {
       var ext = identity.extensions;
       var rtl = ext.rtl;
       delete ext.rtl;
@@ -1426,6 +1436,7 @@
       if (webApp) ext.webApp = webApp;
       if (desktopApp) ext.desktopApp = desktopApp;
       if (browserExt) ext.browserExt = browserExt;
+      if (choices.layout !== undefined) ext.layout = JSON.parse(JSON.stringify(choices.layout));
       ext.rtl = rtl;
     }
 

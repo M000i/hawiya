@@ -1079,6 +1079,148 @@
       }
     },
     {
+      "id": "palette-radix-blue-sky",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0623\u0632\u0631\u0642 \u0648\u0623\u0632\u0631\u0642 \u0633\u0645\u0627\u0648\u064a (\u0631\u0627\u062f\u064a\u0643\u0633)",
+        "en": "Blue and sky (Radix Colors)"
+      },
+      "tags": [
+        "corporate",
+        "technical"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.8
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0,
+                0.5647,
+                1
+              ],
+              "hex": "#0090ff"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.4863,
+                0.8863,
+                0.9961
+              ],
+              "hex": "#7ce2fe"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "Radix Colors blue-9 / sky-9"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Radix Colors",
+        "url": "https://github.com/radix-ui/colors",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
+      "id": "palette-radix-teal-crimson",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0623\u062e\u0636\u0631 \u0645\u0632\u0631\u0642 \u0648\u0642\u0631\u0645\u0632\u064a",
+        "en": "Teal and crimson"
+      },
+      "tags": [
+        "soft",
+        "editorial"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0706,
+                0.6471,
+                0.5804
+              ],
+              "hex": "#12a594"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9137,
+                0.2392,
+                0.5098
+              ],
+              "hex": "#e93d82"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "Radix Colors teal-9 / crimson-9"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Radix Colors",
+        "url": "https://github.com/radix-ui/colors",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
       "id": "palette-radix-brown-teal",
       "element": "colors",
       "kind": "curated",
@@ -1131,6 +1273,77 @@
       },
       "extras": {
         "palette": "Radix Colors brown-9 / teal-9"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Radix Colors",
+        "url": "https://github.com/radix-ui/colors",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
+      "id": "palette-radix-bronze-blue",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0628\u0631\u0648\u0646\u0632\u064a \u0648\u0623\u0632\u0631\u0642",
+        "en": "Bronze and blue"
+      },
+      "tags": [
+        "luxury",
+        "retro"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.2
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.6314,
+                0.502,
+                0.4471
+              ],
+              "hex": "#a18072"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0,
+                0.5647,
+                1
+              ],
+              "hex": "#0090ff"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "Radix Colors bronze-9 / blue-9"
       },
       "a11y": {
         "contrast": "AA",
@@ -1273,6 +1486,77 @@
       },
       "extras": {
         "palette": "Open Color teal 8 / pink 7"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Open Color",
+        "url": "https://github.com/yeun/open-color",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
+      "id": "palette-open-color-violet-lime",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0628\u0646\u0641\u0633\u062c\u064a \u0648\u0644\u064a\u0645\u0648\u0646\u064a",
+        "en": "Violet and lime"
+      },
+      "tags": [
+        "luxury",
+        "editorial"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.9
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.4039,
+                0.2549,
+                0.851
+              ],
+              "hex": "#6741d9"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.4549,
+                0.7216,
+                0.0863
+              ],
+              "hex": "#74b816"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "Open Color violet 8 / lime 7"
       },
       "a11y": {
         "contrast": "AA",
@@ -1647,6 +1931,148 @@
       }
     },
     {
+      "id": "palette-tweakcn-modern-minimal",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0628\u0633\u064a\u0637 \u062d\u062f\u064a\u062b",
+        "en": "Modern Minimal"
+      },
+      "tags": [
+        "minimal",
+        "corporate"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.8
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.2314,
+                0.5098,
+                0.9647
+              ],
+              "hex": "#3b82f6"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.1451,
+                0.3882,
+                0.9216
+              ],
+              "hex": "#2563eb"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "tweakcn Modern Minimal: primary / chart-2"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "tweakcn",
+        "url": "https://github.com/jnsahaj/tweakcn",
+        "license": "Apache-2.0"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
+      "id": "palette-tweakcn-mocha-mousse",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0645\u0648\u0633 \u0627\u0644\u0645\u0648\u0643\u0627",
+        "en": "Mocha Mousse"
+      },
+      "tags": [
+        "soft",
+        "editorial"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.2
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.6392,
+                0.4667,
+                0.3922
+              ],
+              "hex": "#a37764"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.7647,
+                0.6196,
+                0.5333
+              ],
+              "hex": "#c39e88"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "tweakcn Mocha Mousse: primary / chart-3"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "tweakcn",
+        "url": "https://github.com/jnsahaj/tweakcn",
+        "license": "Apache-2.0"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
       "id": "palette-tweakcn-bubblegum",
       "element": "colors",
       "kind": "curated",
@@ -1699,6 +2125,77 @@
       },
       "extras": {
         "palette": "tweakcn Bubblegum: primary / secondary"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "tweakcn",
+        "url": "https://github.com/jnsahaj/tweakcn",
+        "license": "Apache-2.0"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
+      "id": "palette-tweakcn-amethyst-haze",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0636\u0628\u0627\u0628 \u0627\u0644\u062c\u0645\u0634\u062a",
+        "en": "Amethyst Haze"
+      },
+      "tags": [
+        "luxury",
+        "editorial"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.3
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.5412,
+                0.4745,
+                0.6706
+              ],
+              "hex": "#8a79ab"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.902,
+                0.6471,
+                0.7216
+              ],
+              "hex": "#e6a5b8"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "tweakcn Amethyst Haze: primary / accent"
       },
       "a11y": {
         "contrast": "AA",
@@ -1789,6 +2286,148 @@
       }
     },
     {
+      "id": "palette-tweakcn-kodama-grove",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0628\u0633\u062a\u0627\u0646 \u0643\u0648\u062f\u0627\u0645\u0627",
+        "en": "Kodama Grove"
+      },
+      "tags": [
+        "soft",
+        "editorial"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.4
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.5529,
+                0.6157,
+                0.3098
+              ],
+              "hex": "#8d9d4f"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8706,
+                0.8078,
+                0.6275
+              ],
+              "hex": "#decea0"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "tweakcn Kodama Grove: primary / secondary"
+      },
+      "a11y": {
+        "contrast": "AAA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "tweakcn",
+        "url": "https://github.com/jnsahaj/tweakcn",
+        "license": "Apache-2.0"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
+      "id": "palette-tweakcn-tangerine",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u064a\u0648\u0633\u0641\u064a",
+        "en": "Tangerine"
+      },
+      "tags": [
+        "vivid",
+        "playful"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.7
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8784,
+                0.3647,
+                0.2196
+              ],
+              "hex": "#e05d38"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.5255,
+                0.6549,
+                0.7843
+              ],
+              "hex": "#86a7c8"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "tweakcn Tangerine: primary / chart-1"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "tweakcn",
+        "url": "https://github.com/jnsahaj/tweakcn",
+        "license": "Apache-2.0"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
       "id": "palette-tweakcn-elegant-luxury",
       "element": "colors",
       "kind": "curated",
@@ -1860,6 +2499,77 @@
       }
     },
     {
+      "id": "palette-tweakcn-amber-minimal",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0643\u0647\u0631\u0645\u0627\u0646\u064a \u0628\u0633\u064a\u0637",
+        "en": "Amber Minimal"
+      },
+      "tags": [
+        "minimal",
+        "playful"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.7
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9608,
+                0.6196,
+                0.0431
+              ],
+              "hex": "#f59e0b"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.7059,
+                0.3255,
+                0.0353
+              ],
+              "hex": "#b45309"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "tweakcn Amber Minimal: primary / chart-3"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "tweakcn",
+        "url": "https://github.com/jnsahaj/tweakcn",
+        "license": "Apache-2.0"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
       "id": "palette-tweakcn-neo-brutalism",
       "element": "colors",
       "kind": "curated",
@@ -1915,6 +2625,77 @@
       },
       "a11y": {
         "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "tweakcn",
+        "url": "https://github.com/jnsahaj/tweakcn",
+        "license": "Apache-2.0"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
+      "id": "palette-tweakcn-pastel-dreams",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0623\u062d\u0644\u0627\u0645 \u0628\u0627\u0633\u062a\u064a\u0644",
+        "en": "Pastel Dreams"
+      },
+      "tags": [
+        "soft",
+        "playful"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.6
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.6549,
+                0.5451,
+                0.9804
+              ],
+              "hex": "#a78bfa"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9137,
+                0.8471,
+                0.9922
+              ],
+              "hex": "#e9d8fd"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "tweakcn Pastel Dreams: primary / secondary"
+      },
+      "a11y": {
+        "contrast": "AAA",
         "reducedMotion": null
       },
       "rtl": {
@@ -2144,6 +2925,77 @@
       }
     },
     {
+      "id": "palette-tweakcn-darkmatter",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0645\u0627\u062f\u0629 \u0645\u0638\u0644\u0645\u0629",
+        "en": "Darkmatter"
+      },
+      "tags": [
+        "playful",
+        "vivid"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8471,
+                0.4745,
+                0.2627
+              ],
+              "hex": "#d87943"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.3725,
+                0.5294,
+                0.5294
+              ],
+              "hex": "#5f8787"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "tweakcn Darkmatter: primary / chart-1"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "tweakcn",
+        "url": "https://github.com/jnsahaj/tweakcn",
+        "license": "Apache-2.0"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
       "id": "palette-tweakcn-soft-pop",
       "element": "colors",
       "kind": "curated",
@@ -2286,6 +3138,148 @@
       }
     },
     {
+      "id": "palette-shadcn-indigo",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0646\u064a\u0644\u064a (shadcn)",
+        "en": "Indigo (shadcn)"
+      },
+      "tags": [
+        "luxury",
+        "editorial"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 1
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.2627,
+                0.1765,
+                0.8431
+              ],
+              "hex": "#432dd7"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.6431,
+                0.7059,
+                1
+              ],
+              "hex": "#a4b4ff"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "shadcn/ui indigo theme: primary / chart-1"
+      },
+      "a11y": {
+        "contrast": "AAA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "shadcn/ui",
+        "url": "https://github.com/shadcn-ui/ui",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
+      "id": "palette-shadcn-rose",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0648\u0631\u062f\u064a (shadcn)",
+        "en": "Rose (shadcn)"
+      },
+      "tags": [
+        "vivid",
+        "playful"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.8
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.7569,
+                0,
+                0.2275
+              ],
+              "hex": "#c1003a"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                1,
+                0.6392,
+                0.6824
+              ],
+              "hex": "#ffa3ae"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "shadcn/ui rose theme: primary / chart-1"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "shadcn/ui",
+        "url": "https://github.com/shadcn-ui/ui",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
       "id": "palette-shadcn-violet",
       "element": "colors",
       "kind": "curated",
@@ -2357,6 +3351,219 @@
       }
     },
     {
+      "id": "palette-shadcn-yellow",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0623\u0635\u0641\u0631 (shadcn)",
+        "en": "Yellow (shadcn)"
+      },
+      "tags": [
+        "playful",
+        "vivid"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.7
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9686,
+                0.7882,
+                0
+              ],
+              "hex": "#f7c900"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.7922,
+                0.5412,
+                0
+              ],
+              "hex": "#ca8a00"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "shadcn/ui yellow theme: primary / chart-3"
+      },
+      "a11y": {
+        "contrast": "AAA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "shadcn/ui",
+        "url": "https://github.com/shadcn-ui/ui",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
+      "id": "palette-daisyui-abyss",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0647\u0627\u0648\u064a\u0629",
+        "en": "Abyss"
+      },
+      "tags": [
+        "soft",
+        "editorial"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.9
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.7608,
+                0.9922,
+                0
+              ],
+              "hex": "#c2fd00"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8078,
+                0.7451,
+                0.9569
+              ],
+              "hex": "#cebef4"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "DaisyUI abyss theme: primary / secondary"
+      },
+      "a11y": {
+        "contrast": "AAA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "DaisyUI",
+        "url": "https://github.com/saadeghi/daisyui",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
+      "id": "palette-daisyui-autumn",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u062e\u0631\u064a\u0641",
+        "en": "Autumn"
+      },
+      "tags": [
+        "vivid",
+        "playful"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.6
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.549,
+                0.0118,
+                0.1529
+              ],
+              "hex": "#8c0327"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8471,
+                0.3216,
+                0.3176
+              ],
+              "hex": "#d85251"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "DaisyUI autumn theme: primary / secondary"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "DaisyUI",
+        "url": "https://github.com/saadeghi/daisyui",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
       "id": "palette-daisyui-business",
       "element": "colors",
       "kind": "curated",
@@ -2409,6 +3616,432 @@
       },
       "extras": {
         "palette": "DaisyUI business theme: primary / accent"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "DaisyUI",
+        "url": "https://github.com/saadeghi/daisyui",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
+      "id": "palette-daisyui-cmyk",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0623\u0644\u0648\u0627\u0646 \u0627\u0644\u0637\u0628\u0627\u0639\u0629",
+        "en": "CMYK"
+      },
+      "tags": [
+        "corporate",
+        "technical"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.2706,
+                0.6824,
+                0.9333
+              ],
+              "hex": "#45aeee"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                1,
+                0.949,
+                0.2039
+              ],
+              "hex": "#fff234"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "DaisyUI cmyk theme: primary / accent"
+      },
+      "a11y": {
+        "contrast": "AAA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "DaisyUI",
+        "url": "https://github.com/saadeghi/daisyui",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
+      "id": "palette-daisyui-coffee",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0642\u0647\u0648\u0629",
+        "en": "Coffee"
+      },
+      "tags": [
+        "playful",
+        "vivid"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8588,
+                0.5725,
+                0.298
+              ],
+              "hex": "#db924c"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0667,
+                0.3412,
+                0.4275
+              ],
+              "hex": "#11576d"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "DaisyUI coffee theme: primary / accent"
+      },
+      "a11y": {
+        "contrast": "AAA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "DaisyUI",
+        "url": "https://github.com/saadeghi/daisyui",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
+      "id": "palette-daisyui-corporate",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0645\u0624\u0633\u0633\u064a",
+        "en": "Corporate"
+      },
+      "tags": [
+        "corporate",
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0,
+                0.5098,
+                0.7686
+              ],
+              "hex": "#0082c4"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.3804,
+                0.451,
+                0.5529
+              ],
+              "hex": "#61738d"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "DaisyUI corporate theme: primary / secondary"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "DaisyUI",
+        "url": "https://github.com/saadeghi/daisyui",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
+      "id": "palette-daisyui-dark",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u062f\u0627\u0643\u0646",
+        "en": "Dark"
+      },
+      "tags": [
+        "luxury",
+        "editorial"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.9
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.3765,
+                0.3647,
+                1
+              ],
+              "hex": "#605dff"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9569,
+                0.1882,
+                0.5961
+              ],
+              "hex": "#f43098"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "DaisyUI dark theme: primary / secondary"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "DaisyUI",
+        "url": "https://github.com/saadeghi/daisyui",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
+      "id": "palette-daisyui-dim",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u062e\u0627\u0641\u062a",
+        "en": "Dim"
+      },
+      "tags": [
+        "soft",
+        "editorial"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.6
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.6235,
+                0.9098,
+                0.5529
+              ],
+              "hex": "#9fe88d"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                1,
+                0.4902,
+                0.3647
+              ],
+              "hex": "#ff7d5d"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "DaisyUI dim theme: primary / secondary"
+      },
+      "a11y": {
+        "contrast": "AAA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "DaisyUI",
+        "url": "https://github.com/saadeghi/daisyui",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
+      "id": "palette-daisyui-fantasy",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u062e\u064a\u0627\u0644",
+        "en": "Fantasy"
+      },
+      "tags": [
+        "vivid",
+        "playful"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.7
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.4196,
+                0,
+                0.4471
+              ],
+              "hex": "#6b0072"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0,
+                0.4588,
+                0.6902
+              ],
+              "hex": "#0075b0"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "DaisyUI fantasy theme: primary / secondary"
       },
       "a11y": {
         "contrast": "AA",
@@ -2562,6 +4195,148 @@
       "source": {
         "name": "DaisyUI",
         "url": "https://github.com/saadeghi/daisyui",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
+      "id": "palette-daisyui-winter",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0634\u062a\u0627\u0621",
+        "en": "Winter"
+      },
+      "tags": [
+        "luxury",
+        "editorial"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.8
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0,
+                0.4392,
+                0.9294
+              ],
+              "hex": "#0070ed"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.2745,
+                0.2275,
+                0.6353
+              ],
+              "hex": "#463aa2"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "DaisyUI winter theme: primary / secondary"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "DaisyUI",
+        "url": "https://github.com/saadeghi/daisyui",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
+      "id": "palette-primer-pink-yellow",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0628\u0631\u064a\u0645\u0631: \u0632\u0647\u0631\u064a \u0648\u0623\u0635\u0641\u0631 (Primer Primitives)",
+        "en": "Primer: pink and yellow (Primer Primitives)"
+      },
+      "tags": [
+        "vivid",
+        "playful"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.7
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.6,
+                0.1569,
+                0.4314
+              ],
+              "hex": "#99286e"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8314,
+                0.6549,
+                0.1725
+              ],
+              "hex": "#d4a72c"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "Primer Primitives pink.6 / yellow.3"
+      },
+      "a11y": {
+        "contrast": "AAA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Primer Primitives",
+        "url": "https://github.com/primer/primitives",
         "license": "MIT"
       },
       "status": {
@@ -3206,6 +4981,1071 @@
       "status": {
         "state": "reviewed",
         "reviewedAt": "2026-11-18"
+      }
+    },
+    {
+      "id": "palette-tailwind-emerald-cyan",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0632\u0645\u0631\u062f\u064a \u062f\u0627\u0643\u0646 \u0648\u0633\u0645\u0627\u0648\u064a",
+        "en": "Deep emerald and cyan"
+      },
+      "tags": [
+        "minimal",
+        "soft"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.6
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0235,
+                0.3725,
+                0.2745
+              ],
+              "hex": "#065f46"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0235,
+                0.7137,
+                0.8314
+              ],
+              "hex": "#06b6d4"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "Tailwind CSS v3 emerald-800 / cyan-500"
+      },
+      "a11y": {
+        "contrast": "AAA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Tailwind CSS",
+        "url": "https://github.com/tailwindlabs/tailwindcss",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-18"
+      }
+    },
+    {
+      "id": "palette-tailwind-indigo-yellow",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0646\u064a\u0644\u064a \u0639\u0645\u064a\u0642 \u0648\u0623\u0635\u0641\u0631 \u0641\u0627\u062a\u062d",
+        "en": "Deep indigo and pale yellow"
+      },
+      "tags": [
+        "corporate",
+        "vivid"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.8
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.2157,
+                0.1882,
+                0.6392
+              ],
+              "hex": "#3730a3"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.9922,
+                0.8784,
+                0.2784
+              ],
+              "hex": "#fde047"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "Tailwind CSS v3 indigo-800 / yellow-300"
+      },
+      "a11y": {
+        "contrast": "AAA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Tailwind CSS",
+        "url": "https://github.com/tailwindlabs/tailwindcss",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "palette-tailwind-stone-emerald",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u062d\u062c\u0631\u064a \u0648\u0632\u0645\u0631\u062f\u064a \u0641\u0627\u062a\u062d",
+        "en": "Stone and light emerald"
+      },
+      "tags": [
+        "minimal",
+        "soft"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.3
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.3412,
+                0.3255,
+                0.3059
+              ],
+              "hex": "#57534e"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.2039,
+                0.8275,
+                0.6
+              ],
+              "hex": "#34d399"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "Tailwind CSS v3 stone-600 / emerald-400"
+      },
+      "a11y": {
+        "contrast": "AAA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Tailwind CSS",
+        "url": "https://github.com/tailwindlabs/tailwindcss",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "palette-open-color-orange-cyan",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0628\u0631\u062a\u0642\u0627\u0644\u064a \u0645\u062d\u0631\u0648\u0642 \u0648\u0633\u0645\u0627\u0648\u064a",
+        "en": "Burnt orange and cyan"
+      },
+      "tags": [
+        "vivid",
+        "playful"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.8
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.851,
+                0.2824,
+                0.0588
+              ],
+              "hex": "#d9480f"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.2314,
+                0.7882,
+                0.8588
+              ],
+              "hex": "#3bc9db"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "Open Color orange 9 / cyan 4"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Open Color",
+        "url": "https://github.com/yeun/open-color",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "palette-radix-lime-bronze",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0632\u064a\u062a\u0648\u0646\u064a \u0648\u0628\u0631\u0648\u0646\u0632\u064a",
+        "en": "Olive and bronze"
+      },
+      "tags": [
+        "soft",
+        "retro"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.4
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.3608,
+                0.4863,
+                0.1843
+              ],
+              "hex": "#5c7c2f"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.6314,
+                0.502,
+                0.4471
+              ],
+              "hex": "#a18072"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "Radix Colors lime-11 / bronze-9"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Radix Colors",
+        "url": "https://github.com/radix-ui/colors",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "palette-tailwind-sky-red",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0623\u0632\u0631\u0642 \u0628\u062d\u0631\u064a \u0648\u0623\u062d\u0645\u0631",
+        "en": "Sea blue and red"
+      },
+      "tags": [
+        "corporate",
+        "vivid"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.7
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0275,
+                0.349,
+                0.5216
+              ],
+              "hex": "#075985"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8627,
+                0.149,
+                0.149
+              ],
+              "hex": "#dc2626"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "Tailwind CSS v3 sky-800 / red-600"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Tailwind CSS",
+        "url": "https://github.com/tailwindlabs/tailwindcss",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "palette-tailwind-blue-green",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0623\u0632\u0631\u0642 \u0645\u0644\u0643\u064a \u0648\u0623\u062e\u0636\u0631 \u0641\u0627\u062a\u062d",
+        "en": "Royal blue and light green"
+      },
+      "tags": [
+        "technical",
+        "vivid"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.8
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.1137,
+                0.3059,
+                0.8471
+              ],
+              "hex": "#1d4ed8"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.2902,
+                0.8706,
+                0.502
+              ],
+              "hex": "#4ade80"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "Tailwind CSS v3 blue-700 / green-400"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Tailwind CSS",
+        "url": "https://github.com/tailwindlabs/tailwindcss",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "palette-tailwind-slate-fuchsia",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0623\u0631\u062f\u0648\u0627\u0632\u064a \u0648\u0641\u0648\u0634\u064a",
+        "en": "Slate and fuchsia"
+      },
+      "tags": [
+        "technical",
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.2784,
+                0.3333,
+                0.4118
+              ],
+              "hex": "#475569"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.7529,
+                0.149,
+                0.8275
+              ],
+              "hex": "#c026d3"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "Tailwind CSS v3 slate-600 / fuchsia-600"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Tailwind CSS",
+        "url": "https://github.com/tailwindlabs/tailwindcss",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "palette-tailwind-navy-violet",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0643\u062d\u0644\u064a \u0644\u064a\u0644\u064a \u0648\u0628\u0646\u0641\u0633\u062c\u064a",
+        "en": "Midnight navy and violet"
+      },
+      "tags": [
+        "technical",
+        "luxury"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.6
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0902,
+                0.1451,
+                0.3294
+              ],
+              "hex": "#172554"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.5451,
+                0.3608,
+                0.9647
+              ],
+              "hex": "#8b5cf6"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "Tailwind CSS v3 blue-950 / violet-500"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Tailwind CSS",
+        "url": "https://github.com/tailwindlabs/tailwindcss",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "palette-radix-indigo-amber",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0646\u064a\u0644\u064a \u0648\u0643\u0647\u0631\u0645\u0627\u0646\u064a \u0641\u0627\u062a\u062d",
+        "en": "Indigo and light amber"
+      },
+      "tags": [
+        "corporate",
+        "technical"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.6
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.2275,
+                0.3569,
+                0.7804
+              ],
+              "hex": "#3a5bc7"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.8863,
+                0.6392,
+                0.2118
+              ],
+              "hex": "#e2a336"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "Radix Colors indigo-11 / amber-8"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Radix Colors",
+        "url": "https://github.com/radix-ui/colors",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "palette-radix-gold-crimson",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0630\u0647\u0628\u064a \u062a\u0631\u0627\u0628\u064a \u0648\u0642\u0631\u0645\u0632\u064a",
+        "en": "Earthy gold and crimson"
+      },
+      "tags": [
+        "luxury",
+        "retro"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.4
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.4431,
+                0.3843,
+                0.2941
+              ],
+              "hex": "#71624b"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.7961,
+                0.1137,
+                0.3882
+              ],
+              "hex": "#cb1d63"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "Radix Colors gold-11 / crimson-11"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Radix Colors",
+        "url": "https://github.com/radix-ui/colors",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "palette-radix-pink-lime",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0632\u0647\u0631\u064a \u062a\u0648\u062a\u064a \u0648\u0644\u064a\u0645\u0648\u0646\u064a",
+        "en": "Magenta pink and lime"
+      },
+      "tags": [
+        "playful",
+        "vivid"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.9
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.7608,
+                0.1608,
+                0.5412
+              ],
+              "hex": "#c2298a"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.5529,
+                0.7137,
+                0.3294
+              ],
+              "hex": "#8db654"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "Radix Colors pink-11 / lime-8"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Radix Colors",
+        "url": "https://github.com/radix-ui/colors",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "palette-radix-bronze-grass",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0628\u0631\u0648\u0646\u0632\u064a \u0648\u0631\u062f\u064a \u0648\u0639\u0634\u0628\u064a",
+        "en": "Rosy bronze and grass"
+      },
+      "tags": [
+        "soft",
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.3
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.5843,
+                0.4549,
+                0.4078
+              ],
+              "hex": "#957468"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.3961,
+                0.7294,
+                0.4549
+              ],
+              "hex": "#65ba74"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "Radix Colors bronze-10 / grass-8"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Radix Colors",
+        "url": "https://github.com/radix-ui/colors",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "palette-open-color-grape-orange",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0639\u0646\u0628\u064a \u0632\u0627\u0647\u064d \u0648\u0628\u0631\u062a\u0642\u0627\u0644\u064a",
+        "en": "Bright grape and orange"
+      },
+      "tags": [
+        "vivid",
+        "playful"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.9
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.7451,
+                0.2941,
+                0.8588
+              ],
+              "hex": "#be4bdb"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.851,
+                0.2824,
+                0.0588
+              ],
+              "hex": "#d9480f"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "Open Color grape 6 / orange 9"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Open Color",
+        "url": "https://github.com/yeun/open-color",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "palette-open-color-cyan-grape",
+      "element": "colors",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0633\u0645\u0627\u0648\u064a \u0648\u0639\u0646\u0628\u064a",
+        "en": "Cyan and grape"
+      },
+      "tags": [
+        "playful",
+        "technical"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.7
+      },
+      "tokens": {
+        "color": {
+          "primary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0824,
+                0.6667,
+                0.749
+              ],
+              "hex": "#15aabf"
+            }
+          },
+          "secondary": {
+            "$type": "color",
+            "$value": {
+              "colorSpace": "srgb",
+              "components": [
+                0.6118,
+                0.2118,
+                0.7098
+              ],
+              "hex": "#9c36b5"
+            }
+          }
+        }
+      },
+      "extras": {
+        "palette": "Open Color cyan 6 / grape 8"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Open Color",
+        "url": "https://github.com/yeun/open-color",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
       }
     }
   ],
@@ -5213,6 +8053,89 @@
         "state": "reviewed",
         "reviewedAt": "2026-11-18"
       }
+    },
+    {
+      "id": "pair-playpen-sans-arabic",
+      "element": "fonts",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0628\u0644\u0627\u064a \u0628\u0646",
+        "en": "Playpen Sans Arabic"
+      },
+      "tags": [
+        "playful",
+        "soft"
+      ],
+      "platforms": [
+        "web"
+      ],
+      "metrics": {
+        "roundness": 0.8,
+        "density": 0.5,
+        "intensity": 0.7
+      },
+      "tokens": {
+        "font": {
+          "heading": {
+            "$type": "fontFamily",
+            "$value": [
+              "Playpen Sans Arabic",
+              "Playpen Sans Arabic",
+              "system-ui",
+              "sans-serif"
+            ]
+          },
+          "body": {
+            "$type": "fontFamily",
+            "$value": [
+              "Playpen Sans Arabic",
+              "Playpen Sans Arabic",
+              "system-ui",
+              "sans-serif"
+            ]
+          },
+          "numerals": {
+            "$type": "fontFamily",
+            "$value": [
+              "Playpen Sans Arabic",
+              "Playpen Sans Arabic",
+              "system-ui",
+              "sans-serif"
+            ]
+          }
+        }
+      },
+      "extras": {
+        "languages": [
+          "ar",
+          "en"
+        ],
+        "arabic": "Playpen Sans Arabic",
+        "latin": "Playpen Sans Arabic",
+        "numeralsFont": "Playpen Sans Arabic",
+        "latinSizeAdjust": 1,
+        "easternArabicDigits": true,
+        "sources": [
+          "playpen-sans"
+        ]
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "One font with Arabic and Latin letters. Eastern Arabic digits: drawn by Playpen Sans Arabic (measured in Chrome with the real files, library batch 2)."
+      },
+      "source": {
+        "name": "Playpen Sans",
+        "url": "https://github.com/TypeTogether/Playpen-Sans",
+        "license": "OFL-1.1"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
     }
   ],
   "type-scale": [
@@ -5799,6 +8722,590 @@
         "state": "reviewed",
         "reviewedAt": "2026-11-17"
       }
+    },
+    {
+      "id": "scale-long-reading",
+      "element": "type-scale",
+      "kind": "numeric",
+      "name": {
+        "ar": "\u0633\u0644\u0651\u0645 \u0644\u0644\u0642\u0631\u0627\u0621\u0629 \u0627\u0644\u0637\u0648\u064a\u0644\u0629 (1.2)",
+        "en": "Long reading (1.2)"
+      },
+      "tags": [
+        "editorial",
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0.4,
+        "intensity": 0.4
+      },
+      "tokens": {
+        "typeScale": {
+          "base": {
+            "$type": "dimension",
+            "$value": {
+              "value": 17,
+              "unit": "px"
+            }
+          },
+          "ratio": {
+            "$type": "number",
+            "$value": 1.2
+          },
+          "steps": {
+            "$type": "number",
+            "$value": 6
+          },
+          "below": {
+            "$type": "number",
+            "$value": 1
+          }
+        },
+        "lineHeight": {
+          "ar": {
+            "$type": "number",
+            "$value": 1.8
+          },
+          "en": {
+            "$type": "number",
+            "$value": 1.6
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "scale-dense-ui",
+      "element": "type-scale",
+      "kind": "numeric",
+      "name": {
+        "ar": "\u0633\u0644\u0651\u0645 \u0644\u0644\u0648\u0627\u062c\u0647\u0627\u062a \u0627\u0644\u0643\u062b\u064a\u0641\u0629 (1.15)",
+        "en": "Dense interface (1.15)"
+      },
+      "tags": [
+        "data-dense",
+        "technical"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0.85,
+        "intensity": 0.2
+      },
+      "tokens": {
+        "typeScale": {
+          "base": {
+            "$type": "dimension",
+            "$value": {
+              "value": 13,
+              "unit": "px"
+            }
+          },
+          "ratio": {
+            "$type": "number",
+            "$value": 1.15
+          },
+          "steps": {
+            "$type": "number",
+            "$value": 6
+          },
+          "below": {
+            "$type": "number",
+            "$value": 2
+          }
+        },
+        "lineHeight": {
+          "ar": {
+            "$type": "number",
+            "$value": 1.6
+          },
+          "en": {
+            "$type": "number",
+            "$value": 1.4
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "scale-large-display",
+      "element": "type-scale",
+      "kind": "numeric",
+      "name": {
+        "ar": "\u0633\u0644\u0651\u0645 \u0643\u0628\u064a\u0631 \u0644\u0644\u0639\u0631\u0636 (1.333)",
+        "en": "Large display (1.333)"
+      },
+      "tags": [
+        "vivid",
+        "luxury"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0.25,
+        "intensity": 0.85
+      },
+      "tokens": {
+        "typeScale": {
+          "base": {
+            "$type": "dimension",
+            "$value": {
+              "value": 20,
+              "unit": "px"
+            }
+          },
+          "ratio": {
+            "$type": "number",
+            "$value": 1.333
+          },
+          "steps": {
+            "$type": "number",
+            "$value": 5
+          },
+          "below": {
+            "$type": "number",
+            "$value": 2
+          }
+        },
+        "lineHeight": {
+          "ar": {
+            "$type": "number",
+            "$value": 1.75
+          },
+          "en": {
+            "$type": "number",
+            "$value": 1.45
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "scale-mobile",
+      "element": "type-scale",
+      "kind": "numeric",
+      "name": {
+        "ar": "\u0633\u0644\u0651\u0645 \u0644\u0644\u062c\u0648\u0627\u0644 (1.2)",
+        "en": "Mobile (1.2)"
+      },
+      "tags": [
+        "corporate",
+        "playful"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0.6,
+        "intensity": 0.4
+      },
+      "tokens": {
+        "typeScale": {
+          "base": {
+            "$type": "dimension",
+            "$value": {
+              "value": 15,
+              "unit": "px"
+            }
+          },
+          "ratio": {
+            "$type": "number",
+            "$value": 1.2
+          },
+          "steps": {
+            "$type": "number",
+            "$value": 5
+          },
+          "below": {
+            "$type": "number",
+            "$value": 1
+          }
+        },
+        "lineHeight": {
+          "ar": {
+            "$type": "number",
+            "$value": 1.7
+          },
+          "en": {
+            "$type": "number",
+            "$value": 1.45
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "scale-classic-article",
+      "element": "type-scale",
+      "kind": "numeric",
+      "name": {
+        "ar": "\u0633\u0644\u0651\u0645 \u0627\u0644\u0645\u0642\u0627\u0644\u0627\u062a \u0627\u0644\u0643\u0644\u0627\u0633\u064a\u0643\u064a (1.25)",
+        "en": "Classic article (1.25)"
+      },
+      "tags": [
+        "editorial",
+        "retro"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0.35,
+        "intensity": 0.6
+      },
+      "tokens": {
+        "typeScale": {
+          "base": {
+            "$type": "dimension",
+            "$value": {
+              "value": 18,
+              "unit": "px"
+            }
+          },
+          "ratio": {
+            "$type": "number",
+            "$value": 1.25
+          },
+          "steps": {
+            "$type": "number",
+            "$value": 6
+          },
+          "below": {
+            "$type": "number",
+            "$value": 1
+          }
+        },
+        "lineHeight": {
+          "ar": {
+            "$type": "number",
+            "$value": 1.8
+          },
+          "en": {
+            "$type": "number",
+            "$value": 1.6
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "scale-dashboard",
+      "element": "type-scale",
+      "kind": "numeric",
+      "name": {
+        "ar": "\u0633\u0644\u0651\u0645 \u0644\u0648\u062d\u0627\u062a \u0627\u0644\u0645\u062a\u0627\u0628\u0639\u0629 (1.125)",
+        "en": "Dashboard (1.125)"
+      },
+      "tags": [
+        "data-dense",
+        "corporate"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0.8,
+        "intensity": 0.3
+      },
+      "tokens": {
+        "typeScale": {
+          "base": {
+            "$type": "dimension",
+            "$value": {
+              "value": 14,
+              "unit": "px"
+            }
+          },
+          "ratio": {
+            "$type": "number",
+            "$value": 1.125
+          },
+          "steps": {
+            "$type": "number",
+            "$value": 5
+          },
+          "below": {
+            "$type": "number",
+            "$value": 2
+          }
+        },
+        "lineHeight": {
+          "ar": {
+            "$type": "number",
+            "$value": 1.6
+          },
+          "en": {
+            "$type": "number",
+            "$value": 1.4
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "scale-poster",
+      "element": "type-scale",
+      "kind": "numeric",
+      "name": {
+        "ar": "\u0633\u0644\u0651\u0645 \u0627\u0644\u0645\u0644\u0635\u0642\u0627\u062a (1.5)",
+        "en": "Poster (1.5)"
+      },
+      "tags": [
+        "vivid",
+        "playful"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0.2,
+        "intensity": 0.9
+      },
+      "tokens": {
+        "typeScale": {
+          "base": {
+            "$type": "dimension",
+            "$value": {
+              "value": 22,
+              "unit": "px"
+            }
+          },
+          "ratio": {
+            "$type": "number",
+            "$value": 1.5
+          },
+          "steps": {
+            "$type": "number",
+            "$value": 4
+          },
+          "below": {
+            "$type": "number",
+            "$value": 1
+          }
+        },
+        "lineHeight": {
+          "ar": {
+            "$type": "number",
+            "$value": 1.7
+          },
+          "en": {
+            "$type": "number",
+            "$value": 1.35
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "scale-small-steps",
+      "element": "type-scale",
+      "kind": "numeric",
+      "name": {
+        "ar": "\u0633\u0644\u0651\u0645 \u0628\u062e\u0637\u0648\u0627\u062a \u0635\u063a\u064a\u0631\u0629 (1.1)",
+        "en": "Small steps (1.1)"
+      },
+      "tags": [
+        "minimal",
+        "technical"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0.6,
+        "intensity": 0.2
+      },
+      "tokens": {
+        "typeScale": {
+          "base": {
+            "$type": "dimension",
+            "$value": {
+              "value": 16,
+              "unit": "px"
+            }
+          },
+          "ratio": {
+            "$type": "number",
+            "$value": 1.1
+          },
+          "steps": {
+            "$type": "number",
+            "$value": 7
+          },
+          "below": {
+            "$type": "number",
+            "$value": 2
+          }
+        },
+        "lineHeight": {
+          "ar": {
+            "$type": "number",
+            "$value": 1.7
+          },
+          "en": {
+            "$type": "number",
+            "$value": 1.5
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
     }
   ],
   "radius": [
@@ -6376,6 +9883,438 @@
       "status": {
         "state": "reviewed",
         "reviewedAt": "2026-11-17"
+      }
+    },
+    {
+      "id": "radius-graded",
+      "element": "radius",
+      "kind": "numeric",
+      "name": {
+        "ar": "\u0632\u0648\u0627\u064a\u0627 \u0645\u062a\u062f\u0631\u0651\u062c\u0629",
+        "en": "Graded corners"
+      },
+      "tags": [
+        "minimal",
+        "technical"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.3,
+        "density": 0.5,
+        "intensity": 0.4
+      },
+      "tokens": {
+        "radius": {
+          "sm": {
+            "$type": "dimension",
+            "$value": {
+              "value": 2,
+              "unit": "px"
+            }
+          },
+          "md": {
+            "$type": "dimension",
+            "$value": {
+              "value": 6,
+              "unit": "px"
+            }
+          },
+          "lg": {
+            "$type": "dimension",
+            "$value": {
+              "value": 12,
+              "unit": "px"
+            }
+          },
+          "full": {
+            "$type": "dimension",
+            "$value": {
+              "value": 9999,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "radius-uniform",
+      "element": "radius",
+      "kind": "numeric",
+      "name": {
+        "ar": "\u0632\u0648\u0627\u064a\u0627 \u0645\u0648\u062d\u0651\u062f\u0629",
+        "en": "Uniform corners"
+      },
+      "tags": [
+        "corporate",
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.4
+      },
+      "tokens": {
+        "radius": {
+          "sm": {
+            "$type": "dimension",
+            "$value": {
+              "value": 8,
+              "unit": "px"
+            }
+          },
+          "md": {
+            "$type": "dimension",
+            "$value": {
+              "value": 8,
+              "unit": "px"
+            }
+          },
+          "lg": {
+            "$type": "dimension",
+            "$value": {
+              "value": 8,
+              "unit": "px"
+            }
+          },
+          "full": {
+            "$type": "dimension",
+            "$value": {
+              "value": 9999,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "radius-contrast",
+      "element": "radius",
+      "kind": "numeric",
+      "name": {
+        "ar": "\u0632\u0648\u0627\u064a\u0627 \u0645\u062a\u0628\u0627\u064a\u0646\u0629",
+        "en": "Contrasting corners"
+      },
+      "tags": [
+        "soft",
+        "editorial"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.6,
+        "density": 0.5,
+        "intensity": 0.4
+      },
+      "tokens": {
+        "radius": {
+          "sm": {
+            "$type": "dimension",
+            "$value": {
+              "value": 4,
+              "unit": "px"
+            }
+          },
+          "md": {
+            "$type": "dimension",
+            "$value": {
+              "value": 12,
+              "unit": "px"
+            }
+          },
+          "lg": {
+            "$type": "dimension",
+            "$value": {
+              "value": 20,
+              "unit": "px"
+            }
+          },
+          "full": {
+            "$type": "dimension",
+            "$value": {
+              "value": 9999,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "radius-large-uniform",
+      "element": "radius",
+      "kind": "numeric",
+      "name": {
+        "ar": "\u0632\u0648\u0627\u064a\u0627 \u0643\u0628\u064a\u0631\u0629 \u0645\u0648\u062d\u0651\u062f\u0629",
+        "en": "Large uniform corners"
+      },
+      "tags": [
+        "soft",
+        "playful"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.7,
+        "density": 0.5,
+        "intensity": 0.4
+      },
+      "tokens": {
+        "radius": {
+          "sm": {
+            "$type": "dimension",
+            "$value": {
+              "value": 16,
+              "unit": "px"
+            }
+          },
+          "md": {
+            "$type": "dimension",
+            "$value": {
+              "value": 16,
+              "unit": "px"
+            }
+          },
+          "lg": {
+            "$type": "dimension",
+            "$value": {
+              "value": 16,
+              "unit": "px"
+            }
+          },
+          "full": {
+            "$type": "dimension",
+            "$value": {
+              "value": 9999,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "radius-close-steps",
+      "element": "radius",
+      "kind": "numeric",
+      "name": {
+        "ar": "\u0632\u0648\u0627\u064a\u0627 \u0645\u062a\u0642\u0627\u0631\u0628\u0629",
+        "en": "Close-stepped corners"
+      },
+      "tags": [
+        "corporate",
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.4,
+        "density": 0.5,
+        "intensity": 0.4
+      },
+      "tokens": {
+        "radius": {
+          "sm": {
+            "$type": "dimension",
+            "$value": {
+              "value": 6,
+              "unit": "px"
+            }
+          },
+          "md": {
+            "$type": "dimension",
+            "$value": {
+              "value": 8,
+              "unit": "px"
+            }
+          },
+          "lg": {
+            "$type": "dimension",
+            "$value": {
+              "value": 10,
+              "unit": "px"
+            }
+          },
+          "full": {
+            "$type": "dimension",
+            "$value": {
+              "value": 9999,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "radius-sharp-to-round",
+      "element": "radius",
+      "kind": "numeric",
+      "name": {
+        "ar": "\u0645\u0646 \u0627\u0644\u062d\u0627\u062f\u0651 \u0625\u0644\u0649 \u0627\u0644\u062f\u0627\u0626\u0631\u064a",
+        "en": "Sharp to round"
+      },
+      "tags": [
+        "editorial",
+        "technical"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.4
+      },
+      "tokens": {
+        "radius": {
+          "sm": {
+            "$type": "dimension",
+            "$value": {
+              "value": 0,
+              "unit": "px"
+            }
+          },
+          "md": {
+            "$type": "dimension",
+            "$value": {
+              "value": 12,
+              "unit": "px"
+            }
+          },
+          "lg": {
+            "$type": "dimension",
+            "$value": {
+              "value": 32,
+              "unit": "px"
+            }
+          },
+          "full": {
+            "$type": "dimension",
+            "$value": {
+              "value": 9999,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
       }
     }
   ],
@@ -9456,6 +13395,2603 @@
         "state": "reviewed",
         "reviewedAt": "2026-11-17"
       }
+    },
+    {
+      "id": "shadow-long",
+      "element": "shadows",
+      "kind": "numeric",
+      "name": {
+        "ar": "\u0638\u0644 \u0637\u0648\u064a\u0644",
+        "en": "Long drop"
+      },
+      "tags": [
+        "soft",
+        "luxury"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.6
+      },
+      "tokens": {
+        "shadow": {
+          "light": {
+            "sm": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.06,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 2,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 4,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                }
+              ]
+            },
+            "md": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.14,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 12,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 24,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": -8,
+                    "unit": "px"
+                  }
+                }
+              ]
+            },
+            "lg": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.2,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 32,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 64,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": -16,
+                    "unit": "px"
+                  }
+                }
+              ]
+            }
+          },
+          "dark": {
+            "sm": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.5,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 2,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 4,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                }
+              ]
+            },
+            "md": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.65,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 12,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 24,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": -8,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      1,
+                      1,
+                      1
+                    ],
+                    "alpha": 0.1,
+                    "hex": "#ffffff"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 1,
+                    "unit": "px"
+                  }
+                }
+              ]
+            },
+            "lg": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.75,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 32,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 64,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": -16,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      1,
+                      1,
+                      1
+                    ],
+                    "alpha": 0.12,
+                    "hex": "#ffffff"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 1,
+                    "unit": "px"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Shadows only offset on the y axis, so nothing to mirror."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "shadow-bottom-edge",
+      "element": "shadows",
+      "kind": "numeric",
+      "name": {
+        "ar": "\u0638\u0644 \u0628\u062d\u0627\u0641\u0629 \u0633\u0641\u0644\u064a\u0629",
+        "en": "Bottom edge"
+      },
+      "tags": [
+        "retro",
+        "playful"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.7
+      },
+      "tokens": {
+        "shadow": {
+          "light": {
+            "sm": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.12,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 1,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                }
+              ]
+            },
+            "md": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.14,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 2,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.06,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 4,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 8,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                }
+              ]
+            },
+            "lg": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.14,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 4,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.1,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 12,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 24,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": -4,
+                    "unit": "px"
+                  }
+                }
+              ]
+            }
+          },
+          "dark": {
+            "sm": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.6,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 1,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                }
+              ]
+            },
+            "md": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.7,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 2,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.5,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 4,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 8,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                }
+              ]
+            },
+            "lg": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.7,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 4,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.6,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 12,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 24,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": -4,
+                    "unit": "px"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Shadows only offset on the y axis, so nothing to mirror."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "shadow-layered",
+      "element": "shadows",
+      "kind": "numeric",
+      "name": {
+        "ar": "\u0638\u0644 \u0645\u062a\u062f\u0631\u0651\u062c \u0628\u0637\u0628\u0642\u0627\u062a",
+        "en": "Layered smooth"
+      },
+      "tags": [
+        "soft",
+        "corporate"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "shadow": {
+          "light": {
+            "sm": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.05,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 1,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 1,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.05,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 2,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 2,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                }
+              ]
+            },
+            "md": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.04,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 1,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 1,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.04,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 2,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 2,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.04,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 4,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 4,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.04,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 8,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 8,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                }
+              ]
+            },
+            "lg": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.04,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 4,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 4,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.04,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 8,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 8,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.04,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 16,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 16,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.04,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 32,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 32,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                }
+              ]
+            }
+          },
+          "dark": {
+            "sm": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.4,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 1,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 1,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.4,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 2,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 2,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                }
+              ]
+            },
+            "md": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.4,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 1,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 1,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.4,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 2,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 2,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.4,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 4,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 4,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.4,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 8,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 8,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                }
+              ]
+            },
+            "lg": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.4,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 4,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 4,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.4,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 8,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 8,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.4,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 16,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 16,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.4,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 32,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 32,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Shadows only offset on the y axis, so nothing to mirror."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "shadow-tinted-violet",
+      "element": "shadows",
+      "kind": "numeric",
+      "name": {
+        "ar": "\u0638\u0644 \u0645\u0627\u0626\u0644 \u0644\u0644\u0628\u0646\u0641\u0633\u062c\u064a",
+        "en": "Violet tinted"
+      },
+      "tags": [
+        "luxury",
+        "playful"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "shadow": {
+          "light": {
+            "sm": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0.298,
+                      0.1137,
+                      0.5843
+                    ],
+                    "alpha": 0.1,
+                    "hex": "#4c1d95"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 2,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 6,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                }
+              ]
+            },
+            "md": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0.298,
+                      0.1137,
+                      0.5843
+                    ],
+                    "alpha": 0.16,
+                    "hex": "#4c1d95"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 10,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 24,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": -4,
+                    "unit": "px"
+                  }
+                }
+              ]
+            },
+            "lg": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0.298,
+                      0.1137,
+                      0.5843
+                    ],
+                    "alpha": 0.22,
+                    "hex": "#4c1d95"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 24,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 48,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": -10,
+                    "unit": "px"
+                  }
+                }
+              ]
+            }
+          },
+          "dark": {
+            "sm": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0.0471,
+                      0.0157,
+                      0.1255
+                    ],
+                    "alpha": 0.55,
+                    "hex": "#0c0420"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 2,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 6,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      1,
+                      1,
+                      1
+                    ],
+                    "alpha": 0.08,
+                    "hex": "#ffffff"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 1,
+                    "unit": "px"
+                  }
+                }
+              ]
+            },
+            "md": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0.0471,
+                      0.0157,
+                      0.1255
+                    ],
+                    "alpha": 0.7,
+                    "hex": "#0c0420"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 10,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 24,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": -4,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      1,
+                      1,
+                      1
+                    ],
+                    "alpha": 0.1,
+                    "hex": "#ffffff"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 1,
+                    "unit": "px"
+                  }
+                }
+              ]
+            },
+            "lg": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0.0471,
+                      0.0157,
+                      0.1255
+                    ],
+                    "alpha": 0.8,
+                    "hex": "#0c0420"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 24,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 48,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": -10,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      1,
+                      1,
+                      1
+                    ],
+                    "alpha": 0.12,
+                    "hex": "#ffffff"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 1,
+                    "unit": "px"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Shadows only offset on the y axis, so nothing to mirror."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "shadow-close",
+      "element": "shadows",
+      "kind": "numeric",
+      "name": {
+        "ar": "\u0638\u0644 \u0642\u0631\u064a\u0628",
+        "en": "Close"
+      },
+      "tags": [
+        "minimal",
+        "technical"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.3
+      },
+      "tokens": {
+        "shadow": {
+          "light": {
+            "sm": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.1,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 1,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 1,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                }
+              ]
+            },
+            "md": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.12,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 2,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 3,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                }
+              ]
+            },
+            "lg": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.14,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 4,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 6,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                }
+              ]
+            }
+          },
+          "dark": {
+            "sm": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.5,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 1,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 1,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                }
+              ]
+            },
+            "md": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.6,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 2,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 3,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      1,
+                      1,
+                      1
+                    ],
+                    "alpha": 0.08,
+                    "hex": "#ffffff"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 1,
+                    "unit": "px"
+                  }
+                }
+              ]
+            },
+            "lg": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.7,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 4,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 6,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      1,
+                      1,
+                      1
+                    ],
+                    "alpha": 0.1,
+                    "hex": "#ffffff"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 1,
+                    "unit": "px"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Shadows only offset on the y axis, so nothing to mirror."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "shadow-contact",
+      "element": "shadows",
+      "kind": "numeric",
+      "name": {
+        "ar": "\u0638\u0644 \u062a\u0645\u0627\u0633 \u0648\u0645\u062d\u064a\u0637",
+        "en": "Contact and ambient"
+      },
+      "tags": [
+        "corporate",
+        "soft"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "shadow": {
+          "light": {
+            "sm": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.12,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 1,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.06,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 1,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 2,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                }
+              ]
+            },
+            "md": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.08,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 2,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.08,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 4,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 8,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                }
+              ]
+            },
+            "lg": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.08,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 2,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.12,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 12,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 28,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": -2,
+                    "unit": "px"
+                  }
+                }
+              ]
+            }
+          },
+          "dark": {
+            "sm": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.6,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 1,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.45,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 1,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 2,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                }
+              ]
+            },
+            "md": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.6,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 2,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.5,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 4,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 8,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                }
+              ]
+            },
+            "lg": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.6,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 2,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                },
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "alpha": 0.6,
+                    "hex": "#000000"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 12,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 28,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": -2,
+                    "unit": "px"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Shadows only offset on the y axis, so nothing to mirror."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "shadow-glow-blue",
+      "element": "shadows",
+      "kind": "numeric",
+      "name": {
+        "ar": "\u062a\u0648\u0647\u062c \u0623\u0632\u0631\u0642",
+        "en": "Blue glow"
+      },
+      "tags": [
+        "vivid",
+        "technical"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.7
+      },
+      "tokens": {
+        "shadow": {
+          "light": {
+            "sm": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0.1137,
+                      0.3059,
+                      0.8471
+                    ],
+                    "alpha": 0.14,
+                    "hex": "#1d4ed8"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 6,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                }
+              ]
+            },
+            "md": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0.1137,
+                      0.3059,
+                      0.8471
+                    ],
+                    "alpha": 0.2,
+                    "hex": "#1d4ed8"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 16,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 2,
+                    "unit": "px"
+                  }
+                }
+              ]
+            },
+            "lg": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0.1137,
+                      0.3059,
+                      0.8471
+                    ],
+                    "alpha": 0.26,
+                    "hex": "#1d4ed8"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 32,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 4,
+                    "unit": "px"
+                  }
+                }
+              ]
+            }
+          },
+          "dark": {
+            "sm": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0.1451,
+                      0.3882,
+                      0.9216
+                    ],
+                    "alpha": 0.4,
+                    "hex": "#2563eb"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 6,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 0,
+                    "unit": "px"
+                  }
+                }
+              ]
+            },
+            "md": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0.1451,
+                      0.3882,
+                      0.9216
+                    ],
+                    "alpha": 0.45,
+                    "hex": "#2563eb"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 16,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 2,
+                    "unit": "px"
+                  }
+                }
+              ]
+            },
+            "lg": {
+              "$type": "shadow",
+              "$value": [
+                {
+                  "color": {
+                    "colorSpace": "srgb",
+                    "components": [
+                      0.1451,
+                      0.3882,
+                      0.9216
+                    ],
+                    "alpha": 0.5,
+                    "hex": "#2563eb"
+                  },
+                  "offsetX": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "offsetY": {
+                    "value": 0,
+                    "unit": "px"
+                  },
+                  "blur": {
+                    "value": 32,
+                    "unit": "px"
+                  },
+                  "spread": {
+                    "value": 4,
+                    "unit": "px"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Shadows only offset on the y axis, so nothing to mirror."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
     }
   ],
   "icons": [
@@ -10935,6 +17471,180 @@
         "name": "Heroicons",
         "url": "https://github.com/tailwindlabs/heroicons",
         "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
+      "id": "icons-mingcute-regular",
+      "element": "icons",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0645\u064a\u0646\u062c \u0643\u064a\u0648\u062a \u0628\u062e\u0637 \u0639\u0627\u062f\u064a",
+        "en": "MingCute, regular line"
+      },
+      "tags": [
+        "soft",
+        "playful"
+      ],
+      "platforms": [
+        "web"
+      ],
+      "metrics": {
+        "roundness": 0.8,
+        "density": 0.5,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "icon": {
+          "size": {
+            "$type": "dimension",
+            "$value": {
+              "value": 20,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "extras": {
+        "library": "mingcute",
+        "weight": "regular",
+        "fill": "outline",
+        "container": "none",
+        "viewBox": "0 0 24 24",
+        "samples": {
+          "outline": [
+            {
+              "meaning": "arrow",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M17.242 13H4c-.543-.036-1-.428-1-1s.457-.964 1-1h13.243l-3.95-3.95c-.423-.481-.381-1.233.207-1.573c.407-.235.867-.139 1.207.159l5.657 5.657c.238.271.355.607.259.966c-.053.194-.128.299-.259.448l-5.657 5.657c-.34.298-.8.394-1.207.159c-.588-.34-.63-1.092-.207-1.573Z\"/>"
+            },
+            {
+              "meaning": "chevron",
+              "body": "\u003cpath fill=\"currentColor\" d=\"m13.586 12l-4.95-4.95c-.574-.654-.22-1.707.707-1.707c.278 0 .503.114.707.293l5.657 5.657c.179.204.293.429.293.707s-.114.503-.293.707l-5.657 5.657c-.339.298-.8.394-1.207.159c-.588-.34-.629-1.092-.207-1.573Z\"/>"
+            },
+            {
+              "meaning": "undo",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M4.838 9.894c3.936-5.355 12.007-5.141 15.631.433a9.5 9.5 0 0 1 1.505 4.464c.01.143.059.683-.001.938c-.208.895-1.469 1.035-1.872.211c-.159-.325-.1-.751-.129-1.087a7.5 7.5 0 0 0-.213-1.246a7.55 7.55 0 0 0-3.129-4.368c-3.525-2.33-8.468-1.245-10.586 2.45l4.061-.716l.231-.014a1.01 1.01 0 0 1 .904 1.276c-.109.379-.414.62-.787.708l-5.909 1.042a1.1 1.1 0 0 1-.515-.045c-.339-.119-.566-.423-.644-.766L2.343 7.265a1 1 0 0 1 .024-.451c.298-1.035 1.707-.909 1.946.104Z\"/>"
+            },
+            {
+              "meaning": "search",
+              "body": "\u003cpath fill=\"currentColor\" d=\"m17.176 15.762l3.652 3.652c.359.41.405 1.01 0 1.414c-.404.405-1.004.359-1.414 0l-3.652-3.652c-1.145.85-2.399 1.459-3.814 1.702C5.871 19.921.72 14.327 2.272 8.355a8.5 8.5 0 0 1 1.979-3.618A8.55 8.55 0 0 1 7.68 2.478c6.112-2.146 12.292 3.095 11.198 9.47c-.243 1.415-.852 2.669-1.702 3.814M9.938 4.025a6.5 6.5 0 0 0-3.844 1.697a6.5 6.5 0 0 0-1.727 2.622c-1.558 4.436 2.021 9.03 6.695 8.631a6.5 6.5 0 0 0 3.844-1.697a6.5 6.5 0 0 0 1.727-2.622c1.558-4.436-2.021-9.03-6.695-8.631\"/>"
+            },
+            {
+              "meaning": "home",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M21 19.057c-.063 1.1-.843 1.88-1.943 1.943h-5.09l-.436-.118l-.413-.413l-.118-.436V14.04c-.02-.497-.321-.939-.836-1.024c-.649-.106-1.139.406-1.164 1.024v5.993l-.118.436l-.413.413l-.436.118h-5.09l-.401-.046c-.9-.21-1.49-.995-1.542-1.897V9.442c.019-.331.053-.535.205-.839s.296-.454.548-.668l7.099-5.324c.749-.489 1.547-.489 2.296 0l7.099 5.324c.252.214.396.364.548.668c.152.303.186.508.205.839ZM15 19l3.994-.006V9.503L12 4.26L5.006 9.503v9.491L9 19v-5.04l.036-.445c.423-2.608 3.827-3.419 5.387-1.289c.376.513.552 1.103.577 1.734Z\"/>"
+            },
+            {
+              "meaning": "settings",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M12.474 8.03a3.9 3.9 0 0 1 2.02.845c3.12 2.54 1.029 7.522-2.968 7.096a3.9 3.9 0 0 1-2.02-.845c-3.12-2.54-1.029-7.522 2.968-7.096m-.747 1.991c-.43.058-.833.26-1.14.567c-1.345 1.345-.195 3.646 1.686 3.392c.43-.058.833-.26 1.14-.567c1.345-1.345.195-3.646-1.686-3.392m3.375-7.488c.414.054.809.251 1.178.429c.526.254.938.493 1.42.823c.36.246.813.538 1.046.937c.245.421.18.833.177 1.296a3.4 3.4 0 0 0 .44 1.732c.241.418.576.773.97 1.051c.605.427 1.234.519 1.474 1.309c.258.851.281 3.12-.057 3.938c-.083.2-.217.387-.379.532c-.213.189-.484.286-.728.425a3.4 3.4 0 0 0-1.28 1.247a3.4 3.4 0 0 0-.44 1.732c.002.28.053.563-.005.842a1.5 1.5 0 0 1-.269.592c-.542.707-2.515 1.821-3.384 2.023c-.803.187-1.198-.313-1.87-.623A3.3 3.3 0 0 0 12 20.503c-.482 0-.958.113-1.395.315c-.792.366-1.134.895-2.082.561c-.789-.279-1.535-.69-2.223-1.161c-.484-.331-.987-.668-1.176-1.244c-.108-.331-.049-.648-.047-.99a3.4 3.4 0 0 0-.44-1.732a3.3 3.3 0 0 0-.97-1.05c-.605-.427-1.234-.52-1.474-1.309c-.263-.868-.263-2.916 0-3.784c.067-.219.176-.404.329-.574c.232-.261.537-.368.834-.537c.42-.239.795-.556 1.083-.945a3.3 3.3 0 0 0 .623-1.667c.058-.637-.132-1.252.289-1.802c.252-.328.614-.57.949-.799c.482-.33.894-.569 1.42-.823c.396-.191.88-.442 1.347-.444c.487-.002.812.261 1.212.495A3.4 3.4 0 0 0 12 3.5c.482 0 .958-.114 1.395-.316c.581-.268 1.019-.741 1.707-.651M7.064 5.715c.119 2.215-.998 4.151-2.977 5.155a8.7 8.7 0 0 0 0 2.263c1.979 1.003 3.096 2.939 2.977 5.154c.61.468 1.248.838 1.958 1.133c1.86-1.212 4.096-1.212 5.956 0a8.6 8.6 0 0 0 1.958-1.133c-.119-2.215.998-4.15 2.977-5.154a8.7 8.7 0 0 0 0-2.263c-1.979-1.004-3.096-2.94-2.977-5.155a8.6 8.6 0 0 0-1.959-1.133c-1.859 1.212-4.095 1.212-5.954 0a8.6 8.6 0 0 0-1.959 1.133\"/>"
+            },
+            {
+              "meaning": "user",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M12.75 13.022c2.566.154 5.641 1.2 7.328 3.241c.893 1.081 1.347 2.552.391 3.761c-.914 1.154-2.707 1.521-4.081 1.719c-1.451.209-2.924.257-4.388.257c-1.675 0-3.373-.054-5.023-.361c-1.215-.225-2.64-.597-3.446-1.615c-1.094-1.384-.345-3.044.741-4.146c2.097-2.129 5.57-3.031 8.478-2.856m-1.38 1.998a10.4 10.4 0 0 0-2.88.588a8.7 8.7 0 0 0-1.823.896c-.584.382-1.193.87-1.519 1.504c-.088.17-.18.394-.131.591c.159.634 1.816.979 2.325 1.073c1.284.239 2.601.301 3.904.322c1.418.023 2.845-.001 4.256-.156c.715-.078 3.092-.383 3.451-1.156c.286-.615-.857-1.624-1.254-1.922c-1.773-1.333-4.142-1.872-6.329-1.74m1.212-12.988a5.03 5.03 0 0 1 2.955 1.431a5.03 5.03 0 0 1 1.333 2.391c.787 3.362-2.024 6.511-5.452 6.114a5.03 5.03 0 0 1-2.955-1.431A5.03 5.03 0 0 1 7.13 8.146c-.787-3.362 2.024-6.511 5.452-6.114m-.933 1.99a3 3 0 0 0-1.524.638c-2.339 1.876-.751 5.663 2.226 5.318a3 3 0 0 0 1.524-.638c2.339-1.876.751-5.663-2.226-5.318\"/>"
+            },
+            {
+              "meaning": "bell",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M8.128 18H4.162c-.73-.031-1.263-.714-1.047-1.433l.063-.159l1.699-3.398c.055-.121.088-.2.108-.328L5 12.489V9c.009-.449.04-.84.118-1.282c.583-3.276 3.605-5.764 6.929-5.717c3.319.047 6.248 2.416 6.835 5.717c.078.442.109.833.118 1.282v3.489l.015.193c.02.128.053.207.108.328l1.699 3.398l.063.159c.216.719-.316 1.402-1.047 1.433h-3.966c-1.148 3.988-6.596 3.988-7.744 0m2.142 0c.89 1.338 2.57 1.338 3.46 0Zm-4.652-2h12.764l-1.065-2.13a3.2 3.2 0 0 1-.29-.957L17 12.528V9.024a5.5 5.5 0 0 0-.201-1.428c-1.203-4.126-6.756-4.887-9.038-1.248c-.509.813-.738 1.723-.761 2.676v3.504l-.027.385a3.2 3.2 0 0 1-.29.957Z\"/>"
+            },
+            {
+              "meaning": "plus",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M13 13v6c-.036.543-.428 1-1 1s-.964-.457-1-1v-6H5c-.543-.036-1-.428-1-1s.457-.964 1-1h6V5c.036-.543.428-1 1-1s.964.457 1 1v6h6c.543.036 1 .428 1 1s-.457.964-1 1Z\"/>"
+            },
+            {
+              "meaning": "close",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M10.586 12.001L4.929 6.344c-.359-.41-.404-1.01 0-1.414c.404-.405 1.005-.359 1.414 0L12 10.586l5.657-5.656c.409-.359 1.01-.404 1.414 0s.359 1.005 0 1.414l-5.657 5.657l5.657 5.656c.359.41.404 1.011 0 1.415s-1.005.359-1.414 0L12 13.415l-5.657 5.657c-.409.359-1.01.404-1.414 0s-.359-1.005 0-1.414Z\"/>"
+            },
+            {
+              "meaning": "menu",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M2.741 18.966C1.643 18.672 1.796 17.079 3 17h18c.543.036 1 .428 1 1s-.457.964-1 1H3Zm0-6C1.643 12.672 1.796 11.079 3 11h18c.543.036 1 .428 1 1s-.457.964-1 1H3Zm0-6C1.643 6.672 1.796 5.079 3 5h18c.543.036 1 .428 1 1s-.457.964-1 1H3Z\"/>"
+            },
+            {
+              "meaning": "check",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M9.171 16.072L19.778 5.465c.409-.359 1.01-.404 1.414 0c.404.405.359 1.005 0 1.415L9.878 18.193c-.204.179-.429.293-.707.293s-.503-.114-.707-.293l-5.657-5.657c-.297-.339-.393-.8-.159-1.207c.34-.588 1.092-.629 1.574-.207Z\"/>"
+            },
+            {
+              "meaning": "clock",
+              "body": "\u003cpath fill=\"currentColor\" d=\"m13 11.586l2.707 2.707c.359.409.404 1.01 0 1.414s-1.005.359-1.414 0l-3-3l-.159-.207c-.101-.175-.121-.302-.134-.5V7c.03-.451.288-.844.741-.966c.656-.176 1.217.327 1.259.966Zm-1.742 10.386c-1.75-.119-3.446-.731-4.895-1.712C1.054 16.668.538 9.075 5.166 4.701a9.8 9.8 0 0 1 3.148-1.999a10.2 10.2 0 0 1 4.428-.674c1.75.119 3.446.731 4.895 1.712c5.309 3.592 5.825 11.185 1.197 15.559a9.8 9.8 0 0 1-3.148 1.999a10.2 10.2 0 0 1-4.428.674m.116-17.947a8 8 0 0 0-4.377 1.733C2.03 9.744 3.51 17.709 9.585 19.629a8 8 0 0 0 7.418-1.387c4.967-3.985 3.487-11.951-2.588-13.871a8.1 8.1 0 0 0-3.041-.346\"/>"
+            },
+            {
+              "meaning": "play",
+              "body": "\u003cpath fill=\"currentColor\" d=\"m6.805 20.504l-.418-.163c-.734-.424-.727-1.134-.803-1.874l-.095-1.032a67 67 0 0 1-.047-10.27l.142-1.642c.039-.389.032-.852.2-1.215c.258-.561.863-.91 1.479-.852c.398.037.795.275 1.153.436l2.097.997a69 69 0 0 1 7.193 4.153l1.913 1.318c.327.236.792.505 1.009.854l.196.51l.001.539l-.196.51c-.215.348-.677.616-1.003.851l-1.345.939a69 69 0 0 1-8.389 4.843l-1.485.695c-.356.16-.75.396-1.146.433Zm.771-2.222a65 65 0 0 0 10.89-6.287A64.6 64.6 0 0 0 7.575 5.707a64 64 0 0 0 .001 12.575\"/>"
+            }
+          ],
+          "filled": [
+            {
+              "meaning": "arrow",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M16.035 13.5H4c-.83-.047-1.5-.634-1.5-1.5s.67-1.453 1.5-1.5h12.035l-3.096-3.096c-.553-.62-.612-1.509 0-2.122a1.5 1.5 0 0 1 1.859-.209l.263.209l5.656 5.657c.232.259.391.542.43.893c.053.47-.122.884-.43 1.229l-5.656 5.656l-.263.21a1.505 1.505 0 0 1-1.859-.21c-.612-.612-.553-1.501 0-2.121Z\"/>"
+            },
+            {
+              "meaning": "chevron",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M12.879 12L8.282 7.404l-.209-.263c-.664-1.056.198-2.428 1.438-2.288c.351.039.634.198.893.429l5.657 5.657c.583.653.583 1.469 0 2.122l-5.657 5.657c-.519.463-1.249.592-1.859.209c-.85-.534-.901-1.617-.263-2.331Z\"/>"
+            },
+            {
+              "meaning": "undo",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M5.141 8.737c4.283-4.561 11.548-4.289 15.346.745a10 10 0 0 1 1.985 5.272c.03.405.082.872-.066 1.269c-.437 1.178-2.068 1.317-2.701.234c-.251-.428-.19-.884-.231-1.361l-.076-.59a7 7 0 0 0-1.054-2.661c-2.553-3.862-8.206-4.232-11.189-.659l2.863-.505c1.701-.222 2.429 1.945 1.02 2.771a1.5 1.5 0 0 1-.499.183L4.63 14.477a1.54 1.54 0 0 1-1.12-.248c-.328-.234-.529-.581-.617-.968L1.851 7.352l-.023-.27c.005-1.26 1.497-1.948 2.462-1.142c.279.233.437.54.515.891Z\"/>"
+            },
+            {
+              "meaning": "search",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M11.03 5.025a5.52 5.52 0 0 1 3.18 1.414a5.5 5.5 0 0 1 1.57 2.517c1.085 3.72-1.957 7.386-5.81 7.019a5.52 5.52 0 0 1-3.18-1.414a5.5 5.5 0 0 1-1.57-2.517c-1.085-3.72 1.957-7.386 5.81-7.019m6.144 10.735l3.654 3.654c.359.41.405 1.01 0 1.415s-1.004.359-1.414 0l-3.654-3.655c-1.408 1.022-2.767 1.643-4.523 1.794C5.216 19.486.57 13.705 2.394 7.934a8.52 8.52 0 0 1 5.54-5.54C13.705.57 19.486 5.216 18.968 11.237c-.151 1.756-.772 3.115-1.794 4.523M9.908 4.027a6.515 6.515 0 0 0-5.676 4.745c-1.198 4.361 2.361 8.606 6.86 8.201a6.515 6.515 0 0 0 5.676-4.745c1.198-4.361-2.361-8.606-6.86-8.201\"/>"
+            },
+            {
+              "meaning": "home",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M12.538 2.323c.274.077.428.168.662.327l7 5.25c.505.411.775.949.8 1.6V19c-.03.748-.403 1.426-1.081 1.777c-.291.151-.594.21-.919.223h-3.9c-.368-.019-.701-.173-.912-.485A1.16 1.16 0 0 1 14 19.9V15c-.045-1.105-.861-2-2-2s-1.955.895-2 2v4.9a1.16 1.16 0 0 1-.188.615c-.211.312-.544.466-.912.485H5a2.1 2.1 0 0 1-.919-.223C3.403 20.426 3.03 19.748 3 19V9.5a2.09 2.09 0 0 1 .8-1.6l7-5.25c.518-.352 1.123-.498 1.738-.327\"/>"
+            },
+            {
+              "meaning": "settings",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M15.181 2.537c.473.083 1.105.412 1.526.637q.61.326 1.169.733c.441.32.874.631 1.021 1.179c.091.337.021.662.025 1.005c.008.579.149 1.154.439 1.658a3.4 3.4 0 0 0 1.217 1.21c.522.31.978.438 1.206 1.064c.11.301.162.918.179 1.106l.037.87c0 .507-.049 1.22-.148 1.72a1.53 1.53 0 0 1-.673 1.004c-.316.204-.662.33-.965.562a3.3 3.3 0 0 0-.853.964a3.4 3.4 0 0 0-.439 1.658c-.004.343.066.668-.025 1.005a1.5 1.5 0 0 1-.26.529c-.183.235-.561.504-.761.65c-.738.537-1.571 1.01-2.439 1.301c-.811.272-1.126-.076-1.78-.443a3.4 3.4 0 0 0-1.657-.45c-.582 0-1.151.166-1.657.45c-.654.367-.969.715-1.78.443c-.868-.291-1.701-.764-2.439-1.301c-.2-.145-.578-.415-.761-.65a1.5 1.5 0 0 1-.26-.529c-.091-.337-.021-.662-.025-1.005a3.4 3.4 0 0 0-.439-1.658a3.4 3.4 0 0 0-1.217-1.209c-.642-.381-1.109-.486-1.275-1.321C2.049 13.22 2 12.505 2 11.999s.049-1.221.147-1.72c.083-.415.317-.773.674-1.003c.317-.204.662-.33.965-.563c.343-.263.636-.589.853-.964c.29-.504.431-1.079.439-1.658c.005-.452-.082-.854.126-1.278c.259-.527 1.016-.994 1.491-1.292q.588-.369 1.221-.653c.356-.159.751-.353 1.156-.352c.518 0 .843.293 1.271.533a3.35 3.35 0 0 0 2.088.421a3.5 3.5 0 0 0 1.226-.421c.529-.296.867-.627 1.524-.512m-3.588 6.489a3 3 0 0 0-1.714.852c-2.018 2.017-.295 5.475 2.528 5.094a3 3 0 0 0 1.714-.852c2.018-2.017.295-5.475-2.528-5.094\"/>"
+            },
+            {
+              "meaning": "user",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M12.79 13.025a12.3 12.3 0 0 1 3.606.779c1.904.726 4.977 2.658 4.571 5.104c-.131.79-.664 1.414-1.326 1.83c-.949.597-2.11.836-3.2.997c-1.156.171-2.327.232-3.494.256c-1.793.036-3.611.007-5.388-.256c-1.381-.204-3.192-.585-4.079-1.787c-1.005-1.362-.278-2.97.769-4.046c2.098-2.155 5.616-3.062 8.541-2.877m-.279-10.999a5 5 0 0 1 2.669 1.116a5 5 0 0 1 1.595 2.371c1.06 3.412-1.737 6.821-5.286 6.461a5 5 0 0 1-2.669-1.116a5 5 0 0 1-1.595-2.371c-1.06-3.412 1.737-6.821 5.286-6.461\"/>"
+            },
+            {
+              "meaning": "bell",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M9.175 19h5.651c-.195.46-.425.864-.796 1.207c-1.234 1.138-3.223 1.015-4.31-.261c-.245-.289-.398-.601-.545-.946m3.429-16.974c3.127.266 5.764 2.687 6.295 5.78c.077.451.091.737.101 1.194v3.528l.027.23l.079.217l1.717 3.433c.214.492.108 1.062-.343 1.386a1.15 1.15 0 0 1-.642.206H4.162a1.1 1.1 0 0 1-.451-.095c-.586-.262-.779-.934-.533-1.497l1.717-3.433l.078-.217l.027-.23V9c.01-.457.024-.743.102-1.194c.612-3.569 3.9-6.088 7.502-5.78\"/>"
+            },
+            {
+              "meaning": "plus",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M13.5 10.5H19c.204.009.331.023.523.094c1.531.568 1.191 2.829-.523 2.906h-5.5V19a1.5 1.5 0 0 1-.094.523c-.568 1.531-2.829 1.191-2.906-.523v-5.5H5a1.5 1.5 0 0 1-.523-.094C2.946 12.838 3.286 10.577 5 10.5h5.5V5c.009-.204.023-.331.094-.523c.568-1.531 2.829-1.191 2.906.523Z\"/>"
+            },
+            {
+              "meaning": "close",
+              "body": "\u003cpath fill=\"currentColor\" d=\"m12 9.879l5.303-5.303c.606-.548 1.522-.6 2.122 0s.548 1.515 0 2.121l-5.304 5.304l5.304 5.303c.548.606.6 1.521 0 2.121s-1.516.548-2.122 0L12 14.122l-5.303 5.303c-.607.549-1.522.6-2.122 0s-.548-1.515 0-2.121l5.304-5.303l-5.304-5.304c-.548-.606-.6-1.521 0-2.121s1.515-.548 2.122 0Z\"/>"
+            },
+            {
+              "meaning": "menu",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M2.666 19.462A1.505 1.505 0 0 1 1.5 18c0-.866.67-1.453 1.5-1.5h18c.83.047 1.5.634 1.5 1.5s-.67 1.453-1.5 1.5H3Zm0-6A1.505 1.505 0 0 1 1.5 12c0-.866.67-1.453 1.5-1.5h18c.83.047 1.5.634 1.5 1.5s-.67 1.453-1.5 1.5H3Zm0-6A1.505 1.505 0 0 1 1.5 6c0-.866.67-1.453 1.5-1.5h18c.83.047 1.5.634 1.5 1.5s-.67 1.453-1.5 1.5H3Z\"/>"
+            },
+            {
+              "meaning": "check",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M9.171 15.365L19.424 5.112c.703-.635 1.769-.588 2.314.235c.403.609.281 1.363-.192 1.886L10.232 18.547c-.17.154-.283.243-.496.33c-.574.233-1.178.074-1.625-.33L2.454 12.89c-.474-.524-.595-1.277-.192-1.886c.544-.823 1.611-.87 2.313-.235Z\"/>"
+            },
+            {
+              "meaning": "clock",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M12.746 2.027a10 10 0 0 1 4.699 1.584c5.563 3.618 6.124 11.579 1.116 15.936a10 10 0 0 1-2.998 1.8a10.1 10.1 0 0 1-4.309.626a10 10 0 0 1-4.699-1.584C.992 16.771.431 8.81 5.439 4.453a10 10 0 0 1 2.998-1.8a10.1 10.1 0 0 1 4.309-.626M13 11.586V7c-.036-.63-.584-1.124-1.229-.974c-.466.109-.745.514-.771.974v5c.01.201.055.385.168.555l.125.152l3 3c.41.359 1.009.405 1.414 0s.359-1.004 0-1.414Z\"/>"
+            },
+            {
+              "meaning": "play",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M7.436 3.495c.337.073.668.257.979.397l1.495.701a68 68 0 0 1 8.355 4.823l1.354.945c.544.392 1.131.755 1.205 1.486c.02.195.001.395-.057.583c-.176.567-.686.867-1.141 1.195l-.842.594a68 68 0 0 1-5.43 3.374a65 65 0 0 1-4.508 2.309c-.473.219-1.158.614-1.687.626a1.47 1.47 0 0 1-.766-.196c-.721-.417-.734-1.125-.809-1.864l-.095-1.032a67 67 0 0 1-.047-10.27l.142-1.642c.085-.833.133-1.649 1.05-1.977a1.47 1.47 0 0 1 .802-.052\"/>"
+            }
+          ]
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Arrows, chevrons and undo mirror in RTL; clock, play and check never do (R-093). Samples copied by tools/icons-extract.js."
+      },
+      "source": {
+        "name": "MingCute Icon",
+        "url": "https://github.com/mingcute-design/mingcute-icons",
+        "license": "Apache-2.0"
       },
       "status": {
         "state": "reviewed",
@@ -13990,6 +20700,126 @@
       }
     },
     {
+      "id": "icons-tabler-rounded",
+      "element": "icons",
+      "kind": "curated",
+      "name": {
+        "ar": "\u062a\u0627\u0628\u0644\u0631 \u0641\u064a \u0645\u0631\u0628\u0639 \u0645\u062f\u0648\u0651\u0631",
+        "en": "Tabler in a rounded square"
+      },
+      "tags": [
+        "technical",
+        "soft"
+      ],
+      "platforms": [
+        "web"
+      ],
+      "metrics": {
+        "roundness": 0.6,
+        "density": 0.5,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "icon": {
+          "size": {
+            "$type": "dimension",
+            "$value": {
+              "value": 24,
+              "unit": "px"
+            }
+          },
+          "strokeWidth": {
+            "$type": "number",
+            "$value": 2
+          }
+        }
+      },
+      "extras": {
+        "library": "tabler",
+        "weight": "regular",
+        "fill": "outline",
+        "container": "rounded",
+        "viewBox": "0 0 24 24",
+        "samples": {
+          "outline": [
+            {
+              "meaning": "arrow",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M5 12h14m-6 6l6-6m-6-6l6 6\"/>"
+            },
+            {
+              "meaning": "chevron",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"m9 6l6 6l-6 6\"/>"
+            },
+            {
+              "meaning": "undo",
+              "body": "\u003cg fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\">\u003cpath d=\"m9 14l-4-4l4-4\"/>\u003cpath d=\"M5 10h11a4 4 0 1 1 0 8h-1\"/>\u003c/g>"
+            },
+            {
+              "meaning": "search",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0m18 11l-6-6\"/>"
+            },
+            {
+              "meaning": "home",
+              "body": "\u003cg fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\">\u003cpath d=\"M5 12H3l9-9l9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7\"/>\u003cpath d=\"M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6\"/>\u003c/g>"
+            },
+            {
+              "meaning": "settings",
+              "body": "\u003cg fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\">\u003cpath d=\"M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37c1 .608 2.296.07 2.572-1.065\"/>\u003cpath d=\"M9 12a3 3 0 1 0 6 0a3 3 0 0 0-6 0\"/>\u003c/g>"
+            },
+            {
+              "meaning": "user",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2\"/>"
+            },
+            {
+              "meaning": "bell",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6M9 17v1a3 3 0 0 0 6 0v-1\"/>"
+            },
+            {
+              "meaning": "plus",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M12 5v14m-7-7h14\"/>"
+            },
+            {
+              "meaning": "close",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M18 6L6 18M6 6l12 12\"/>"
+            },
+            {
+              "meaning": "menu",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M4 6h16M4 12h16M4 18h16\"/>"
+            },
+            {
+              "meaning": "check",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"m5 12l5 5L20 7\"/>"
+            },
+            {
+              "meaning": "clock",
+              "body": "\u003cg fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\">\u003cpath d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0\"/>\u003cpath d=\"M12 7v5l3 3\"/>\u003c/g>"
+            },
+            {
+              "meaning": "play",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M7 4v16l13-8z\"/>"
+            }
+          ]
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Arrows, chevrons and undo mirror in RTL; clock, play and check never do (R-093). Samples copied by tools/icons-extract.js."
+      },
+      "source": {
+        "name": "Tabler Icons",
+        "url": "https://github.com/tabler/tabler-icons",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
       "id": "icons-tabler-light",
       "element": "icons",
       "kind": "curated",
@@ -14587,6 +21417,1058 @@
       "status": {
         "state": "reviewed",
         "reviewedAt": "2026-11-18"
+      }
+    },
+    {
+      "id": "icons-lucide-bold",
+      "element": "icons",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0644\u0648\u0633\u064a\u062f \u0628\u062e\u0637 \u0639\u0631\u064a\u0636",
+        "en": "Lucide, bold stroke"
+      },
+      "tags": [
+        "playful",
+        "vivid"
+      ],
+      "platforms": [
+        "web"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.5,
+        "intensity": 0.7
+      },
+      "tokens": {
+        "icon": {
+          "size": {
+            "$type": "dimension",
+            "$value": {
+              "value": 20,
+              "unit": "px"
+            }
+          },
+          "strokeWidth": {
+            "$type": "number",
+            "$value": 2.5
+          }
+        }
+      },
+      "extras": {
+        "library": "lucide",
+        "weight": "bold",
+        "fill": "outline",
+        "container": "none",
+        "viewBox": "0 0 24 24",
+        "samples": {
+          "outline": [
+            {
+              "meaning": "arrow",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M5 12h14m-7-7l7 7l-7 7\"/>"
+            },
+            {
+              "meaning": "chevron",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"m9 18l6-6l-6-6\"/>"
+            },
+            {
+              "meaning": "undo",
+              "body": "\u003cg fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\">\u003cpath d=\"M9 14L4 9l5-5\"/>\u003cpath d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>\u003c/g>"
+            },
+            {
+              "meaning": "search",
+              "body": "\u003cg fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\">\u003cpath d=\"m21 21l-4.34-4.34\"/>\u003ccircle cx=\"11\" cy=\"11\" r=\"8\"/>\u003c/g>"
+            },
+            {
+              "meaning": "home",
+              "body": "\u003cg fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\">\u003cpath d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\"/>\u003cpath d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/>\u003c/g>"
+            },
+            {
+              "meaning": "settings",
+              "body": "\u003cg fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\">\u003cpath d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0a2.34 2.34 0 0 0 3.319 1.915a2.34 2.34 0 0 1 2.33 4.033a2.34 2.34 0 0 0 0 3.831a2.34 2.34 0 0 1-2.33 4.033a2.34 2.34 0 0 0-3.319 1.915a2.34 2.34 0 0 1-4.659 0a2.34 2.34 0 0 0-3.32-1.915a2.34 2.34 0 0 1-2.33-4.033a2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/>\u003ccircle cx=\"12\" cy=\"12\" r=\"3\"/>\u003c/g>"
+            },
+            {
+              "meaning": "user",
+              "body": "\u003cg fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\">\u003cpath d=\"M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2\"/>\u003ccircle cx=\"12\" cy=\"7\" r=\"4\"/>\u003c/g>"
+            },
+            {
+              "meaning": "bell",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M10.268 21a2 2 0 0 0 3.464 0m-10.47-5.674A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326\"/>"
+            },
+            {
+              "meaning": "plus",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M5 12h14m-7-7v14\"/>"
+            },
+            {
+              "meaning": "close",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M18 6L6 18M6 6l12 12\"/>"
+            },
+            {
+              "meaning": "menu",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M4 5h16M4 12h16M4 19h16\"/>"
+            },
+            {
+              "meaning": "check",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M20 6L9 17l-5-5\"/>"
+            },
+            {
+              "meaning": "clock",
+              "body": "\u003cg fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\">\u003ccircle cx=\"12\" cy=\"12\" r=\"10\"/>\u003cpath d=\"M12 6v6l4 2\"/>\u003c/g>"
+            },
+            {
+              "meaning": "play",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z\"/>"
+            }
+          ]
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Arrows, chevrons and undo mirror in RTL; clock, play and check never do (R-093). Samples copied by tools/icons-extract.js."
+      },
+      "source": {
+        "name": "Lucide",
+        "url": "https://github.com/lucide-icons/lucide",
+        "license": "ISC"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "icons-phosphor-bold-rounded",
+      "element": "icons",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0641\u0648\u0633\u0641\u0648\u0631 \u0639\u0631\u064a\u0636 \u0641\u064a \u0645\u0631\u0628\u0639 \u0645\u062f\u0648\u0651\u0631",
+        "en": "Phosphor, bold in a rounded square"
+      },
+      "tags": [
+        "playful",
+        "soft"
+      ],
+      "platforms": [
+        "web"
+      ],
+      "metrics": {
+        "roundness": 0.7,
+        "density": 0.5,
+        "intensity": 0.7
+      },
+      "tokens": {
+        "icon": {
+          "size": {
+            "$type": "dimension",
+            "$value": {
+              "value": 24,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "extras": {
+        "library": "phosphor",
+        "weight": "bold",
+        "fill": "outline",
+        "container": "rounded",
+        "viewBox": "0 0 256 256",
+        "samples": {
+          "outline": [
+            {
+              "meaning": "arrow",
+              "body": "\u003cpath fill=\"currentColor\" d=\"m224.49 136.49l-72 72a12 12 0 0 1-17-17L187 140H40a12 12 0 0 1 0-24h147l-51.49-51.52a12 12 0 0 1 17-17l72 72a12 12 0 0 1-.02 17.01\"/>"
+            },
+            {
+              "meaning": "chevron",
+              "body": "\u003cpath fill=\"currentColor\" d=\"m184.49 136.49l-80 80a12 12 0 0 1-17-17L159 128L87.51 56.49a12 12 0 1 1 17-17l80 80a12 12 0 0 1-.02 17\"/>"
+            },
+            {
+              "meaning": "undo",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M228 128a100 100 0 0 1-98.66 100H128a99.4 99.4 0 0 1-68.62-27.29a12 12 0 0 1 16.48-17.45a76 76 0 1 0-1.57-109c-.13.13-.25.25-.39.37L54.89 92H72a12 12 0 0 1 0 24H24a12 12 0 0 1-12-12V56a12 12 0 0 1 24 0v20.72l21.48-19.66A100 100 0 0 1 228 128\"/>"
+            },
+            {
+              "meaning": "search",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M232.49 215.51L185 168a92.12 92.12 0 1 0-17 17l47.53 47.54a12 12 0 0 0 17-17ZM44 112a68 68 0 1 1 68 68a68.07 68.07 0 0 1-68-68\"/>"
+            },
+            {
+              "meaning": "home",
+              "body": "\u003cpath fill=\"currentColor\" d=\"m222.14 105.85l-80-80a20 20 0 0 0-28.28 0l-80 80A19.86 19.86 0 0 0 28 120v96a12 12 0 0 0 12 12h64a12 12 0 0 0 12-12v-52h24v52a12 12 0 0 0 12 12h64a12 12 0 0 0 12-12v-96a19.86 19.86 0 0 0-5.86-14.15M204 204h-40v-52a12 12 0 0 0-12-12h-48a12 12 0 0 0-12 12v52H52v-82.35l76-76l76 76Z\"/>"
+            },
+            {
+              "meaning": "settings",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M128 76a52 52 0 1 0 52 52a52.06 52.06 0 0 0-52-52m0 80a28 28 0 1 1 28-28a28 28 0 0 1-28 28m92-27.21v-1.58l14-17.51a12 12 0 0 0 2.23-10.59A111.8 111.8 0 0 0 225 71.89a12 12 0 0 0-9.11-5.89l-22.28-2.5l-1.11-1.11L190 40.1a12 12 0 0 0-5.89-9.1a111.7 111.7 0 0 0-27.23-11.27A12 12 0 0 0 146.3 22l-17.51 14h-1.58L109.7 22a12 12 0 0 0-10.59-2.23a111.8 111.8 0 0 0-27.22 11.28A12 12 0 0 0 66 40.11l-2.5 22.28l-1.11 1.11L40.1 66a12 12 0 0 0-9.1 5.89a111.7 111.7 0 0 0-11.23 27.23A12 12 0 0 0 22 109.7l14 17.51v1.58L22 146.3a12 12 0 0 0-2.23 10.59a111.8 111.8 0 0 0 11.29 27.22a12 12 0 0 0 9.05 5.89l22.28 2.48l1.11 1.11L66 215.9a12 12 0 0 0 5.89 9.1a111.7 111.7 0 0 0 27.23 11.27A12 12 0 0 0 109.7 234l17.51-14h1.58l17.51 14a12 12 0 0 0 10.59 2.23A111.8 111.8 0 0 0 184.11 225a12 12 0 0 0 5.91-9.06l2.48-22.28l1.11-1.11L215.9 190a12 12 0 0 0 9.06-5.91a111.7 111.7 0 0 0 11.27-27.23A12 12 0 0 0 234 146.3Zm-24.12-4.89a70 70 0 0 1 0 8.2a12 12 0 0 0 2.61 8.22l12.84 16.05a86.5 86.5 0 0 1-4.33 10.49l-20.43 2.27a12 12 0 0 0-7.65 4a69 69 0 0 1-5.8 5.8a12 12 0 0 0-4 7.65L166.86 207a86.5 86.5 0 0 1-10.49 4.35l-16.05-12.85a12 12 0 0 0-7.5-2.62h-.72a70 70 0 0 1-8.2 0a12.06 12.06 0 0 0-8.22 2.6l-16.05 12.85A86.5 86.5 0 0 1 89.14 207l-2.27-20.43a12 12 0 0 0-4-7.65a69 69 0 0 1-5.8-5.8a12 12 0 0 0-7.65-4L49 166.86a86.5 86.5 0 0 1-4.35-10.49l12.84-16.05a12 12 0 0 0 2.61-8.22a70 70 0 0 1 0-8.2a12 12 0 0 0-2.61-8.22L44.67 99.63A86.5 86.5 0 0 1 49 89.14l20.43-2.27a12 12 0 0 0 7.65-4a69 69 0 0 1 5.8-5.8a12 12 0 0 0 4-7.65L89.14 49a86.5 86.5 0 0 1 10.49-4.35l16.05 12.85a12.06 12.06 0 0 0 8.22 2.6a70 70 0 0 1 8.2 0a12 12 0 0 0 8.22-2.6l16.05-12.85A86.5 86.5 0 0 1 166.86 49l2.27 20.43a12 12 0 0 0 4 7.65a69 69 0 0 1 5.8 5.8a12 12 0 0 0 7.65 4L207 89.14a86.5 86.5 0 0 1 4.35 10.49l-12.84 16.05a12 12 0 0 0-2.63 8.22\"/>"
+            },
+            {
+              "meaning": "user",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M234.38 210a123.36 123.36 0 0 0-60.78-53.23a76 76 0 1 0-91.2 0A123.36 123.36 0 0 0 21.62 210a12 12 0 1 0 20.77 12c18.12-31.32 50.12-50 85.61-50s67.49 18.69 85.61 50a12 12 0 0 0 20.77-12M76 96a52 52 0 1 1 52 52a52.06 52.06 0 0 1-52-52\"/>"
+            },
+            {
+              "meaning": "bell",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M225.29 165.93C216.61 151 212 129.57 212 104a84 84 0 0 0-168 0c0 25.58-4.59 47-13.27 61.93a20.08 20.08 0 0 0-.07 20.07A19.77 19.77 0 0 0 48 196h36.18a44 44 0 0 0 87.64 0H208a19.77 19.77 0 0 0 17.31-10a20.08 20.08 0 0 0-.02-20.07M128 212a20 20 0 0 1-19.6-16h39.2a20 20 0 0 1-19.6 16m-73.34-40C63.51 154 68 131.14 68 104a60 60 0 0 1 120 0c0 27.13 4.48 50 13.33 68Z\"/>"
+            },
+            {
+              "meaning": "plus",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M228 128a12 12 0 0 1-12 12h-76v76a12 12 0 0 1-24 0v-76H40a12 12 0 0 1 0-24h76V40a12 12 0 0 1 24 0v76h76a12 12 0 0 1 12 12\"/>"
+            },
+            {
+              "meaning": "close",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M208.49 191.51a12 12 0 0 1-17 17L128 145l-63.51 63.49a12 12 0 0 1-17-17L111 128L47.51 64.49a12 12 0 0 1 17-17L128 111l63.51-63.52a12 12 0 0 1 17 17L145 128Z\"/>"
+            },
+            {
+              "meaning": "menu",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M228 128a12 12 0 0 1-12 12H40a12 12 0 0 1 0-24h176a12 12 0 0 1 12 12M40 76h176a12 12 0 0 0 0-24H40a12 12 0 0 0 0 24m176 104H40a12 12 0 0 0 0 24h176a12 12 0 0 0 0-24\"/>"
+            },
+            {
+              "meaning": "check",
+              "body": "\u003cpath fill=\"currentColor\" d=\"m232.49 80.49l-128 128a12 12 0 0 1-17 0l-56-56a12 12 0 1 1 17-17L96 183L215.51 63.51a12 12 0 0 1 17 17Z\"/>"
+            },
+            {
+              "meaning": "clock",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M128 20a108 108 0 1 0 108 108A108.12 108.12 0 0 0 128 20m0 192a84 84 0 1 1 84-84a84.09 84.09 0 0 1-84 84m68-84a12 12 0 0 1-12 12h-56a12 12 0 0 1-12-12V72a12 12 0 0 1 24 0v44h44a12 12 0 0 1 12 12\"/>"
+            },
+            {
+              "meaning": "play",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M234.49 111.07L90.41 22.94A20 20 0 0 0 60 39.87v176.26a20 20 0 0 0 30.41 16.93l144.08-88.13a19.82 19.82 0 0 0 0-33.86M84 208.85V47.15L216.16 128Z\"/>"
+            }
+          ]
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Arrows, chevrons and undo mirror in RTL; clock, play and check never do (R-093). Samples copied by tools/icons-extract.js."
+      },
+      "source": {
+        "name": "Phosphor Icons",
+        "url": "https://github.com/phosphor-icons/core",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "icons-material-symbols-rounded",
+      "element": "icons",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0645\u0627\u062a\u064a\u0631\u064a\u0627\u0644 \u0633\u064a\u0645\u0628\u0648\u0644\u0632 \u0641\u064a \u0645\u0631\u0628\u0639 \u0645\u062f\u0648\u0651\u0631",
+        "en": "Material Symbols in a rounded square"
+      },
+      "tags": [
+        "material",
+        "soft"
+      ],
+      "platforms": [
+        "web"
+      ],
+      "metrics": {
+        "roundness": 0.7,
+        "density": 0.5,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "icon": {
+          "size": {
+            "$type": "dimension",
+            "$value": {
+              "value": 24,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "extras": {
+        "library": "material-symbols",
+        "weight": "regular",
+        "fill": "outline",
+        "container": "rounded",
+        "viewBox": "0 0 24 24",
+        "samples": {
+          "outline": [
+            {
+              "meaning": "arrow",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M16.175 13H4v-2h12.175l-5.6-5.6L12 4l8 8l-8 8l-1.425-1.4z\"/>"
+            },
+            {
+              "meaning": "chevron",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M12.6 12L8 7.4L9.4 6l6 6l-6 6L8 16.6z\"/>"
+            },
+            {
+              "meaning": "undo",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M7 19v-2h7.1q1.575 0 2.738-1T18 13.5T16.838 11T14.1 10H7.8l2.6 2.6L9 14L4 9l5-5l1.4 1.4L7.8 8h6.3q2.425 0 4.163 1.575T20 13.5t-1.737 3.925T14.1 19z\"/>"
+            },
+            {
+              "meaning": "search",
+              "body": "\u003cpath fill=\"currentColor\" d=\"m19.6 21l-6.3-6.3q-.75.6-1.725.95T9.5 16q-2.725 0-4.612-1.888T3 9.5t1.888-4.612T9.5 3t4.613 1.888T16 9.5q0 1.1-.35 2.075T14.7 13.3l6.3 6.3zM9.5 14q1.875 0 3.188-1.312T14 9.5t-1.312-3.187T9.5 5T6.313 6.313T5 9.5t1.313 3.188T9.5 14\"/>"
+            },
+            {
+              "meaning": "home",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M6 19h3v-6h6v6h3v-9l-6-4.5L6 10zm-2 2V9l8-6l8 6v12h-7v-6h-2v6zm8-8.75\"/>"
+            },
+            {
+              "meaning": "settings",
+              "body": "\u003cpath fill=\"currentColor\" d=\"m9.25 22l-.4-3.2q-.325-.125-.612-.3t-.563-.375L4.7 19.375l-2.75-4.75l2.575-1.95Q4.5 12.5 4.5 12.338v-.675q0-.163.025-.338L1.95 9.375l2.75-4.75l2.975 1.25q.275-.2.575-.375t.6-.3l.4-3.2h5.5l.4 3.2q.325.125.613.3t.562.375l2.975-1.25l2.75 4.75l-2.575 1.95q.025.175.025.338v.674q0 .163-.05.338l2.575 1.95l-2.75 4.75l-2.95-1.25q-.275.2-.575.375t-.6.3l-.4 3.2zM11 20h1.975l.35-2.65q.775-.2 1.438-.587t1.212-.938l2.475 1.025l.975-1.7l-2.15-1.625q.125-.35.175-.737T17.5 12t-.05-.787t-.175-.738l2.15-1.625l-.975-1.7l-2.475 1.05q-.55-.575-1.212-.962t-1.438-.588L13 4h-1.975l-.35 2.65q-.775.2-1.437.588t-1.213.937L5.55 7.15l-.975 1.7l2.15 1.6q-.125.375-.175.75t-.05.8q0 .4.05.775t.175.75l-2.15 1.625l.975 1.7l2.475-1.05q.55.575 1.213.963t1.437.587zm1.05-4.5q1.45 0 2.475-1.025T15.55 12t-1.025-2.475T12.05 8.5q-1.475 0-2.488 1.025T8.55 12t1.013 2.475T12.05 15.5M12 12\"/>"
+            },
+            {
+              "meaning": "user",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M9.175 10.825Q8 9.65 8 8t1.175-2.825T12 4t2.825 1.175T16 8t-1.175 2.825T12 12t-2.825-1.175M4 20v-2.8q0-.85.438-1.562T5.6 14.55q1.55-.775 3.15-1.162T12 13t3.25.388t3.15 1.162q.725.375 1.163 1.088T20 17.2V20zm2-2h12v-.8q0-.275-.137-.5t-.363-.35q-1.35-.675-2.725-1.012T12 15t-2.775.338T6.5 16.35q-.225.125-.363.35T6 17.2zm7.413-8.587Q14 8.825 14 8t-.587-1.412T12 6t-1.412.588T10 8t.588 1.413T12 10t1.413-.587M12 18\"/>"
+            },
+            {
+              "meaning": "bell",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M4 19v-2h2v-7q0-2.075 1.25-3.687T10.5 4.2v-.7q0-.625.438-1.062T12 2t1.063.438T13.5 3.5v.7q2 .5 3.25 2.113T18 10v7h2v2zm8 3q-.825 0-1.412-.587T10 20h4q0 .825-.587 1.413T12 22m-4-5h8v-7q0-1.65-1.175-2.825T12 6T9.175 7.175T8 10z\"/>"
+            },
+            {
+              "meaning": "plus",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M11 13H5v-2h6V5h2v6h6v2h-6v6h-2z\"/>"
+            },
+            {
+              "meaning": "close",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M6.4 19L5 17.6l5.6-5.6L5 6.4L6.4 5l5.6 5.6L17.6 5L19 6.4L13.4 12l5.6 5.6l-1.4 1.4l-5.6-5.6z\"/>"
+            },
+            {
+              "meaning": "menu",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M3 18v-2h18v2zm0-5v-2h18v2zm0-5V6h18v2z\"/>"
+            },
+            {
+              "meaning": "check",
+              "body": "\u003cpath fill=\"currentColor\" d=\"m9.55 18l-5.7-5.7l1.425-1.425L9.55 15.15l9.175-9.175L20.15 7.4z\"/>"
+            },
+            {
+              "meaning": "clock",
+              "body": "\u003cpath fill=\"currentColor\" d=\"m15.3 16.7l1.4-1.4l-3.7-3.7V7h-2v5.4zM12 22q-2.075 0-3.9-.788t-3.175-2.137T2.788 15.9T2 12t.788-3.9t2.137-3.175T8.1 2.788T12 2t3.9.788t3.175 2.137T21.213 8.1T22 12t-.788 3.9t-2.137 3.175t-3.175 2.138T12 22m0-2q3.325 0 5.663-2.337T20 12t-2.337-5.663T12 4T6.337 6.338T4 12t2.338 5.663T12 20\"/>"
+            },
+            {
+              "meaning": "play",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M8 19V5l11 7zm2-3.65L15.25 12L10 8.65z\"/>"
+            }
+          ],
+          "filled": [
+            {
+              "meaning": "arrow",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M16.175 13H4v-2h12.175l-5.6-5.6L12 4l8 8l-8 8l-1.425-1.4z\"/>"
+            },
+            {
+              "meaning": "chevron",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M12.6 12L8 7.4L9.4 6l6 6l-6 6L8 16.6z\"/>"
+            },
+            {
+              "meaning": "undo",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M7 19v-2h7.1q1.575 0 2.738-1T18 13.5T16.838 11T14.1 10H7.8l2.6 2.6L9 14L4 9l5-5l1.4 1.4L7.8 8h6.3q2.425 0 4.163 1.575T20 13.5t-1.737 3.925T14.1 19z\"/>"
+            },
+            {
+              "meaning": "search",
+              "body": "\u003cpath fill=\"currentColor\" d=\"m19.6 21l-6.3-6.3q-.75.6-1.725.95T9.5 16q-2.725 0-4.612-1.888T3 9.5t1.888-4.612T9.5 3t4.613 1.888T16 9.5q0 1.1-.35 2.075T14.7 13.3l6.3 6.3zM9.5 14q1.875 0 3.188-1.312T14 9.5t-1.312-3.187T9.5 5T6.313 6.313T5 9.5t1.313 3.188T9.5 14\"/>"
+            },
+            {
+              "meaning": "home",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M4 21V9l8-6l8 6v12h-6v-7h-4v7z\"/>"
+            },
+            {
+              "meaning": "settings",
+              "body": "\u003cpath fill=\"currentColor\" d=\"m9.25 22l-.4-3.2q-.325-.125-.612-.3t-.563-.375L4.7 19.375l-2.75-4.75l2.575-1.95Q4.5 12.5 4.5 12.338v-.675q0-.163.025-.338L1.95 9.375l2.75-4.75l2.975 1.25q.275-.2.575-.375t.6-.3l.4-3.2h5.5l.4 3.2q.325.125.613.3t.562.375l2.975-1.25l2.75 4.75l-2.575 1.95q.025.175.025.338v.674q0 .163-.05.338l2.575 1.95l-2.75 4.75l-2.95-1.25q-.275.2-.575.375t-.6.3l-.4 3.2zm2.8-6.5q1.45 0 2.475-1.025T15.55 12t-1.025-2.475T12.05 8.5q-1.475 0-2.488 1.025T8.55 12t1.013 2.475T12.05 15.5\"/>"
+            },
+            {
+              "meaning": "user",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M9.175 10.825Q8 9.65 8 8t1.175-2.825T12 4t2.825 1.175T16 8t-1.175 2.825T12 12t-2.825-1.175M4 20v-2.8q0-.85.438-1.562T5.6 14.55q1.55-.775 3.15-1.162T12 13t3.25.388t3.15 1.162q.725.375 1.163 1.088T20 17.2V20z\"/>"
+            },
+            {
+              "meaning": "bell",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M4 19v-2h2v-7q0-2.075 1.25-3.687T10.5 4.2v-.7q0-.625.438-1.062T12 2t1.063.438T13.5 3.5v.7q2 .5 3.25 2.113T18 10v7h2v2zm8 3q-.825 0-1.412-.587T10 20h4q0 .825-.587 1.413T12 22\"/>"
+            },
+            {
+              "meaning": "plus",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M11 13H5v-2h6V5h2v6h6v2h-6v6h-2z\"/>"
+            },
+            {
+              "meaning": "close",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M6.4 19L5 17.6l5.6-5.6L5 6.4L6.4 5l5.6 5.6L17.6 5L19 6.4L13.4 12l5.6 5.6l-1.4 1.4l-5.6-5.6z\"/>"
+            },
+            {
+              "meaning": "menu",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M3 18v-2h18v2zm0-5v-2h18v2zm0-5V6h18v2z\"/>"
+            },
+            {
+              "meaning": "check",
+              "body": "\u003cpath fill=\"currentColor\" d=\"m9.55 18l-5.7-5.7l1.425-1.425L9.55 15.15l9.175-9.175L20.15 7.4z\"/>"
+            },
+            {
+              "meaning": "clock",
+              "body": "\u003cpath fill=\"currentColor\" d=\"m15.3 16.7l1.4-1.4l-3.7-3.7V7h-2v5.4zM12 22q-2.075 0-3.9-.788t-3.175-2.137T2.788 15.9T2 12t.788-3.9t2.137-3.175T8.1 2.788T12 2t3.9.788t3.175 2.137T21.213 8.1T22 12t-.788 3.9t-2.137 3.175t-3.175 2.138T12 22\"/>"
+            },
+            {
+              "meaning": "play",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M8 19V5l11 7z\"/>"
+            }
+          ]
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Arrows, chevrons and undo mirror in RTL; clock, play and check never do (R-093). Samples copied by tools/icons-extract.js."
+      },
+      "source": {
+        "name": "Material Symbols",
+        "url": "https://github.com/google/material-design-icons",
+        "license": "Apache-2.0"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "icons-carbon-square",
+      "element": "icons",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0643\u0627\u0631\u0628\u0648\u0646 \u0641\u064a \u0645\u0631\u0628\u0639",
+        "en": "Carbon in a square"
+      },
+      "tags": [
+        "technical",
+        "brutalist"
+      ],
+      "platforms": [
+        "web"
+      ],
+      "metrics": {
+        "roundness": 0.1,
+        "density": 0.5,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "icon": {
+          "size": {
+            "$type": "dimension",
+            "$value": {
+              "value": 24,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "extras": {
+        "library": "carbon",
+        "weight": "regular",
+        "fill": "outline",
+        "container": "square",
+        "viewBox": "0 0 32 32",
+        "samples": {
+          "outline": [
+            {
+              "meaning": "arrow",
+              "body": "\u003cpath fill=\"currentColor\" d=\"m18 6l-1.43 1.393L24.15 15H4v2h20.15l-7.58 7.573L18 26l10-10z\"/>"
+            },
+            {
+              "meaning": "chevron",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M22 16L12 26l-1.4-1.4l8.6-8.6l-8.6-8.6L12 6z\"/>"
+            },
+            {
+              "meaning": "undo",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M20 10H7.815l3.587-3.586L10 5l-6 6l6 6l1.402-1.415L7.818 12H20a6 6 0 0 1 0 12h-8v2h8a8 8 0 0 0 0-16\"/>"
+            },
+            {
+              "meaning": "search",
+              "body": "\u003cpath fill=\"currentColor\" d=\"m29 27.586l-7.552-7.552a11.018 11.018 0 1 0-1.414 1.414L27.586 29ZM4 13a9 9 0 1 1 9 9a9.01 9.01 0 0 1-9-9\"/>"
+            },
+            {
+              "meaning": "home",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M16.612 2.214a1.01 1.01 0 0 0-1.242 0L1 13.419l1.243 1.572L4 13.621V26a2.004 2.004 0 0 0 2 2h20a2.004 2.004 0 0 0 2-2V13.63L29.757 15L31 13.428ZM18 26h-4v-8h4Zm2 0v-8a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v8H6V12.062l10-7.79l10 7.8V26Z\"/>"
+            },
+            {
+              "meaning": "settings",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M27 16.76v-1.53l1.92-1.68A2 2 0 0 0 29.3 11l-2.36-4a2 2 0 0 0-1.73-1a2 2 0 0 0-.64.1l-2.43.82a11 11 0 0 0-1.31-.75l-.51-2.52a2 2 0 0 0-2-1.61h-4.68a2 2 0 0 0-2 1.61l-.51 2.52a11.5 11.5 0 0 0-1.32.75l-2.38-.86A2 2 0 0 0 6.79 6a2 2 0 0 0-1.73 1L2.7 11a2 2 0 0 0 .41 2.51L5 15.24v1.53l-1.89 1.68A2 2 0 0 0 2.7 21l2.36 4a2 2 0 0 0 1.73 1a2 2 0 0 0 .64-.1l2.43-.82a11 11 0 0 0 1.31.75l.51 2.52a2 2 0 0 0 2 1.61h4.72a2 2 0 0 0 2-1.61l.51-2.52a11.5 11.5 0 0 0 1.32-.75l2.42.82a2 2 0 0 0 .64.1a2 2 0 0 0 1.73-1l2.28-4a2 2 0 0 0-.41-2.51ZM25.21 24l-3.43-1.16a8.9 8.9 0 0 1-2.71 1.57L18.36 28h-4.72l-.71-3.55a9.4 9.4 0 0 1-2.7-1.57L6.79 24l-2.36-4l2.72-2.4a8.9 8.9 0 0 1 0-3.13L4.43 12l2.36-4l3.43 1.16a8.9 8.9 0 0 1 2.71-1.57L13.64 4h4.72l.71 3.55a9.4 9.4 0 0 1 2.7 1.57L25.21 8l2.36 4l-2.72 2.4a8.9 8.9 0 0 1 0 3.13L27.57 20Z\"/>\u003cpath fill=\"currentColor\" d=\"M16 22a6 6 0 1 1 6-6a5.94 5.94 0 0 1-6 6m0-10a3.91 3.91 0 0 0-4 4a3.91 3.91 0 0 0 4 4a3.91 3.91 0 0 0 4-4a3.91 3.91 0 0 0-4-4\"/>"
+            },
+            {
+              "meaning": "user",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M16 4a5 5 0 1 1-5 5a5 5 0 0 1 5-5m0-2a7 7 0 1 0 7 7a7 7 0 0 0-7-7m10 28h-2v-5a5 5 0 0 0-5-5h-6a5 5 0 0 0-5 5v5H6v-5a7 7 0 0 1 7-7h6a7 7 0 0 1 7 7Z\"/>"
+            },
+            {
+              "meaning": "bell",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M28.707 19.293L26 16.586V13a10.014 10.014 0 0 0-9-9.95V1h-2v2.05A10.014 10.014 0 0 0 6 13v3.586l-2.707 2.707A1 1 0 0 0 3 20v3a1 1 0 0 0 1 1h7v.777a5.15 5.15 0 0 0 4.5 5.199A5.006 5.006 0 0 0 21 25v-1h7a1 1 0 0 0 1-1v-3a1 1 0 0 0-.293-.707M19 25a3 3 0 0 1-6 0v-1h6Zm8-3H5v-1.586l2.707-2.707A1 1 0 0 0 8 17v-4a8 8 0 0 1 16 0v4a1 1 0 0 0 .293.707L27 20.414Z\"/>"
+            },
+            {
+              "meaning": "plus",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M17 15V8h-2v7H8v2h7v7h2v-7h7v-2z\"/>"
+            },
+            {
+              "meaning": "close",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M17.414 16L24 9.414L22.586 8L16 14.586L9.414 8L8 9.414L14.586 16L8 22.586L9.414 24L16 17.414L22.586 24L24 22.586z\"/>"
+            },
+            {
+              "meaning": "menu",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M4 6h24v2H4zm0 18h24v2H4zm0-12h24v2H4zm0 6h24v2H4z\"/>"
+            },
+            {
+              "meaning": "check",
+              "body": "\u003cpath fill=\"currentColor\" d=\"m13 24l-9-9l1.414-1.414L13 21.171L26.586 7.586L28 9z\"/>"
+            },
+            {
+              "meaning": "clock",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M16 30a14 14 0 1 1 14-14a14 14 0 0 1-14 14m0-26a12 12 0 1 0 12 12A12 12 0 0 0 16 4\"/>\u003cpath fill=\"currentColor\" d=\"M20.59 22L15 16.41V7h2v8.58l5 5.01z\"/>"
+            },
+            {
+              "meaning": "play",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M7 28a1 1 0 0 1-1-1V5a1 1 0 0 1 1.482-.876l20 11a1 1 0 0 1 0 1.752l-20 11A1 1 0 0 1 7 28M8 6.69v18.62L24.925 16Z\"/>"
+            }
+          ]
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Arrows, chevrons and undo mirror in RTL; clock, play and check never do (R-093). Samples copied by tools/icons-extract.js."
+      },
+      "source": {
+        "name": "Carbon Icons",
+        "url": "https://github.com/carbon-design-system/carbon",
+        "license": "Apache-2.0"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "icons-iconamoon-duotone-rounded",
+      "element": "icons",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0622\u064a\u0643\u0646\u0627 \u0645\u0648\u0646 \u0628\u0644\u0648\u0646\u064a\u0646 \u0641\u064a \u0645\u0631\u0628\u0639 \u0645\u062f\u0648\u0651\u0631",
+        "en": "IconaMoon, two-tone in a rounded square"
+      },
+      "tags": [
+        "playful",
+        "editorial"
+      ],
+      "platforms": [
+        "web"
+      ],
+      "metrics": {
+        "roundness": 0.7,
+        "density": 0.5,
+        "intensity": 0.6
+      },
+      "tokens": {
+        "icon": {
+          "size": {
+            "$type": "dimension",
+            "$value": {
+              "value": 24,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "extras": {
+        "library": "iconamoon",
+        "weight": "regular",
+        "fill": "duotone",
+        "container": "rounded",
+        "viewBox": "0 0 24 24",
+        "samples": {
+          "outline": [
+            {
+              "meaning": "arrow",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M19 12H5m7 7l7-7l-7-7\"/>"
+            },
+            {
+              "meaning": "chevron",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"m10 17l5-5m0 0l-5-5\"/>"
+            },
+            {
+              "meaning": "undo",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M8.707 6.707a1 1 0 0 0-1.414-1.414zM5 9l-.707-.707a1 1 0 0 0 0 1.414zm2.293 3.707a1 1 0 1 0 1.414-1.414zM5 16a1 1 0 0 0 0 2zM7.293 5.293l-3 3l1.414 1.414l3-3zm-3 4.414l3 3l1.414-1.414l-3-3zM5 10h11V8H5zm14 3a3 3 0 0 1-3 3v2a5 5 0 0 0 5-5zm-3-3a3 3 0 0 1 3 3h2a5 5 0 0 0-5-5zM5 18h11v-2H5z\"/>"
+            },
+            {
+              "meaning": "search",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"m21 21l-4.343-4.343m0 0A8 8 0 1 0 5.343 5.343a8 8 0 0 0 11.314 11.314\"/>"
+            },
+            {
+              "meaning": "home",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M20 10a1 1 0 1 0-2 0zM6 10a1 1 0 0 0-2 0zm14.293 2.707a1 1 0 0 0 1.414-1.414zM12 3l.707-.707a1 1 0 0 0-1.414 0zm-9.707 8.293a1 1 0 1 0 1.414 1.414zM7 22h10v-2H7zm13-3v-9h-2v9zM6 19v-9H4v9zm15.707-7.707l-9-9l-1.414 1.414l9 9zm-10.414-9l-9 9l1.414 1.414l9-9zM17 22a3 3 0 0 0 3-3h-2a1 1 0 0 1-1 1zM7 20a1 1 0 0 1-1-1H4a3 3 0 0 0 3 3z\"/>"
+            },
+            {
+              "meaning": "settings",
+              "body": "\u003cg fill=\"none\">\u003ccircle cx=\"12\" cy=\"12\" r=\"2\" stroke=\"currentColor\" stroke-width=\"2\"/>\u003cpath fill=\"currentColor\" d=\"m5.399 5.88l.5-.867a1 1 0 0 0-1.234.186zM3.4 9.344l-.956-.295a1 1 0 0 0 .456 1.16zm-.002 5.311l-.5-.866a1 1 0 0 0-.455 1.162zm2 3.464l-.734.68a1 1 0 0 0 1.234.186zm4.6 2.655H9a1 1 0 0 0 .778.975zm4.001.002l.223.975a1 1 0 0 0 .777-.975zM18.6 18.12l-.5.866a1 1 0 0 0 1.233-.186zm1.998-3.466l.956.295a1 1 0 0 0-.456-1.16zm.002-5.311l.5.866a1 1 0 0 0 .455-1.162zm-2-3.465l.734-.679a1 1 0 0 0-1.234-.187zM14 3.225h1a1 1 0 0 0-.777-.975zm-4-.002l-.223-.975A1 1 0 0 0 9 3.223zm4 1.849h-1zm5 8.66l-.5.866zm-2 3.464l-.5.866zM5 13.732l.5.866zm2-6.928l-.5.866zM4.356 9.639a8 8 0 0 1 1.776-3.08L4.665 5.2a10 10 0 0 0-2.22 3.85zM5.072 16a8 8 0 0 1-.718-1.64l-1.91.592c.217.701.515 1.388.896 2.048zm1.06 1.441A8 8 0 0 1 5.073 16L3.34 17c.38.66.827 1.261 1.325 1.8zm7.646 2.361a8 8 0 0 1-3.556-.002l-.445 1.95a10 10 0 0 0 4.446.002zm5.866-5.441a8 8 0 0 1-1.776 3.08l1.467 1.36a10 10 0 0 0 2.22-3.85zM18.928 8c.306.53.545 1.08.718 1.64l1.91-.592A10 10 0 0 0 20.66 7zm-1.06-1.441c.397.43.754.91 1.06 1.441l1.732-1a10 10 0 0 0-1.325-1.8zm-7.646-2.361a8 8 0 0 1 3.556.002l.444-1.95a10 10 0 0 0-4.445-.002zm.778.874v-1.85H9v1.85zm-3.5.866l-1.601-.925l-1 1.732l1.6.925zm-3 6.928l-1.601.924l1 1.732l1.6-.924zm1-3.464l-1.6-.923l-1 1.732l1.6.923zM11 20.775v-1.847H9v1.847zM6.5 16.33l-1.601.925l1 1.732l1.6-.925zm12.601.925L17.5 16.33l-1 1.732l1.601.925zM15 20.777v-1.849h-2v1.85zm5.101-12.3l-1.601.925l1 1.732l1.601-.925zm.998 5.312l-1.599-.923l-1 1.732l1.6.923zM15 5.072V3.225h-2v1.847zm3.101-.059l-1.601.925l1 1.732l1.601-.925zM13 5.072c0 2.31 2.5 3.753 4.5 2.598l-1-1.732a1 1 0 0 1-1.5-.866zm5.5 4.33c-2 1.155-2 4.041 0 5.196l1-1.732a1 1 0 0 1 0-1.732zm-1 6.928c-2-1.154-4.5.289-4.5 2.598h2a1 1 0 0 1 1.5-.866zM11 18.928c0-2.31-2.5-3.753-4.5-2.598l1 1.732a1 1 0 0 1 1.5.866zm-5.5-4.33c2-1.155 2-4.041 0-5.196l-1 1.732a1 1 0 0 1 0 1.732zM9 5.072a1 1 0 0 1-1.5.866l-1 1.732c2 1.154 4.5-.289 4.5-2.598z\"/>\u003c/g>"
+            },
+            {
+              "meaning": "user",
+              "body": "\u003cg fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\">\u003cpath stroke-linejoin=\"round\" d=\"M4 18a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z\"/>\u003ccircle cx=\"12\" cy=\"7\" r=\"3\"/>\u003c/g>"
+            },
+            {
+              "meaning": "bell",
+              "body": "\u003cg fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\">\u003cpath stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M6 19v-9a6 6 0 0 1 6-6v0a6 6 0 0 1 6 6v9M6 19h12M6 19H4m14 0h2m-9 3h2\"/>\u003ccircle cx=\"12\" cy=\"3\" r=\"1\"/>\u003c/g>"
+            },
+            {
+              "meaning": "plus",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M12 6v12m-6-6h12\"/>"
+            },
+            {
+              "meaning": "close",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"m7 7l10 10M7 17L17 7\"/>"
+            },
+            {
+              "meaning": "menu",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M3 6h18M3 12h18M3 18h18\"/>"
+            },
+            {
+              "meaning": "check",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M20 7L10 17l-5-5\"/>"
+            },
+            {
+              "meaning": "clock",
+              "body": "\u003cg fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\">\u003ccircle cx=\"12\" cy=\"12\" r=\"9\"/>\u003cpath d=\"M11 8v5h5\"/>\u003c/g>"
+            },
+            {
+              "meaning": "play",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M19 10.268c1.333.77 1.333 2.694 0 3.464l-9 5.196c-1.333.77-3-.192-3-1.732V6.804c0-1.54 1.667-2.502 3-1.732z\"/>"
+            }
+          ],
+          "filled": [
+            {
+              "meaning": "arrow",
+              "body": "\u003cpath fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M11 19a1 1 0 0 0 1.707.707l7-7a1 1 0 0 0 0-1.414l-7-7A1 1 0 0 0 11 5v6H5a1 1 0 1 0 0 2h6z\" clip-rule=\"evenodd\"/>"
+            },
+            {
+              "meaning": "chevron",
+              "body": "\u003cpath fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M9 17a1 1 0 0 0 1.707.707l5-5a1 1 0 0 0 0-1.414l-5-5A1 1 0 0 0 9 7z\" clip-rule=\"evenodd\"/>"
+            },
+            {
+              "meaning": "undo",
+              "body": "\u003cpath fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M8.383 5.076A1 1 0 0 1 9 6v2h7a5 5 0 0 1 0 10H5a1 1 0 1 1 0-2h11a3 3 0 1 0 0-6H9v2a1 1 0 0 1-1.707.707l-3-3a1 1 0 0 1 0-1.414l3-3a1 1 0 0 1 1.09-.217\" clip-rule=\"evenodd\"/>"
+            },
+            {
+              "meaning": "search",
+              "body": "\u003cpath fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M11 2a9 9 0 1 0 5.618 16.032l3.675 3.675a1 1 0 0 0 1.414-1.414l-3.675-3.675A9 9 0 0 0 11 2m-6 9a6 6 0 1 1 12 0a6 6 0 0 1-12 0\" clip-rule=\"evenodd\"/>"
+            },
+            {
+              "meaning": "home",
+              "body": "\u003cpath fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M12.707 2.293a1 1 0 0 0-1.414 0l-7 7l-2 2a1 1 0 1 0 1.414 1.414L4 12.414V19a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-6.586l.293.293a1 1 0 0 0 1.414-1.414z\" clip-rule=\"evenodd\"/>"
+            },
+            {
+              "meaning": "settings",
+              "body": "\u003cpath fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M9 3.223a1 1 0 0 1 .777-.975a10 10 0 0 1 4.445.002a1 1 0 0 1 .778.975v1.847a1 1 0 0 0 1.5.866l1.601-.925a1 1 0 0 1 1.234.187a10.1 10.1 0 0 1 2.221 3.848a1 1 0 0 1-.455 1.162l-1.601.924a1 1 0 0 0 0 1.732l1.6.923a1 1 0 0 1 .455 1.161a10 10 0 0 1-2.22 3.851a1 1 0 0 1-1.234.186l-1.601-.925a1 1 0 0 0-1.5.866v1.85a1 1 0 0 1-.778.974a10 10 0 0 1-4.445-.002A1 1 0 0 1 9 20.775v-1.847a1 1 0 0 0-1.5-.866l-1.601.925a1 1 0 0 1-1.234-.187A10 10 0 0 1 3.34 17a10 10 0 0 1-.896-2.048a1 1 0 0 1 .455-1.162l1.6-.924a1 1 0 0 0 0-1.732l-1.598-.923a1 1 0 0 1-.456-1.161a10 10 0 0 1 2.22-3.85a1 1 0 0 1 1.233-.187l1.602.925A1 1 0 0 0 9 5.072zM12 15a3 3 0 1 0 0-6a3 3 0 0 0 0 6\" clip-rule=\"evenodd\"/>"
+            },
+            {
+              "meaning": "user",
+              "body": "\u003cpath fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M8 7a4 4 0 1 1 8 0a4 4 0 0 1-8 0m0 6a5 5 0 0 0-5 5a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3a5 5 0 0 0-5-5z\" clip-rule=\"evenodd\"/>"
+            },
+            {
+              "meaning": "bell",
+              "body": "\u003cpath fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M12 1a2 2 0 0 0-1.98 2.284A7 7 0 0 0 5 10v8H4a1 1 0 1 0 0 2h16a1 1 0 1 0 0-2h-1v-8a7 7 0 0 0-5.02-6.716Q14 3.144 14 3a2 2 0 0 0-2-2m2 21a1 1 0 0 1-1 1h-2a1 1 0 1 1 0-2h2a1 1 0 0 1 1 1\" clip-rule=\"evenodd\"/>"
+            },
+            {
+              "meaning": "plus",
+              "body": "\u003cpath fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M13 6a1 1 0 1 0-2 0v5H6a1 1 0 1 0 0 2h5v5a1 1 0 1 0 2 0v-5h5a1 1 0 1 0 0-2h-5z\" clip-rule=\"evenodd\"/>"
+            },
+            {
+              "meaning": "close",
+              "body": "\u003cpath fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M6.793 6.793a1 1 0 0 1 1.414 0L12 10.586l3.793-3.793a1 1 0 1 1 1.414 1.414L13.414 12l3.793 3.793a1 1 0 0 1-1.414 1.414L12 13.414l-3.793 3.793a1 1 0 0 1-1.414-1.414L10.586 12L6.793 8.207a1 1 0 0 1 0-1.414\" clip-rule=\"evenodd\"/>"
+            },
+            {
+              "meaning": "menu",
+              "body": "\u003cpath fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M3.5 5a1 1 0 0 0 0 2h17a1 1 0 1 0 0-2zm-1 7a1 1 0 0 1 1-1h17a1 1 0 1 1 0 2h-17a1 1 0 0 1-1-1m0 6.001a1 1 0 0 1 1-1h17a1 1 0 1 1 0 2h-17a1 1 0 0 1-1-1\" clip-rule=\"evenodd\"/>"
+            },
+            {
+              "meaning": "check",
+              "body": "\u003cpath fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M20.207 6.793a1 1 0 0 1 0 1.414l-9.5 9.5a1 1 0 0 1-1.414 0l-4.5-4.5a1 1 0 0 1 1.414-1.414L10 15.586l8.793-8.793a1 1 0 0 1 1.414 0\" clip-rule=\"evenodd\"/>"
+            },
+            {
+              "meaning": "clock",
+              "body": "\u003cpath fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M2 12C2 6.477 6.477 2 12 2s10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12m10-4a1 1 0 1 0-2 0v5a1 1 0 0 0 1 1h5a1 1 0 1 0 0-2h-4z\" clip-rule=\"evenodd\"/>"
+            },
+            {
+              "meaning": "play",
+              "body": "\u003cpath fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M19.5 14.598c2-1.155 2-4.041 0-5.196l-9-5.196C8.5 3.05 6 4.494 6 6.804v10.392c0 2.31 2.5 3.753 4.5 2.598z\" clip-rule=\"evenodd\"/>"
+            }
+          ],
+          "duotone": [
+            {
+              "meaning": "arrow",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"m12 19l7-7l-7-7m7 7H5\"/>"
+            },
+            {
+              "meaning": "chevron",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"m10 17l5-5l-5-5\"/>"
+            },
+            {
+              "meaning": "undo",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M8.707 6.707a1 1 0 0 0-1.414-1.414zM5 9l-.707-.707a1 1 0 0 0 0 1.414zm2.293 3.707a1 1 0 0 0 1.414-1.414zM5 16a1 1 0 1 0 0 2zM7.293 5.293l-3 3l1.414 1.414l3-3zm-3 4.414l3 3l1.414-1.414l-3-3zM5 10h11V8H5zm14 3a3 3 0 0 1-3 3v2a5 5 0 0 0 5-5zm-3-3a3 3 0 0 1 3 3h2a5 5 0 0 0-5-5zM5 18h11v-2H5z\"/>"
+            },
+            {
+              "meaning": "search",
+              "body": "\u003cg fill=\"none\">\u003cpath fill=\"currentColor\" d=\"M19 11a8 8 0 1 1-16 0a8 8 0 0 1 16 0\" opacity=\".16\"/>\u003cpath stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"m21 21l-4.343-4.343m0 0A8 8 0 1 0 5.343 5.343a8 8 0 0 0 11.314 11.314\"/>\u003c/g>"
+            },
+            {
+              "meaning": "home",
+              "body": "\u003cg fill=\"currentColor\">\u003cpath d=\"M17 21H7a2 2 0 0 1-2-2v-9l7-7l7 7v9a2 2 0 0 1-2 2\" opacity=\".16\"/>\u003cpath d=\"M20 10a1 1 0 1 0-2 0zM6 10a1 1 0 0 0-2 0zm14.293 2.707a1 1 0 0 0 1.414-1.414zM12 3l.707-.707a1 1 0 0 0-1.414 0zm-9.707 8.293a1 1 0 1 0 1.414 1.414zM7 22h10v-2H7zm13-3v-9h-2v9zM6 19v-9H4v9zm15.707-7.707l-9-9l-1.414 1.414l9 9zm-10.414-9l-9 9l1.414 1.414l9-9zM17 22a3 3 0 0 0 3-3h-2a1 1 0 0 1-1 1zM7 20a1 1 0 0 1-1-1H4a3 3 0 0 0 3 3z\"/>\u003c/g>"
+            },
+            {
+              "meaning": "settings",
+              "body": "\u003cg fill=\"none\">\u003cpath fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M3.4 9.345a9 9 0 0 1 2-3.466l1.6.925c1.333.77 3-.193 3-1.732v-1.85a9 9 0 0 1 4 .003v1.847c0 1.54 1.667 2.502 3 1.732l1.601-.925a9 9 0 0 1 2 3.465L19 10.268c-1.333.77-1.333 2.694 0 3.464l1.6.923a9 9 0 0 1-1.998 3.466L17 17.196c-1.333-.77-3 .193-3 1.732v1.85a9 9 0 0 1-4-.003v-1.847c0-1.54-1.667-2.502-3-1.732l-1.601.925a9 9 0 0 1-2-3.465l1.6-.924c1.334-.77 1.334-2.694 0-3.464zM12 14a2 2 0 1 0 0-4a2 2 0 0 0 0 4\" clip-rule=\"evenodd\" opacity=\".16\"/>\u003ccircle cx=\"12\" cy=\"12\" r=\"2\" stroke=\"currentColor\" stroke-width=\"2\"/>\u003cpath fill=\"currentColor\" d=\"m5.399 5.88l.5-.867a1 1 0 0 0-1.234.186zM3.4 9.344l-.956-.295a1 1 0 0 0 .456 1.16zm-.002 5.311l-.5-.866a1 1 0 0 0-.455 1.162zm2 3.464l-.734.68a1 1 0 0 0 1.234.187zm4.6 2.655H9a1 1 0 0 0 .778.975zm4.001.002l.223.975a1 1 0 0 0 .777-.975zM18.6 18.12l-.5.866a1 1 0 0 0 1.233-.186zm1.998-3.466l.956.295a1 1 0 0 0-.456-1.16zm.002-5.311l.5.866a1 1 0 0 0 .455-1.162zm-2-3.465l.734-.679a1 1 0 0 0-1.234-.187zM14 3.225h1a1 1 0 0 0-.777-.975zm-4-.002l-.223-.975A1 1 0 0 0 9 3.223zm4 1.849h-1zm5 8.66l-.5.866zm-2 3.464l-.5.866zM5 13.732l.5.866zm2-6.928l-.5.866zM4.356 9.639a8 8 0 0 1 1.776-3.08L4.665 5.2a10 10 0 0 0-2.22 3.85zM5.072 16a8 8 0 0 1-.718-1.64l-1.91.592c.217.701.515 1.388.896 2.048zm1.06 1.441A8 8 0 0 1 5.073 16L3.34 17c.38.66.827 1.261 1.325 1.8zm7.646 2.361a8 8 0 0 1-3.556-.002l-.445 1.95a10 10 0 0 0 4.446.002zm5.866-5.441a8 8 0 0 1-1.776 3.08l1.467 1.36a10 10 0 0 0 2.22-3.85zM18.928 8c.306.53.545 1.08.718 1.64l1.91-.592A10 10 0 0 0 20.66 7zm-1.06-1.441c.397.43.754.91 1.06 1.441l1.732-1a10 10 0 0 0-1.325-1.8zm-7.646-2.361a8 8 0 0 1 3.556.002l.444-1.95a10 10 0 0 0-4.445-.002zm.778.874v-1.85H9v1.85zm-3.5.866l-1.601-.925l-1 1.732l1.6.925zm-3 6.928l-1.601.924l1 1.732l1.6-.924zm1-3.464l-1.6-.923l-1 1.732l1.6.923zM11 20.775v-1.847H9v1.847zM6.5 16.33l-1.601.925l1 1.732l1.6-.925zm12.601.925L17.5 16.33l-1 1.732l1.601.925zM15 20.777v-1.849h-2v1.85zm5.101-12.3l-1.601.925l1 1.732l1.601-.924zm.998 5.312l-1.599-.923l-1 1.732l1.6.923zM15 5.072V3.225h-2v1.847zm3.101-.059l-1.601.925l1 1.732l1.601-.925zM13 5.072c0 2.31 2.5 3.753 4.5 2.598l-1-1.732a1 1 0 0 1-1.5-.866zm5.5 4.33c-2 1.155-2 4.041 0 5.196l1-1.732a1 1 0 0 1 0-1.732zm-1 6.928c-2-1.154-4.5.289-4.5 2.598h2a1 1 0 0 1 1.5-.866zM11 18.928c0-2.31-2.5-3.753-4.5-2.598l1 1.732a1 1 0 0 1 1.5.866zm-5.5-4.33c2-1.155 2-4.041 0-5.196l-1 1.732a1 1 0 0 1 0 1.732zM9 5.072a1 1 0 0 1-1.5.866l-1 1.732c2 1.155 4.5-.289 4.5-2.598z\"/>\u003c/g>"
+            },
+            {
+              "meaning": "user",
+              "body": "\u003cg fill=\"none\">\u003cpath fill=\"currentColor\" d=\"M4 18a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2\" opacity=\".16\"/>\u003cpath stroke=\"currentColor\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M4 18a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z\"/>\u003ccircle cx=\"12\" cy=\"7\" r=\"3\" stroke=\"currentColor\" stroke-width=\"2\"/>\u003c/g>"
+            },
+            {
+              "meaning": "bell",
+              "body": "\u003cg fill=\"none\">\u003cpath fill=\"currentColor\" d=\"M6 10v9h12v-9a6 6 0 0 0-12 0\" opacity=\".16\"/>\u003cpath stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M6 19v-9a6 6 0 0 1 6-6v0a6 6 0 0 1 6 6v9M6 19h12M6 19H4m14 0h2m-9 3h2\"/>\u003ccircle cx=\"12\" cy=\"3\" r=\"1\" stroke=\"currentColor\" stroke-width=\"2\"/>\u003c/g>"
+            },
+            {
+              "meaning": "plus",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M12 6v12m-6-6h12\"/>"
+            },
+            {
+              "meaning": "close",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"m7 7l10 10M7 17L17 7\"/>"
+            },
+            {
+              "meaning": "menu",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M3 6.001h18m-18 6h18m-18 6h18\"/>"
+            },
+            {
+              "meaning": "check",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M20 7L10 17l-5-5\"/>"
+            },
+            {
+              "meaning": "clock",
+              "body": "\u003cg fill=\"none\">\u003ccircle cx=\"12\" cy=\"12\" r=\"9\" fill=\"currentColor\" opacity=\".16\"/>\u003ccircle cx=\"12\" cy=\"12\" r=\"9\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"/>\u003cpath stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M11 8v5h5\"/>\u003c/g>"
+            },
+            {
+              "meaning": "play",
+              "body": "\u003cg fill=\"none\">\u003cpath fill=\"currentColor\" d=\"M19 10.268c1.333.77 1.333 2.694 0 3.464l-9 5.196c-1.333.77-3-.192-3-1.732V6.804c0-1.54 1.667-2.502 3-1.732z\" opacity=\".16\"/>\u003cpath stroke=\"currentColor\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M19 10.268c1.333.77 1.333 2.694 0 3.464l-9 5.196c-1.333.77-3-.192-3-1.732V6.804c0-1.54 1.667-2.502 3-1.732z\"/>\u003c/g>"
+            }
+          ]
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Arrows, chevrons and undo mirror in RTL; clock, play and check never do (R-093). Samples copied by tools/icons-extract.js."
+      },
+      "source": {
+        "name": "IconaMoon",
+        "url": "https://github.com/dariushhpg1/IconaMoon",
+        "license": "CC-BY-4.0"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "icons-tabler-thin-square",
+      "element": "icons",
+      "kind": "curated",
+      "name": {
+        "ar": "\u062a\u0627\u0628\u0644\u0631 \u0631\u0641\u064a\u0639 \u0641\u064a \u0645\u0631\u0628\u0639",
+        "en": "Tabler, thin in a square"
+      },
+      "tags": [
+        "minimal",
+        "technical"
+      ],
+      "platforms": [
+        "web"
+      ],
+      "metrics": {
+        "roundness": 0.1,
+        "density": 0.5,
+        "intensity": 0.3
+      },
+      "tokens": {
+        "icon": {
+          "size": {
+            "$type": "dimension",
+            "$value": {
+              "value": 20,
+              "unit": "px"
+            }
+          },
+          "strokeWidth": {
+            "$type": "number",
+            "$value": 1
+          }
+        }
+      },
+      "extras": {
+        "library": "tabler",
+        "weight": "thin",
+        "fill": "outline",
+        "container": "square",
+        "viewBox": "0 0 24 24",
+        "samples": {
+          "outline": [
+            {
+              "meaning": "arrow",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M5 12h14m-6 6l6-6m-6-6l6 6\"/>"
+            },
+            {
+              "meaning": "chevron",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"m9 6l6 6l-6 6\"/>"
+            },
+            {
+              "meaning": "undo",
+              "body": "\u003cg fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\">\u003cpath d=\"m9 14l-4-4l4-4\"/>\u003cpath d=\"M5 10h11a4 4 0 1 1 0 8h-1\"/>\u003c/g>"
+            },
+            {
+              "meaning": "search",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0m18 11l-6-6\"/>"
+            },
+            {
+              "meaning": "home",
+              "body": "\u003cg fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\">\u003cpath d=\"M5 12H3l9-9l9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7\"/>\u003cpath d=\"M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6\"/>\u003c/g>"
+            },
+            {
+              "meaning": "settings",
+              "body": "\u003cg fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\">\u003cpath d=\"M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37c1 .608 2.296.07 2.572-1.065\"/>\u003cpath d=\"M9 12a3 3 0 1 0 6 0a3 3 0 0 0-6 0\"/>\u003c/g>"
+            },
+            {
+              "meaning": "user",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2\"/>"
+            },
+            {
+              "meaning": "bell",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6M9 17v1a3 3 0 0 0 6 0v-1\"/>"
+            },
+            {
+              "meaning": "plus",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M12 5v14m-7-7h14\"/>"
+            },
+            {
+              "meaning": "close",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M18 6L6 18M6 6l12 12\"/>"
+            },
+            {
+              "meaning": "menu",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M4 6h16M4 12h16M4 18h16\"/>"
+            },
+            {
+              "meaning": "check",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"m5 12l5 5L20 7\"/>"
+            },
+            {
+              "meaning": "clock",
+              "body": "\u003cg fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\">\u003cpath d=\"M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0\"/>\u003cpath d=\"M12 7v5l3 3\"/>\u003c/g>"
+            },
+            {
+              "meaning": "play",
+              "body": "\u003cpath fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M7 4v16l13-8z\"/>"
+            }
+          ]
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Arrows, chevrons and undo mirror in RTL; clock, play and check never do (R-093). Samples copied by tools/icons-extract.js."
+      },
+      "source": {
+        "name": "Tabler Icons",
+        "url": "https://github.com/tabler/tabler-icons",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "icons-material-symbols-filled-square",
+      "element": "icons",
+      "kind": "curated",
+      "name": {
+        "ar": "\u0645\u0627\u062a\u064a\u0631\u064a\u0627\u0644 \u0633\u064a\u0645\u0628\u0648\u0644\u0632 \u0645\u0635\u0645\u062a \u0641\u064a \u0645\u0631\u0628\u0639",
+        "en": "Material Symbols, filled in a square"
+      },
+      "tags": [
+        "material",
+        "vivid"
+      ],
+      "platforms": [
+        "web"
+      ],
+      "metrics": {
+        "roundness": 0.1,
+        "density": 0.5,
+        "intensity": 0.7
+      },
+      "tokens": {
+        "icon": {
+          "size": {
+            "$type": "dimension",
+            "$value": {
+              "value": 24,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "extras": {
+        "library": "material-symbols",
+        "weight": "regular",
+        "fill": "filled",
+        "container": "square",
+        "viewBox": "0 0 24 24",
+        "samples": {
+          "outline": [
+            {
+              "meaning": "arrow",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M16.175 13H4v-2h12.175l-5.6-5.6L12 4l8 8l-8 8l-1.425-1.4z\"/>"
+            },
+            {
+              "meaning": "chevron",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M12.6 12L8 7.4L9.4 6l6 6l-6 6L8 16.6z\"/>"
+            },
+            {
+              "meaning": "undo",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M7 19v-2h7.1q1.575 0 2.738-1T18 13.5T16.838 11T14.1 10H7.8l2.6 2.6L9 14L4 9l5-5l1.4 1.4L7.8 8h6.3q2.425 0 4.163 1.575T20 13.5t-1.737 3.925T14.1 19z\"/>"
+            },
+            {
+              "meaning": "search",
+              "body": "\u003cpath fill=\"currentColor\" d=\"m19.6 21l-6.3-6.3q-.75.6-1.725.95T9.5 16q-2.725 0-4.612-1.888T3 9.5t1.888-4.612T9.5 3t4.613 1.888T16 9.5q0 1.1-.35 2.075T14.7 13.3l6.3 6.3zM9.5 14q1.875 0 3.188-1.312T14 9.5t-1.312-3.187T9.5 5T6.313 6.313T5 9.5t1.313 3.188T9.5 14\"/>"
+            },
+            {
+              "meaning": "home",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M6 19h3v-6h6v6h3v-9l-6-4.5L6 10zm-2 2V9l8-6l8 6v12h-7v-6h-2v6zm8-8.75\"/>"
+            },
+            {
+              "meaning": "settings",
+              "body": "\u003cpath fill=\"currentColor\" d=\"m9.25 22l-.4-3.2q-.325-.125-.612-.3t-.563-.375L4.7 19.375l-2.75-4.75l2.575-1.95Q4.5 12.5 4.5 12.338v-.675q0-.163.025-.338L1.95 9.375l2.75-4.75l2.975 1.25q.275-.2.575-.375t.6-.3l.4-3.2h5.5l.4 3.2q.325.125.613.3t.562.375l2.975-1.25l2.75 4.75l-2.575 1.95q.025.175.025.338v.674q0 .163-.05.338l2.575 1.95l-2.75 4.75l-2.95-1.25q-.275.2-.575.375t-.6.3l-.4 3.2zM11 20h1.975l.35-2.65q.775-.2 1.438-.587t1.212-.938l2.475 1.025l.975-1.7l-2.15-1.625q.125-.35.175-.737T17.5 12t-.05-.787t-.175-.738l2.15-1.625l-.975-1.7l-2.475 1.05q-.55-.575-1.212-.962t-1.438-.588L13 4h-1.975l-.35 2.65q-.775.2-1.437.588t-1.213.937L5.55 7.15l-.975 1.7l2.15 1.6q-.125.375-.175.75t-.05.8q0 .4.05.775t.175.75l-2.15 1.625l.975 1.7l2.475-1.05q.55.575 1.213.963t1.437.587zm1.05-4.5q1.45 0 2.475-1.025T15.55 12t-1.025-2.475T12.05 8.5q-1.475 0-2.488 1.025T8.55 12t1.013 2.475T12.05 15.5M12 12\"/>"
+            },
+            {
+              "meaning": "user",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M9.175 10.825Q8 9.65 8 8t1.175-2.825T12 4t2.825 1.175T16 8t-1.175 2.825T12 12t-2.825-1.175M4 20v-2.8q0-.85.438-1.562T5.6 14.55q1.55-.775 3.15-1.162T12 13t3.25.388t3.15 1.162q.725.375 1.163 1.088T20 17.2V20zm2-2h12v-.8q0-.275-.137-.5t-.363-.35q-1.35-.675-2.725-1.012T12 15t-2.775.338T6.5 16.35q-.225.125-.363.35T6 17.2zm7.413-8.587Q14 8.825 14 8t-.587-1.412T12 6t-1.412.588T10 8t.588 1.413T12 10t1.413-.587M12 18\"/>"
+            },
+            {
+              "meaning": "bell",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M4 19v-2h2v-7q0-2.075 1.25-3.687T10.5 4.2v-.7q0-.625.438-1.062T12 2t1.063.438T13.5 3.5v.7q2 .5 3.25 2.113T18 10v7h2v2zm8 3q-.825 0-1.412-.587T10 20h4q0 .825-.587 1.413T12 22m-4-5h8v-7q0-1.65-1.175-2.825T12 6T9.175 7.175T8 10z\"/>"
+            },
+            {
+              "meaning": "plus",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M11 13H5v-2h6V5h2v6h6v2h-6v6h-2z\"/>"
+            },
+            {
+              "meaning": "close",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M6.4 19L5 17.6l5.6-5.6L5 6.4L6.4 5l5.6 5.6L17.6 5L19 6.4L13.4 12l5.6 5.6l-1.4 1.4l-5.6-5.6z\"/>"
+            },
+            {
+              "meaning": "menu",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M3 18v-2h18v2zm0-5v-2h18v2zm0-5V6h18v2z\"/>"
+            },
+            {
+              "meaning": "check",
+              "body": "\u003cpath fill=\"currentColor\" d=\"m9.55 18l-5.7-5.7l1.425-1.425L9.55 15.15l9.175-9.175L20.15 7.4z\"/>"
+            },
+            {
+              "meaning": "clock",
+              "body": "\u003cpath fill=\"currentColor\" d=\"m15.3 16.7l1.4-1.4l-3.7-3.7V7h-2v5.4zM12 22q-2.075 0-3.9-.788t-3.175-2.137T2.788 15.9T2 12t.788-3.9t2.137-3.175T8.1 2.788T12 2t3.9.788t3.175 2.137T21.213 8.1T22 12t-.788 3.9t-2.137 3.175t-3.175 2.138T12 22m0-2q3.325 0 5.663-2.337T20 12t-2.337-5.663T12 4T6.337 6.338T4 12t2.338 5.663T12 20\"/>"
+            },
+            {
+              "meaning": "play",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M8 19V5l11 7zm2-3.65L15.25 12L10 8.65z\"/>"
+            }
+          ],
+          "filled": [
+            {
+              "meaning": "arrow",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M16.175 13H4v-2h12.175l-5.6-5.6L12 4l8 8l-8 8l-1.425-1.4z\"/>"
+            },
+            {
+              "meaning": "chevron",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M12.6 12L8 7.4L9.4 6l6 6l-6 6L8 16.6z\"/>"
+            },
+            {
+              "meaning": "undo",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M7 19v-2h7.1q1.575 0 2.738-1T18 13.5T16.838 11T14.1 10H7.8l2.6 2.6L9 14L4 9l5-5l1.4 1.4L7.8 8h6.3q2.425 0 4.163 1.575T20 13.5t-1.737 3.925T14.1 19z\"/>"
+            },
+            {
+              "meaning": "search",
+              "body": "\u003cpath fill=\"currentColor\" d=\"m19.6 21l-6.3-6.3q-.75.6-1.725.95T9.5 16q-2.725 0-4.612-1.888T3 9.5t1.888-4.612T9.5 3t4.613 1.888T16 9.5q0 1.1-.35 2.075T14.7 13.3l6.3 6.3zM9.5 14q1.875 0 3.188-1.312T14 9.5t-1.312-3.187T9.5 5T6.313 6.313T5 9.5t1.313 3.188T9.5 14\"/>"
+            },
+            {
+              "meaning": "home",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M4 21V9l8-6l8 6v12h-6v-7h-4v7z\"/>"
+            },
+            {
+              "meaning": "settings",
+              "body": "\u003cpath fill=\"currentColor\" d=\"m9.25 22l-.4-3.2q-.325-.125-.612-.3t-.563-.375L4.7 19.375l-2.75-4.75l2.575-1.95Q4.5 12.5 4.5 12.338v-.675q0-.163.025-.338L1.95 9.375l2.75-4.75l2.975 1.25q.275-.2.575-.375t.6-.3l.4-3.2h5.5l.4 3.2q.325.125.613.3t.562.375l2.975-1.25l2.75 4.75l-2.575 1.95q.025.175.025.338v.674q0 .163-.05.338l2.575 1.95l-2.75 4.75l-2.95-1.25q-.275.2-.575.375t-.6.3l-.4 3.2zm2.8-6.5q1.45 0 2.475-1.025T15.55 12t-1.025-2.475T12.05 8.5q-1.475 0-2.488 1.025T8.55 12t1.013 2.475T12.05 15.5\"/>"
+            },
+            {
+              "meaning": "user",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M9.175 10.825Q8 9.65 8 8t1.175-2.825T12 4t2.825 1.175T16 8t-1.175 2.825T12 12t-2.825-1.175M4 20v-2.8q0-.85.438-1.562T5.6 14.55q1.55-.775 3.15-1.162T12 13t3.25.388t3.15 1.162q.725.375 1.163 1.088T20 17.2V20z\"/>"
+            },
+            {
+              "meaning": "bell",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M4 19v-2h2v-7q0-2.075 1.25-3.687T10.5 4.2v-.7q0-.625.438-1.062T12 2t1.063.438T13.5 3.5v.7q2 .5 3.25 2.113T18 10v7h2v2zm8 3q-.825 0-1.412-.587T10 20h4q0 .825-.587 1.413T12 22\"/>"
+            },
+            {
+              "meaning": "plus",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M11 13H5v-2h6V5h2v6h6v2h-6v6h-2z\"/>"
+            },
+            {
+              "meaning": "close",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M6.4 19L5 17.6l5.6-5.6L5 6.4L6.4 5l5.6 5.6L17.6 5L19 6.4L13.4 12l5.6 5.6l-1.4 1.4l-5.6-5.6z\"/>"
+            },
+            {
+              "meaning": "menu",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M3 18v-2h18v2zm0-5v-2h18v2zm0-5V6h18v2z\"/>"
+            },
+            {
+              "meaning": "check",
+              "body": "\u003cpath fill=\"currentColor\" d=\"m9.55 18l-5.7-5.7l1.425-1.425L9.55 15.15l9.175-9.175L20.15 7.4z\"/>"
+            },
+            {
+              "meaning": "clock",
+              "body": "\u003cpath fill=\"currentColor\" d=\"m15.3 16.7l1.4-1.4l-3.7-3.7V7h-2v5.4zM12 22q-2.075 0-3.9-.788t-3.175-2.137T2.788 15.9T2 12t.788-3.9t2.137-3.175T8.1 2.788T12 2t3.9.788t3.175 2.137T21.213 8.1T22 12t-.788 3.9t-2.137 3.175t-3.175 2.138T12 22\"/>"
+            },
+            {
+              "meaning": "play",
+              "body": "\u003cpath fill=\"currentColor\" d=\"M8 19V5l11 7z\"/>"
+            }
+          ]
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Arrows, chevrons and undo mirror in RTL; clock, play and check never do (R-093). Samples copied by tools/icons-extract.js."
+      },
+      "source": {
+        "name": "Material Symbols",
+        "url": "https://github.com/google/material-design-icons",
+        "license": "Apache-2.0"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
       }
     }
   ],
@@ -15522,6 +23404,68 @@
       }
     },
     {
+      "id": "button-compact-ghost",
+      "element": "buttons",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0632\u0631 \u0634\u0641\u0627\u0641 \u0635\u063a\u064a\u0631",
+        "en": "Compact ghost"
+      },
+      "tags": [
+        "data-dense",
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension"
+      ],
+      "metrics": {
+        "roundness": 0.2,
+        "density": 0.9,
+        "intensity": 0.1
+      },
+      "tokens": {
+        "button": {
+          "paddingBlock": {
+            "$type": "dimension",
+            "$value": {
+              "value": 4,
+              "unit": "px"
+            }
+          },
+          "paddingInline": {
+            "$type": "dimension",
+            "$value": {
+              "value": 12,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cbutton class=\"hw-btn\" type=\"button\">{label}\u003c/button>",
+        "css": ".hw-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding-block:var(--space-1);padding-inline:var(--space-3);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:var(--font-size-sm);line-height:1.2;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease;background:transparent;color:var(--color-on-surface);border:none}.hw-btn:hover{background:var(--color-surface)}.hw-btn:active{transform:translateY(1px)}.hw-btn:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": ".hw-btn{transition:none}.hw-btn:active{transform:none}"
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Logical padding only; an icon before the label follows the text direction."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
       "id": "button-secondary-outline",
       "element": "buttons",
       "kind": "composite",
@@ -15829,6 +23773,564 @@
       "status": {
         "state": "reviewed",
         "reviewedAt": "2026-11-18"
+      }
+    },
+    {
+      "id": "button-secondary-compact",
+      "element": "buttons",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0632\u0631 \u062b\u0627\u0646\u0648\u064a \u0635\u063a\u064a\u0631",
+        "en": "Compact secondary button"
+      },
+      "tags": [
+        "data-dense",
+        "playful"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension"
+      ],
+      "metrics": {
+        "roundness": 0.2,
+        "density": 0.9,
+        "intensity": 0.6
+      },
+      "tokens": {
+        "button": {
+          "paddingBlock": {
+            "$type": "dimension",
+            "$value": {
+              "value": 4,
+              "unit": "px"
+            }
+          },
+          "paddingInline": {
+            "$type": "dimension",
+            "$value": {
+              "value": 12,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cbutton class=\"hw-btn\" type=\"button\">{label}\u003c/button>",
+        "css": ".hw-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding-block:var(--space-1);padding-inline:var(--space-3);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:var(--font-size-sm);line-height:1.2;cursor:pointer;transition:box-shadow .15s ease;background:var(--color-secondary);color:var(--color-on-secondary);border:1px solid var(--color-secondary)}.hw-btn:hover{box-shadow:var(--shadow-md)}.hw-btn:active{transform:translateY(1px)}.hw-btn:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": ".hw-btn{transition:none}.hw-btn:active{transform:none}"
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Logical padding only; an icon before the label follows the text direction."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-18"
+      }
+    },
+    {
+      "id": "button-key-press",
+      "element": "buttons",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0632\u0631 \u0645\u0641\u062a\u0627\u062d \u0628\u0627\u0631\u0632",
+        "en": "Key-press button"
+      },
+      "tags": [
+        "playful",
+        "retro"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.4,
+        "density": 0.5,
+        "intensity": 0.8
+      },
+      "tokens": {
+        "button": {
+          "paddingBlock": {
+            "$type": "dimension",
+            "$value": {
+              "value": 8,
+              "unit": "px"
+            }
+          },
+          "paddingInline": {
+            "$type": "dimension",
+            "$value": {
+              "value": 16,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cbutton class=\"hw-btn\" type=\"button\">{label}\u003c/button>",
+        "css": ".hw-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding-block:var(--space-2);padding-inline:var(--space-4);border-radius:var(--radius-md);font-family:var(--font-body);font-size:var(--font-size-base);line-height:1.2;cursor:pointer;transition:box-shadow .15s ease;background:var(--color-primary);color:var(--color-on-primary);border:none;box-shadow:0 3px 0 var(--color-on-surface)}.hw-btn:hover{box-shadow:0 4px 0 var(--color-on-surface)}.hw-btn:active{transform:translateY(3px);box-shadow:none}.hw-btn:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": ".hw-btn{transition:none}.hw-btn:active{transform:none}"
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "button-large-primary-outline",
+      "element": "buttons",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0632\u0631 \u0643\u0628\u064a\u0631 \u0628\u0625\u0637\u0627\u0631 \u0623\u0633\u0627\u0633\u064a",
+        "en": "Large primary outline"
+      },
+      "tags": [
+        "corporate",
+        "editorial"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.4,
+        "density": 0.3,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "button": {
+          "paddingBlock": {
+            "$type": "dimension",
+            "$value": {
+              "value": 12,
+              "unit": "px"
+            }
+          },
+          "paddingInline": {
+            "$type": "dimension",
+            "$value": {
+              "value": 32,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cbutton class=\"hw-btn\" type=\"button\">{label}\u003c/button>",
+        "css": ".hw-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding-block:var(--space-3);padding-inline:var(--space-6);border-radius:var(--radius-md);font-family:var(--font-body);font-size:var(--font-size-lg);line-height:1.2;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease;background:transparent;color:var(--color-accent-text);border:1px solid var(--color-primary)}.hw-btn:hover{background:var(--color-surface)}.hw-btn:active{transform:translateY(1px)}.hw-btn:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": ".hw-btn{transition:none}.hw-btn:active{transform:none}"
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "button-compact-square-surface",
+      "element": "buttons",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0632\u0631 \u0635\u063a\u064a\u0631 \u0639\u0644\u0649 \u0627\u0644\u0633\u0637\u062d \u0628\u0632\u0648\u0627\u064a\u0627 \u0642\u0627\u0626\u0645\u0629",
+        "en": "Compact square on surface"
+      },
+      "tags": [
+        "technical",
+        "data-dense"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0.9,
+        "intensity": 0.3
+      },
+      "tokens": {
+        "button": {
+          "paddingBlock": {
+            "$type": "dimension",
+            "$value": {
+              "value": 4,
+              "unit": "px"
+            }
+          },
+          "paddingInline": {
+            "$type": "dimension",
+            "$value": {
+              "value": 12,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cbutton class=\"hw-btn\" type=\"button\">{label}\u003c/button>",
+        "css": ".hw-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding-block:var(--space-1);padding-inline:var(--space-3);border-radius:0;font-family:var(--font-body);font-size:var(--font-size-sm);line-height:1.2;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease;background:var(--color-surface);color:var(--color-on-surface);border:1px solid var(--color-border)}.hw-btn:hover{border-color:var(--color-control-border)}.hw-btn:active{transform:translateY(1px)}.hw-btn:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": ".hw-btn{transition:none}.hw-btn:active{transform:none}"
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "button-brutalist-secondary",
+      "element": "buttons",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0632\u0631 \u062b\u0627\u0646\u0648\u064a \u0628\u0638\u0644 \u062d\u0627\u062f",
+        "en": "Hard-shadow, secondary"
+      },
+      "tags": [
+        "brutalist",
+        "playful"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0.5,
+        "intensity": 0.9
+      },
+      "tokens": {
+        "button": {
+          "paddingBlock": {
+            "$type": "dimension",
+            "$value": {
+              "value": 8,
+              "unit": "px"
+            }
+          },
+          "paddingInline": {
+            "$type": "dimension",
+            "$value": {
+              "value": 16,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cbutton class=\"hw-btn\" type=\"button\">{label}\u003c/button>",
+        "css": ".hw-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding-block:var(--space-2);padding-inline:var(--space-4);border-radius:0;font-family:var(--font-body);font-size:var(--font-size-base);line-height:1.2;cursor:pointer;transition:box-shadow .15s ease;background:var(--color-secondary);color:var(--color-on-secondary);border:2px solid var(--color-on-surface);box-shadow:4px 4px 0 var(--color-on-surface)}.hw-btn:hover{box-shadow:2px 2px 0 var(--color-on-surface)}.hw-btn:active{transform:translate(4px,4px);box-shadow:none}.hw-btn:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": ".hw-btn{transition:none}.hw-btn:active{transform:none}"
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "button-large-square-outline",
+      "element": "buttons",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0632\u0631 \u0643\u0628\u064a\u0631 \u0628\u0625\u0637\u0627\u0631 \u062f\u0627\u0643\u0646 \u0648\u0632\u0648\u0627\u064a\u0627 \u0642\u0627\u0626\u0645\u0629",
+        "en": "Large square dark outline"
+      },
+      "tags": [
+        "brutalist",
+        "editorial"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0.3,
+        "intensity": 0.6
+      },
+      "tokens": {
+        "button": {
+          "paddingBlock": {
+            "$type": "dimension",
+            "$value": {
+              "value": 12,
+              "unit": "px"
+            }
+          },
+          "paddingInline": {
+            "$type": "dimension",
+            "$value": {
+              "value": 32,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cbutton class=\"hw-btn\" type=\"button\">{label}\u003c/button>",
+        "css": ".hw-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding-block:var(--space-3);padding-inline:var(--space-6);border-radius:0;font-family:var(--font-body);font-size:var(--font-size-lg);line-height:1.2;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease;background:transparent;color:var(--color-on-surface);border:2px solid var(--color-on-surface)}.hw-btn:hover{background:var(--color-surface)}.hw-btn:active{transform:translateY(1px)}.hw-btn:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": ".hw-btn{transition:none}.hw-btn:active{transform:none}"
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "button-compact-quiet-pill",
+      "element": "buttons",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0632\u0631 \u0643\u0628\u0633\u0648\u0644\u064a \u0635\u063a\u064a\u0631 \u0647\u0627\u062f\u0626",
+        "en": "Compact quiet pill"
+      },
+      "tags": [
+        "minimal",
+        "soft"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 1,
+        "density": 0.9,
+        "intensity": 0.2
+      },
+      "tokens": {
+        "button": {
+          "paddingBlock": {
+            "$type": "dimension",
+            "$value": {
+              "value": 4,
+              "unit": "px"
+            }
+          },
+          "paddingInline": {
+            "$type": "dimension",
+            "$value": {
+              "value": 12,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cbutton class=\"hw-btn\" type=\"button\">{label}\u003c/button>",
+        "css": ".hw-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding-block:var(--space-1);padding-inline:var(--space-3);border-radius:var(--radius-full);font-family:var(--font-body);font-size:var(--font-size-sm);line-height:1.2;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease;background:var(--color-background);color:var(--color-on-surface);border:1px solid var(--color-border)}.hw-btn:hover{background:var(--color-surface)}.hw-btn:active{transform:translateY(1px)}.hw-btn:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": ".hw-btn{transition:none}.hw-btn:active{transform:none}"
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "button-compact-muted-outline",
+      "element": "buttons",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0632\u0631 \u0635\u063a\u064a\u0631 \u062e\u0627\u0641\u062a \u0628\u0625\u0637\u0627\u0631",
+        "en": "Compact muted outline"
+      },
+      "tags": [
+        "minimal",
+        "data-dense"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.2,
+        "density": 0.9,
+        "intensity": 0.1
+      },
+      "tokens": {
+        "button": {
+          "paddingBlock": {
+            "$type": "dimension",
+            "$value": {
+              "value": 4,
+              "unit": "px"
+            }
+          },
+          "paddingInline": {
+            "$type": "dimension",
+            "$value": {
+              "value": 12,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cbutton class=\"hw-btn\" type=\"button\">{label}\u003c/button>",
+        "css": ".hw-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding-block:var(--space-1);padding-inline:var(--space-3);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:var(--font-size-sm);line-height:1.2;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease;background:transparent;color:var(--color-muted-text);border:1px solid var(--color-border)}.hw-btn:hover{background:var(--color-surface)}.hw-btn:active{transform:translateY(1px)}.hw-btn:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": ".hw-btn{transition:none}.hw-btn:active{transform:none}"
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "button-large-square-primary",
+      "element": "buttons",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0632\u0631 \u0623\u0633\u0627\u0633\u064a \u0643\u0628\u064a\u0631 \u0628\u0632\u0648\u0627\u064a\u0627 \u0642\u0627\u0626\u0645\u0629",
+        "en": "Large square primary"
+      },
+      "tags": [
+        "corporate",
+        "editorial"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0.3,
+        "intensity": 0.7
+      },
+      "tokens": {
+        "button": {
+          "paddingBlock": {
+            "$type": "dimension",
+            "$value": {
+              "value": 12,
+              "unit": "px"
+            }
+          },
+          "paddingInline": {
+            "$type": "dimension",
+            "$value": {
+              "value": 32,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003cbutton class=\"hw-btn\" type=\"button\">{label}\u003c/button>",
+        "css": ".hw-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);padding-block:var(--space-3);padding-inline:var(--space-6);border-radius:0;font-family:var(--font-body);font-size:var(--font-size-lg);line-height:1.2;cursor:pointer;transition:box-shadow .15s ease;background:var(--color-primary);color:var(--color-on-primary);border:none;box-shadow:var(--shadow-sm)}.hw-btn:hover{box-shadow:var(--shadow-md)}.hw-btn:active{transform:translateY(1px)}.hw-btn:focus-visible{outline:2px solid var(--color-focus-ring);outline-offset:2px}.hw-btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": ".hw-btn{transition:none}.hw-btn:active{transform:none}"
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
       }
     }
   ],
@@ -16329,6 +24831,61 @@
       }
     },
     {
+      "id": "card-dashed",
+      "element": "cards",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0643\u0631\u062a \u0628\u0625\u0637\u0627\u0631 \u0645\u062a\u0642\u0637\u0639",
+        "en": "Dashed card"
+      },
+      "tags": [
+        "technical",
+        "playful"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension"
+      ],
+      "metrics": {
+        "roundness": 0.4,
+        "density": 0.6,
+        "intensity": 0.2
+      },
+      "tokens": {
+        "card": {
+          "padding": {
+            "$type": "dimension",
+            "$value": {
+              "value": 16,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003carticle class=\"hw-card\">\u003ch3 class=\"hw-card-title\">{title}\u003c/h3>\u003cp class=\"hw-card-body\">{body}\u003c/p>\u003c/article>",
+        "css": ".hw-card{background:transparent;border:1px dashed var(--color-control-border);border-radius:var(--radius-md);padding:var(--space-4)}.hw-card-title{margin:0 0 var(--space-2);font-family:var(--font-heading);font-size:var(--font-size-lg);color:var(--color-on-surface)}.hw-card-body{margin:0;font-family:var(--font-body);font-size:var(--font-size-base);line-height:var(--line-height);color:var(--color-muted-text)}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Logical margins only; text alignment follows the page direction."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
       "id": "card-compact",
       "element": "cards",
       "kind": "composite",
@@ -16769,6 +25326,61 @@
       }
     },
     {
+      "id": "card-thick-outline",
+      "element": "cards",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0643\u0631\u062a \u0628\u0625\u0637\u0627\u0631 \u0633\u0645\u064a\u0643",
+        "en": "Thick-outline card"
+      },
+      "tags": [
+        "brutalist",
+        "editorial"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension"
+      ],
+      "metrics": {
+        "roundness": 0.6,
+        "density": 0.5,
+        "intensity": 0.6
+      },
+      "tokens": {
+        "card": {
+          "padding": {
+            "$type": "dimension",
+            "$value": {
+              "value": 24,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003carticle class=\"hw-card\">\u003ch3 class=\"hw-card-title\">{title}\u003c/h3>\u003cp class=\"hw-card-body\">{body}\u003c/p>\u003c/article>",
+        "css": ".hw-card{background:transparent;border:2px solid var(--color-on-surface);border-radius:var(--radius-lg);padding:var(--space-5)}.hw-card-title{margin:0 0 var(--space-2);font-family:var(--font-heading);font-size:var(--font-size-lg);color:var(--color-on-surface)}.hw-card-body{margin:0;font-family:var(--font-body);font-size:var(--font-size-base);line-height:var(--line-height);color:var(--color-muted-text)}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true,
+        "notes": "Logical margins only; text alignment follows the page direction."
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-17"
+      }
+    },
+    {
       "id": "card-floating",
       "element": "cards",
       "kind": "composite",
@@ -17096,6 +25708,556 @@
       "status": {
         "state": "reviewed",
         "reviewedAt": "2026-11-18"
+      }
+    },
+    {
+      "id": "card-secondary-elevated",
+      "element": "cards",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0643\u0631\u062a \u062b\u0627\u0646\u0648\u064a \u0645\u0631\u062a\u0641\u0639",
+        "en": "Elevated secondary card"
+      },
+      "tags": [
+        "playful",
+        "vivid"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.6,
+        "density": 0.3,
+        "intensity": 0.8
+      },
+      "tokens": {
+        "card": {
+          "padding": {
+            "$type": "dimension",
+            "$value": {
+              "value": 24,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003carticle class=\"hw-card\">\u003ch3 class=\"hw-card-title\">{title}\u003c/h3>\u003cp class=\"hw-card-body\">{body}\u003c/p>\u003c/article>",
+        "css": ".hw-card{background:var(--color-secondary);color:var(--color-on-secondary);border:none;box-shadow:var(--shadow-lg);border-radius:var(--radius-lg);padding:var(--space-5)}.hw-card-title{margin:0 0 var(--space-2);font-family:var(--font-heading);font-size:var(--font-size-lg);color:var(--color-on-secondary)}.hw-card-body{margin:0;font-family:var(--font-body);font-size:var(--font-size-base);line-height:var(--line-height);color:var(--color-on-secondary)}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "card-top-accent-secondary-wide",
+      "element": "cards",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0643\u0631\u062a \u0628\u062d\u0627\u0641\u0629 \u0639\u0644\u0648\u064a\u0629 \u062b\u0627\u0646\u0648\u064a\u0629 \u0639\u0631\u064a\u0636\u0629",
+        "en": "Wide secondary top edge"
+      },
+      "tags": [
+        "playful",
+        "material"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.4,
+        "density": 0.5,
+        "intensity": 0.6
+      },
+      "tokens": {
+        "card": {
+          "padding": {
+            "$type": "dimension",
+            "$value": {
+              "value": 24,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003carticle class=\"hw-card\">\u003ch3 class=\"hw-card-title\">{title}\u003c/h3>\u003cp class=\"hw-card-body\">{body}\u003c/p>\u003c/article>",
+        "css": ".hw-card{background:var(--color-surface);border:none;border-block-start:6px solid var(--color-secondary);box-shadow:var(--shadow-md);border-radius:var(--radius-md);padding:var(--space-5)}.hw-card-title{margin:0 0 var(--space-2);font-family:var(--font-heading);font-size:var(--font-size-lg);color:var(--color-on-surface)}.hw-card-body{margin:0;font-family:var(--font-body);font-size:var(--font-size-base);line-height:var(--line-height);color:var(--color-muted-text)}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "card-bottom-accent-secondary",
+      "element": "cards",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0643\u0631\u062a \u0628\u062e\u0637 \u0633\u0641\u0644\u064a \u062b\u0627\u0646\u0648\u064a",
+        "en": "Secondary bottom rule"
+      },
+      "tags": [
+        "editorial",
+        "playful"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.2,
+        "density": 0.5,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "card": {
+          "padding": {
+            "$type": "dimension",
+            "$value": {
+              "value": 24,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003carticle class=\"hw-card\">\u003ch3 class=\"hw-card-title\">{title}\u003c/h3>\u003cp class=\"hw-card-body\">{body}\u003c/p>\u003c/article>",
+        "css": ".hw-card{background:var(--color-background);border:1px solid var(--color-border);border-block-end:4px solid var(--color-secondary);border-radius:var(--radius-sm);padding:var(--space-5)}.hw-card-title{margin:0 0 var(--space-2);font-family:var(--font-heading);font-size:var(--font-size-lg);color:var(--color-on-surface)}.hw-card-body{margin:0;font-family:var(--font-body);font-size:var(--font-size-base);line-height:var(--line-height);color:var(--color-muted-text)}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "card-airy-hairline",
+      "element": "cards",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0643\u0631\u062a \u0641\u0633\u064a\u062d \u0628\u0625\u0637\u0627\u0631 \u0631\u0641\u064a\u0639",
+        "en": "Airy hairline card"
+      },
+      "tags": [
+        "luxury",
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.2,
+        "density": 0.2,
+        "intensity": 0.2
+      },
+      "tokens": {
+        "card": {
+          "padding": {
+            "$type": "dimension",
+            "$value": {
+              "value": 32,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003carticle class=\"hw-card\">\u003ch3 class=\"hw-card-title\">{title}\u003c/h3>\u003cp class=\"hw-card-body\">{body}\u003c/p>\u003c/article>",
+        "css": ".hw-card{background:transparent;border:1px solid var(--color-border);border-radius:var(--radius-sm);padding:var(--space-6)}.hw-card-title{margin:0 0 var(--space-3);font-family:var(--font-heading);font-size:var(--font-size-lg);color:var(--color-on-surface)}.hw-card-body{margin:0;font-family:var(--font-body);font-size:var(--font-size-base);line-height:var(--line-height);color:var(--color-muted-text)}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "card-side-accent-primary",
+      "element": "cards",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0643\u0631\u062a \u0628\u062d\u0627\u0641\u0629 \u062c\u0627\u0646\u0628\u064a\u0629 \u0623\u0633\u0627\u0633\u064a\u0629",
+        "en": "Primary side-edge card"
+      },
+      "tags": [
+        "corporate",
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.4,
+        "density": 0.6,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "card": {
+          "padding": {
+            "$type": "dimension",
+            "$value": {
+              "value": 16,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003carticle class=\"hw-card\">\u003ch3 class=\"hw-card-title\">{title}\u003c/h3>\u003cp class=\"hw-card-body\">{body}\u003c/p>\u003c/article>",
+        "css": ".hw-card{background:var(--color-background);border:none;border-inline-start:4px solid var(--color-primary);border-radius:var(--radius-md);padding:var(--space-4)}.hw-card-title{margin:0 0 var(--space-2);font-family:var(--font-heading);font-size:var(--font-size-lg);color:var(--color-on-surface)}.hw-card-body{margin:0;font-family:var(--font-body);font-size:var(--font-size-base);line-height:var(--line-height);color:var(--color-muted-text)}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "card-background-soft",
+      "element": "cards",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0643\u0631\u062a \u062e\u0641\u064a\u0641 \u0627\u0644\u0638\u0644 \u0639\u0644\u0649 \u0627\u0644\u062e\u0644\u0641\u064a\u0629",
+        "en": "Soft card on background"
+      },
+      "tags": [
+        "soft",
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.4,
+        "density": 0.5,
+        "intensity": 0.3
+      },
+      "tokens": {
+        "card": {
+          "padding": {
+            "$type": "dimension",
+            "$value": {
+              "value": 24,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003carticle class=\"hw-card\">\u003ch3 class=\"hw-card-title\">{title}\u003c/h3>\u003cp class=\"hw-card-body\">{body}\u003c/p>\u003c/article>",
+        "css": ".hw-card{background:var(--color-background);border:none;box-shadow:var(--shadow-sm);border-radius:var(--radius-md);padding:var(--space-5)}.hw-card-title{margin:0 0 var(--space-2);font-family:var(--font-heading);font-size:var(--font-size-lg);color:var(--color-on-surface)}.hw-card-body{margin:0;font-family:var(--font-body);font-size:var(--font-size-base);line-height:var(--line-height);color:var(--color-muted-text)}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "card-wide-top-primary",
+      "element": "cards",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0643\u0631\u062a \u0628\u062d\u0627\u0641\u0629 \u0639\u0644\u0648\u064a\u0629 \u0623\u0633\u0627\u0633\u064a\u0629 \u0639\u0631\u064a\u0636\u0629",
+        "en": "Wide primary top edge"
+      },
+      "tags": [
+        "corporate",
+        "vivid"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.2,
+        "density": 0.5,
+        "intensity": 0.7
+      },
+      "tokens": {
+        "card": {
+          "padding": {
+            "$type": "dimension",
+            "$value": {
+              "value": 24,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003carticle class=\"hw-card\">\u003ch3 class=\"hw-card-title\">{title}\u003c/h3>\u003cp class=\"hw-card-body\">{body}\u003c/p>\u003c/article>",
+        "css": ".hw-card{background:var(--color-surface);border:1px solid var(--color-border);border-block-start:6px solid var(--color-primary);box-shadow:var(--shadow-sm);border-radius:var(--radius-sm);padding:var(--space-5)}.hw-card-title{margin:0 0 var(--space-2);font-family:var(--font-heading);font-size:var(--font-size-lg);color:var(--color-on-surface)}.hw-card-body{margin:0;font-family:var(--font-body);font-size:var(--font-size-base);line-height:var(--line-height);color:var(--color-muted-text)}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "card-dashed-secondary",
+      "element": "cards",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0643\u0631\u062a \u0628\u0625\u0637\u0627\u0631 \u062b\u0627\u0646\u0648\u064a \u0645\u062a\u0642\u0637\u0639",
+        "en": "Dashed secondary card"
+      },
+      "tags": [
+        "playful",
+        "technical"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.4,
+        "density": 0.5,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "card": {
+          "padding": {
+            "$type": "dimension",
+            "$value": {
+              "value": 24,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003carticle class=\"hw-card\">\u003ch3 class=\"hw-card-title\">{title}\u003c/h3>\u003cp class=\"hw-card-body\">{body}\u003c/p>\u003c/article>",
+        "css": ".hw-card{background:transparent;border:2px dashed var(--color-secondary);border-radius:var(--radius-md);padding:var(--space-5)}.hw-card-title{margin:0 0 var(--space-2);font-family:var(--font-heading);font-size:var(--font-size-lg);color:var(--color-on-surface)}.hw-card-body{margin:0;font-family:var(--font-body);font-size:var(--font-size-base);line-height:var(--line-height);color:var(--color-muted-text)}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "card-clear-panel",
+      "element": "cards",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0643\u0631\u062a \u0644\u0648\u062d\u0629 \u0628\u0625\u0637\u0627\u0631 \u0648\u0627\u0636\u062d",
+        "en": "Clear-outline panel"
+      },
+      "tags": [
+        "technical",
+        "corporate"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.6,
+        "density": 0.5,
+        "intensity": 0.3
+      },
+      "tokens": {
+        "card": {
+          "padding": {
+            "$type": "dimension",
+            "$value": {
+              "value": 24,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003carticle class=\"hw-card\">\u003ch3 class=\"hw-card-title\">{title}\u003c/h3>\u003cp class=\"hw-card-body\">{body}\u003c/p>\u003c/article>",
+        "css": ".hw-card{background:var(--color-background);border:1px solid var(--color-control-border);border-radius:var(--radius-lg);padding:var(--space-5)}.hw-card-title{margin:0 0 var(--space-2);font-family:var(--font-heading);font-size:var(--font-size-lg);color:var(--color-on-surface)}.hw-card-body{margin:0;font-family:var(--font-body);font-size:var(--font-size-base);line-height:var(--line-height);color:var(--color-muted-text)}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "card-compact-elevated",
+      "element": "cards",
+      "kind": "composite",
+      "name": {
+        "ar": "\u0643\u0631\u062a \u0645\u0631\u062a\u0641\u0639 \u0635\u063a\u064a\u0631",
+        "en": "Compact elevated card"
+      },
+      "tags": [
+        "material",
+        "data-dense"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.2,
+        "density": 0.8,
+        "intensity": 0.5
+      },
+      "tokens": {
+        "card": {
+          "padding": {
+            "$type": "dimension",
+            "$value": {
+              "value": 12,
+              "unit": "px"
+            }
+          }
+        }
+      },
+      "recipe": {
+        "html": "\u003carticle class=\"hw-card\">\u003ch3 class=\"hw-card-title\">{title}\u003c/h3>\u003cp class=\"hw-card-body\">{body}\u003c/p>\u003c/article>",
+        "css": ".hw-card{background:var(--color-surface);border:none;box-shadow:var(--shadow-md);border-radius:var(--radius-sm);padding:var(--space-3)}.hw-card-title{margin:0 0 var(--space-1);font-family:var(--font-heading);font-size:var(--font-size-lg);color:var(--color-on-surface)}.hw-card-body{margin:0;font-family:var(--font-body);font-size:var(--font-size-base);line-height:var(--line-height);color:var(--color-muted-text)}"
+      },
+      "a11y": {
+        "contrast": "AA",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
       }
     }
   ],
@@ -17794,6 +26956,702 @@
       "status": {
         "state": "reviewed",
         "reviewedAt": "2026-11-17"
+      }
+    },
+    {
+      "id": "spacing-grid-5",
+      "element": "spacing",
+      "kind": "numeric",
+      "name": {
+        "ar": "\u0634\u0628\u0643\u0629 5",
+        "en": "Five-pixel grid"
+      },
+      "tags": [
+        "corporate",
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0.5,
+        "intensity": 0.4
+      },
+      "tokens": {
+        "spacing": {
+          "unit": {
+            "$type": "dimension",
+            "$value": {
+              "value": 5,
+              "unit": "px"
+            }
+          },
+          "scale": {
+            "0": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0,
+                "unit": "px"
+              }
+            },
+            "1": {
+              "$type": "dimension",
+              "$value": {
+                "value": 5,
+                "unit": "px"
+              }
+            },
+            "2": {
+              "$type": "dimension",
+              "$value": {
+                "value": 10,
+                "unit": "px"
+              }
+            },
+            "3": {
+              "$type": "dimension",
+              "$value": {
+                "value": 15,
+                "unit": "px"
+              }
+            },
+            "4": {
+              "$type": "dimension",
+              "$value": {
+                "value": 20,
+                "unit": "px"
+              }
+            },
+            "5": {
+              "$type": "dimension",
+              "$value": {
+                "value": 30,
+                "unit": "px"
+              }
+            },
+            "6": {
+              "$type": "dimension",
+              "$value": {
+                "value": 40,
+                "unit": "px"
+              }
+            },
+            "7": {
+              "$type": "dimension",
+              "$value": {
+                "value": 60,
+                "unit": "px"
+              }
+            },
+            "8": {
+              "$type": "dimension",
+              "$value": {
+                "value": 80,
+                "unit": "px"
+              }
+            }
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "spacing-grid-3",
+      "element": "spacing",
+      "kind": "numeric",
+      "name": {
+        "ar": "\u0634\u0628\u0643\u0629 3",
+        "en": "Three-pixel grid"
+      },
+      "tags": [
+        "data-dense",
+        "technical"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0.8,
+        "intensity": 0.4
+      },
+      "tokens": {
+        "spacing": {
+          "unit": {
+            "$type": "dimension",
+            "$value": {
+              "value": 3,
+              "unit": "px"
+            }
+          },
+          "scale": {
+            "0": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0,
+                "unit": "px"
+              }
+            },
+            "1": {
+              "$type": "dimension",
+              "$value": {
+                "value": 3,
+                "unit": "px"
+              }
+            },
+            "2": {
+              "$type": "dimension",
+              "$value": {
+                "value": 6,
+                "unit": "px"
+              }
+            },
+            "3": {
+              "$type": "dimension",
+              "$value": {
+                "value": 9,
+                "unit": "px"
+              }
+            },
+            "4": {
+              "$type": "dimension",
+              "$value": {
+                "value": 12,
+                "unit": "px"
+              }
+            },
+            "5": {
+              "$type": "dimension",
+              "$value": {
+                "value": 18,
+                "unit": "px"
+              }
+            },
+            "6": {
+              "$type": "dimension",
+              "$value": {
+                "value": 24,
+                "unit": "px"
+              }
+            },
+            "7": {
+              "$type": "dimension",
+              "$value": {
+                "value": 36,
+                "unit": "px"
+              }
+            },
+            "8": {
+              "$type": "dimension",
+              "$value": {
+                "value": 48,
+                "unit": "px"
+              }
+            }
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "spacing-fine",
+      "element": "spacing",
+      "kind": "numeric",
+      "name": {
+        "ar": "\u062f\u0642\u064a\u0642",
+        "en": "Fine"
+      },
+      "tags": [
+        "data-dense",
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0.9,
+        "intensity": 0.4
+      },
+      "tokens": {
+        "spacing": {
+          "unit": {
+            "$type": "dimension",
+            "$value": {
+              "value": 4,
+              "unit": "px"
+            }
+          },
+          "scale": {
+            "0": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0,
+                "unit": "px"
+              }
+            },
+            "1": {
+              "$type": "dimension",
+              "$value": {
+                "value": 1,
+                "unit": "px"
+              }
+            },
+            "2": {
+              "$type": "dimension",
+              "$value": {
+                "value": 2,
+                "unit": "px"
+              }
+            },
+            "3": {
+              "$type": "dimension",
+              "$value": {
+                "value": 4,
+                "unit": "px"
+              }
+            },
+            "4": {
+              "$type": "dimension",
+              "$value": {
+                "value": 8,
+                "unit": "px"
+              }
+            },
+            "5": {
+              "$type": "dimension",
+              "$value": {
+                "value": 12,
+                "unit": "px"
+              }
+            },
+            "6": {
+              "$type": "dimension",
+              "$value": {
+                "value": 16,
+                "unit": "px"
+              }
+            },
+            "7": {
+              "$type": "dimension",
+              "$value": {
+                "value": 24,
+                "unit": "px"
+              }
+            },
+            "8": {
+              "$type": "dimension",
+              "$value": {
+                "value": 40,
+                "unit": "px"
+              }
+            }
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "spacing-wide-stepped",
+      "element": "spacing",
+      "kind": "numeric",
+      "name": {
+        "ar": "\u0648\u0627\u0633\u0639 \u0645\u062a\u062f\u0631\u0651\u062c",
+        "en": "Wide stepped"
+      },
+      "tags": [
+        "editorial",
+        "luxury"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0.25,
+        "intensity": 0.4
+      },
+      "tokens": {
+        "spacing": {
+          "unit": {
+            "$type": "dimension",
+            "$value": {
+              "value": 6,
+              "unit": "px"
+            }
+          },
+          "scale": {
+            "0": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0,
+                "unit": "px"
+              }
+            },
+            "1": {
+              "$type": "dimension",
+              "$value": {
+                "value": 3,
+                "unit": "px"
+              }
+            },
+            "2": {
+              "$type": "dimension",
+              "$value": {
+                "value": 6,
+                "unit": "px"
+              }
+            },
+            "3": {
+              "$type": "dimension",
+              "$value": {
+                "value": 12,
+                "unit": "px"
+              }
+            },
+            "4": {
+              "$type": "dimension",
+              "$value": {
+                "value": 18,
+                "unit": "px"
+              }
+            },
+            "5": {
+              "$type": "dimension",
+              "$value": {
+                "value": 30,
+                "unit": "px"
+              }
+            },
+            "6": {
+              "$type": "dimension",
+              "$value": {
+                "value": 48,
+                "unit": "px"
+              }
+            },
+            "7": {
+              "$type": "dimension",
+              "$value": {
+                "value": 72,
+                "unit": "px"
+              }
+            },
+            "8": {
+              "$type": "dimension",
+              "$value": {
+                "value": 120,
+                "unit": "px"
+              }
+            }
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "spacing-very-tight",
+      "element": "spacing",
+      "kind": "numeric",
+      "name": {
+        "ar": "\u0636\u064a\u0651\u0642 \u062c\u062f\u064b\u0627",
+        "en": "Very tight"
+      },
+      "tags": [
+        "data-dense",
+        "technical"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0.95,
+        "intensity": 0.4
+      },
+      "tokens": {
+        "spacing": {
+          "unit": {
+            "$type": "dimension",
+            "$value": {
+              "value": 2,
+              "unit": "px"
+            }
+          },
+          "scale": {
+            "0": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0,
+                "unit": "px"
+              }
+            },
+            "1": {
+              "$type": "dimension",
+              "$value": {
+                "value": 1,
+                "unit": "px"
+              }
+            },
+            "2": {
+              "$type": "dimension",
+              "$value": {
+                "value": 2,
+                "unit": "px"
+              }
+            },
+            "3": {
+              "$type": "dimension",
+              "$value": {
+                "value": 4,
+                "unit": "px"
+              }
+            },
+            "4": {
+              "$type": "dimension",
+              "$value": {
+                "value": 6,
+                "unit": "px"
+              }
+            },
+            "5": {
+              "$type": "dimension",
+              "$value": {
+                "value": 8,
+                "unit": "px"
+              }
+            },
+            "6": {
+              "$type": "dimension",
+              "$value": {
+                "value": 12,
+                "unit": "px"
+              }
+            },
+            "7": {
+              "$type": "dimension",
+              "$value": {
+                "value": 16,
+                "unit": "px"
+              }
+            },
+            "8": {
+              "$type": "dimension",
+              "$value": {
+                "value": 20,
+                "unit": "px"
+              }
+            }
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
+      }
+    },
+    {
+      "id": "spacing-grid-8-fine",
+      "element": "spacing",
+      "kind": "numeric",
+      "name": {
+        "ar": "\u0634\u0628\u0643\u0629 8 \u0628\u0628\u062f\u0627\u064a\u0629 \u062f\u0642\u064a\u0642\u0629",
+        "en": "Eight grid, fine start"
+      },
+      "tags": [
+        "corporate",
+        "minimal"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0.55,
+        "intensity": 0.4
+      },
+      "tokens": {
+        "spacing": {
+          "unit": {
+            "$type": "dimension",
+            "$value": {
+              "value": 8,
+              "unit": "px"
+            }
+          },
+          "scale": {
+            "0": {
+              "$type": "dimension",
+              "$value": {
+                "value": 0,
+                "unit": "px"
+              }
+            },
+            "1": {
+              "$type": "dimension",
+              "$value": {
+                "value": 2,
+                "unit": "px"
+              }
+            },
+            "2": {
+              "$type": "dimension",
+              "$value": {
+                "value": 4,
+                "unit": "px"
+              }
+            },
+            "3": {
+              "$type": "dimension",
+              "$value": {
+                "value": 8,
+                "unit": "px"
+              }
+            },
+            "4": {
+              "$type": "dimension",
+              "$value": {
+                "value": 16,
+                "unit": "px"
+              }
+            },
+            "5": {
+              "$type": "dimension",
+              "$value": {
+                "value": 24,
+                "unit": "px"
+              }
+            },
+            "6": {
+              "$type": "dimension",
+              "$value": {
+                "value": 32,
+                "unit": "px"
+              }
+            },
+            "7": {
+              "$type": "dimension",
+              "$value": {
+                "value": 48,
+                "unit": "px"
+              }
+            },
+            "8": {
+              "$type": "dimension",
+              "$value": {
+                "value": 64,
+                "unit": "px"
+              }
+            }
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-11-29"
       }
     }
   ],
@@ -20629,6 +30487,119 @@
       }
     },
     {
+      "id": "account-split",
+      "element": "account",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0646\u0635\u0641\u0627\u0646: \u0647\u0648\u064a\u0629 \u0648\u0646\u0645\u0648\u0630\u062c",
+        "en": "Split: brand and form"
+      },
+      "tags": [
+        "corporate"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0,
+        "intensity": 0
+      },
+      "tokens": {
+        "account": {
+          "layout": {
+            "$value": "split"
+          },
+          "method": {
+            "$value": "password"
+          },
+          "signup": {
+            "$value": "full"
+          }
+        }
+      },
+      "extras": {
+        "providers": [
+          "google",
+          "apple"
+        ]
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "account-plain",
+      "element": "account",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0635\u0641\u062d\u0629 \u0628\u0633\u064a\u0637\u0629",
+        "en": "Plain page"
+      },
+      "tags": [
+        "editorial"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0,
+        "intensity": 0
+      },
+      "tokens": {
+        "account": {
+          "layout": {
+            "$value": "plain"
+          },
+          "method": {
+            "$value": "link"
+          },
+          "signup": {
+            "$value": "short"
+          }
+        }
+      },
+      "extras": {
+        "providers": []
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
       "id": "account-phone",
       "element": "account",
       "kind": "setting",
@@ -20665,6 +30636,65 @@
       },
       "extras": {
         "providers": [
+          "nafath"
+        ]
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-01"
+      }
+    },
+    {
+      "id": "account-steps",
+      "element": "account",
+      "kind": "setting",
+      "name": {
+        "ar": "\u062e\u0637\u0648\u0629 \u0628\u062e\u0637\u0648\u0629",
+        "en": "Step by step"
+      },
+      "tags": [
+        "playful"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0,
+        "density": 0,
+        "intensity": 0
+      },
+      "tokens": {
+        "account": {
+          "layout": {
+            "$value": "steps"
+          },
+          "method": {
+            "$value": "otp"
+          },
+          "signup": {
+            "$value": "full"
+          }
+        }
+      },
+      "extras": {
+        "providers": [
+          "google",
+          "apple",
           "nafath"
         ]
       },
@@ -25323,6 +35353,148 @@
           },
           "touch": {
             "$value": "48"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-02"
+      }
+    },
+    {
+      "id": "shell-unified",
+      "element": "mobile-shell",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0645\u0648\u062d\u0651\u062f \u0639\u0635\u0631\u064a",
+        "en": "Modern unified"
+      },
+      "tags": [
+        "minimal",
+        "soft"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.6,
+        "density": 0.4,
+        "intensity": 0.4
+      },
+      "tokens": {
+        "shell": {
+          "platform": {
+            "$value": "unified"
+          },
+          "nav": {
+            "$value": "tabbar"
+          },
+          "header": {
+            "$value": "centered"
+          },
+          "sheet": {
+            "$value": "card"
+          },
+          "list": {
+            "$value": "cards"
+          },
+          "swipe": {
+            "$value": "on"
+          },
+          "refresh": {
+            "$value": "on"
+          },
+          "haptics": {
+            "$value": "light"
+          },
+          "touch": {
+            "$value": "48"
+          }
+        }
+      },
+      "a11y": {
+        "contrast": "n/a",
+        "reducedMotion": null
+      },
+      "rtl": {
+        "supported": true
+      },
+      "source": {
+        "name": "Hawiya",
+        "url": "https://github.com/hawiya/hawiya",
+        "license": "MIT"
+      },
+      "status": {
+        "state": "reviewed",
+        "reviewedAt": "2026-12-02"
+      }
+    },
+    {
+      "id": "shell-simple",
+      "element": "mobile-shell",
+      "kind": "setting",
+      "name": {
+        "ar": "\u0628\u0633\u064a\u0637",
+        "en": "Simple"
+      },
+      "tags": [
+        "minimal",
+        "corporate"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "extension",
+        "mobile"
+      ],
+      "metrics": {
+        "roundness": 0.5,
+        "density": 0.4,
+        "intensity": 0.2
+      },
+      "tokens": {
+        "shell": {
+          "platform": {
+            "$value": "ios"
+          },
+          "nav": {
+            "$value": "tabbar"
+          },
+          "header": {
+            "$value": "inline"
+          },
+          "sheet": {
+            "$value": "full"
+          },
+          "list": {
+            "$value": "plain"
+          },
+          "swipe": {
+            "$value": "off"
+          },
+          "refresh": {
+            "$value": "off"
+          },
+          "haptics": {
+            "$value": "none"
+          },
+          "touch": {
+            "$value": "44"
           }
         }
       },

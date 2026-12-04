@@ -28,7 +28,7 @@ receives the text produces an interface that matches what they saw.
 ## Positioning
 
 Arabic comes first, not translated in: right-to-left, Arabic fonts, digits and calendar are choices of their
-own. Every option is a reviewed template from a library of 500, with contrast checked, so nothing the user can
+own. Every option is a reviewed template from a library of 631, with contrast checked, so nothing the user can
 pick produces a broken identity.
 
 ## Operating Context
@@ -36,7 +36,7 @@ pick produces a broken identity.
 - One page, opened from the public site or as a local file; no account, no server needed.
 - The preview shows the identity on examples per project type: website, landing page, web app, dashboard,
   mobile app, desktop app, browser extension.
-- 45 ready identities fill every choice in one press; each element can then be changed on its own.
+- 85 ready identities fill every choice in one press. Forty have a dedicated layout preview. Each element can then be changed on its own.
 - The description text is the main output; an older export of six files is still on the page.
 
 ## Capabilities and Constraints
@@ -54,7 +54,7 @@ pick produces a broken identity.
 
 ## Evidence on Hand
 
-- The library: 500 reviewed templates, 45 ready identities (library/, picker/data/).
+- The library: 631 reviewed templates and 85 ready identities (library/, picker/data/).
 - Seven preview scenes (picker/scenes/).
 - No testimonials, customer names, prices or usage numbers exist; none may be invented.
 

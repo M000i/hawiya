@@ -1,0 +1,62 @@
+{
+  "id": "interactive-orbits",
+  "name": {
+    "ar": "مدار تفاعلي",
+    "en": "Interactive orbits"
+  },
+  "description": {
+    "ar": "كحلي عميق ومدارات سماوية رفيعة قابلة للاستكشاف، مع تسميات هندسية متصلة بالأجرام وأدوات عرض صغيرة على الحواف.",
+    "en": "Deep navy and fine cyan orbital paths form an explorable canvas, with geometric labels anchored to objects and compact controls around the edges."
+  },
+  "tags": [
+    "technical",
+    "minimal"
+  ],
+  "sectors": [
+    "education",
+    "technology",
+    "culture"
+  ],
+  "types": [
+    "website",
+    "desktop-app",
+    "web-app"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-radix-blue-sky",
+    "modes": "modes-dark-only",
+    "fonts": "pair-kufam-space-grotesk",
+    "type-scale": "scale-perfect-fourth",
+    "radius": "radius-sharp",
+    "shadows": "shadow-glow-blue",
+    "icons": "icons-tabler-thin-square",
+    "buttons": "button-compact-ghost",
+    "cards": "card-dashed",
+    "spacing": "spacing-wide-stepped",
+    "direction": "direction-both",
+    "status": "status-cool",
+    "motion": "motion-medium",
+    "inputs": "input-minimal",
+    "alerts": "alert-line",
+    "locale": "locale-sa-modern",
+    "account": "account-card",
+    "chart-colors": "chart-calm",
+    "charts": "charts-minimal",
+    "kpi": "kpi-plain",
+    "header": "header-transparent",
+    "footer": "footer-dark",
+    "site-extras": "extras-simple",
+    "hero": "hero-overlay",
+    "sections": "sections-technical",
+    "commerce": "commerce-minimal",
+    "mobile-shell": "shell-ios",
+    "app-icon": "icon-glyph",
+    "app-flows": "flows-quick",
+    "web-shell": "webshell-simple",
+    "data-table": "table-borderless",
+    "desktop-shell": "deskshell-neutral",
+    "ext-shell": "extshell-simple",
+    "ext-pages": "extpages-light"
+  }
+}

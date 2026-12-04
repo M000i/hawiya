@@ -1,0 +1,63 @@
+{
+  "id": "reference-board",
+  "name": {
+    "ar": "لوحة مراجع",
+    "en": "Reference board"
+  },
+  "description": {
+    "ar": "خلفية عاجية وشبكة مرنة من بطاقات مربعة، تترك لكل صورة أو اقتباس مكانًا ثابتًا للمصدر والتعليق المختصر.",
+    "en": "An ivory modular grid of square tiles gives each image or quote a consistent place for its source and a short caption."
+  },
+  "tags": [
+    "editorial",
+    "minimal"
+  ],
+  "sectors": [
+    "creative",
+    "culture",
+    "professional"
+  ],
+  "types": [
+    "website",
+    "web-app",
+    "desktop-app",
+    "browser-extension"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-radix-bronze-grass",
+    "modes": "modes-light-first",
+    "fonts": "pair-markazi-text-lora",
+    "type-scale": "scale-classic-article",
+    "radius": "radius-square",
+    "shadows": "shadow-flat",
+    "icons": "icons-lucide-light",
+    "buttons": "button-compact-outline-square",
+    "cards": "card-outline-sharp",
+    "spacing": "spacing-grid-6",
+    "direction": "direction-both",
+    "status": "status-earthy",
+    "motion": "motion-none",
+    "inputs": "input-underline",
+    "alerts": "alert-line",
+    "locale": "locale-sa-modern",
+    "account": "account-card",
+    "chart-colors": "chart-desert",
+    "charts": "charts-minimal",
+    "kpi": "kpi-plain",
+    "header": "header-search",
+    "footer": "footer-line",
+    "site-extras": "extras-simple",
+    "hero": "hero-type",
+    "sections": "sections-elegant",
+    "commerce": "commerce-catalog",
+    "mobile-shell": "shell-ios",
+    "app-icon": "icon-outline",
+    "app-flows": "flows-quick",
+    "web-shell": "webshell-calm",
+    "data-table": "table-lined",
+    "desktop-shell": "deskshell-neutral",
+    "ext-shell": "extshell-sidepanel",
+    "ext-pages": "extpages-light"
+  }
+}

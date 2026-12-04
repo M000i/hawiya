@@ -1,0 +1,62 @@
+{
+  "id": "multitrack-editing",
+  "name": {
+    "ar": "المونتاج متعدد المسارات",
+    "en": "Multitrack editing"
+  },
+  "description": {
+    "ar": "مساحة عمل بلون الجرافيت تتوسطها معاينة الفيديو، وتحتها مسارات للصورة والصوت بألوان منفصلة ومقياس زمني ثابت العرض.",
+    "en": "A graphite workspace with a video monitor above color-coded video and audio lanes and a monospaced time ruler."
+  },
+  "tags": [
+    "technical",
+    "data-dense",
+    "vivid"
+  ],
+  "sectors": [
+    "creative",
+    "media",
+    "technology"
+  ],
+  "types": [
+    "desktop-app",
+    "web-app"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-daisyui-dark",
+    "modes": "modes-dark-first",
+    "fonts": "pair-readex-pro-ibm-plex-sans",
+    "type-scale": "scale-dense-ui",
+    "radius": "radius-sharp",
+    "shadows": "shadow-flat",
+    "icons": "icons-lucide-thin-square",
+    "buttons": "button-compact-square-surface",
+    "cards": "card-outline-sharp",
+    "spacing": "spacing-very-tight",
+    "direction": "direction-both",
+    "status": "status-cool",
+    "motion": "motion-subtle",
+    "inputs": "input-minimal",
+    "alerts": "alert-edge",
+    "locale": "locale-sa-modern",
+    "account": "account-card",
+    "chart-colors": "chart-vivid",
+    "charts": "charts-technical",
+    "kpi": "kpi-row",
+    "header": "header-minimal",
+    "footer": "footer-dark",
+    "site-extras": "extras-simple",
+    "hero": "hero-video",
+    "sections": "sections-technical",
+    "commerce": "commerce-minimal",
+    "mobile-shell": "shell-ios",
+    "app-icon": "icon-glyph",
+    "app-flows": "flows-quick",
+    "web-shell": "webshell-pro",
+    "data-table": "table-compact",
+    "desktop-shell": "deskshell-compact",
+    "ext-shell": "extshell-simple",
+    "ext-pages": "extpages-light"
+  }
+}

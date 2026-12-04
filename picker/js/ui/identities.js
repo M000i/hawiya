@@ -78,7 +78,10 @@
       website: { key: 'fit.type.website' },
       'web-app': { key: 'fit.type.webApp' },
       dashboard: { key: 'fit.type.dashboard' },
-      'html-page': { key: 'fit.type.htmlPage' }
+      'html-page': { key: 'fit.type.htmlPage' },
+      'mobile-app': { key: 'projectType.mobileApp' },
+      'desktop-app': { key: 'projectType.desktopApp' },
+      'browser-extension': { key: 'projectType.browserExtension' }
     }
   };
   var SHOW_WHY = 5; // cards that say why they fit
@@ -102,8 +105,10 @@
     all.forEach(function (i) {
       byId[i.id] = i;
     });
+    var project = H.state.choices().project;
+    var session = project && project.type ? Object.assign({}, H.session, { type: project.type }) : H.session;
     var order = H.fit
-      ? H.fit.rank(all, H.session || null, primaryOf)
+      ? H.fit.rank(all, session || null, primaryOf)
       : all.map(function (i) {
           return { id: i.id, score: 0, reasons: [] };
         });
@@ -153,15 +158,19 @@
       if (i.id === id) identity = i;
     });
     if (!identity) return false;
-    return H.state.change(function (c) {
+    var changed = H.state.change(function (c) {
       H.resolve.ELEMENTS.forEach(function (e) {
         c.selections[e] = { template: identity.templates[e] };
       });
       // The identity's motion comes with its look (its motion template); a level kept from an older draft goes.
       delete c.motion;
+      if (identity.layout) c.layout = { id: identity.id, name: identity.name, description: identity.description };
+      else delete c.layout;
       // A name the user typed is theirs; a ready identity's name follows the identity picked.
       if (isReadyName(c.name)) c.name = identity.name.ar;
     }, 'all'); // a ready identity is a choice for every element (nothing left to fill)
+    if (changed && identity.layout && H.preview.scene() !== 'identity-layout') H.preview.setScene('identity-layout');
+    return changed;
   }
 
   function card(identity, fit, best) {
@@ -275,7 +284,15 @@
     els.ranked = document.getElementById('identity-ranked');
     lists.push(H.choice.group(document.getElementById('identity-list'), { manual: true }));
     render();
-    document.addEventListener('hawiya:state', mark);
+    var lastType = (H.state.choices().project || {}).type;
+    document.addEventListener('hawiya:state', function (e) {
+      var type = (e.detail.choices.project || {}).type;
+      if (type === lastType) mark();
+      else {
+        lastType = type;
+        render();
+      }
+    });
     document.addEventListener('hawiya:lang', render);
     document.addEventListener('hawiya:session', render); // a session from the server can arrive after the start
   }

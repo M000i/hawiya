@@ -1,0 +1,62 @@
+{
+  "id": "station-route",
+  "name": {
+    "ar": "محطة ومسار",
+    "en": "Station and route"
+  },
+  "description": {
+    "ar": "أبيض ضبابي وخط هندسي ثنائي اللغة، مع مسارات ملوّنة ومرقّمة ومحطات واضحة وعُقد تبديل بارزة.",
+    "en": "Mist white and clear bilingual labels frame color-coded and numbered routes, station dots and prominent interchange nodes."
+  },
+  "tags": [
+    "minimal",
+    "technical",
+    "material"
+  ],
+  "sectors": [
+    "government",
+    "technology",
+    "hospitality"
+  ],
+  "types": [
+    "mobile-app",
+    "web-app"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-daisyui-winter",
+    "modes": "modes-light-first",
+    "fonts": "pair-kufam-space-grotesk",
+    "type-scale": "scale-mobile",
+    "radius": "radius-gentle",
+    "shadows": "shadow-close",
+    "icons": "icons-tabler-rounded",
+    "buttons": "button-secondary-compact",
+    "cards": "card-top-accent",
+    "spacing": "spacing-grid-8-fine",
+    "direction": "direction-both",
+    "status": "status-cool",
+    "motion": "motion-subtle",
+    "inputs": "input-pill",
+    "alerts": "alert-banner",
+    "locale": "locale-sa-modern",
+    "account": "account-card",
+    "chart-colors": "chart-okabe-ito",
+    "charts": "charts-clean",
+    "kpi": "kpi-icon",
+    "header": "header-search",
+    "footer": "footer-line",
+    "site-extras": "extras-simple",
+    "hero": "hero-form",
+    "sections": "sections-technical",
+    "commerce": "commerce-minimal",
+    "mobile-shell": "shell-unified",
+    "app-icon": "icon-glyph",
+    "app-flows": "flows-quick",
+    "web-shell": "webshell-simple",
+    "data-table": "table-lined",
+    "desktop-shell": "deskshell-neutral",
+    "ext-shell": "extshell-simple",
+    "ext-pages": "extpages-light"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "id": "personal-recap",
+  "name": {
+    "ar": "حصاد شخصي",
+    "en": "Personal recap"
+  },
+  "description": {
+    "ar": "أرقام كبيرة تملأ الشاشة، وألوان زاهية تتبدّل بين الفصول، مع بطاقات مشاركة لملخّصات النشاط والإنجاز.",
+    "en": "Oversized full-screen figures, vivid color changes by chapter, and shareable cards for activity and milestone recaps."
+  },
+  "tags": [
+    "vivid",
+    "playful",
+    "data-dense"
+  ],
+  "sectors": [
+    "media",
+    "creative",
+    "technology"
+  ],
+  "types": [
+    "mobile-app",
+    "web-app",
+    "landing",
+    "dashboard"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-open-color-grape-orange",
+    "modes": "modes-dark-first",
+    "fonts": "pair-alexandria-plus-jakarta-sans",
+    "type-scale": "scale-large-display",
+    "radius": "radius-large-uniform",
+    "shadows": "shadow-tinted-violet",
+    "icons": "icons-heroicons-solid-rounded",
+    "buttons": "button-large-square-primary",
+    "cards": "card-primary",
+    "spacing": "spacing-airy",
+    "direction": "direction-both",
+    "status": "status-vivid",
+    "motion": "motion-strong",
+    "inputs": "input-roomy",
+    "alerts": "alert-pill",
+    "locale": "locale-sa-modern",
+    "account": "account-steps",
+    "chart-colors": "chart-vivid",
+    "charts": "charts-bold",
+    "kpi": "kpi-big",
+    "header": "header-transparent",
+    "footer": "footer-dark",
+    "site-extras": "extras-campaign",
+    "hero": "hero-type",
+    "sections": "sections-bold",
+    "commerce": "commerce-minimal",
+    "mobile-shell": "shell-unified",
+    "app-icon": "icon-gradient",
+    "app-flows": "flows-premium",
+    "web-shell": "webshell-team",
+    "data-table": "table-cards",
+    "desktop-shell": "deskshell-neutral",
+    "ext-shell": "extshell-simple",
+    "ext-pages": "extpages-light"
+  }
+}

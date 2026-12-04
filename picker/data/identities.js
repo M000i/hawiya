@@ -13,6 +13,67 @@
   d.identities = list;
 })(typeof self !== 'undefined' ? self : this, [
   {
+    "id": "adaptive-tones-shapes",
+    "name": {
+      "ar": "\u0623\u0644\u0648\u0627\u0646 \u0648\u0623\u0634\u0643\u0627\u0644 \u0645\u062a\u0643\u064a\u0651\u0641\u0629",
+      "en": "Adaptive colors and shapes"
+    },
+    "description": {
+      "ar": "\u062f\u0631\u062c\u0627\u062a \u0628\u0646\u0641\u0633\u062c\u064a\u0629 \u0645\u062a\u0642\u0627\u0631\u0628\u0629\u060c \u0648\u0623\u0634\u0643\u0627\u0644 \u062a\u062a\u0646\u0648\u0639 \u0628\u064a\u0646 \u0627\u0644\u062f\u0627\u0626\u0631\u064a \u0648\u0627\u0644\u0632\u0648\u0627\u064a\u0627 \u0627\u0644\u0645\u062d\u062f\u062f\u0629\u060c \u0648\u0639\u0646\u0627\u0648\u064a\u0646 \u0645\u0631\u0646\u0629. \u062a\u0646\u0627\u0633\u0628 \u062a\u0637\u0628\u064a\u0642\u0627\u062a \u0627\u0644\u062c\u0648\u0627\u0644 \u0627\u0644\u0634\u062e\u0635\u064a\u0629 \u0627\u0644\u062a\u064a \u062a\u063a\u064a\u0651\u0631 \u0646\u0628\u0631\u0629 \u0627\u0644\u0623\u0644\u0648\u0627\u0646 \u0645\u0639 \u0627\u0644\u0627\u062e\u062a\u064a\u0627\u0631\u0627\u062a.",
+      "en": "Layered purple tones, distinct round and angular shapes and flexible headings suit personal mobile apps that adapt their colors to user preferences."
+    },
+    "tags": [
+      "material",
+      "soft",
+      "vivid"
+    ],
+    "sectors": [
+      "technology",
+      "creative"
+    ],
+    "types": [
+      "mobile-app",
+      "web-app"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-tweakcn-pastel-dreams",
+      "modes": "modes-system",
+      "fonts": "pair-alexandria-plus-jakarta-sans",
+      "type-scale": "scale-mobile",
+      "radius": "radius-contrast",
+      "shadows": "shadow-tinted-violet",
+      "icons": "icons-material-symbols-rounded",
+      "buttons": "button-soft",
+      "cards": "card-soft-round",
+      "spacing": "spacing-grid-8-fine",
+      "direction": "direction-both",
+      "status": "status-soft",
+      "motion": "motion-strong",
+      "inputs": "input-soft",
+      "alerts": "alert-pill",
+      "locale": "locale-sa-modern",
+      "account": "account-phone",
+      "chart-colors": "chart-vivid",
+      "charts": "charts-soft",
+      "kpi": "kpi-soft",
+      "header": "header-pill",
+      "footer": "footer-line",
+      "site-extras": "extras-simple",
+      "hero": "hero-centered",
+      "sections": "sections-warm",
+      "commerce": "commerce-saudi",
+      "mobile-shell": "shell-android",
+      "app-icon": "icon-glyph",
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-simple",
+      "data-table": "table-cards",
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-full"
+    }
+  },
+  {
     "id": "ai-glow",
     "name": {
       "ar": "\u0630\u0643\u0627\u0621 \u0627\u0635\u0637\u0646\u0627\u0639\u064a",
@@ -188,6 +249,68 @@
       "desktop-shell": "deskshell-mac",
       "ext-shell": "extshell-standard",
       "ext-pages": "extpages-medium"
+    }
+  },
+  {
+    "id": "audio-mixer-grid",
+    "name": {
+      "ar": "\u0634\u0628\u0643\u0629 \u0645\u0632\u062c \u0627\u0644\u0635\u0648\u062a",
+      "en": "Audio mixer grid"
+    },
+    "description": {
+      "ar": "\u0631\u0645\u0627\u062f\u064a \u0627\u0644\u0627\u0633\u062a\u0648\u062f\u064a\u0648 \u0645\u0639 \u062e\u0637 \u0648\u0627\u0636\u062d \u0648\u0645\u0636\u063a\u0648\u0637\u060c \u0648\u0634\u0628\u0643\u0629 \u0645\u0642\u0627\u0637\u0639 \u0645\u0644\u0648\u0651\u0646\u0629 \u0645\u0631\u062a\u0628\u0629 \u0628\u062d\u0633\u0628 \u0627\u0644\u0642\u0646\u0627\u0629\u060c \u0648\u0645\u0642\u0627\u064a\u064a\u0633 \u0645\u0633\u062a\u0648\u0649 \u0631\u0623\u0633\u064a\u0629 \u062a\u064f\u0642\u0631\u0623 \u0633\u0631\u064a\u0639\u064b\u0627.",
+      "en": "Studio grey with compact labels, a matrix of color-coded clips by channel and upright level meters for quick scanning."
+    },
+    "tags": [
+      "technical",
+      "data-dense",
+      "vivid"
+    ],
+    "sectors": [
+      "media",
+      "creative",
+      "technology"
+    ],
+    "types": [
+      "desktop-app",
+      "web-app"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-daisyui-dim",
+      "modes": "modes-dark-first",
+      "fonts": "pair-plex-arabic-plex-sans",
+      "type-scale": "scale-dense-ui",
+      "radius": "radius-uniform",
+      "shadows": "shadow-contact",
+      "icons": "icons-tabler-outline",
+      "buttons": "button-compact-muted-outline",
+      "cards": "card-compact",
+      "spacing": "spacing-grid-3",
+      "direction": "direction-both",
+      "status": "status-bright",
+      "motion": "motion-subtle",
+      "inputs": "input-outline",
+      "alerts": "alert-outline",
+      "locale": "locale-sa-modern",
+      "account": "account-card",
+      "chart-colors": "chart-okabe-ito",
+      "charts": "charts-technical",
+      "kpi": "kpi-row",
+      "header": "header-underline",
+      "footer": "footer-dark",
+      "site-extras": "extras-simple",
+      "hero": "hero-product",
+      "sections": "sections-technical",
+      "commerce": "commerce-minimal",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-flat",
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-pro",
+      "data-table": "table-bordered",
+      "desktop-shell": "deskshell-compact",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
     }
   },
   {
@@ -780,6 +903,311 @@
     }
   },
   {
+    "id": "clear-contrast",
+    "name": {
+      "ar": "\u062a\u0628\u0627\u064a\u0646 \u0648\u0627\u0636\u062d",
+      "en": "Clear contrast"
+    },
+    "description": {
+      "ar": "\u0623\u0633\u0637\u062d \u0641\u0627\u062a\u062d\u0629 \u0648\u062d\u0628\u0631 \u062f\u0627\u0643\u0646 \u0648\u062a\u0633\u0645\u064a\u0627\u062a \u0643\u0628\u064a\u0631\u0629 \u0648\u062d\u062f\u0648\u062f \u0633\u0645\u064a\u0643\u0629\u060c \u0645\u0639 \u0644\u0645\u0633\u0629 \u0635\u0641\u0631\u0627\u0621 \u0644\u0644\u0627\u062e\u062a\u064a\u0627\u0631 \u0648\u0627\u0644\u062d\u0627\u0644\u0627\u062a \u0627\u0644\u0645\u0645\u064a\u0632\u0629. \u062a\u0646\u0627\u0633\u0628 \u0627\u0644\u0646\u0645\u0627\u0630\u062c \u0648\u0627\u0644\u062e\u062f\u0645\u0627\u062a \u0627\u0644\u0639\u0627\u0645\u0629.",
+      "en": "Light surfaces, dark ink, large labels and thick outlines, with a yellow accent for selection and emphasis on forms and public services."
+    },
+    "tags": [
+      "minimal"
+    ],
+    "sectors": [
+      "government",
+      "health",
+      "professional"
+    ],
+    "types": [
+      "web-app",
+      "website",
+      "html-page"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-shadcn-yellow",
+      "modes": "modes-light-first",
+      "fonts": "pair-almarai-dm-sans",
+      "type-scale": "scale-large-display",
+      "radius": "radius-square",
+      "shadows": "shadow-ring",
+      "icons": "icons-lucide-bold",
+      "buttons": "button-large-square-outline",
+      "cards": "card-thick-outline",
+      "spacing": "spacing-comfortable",
+      "direction": "direction-both",
+      "status": "status-classic",
+      "motion": "motion-none",
+      "inputs": "input-bold",
+      "alerts": "alert-bold",
+      "locale": "locale-sa-modern",
+      "account": "account-steps",
+      "chart-colors": "chart-okabe-ito",
+      "charts": "charts-bold",
+      "kpi": "kpi-outline",
+      "header": "header-minimal",
+      "footer": "footer-line",
+      "site-extras": "extras-company",
+      "hero": "hero-form",
+      "sections": "sections-simple",
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-simple",
+      "app-icon": "icon-outline",
+      "app-flows": "flows-secure",
+      "web-shell": "webshell-simple",
+      "data-table": "table-bordered",
+      "desktop-shell": "deskshell-windows",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-medium"
+    }
+  },
+  {
+    "id": "collection-index",
+    "name": {
+      "ar": "\u0641\u0647\u0631\u0633 \u0627\u0644\u0645\u0642\u062a\u0646\u064a\u0627\u062a",
+      "en": "Collection index"
+    },
+    "description": {
+      "ar": "\u0623\u0628\u064a\u0636 \u0645\u0639\u0631\u0636 \u0645\u0639 \u0634\u0628\u0643\u0629 \u0635\u0648\u0631 \u0648\u0628\u0637\u0627\u0642\u0627\u062a \u0641\u0647\u0631\u0633\u0629 \u0648\u0627\u0636\u062d\u0629\u060c \u062a\u0639\u0631\u0636 \u0645\u0648\u0627\u062f \u0627\u0644\u0642\u0637\u0639 \u0648\u0641\u062a\u0631\u0627\u062a\u0647\u0627\u060c \u0644\u0644\u0645\u062a\u0627\u062d\u0641 \u0648\u0627\u0644\u0645\u062c\u0645\u0648\u0639\u0627\u062a \u0627\u0644\u0631\u0642\u0645\u064a\u0629.",
+      "en": "Gallery white with an orderly image grid and clear catalogue labels for materials and periods, for museums and digital collections."
+    },
+    "tags": [
+      "minimal",
+      "editorial"
+    ],
+    "sectors": [
+      "culture",
+      "education",
+      "creative"
+    ],
+    "types": [
+      "website",
+      "web-app"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-daisyui-fantasy",
+      "modes": "modes-light-only",
+      "fonts": "pair-plex-arabic-plex-sans",
+      "type-scale": "scale-classic-article",
+      "radius": "radius-square",
+      "shadows": "shadow-flat",
+      "icons": "icons-lucide-light",
+      "buttons": "button-compact-ghost",
+      "cards": "card-outline-sharp",
+      "spacing": "spacing-grid-8-fine",
+      "direction": "direction-both",
+      "status": "status-classic",
+      "motion": "motion-subtle",
+      "inputs": "input-outline",
+      "alerts": "alert-minimal",
+      "locale": "locale-sa-modern",
+      "account": "account-card",
+      "chart-colors": "chart-calm",
+      "charts": "charts-minimal",
+      "kpi": "kpi-plain",
+      "header": "header-search",
+      "footer": "footer-columns",
+      "site-extras": "extras-simple",
+      "hero": "hero-split",
+      "sections": "sections-elegant",
+      "commerce": "commerce-catalog",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-outline",
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-simple",
+      "data-table": "table-lined",
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
+    }
+  },
+  {
+    "id": "condition-grades",
+    "name": {
+      "ar": "\u062f\u0631\u062c\u0627\u062a \u062d\u0627\u0644\u0629 \u0627\u0644\u0645\u0646\u062a\u062c",
+      "en": "Condition grades"
+    },
+    "description": {
+      "ar": "\u0631\u0645\u0627\u062f\u064a \u062d\u062c\u0631\u064a \u0645\u0639 \u0623\u062e\u0636\u0631 \u0644\u0644\u062a\u0645\u064a\u064a\u0632\u060c \u0648\u062f\u0631\u062c\u0629 \u062d\u0627\u0644\u0629 \u0638\u0627\u0647\u0631\u0629 \u0641\u0648\u0642 \u0628\u0637\u0627\u0642\u0627\u062a \u0645\u0642\u0627\u0631\u0646\u0629 \u062a\u0648\u0636\u0651\u062d \u0622\u062b\u0627\u0631 \u0627\u0644\u0627\u0633\u062a\u0639\u0645\u0627\u0644\u060c \u0644\u0645\u062a\u0627\u062c\u0631 \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a \u0627\u0644\u0645\u0633\u062a\u0639\u0645\u0644\u0629 \u0648\u0627\u0644\u0645\u062c\u062f\u062f\u0629.",
+      "en": "Stone gray with green accents and prominent condition grades on comparison cards for wear and inspection details, for resale and refurbished shops."
+    },
+    "tags": [
+      "minimal",
+      "data-dense"
+    ],
+    "sectors": [
+      "commerce",
+      "technology",
+      "nature"
+    ],
+    "types": [
+      "website",
+      "web-app",
+      "browser-extension"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-radix-lime-bronze",
+      "modes": "modes-light-only",
+      "fonts": "pair-noto-sans-arabic-noto-sans",
+      "type-scale": "scale-dashboard",
+      "radius": "radius-uniform",
+      "shadows": "shadow-close",
+      "icons": "icons-material-symbols-regular",
+      "buttons": "button-compact-solid",
+      "cards": "card-side-accent-primary",
+      "spacing": "spacing-grid-5",
+      "direction": "direction-both",
+      "status": "status-classic",
+      "motion": "motion-none",
+      "inputs": "input-outline",
+      "alerts": "alert-edge",
+      "locale": "locale-sa-modern",
+      "account": "account-card",
+      "chart-colors": "chart-okabe-ito",
+      "charts": "charts-clean",
+      "kpi": "kpi-outline",
+      "header": "header-search",
+      "footer": "footer-trust",
+      "site-extras": "extras-simple",
+      "hero": "hero-product",
+      "sections": "sections-technical",
+      "commerce": "commerce-marketplace",
+      "mobile-shell": "shell-android",
+      "app-icon": "icon-glyph",
+      "app-flows": "flows-secure",
+      "web-shell": "webshell-pro",
+      "data-table": "table-sticky",
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-sidepanel",
+      "ext-pages": "extpages-light"
+    }
+  },
+  {
+    "id": "connected-workflow",
+    "name": {
+      "ar": "\u0645\u062e\u0637\u0637 \u062e\u0637\u0648\u0627\u062a \u0645\u0648\u0635\u0648\u0644",
+      "en": "Connected workflow"
+    },
+    "description": {
+      "ar": "\u0628\u0637\u0627\u0642\u0627\u062a \u062e\u0637\u0648\u0627\u062a \u0645\u0648\u0635\u0648\u0644\u0629 \u0628\u062e\u0637\u0648\u0637 \u0639\u0644\u0649 \u0634\u0628\u0643\u0629 \u0646\u0642\u0637\u064a\u0629 \u0645\u062d\u0627\u064a\u062f\u0629. \u062a\u0645\u064a\u0651\u0632 \u0627\u0644\u0623\u0644\u0648\u0627\u0646 \u0645\u0633\u0627\u0631\u0627\u062a \u0627\u0644\u062a\u0646\u0641\u064a\u0630 \u0648\u0627\u0644\u062d\u0627\u0644\u0627\u062a \u0641\u064a \u0623\u062f\u0648\u0627\u062a \u0627\u0644\u0623\u062a\u0645\u062a\u0629 \u0648\u062a\u0646\u0633\u064a\u0642 \u0627\u0644\u0645\u0647\u0627\u0645.",
+      "en": "Connected step cards on a neutral dotted canvas. Colors distinguish execution branches and statuses for automation and task orchestration tools."
+    },
+    "tags": [
+      "technical",
+      "vivid"
+    ],
+    "sectors": [
+      "technology",
+      "professional"
+    ],
+    "types": [
+      "web-app",
+      "dashboard"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-open-color-orange-cyan",
+      "modes": "modes-light-first",
+      "fonts": "pair-readex-pro-ibm-plex-sans",
+      "type-scale": "scale-dense-ui",
+      "radius": "radius-graded",
+      "shadows": "shadow-close",
+      "icons": "icons-carbon-regular",
+      "buttons": "button-compact-outline-square",
+      "cards": "card-dashed-secondary",
+      "spacing": "spacing-grid-6",
+      "direction": "direction-both",
+      "status": "status-vivid",
+      "motion": "motion-subtle",
+      "inputs": "input-outline",
+      "alerts": "alert-edge",
+      "locale": "locale-sa-modern",
+      "account": "account-card",
+      "chart-colors": "chart-okabe-ito",
+      "charts": "charts-technical",
+      "kpi": "kpi-row",
+      "header": "header-underline",
+      "footer": "footer-line",
+      "site-extras": "extras-simple",
+      "hero": "hero-product",
+      "sections": "sections-technical",
+      "commerce": "commerce-catalog",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-flat",
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-pro",
+      "data-table": "table-sticky",
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-sidepanel",
+      "ext-pages": "extpages-medium"
+    }
+  },
+  {
+    "id": "contact-strip",
+    "name": {
+      "ar": "\u0634\u0631\u064a\u0637 \u0627\u0644\u0644\u0642\u0637\u0627\u062a",
+      "en": "Contact strip"
+    },
+    "description": {
+      "ar": "\u0641\u062d\u0645\u064a \u0645\u0639 \u0623\u0631\u0642\u0627\u0645 \u062b\u0627\u0628\u062a\u0629 \u0627\u0644\u0639\u0631\u0636\u060c \u0648\u0644\u0642\u0637\u0627\u062a \u0645\u062a\u062a\u0627\u0628\u0639\u0629 \u0628\u0625\u0637\u0627\u0631 \u0646\u062d\u0627\u0633\u064a \u0631\u0641\u064a\u0639 \u062d\u0648\u0644 \u0627\u0644\u0627\u062e\u062a\u064a\u0627\u0631\u060c \u0644\u0641\u0631\u0632 \u0627\u0644\u0635\u0648\u0631 \u0648\u0645\u0631\u0627\u062c\u0639\u0629 \u0627\u0644\u062a\u0635\u0648\u064a\u0631.",
+      "en": "Charcoal with fixed-width frame numbers and a thin copper highlight on selected shots, for photo culling and production review."
+    },
+    "tags": [
+      "technical",
+      "minimal",
+      "retro"
+    ],
+    "sectors": [
+      "creative",
+      "media"
+    ],
+    "types": [
+      "desktop-app",
+      "web-app"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-daisyui-abyss",
+      "modes": "modes-dark-first",
+      "fonts": "pair-readex-pro-ibm-plex-sans",
+      "type-scale": "scale-small-steps",
+      "radius": "radius-square",
+      "shadows": "shadow-flat",
+      "icons": "icons-lucide-thin-square",
+      "buttons": "button-compact-square-surface",
+      "cards": "card-bottom-accent",
+      "spacing": "spacing-very-tight",
+      "direction": "direction-both",
+      "status": "status-deep",
+      "motion": "motion-none",
+      "inputs": "input-minimal",
+      "alerts": "alert-line",
+      "locale": "locale-sa-modern",
+      "account": "account-card",
+      "chart-colors": "chart-brand",
+      "charts": "charts-minimal",
+      "kpi": "kpi-row",
+      "header": "header-minimal",
+      "footer": "footer-dark",
+      "site-extras": "extras-simple",
+      "hero": "hero-overlay",
+      "sections": "sections-technical",
+      "commerce": "commerce-minimal",
+      "mobile-shell": "shell-simple",
+      "app-icon": "icon-outline",
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-pro",
+      "data-table": "table-compact",
+      "desktop-shell": "deskshell-compact",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
+    }
+  },
+  {
     "id": "cozy-cafe",
     "name": {
       "ar": "\u0645\u0642\u0647\u0649",
@@ -954,6 +1382,193 @@
     }
   },
   {
+    "id": "data-mosaic",
+    "name": {
+      "ar": "\u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a \u062a\u0631\u0633\u0645 \u0627\u0644\u0635\u0641\u062d\u0629",
+      "en": "Data mosaic"
+    },
+    "description": {
+      "ar": "\u0645\u0631\u0628\u0639\u0627\u062a \u0645\u0644\u0648\u0651\u0646\u0629 \u064a\u062a\u063a\u064a\u0651\u0631 \u062d\u062c\u0645\u0647\u0627 \u0648\u0639\u062f\u062f\u0647\u0627 \u0628\u062d\u0633\u0628 \u0627\u0644\u0642\u064a\u0645\u060c \u0648\u0639\u0646\u0627\u0648\u064a\u0646 \u0642\u0648\u064a\u0629 \u0648\u0641\u0648\u0627\u0635\u0644 \u0645\u0628\u0646\u064a\u0629 \u0639\u0644\u0649 \u0627\u0644\u0631\u0633\u0645\u060c \u0644\u062a\u0642\u0627\u0631\u064a\u0631 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a \u0648\u0627\u0644\u0645\u0639\u0627\u0631\u0636 \u0627\u0644\u0631\u0642\u0645\u064a\u0629.",
+      "en": "Color blocks sized and counted by the values, bold headings, and chart-derived dividers for data reports and digital exhibitions."
+    },
+    "tags": [
+      "data-dense",
+      "editorial",
+      "vivid"
+    ],
+    "sectors": [
+      "culture",
+      "media",
+      "education"
+    ],
+    "types": [
+      "website",
+      "landing",
+      "dashboard"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-daisyui-cmyk",
+      "modes": "modes-light-only",
+      "fonts": "pair-kufam-space-grotesk",
+      "type-scale": "scale-poster",
+      "radius": "radius-square",
+      "shadows": "shadow-flat",
+      "icons": "icons-carbon-square",
+      "buttons": "button-square-solid",
+      "cards": "card-bottom-accent-secondary",
+      "spacing": "spacing-grid-8-fine",
+      "direction": "direction-both",
+      "status": "status-vivid",
+      "motion": "motion-subtle",
+      "inputs": "input-outline",
+      "alerts": "alert-line",
+      "locale": "locale-sa-modern",
+      "account": "account-card",
+      "chart-colors": "chart-vivid",
+      "charts": "charts-bold",
+      "kpi": "kpi-split",
+      "header": "header-underline",
+      "footer": "footer-line",
+      "site-extras": "extras-campaign",
+      "hero": "hero-split",
+      "sections": "sections-bold",
+      "commerce": "commerce-minimal",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-outline",
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-pro",
+      "data-table": "table-bordered",
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
+    }
+  },
+  {
+    "id": "data-notebook",
+    "name": {
+      "ar": "\u062f\u0641\u062a\u0631 \u0628\u064a\u0627\u0646\u0627\u062a",
+      "en": "Data notebook"
+    },
+    "description": {
+      "ar": "\u062e\u0644\u0641\u064a\u0629 \u0628\u064a\u0636\u0627\u0621 \u062a\u062c\u0645\u0639 \u0641\u0642\u0631\u0627\u062a \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0648\u0627\u0644\u0631\u0633\u0648\u0645 \u0627\u0644\u062a\u0641\u0627\u0639\u0644\u064a\u0629 \u0641\u064a \u0627\u0644\u0633\u0637\u0631 \u0646\u0641\u0633\u0647\u060c \u0645\u0639 \u062e\u0644\u0627\u064a\u0627 \u062c\u062f\u0648\u0644 \u0645\u062d\u062f\u062f\u0629 \u0648\u0645\u0639\u0627\u062f\u0644\u0627\u062a \u0628\u062e\u0637 \u062b\u0627\u0628\u062a \u0627\u0644\u0639\u0631\u0636.",
+      "en": "A white notebook that combines prose with inline interactive plots, ruled table cells and monospaced formulas."
+    },
+    "tags": [
+      "editorial",
+      "technical",
+      "data-dense"
+    ],
+    "sectors": [
+      "technology",
+      "education",
+      "professional"
+    ],
+    "types": [
+      "web-app",
+      "desktop-app"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-tweakcn-amethyst-haze",
+      "modes": "modes-light-only",
+      "fonts": "pair-readex-pro-ibm-plex-sans",
+      "type-scale": "scale-long-reading",
+      "radius": "radius-sharp",
+      "shadows": "shadow-flat",
+      "icons": "icons-carbon-regular",
+      "buttons": "button-quiet",
+      "cards": "card-ledger",
+      "spacing": "spacing-grid-8-fine",
+      "direction": "direction-both",
+      "status": "status-cool",
+      "motion": "motion-subtle",
+      "inputs": "input-underline",
+      "alerts": "alert-line",
+      "locale": "locale-sa-modern",
+      "account": "account-card",
+      "chart-colors": "chart-okabe-ito",
+      "charts": "charts-clean",
+      "kpi": "kpi-plain",
+      "header": "header-minimal",
+      "footer": "footer-line",
+      "site-extras": "extras-simple",
+      "hero": "hero-type",
+      "sections": "sections-technical",
+      "commerce": "commerce-minimal",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-outline",
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-pro",
+      "data-table": "table-bordered",
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
+    }
+  },
+  {
+    "id": "departures-board",
+    "name": {
+      "ar": "\u0644\u0648\u062d\u0629 \u0627\u0644\u0645\u063a\u0627\u062f\u0631\u0629",
+      "en": "Departures board"
+    },
+    "description": {
+      "ar": "\u0635\u0641\u0648\u0641 \u0641\u062d\u0645\u064a\u0629 \u0628\u0644\u0645\u0633\u0627\u062a \u0643\u0647\u0631\u0645\u0627\u0646\u064a\u0629\u060c \u0648\u0623\u0648\u0642\u0627\u062a \u0643\u0628\u064a\u0631\u0629 \u0645\u0635\u0637\u0641\u0651\u0629 \u0628\u062e\u0637 \u062b\u0627\u0628\u062a \u0627\u0644\u0639\u0631\u0636\u060c \u0648\u0631\u0642\u0645 \u0628\u0648\u0627\u0628\u0629 \u0628\u0627\u0631\u0632 \u0648\u062d\u0627\u0644\u0629 \u062a\u0638\u0647\u0631 \u0628\u062c\u0648\u0627\u0631 \u0643\u0644 \u0631\u062d\u0644\u0629.",
+      "en": "Charcoal rows with amber highlights, large aligned monospaced times, prominent gate codes and a status beside each departure."
+    },
+    "tags": [
+      "technical",
+      "data-dense"
+    ],
+    "sectors": [
+      "hospitality",
+      "professional",
+      "government"
+    ],
+    "types": [
+      "dashboard",
+      "web-app",
+      "desktop-app"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-daisyui-coffee",
+      "modes": "modes-dark-first",
+      "fonts": "pair-readex-pro-ibm-plex-sans",
+      "type-scale": "scale-large-display",
+      "radius": "radius-square",
+      "shadows": "shadow-flat",
+      "icons": "icons-carbon-square",
+      "buttons": "button-large-square-outline",
+      "cards": "card-outline-sharp",
+      "spacing": "spacing-grid-6",
+      "direction": "direction-both",
+      "status": "status-bright",
+      "motion": "motion-none",
+      "inputs": "input-minimal",
+      "alerts": "alert-edge",
+      "locale": "locale-sa-modern",
+      "account": "account-card",
+      "chart-colors": "chart-brand",
+      "charts": "charts-minimal",
+      "kpi": "kpi-big",
+      "header": "header-minimal",
+      "footer": "footer-dark",
+      "site-extras": "extras-simple",
+      "hero": "hero-type",
+      "sections": "sections-technical",
+      "commerce": "commerce-minimal",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-flat",
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-pro",
+      "data-table": "table-sticky",
+      "desktop-shell": "deskshell-compact",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
+    }
+  },
+  {
     "id": "desert-resort",
     "name": {
       "ar": "\u0645\u0646\u062a\u062c\u0639 \u0635\u062d\u0631\u0627\u0648\u064a",
@@ -1066,6 +1681,68 @@
       "web-shell": "webshell-pro",
       "data-table": "table-bordered",
       "desktop-shell": "deskshell-compact",
+      "ext-shell": "extshell-compact",
+      "ext-pages": "extpages-light"
+    }
+  },
+  {
+    "id": "dot-matrix-display",
+    "name": {
+      "ar": "\u0634\u0627\u0634\u0629 \u0646\u0642\u0637\u064a\u0629",
+      "en": "Dot-matrix display"
+    },
+    "description": {
+      "ar": "\u0648\u0627\u062c\u0647\u0629 \u0628\u0627\u0644\u0623\u0628\u064a\u0636 \u0648\u0627\u0644\u0641\u062d\u0645\u064a\u060c \u0648\u062e\u0637 \u0646\u0642\u0637\u064a \u0644\u0644\u0623\u0631\u0642\u0627\u0645 \u0648\u0627\u0644\u0639\u0646\u0627\u0648\u064a\u0646 \u0627\u0644\u0642\u0635\u064a\u0631\u0629. \u062a\u0638\u0647\u0631 \u0646\u0642\u0637\u0629 \u062d\u0645\u0631\u0627\u0621 \u0645\u0639 \u062a\u0633\u0645\u064a\u0629 \u0627\u0644\u062d\u0627\u0644\u0629\u060c \u0644\u062a\u0637\u0628\u064a\u0642\u0627\u062a \u0627\u0644\u0623\u062c\u0647\u0632\u0629 \u0648\u0627\u0644\u0639\u062f\u0627\u062f\u0627\u062a \u0648\u0627\u0644\u0625\u0636\u0627\u0641\u0627\u062a.",
+      "en": "White and charcoal surfaces, with a dot-matrix face for numbers and short headings. A red status dot sits beside its label in device apps, counters and extensions."
+    },
+    "tags": [
+      "retro",
+      "minimal",
+      "technical"
+    ],
+    "sectors": [
+      "technology",
+      "creative"
+    ],
+    "types": [
+      "mobile-app",
+      "browser-extension",
+      "dashboard"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-shadcn-rose",
+      "modes": "modes-light-first",
+      "fonts": "pair-changa-sora",
+      "type-scale": "scale-dense-ui",
+      "radius": "radius-close-steps",
+      "shadows": "shadow-flat",
+      "icons": "icons-tabler-thin-square",
+      "buttons": "button-compact-outline-square",
+      "cards": "card-outline-sharp",
+      "spacing": "spacing-grid-3",
+      "direction": "direction-both",
+      "status": "status-deep",
+      "motion": "motion-none",
+      "inputs": "input-underline",
+      "alerts": "alert-line",
+      "locale": "locale-sa-modern",
+      "account": "account-plain",
+      "chart-colors": "chart-brand",
+      "charts": "charts-minimal",
+      "kpi": "kpi-big",
+      "header": "header-minimal",
+      "footer": "footer-line",
+      "site-extras": "extras-simple",
+      "hero": "hero-type",
+      "sections": "sections-technical",
+      "commerce": "commerce-catalog",
+      "mobile-shell": "shell-simple",
+      "app-icon": "icon-glyph",
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-simple",
+      "data-table": "table-borderless",
+      "desktop-shell": "deskshell-neutral",
       "ext-shell": "extshell-compact",
       "ext-pages": "extpages-light"
     }
@@ -1190,6 +1867,194 @@
     }
   },
   {
+    "id": "electronic-paper",
+    "name": {
+      "ar": "\u0648\u0631\u0642 \u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a",
+      "en": "Electronic paper"
+    },
+    "description": {
+      "ar": "\u0639\u0627\u062c\u064a \u0648\u0631\u0645\u0627\u062f\u064a \u0639\u0644\u0649 \u0623\u0633\u0637\u062d \u0645\u0637\u0641\u0623\u0629\u060c \u0645\u0639 \u062e\u0637\u0648\u0637 \u062f\u0641\u062a\u0631 \u0631\u0641\u064a\u0639\u0629 \u0648\u062a\u0639\u0644\u064a\u0642\u0627\u062a \u0645\u0642\u062a\u0635\u062f\u0629 \u0628\u0644\u0648\u0646 \u062f\u0627\u0641\u0626. \u064a\u0646\u0627\u0633\u0628 \u062a\u0637\u0628\u064a\u0642\u0627\u062a \u0627\u0644\u0643\u062a\u0627\u0628\u0629 \u0648\u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0627\u0644\u0647\u0627\u062f\u0626\u0629.",
+      "en": "Matte ivory and gray, fine notebook rules and a spare warm annotation color for quiet writing and reading apps."
+    },
+    "tags": [
+      "minimal",
+      "editorial",
+      "soft"
+    ],
+    "sectors": [
+      "creative",
+      "education",
+      "culture"
+    ],
+    "types": [
+      "desktop-app",
+      "mobile-app",
+      "web-app"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-tweakcn-mocha-mousse",
+      "modes": "modes-light-only",
+      "fonts": "pair-noto-naskh-arabic-fraunces",
+      "type-scale": "scale-long-reading",
+      "radius": "radius-subtle",
+      "shadows": "shadow-flat",
+      "icons": "icons-lucide-light",
+      "buttons": "button-quiet",
+      "cards": "card-ledger",
+      "spacing": "spacing-fine",
+      "direction": "direction-both",
+      "status": "status-earthy",
+      "motion": "motion-none",
+      "inputs": "input-underline",
+      "alerts": "alert-minimal",
+      "locale": "locale-sa-modern",
+      "account": "account-plain",
+      "chart-colors": "chart-calm",
+      "charts": "charts-minimal",
+      "kpi": "kpi-plain",
+      "header": "header-underline",
+      "footer": "footer-line",
+      "site-extras": "extras-simple",
+      "hero": "hero-type",
+      "sections": "sections-simple",
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-simple",
+      "app-icon": "icon-outline",
+      "app-flows": "flows-standard",
+      "web-shell": "webshell-calm",
+      "data-table": "table-lined",
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
+    }
+  },
+  {
+    "id": "energy-flow",
+    "name": {
+      "ar": "\u062a\u062f\u0641\u0651\u0642 \u0627\u0644\u0637\u0627\u0642\u0629",
+      "en": "Energy flow"
+    },
+    "description": {
+      "ar": "\u0633\u0637\u062d \u0645\u062d\u0627\u064a\u062f \u0648\u0648\u062d\u062f\u0627\u062a \u0642\u064a\u0627\u0633 \u0648\u0627\u0636\u062d\u0629\u060c \u0645\u0639 \u0641\u0631\u0648\u0639 \u0628\u0631\u062a\u0642\u0627\u0644\u064a\u0629 \u0648\u0641\u064a\u0631\u0648\u0632\u064a\u0629 \u064a\u062a\u063a\u064a\u0631 \u0639\u0631\u0636\u0647\u0627 \u0628\u062d\u0633\u0628 \u062a\u062f\u0641\u0651\u0642 \u0627\u0644\u0637\u0627\u0642\u0629 \u0628\u064a\u0646 \u0627\u0644\u0645\u0646\u0632\u0644 \u0648\u0627\u0644\u0628\u0637\u0627\u0631\u064a\u0629 \u0648\u0627\u0644\u0634\u0628\u0643\u0629.",
+      "en": "Neutral surfaces and clear units frame orange and teal branches whose widths show how energy moves between home, battery and grid."
+    },
+    "tags": [
+      "technical",
+      "minimal"
+    ],
+    "sectors": [
+      "technology",
+      "nature",
+      "professional"
+    ],
+    "types": [
+      "dashboard",
+      "web-app",
+      "mobile-app"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-tweakcn-darkmatter",
+      "modes": "modes-light-first",
+      "fonts": "pair-readex-pro-ibm-plex-sans",
+      "type-scale": "scale-dashboard",
+      "radius": "radius-subtle",
+      "shadows": "shadow-flat",
+      "icons": "icons-lucide-outline",
+      "buttons": "button-compact-ghost",
+      "cards": "card-airy-hairline",
+      "spacing": "spacing-grid-8-fine",
+      "direction": "direction-both",
+      "status": "status-earthy",
+      "motion": "motion-subtle",
+      "inputs": "input-minimal",
+      "alerts": "alert-outline",
+      "locale": "locale-sa-modern",
+      "account": "account-card",
+      "chart-colors": "chart-red-sea",
+      "charts": "charts-clean",
+      "kpi": "kpi-split",
+      "header": "header-minimal",
+      "footer": "footer-line",
+      "site-extras": "extras-simple",
+      "hero": "hero-product",
+      "sections": "sections-technical",
+      "commerce": "commerce-minimal",
+      "mobile-shell": "shell-unified",
+      "app-icon": "icon-outline",
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-pro",
+      "data-table": "table-lined",
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
+    }
+  },
+  {
+    "id": "fashion-cutouts",
+    "name": {
+      "ar": "\u0645\u062a\u062c\u0631 \u0627\u0644\u0642\u0635\u0627\u0635\u0627\u062a",
+      "en": "Fashion cutouts"
+    },
+    "description": {
+      "ar": "\u0639\u0646\u0627\u0648\u064a\u0646 \u0643\u0628\u064a\u0631\u0629 \u0628\u0625\u064a\u0642\u0627\u0639 \u0645\u062c\u0644\u0627\u062a \u0627\u0644\u0623\u0632\u064a\u0627\u0621\u060c \u0648\u0642\u0635\u0627\u0635\u0627\u062a \u0635\u0648\u0631 \u0645\u062a\u062f\u0627\u062e\u0644\u0629 \u0645\u0639 \u0648\u0631\u062f\u064a \u0644\u0627\u0641\u062a \u0648\u0644\u0645\u0633\u0627\u062a \u0644\u064a\u0645\u0648\u0646\u064a\u0629\u060c \u0644\u0645\u062a\u0627\u062c\u0631 \u0627\u0644\u0623\u0632\u064a\u0627\u0621 \u0648\u0627\u0644\u0625\u0637\u0644\u0627\u0642\u0627\u062a.",
+      "en": "Fashion-masthead type, overlapping photo cutouts, and bright pink with lime accents, for fashion stores and launches."
+    },
+    "tags": [
+      "editorial",
+      "vivid",
+      "playful"
+    ],
+    "sectors": [
+      "fashion",
+      "commerce",
+      "creative"
+    ],
+    "types": [
+      "website",
+      "mobile-app",
+      "landing"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-radix-pink-lime",
+      "modes": "modes-light-only",
+      "fonts": "pair-mada-bricolage-grotesque",
+      "type-scale": "scale-poster",
+      "radius": "radius-sharp-to-round",
+      "shadows": "shadow-long",
+      "icons": "icons-mingcute-regular",
+      "buttons": "button-secondary-compact",
+      "cards": "card-secondary-elevated",
+      "spacing": "spacing-wide-stepped",
+      "direction": "direction-both",
+      "status": "status-bright",
+      "motion": "motion-medium",
+      "inputs": "input-underline",
+      "alerts": "alert-floating",
+      "locale": "locale-sa-modern",
+      "account": "account-card",
+      "chart-colors": "chart-brand",
+      "charts": "charts-soft",
+      "kpi": "kpi-soft",
+      "header": "header-centered",
+      "footer": "footer-newsletter",
+      "site-extras": "extras-campaign",
+      "hero": "hero-overlay",
+      "sections": "sections-bold",
+      "commerce": "commerce-boutique",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-letter",
+      "app-flows": "flows-premium",
+      "web-shell": "webshell-simple",
+      "data-table": "table-borderless",
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
+    }
+  },
+  {
     "id": "fast-food",
     "name": {
       "ar": "\u0648\u062c\u0628\u0627\u062a \u0633\u0631\u064a\u0639\u0629",
@@ -1249,6 +2114,66 @@
     }
   },
   {
+    "id": "field-lens",
+    "name": {
+      "ar": "\u0639\u062f\u0633\u0629 \u0645\u064a\u062f\u0627\u0646\u064a\u0629",
+      "en": "Field lens"
+    },
+    "description": {
+      "ar": "\u0632\u064a\u062a\u0648\u0646\u064a \u0648\u0639\u0627\u062c\u064a \u0645\u0639 \u0625\u0637\u0627\u0631 \u0643\u0627\u0645\u064a\u0631\u0627 \u0648\u062e\u0637 \u0648\u0627\u0636\u062d\u060c \u0648\u0628\u0637\u0627\u0642\u0627\u062a \u062a\u062d\u062f\u062f \u0646\u0648\u0639 \u0627\u0644\u0643\u0627\u0626\u0646 \u0648\u0633\u0645\u0627\u062a\u0647\u060c \u0644\u062a\u0637\u0628\u064a\u0642\u0627\u062a \u0627\u0644\u0631\u0635\u062f \u0641\u064a \u0627\u0644\u0637\u0628\u064a\u0639\u0629.",
+      "en": "Olive and ivory with a camera frame, legible type, and field cards for species and identifying details, for nature observation apps."
+    },
+    "tags": [
+      "technical",
+      "soft"
+    ],
+    "sectors": [
+      "nature",
+      "education"
+    ],
+    "types": [
+      "mobile-app",
+      "web-app"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-tweakcn-kodama-grove",
+      "modes": "modes-light-only",
+      "fonts": "pair-vazirmatn-onest",
+      "type-scale": "scale-mobile",
+      "radius": "radius-contrast",
+      "shadows": "shadow-contact",
+      "icons": "icons-tabler-outline",
+      "buttons": "button-surface-raised",
+      "cards": "card-top-accent",
+      "spacing": "spacing-balanced",
+      "direction": "direction-both",
+      "status": "status-earthy",
+      "motion": "motion-subtle",
+      "inputs": "input-pill",
+      "alerts": "alert-edge",
+      "locale": "locale-sa-modern",
+      "account": "account-phone",
+      "chart-colors": "chart-desert",
+      "charts": "charts-soft",
+      "kpi": "kpi-icon",
+      "header": "header-floating",
+      "footer": "footer-contact",
+      "site-extras": "extras-simple",
+      "hero": "hero-overlay",
+      "sections": "sections-warm",
+      "commerce": "commerce-minimal",
+      "mobile-shell": "shell-android",
+      "app-icon": "icon-glyph",
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-calm",
+      "data-table": "table-cards",
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
+    }
+  },
+  {
     "id": "fintech-modern",
     "name": {
       "ar": "\u062a\u0642\u0646\u064a\u0629 \u0645\u0627\u0644\u064a\u0629",
@@ -1305,6 +2230,67 @@
       "desktop-shell": "deskshell-compact",
       "ext-shell": "extshell-compact",
       "ext-pages": "extpages-medium"
+    }
+  },
+  {
+    "id": "floating-editor-panel",
+    "name": {
+      "ar": "\u0644\u0648\u062d\u0629 \u062a\u062d\u0631\u064a\u0631 \u0639\u0627\u0626\u0645\u0629",
+      "en": "Floating editor panel"
+    },
+    "description": {
+      "ar": "\u0645\u0633\u0627\u062d\u0629 \u062a\u062d\u0631\u064a\u0631 \u0631\u0645\u0627\u062f\u064a\u0629 \u0645\u062d\u0627\u064a\u062f\u0629\u060c \u0648\u0634\u0631\u064a\u0637 \u0623\u062f\u0648\u0627\u062a \u0639\u0627\u0626\u0645\u060c \u0648\u0644\u0648\u062d\u062a\u0627\u0646 \u0648\u0627\u0636\u062d\u062a\u0627\u0646 \u0644\u0644\u0637\u0628\u0642\u0627\u062a \u0648\u0627\u0644\u062a\u0641\u0627\u0635\u064a\u0644. \u062a\u0646\u0627\u0633\u0628 \u0645\u062d\u0631\u0631\u0627\u062a \u0627\u0644\u062a\u0635\u0645\u064a\u0645 \u0648\u0627\u0644\u0635\u0648\u0631 \u0639\u0644\u0649 \u0627\u0644\u0648\u064a\u0628 \u0648\u0633\u0637\u062d \u0627\u0644\u0645\u0643\u062a\u0628.",
+      "en": "A neutral gray canvas, floating toolbar and clear layers and details panels for web and desktop design or image editors."
+    },
+    "tags": [
+      "minimal",
+      "technical"
+    ],
+    "sectors": [
+      "creative",
+      "technology",
+      "professional"
+    ],
+    "types": [
+      "desktop-app",
+      "web-app"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-tailwind-slate-fuchsia",
+      "modes": "modes-system",
+      "fonts": "pair-beiruti-instrument-sans",
+      "type-scale": "scale-dense-ui",
+      "radius": "radius-gentle",
+      "shadows": "shadow-layered",
+      "icons": "icons-iconoir-regular",
+      "buttons": "button-compact-ghost",
+      "cards": "card-compact-elevated",
+      "spacing": "spacing-compact",
+      "direction": "direction-both",
+      "status": "status-cool",
+      "motion": "motion-subtle",
+      "inputs": "input-filled",
+      "alerts": "alert-floating",
+      "locale": "locale-sa-modern",
+      "account": "account-plain",
+      "chart-colors": "chart-brand",
+      "charts": "charts-minimal",
+      "kpi": "kpi-row",
+      "header": "header-floating",
+      "footer": "footer-line",
+      "site-extras": "extras-simple",
+      "hero": "hero-product",
+      "sections": "sections-technical",
+      "commerce": "commerce-minimal",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-outline",
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-pro",
+      "data-table": "table-borderless",
+      "desktop-shell": "deskshell-compact",
+      "ext-shell": "extshell-sidepanel",
+      "ext-pages": "extpages-light"
     }
   },
   {
@@ -1425,6 +2411,129 @@
     }
   },
   {
+    "id": "geometric-sadu",
+    "name": {
+      "ar": "\u0633\u062f\u0648 \u0647\u0646\u062f\u0633\u064a",
+      "en": "Geometric Sadu"
+    },
+    "description": {
+      "ar": "\u0642\u0631\u0645\u0632\u064a \u0648\u0637\u064a\u0646\u064a \u0645\u0639 \u0645\u0639\u064a\u0646\u0627\u062a \u0647\u0646\u062f\u0633\u064a\u0629 \u0645\u0646\u0633\u0648\u062c\u0629 \u0641\u064a \u0627\u0644\u0634\u0627\u0631\u0627\u062a \u0648\u0627\u0644\u0641\u0648\u0627\u0635\u0644\u060c \u0648\u0639\u0646\u0627\u0648\u064a\u0646 \u0639\u0631\u0628\u064a\u0629 \u0648\u0627\u0636\u062d\u0629. \u062a\u0646\u0627\u0633\u0628 \u0627\u0644\u0645\u0639\u0627\u0631\u0636 \u0648\u0627\u0644\u062d\u0631\u0641 \u0648\u0627\u0644\u0645\u062a\u0627\u062c\u0631 \u0627\u0644\u062b\u0642\u0627\u0641\u064a\u0629.",
+      "en": "Crimson and clay with woven diamond geometry in badges and dividers, and clear Arabic headings for exhibitions, crafts and cultural shops."
+    },
+    "tags": [
+      "editorial",
+      "vivid"
+    ],
+    "sectors": [
+      "culture",
+      "creative",
+      "commerce"
+    ],
+    "types": [
+      "website",
+      "landing"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-radix-gold-crimson",
+      "modes": "modes-light-first",
+      "fonts": "pair-kufam-space-grotesk",
+      "type-scale": "scale-major-third",
+      "radius": "radius-sharp",
+      "shadows": "shadow-contact",
+      "icons": "icons-phosphor-duotone-square",
+      "buttons": "button-large-square-outline",
+      "cards": "card-wide-top-primary",
+      "spacing": "spacing-grid-5",
+      "direction": "direction-rtl",
+      "status": "status-earthy",
+      "motion": "motion-subtle",
+      "inputs": "input-outline",
+      "alerts": "alert-outline",
+      "locale": "locale-sa-modern",
+      "account": "account-card",
+      "chart-colors": "chart-desert",
+      "charts": "charts-clean",
+      "kpi": "kpi-edge",
+      "header": "header-centered",
+      "footer": "footer-brand",
+      "site-extras": "extras-company",
+      "hero": "hero-split",
+      "sections": "sections-warm",
+      "commerce": "commerce-boutique",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-glyph",
+      "app-flows": "flows-standard",
+      "web-shell": "webshell-calm",
+      "data-table": "table-lined",
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-medium"
+    }
+  },
+  {
+    "id": "glass-navigation",
+    "name": {
+      "ar": "\u0627\u0644\u062a\u0646\u0642\u0651\u0644 \u0627\u0644\u0632\u062c\u0627\u062c\u064a",
+      "en": "Glass navigation"
+    },
+    "description": {
+      "ar": "\u0634\u0631\u064a\u0637 \u062a\u0646\u0642\u0651\u0644 \u0632\u062c\u0627\u062c\u064a \u0639\u0627\u0626\u0645 \u0641\u0648\u0642 \u0627\u0644\u0635\u0648\u0631\u060c \u0648\u062d\u0648\u0627\u0641 \u0645\u0633\u062a\u062f\u064a\u0631\u0629 \u0645\u0639 \u0638\u0644 \u062e\u0641\u064a\u0641. \u064a\u0628\u0642\u0649 \u0627\u0644\u0646\u0635 \u0639\u0644\u0649 \u0623\u0633\u0637\u062d \u0645\u0635\u0645\u062a\u0629\u060c \u0644\u0645\u0639\u0627\u0631\u0636 \u0627\u0644\u0623\u0639\u0645\u0627\u0644 \u0648\u0627\u0644\u0645\u0648\u0627\u0642\u0639 \u0627\u0644\u062a\u064a \u062a\u0639\u062a\u0645\u062f \u0639\u0644\u0649 \u0627\u0644\u062a\u0635\u0648\u064a\u0631.",
+      "en": "A floating glass navigation bar over photography, rounded edges and a soft shadow. Solid surfaces support reading on portfolios and photo-led sites."
+    },
+    "tags": [
+      "glass",
+      "cupertino",
+      "minimal"
+    ],
+    "sectors": [
+      "creative",
+      "media",
+      "hospitality"
+    ],
+    "types": [
+      "website",
+      "landing"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-tweakcn-modern-minimal",
+      "modes": "modes-system",
+      "fonts": "pair-beiruti-instrument-sans",
+      "type-scale": "scale-major-third",
+      "radius": "radius-close-steps",
+      "shadows": "shadow-layered",
+      "icons": "icons-lucide-light",
+      "buttons": "button-quiet",
+      "cards": "card-background-soft",
+      "spacing": "spacing-airy",
+      "direction": "direction-both",
+      "status": "status-cool",
+      "motion": "motion-subtle",
+      "inputs": "input-pill",
+      "alerts": "alert-pill",
+      "locale": "locale-sa-modern",
+      "account": "account-card",
+      "chart-colors": "chart-calm",
+      "charts": "charts-minimal",
+      "kpi": "kpi-big",
+      "header": "header-floating",
+      "footer": "footer-line",
+      "site-extras": "extras-simple",
+      "hero": "hero-overlay",
+      "sections": "sections-simple",
+      "commerce": "commerce-minimal",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-outline",
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-calm",
+      "data-table": "table-borderless",
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
+    }
+  },
+  {
     "id": "government",
     "name": {
       "ar": "\u062d\u0643\u0648\u0645\u064a \u0631\u0633\u0645\u064a",
@@ -1485,6 +2594,68 @@
     }
   },
   {
+    "id": "graph-lab",
+    "name": {
+      "ar": "\u0645\u062e\u062a\u0628\u0631 \u0628\u064a\u0627\u0646\u064a",
+      "en": "Graph lab"
+    },
+    "description": {
+      "ar": "\u062f\u0641\u062a\u0631 \u0623\u0628\u064a\u0636 \u0628\u0634\u0628\u0643\u0629 \u0631\u0633\u0645 \u0632\u0631\u0642\u0627\u0621 \u0648\u0645\u0631\u062c\u0627\u0646\u064a\u0629\u060c \u0645\u0639 \u0635\u064a\u063a \u0648\u0627\u0636\u062d\u0629 \u0648\u0623\u0634\u0631\u0637\u0629 \u0644\u062a\u063a\u064a\u064a\u0631 \u0627\u0644\u0642\u064a\u0645\u060c \u0644\u0644\u062a\u0639\u0644\u064a\u0645 \u0627\u0644\u062a\u0641\u0627\u0639\u0644\u064a \u0648\u0627\u0633\u062a\u0643\u0634\u0627\u0641 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a.",
+      "en": "A white workbook with a blue-and-coral plot grid, readable formulas, and controls for adjusting values, for interactive learning and data exploration."
+    },
+    "tags": [
+      "technical",
+      "data-dense",
+      "minimal"
+    ],
+    "sectors": [
+      "education",
+      "technology"
+    ],
+    "types": [
+      "web-app",
+      "dashboard",
+      "desktop-app"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-tailwind-sky-red",
+      "modes": "modes-light-only",
+      "fonts": "pair-readex-pro-ibm-plex-sans",
+      "type-scale": "scale-dense-ui",
+      "radius": "radius-subtle",
+      "shadows": "shadow-flat",
+      "icons": "icons-carbon-regular",
+      "buttons": "button-compact-outline-square",
+      "cards": "card-data",
+      "spacing": "spacing-grid-6",
+      "direction": "direction-both",
+      "status": "status-cool",
+      "motion": "motion-none",
+      "inputs": "input-underline",
+      "alerts": "alert-outline",
+      "locale": "locale-sa-modern",
+      "account": "account-card",
+      "chart-colors": "chart-brand",
+      "charts": "charts-technical",
+      "kpi": "kpi-row",
+      "header": "header-underline",
+      "footer": "footer-line",
+      "site-extras": "extras-simple",
+      "hero": "hero-split",
+      "sections": "sections-technical",
+      "commerce": "commerce-minimal",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-outline",
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-pro",
+      "data-table": "table-lined",
+      "desktop-shell": "deskshell-compact",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
+    }
+  },
+  {
     "id": "green-garden",
     "name": {
       "ar": "\u062d\u062f\u064a\u0642\u0629",
@@ -1538,6 +2709,68 @@
       "app-flows": "flows-standard",
       "web-shell": "webshell-calm",
       "data-table": "table-lined",
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-medium"
+    }
+  },
+  {
+    "id": "hand-drawn-poster",
+    "name": {
+      "ar": "\u0645\u0644\u0635\u0642 \u0645\u0631\u0633\u0648\u0645 \u0628\u0627\u0644\u064a\u062f",
+      "en": "Hand-drawn poster"
+    },
+    "description": {
+      "ar": "\u0639\u0646\u0648\u0627\u0646 \u062b\u0642\u064a\u0644 \u0628\u0631\u0648\u062d \u0627\u0644\u0631\u0633\u0645 \u0627\u0644\u064a\u062f\u0648\u064a \u0641\u0648\u0642 \u0627\u0644\u0635\u0648\u0631\u0629\u060c \u0645\u0639 \u062a\u0627\u0631\u064a\u062e \u0628\u0627\u0631\u0632 \u0648\u0632\u0631 \u062d\u062c\u0632 \u0648\u0627\u0636\u062d. \u064a\u0646\u0627\u0633\u0628 \u0627\u0644\u0645\u0647\u0631\u062c\u0627\u0646\u0627\u062a \u0648\u0627\u0644\u062d\u0641\u0644\u0627\u062a \u0648\u0641\u0639\u0627\u0644\u064a\u0627\u062a \u0627\u0644\u0645\u062c\u062a\u0645\u0639.",
+      "en": "A heavy hand-drawn headline over imagery, with a prominent date and ticket action for festivals, concerts and community events."
+    },
+    "tags": [
+      "editorial",
+      "playful",
+      "vivid"
+    ],
+    "sectors": [
+      "culture",
+      "creative",
+      "media"
+    ],
+    "types": [
+      "landing",
+      "website"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-primer-pink-yellow",
+      "modes": "modes-light-first",
+      "fonts": "pair-playpen-sans-arabic",
+      "type-scale": "scale-poster",
+      "radius": "radius-contrast",
+      "shadows": "shadow-contact",
+      "icons": "icons-phosphor-bold-rounded",
+      "buttons": "button-large-square-primary",
+      "cards": "card-bottom-accent-secondary",
+      "spacing": "spacing-wide-stepped",
+      "direction": "direction-both",
+      "status": "status-vivid",
+      "motion": "motion-subtle",
+      "inputs": "input-roomy",
+      "alerts": "alert-banner",
+      "locale": "locale-sa-modern",
+      "account": "account-phone",
+      "chart-colors": "chart-vivid",
+      "charts": "charts-bold",
+      "kpi": "kpi-big",
+      "header": "header-transparent",
+      "footer": "footer-brand",
+      "site-extras": "extras-campaign",
+      "hero": "hero-overlay",
+      "sections": "sections-bold",
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-letter",
+      "app-flows": "flows-standard",
+      "web-shell": "webshell-team",
+      "data-table": "table-bordered",
       "desktop-shell": "deskshell-mac",
       "ext-shell": "extshell-standard",
       "ext-pages": "extpages-medium"
@@ -1603,6 +2836,69 @@
     }
   },
   {
+    "id": "illustrated-device-guide",
+    "name": {
+      "ar": "\u062f\u0644\u064a\u0644 \u062c\u0647\u0627\u0632 \u0645\u0635\u0648\u0651\u0631",
+      "en": "Illustrated device guide"
+    },
+    "description": {
+      "ar": "\u0631\u0645\u0627\u062f\u064a \u0641\u0627\u062a\u062d \u0648\u0628\u0631\u062a\u0642\u0627\u0644\u064a \u0644\u0644\u0625\u0631\u0634\u0627\u062f\u060c \u0645\u0639 \u0631\u0633\u0648\u0645 \u062e\u0637\u064a\u0629 \u0648\u0646\u0642\u0627\u0637 \u0634\u0631\u062d \u0645\u0631\u0642\u0651\u0645\u0629 \u0648\u0623\u0631\u0642\u0627\u0645 \u0637\u0631\u0627\u0632 \u062b\u0627\u0628\u062a\u0629 \u0627\u0644\u0639\u0631\u0636\u060c \u0644\u0623\u062f\u0644\u0629 \u0627\u0644\u062a\u0631\u0643\u064a\u0628 \u0648\u0627\u0644\u0645\u0648\u0627\u0635\u0641\u0627\u062a.",
+      "en": "Light gray with orange guidance, line drawings with numbered callouts, and fixed-width model numbers, for setup manuals and specifications."
+    },
+    "tags": [
+      "technical",
+      "minimal",
+      "editorial"
+    ],
+    "sectors": [
+      "technology",
+      "professional",
+      "education"
+    ],
+    "types": [
+      "website",
+      "landing",
+      "html-page"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-tweakcn-tangerine",
+      "modes": "modes-light-only",
+      "fonts": "pair-readex-pro-ibm-plex-sans",
+      "type-scale": "scale-small-steps",
+      "radius": "radius-close-steps",
+      "shadows": "shadow-flat",
+      "icons": "icons-tabler-light",
+      "buttons": "button-key-press",
+      "cards": "card-bordered",
+      "spacing": "spacing-grid-3",
+      "direction": "direction-both",
+      "status": "status-earthy",
+      "motion": "motion-subtle",
+      "inputs": "input-minimal",
+      "alerts": "alert-banner",
+      "locale": "locale-sa-modern",
+      "account": "account-card",
+      "chart-colors": "chart-brand",
+      "charts": "charts-technical",
+      "kpi": "kpi-icon",
+      "header": "header-underline",
+      "footer": "footer-line",
+      "site-extras": "extras-simple",
+      "hero": "hero-split",
+      "sections": "sections-technical",
+      "commerce": "commerce-catalog",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-outline",
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-simple",
+      "data-table": "table-lined",
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
+    }
+  },
+  {
     "id": "ink-and-pen",
     "name": {
       "ar": "\u062d\u0628\u0631 \u0648\u0642\u0644\u0645",
@@ -1657,6 +2953,130 @@
       "data-table": "table-borderless",
       "desktop-shell": "deskshell-neutral",
       "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
+    }
+  },
+  {
+    "id": "interactive-orbits",
+    "name": {
+      "ar": "\u0645\u062f\u0627\u0631 \u062a\u0641\u0627\u0639\u0644\u064a",
+      "en": "Interactive orbits"
+    },
+    "description": {
+      "ar": "\u0643\u062d\u0644\u064a \u0639\u0645\u064a\u0642 \u0648\u0645\u062f\u0627\u0631\u0627\u062a \u0633\u0645\u0627\u0648\u064a\u0629 \u0631\u0641\u064a\u0639\u0629 \u0642\u0627\u0628\u0644\u0629 \u0644\u0644\u0627\u0633\u062a\u0643\u0634\u0627\u0641\u060c \u0645\u0639 \u062a\u0633\u0645\u064a\u0627\u062a \u0647\u0646\u062f\u0633\u064a\u0629 \u0645\u062a\u0635\u0644\u0629 \u0628\u0627\u0644\u0623\u062c\u0631\u0627\u0645 \u0648\u0623\u062f\u0648\u0627\u062a \u0639\u0631\u0636 \u0635\u063a\u064a\u0631\u0629 \u0639\u0644\u0649 \u0627\u0644\u062d\u0648\u0627\u0641.",
+      "en": "Deep navy and fine cyan orbital paths form an explorable canvas, with geometric labels anchored to objects and compact controls around the edges."
+    },
+    "tags": [
+      "technical",
+      "minimal"
+    ],
+    "sectors": [
+      "education",
+      "technology",
+      "culture"
+    ],
+    "types": [
+      "website",
+      "desktop-app",
+      "web-app"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-radix-blue-sky",
+      "modes": "modes-dark-only",
+      "fonts": "pair-kufam-space-grotesk",
+      "type-scale": "scale-perfect-fourth",
+      "radius": "radius-sharp",
+      "shadows": "shadow-glow-blue",
+      "icons": "icons-tabler-thin-square",
+      "buttons": "button-compact-ghost",
+      "cards": "card-dashed",
+      "spacing": "spacing-wide-stepped",
+      "direction": "direction-both",
+      "status": "status-cool",
+      "motion": "motion-medium",
+      "inputs": "input-minimal",
+      "alerts": "alert-line",
+      "locale": "locale-sa-modern",
+      "account": "account-card",
+      "chart-colors": "chart-calm",
+      "charts": "charts-minimal",
+      "kpi": "kpi-plain",
+      "header": "header-transparent",
+      "footer": "footer-dark",
+      "site-extras": "extras-simple",
+      "hero": "hero-overlay",
+      "sections": "sections-technical",
+      "commerce": "commerce-minimal",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-glyph",
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-simple",
+      "data-table": "table-borderless",
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
+    }
+  },
+  {
+    "id": "keyboard-commands",
+    "name": {
+      "ar": "\u0623\u0648\u0627\u0645\u0631 \u0644\u0648\u062d\u0629 \u0627\u0644\u0645\u0641\u0627\u062a\u064a\u062d",
+      "en": "Keyboard commands"
+    },
+    "description": {
+      "ar": "\u062d\u0642\u0644 \u0623\u0648\u0627\u0645\u0631 \u0639\u0627\u0626\u0645 \u0641\u0648\u0642 \u0645\u0633\u0627\u062d\u0629 \u0647\u0627\u062f\u0626\u0629\u060c \u0628\u0646\u062a\u0627\u0626\u062c \u0645\u062a\u0642\u0627\u0631\u0628\u0629 \u0648\u0634\u0627\u0631\u0627\u062a \u0645\u0641\u0627\u062a\u064a\u062d \u0648\u0627\u0636\u062d\u0629. \u064a\u0646\u0627\u0633\u0628 \u0623\u062f\u0648\u0627\u062a \u0627\u0644\u0625\u0646\u062a\u0627\u062c\u064a\u0629 \u0644\u0633\u0637\u062d \u0627\u0644\u0645\u0643\u062a\u0628 \u0648\u0625\u0636\u0627\u0641\u0627\u062a \u0627\u0644\u0645\u062a\u0635\u0641\u062d.",
+      "en": "A floating command field over a quiet workspace, with compact results and visible keycaps for desktop productivity tools and browser extensions."
+    },
+    "tags": [
+      "minimal",
+      "technical",
+      "data-dense"
+    ],
+    "sectors": [
+      "professional",
+      "technology"
+    ],
+    "types": [
+      "desktop-app",
+      "browser-extension",
+      "web-app"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-tailwind-stone-emerald",
+      "modes": "modes-system",
+      "fonts": "pair-fustat-geist",
+      "type-scale": "scale-dense-ui",
+      "radius": "radius-uniform",
+      "shadows": "shadow-floating",
+      "icons": "icons-lucide-outline",
+      "buttons": "button-key-press",
+      "cards": "card-clear-panel",
+      "spacing": "spacing-compact",
+      "direction": "direction-both",
+      "status": "status-soft",
+      "motion": "motion-subtle",
+      "inputs": "input-raised",
+      "alerts": "alert-floating",
+      "locale": "locale-sa-modern",
+      "account": "account-plain",
+      "chart-colors": "chart-calm",
+      "charts": "charts-minimal",
+      "kpi": "kpi-plain",
+      "header": "header-search",
+      "footer": "footer-line",
+      "site-extras": "extras-simple",
+      "hero": "hero-form",
+      "sections": "sections-technical",
+      "commerce": "commerce-catalog",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-glyph",
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-simple",
+      "data-table": "table-borderless",
+      "desktop-shell": "deskshell-compact",
+      "ext-shell": "extshell-compact",
       "ext-pages": "extpages-light"
     }
   },
@@ -1718,6 +3138,68 @@
     }
   },
   {
+    "id": "live-market",
+    "name": {
+      "ar": "\u0628\u0648\u0631\u0635\u0629 \u0644\u062d\u0638\u064a\u0629",
+      "en": "Live market"
+    },
+    "description": {
+      "ar": "\u062e\u0644\u0641\u064a\u0629 \u0641\u062d\u0645\u064a\u0629 \u0648\u0623\u0633\u0639\u0627\u0631 \u0645\u0635\u0637\u0641\u0651\u0629 \u0628\u062e\u0637 \u062b\u0627\u0628\u062a \u0627\u0644\u0639\u0631\u0636\u060c \u0645\u0639 \u0644\u0648\u062d\u0627\u062a \u0634\u0645\u0648\u0639 \u0645\u062a\u0632\u0627\u0645\u0646\u0629 \u0648\u0634\u0631\u064a\u0637 \u062c\u0627\u0646\u0628\u064a \u0645\u0636\u063a\u0648\u0637 \u0644\u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0645\u062a\u0627\u0628\u0639\u0629.",
+      "en": "Charcoal surfaces, aligned monospaced quotes, synchronized candlestick panels and a compact watchlist sidebar."
+    },
+    "tags": [
+      "technical",
+      "data-dense"
+    ],
+    "sectors": [
+      "finance",
+      "technology",
+      "professional"
+    ],
+    "types": [
+      "dashboard",
+      "desktop-app",
+      "web-app"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-tailwind-emerald-cyan",
+      "modes": "modes-dark-first",
+      "fonts": "pair-readex-pro-ibm-plex-sans",
+      "type-scale": "scale-dense-ui",
+      "radius": "radius-square",
+      "shadows": "shadow-flat",
+      "icons": "icons-carbon-regular",
+      "buttons": "button-compact-quiet-pill",
+      "cards": "card-data",
+      "spacing": "spacing-very-tight",
+      "direction": "direction-both",
+      "status": "status-deep",
+      "motion": "motion-none",
+      "inputs": "input-minimal",
+      "alerts": "alert-edge",
+      "locale": "locale-sa-modern",
+      "account": "account-card",
+      "chart-colors": "chart-okabe-ito",
+      "charts": "charts-technical",
+      "kpi": "kpi-row",
+      "header": "header-search",
+      "footer": "footer-dark",
+      "site-extras": "extras-simple",
+      "hero": "hero-product",
+      "sections": "sections-technical",
+      "commerce": "commerce-minimal",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-outline",
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-pro",
+      "data-table": "table-compact",
+      "desktop-shell": "deskshell-compact",
+      "ext-shell": "extshell-compact",
+      "ext-pages": "extpages-light"
+    }
+  },
+  {
     "id": "luxury",
     "name": {
       "ar": "\u0641\u0627\u062e\u0631",
@@ -1775,6 +3257,67 @@
       "desktop-shell": "deskshell-mac",
       "ext-shell": "extshell-standard",
       "ext-pages": "extpages-medium"
+    }
+  },
+  {
+    "id": "match-centre",
+    "name": {
+      "ar": "\u0646\u062a\u064a\u062c\u0629 \u0648\u0645\u062c\u0631\u064a\u0627\u062a \u0627\u0644\u0645\u0628\u0627\u0631\u0627\u0629",
+      "en": "Match score and timeline"
+    },
+    "description": {
+      "ar": "\u062e\u0644\u0641\u064a\u0629 \u0641\u062d\u0645\u064a\u0629 \u0648\u0623\u0635\u0641\u0631 \u0631\u064a\u0627\u0636\u064a\u060c \u0648\u0623\u0631\u0642\u0627\u0645 \u0646\u062a\u064a\u062c\u0629 \u062b\u0642\u064a\u0644\u0629 \u0628\u064a\u0646 \u0627\u0644\u0641\u0631\u064a\u0642\u064a\u0646\u060c \u0645\u0639 \u0634\u0631\u064a\u0637 \u062f\u0642\u0627\u0626\u0642 \u064a\u0628\u064a\u0651\u0646 \u0627\u0644\u0623\u0647\u062f\u0627\u0641 \u0648\u0627\u0644\u062a\u0628\u062f\u064a\u0644\u0627\u062a \u0648\u0627\u0644\u0628\u0637\u0627\u0642\u0627\u062a \u0628\u0631\u0645\u0648\u0632 \u0648\u0627\u0636\u062d\u0629.",
+      "en": "Charcoal and energetic yellow frame heavyweight scores between teams and a minute strip with distinct goal, substitution and card markers."
+    },
+    "tags": [
+      "vivid",
+      "data-dense"
+    ],
+    "sectors": [
+      "media",
+      "technology"
+    ],
+    "types": [
+      "dashboard",
+      "mobile-app",
+      "web-app"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-tailwind-indigo-yellow",
+      "modes": "modes-dark-first",
+      "fonts": "pair-changa-sora",
+      "type-scale": "scale-poster",
+      "radius": "radius-sharp-to-round",
+      "shadows": "shadow-crisp",
+      "icons": "icons-phosphor-bold",
+      "buttons": "button-large-square-primary",
+      "cards": "card-header",
+      "spacing": "spacing-grid-5",
+      "direction": "direction-both",
+      "status": "status-vivid",
+      "motion": "motion-subtle",
+      "inputs": "input-bold",
+      "alerts": "alert-bold",
+      "locale": "locale-sa-modern",
+      "account": "account-card",
+      "chart-colors": "chart-okabe-ito",
+      "charts": "charts-bold",
+      "kpi": "kpi-split",
+      "header": "header-underline",
+      "footer": "footer-dark",
+      "site-extras": "extras-simple",
+      "hero": "hero-type",
+      "sections": "sections-bold",
+      "commerce": "commerce-minimal",
+      "mobile-shell": "shell-unified",
+      "app-icon": "icon-glyph",
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-team",
+      "data-table": "table-zebra-soft",
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
     }
   },
   {
@@ -1890,6 +3433,68 @@
       "web-shell": "webshell-calm",
       "data-table": "table-borderless",
       "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
+    }
+  },
+  {
+    "id": "multitrack-editing",
+    "name": {
+      "ar": "\u0627\u0644\u0645\u0648\u0646\u062a\u0627\u062c \u0645\u062a\u0639\u062f\u062f \u0627\u0644\u0645\u0633\u0627\u0631\u0627\u062a",
+      "en": "Multitrack editing"
+    },
+    "description": {
+      "ar": "\u0645\u0633\u0627\u062d\u0629 \u0639\u0645\u0644 \u0628\u0644\u0648\u0646 \u0627\u0644\u062c\u0631\u0627\u0641\u064a\u062a \u062a\u062a\u0648\u0633\u0637\u0647\u0627 \u0645\u0639\u0627\u064a\u0646\u0629 \u0627\u0644\u0641\u064a\u062f\u064a\u0648\u060c \u0648\u062a\u062d\u062a\u0647\u0627 \u0645\u0633\u0627\u0631\u0627\u062a \u0644\u0644\u0635\u0648\u0631\u0629 \u0648\u0627\u0644\u0635\u0648\u062a \u0628\u0623\u0644\u0648\u0627\u0646 \u0645\u0646\u0641\u0635\u0644\u0629 \u0648\u0645\u0642\u064a\u0627\u0633 \u0632\u0645\u0646\u064a \u062b\u0627\u0628\u062a \u0627\u0644\u0639\u0631\u0636.",
+      "en": "A graphite workspace with a video monitor above color-coded video and audio lanes and a monospaced time ruler."
+    },
+    "tags": [
+      "technical",
+      "data-dense",
+      "vivid"
+    ],
+    "sectors": [
+      "creative",
+      "media",
+      "technology"
+    ],
+    "types": [
+      "desktop-app",
+      "web-app"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-daisyui-dark",
+      "modes": "modes-dark-first",
+      "fonts": "pair-readex-pro-ibm-plex-sans",
+      "type-scale": "scale-dense-ui",
+      "radius": "radius-sharp",
+      "shadows": "shadow-flat",
+      "icons": "icons-lucide-thin-square",
+      "buttons": "button-compact-square-surface",
+      "cards": "card-outline-sharp",
+      "spacing": "spacing-very-tight",
+      "direction": "direction-both",
+      "status": "status-cool",
+      "motion": "motion-subtle",
+      "inputs": "input-minimal",
+      "alerts": "alert-edge",
+      "locale": "locale-sa-modern",
+      "account": "account-card",
+      "chart-colors": "chart-vivid",
+      "charts": "charts-technical",
+      "kpi": "kpi-row",
+      "header": "header-minimal",
+      "footer": "footer-dark",
+      "site-extras": "extras-simple",
+      "hero": "hero-video",
+      "sections": "sections-technical",
+      "commerce": "commerce-minimal",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-glyph",
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-pro",
+      "data-table": "table-compact",
+      "desktop-shell": "deskshell-compact",
       "ext-shell": "extshell-simple",
       "ext-pages": "extpages-light"
     }
@@ -2012,6 +3617,191 @@
     }
   },
   {
+    "id": "numbered-editions",
+    "name": {
+      "ar": "\u0625\u0635\u062f\u0627\u0631\u0627\u062a \u0645\u0631\u0642\u0651\u0645\u0629",
+      "en": "Numbered editions"
+    },
+    "description": {
+      "ar": "\u0639\u0627\u062c\u064a \u0648\u0628\u0646\u064a \u0648\u0631\u0642\u064a \u0645\u0639 \u063a\u0644\u0627\u0641 \u0643\u0628\u064a\u0631\u060c \u0648\u0623\u0631\u0642\u0627\u0645 \u0628\u0627\u0631\u0632\u0629 \u0644\u0644\u0646\u0633\u062e\u060c \u0648\u0633\u0637\u0648\u0631 \u0642\u0635\u064a\u0631\u0629 \u0644\u0644\u0645\u0633\u0627\u0647\u0645\u064a\u0646 \u0648\u0627\u0644\u0648\u0633\u064a\u0637\u060c \u0644\u0644\u0645\u0637\u0628\u0648\u0639\u0627\u062a \u0648\u0627\u0644\u0625\u0635\u062f\u0627\u0631\u0627\u062a \u0627\u0644\u0641\u0646\u064a\u0629 \u0627\u0644\u0645\u062d\u062f\u0648\u062f\u0629.",
+      "en": "Ivory and paper-brown tones with a large cover, prominent edition numbers, and concise contributor and medium lines, for limited runs and art releases."
+    },
+    "tags": [
+      "editorial",
+      "luxury",
+      "minimal"
+    ],
+    "sectors": [
+      "culture",
+      "creative",
+      "commerce"
+    ],
+    "types": [
+      "website",
+      "landing"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-daisyui-autumn",
+      "modes": "modes-light-only",
+      "fonts": "pair-markazi-text-lora",
+      "type-scale": "scale-classic-article",
+      "radius": "radius-sharp",
+      "shadows": "shadow-flat",
+      "icons": "icons-phosphor-thin",
+      "buttons": "button-secondary-outline",
+      "cards": "card-ledger",
+      "spacing": "spacing-airy",
+      "direction": "direction-both",
+      "status": "status-earthy",
+      "motion": "motion-subtle",
+      "inputs": "input-underline",
+      "alerts": "alert-line",
+      "locale": "locale-sa-modern",
+      "account": "account-card",
+      "chart-colors": "chart-desert",
+      "charts": "charts-minimal",
+      "kpi": "kpi-plain",
+      "header": "header-centered",
+      "footer": "footer-newsletter",
+      "site-extras": "extras-simple",
+      "hero": "hero-product",
+      "sections": "sections-elegant",
+      "commerce": "commerce-boutique",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-letter",
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-simple",
+      "data-table": "table-borderless",
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
+    }
+  },
+  {
+    "id": "one-question",
+    "name": {
+      "ar": "\u0633\u0624\u0627\u0644 \u0641\u064a \u0643\u0644 \u0634\u0627\u0634\u0629",
+      "en": "One question at a time"
+    },
+    "description": {
+      "ar": "\u0633\u0637\u062d \u0641\u0627\u062a\u062d \u0648\u062e\u0637 \u0639\u0631\u0628\u064a \u0645\u0631\u064a\u062d\u060c \u0633\u0624\u0627\u0644 \u0648\u0627\u062d\u062f \u0641\u064a \u0648\u0633\u0637 \u0627\u0644\u0634\u0627\u0634\u0629 \u0648\u062e\u064a\u0627\u0631\u0627\u062a \u0643\u0628\u064a\u0631\u0629\u060c \u0645\u0639 \u0645\u0624\u0634\u0631 \u062a\u0642\u062f\u0645 \u062b\u0627\u0628\u062a \u0648\u0632\u0631 \u0645\u062a\u0627\u0628\u0639\u0629 \u0648\u0627\u0636\u062d.",
+      "en": "A bright screen with one centered question, roomy choices, a persistent progress indicator and a clear next action."
+    },
+    "tags": [
+      "minimal",
+      "soft"
+    ],
+    "sectors": [
+      "education",
+      "professional",
+      "nonprofit"
+    ],
+    "types": [
+      "mobile-app",
+      "web-app",
+      "landing"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-shadcn-indigo",
+      "modes": "modes-light-first",
+      "fonts": "pair-readex-pro-outfit",
+      "type-scale": "scale-perfect-fourth",
+      "radius": "radius-gentle",
+      "shadows": "shadow-flat",
+      "icons": "icons-phosphor-regular",
+      "buttons": "button-large-solid",
+      "cards": "card-spacious",
+      "spacing": "spacing-airy",
+      "direction": "direction-both",
+      "status": "status-soft",
+      "motion": "motion-subtle",
+      "inputs": "input-roomy",
+      "alerts": "alert-minimal",
+      "locale": "locale-sa-modern",
+      "account": "account-steps",
+      "chart-colors": "chart-brand",
+      "charts": "charts-minimal",
+      "kpi": "kpi-plain",
+      "header": "header-centered",
+      "footer": "footer-line",
+      "site-extras": "extras-simple",
+      "hero": "hero-form",
+      "sections": "sections-simple",
+      "commerce": "commerce-minimal",
+      "mobile-shell": "shell-simple",
+      "app-icon": "icon-outline",
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-simple",
+      "data-table": "table-lined",
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
+    }
+  },
+  {
+    "id": "parallel-bilingual",
+    "name": {
+      "ar": "\u0644\u063a\u062a\u0627\u0646 \u062c\u0646\u0628\u064b\u0627 \u0625\u0644\u0649 \u062c\u0646\u0628",
+      "en": "Side-by-side bilingual"
+    },
+    "description": {
+      "ar": "\u0639\u0645\u0648\u062f\u0627\u0646 \u0645\u062a\u0633\u0627\u0648\u064a\u0627\u0646 \u0644\u0644\u0639\u0631\u0628\u064a\u0629 \u0648\u0627\u0644\u0625\u0646\u062c\u0644\u064a\u0632\u064a\u0629\u060c \u0644\u0643\u0644 \u0644\u063a\u0629 \u0627\u062a\u062c\u0627\u0647\u0647\u0627 \u0648\u062e\u0637 \u064a\u0646\u0627\u0633\u0628\u0647\u0627. \u0641\u0648\u0627\u0635\u0644 \u0631\u0641\u064a\u0639\u0629 \u0648\u0645\u0633\u0627\u0641\u0627\u062a \u0648\u0627\u0633\u0639\u0629 \u0644\u0644\u0645\u062c\u0644\u0627\u062a \u0648\u0627\u0644\u0643\u062a\u0627\u0644\u0648\u063a\u0627\u062a \u062b\u0646\u0627\u0626\u064a\u0629 \u0627\u0644\u0644\u063a\u0629.",
+      "en": "Equal Arabic and English columns, each with its own reading direction and matching typography. Thin rules and roomy spacing suit bilingual magazines and catalogs."
+    },
+    "tags": [
+      "editorial",
+      "minimal"
+    ],
+    "sectors": [
+      "culture",
+      "media",
+      "education"
+    ],
+    "types": [
+      "website",
+      "html-page"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-daisyui-corporate",
+      "modes": "modes-light-first",
+      "fonts": "pair-noto-naskh-arabic-fraunces",
+      "type-scale": "scale-long-reading",
+      "radius": "radius-subtle",
+      "shadows": "shadow-flat",
+      "icons": "icons-phosphor-thin",
+      "buttons": "button-link",
+      "cards": "card-airy-hairline",
+      "spacing": "spacing-wide-stepped",
+      "direction": "direction-both",
+      "status": "status-classic",
+      "motion": "motion-none",
+      "inputs": "input-underline",
+      "alerts": "alert-line",
+      "locale": "locale-sa-modern",
+      "account": "account-card",
+      "chart-colors": "chart-calm",
+      "charts": "charts-minimal",
+      "kpi": "kpi-plain",
+      "header": "header-centered",
+      "footer": "footer-line",
+      "site-extras": "extras-simple",
+      "hero": "hero-split",
+      "sections": "sections-elegant",
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-letter",
+      "app-flows": "flows-standard",
+      "web-shell": "webshell-simple",
+      "data-table": "table-lined",
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
+    }
+  },
+  {
     "id": "pastel-boutique",
     "name": {
       "ar": "\u0628\u0648\u062a\u064a\u0643",
@@ -2067,6 +3857,70 @@
       "desktop-shell": "deskshell-mac",
       "ext-shell": "extshell-standard",
       "ext-pages": "extpages-medium"
+    }
+  },
+  {
+    "id": "personal-recap",
+    "name": {
+      "ar": "\u062d\u0635\u0627\u062f \u0634\u062e\u0635\u064a",
+      "en": "Personal recap"
+    },
+    "description": {
+      "ar": "\u0623\u0631\u0642\u0627\u0645 \u0643\u0628\u064a\u0631\u0629 \u062a\u0645\u0644\u0623 \u0627\u0644\u0634\u0627\u0634\u0629\u060c \u0648\u0623\u0644\u0648\u0627\u0646 \u0632\u0627\u0647\u064a\u0629 \u062a\u062a\u0628\u062f\u0651\u0644 \u0628\u064a\u0646 \u0627\u0644\u0641\u0635\u0648\u0644\u060c \u0645\u0639 \u0628\u0637\u0627\u0642\u0627\u062a \u0645\u0634\u0627\u0631\u0643\u0629 \u0644\u0645\u0644\u062e\u0651\u0635\u0627\u062a \u0627\u0644\u0646\u0634\u0627\u0637 \u0648\u0627\u0644\u0625\u0646\u062c\u0627\u0632.",
+      "en": "Oversized full-screen figures, vivid color changes by chapter, and shareable cards for activity and milestone recaps."
+    },
+    "tags": [
+      "vivid",
+      "playful",
+      "data-dense"
+    ],
+    "sectors": [
+      "media",
+      "creative",
+      "technology"
+    ],
+    "types": [
+      "mobile-app",
+      "web-app",
+      "landing",
+      "dashboard"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-open-color-grape-orange",
+      "modes": "modes-dark-first",
+      "fonts": "pair-alexandria-plus-jakarta-sans",
+      "type-scale": "scale-large-display",
+      "radius": "radius-large-uniform",
+      "shadows": "shadow-tinted-violet",
+      "icons": "icons-heroicons-solid-rounded",
+      "buttons": "button-large-square-primary",
+      "cards": "card-primary",
+      "spacing": "spacing-airy",
+      "direction": "direction-both",
+      "status": "status-vivid",
+      "motion": "motion-strong",
+      "inputs": "input-roomy",
+      "alerts": "alert-pill",
+      "locale": "locale-sa-modern",
+      "account": "account-steps",
+      "chart-colors": "chart-vivid",
+      "charts": "charts-bold",
+      "kpi": "kpi-big",
+      "header": "header-transparent",
+      "footer": "footer-dark",
+      "site-extras": "extras-campaign",
+      "hero": "hero-type",
+      "sections": "sections-bold",
+      "commerce": "commerce-minimal",
+      "mobile-shell": "shell-unified",
+      "app-icon": "icon-gradient",
+      "app-flows": "flows-premium",
+      "web-shell": "webshell-team",
+      "data-table": "table-cards",
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
     }
   },
   {
@@ -2189,6 +4043,257 @@
     }
   },
   {
+    "id": "reference-board",
+    "name": {
+      "ar": "\u0644\u0648\u062d\u0629 \u0645\u0631\u0627\u062c\u0639",
+      "en": "Reference board"
+    },
+    "description": {
+      "ar": "\u062e\u0644\u0641\u064a\u0629 \u0639\u0627\u062c\u064a\u0629 \u0648\u0634\u0628\u0643\u0629 \u0645\u0631\u0646\u0629 \u0645\u0646 \u0628\u0637\u0627\u0642\u0627\u062a \u0645\u0631\u0628\u0639\u0629\u060c \u062a\u062a\u0631\u0643 \u0644\u0643\u0644 \u0635\u0648\u0631\u0629 \u0623\u0648 \u0627\u0642\u062a\u0628\u0627\u0633 \u0645\u0643\u0627\u0646\u064b\u0627 \u062b\u0627\u0628\u062a\u064b\u0627 \u0644\u0644\u0645\u0635\u062f\u0631 \u0648\u0627\u0644\u062a\u0639\u0644\u064a\u0642 \u0627\u0644\u0645\u062e\u062a\u0635\u0631.",
+      "en": "An ivory modular grid of square tiles gives each image or quote a consistent place for its source and a short caption."
+    },
+    "tags": [
+      "editorial",
+      "minimal"
+    ],
+    "sectors": [
+      "creative",
+      "culture",
+      "professional"
+    ],
+    "types": [
+      "website",
+      "web-app",
+      "desktop-app",
+      "browser-extension"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-radix-bronze-grass",
+      "modes": "modes-light-first",
+      "fonts": "pair-markazi-text-lora",
+      "type-scale": "scale-classic-article",
+      "radius": "radius-square",
+      "shadows": "shadow-flat",
+      "icons": "icons-lucide-light",
+      "buttons": "button-compact-outline-square",
+      "cards": "card-outline-sharp",
+      "spacing": "spacing-grid-6",
+      "direction": "direction-both",
+      "status": "status-earthy",
+      "motion": "motion-none",
+      "inputs": "input-underline",
+      "alerts": "alert-line",
+      "locale": "locale-sa-modern",
+      "account": "account-card",
+      "chart-colors": "chart-desert",
+      "charts": "charts-minimal",
+      "kpi": "kpi-plain",
+      "header": "header-search",
+      "footer": "footer-line",
+      "site-extras": "extras-simple",
+      "hero": "hero-type",
+      "sections": "sections-elegant",
+      "commerce": "commerce-catalog",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-outline",
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-calm",
+      "data-table": "table-lined",
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-sidepanel",
+      "ext-pages": "extpages-light"
+    }
+  },
+  {
+    "id": "research-reader",
+    "name": {
+      "ar": "\u0642\u0627\u0631\u0626 \u0627\u0644\u0623\u0628\u062d\u0627\u062b",
+      "en": "Research reader"
+    },
+    "description": {
+      "ar": "\u0645\u0633\u062a\u0646\u062f \u0623\u0628\u064a\u0636 \u0641\u064a \u0627\u0644\u0648\u0633\u0637 \u0645\u0639 \u062a\u0638\u0644\u064a\u0644 \u062f\u0627\u062e\u0644 \u0627\u0644\u0633\u0637\u0631 \u0648\u0645\u0644\u0627\u062d\u0638\u0627\u062a \u0639\u0644\u0649 \u0627\u0644\u062c\u0627\u0646\u0628. \u0637\u0628\u0627\u0639\u0629 \u0647\u0627\u062f\u0626\u0629 \u0644\u0644\u0642\u0631\u0627\u0621\u0629 \u0627\u0644\u0637\u0648\u064a\u0644\u0629 \u0641\u064a \u0627\u0644\u0645\u0643\u062a\u0628\u0627\u062a \u0648\u0623\u062f\u0648\u0627\u062a \u0645\u0631\u0627\u062c\u0639\u0629 \u0627\u0644\u0623\u0628\u062d\u0627\u062b.",
+      "en": "A white document with inline highlights and margin notes. Calm long-reading typography for libraries and research review tools."
+    },
+    "tags": [
+      "editorial",
+      "minimal",
+      "technical"
+    ],
+    "sectors": [
+      "education",
+      "professional",
+      "culture"
+    ],
+    "types": [
+      "desktop-app",
+      "web-app",
+      "website"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-tweakcn-amber-minimal",
+      "modes": "modes-light-first",
+      "fonts": "pair-plex-arabic-plex-sans",
+      "type-scale": "scale-long-reading",
+      "radius": "radius-subtle",
+      "shadows": "shadow-close",
+      "icons": "icons-lucide-thin-square",
+      "buttons": "button-compact-ghost",
+      "cards": "card-side-accent-primary",
+      "spacing": "spacing-fine",
+      "direction": "direction-both",
+      "status": "status-cool",
+      "motion": "motion-none",
+      "inputs": "input-minimal",
+      "alerts": "alert-line",
+      "locale": "locale-sa-modern",
+      "account": "account-plain",
+      "chart-colors": "chart-okabe-ito",
+      "charts": "charts-clean",
+      "kpi": "kpi-plain",
+      "header": "header-search",
+      "footer": "footer-line",
+      "site-extras": "extras-company",
+      "hero": "hero-type",
+      "sections": "sections-elegant",
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-outline",
+      "app-flows": "flows-standard",
+      "web-shell": "webshell-calm",
+      "data-table": "table-lined",
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-sidepanel",
+      "ext-pages": "extpages-medium"
+    }
+  },
+  {
+    "id": "risograph-print",
+    "name": {
+      "ar": "\u0637\u0628\u0627\u0639\u0629 \u0631\u064a\u0632\u0648\u063a\u0631\u0627\u0641",
+      "en": "Risograph print"
+    },
+    "description": {
+      "ar": "\u0648\u0631\u0642 \u0641\u0627\u062a\u062d \u0648\u062d\u0628\u0631\u0627\u0646 \u0628\u0623\u0644\u0648\u0627\u0646 \u0648\u0627\u0636\u062d\u0629\u060c \u0648\u0635\u0648\u0631 \u0645\u0642\u0635\u0648\u0635\u0629 \u062a\u062a\u062f\u0627\u062e\u0644 \u0645\u0639\u0647\u0627 \u062f\u0631\u062c\u0627\u062a \u0646\u0642\u0637\u064a\u0629. \u0639\u0646\u0627\u0648\u064a\u0646 \u0643\u0628\u064a\u0631\u0629 \u0648\u062d\u0648\u0627\u0641 \u0637\u0628\u0627\u0639\u064a\u0629 \u0644\u0644\u0645\u0644\u0635\u0642\u0627\u062a \u0648\u0627\u0644\u0645\u0646\u0634\u0648\u0631\u0627\u062a \u0627\u0644\u062b\u0642\u0627\u0641\u064a\u0629.",
+      "en": "Light paper, two distinct inks and halftone collage. Large headings and print-like edges suit posters and cultural publications."
+    },
+    "tags": [
+      "retro",
+      "editorial",
+      "vivid"
+    ],
+    "sectors": [
+      "culture",
+      "creative",
+      "media"
+    ],
+    "types": [
+      "website",
+      "landing"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-open-color-cyan-grape",
+      "modes": "modes-light-only",
+      "fonts": "pair-mada-bricolage-grotesque",
+      "type-scale": "scale-poster",
+      "radius": "radius-square",
+      "shadows": "shadow-crisp",
+      "icons": "icons-phosphor-bold",
+      "buttons": "button-brutalist-secondary",
+      "cards": "card-top-accent-secondary-wide",
+      "spacing": "spacing-grid-5",
+      "direction": "direction-both",
+      "status": "status-vivid",
+      "motion": "motion-none",
+      "inputs": "input-underline",
+      "alerts": "alert-outline",
+      "locale": "locale-sa-modern",
+      "account": "account-card",
+      "chart-colors": "chart-vivid",
+      "charts": "charts-bold",
+      "kpi": "kpi-edge",
+      "header": "header-underline",
+      "footer": "footer-line",
+      "site-extras": "extras-simple",
+      "hero": "hero-split",
+      "sections": "sections-bold",
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-letter",
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-calm",
+      "data-table": "table-borderless",
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-medium"
+    }
+  },
+  {
+    "id": "room-studio",
+    "name": {
+      "ar": "\u062a\u0623\u062b\u064a\u062b \u062f\u0627\u062e\u0644 \u0627\u0644\u063a\u0631\u0641\u0629",
+      "en": "Room studio"
+    },
+    "description": {
+      "ar": "\u0623\u0644\u0648\u0627\u0646 \u062d\u062c\u0631\u064a\u0629 \u0647\u0627\u062f\u0626\u0629 \u0648\u062e\u0637 \u0648\u0627\u0636\u062d\u060c \u0648\u0645\u0633\u0627\u062d\u0629 \u0645\u0646\u0642\u0633\u0645\u0629 \u0628\u064a\u0646 \u0645\u0634\u0647\u062f \u0627\u0644\u063a\u0631\u0641\u0629 \u0648\u0631\u0641\u0651 \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a\u060c \u0645\u0639 \u0623\u062f\u0648\u0627\u062a \u0645\u0631\u0626\u064a\u0629 \u0644\u0644\u062a\u062f\u0648\u064a\u0631 \u0648\u0627\u0644\u062a\u0628\u062f\u064a\u0644\u060c \u0644\u0645\u062a\u0627\u062c\u0631 \u0627\u0644\u0623\u062b\u0627\u062b.",
+      "en": "Quiet stone tones and clear type with a split room view and product tray plus rotation and swap controls, for furniture stores."
+    },
+    "tags": [
+      "minimal",
+      "technical",
+      "soft"
+    ],
+    "sectors": [
+      "commerce",
+      "realestate",
+      "creative"
+    ],
+    "types": [
+      "web-app",
+      "mobile-app",
+      "website"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-radix-bronze-blue",
+      "modes": "modes-light-only",
+      "fonts": "pair-almarai-dm-sans",
+      "type-scale": "scale-mobile",
+      "radius": "radius-gentle",
+      "shadows": "shadow-contact",
+      "icons": "icons-lucide-outline",
+      "buttons": "button-elevated",
+      "cards": "card-clear-panel",
+      "spacing": "spacing-grid-6",
+      "direction": "direction-both",
+      "status": "status-soft",
+      "motion": "motion-subtle",
+      "inputs": "input-pill",
+      "alerts": "alert-floating",
+      "locale": "locale-sa-modern",
+      "account": "account-split",
+      "chart-colors": "chart-calm",
+      "charts": "charts-soft",
+      "kpi": "kpi-soft",
+      "header": "header-floating",
+      "footer": "footer-contact",
+      "site-extras": "extras-simple",
+      "hero": "hero-split",
+      "sections": "sections-elegant",
+      "commerce": "commerce-catalog",
+      "mobile-shell": "shell-unified",
+      "app-icon": "icon-outline",
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-calm",
+      "data-table": "table-cards",
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
+    }
+  },
+  {
     "id": "rose-perfume",
     "name": {
       "ar": "\u0639\u0637\u0648\u0631",
@@ -2303,6 +4408,130 @@
       "desktop-shell": "deskshell-mac",
       "ext-shell": "extshell-standard",
       "ext-pages": "extpages-full"
+    }
+  },
+  {
+    "id": "scroll-story",
+    "name": {
+      "ar": "\u062d\u0643\u0627\u064a\u0629 \u0628\u0627\u0644\u062a\u0645\u0631\u064a\u0631",
+      "en": "Scroll story"
+    },
+    "description": {
+      "ar": "\u062e\u0644\u0641\u064a\u0629 \u0647\u0627\u062f\u0626\u0629 \u0648\u062e\u0637 \u0645\u0631\u064a\u062d \u0644\u0644\u0642\u0631\u0627\u0621\u0629\u060c \u0648\u0631\u0633\u0645 \u0628\u0644\u0648\u0646 \u0625\u0628\u0631\u0627\u0632 \u0648\u0627\u062d\u062f \u064a\u062a\u063a\u064a\u0651\u0631 \u0645\u0639 \u0641\u0635\u0648\u0644 \u0627\u0644\u0646\u0635\u060c \u0644\u0644\u0642\u0635\u0635 \u0627\u0644\u0635\u062d\u0641\u064a\u0629 \u0648\u0627\u0644\u062a\u0642\u0627\u0631\u064a\u0631.",
+      "en": "Quiet surfaces, comfortable reading type, and a graphic with one accent that changes as chapters progress, for journalism and reports."
+    },
+    "tags": [
+      "editorial",
+      "minimal"
+    ],
+    "sectors": [
+      "media",
+      "culture",
+      "education"
+    ],
+    "types": [
+      "website",
+      "landing"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-radix-teal-crimson",
+      "modes": "modes-light-only",
+      "fonts": "pair-beiruti-instrument-sans",
+      "type-scale": "scale-long-reading",
+      "radius": "radius-sharp",
+      "shadows": "shadow-flat",
+      "icons": "icons-streamline-regular",
+      "buttons": "button-link",
+      "cards": "card-outline-sharp",
+      "spacing": "spacing-wide-stepped",
+      "direction": "direction-both",
+      "status": "status-cool",
+      "motion": "motion-medium",
+      "inputs": "input-minimal",
+      "alerts": "alert-line",
+      "locale": "locale-sa-modern",
+      "account": "account-card",
+      "chart-colors": "chart-calm",
+      "charts": "charts-minimal",
+      "kpi": "kpi-edge",
+      "header": "header-minimal",
+      "footer": "footer-newsletter",
+      "site-extras": "extras-simple",
+      "hero": "hero-centered",
+      "sections": "sections-simple",
+      "commerce": "commerce-minimal",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-outline",
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-simple",
+      "data-table": "table-borderless",
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
+    }
+  },
+  {
+    "id": "sign-and-text",
+    "name": {
+      "ar": "\u0625\u0634\u0627\u0631\u0629 \u0648\u0646\u0635",
+      "en": "Sign and text"
+    },
+    "description": {
+      "ar": "\u0623\u0632\u0631\u0642 \u062d\u0628\u0631\u064a \u0644\u0644\u0641\u064a\u062f\u064a\u0648 \u0645\u0639 \u0646\u0635 \u0639\u0631\u0628\u064a \u0643\u0628\u064a\u0631 \u0648\u0645\u0642\u0631\u0648\u0621 \u0628\u062c\u0627\u0646\u0628\u0647\u060c \u0648\u0623\u0632\u0631\u0627\u0631 \u0648\u0627\u0633\u0639\u0629 \u0644\u0644\u062a\u062d\u0643\u0645 \u0628\u0627\u0644\u0639\u0631\u0636 \u0648\u0633\u0631\u0639\u062a\u0647.",
+      "en": "Ink-blue video panels beside large, legible Arabic captions, with spacious playback and speed controls."
+    },
+    "tags": [
+      "minimal",
+      "soft",
+      "material"
+    ],
+    "sectors": [
+      "education",
+      "nonprofit",
+      "media"
+    ],
+    "types": [
+      "mobile-app",
+      "web-app",
+      "browser-extension"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-radix-indigo-amber",
+      "modes": "modes-light-first",
+      "fonts": "pair-almarai-dm-sans",
+      "type-scale": "scale-large-display",
+      "radius": "radius-medium",
+      "shadows": "shadow-close",
+      "icons": "icons-lucide-bold",
+      "buttons": "button-large-primary-outline",
+      "cards": "card-clear-panel",
+      "spacing": "spacing-comfortable",
+      "direction": "direction-both",
+      "status": "status-cool",
+      "motion": "motion-subtle",
+      "inputs": "input-roomy",
+      "alerts": "alert-banner",
+      "locale": "locale-sa-modern",
+      "account": "account-card",
+      "chart-colors": "chart-brand",
+      "charts": "charts-minimal",
+      "kpi": "kpi-outline",
+      "header": "header-minimal",
+      "footer": "footer-line",
+      "site-extras": "extras-simple",
+      "hero": "hero-video",
+      "sections": "sections-simple",
+      "commerce": "commerce-minimal",
+      "mobile-shell": "shell-unified",
+      "app-icon": "icon-glyph",
+      "app-flows": "flows-standard",
+      "web-shell": "webshell-simple",
+      "data-table": "table-lined",
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-sidepanel",
+      "ext-pages": "extpages-light"
     }
   },
   {
@@ -2426,6 +4655,68 @@
     }
   },
   {
+    "id": "station-route",
+    "name": {
+      "ar": "\u0645\u062d\u0637\u0629 \u0648\u0645\u0633\u0627\u0631",
+      "en": "Station and route"
+    },
+    "description": {
+      "ar": "\u0623\u0628\u064a\u0636 \u0636\u0628\u0627\u0628\u064a \u0648\u062e\u0637 \u0647\u0646\u062f\u0633\u064a \u062b\u0646\u0627\u0626\u064a \u0627\u0644\u0644\u063a\u0629\u060c \u0645\u0639 \u0645\u0633\u0627\u0631\u0627\u062a \u0645\u0644\u0648\u0651\u0646\u0629 \u0648\u0645\u0631\u0642\u0651\u0645\u0629 \u0648\u0645\u062d\u0637\u0627\u062a \u0648\u0627\u0636\u062d\u0629 \u0648\u0639\u064f\u0642\u062f \u062a\u0628\u062f\u064a\u0644 \u0628\u0627\u0631\u0632\u0629.",
+      "en": "Mist white and clear bilingual labels frame color-coded and numbered routes, station dots and prominent interchange nodes."
+    },
+    "tags": [
+      "minimal",
+      "technical",
+      "material"
+    ],
+    "sectors": [
+      "government",
+      "technology",
+      "hospitality"
+    ],
+    "types": [
+      "mobile-app",
+      "web-app"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-daisyui-winter",
+      "modes": "modes-light-first",
+      "fonts": "pair-kufam-space-grotesk",
+      "type-scale": "scale-mobile",
+      "radius": "radius-gentle",
+      "shadows": "shadow-close",
+      "icons": "icons-tabler-rounded",
+      "buttons": "button-secondary-compact",
+      "cards": "card-top-accent",
+      "spacing": "spacing-grid-8-fine",
+      "direction": "direction-both",
+      "status": "status-cool",
+      "motion": "motion-subtle",
+      "inputs": "input-pill",
+      "alerts": "alert-banner",
+      "locale": "locale-sa-modern",
+      "account": "account-card",
+      "chart-colors": "chart-okabe-ito",
+      "charts": "charts-clean",
+      "kpi": "kpi-icon",
+      "header": "header-search",
+      "footer": "footer-line",
+      "site-extras": "extras-simple",
+      "hero": "hero-form",
+      "sections": "sections-technical",
+      "commerce": "commerce-minimal",
+      "mobile-shell": "shell-unified",
+      "app-icon": "icon-glyph",
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-simple",
+      "data-table": "table-lined",
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
+    }
+  },
+  {
     "id": "stone-property",
     "name": {
       "ar": "\u0639\u0642\u0627\u0631\u064a",
@@ -2482,6 +4773,70 @@
       "desktop-shell": "deskshell-mac",
       "ext-shell": "extshell-standard",
       "ext-pages": "extpages-medium"
+    }
+  },
+  {
+    "id": "touch-point-of-sale",
+    "name": {
+      "ar": "\u0646\u0642\u0637\u0629 \u0628\u064a\u0639 \u0628\u0627\u0644\u0644\u0645\u0633",
+      "en": "Touch point of sale"
+    },
+    "description": {
+      "ar": "\u0645\u0641\u0627\u062a\u064a\u062d \u0643\u0628\u064a\u0631\u0629 \u0644\u0644\u0651\u0645\u0633\u060c \u0648\u0623\u0644\u0648\u0627\u0646 \u0648\u0627\u0636\u062d\u0629 \u062a\u0645\u064a\u0651\u0632 \u0627\u0644\u0625\u062c\u0631\u0627\u0621\u0627\u062a\u060c \u0648\u062e\u0627\u0646\u0629 \u062b\u0627\u0628\u062a\u0629 \u0644\u0644\u0625\u062c\u0645\u0627\u0644\u064a\u060c \u0644\u0648\u0627\u062c\u0647\u0627\u062a \u0627\u0644\u0643\u0627\u0634\u064a\u0631 \u0648\u0627\u0644\u0623\u062c\u0647\u0632\u0629 \u0627\u0644\u0644\u0648\u062d\u064a\u0629.",
+      "en": "Large touch keys, clear action colors, and a persistent total for cash registers and tablet point-of-sale screens."
+    },
+    "tags": [
+      "technical",
+      "vivid",
+      "data-dense"
+    ],
+    "sectors": [
+      "commerce",
+      "food",
+      "professional"
+    ],
+    "types": [
+      "web-app",
+      "desktop-app",
+      "mobile-app",
+      "dashboard"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-tailwind-blue-green",
+      "modes": "modes-light-only",
+      "fonts": "pair-rubik",
+      "type-scale": "scale-mobile",
+      "radius": "radius-medium",
+      "shadows": "shadow-bottom-edge",
+      "icons": "icons-material-symbols-filled-square",
+      "buttons": "button-large-square-primary",
+      "cards": "card-header",
+      "spacing": "spacing-comfortable",
+      "direction": "direction-both",
+      "status": "status-vivid",
+      "motion": "motion-none",
+      "inputs": "input-bold",
+      "alerts": "alert-banner",
+      "locale": "locale-sa-modern",
+      "account": "account-phone",
+      "chart-colors": "chart-okabe-ito",
+      "charts": "charts-clean",
+      "kpi": "kpi-big",
+      "header": "header-search",
+      "footer": "footer-contact",
+      "site-extras": "extras-simple",
+      "hero": "hero-form",
+      "sections": "sections-technical",
+      "commerce": "commerce-marketplace",
+      "mobile-shell": "shell-android",
+      "app-icon": "icon-glyph",
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-pro",
+      "data-table": "table-sticky",
+      "desktop-shell": "deskshell-windows",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
     }
   },
   {
@@ -2601,6 +4956,131 @@
       "desktop-shell": "deskshell-mac",
       "ext-shell": "extshell-standard",
       "ext-pages": "extpages-medium"
+    }
+  },
+  {
+    "id": "weather-radar",
+    "name": {
+      "ar": "\u0631\u0627\u062f\u0627\u0631 \u0627\u0644\u0637\u0642\u0633",
+      "en": "Weather radar"
+    },
+    "description": {
+      "ar": "\u0643\u062d\u0644\u064a \u0628\u0627\u0631\u062f \u0645\u0639 \u0637\u0628\u0642\u0627\u062a \u062e\u0631\u064a\u0637\u0629 \u0634\u0641\u0627\u0641\u0629\u060c \u0648\u062a\u062f\u0631\u0651\u062c \u064a\u0648\u0636\u062d \u0634\u062f\u0629 \u0627\u0644\u0638\u0627\u0647\u0631\u0629\u060c \u0648\u0634\u0631\u064a\u0637 \u0632\u0645\u0646\u064a \u0628\u0623\u0631\u0642\u0627\u0645 \u0645\u0642\u0631\u0648\u0621\u0629 \u0644\u0639\u0631\u0636 \u062a\u063a\u064a\u0651\u0631\u0647\u0627.",
+      "en": "Cool navy carries translucent map overlays, an intensity scale and a legible timeline for stepping through changing conditions."
+    },
+    "tags": [
+      "technical",
+      "vivid",
+      "data-dense"
+    ],
+    "sectors": [
+      "nature",
+      "technology",
+      "government"
+    ],
+    "types": [
+      "dashboard",
+      "mobile-app",
+      "web-app"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-tailwind-navy-violet",
+      "modes": "modes-dark-first",
+      "fonts": "pair-plex-arabic-plex-sans",
+      "type-scale": "scale-dashboard",
+      "radius": "radius-subtle",
+      "shadows": "shadow-ring",
+      "icons": "icons-tabler-light",
+      "buttons": "button-compact-outline-square",
+      "cards": "card-clear-panel",
+      "spacing": "spacing-grid-6",
+      "direction": "direction-both",
+      "status": "status-cool",
+      "motion": "motion-subtle",
+      "inputs": "input-minimal",
+      "alerts": "alert-banner",
+      "locale": "locale-sa-modern",
+      "account": "account-card",
+      "chart-colors": "chart-vivid",
+      "charts": "charts-technical",
+      "kpi": "kpi-icon",
+      "header": "header-search",
+      "footer": "footer-dark",
+      "site-extras": "extras-simple",
+      "hero": "hero-overlay",
+      "sections": "sections-technical",
+      "commerce": "commerce-minimal",
+      "mobile-shell": "shell-unified",
+      "app-icon": "icon-glyph",
+      "app-flows": "flows-quick",
+      "web-shell": "webshell-pro",
+      "data-table": "table-compact",
+      "desktop-shell": "deskshell-neutral",
+      "ext-shell": "extshell-simple",
+      "ext-pages": "extpages-light"
+    }
+  },
+  {
+    "id": "weighted-bento",
+    "name": {
+      "ar": "\u0634\u0628\u0643\u0629 \u0628\u0646\u062a\u0648",
+      "en": "Weighted bento grid"
+    },
+    "description": {
+      "ar": "\u0634\u0628\u0643\u0629 \u0628\u0644\u0627\u0637\u0627\u062a \u0628\u0623\u062d\u062c\u0627\u0645 \u0645\u062a\u0641\u0627\u0648\u062a\u0629\u060c \u0645\u0639 \u0645\u0633\u0627\u062d\u0629 \u0648\u0627\u0633\u0639\u0629 \u0644\u0623\u0647\u0645 \u0645\u064a\u0632\u0629 \u0648\u0628\u0644\u0627\u0637\u0627\u062a \u0623\u0635\u063a\u0631 \u0644\u0644\u0623\u0631\u0642\u0627\u0645 \u0648\u0627\u0644\u0645\u0632\u0627\u064a\u0627 \u0627\u0644\u062a\u0627\u0644\u064a\u0629. \u062a\u0646\u0627\u0633\u0628 \u0635\u0641\u062d\u0627\u062a \u0625\u0637\u0644\u0627\u0642 \u0627\u0644\u0645\u0646\u062a\u062c\u0627\u062a \u0648\u0627\u0644\u062a\u0639\u0631\u064a\u0641 \u0628\u0645\u0632\u0627\u064a\u0627\u0647\u0627.",
+      "en": "An asymmetric tile grid gives the leading feature more space, with smaller tiles for metrics and supporting features on product launch pages."
+    },
+    "tags": [
+      "minimal",
+      "technical",
+      "vivid"
+    ],
+    "sectors": [
+      "technology",
+      "creative",
+      "professional"
+    ],
+    "types": [
+      "landing",
+      "website"
+    ],
+    "layout": true,
+    "templates": {
+      "colors": "palette-open-color-violet-lime",
+      "modes": "modes-light-first",
+      "fonts": "pair-kufam-space-grotesk",
+      "type-scale": "scale-large-display",
+      "radius": "radius-large-uniform",
+      "shadows": "shadow-layered",
+      "icons": "icons-iconamoon-duotone-rounded",
+      "buttons": "button-compact-solid",
+      "cards": "card-split-top",
+      "spacing": "spacing-grid-6",
+      "direction": "direction-both",
+      "status": "status-deep",
+      "motion": "motion-subtle",
+      "inputs": "input-pill",
+      "alerts": "alert-outline",
+      "locale": "locale-sa-modern",
+      "account": "account-split",
+      "chart-colors": "chart-vivid",
+      "charts": "charts-bold",
+      "kpi": "kpi-split",
+      "header": "header-minimal",
+      "footer": "footer-columns",
+      "site-extras": "extras-campaign",
+      "hero": "hero-product",
+      "sections": "sections-technical",
+      "commerce": "commerce-classic",
+      "mobile-shell": "shell-ios",
+      "app-icon": "icon-glyph",
+      "app-flows": "flows-premium",
+      "web-shell": "webshell-team",
+      "data-table": "table-cards",
+      "desktop-shell": "deskshell-mac",
+      "ext-shell": "extshell-standard",
+      "ext-pages": "extpages-full"
     }
   },
   {

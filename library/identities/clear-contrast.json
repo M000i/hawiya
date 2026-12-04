@@ -1,0 +1,61 @@
+{
+  "id": "clear-contrast",
+  "name": {
+    "ar": "تباين واضح",
+    "en": "Clear contrast"
+  },
+  "description": {
+    "ar": "أسطح فاتحة وحبر داكن وتسميات كبيرة وحدود سميكة، مع لمسة صفراء للاختيار والحالات المميزة. تناسب النماذج والخدمات العامة.",
+    "en": "Light surfaces, dark ink, large labels and thick outlines, with a yellow accent for selection and emphasis on forms and public services."
+  },
+  "tags": [
+    "minimal"
+  ],
+  "sectors": [
+    "government",
+    "health",
+    "professional"
+  ],
+  "types": [
+    "web-app",
+    "website",
+    "html-page"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-shadcn-yellow",
+    "modes": "modes-light-first",
+    "fonts": "pair-almarai-dm-sans",
+    "type-scale": "scale-large-display",
+    "radius": "radius-square",
+    "shadows": "shadow-ring",
+    "icons": "icons-lucide-bold",
+    "buttons": "button-large-square-outline",
+    "cards": "card-thick-outline",
+    "spacing": "spacing-comfortable",
+    "direction": "direction-both",
+    "status": "status-classic",
+    "motion": "motion-none",
+    "inputs": "input-bold",
+    "alerts": "alert-bold",
+    "locale": "locale-sa-modern",
+    "account": "account-steps",
+    "chart-colors": "chart-okabe-ito",
+    "charts": "charts-bold",
+    "kpi": "kpi-outline",
+    "header": "header-minimal",
+    "footer": "footer-line",
+    "site-extras": "extras-company",
+    "hero": "hero-form",
+    "sections": "sections-simple",
+    "commerce": "commerce-classic",
+    "mobile-shell": "shell-simple",
+    "app-icon": "icon-outline",
+    "app-flows": "flows-secure",
+    "web-shell": "webshell-simple",
+    "data-table": "table-bordered",
+    "desktop-shell": "deskshell-windows",
+    "ext-shell": "extshell-simple",
+    "ext-pages": "extpages-medium"
+  }
+}

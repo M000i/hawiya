@@ -568,6 +568,14 @@
     );
     line(t('describe.contrast', { level: project.contrast, ratio: project.contrast === 'AAA' ? '7' : '4.5' }));
 
+    if (ext.layout) {
+      var layoutHeading = t('describe.layout');
+      var english = options && options.lang ? options.lang === 'en' : !/[\u0600-\u06FF]/.test(layoutHeading);
+      var layoutLang = english ? 'en' : 'ar';
+      head(layoutHeading);
+      line(ext.layout.name[layoutLang] + ' — ' + ext.layout.description[layoutLang]);
+    }
+
     var color = tokens.color;
     head(t(ELEMENT.colors), 'colors');
     Object.keys(ROLE).forEach(function (role) {

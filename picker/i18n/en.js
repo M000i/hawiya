@@ -1237,6 +1237,7 @@
   'preview.example.operations': 'Operations centre',
   'preview.example.appFlows': 'App screens',
   'preview.example.workspace': 'Workspace',
+  'preview.example.identityLayout': 'Identity layout',
   'preview.example.pricewatch': 'Price tracker',
   'preview.full': 'Full screen',
   'preview.fullExit': 'Exit full screen',
@@ -1297,6 +1298,7 @@
   'describe.intro':
     'This is the visual identity I chose for my app, named "{name}". Follow it on every screen and use the values exactly as given.',
   'describe.project': 'Project',
+  'describe.layout': 'Interface layout',
   'describe.projectType': 'Type: {type}.',
   'describe.projectLanguage': 'Language: {language}, {direction}.',
   'describe.contrast': 'Contrast: at least WCAG {level} ({ratio}:1 for body text).',

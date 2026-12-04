@@ -1,0 +1,60 @@
+{
+  "id": "connected-workflow",
+  "name": {
+    "ar": "مخطط خطوات موصول",
+    "en": "Connected workflow"
+  },
+  "description": {
+    "ar": "بطاقات خطوات موصولة بخطوط على شبكة نقطية محايدة. تميّز الألوان مسارات التنفيذ والحالات في أدوات الأتمتة وتنسيق المهام.",
+    "en": "Connected step cards on a neutral dotted canvas. Colors distinguish execution branches and statuses for automation and task orchestration tools."
+  },
+  "tags": [
+    "technical",
+    "vivid"
+  ],
+  "sectors": [
+    "technology",
+    "professional"
+  ],
+  "types": [
+    "web-app",
+    "dashboard"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-open-color-orange-cyan",
+    "modes": "modes-light-first",
+    "fonts": "pair-readex-pro-ibm-plex-sans",
+    "type-scale": "scale-dense-ui",
+    "radius": "radius-graded",
+    "shadows": "shadow-close",
+    "icons": "icons-carbon-regular",
+    "buttons": "button-compact-outline-square",
+    "cards": "card-dashed-secondary",
+    "spacing": "spacing-grid-6",
+    "direction": "direction-both",
+    "status": "status-vivid",
+    "motion": "motion-subtle",
+    "inputs": "input-outline",
+    "alerts": "alert-edge",
+    "locale": "locale-sa-modern",
+    "account": "account-card",
+    "chart-colors": "chart-okabe-ito",
+    "charts": "charts-technical",
+    "kpi": "kpi-row",
+    "header": "header-underline",
+    "footer": "footer-line",
+    "site-extras": "extras-simple",
+    "hero": "hero-product",
+    "sections": "sections-technical",
+    "commerce": "commerce-catalog",
+    "mobile-shell": "shell-ios",
+    "app-icon": "icon-flat",
+    "app-flows": "flows-quick",
+    "web-shell": "webshell-pro",
+    "data-table": "table-sticky",
+    "desktop-shell": "deskshell-neutral",
+    "ext-shell": "extshell-sidepanel",
+    "ext-pages": "extpages-medium"
+  }
+}

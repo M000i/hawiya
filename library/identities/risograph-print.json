@@ -1,0 +1,62 @@
+{
+  "id": "risograph-print",
+  "name": {
+    "ar": "طباعة ريزوغراف",
+    "en": "Risograph print"
+  },
+  "description": {
+    "ar": "ورق فاتح وحبران بألوان واضحة، وصور مقصوصة تتداخل معها درجات نقطية. عناوين كبيرة وحواف طباعية للملصقات والمنشورات الثقافية.",
+    "en": "Light paper, two distinct inks and halftone collage. Large headings and print-like edges suit posters and cultural publications."
+  },
+  "tags": [
+    "retro",
+    "editorial",
+    "vivid"
+  ],
+  "sectors": [
+    "culture",
+    "creative",
+    "media"
+  ],
+  "types": [
+    "website",
+    "landing"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-open-color-cyan-grape",
+    "modes": "modes-light-only",
+    "fonts": "pair-mada-bricolage-grotesque",
+    "type-scale": "scale-poster",
+    "radius": "radius-square",
+    "shadows": "shadow-crisp",
+    "icons": "icons-phosphor-bold",
+    "buttons": "button-brutalist-secondary",
+    "cards": "card-top-accent-secondary-wide",
+    "spacing": "spacing-grid-5",
+    "direction": "direction-both",
+    "status": "status-vivid",
+    "motion": "motion-none",
+    "inputs": "input-underline",
+    "alerts": "alert-outline",
+    "locale": "locale-sa-modern",
+    "account": "account-card",
+    "chart-colors": "chart-vivid",
+    "charts": "charts-bold",
+    "kpi": "kpi-edge",
+    "header": "header-underline",
+    "footer": "footer-line",
+    "site-extras": "extras-simple",
+    "hero": "hero-split",
+    "sections": "sections-bold",
+    "commerce": "commerce-classic",
+    "mobile-shell": "shell-ios",
+    "app-icon": "icon-letter",
+    "app-flows": "flows-quick",
+    "web-shell": "webshell-calm",
+    "data-table": "table-borderless",
+    "desktop-shell": "deskshell-neutral",
+    "ext-shell": "extshell-simple",
+    "ext-pages": "extpages-medium"
+  }
+}

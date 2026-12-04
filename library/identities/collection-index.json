@@ -1,0 +1,61 @@
+{
+  "id": "collection-index",
+  "name": {
+    "ar": "فهرس المقتنيات",
+    "en": "Collection index"
+  },
+  "description": {
+    "ar": "أبيض معرض مع شبكة صور وبطاقات فهرسة واضحة، تعرض مواد القطع وفتراتها، للمتاحف والمجموعات الرقمية.",
+    "en": "Gallery white with an orderly image grid and clear catalogue labels for materials and periods, for museums and digital collections."
+  },
+  "tags": [
+    "minimal",
+    "editorial"
+  ],
+  "sectors": [
+    "culture",
+    "education",
+    "creative"
+  ],
+  "types": [
+    "website",
+    "web-app"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-daisyui-fantasy",
+    "modes": "modes-light-only",
+    "fonts": "pair-plex-arabic-plex-sans",
+    "type-scale": "scale-classic-article",
+    "radius": "radius-square",
+    "shadows": "shadow-flat",
+    "icons": "icons-lucide-light",
+    "buttons": "button-compact-ghost",
+    "cards": "card-outline-sharp",
+    "spacing": "spacing-grid-8-fine",
+    "direction": "direction-both",
+    "status": "status-classic",
+    "motion": "motion-subtle",
+    "inputs": "input-outline",
+    "alerts": "alert-minimal",
+    "locale": "locale-sa-modern",
+    "account": "account-card",
+    "chart-colors": "chart-calm",
+    "charts": "charts-minimal",
+    "kpi": "kpi-plain",
+    "header": "header-search",
+    "footer": "footer-columns",
+    "site-extras": "extras-simple",
+    "hero": "hero-split",
+    "sections": "sections-elegant",
+    "commerce": "commerce-catalog",
+    "mobile-shell": "shell-ios",
+    "app-icon": "icon-outline",
+    "app-flows": "flows-quick",
+    "web-shell": "webshell-simple",
+    "data-table": "table-lined",
+    "desktop-shell": "deskshell-neutral",
+    "ext-shell": "extshell-simple",
+    "ext-pages": "extpages-light"
+  }
+}

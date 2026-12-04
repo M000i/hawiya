@@ -22,6 +22,7 @@
     try {
       var project = H.state.choices().project || {};
       return H.describe.text(H.state.identity(), H.i18nData[lang], templateName(lang), {
+        lang: lang,
         typeChosen: typeof project.type === 'string' // «Not decided yet»: the default type is not said
       });
     } catch (e) {

@@ -1,0 +1,63 @@
+{
+  "id": "electronic-paper",
+  "name": {
+    "ar": "ورق إلكتروني",
+    "en": "Electronic paper"
+  },
+  "description": {
+    "ar": "عاجي ورمادي على أسطح مطفأة، مع خطوط دفتر رفيعة وتعليقات مقتصدة بلون دافئ. يناسب تطبيقات الكتابة والقراءة الهادئة.",
+    "en": "Matte ivory and gray, fine notebook rules and a spare warm annotation color for quiet writing and reading apps."
+  },
+  "tags": [
+    "minimal",
+    "editorial",
+    "soft"
+  ],
+  "sectors": [
+    "creative",
+    "education",
+    "culture"
+  ],
+  "types": [
+    "desktop-app",
+    "mobile-app",
+    "web-app"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-tweakcn-mocha-mousse",
+    "modes": "modes-light-only",
+    "fonts": "pair-noto-naskh-arabic-fraunces",
+    "type-scale": "scale-long-reading",
+    "radius": "radius-subtle",
+    "shadows": "shadow-flat",
+    "icons": "icons-lucide-light",
+    "buttons": "button-quiet",
+    "cards": "card-ledger",
+    "spacing": "spacing-fine",
+    "direction": "direction-both",
+    "status": "status-earthy",
+    "motion": "motion-none",
+    "inputs": "input-underline",
+    "alerts": "alert-minimal",
+    "locale": "locale-sa-modern",
+    "account": "account-plain",
+    "chart-colors": "chart-calm",
+    "charts": "charts-minimal",
+    "kpi": "kpi-plain",
+    "header": "header-underline",
+    "footer": "footer-line",
+    "site-extras": "extras-simple",
+    "hero": "hero-type",
+    "sections": "sections-simple",
+    "commerce": "commerce-classic",
+    "mobile-shell": "shell-simple",
+    "app-icon": "icon-outline",
+    "app-flows": "flows-standard",
+    "web-shell": "webshell-calm",
+    "data-table": "table-lined",
+    "desktop-shell": "deskshell-neutral",
+    "ext-shell": "extshell-simple",
+    "ext-pages": "extpages-light"
+  }
+}

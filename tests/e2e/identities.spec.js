@@ -89,6 +89,7 @@ test('the first thing shown is the ready identity cards, each with its Arabic an
 });
 
 test('one click fills all elements with a complete, valid identity and the preview follows', async ({ page }) => {
+  test.setTimeout(90000);
   const errors = watchErrors(page);
   await page.goto(PAGE);
   await page.locator('[data-preview-mode="light"]').click();
@@ -103,8 +104,15 @@ test('one click fills all elements with a complete, valid identity and the previ
     expect(Object.keys(result.id.selections)).toEqual(ELEMENTS);
     for (const e of ELEMENTS) expect(result.id.selections[e]).toEqual({ template: r.templates[e] });
     await expect(page.locator(`[data-identity="${r.id}"]`)).toHaveAttribute('aria-checked', 'true');
-    for (const o of ready.filter((x) => x.id !== r.id)) {
-      await expect(page.locator(`[data-identity="${o.id}"]`)).toHaveAttribute('aria-checked', 'false');
+    await expect(page.locator('#identity-list [data-identity][aria-checked="true"]')).toHaveCount(1);
+    if (r.layout) {
+      expect(result.id.extensions.layout).toEqual({ id: r.id, name: r.name, description: r.description });
+      const layout = page.locator(`#preview [data-layout="${r.id}"]`);
+      await expect(layout.locator('h2').first()).toHaveText(r.name.ar);
+      await expect(layout.locator('.identity-layout-body > *')).toHaveCount(1);
+      await page.locator('[data-preview-scene="landing"]').click();
+    } else {
+      expect(result.id.extensions.layout).toBeUndefined();
     }
     // The preview shows this identity: its button corners and fill.
     const scene = await page.evaluate(() => {
@@ -128,7 +136,7 @@ test('one click fills all elements with a complete, valid identity and the previ
     if (want) expect(scene.fill).toBe(rgb(want));
     else expect(scene.fill).toBe('rgba(0, 0, 0, 0)'); // transparent: the page shows through
     // The prototype controls follow too.
-    // (Read from the page: the quick font list is in another panel, and opening it 45 times would only slow this.)
+    // (Read from the page: the quick font list is in another panel, and opening it for every identity would only slow this.)
     const fontChecked = await page.evaluate(
       (value) => document.querySelector(`#fonts input[value="${value}"]`).checked,
       r.templates.fonts
@@ -136,6 +144,38 @@ test('one click fills all elements with a complete, valid identity and the previ
     expect(fontChecked).toBe(true);
   }
   expect(errors).toEqual([]);
+});
+
+test('a layout stays with the identity through project type, language, editing, reload and export', async ({
+  page
+}) => {
+  await page.goto(PAGE);
+  await page.locator('#project-type').selectOption('mobile-app');
+  const route = page.locator('[data-identity="station-route"]');
+  await route.click();
+  const preview = page.locator('#preview [data-layout="station-route"]');
+  await expect(preview.locator('h2').first()).toHaveText('محطة ومسار');
+  await expect(page.locator('[data-preview-scene="identity-layout"]')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('#describe-text')).toHaveValue(/تكوين الواجهة/);
+
+  await page.locator('#lang-toggle').click();
+  await page.locator('[data-preview-lang="en"]').click();
+  const title = (await library(page)).find((entry) => entry.id === 'station-route').name.en;
+  await expect(preview.locator('h2').first()).toHaveText(title);
+  await expect(page.locator('#describe-text')).toHaveValue(/Interface layout/);
+
+  await page.reload();
+  await expect(preview).toBeVisible();
+  await page.locator('#export-btn').click();
+  await expect(page.locator('html')).toHaveAttribute('data-hawiya-export', 'ready');
+  const files = await page.evaluate(() => window.hawiyaExport.files);
+  expect(JSON.parse(files['identity.json']).extensions.layout.id).toBe('station-route');
+  expect(files['DESIGN.md']).toContain(title);
+  expect(files['style-guide.html']).toContain('data-section="layout"');
+
+  await page.locator('[data-identity="calm-corporate"]').click();
+  await expect(page.locator('[data-preview-scene="identity-layout"]')).toBeHidden();
+  await expect(page.locator('#preview [data-layout]')).toHaveCount(0);
 });
 
 test('one click gives a valid exported file', async ({ page }) => {

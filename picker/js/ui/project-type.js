@@ -128,6 +128,9 @@
       : '';
     var allowed = scenesFor(type);
     var shown = allowed || LEAD;
+    var layout = H.state.choices().layout;
+    var layoutScene = H.scenes && H.scenes['identity-layout'];
+    if (layout && layoutScene && layoutScene.has(layout.id)) shown = ['identity-layout'].concat(shown);
     var bar = document.querySelector('.seg-scenes');
     Array.prototype.forEach.call(document.querySelectorAll('[data-preview-scene]'), function (b) {
       var name = b.getAttribute('data-preview-scene');
@@ -145,7 +148,7 @@
         var b = bar.querySelector('[data-preview-scene="' + name + '"]');
         if (b) bar.appendChild(b);
       });
-    if (allowed && allowed.indexOf(H.preview.scene()) === -1) H.preview.setScene(allowed[0]);
+    if (shown.indexOf(H.preview.scene()) === -1) H.preview.setScene(shown[0]);
   }
 
   function init() {
@@ -163,7 +166,7 @@
     });
     document.addEventListener('hawiya:state', sync);
     sync();
-    openFirst(chosen());
+    if (H.preview.scene() !== 'identity-layout') openFirst(chosen());
   }
 
   // welcome.js asks the same question on the first visit, with these options and this choice.

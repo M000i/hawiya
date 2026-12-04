@@ -55,6 +55,8 @@ const IDENTITY_SCHEMA = {
   type: 'object',
   additionalProperties: false,
   required: ['id', 'name', 'templates'],
+  if: { required: ['layout'] },
+  then: { required: ['description'] },
   properties: {
     id: T.$defs.id,
     name: T.properties.name,
@@ -70,7 +72,14 @@ const IDENTITY_SCHEMA = {
     tags: { type: 'array', items: T.$defs.tag, minItems: 1, maxItems: 5, uniqueItems: true },
     // What the identity suits, for ranking it against the project's session (picker/js/core/fit.js).
     sectors: { type: 'array', items: S.$defs.sector, minItems: 1, maxItems: 5, uniqueItems: true },
-    types: { type: 'array', items: S.properties.type, minItems: 1, maxItems: 5, uniqueItems: true },
+    types: {
+      type: 'array',
+      items: SCHEMAS.identity.properties.project.properties.type,
+      minItems: 1,
+      maxItems: 5,
+      uniqueItems: true
+    },
+    layout: { const: true },
     templates: { type: 'object', minProperties: 1, propertyNames: { enum: ELEMENTS }, additionalProperties: T.$defs.id }
   }
 };

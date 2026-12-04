@@ -1,0 +1,62 @@
+{
+  "id": "departures-board",
+  "name": {
+    "ar": "لوحة المغادرة",
+    "en": "Departures board"
+  },
+  "description": {
+    "ar": "صفوف فحمية بلمسات كهرمانية، وأوقات كبيرة مصطفّة بخط ثابت العرض، ورقم بوابة بارز وحالة تظهر بجوار كل رحلة.",
+    "en": "Charcoal rows with amber highlights, large aligned monospaced times, prominent gate codes and a status beside each departure."
+  },
+  "tags": [
+    "technical",
+    "data-dense"
+  ],
+  "sectors": [
+    "hospitality",
+    "professional",
+    "government"
+  ],
+  "types": [
+    "dashboard",
+    "web-app",
+    "desktop-app"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-daisyui-coffee",
+    "modes": "modes-dark-first",
+    "fonts": "pair-readex-pro-ibm-plex-sans",
+    "type-scale": "scale-large-display",
+    "radius": "radius-square",
+    "shadows": "shadow-flat",
+    "icons": "icons-carbon-square",
+    "buttons": "button-large-square-outline",
+    "cards": "card-outline-sharp",
+    "spacing": "spacing-grid-6",
+    "direction": "direction-both",
+    "status": "status-bright",
+    "motion": "motion-none",
+    "inputs": "input-minimal",
+    "alerts": "alert-edge",
+    "locale": "locale-sa-modern",
+    "account": "account-card",
+    "chart-colors": "chart-brand",
+    "charts": "charts-minimal",
+    "kpi": "kpi-big",
+    "header": "header-minimal",
+    "footer": "footer-dark",
+    "site-extras": "extras-simple",
+    "hero": "hero-type",
+    "sections": "sections-technical",
+    "commerce": "commerce-minimal",
+    "mobile-shell": "shell-ios",
+    "app-icon": "icon-flat",
+    "app-flows": "flows-quick",
+    "web-shell": "webshell-pro",
+    "data-table": "table-sticky",
+    "desktop-shell": "deskshell-compact",
+    "ext-shell": "extshell-simple",
+    "ext-pages": "extpages-light"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "id": "condition-grades",
+  "name": {
+    "ar": "درجات حالة المنتج",
+    "en": "Condition grades"
+  },
+  "description": {
+    "ar": "رمادي حجري مع أخضر للتمييز، ودرجة حالة ظاهرة فوق بطاقات مقارنة توضّح آثار الاستعمال، لمتاجر المنتجات المستعملة والمجددة.",
+    "en": "Stone gray with green accents and prominent condition grades on comparison cards for wear and inspection details, for resale and refurbished shops."
+  },
+  "tags": [
+    "minimal",
+    "data-dense"
+  ],
+  "sectors": [
+    "commerce",
+    "technology",
+    "nature"
+  ],
+  "types": [
+    "website",
+    "web-app",
+    "browser-extension"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-radix-lime-bronze",
+    "modes": "modes-light-only",
+    "fonts": "pair-noto-sans-arabic-noto-sans",
+    "type-scale": "scale-dashboard",
+    "radius": "radius-uniform",
+    "shadows": "shadow-close",
+    "icons": "icons-material-symbols-regular",
+    "buttons": "button-compact-solid",
+    "cards": "card-side-accent-primary",
+    "spacing": "spacing-grid-5",
+    "direction": "direction-both",
+    "status": "status-classic",
+    "motion": "motion-none",
+    "inputs": "input-outline",
+    "alerts": "alert-edge",
+    "locale": "locale-sa-modern",
+    "account": "account-card",
+    "chart-colors": "chart-okabe-ito",
+    "charts": "charts-clean",
+    "kpi": "kpi-outline",
+    "header": "header-search",
+    "footer": "footer-trust",
+    "site-extras": "extras-simple",
+    "hero": "hero-product",
+    "sections": "sections-technical",
+    "commerce": "commerce-marketplace",
+    "mobile-shell": "shell-android",
+    "app-icon": "icon-glyph",
+    "app-flows": "flows-secure",
+    "web-shell": "webshell-pro",
+    "data-table": "table-sticky",
+    "desktop-shell": "deskshell-neutral",
+    "ext-shell": "extshell-sidepanel",
+    "ext-pages": "extpages-light"
+  }
+}

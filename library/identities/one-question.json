@@ -1,0 +1,62 @@
+{
+  "id": "one-question",
+  "name": {
+    "ar": "سؤال في كل شاشة",
+    "en": "One question at a time"
+  },
+  "description": {
+    "ar": "سطح فاتح وخط عربي مريح، سؤال واحد في وسط الشاشة وخيارات كبيرة، مع مؤشر تقدم ثابت وزر متابعة واضح.",
+    "en": "A bright screen with one centered question, roomy choices, a persistent progress indicator and a clear next action."
+  },
+  "tags": [
+    "minimal",
+    "soft"
+  ],
+  "sectors": [
+    "education",
+    "professional",
+    "nonprofit"
+  ],
+  "types": [
+    "mobile-app",
+    "web-app",
+    "landing"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-shadcn-indigo",
+    "modes": "modes-light-first",
+    "fonts": "pair-readex-pro-outfit",
+    "type-scale": "scale-perfect-fourth",
+    "radius": "radius-gentle",
+    "shadows": "shadow-flat",
+    "icons": "icons-phosphor-regular",
+    "buttons": "button-large-solid",
+    "cards": "card-spacious",
+    "spacing": "spacing-airy",
+    "direction": "direction-both",
+    "status": "status-soft",
+    "motion": "motion-subtle",
+    "inputs": "input-roomy",
+    "alerts": "alert-minimal",
+    "locale": "locale-sa-modern",
+    "account": "account-steps",
+    "chart-colors": "chart-brand",
+    "charts": "charts-minimal",
+    "kpi": "kpi-plain",
+    "header": "header-centered",
+    "footer": "footer-line",
+    "site-extras": "extras-simple",
+    "hero": "hero-form",
+    "sections": "sections-simple",
+    "commerce": "commerce-minimal",
+    "mobile-shell": "shell-simple",
+    "app-icon": "icon-outline",
+    "app-flows": "flows-quick",
+    "web-shell": "webshell-simple",
+    "data-table": "table-lined",
+    "desktop-shell": "deskshell-neutral",
+    "ext-shell": "extshell-simple",
+    "ext-pages": "extpages-light"
+  }
+}

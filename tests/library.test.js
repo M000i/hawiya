@@ -60,14 +60,14 @@ test('the published library: every template reviewed (about 250 or more), no dra
   assert.ok(reviewed >= 240, `${reviewed} reviewed templates`);
   // 14 ready identities (10 of the first version, 4 of CHG-3), every one on the page: none left out (task 6.4, B-108;
   // the loosening of task 5.4, while the four waited for the review of their drafts, ended with 5.6).
-  // 2026-11-25: 31 more, 45 in all.
-  assert.equal(lib.identities.length, 45);
+  // The original 45 plus 40 identities with a dedicated layout.
+  assert.equal(lib.identities.length, 85);
   assert.deepEqual(
     sel.summary.identities.excluded.map((x) => `${x.id}: ${x.reasons.join('; ')}`),
     [],
     'no ready identity left out of the page'
   );
-  assert.equal(sel.data.identities.length, 45);
+  assert.equal(sel.data.identities.length, 85);
   // The two first identities differ in most choices, so they show the range of the library. (The locale, numbers,
   // dates and currency, is not a style: every ready identity keeps the default's, the numbers it had before. The
   // account screens neither: most keep the default card. Nor the app shell, iOS or Android, nor the desktop app
@@ -314,7 +314,7 @@ test('every ready identity: no blocking problem and no warning of any kind, in A
       seen.push([`${ready.id} (${d})`, problems, w.warnings.map((x) => x.rule), w.unchecked]);
     }
   }
-  assert.equal(seen.length, 45 * directions.length);
+  assert.equal(seen.length, sel.data.identities.length * directions.length);
   assert.deepEqual(
     seen.filter(([, p, w, u]) => p.length || w.length || u.length),
     [],
@@ -596,7 +596,7 @@ test('cards: 22+ recipes in the identity colors, corners and shadows, each with 
   }
 });
 
-// 2026-11-25: with 45 ready identities, each one still looks like itself: its own palette, both names unique, and
+// Each ready identity has its own palette, unique names in both languages, and
 // no two that differ in fewer than four elements.
 test('ready identities are distinct: own palette, unique names, at least four elements apart', () => {
   const ids = sel.data.identities;

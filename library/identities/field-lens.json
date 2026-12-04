@@ -1,0 +1,60 @@
+{
+  "id": "field-lens",
+  "name": {
+    "ar": "عدسة ميدانية",
+    "en": "Field lens"
+  },
+  "description": {
+    "ar": "زيتوني وعاجي مع إطار كاميرا وخط واضح، وبطاقات تحدد نوع الكائن وسماته، لتطبيقات الرصد في الطبيعة.",
+    "en": "Olive and ivory with a camera frame, legible type, and field cards for species and identifying details, for nature observation apps."
+  },
+  "tags": [
+    "technical",
+    "soft"
+  ],
+  "sectors": [
+    "nature",
+    "education"
+  ],
+  "types": [
+    "mobile-app",
+    "web-app"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-tweakcn-kodama-grove",
+    "modes": "modes-light-only",
+    "fonts": "pair-vazirmatn-onest",
+    "type-scale": "scale-mobile",
+    "radius": "radius-contrast",
+    "shadows": "shadow-contact",
+    "icons": "icons-tabler-outline",
+    "buttons": "button-surface-raised",
+    "cards": "card-top-accent",
+    "spacing": "spacing-balanced",
+    "direction": "direction-both",
+    "status": "status-earthy",
+    "motion": "motion-subtle",
+    "inputs": "input-pill",
+    "alerts": "alert-edge",
+    "locale": "locale-sa-modern",
+    "account": "account-phone",
+    "chart-colors": "chart-desert",
+    "charts": "charts-soft",
+    "kpi": "kpi-icon",
+    "header": "header-floating",
+    "footer": "footer-contact",
+    "site-extras": "extras-simple",
+    "hero": "hero-overlay",
+    "sections": "sections-warm",
+    "commerce": "commerce-minimal",
+    "mobile-shell": "shell-android",
+    "app-icon": "icon-glyph",
+    "app-flows": "flows-quick",
+    "web-shell": "webshell-calm",
+    "data-table": "table-cards",
+    "desktop-shell": "deskshell-neutral",
+    "ext-shell": "extshell-simple",
+    "ext-pages": "extpages-light"
+  }
+}

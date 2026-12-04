@@ -1,0 +1,61 @@
+{
+  "id": "floating-editor-panel",
+  "name": {
+    "ar": "لوحة تحرير عائمة",
+    "en": "Floating editor panel"
+  },
+  "description": {
+    "ar": "مساحة تحرير رمادية محايدة، وشريط أدوات عائم، ولوحتان واضحتان للطبقات والتفاصيل. تناسب محررات التصميم والصور على الويب وسطح المكتب.",
+    "en": "A neutral gray canvas, floating toolbar and clear layers and details panels for web and desktop design or image editors."
+  },
+  "tags": [
+    "minimal",
+    "technical"
+  ],
+  "sectors": [
+    "creative",
+    "technology",
+    "professional"
+  ],
+  "types": [
+    "desktop-app",
+    "web-app"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-tailwind-slate-fuchsia",
+    "modes": "modes-system",
+    "fonts": "pair-beiruti-instrument-sans",
+    "type-scale": "scale-dense-ui",
+    "radius": "radius-gentle",
+    "shadows": "shadow-layered",
+    "icons": "icons-iconoir-regular",
+    "buttons": "button-compact-ghost",
+    "cards": "card-compact-elevated",
+    "spacing": "spacing-compact",
+    "direction": "direction-both",
+    "status": "status-cool",
+    "motion": "motion-subtle",
+    "inputs": "input-filled",
+    "alerts": "alert-floating",
+    "locale": "locale-sa-modern",
+    "account": "account-plain",
+    "chart-colors": "chart-brand",
+    "charts": "charts-minimal",
+    "kpi": "kpi-row",
+    "header": "header-floating",
+    "footer": "footer-line",
+    "site-extras": "extras-simple",
+    "hero": "hero-product",
+    "sections": "sections-technical",
+    "commerce": "commerce-minimal",
+    "mobile-shell": "shell-ios",
+    "app-icon": "icon-outline",
+    "app-flows": "flows-quick",
+    "web-shell": "webshell-pro",
+    "data-table": "table-borderless",
+    "desktop-shell": "deskshell-compact",
+    "ext-shell": "extshell-sidepanel",
+    "ext-pages": "extpages-light"
+  }
+}

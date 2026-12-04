@@ -1,0 +1,64 @@
+{
+  "id": "touch-point-of-sale",
+  "name": {
+    "ar": "نقطة بيع باللمس",
+    "en": "Touch point of sale"
+  },
+  "description": {
+    "ar": "مفاتيح كبيرة للّمس، وألوان واضحة تميّز الإجراءات، وخانة ثابتة للإجمالي، لواجهات الكاشير والأجهزة اللوحية.",
+    "en": "Large touch keys, clear action colors, and a persistent total for cash registers and tablet point-of-sale screens."
+  },
+  "tags": [
+    "technical",
+    "vivid",
+    "data-dense"
+  ],
+  "sectors": [
+    "commerce",
+    "food",
+    "professional"
+  ],
+  "types": [
+    "web-app",
+    "desktop-app",
+    "mobile-app",
+    "dashboard"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-tailwind-blue-green",
+    "modes": "modes-light-only",
+    "fonts": "pair-rubik",
+    "type-scale": "scale-mobile",
+    "radius": "radius-medium",
+    "shadows": "shadow-bottom-edge",
+    "icons": "icons-material-symbols-filled-square",
+    "buttons": "button-large-square-primary",
+    "cards": "card-header",
+    "spacing": "spacing-comfortable",
+    "direction": "direction-both",
+    "status": "status-vivid",
+    "motion": "motion-none",
+    "inputs": "input-bold",
+    "alerts": "alert-banner",
+    "locale": "locale-sa-modern",
+    "account": "account-phone",
+    "chart-colors": "chart-okabe-ito",
+    "charts": "charts-clean",
+    "kpi": "kpi-big",
+    "header": "header-search",
+    "footer": "footer-contact",
+    "site-extras": "extras-simple",
+    "hero": "hero-form",
+    "sections": "sections-technical",
+    "commerce": "commerce-marketplace",
+    "mobile-shell": "shell-android",
+    "app-icon": "icon-glyph",
+    "app-flows": "flows-quick",
+    "web-shell": "webshell-pro",
+    "data-table": "table-sticky",
+    "desktop-shell": "deskshell-windows",
+    "ext-shell": "extshell-simple",
+    "ext-pages": "extpages-light"
+  }
+}

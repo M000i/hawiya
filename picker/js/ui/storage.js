@@ -130,6 +130,7 @@
     EXT.forEach(function (e) {
       if (olderExt(identity, e)) delete c.selections[e];
     });
+    if (identity.extensions.layout) c.layout = identity.extensions.layout;
     c.autoFilled = identity.autoFilled.slice();
     c.leaveToAI = identity.leaveToAI.slice();
     return c;

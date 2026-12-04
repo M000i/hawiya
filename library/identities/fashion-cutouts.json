@@ -1,0 +1,63 @@
+{
+  "id": "fashion-cutouts",
+  "name": {
+    "ar": "متجر القصاصات",
+    "en": "Fashion cutouts"
+  },
+  "description": {
+    "ar": "عناوين كبيرة بإيقاع مجلات الأزياء، وقصاصات صور متداخلة مع وردي لافت ولمسات ليمونية، لمتاجر الأزياء والإطلاقات.",
+    "en": "Fashion-masthead type, overlapping photo cutouts, and bright pink with lime accents, for fashion stores and launches."
+  },
+  "tags": [
+    "editorial",
+    "vivid",
+    "playful"
+  ],
+  "sectors": [
+    "fashion",
+    "commerce",
+    "creative"
+  ],
+  "types": [
+    "website",
+    "mobile-app",
+    "landing"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-radix-pink-lime",
+    "modes": "modes-light-only",
+    "fonts": "pair-mada-bricolage-grotesque",
+    "type-scale": "scale-poster",
+    "radius": "radius-sharp-to-round",
+    "shadows": "shadow-long",
+    "icons": "icons-mingcute-regular",
+    "buttons": "button-secondary-compact",
+    "cards": "card-secondary-elevated",
+    "spacing": "spacing-wide-stepped",
+    "direction": "direction-both",
+    "status": "status-bright",
+    "motion": "motion-medium",
+    "inputs": "input-underline",
+    "alerts": "alert-floating",
+    "locale": "locale-sa-modern",
+    "account": "account-card",
+    "chart-colors": "chart-brand",
+    "charts": "charts-soft",
+    "kpi": "kpi-soft",
+    "header": "header-centered",
+    "footer": "footer-newsletter",
+    "site-extras": "extras-campaign",
+    "hero": "hero-overlay",
+    "sections": "sections-bold",
+    "commerce": "commerce-boutique",
+    "mobile-shell": "shell-ios",
+    "app-icon": "icon-letter",
+    "app-flows": "flows-premium",
+    "web-shell": "webshell-simple",
+    "data-table": "table-borderless",
+    "desktop-shell": "deskshell-neutral",
+    "ext-shell": "extshell-simple",
+    "ext-pages": "extpages-light"
+  }
+}

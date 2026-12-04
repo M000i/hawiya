@@ -138,7 +138,34 @@ const KIT_TONES = new Set(
     'p-text'
   ].map((n) => '--md-' + n)
 );
-for (const name of SCENES) {
+test('the identity layout scene has one drawing for every published layout preset', () => {
+  const filenames = [
+    'identity-layout/visual-styles.js',
+    'identity-layout/data-workflows.js',
+    'identity-layout/publishing-commerce.js',
+    'identity-layout.js'
+  ];
+  const context = vm.createContext({ window: { Hawiya: {} } });
+  for (const filename of filenames) {
+    const source = fs.readFileSync(path.join(__dirname, '..', 'picker/scenes', filename), 'utf8');
+    assert.doesNotMatch(source, /innerHTML|insertAdjacentHTML|outerHTML|document\.write/);
+    vm.runInContext(source, context, { filename });
+  }
+  const hawiya = context.window.Hawiya;
+  const declared = Object.values(hawiya.layoutSamples)
+    .flatMap((family) => Object.keys(family.drawings))
+    .sort();
+  const published = DATA.identities
+    .filter((identity) => identity.layout)
+    .map((identity) => identity.id)
+    .sort();
+  assert.equal(published.length, 40);
+  assert.deepEqual(declared, published);
+  assert.ok(published.every((id) => hawiya.scenes['identity-layout'].has(id)));
+});
+
+// The layout scene delegates bilingual rendering to its forty drawings, which are exercised in the browser.
+for (const name of SCENES.filter((name) => name !== 'identity-layout')) {
   test(`the ${name} scene has the same sample text structure in Arabic and English, text-only DOM, logical CSS`, () => {
     const file = path.join(__dirname, '..', `picker/scenes/${SCENE_FILE[name]}.js`);
     const ctx = { self: {} };

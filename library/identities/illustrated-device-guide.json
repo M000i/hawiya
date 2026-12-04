@@ -1,0 +1,63 @@
+{
+  "id": "illustrated-device-guide",
+  "name": {
+    "ar": "دليل جهاز مصوّر",
+    "en": "Illustrated device guide"
+  },
+  "description": {
+    "ar": "رمادي فاتح وبرتقالي للإرشاد، مع رسوم خطية ونقاط شرح مرقّمة وأرقام طراز ثابتة العرض، لأدلة التركيب والمواصفات.",
+    "en": "Light gray with orange guidance, line drawings with numbered callouts, and fixed-width model numbers, for setup manuals and specifications."
+  },
+  "tags": [
+    "technical",
+    "minimal",
+    "editorial"
+  ],
+  "sectors": [
+    "technology",
+    "professional",
+    "education"
+  ],
+  "types": [
+    "website",
+    "landing",
+    "html-page"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-tweakcn-tangerine",
+    "modes": "modes-light-only",
+    "fonts": "pair-readex-pro-ibm-plex-sans",
+    "type-scale": "scale-small-steps",
+    "radius": "radius-close-steps",
+    "shadows": "shadow-flat",
+    "icons": "icons-tabler-light",
+    "buttons": "button-key-press",
+    "cards": "card-bordered",
+    "spacing": "spacing-grid-3",
+    "direction": "direction-both",
+    "status": "status-earthy",
+    "motion": "motion-subtle",
+    "inputs": "input-minimal",
+    "alerts": "alert-banner",
+    "locale": "locale-sa-modern",
+    "account": "account-card",
+    "chart-colors": "chart-brand",
+    "charts": "charts-technical",
+    "kpi": "kpi-icon",
+    "header": "header-underline",
+    "footer": "footer-line",
+    "site-extras": "extras-simple",
+    "hero": "hero-split",
+    "sections": "sections-technical",
+    "commerce": "commerce-catalog",
+    "mobile-shell": "shell-ios",
+    "app-icon": "icon-outline",
+    "app-flows": "flows-quick",
+    "web-shell": "webshell-simple",
+    "data-table": "table-lined",
+    "desktop-shell": "deskshell-neutral",
+    "ext-shell": "extshell-simple",
+    "ext-pages": "extpages-light"
+  }
+}

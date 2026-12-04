@@ -1,0 +1,61 @@
+{
+  "id": "geometric-sadu",
+  "name": {
+    "ar": "سدو هندسي",
+    "en": "Geometric Sadu"
+  },
+  "description": {
+    "ar": "قرمزي وطيني مع معينات هندسية منسوجة في الشارات والفواصل، وعناوين عربية واضحة. تناسب المعارض والحرف والمتاجر الثقافية.",
+    "en": "Crimson and clay with woven diamond geometry in badges and dividers, and clear Arabic headings for exhibitions, crafts and cultural shops."
+  },
+  "tags": [
+    "editorial",
+    "vivid"
+  ],
+  "sectors": [
+    "culture",
+    "creative",
+    "commerce"
+  ],
+  "types": [
+    "website",
+    "landing"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-radix-gold-crimson",
+    "modes": "modes-light-first",
+    "fonts": "pair-kufam-space-grotesk",
+    "type-scale": "scale-major-third",
+    "radius": "radius-sharp",
+    "shadows": "shadow-contact",
+    "icons": "icons-phosphor-duotone-square",
+    "buttons": "button-large-square-outline",
+    "cards": "card-wide-top-primary",
+    "spacing": "spacing-grid-5",
+    "direction": "direction-rtl",
+    "status": "status-earthy",
+    "motion": "motion-subtle",
+    "inputs": "input-outline",
+    "alerts": "alert-outline",
+    "locale": "locale-sa-modern",
+    "account": "account-card",
+    "chart-colors": "chart-desert",
+    "charts": "charts-clean",
+    "kpi": "kpi-edge",
+    "header": "header-centered",
+    "footer": "footer-brand",
+    "site-extras": "extras-company",
+    "hero": "hero-split",
+    "sections": "sections-warm",
+    "commerce": "commerce-boutique",
+    "mobile-shell": "shell-ios",
+    "app-icon": "icon-glyph",
+    "app-flows": "flows-standard",
+    "web-shell": "webshell-calm",
+    "data-table": "table-lined",
+    "desktop-shell": "deskshell-mac",
+    "ext-shell": "extshell-standard",
+    "ext-pages": "extpages-medium"
+  }
+}

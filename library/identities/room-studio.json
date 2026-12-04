@@ -1,0 +1,63 @@
+{
+  "id": "room-studio",
+  "name": {
+    "ar": "تأثيث داخل الغرفة",
+    "en": "Room studio"
+  },
+  "description": {
+    "ar": "ألوان حجرية هادئة وخط واضح، ومساحة منقسمة بين مشهد الغرفة ورفّ المنتجات، مع أدوات مرئية للتدوير والتبديل، لمتاجر الأثاث.",
+    "en": "Quiet stone tones and clear type with a split room view and product tray plus rotation and swap controls, for furniture stores."
+  },
+  "tags": [
+    "minimal",
+    "technical",
+    "soft"
+  ],
+  "sectors": [
+    "commerce",
+    "realestate",
+    "creative"
+  ],
+  "types": [
+    "web-app",
+    "mobile-app",
+    "website"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-radix-bronze-blue",
+    "modes": "modes-light-only",
+    "fonts": "pair-almarai-dm-sans",
+    "type-scale": "scale-mobile",
+    "radius": "radius-gentle",
+    "shadows": "shadow-contact",
+    "icons": "icons-lucide-outline",
+    "buttons": "button-elevated",
+    "cards": "card-clear-panel",
+    "spacing": "spacing-grid-6",
+    "direction": "direction-both",
+    "status": "status-soft",
+    "motion": "motion-subtle",
+    "inputs": "input-pill",
+    "alerts": "alert-floating",
+    "locale": "locale-sa-modern",
+    "account": "account-split",
+    "chart-colors": "chart-calm",
+    "charts": "charts-soft",
+    "kpi": "kpi-soft",
+    "header": "header-floating",
+    "footer": "footer-contact",
+    "site-extras": "extras-simple",
+    "hero": "hero-split",
+    "sections": "sections-elegant",
+    "commerce": "commerce-catalog",
+    "mobile-shell": "shell-unified",
+    "app-icon": "icon-outline",
+    "app-flows": "flows-quick",
+    "web-shell": "webshell-calm",
+    "data-table": "table-cards",
+    "desktop-shell": "deskshell-neutral",
+    "ext-shell": "extshell-simple",
+    "ext-pages": "extpages-light"
+  }
+}

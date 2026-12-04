@@ -1,0 +1,61 @@
+{
+  "id": "parallel-bilingual",
+  "name": {
+    "ar": "لغتان جنبًا إلى جنب",
+    "en": "Side-by-side bilingual"
+  },
+  "description": {
+    "ar": "عمودان متساويان للعربية والإنجليزية، لكل لغة اتجاهها وخط يناسبها. فواصل رفيعة ومسافات واسعة للمجلات والكتالوغات ثنائية اللغة.",
+    "en": "Equal Arabic and English columns, each with its own reading direction and matching typography. Thin rules and roomy spacing suit bilingual magazines and catalogs."
+  },
+  "tags": [
+    "editorial",
+    "minimal"
+  ],
+  "sectors": [
+    "culture",
+    "media",
+    "education"
+  ],
+  "types": [
+    "website",
+    "html-page"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-daisyui-corporate",
+    "modes": "modes-light-first",
+    "fonts": "pair-noto-naskh-arabic-fraunces",
+    "type-scale": "scale-long-reading",
+    "radius": "radius-subtle",
+    "shadows": "shadow-flat",
+    "icons": "icons-phosphor-thin",
+    "buttons": "button-link",
+    "cards": "card-airy-hairline",
+    "spacing": "spacing-wide-stepped",
+    "direction": "direction-both",
+    "status": "status-classic",
+    "motion": "motion-none",
+    "inputs": "input-underline",
+    "alerts": "alert-line",
+    "locale": "locale-sa-modern",
+    "account": "account-card",
+    "chart-colors": "chart-calm",
+    "charts": "charts-minimal",
+    "kpi": "kpi-plain",
+    "header": "header-centered",
+    "footer": "footer-line",
+    "site-extras": "extras-simple",
+    "hero": "hero-split",
+    "sections": "sections-elegant",
+    "commerce": "commerce-classic",
+    "mobile-shell": "shell-ios",
+    "app-icon": "icon-letter",
+    "app-flows": "flows-standard",
+    "web-shell": "webshell-simple",
+    "data-table": "table-lined",
+    "desktop-shell": "deskshell-neutral",
+    "ext-shell": "extshell-simple",
+    "ext-pages": "extpages-light"
+  }
+}

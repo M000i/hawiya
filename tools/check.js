@@ -1337,7 +1337,12 @@ function identityOutputProblems(lib, counts) {
       const language = LANGUAGE_OF[dirValue] || d;
       let identity;
       try {
-        identity = resolve.resolve({ name: value.name.en, selections }, data);
+        const choices = { name: value.name.en, selections };
+        if (value.layout) {
+          choices.layout = { id: value.id, name: value.name, description: value.description };
+          if (value.types && value.types.length) choices.project = { type: value.types[0] };
+        }
+        identity = resolve.resolve(choices, data);
       } catch (e) {
         say(`cannot be built in ${language}: ${e.message}`);
         continue;

@@ -1,0 +1,61 @@
+{
+  "id": "scroll-story",
+  "name": {
+    "ar": "حكاية بالتمرير",
+    "en": "Scroll story"
+  },
+  "description": {
+    "ar": "خلفية هادئة وخط مريح للقراءة، ورسم بلون إبراز واحد يتغيّر مع فصول النص، للقصص الصحفية والتقارير.",
+    "en": "Quiet surfaces, comfortable reading type, and a graphic with one accent that changes as chapters progress, for journalism and reports."
+  },
+  "tags": [
+    "editorial",
+    "minimal"
+  ],
+  "sectors": [
+    "media",
+    "culture",
+    "education"
+  ],
+  "types": [
+    "website",
+    "landing"
+  ],
+  "layout": true,
+  "templates": {
+    "colors": "palette-radix-teal-crimson",
+    "modes": "modes-light-only",
+    "fonts": "pair-beiruti-instrument-sans",
+    "type-scale": "scale-long-reading",
+    "radius": "radius-sharp",
+    "shadows": "shadow-flat",
+    "icons": "icons-streamline-regular",
+    "buttons": "button-link",
+    "cards": "card-outline-sharp",
+    "spacing": "spacing-wide-stepped",
+    "direction": "direction-both",
+    "status": "status-cool",
+    "motion": "motion-medium",
+    "inputs": "input-minimal",
+    "alerts": "alert-line",
+    "locale": "locale-sa-modern",
+    "account": "account-card",
+    "chart-colors": "chart-calm",
+    "charts": "charts-minimal",
+    "kpi": "kpi-edge",
+    "header": "header-minimal",
+    "footer": "footer-newsletter",
+    "site-extras": "extras-simple",
+    "hero": "hero-centered",
+    "sections": "sections-simple",
+    "commerce": "commerce-minimal",
+    "mobile-shell": "shell-ios",
+    "app-icon": "icon-outline",
+    "app-flows": "flows-quick",
+    "web-shell": "webshell-simple",
+    "data-table": "table-borderless",
+    "desktop-shell": "deskshell-neutral",
+    "ext-shell": "extshell-simple",
+    "ext-pages": "extpages-light"
+  }
+}

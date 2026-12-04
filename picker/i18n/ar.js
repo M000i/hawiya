@@ -1208,6 +1208,7 @@
   'preview.example.operations': 'مركز العمليات',
   'preview.example.appFlows': 'شاشات التطبيق',
   'preview.example.workspace': 'مساحة العمل',
+  'preview.example.identityLayout': 'ملامح الهوية',
   'preview.example.pricewatch': 'متتبّع الأسعار',
   'preview.full': 'ملء الشاشة',
   'preview.fullExit': 'الخروج من ملء الشاشة',
@@ -1265,6 +1266,7 @@
   'describe.intro':
     'هذه الهوية البصرية التي اخترتها لتطبيقي، واسمها «{name}». التزم بها في كل الواجهات، واستخدم القيم كما هي.',
   'describe.project': 'المشروع',
+  'describe.layout': 'تكوين الواجهة',
   'describe.projectType': 'النوع: {type}.',
   'describe.projectLanguage': 'اللغة: {language}، {direction}.',
   'describe.contrast': 'التباين: مستوى WCAG {level} على الأقل ({ratio}:1 للنص العادي).',
