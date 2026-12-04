@@ -28,7 +28,8 @@
  *                       drawn after ext.askInstall()), onType(text) (the address field typed in), action (the options of
  *                       ext.action for the toolbar key). The extension's key
  *                       (ext.action) is in the toolbar while it is pinned; the extensions menu (the puzzle key) opens
- *                       it, pins it and has Options and Remove (asked first). On «safari» the toolbar is one compact
+ *                       it, pins it and has Options and Remove (asked first); opened, it takes the focus on its first
+ *                       key. On «safari» the toolbar is one compact
  *                       row (the window keys, the address field with the extensions beside it) over the tabs. A click
  *                       outside closes the popup and the menus; Esc closes the one on top and gives the focus back.
  *   ext.frame(o)        the computer around it: ctx.mac({ app, menus, window, dock }) with a browser's dock.
@@ -1620,7 +1621,8 @@
       if (app.installed && ext.isPinned()) tools.unshift(ext.action(o.action));
       opts.tools = tools;
       opts.onExtensions = function () {
-        ctx.set({ xtMenu: !S.xtMenu, xtPop: false, xtCtx: null, xtFocus: S.xtMenu ? 'dv-puzzle' : null });
+        // Opened, the menu takes the focus on its first key (the arrows move in it, Esc gives it back).
+        ctx.set({ xtMenu: !S.xtMenu, xtPop: false, xtCtx: null, xtFocus: S.xtMenu ? 'dv-puzzle' : 'xt-em-open' });
       };
       opts.onGo = function (text) {
         if (S.xtOmni && o.omnibox) {
