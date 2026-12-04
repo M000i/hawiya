@@ -49,7 +49,9 @@
       pages: {
         article: ['أساسيات التصميم', 'example.com/design/basics'],
         options: ['قائمة القراءة: الخيارات', 'extension://reading-list/options'],
-        newtab: ['تبويب جديد', '']
+        newtab: ['تبويب جديد', ''],
+        welcome: ['أهلًا بك في قائمة القراءة', 'extension://reading-list/welcome'],
+        bye: ['أُزيلت قائمة القراءة', 'reading-list.example.com/bye']
       },
       site: ['مدونة التصميم', 'اشترك', 'مشترك'],
       aside: 'اقرأ أيضًا',
@@ -134,7 +136,8 @@
       newtab: {
         search: 'ابحث في الويب أو اكتب عنوانًا',
         sitesTitle: 'الأكثر زيارة',
-        fromList: 'من قائمة القراءة'
+        fromList: 'من قائمة القراءة',
+        greeting: 'ماذا ستقرأ اليوم؟'
       },
       toasts: {
         saved: 'حُفظت في قائمة القراءة.',
@@ -147,9 +150,28 @@
         exported: 'صُدّرت القائمة في ملف.',
         cleared: 'حُذفت كل المحفوظات.',
         added: 'أُضيف الموقع.',
-        signedIn: 'سجّلت دخولك من جديد.'
+        signedIn: 'سجّلت دخولك من جديد.',
+        removed: 'أُزيلت قائمة القراءة من المتصفح.',
+        installed: 'أُضيفت قائمة القراءة إلى المتصفح.'
       },
-      undo: 'تراجع'
+      undo: 'تراجع',
+      // The extension kit's parts (add-ons batch 8, part B): the right-click items, the side panel, the address bar's
+      // keyword, the install, the welcome page and the goodbye page.
+      ctxItems: ['احفظ في قائمة القراءة', 'افتح قائمتك'],
+      keyword: 'قراءة',
+      omni: 'ابحث في الويب عن «{q}»',
+      perms: [
+        ['قراءة الصفحة التي تحفظها', 'لتأخذ عنوانها ورابطها حين تضغط «احفظ».'],
+        ['الظهور فوق النص', 'ليظهر شريطها الصغير حين تظلّل جملة.']
+      ],
+      welcome: {
+        lead: 'خطوتان قصيرتان وتبدأ.',
+        steps: [
+          ['ثبّت مفتاحها في شريط الأدوات', 'لتبقى في متناولك في كل صفحة.', 'ثبّته'],
+          ['احفظ أول مقال', 'افتح مقالًا واضغط «احفظها للقراءة لاحقًا».', 'جرّب الآن']
+        ]
+      },
+      bye: ['لم أعد أحتاجها', 'أبطأت المتصفح', 'لم أجد ما أريد']
     },
     en: {
       name: 'Reading list',
@@ -169,7 +191,9 @@
       pages: {
         article: ['Design basics', 'example.com/design/basics'],
         options: ['Reading list: options', 'extension://reading-list/options'],
-        newtab: ['New Tab', '']
+        newtab: ['New Tab', ''],
+        welcome: ['Welcome to Reading list', 'extension://reading-list/welcome'],
+        bye: ['Reading list was removed', 'reading-list.example.com/bye']
       },
       site: ['The Design Blog', 'Subscribe', 'Subscribed'],
       aside: 'Read next',
@@ -273,7 +297,8 @@
       newtab: {
         search: 'Search the web or type an address',
         sitesTitle: 'Most visited',
-        fromList: 'From your reading list'
+        fromList: 'From your reading list',
+        greeting: 'What will you read today?'
       },
       toasts: {
         saved: 'Saved to your reading list.',
@@ -286,9 +311,26 @@
         exported: 'The list was exported to a file.',
         cleared: 'Everything saved was deleted.',
         added: 'The site was added.',
-        signedIn: 'You signed in again.'
+        signedIn: 'You signed in again.',
+        removed: 'Reading list was removed from the browser.',
+        installed: 'Reading list was added to the browser.'
       },
-      undo: 'Undo'
+      undo: 'Undo',
+      ctxItems: ['Save to reading list', 'Open your list'],
+      keyword: 'read',
+      omni: 'Search the web for “{q}”',
+      perms: [
+        ['Read the page you save', 'To take its title and address when you press Save.'],
+        ['Show over the text', 'So its small toolbar shows when you select a sentence.']
+      ],
+      welcome: {
+        lead: 'Two short steps and you are ready.',
+        steps: [
+          ['Pin its key to the toolbar', 'So it is at hand on every page.', 'Pin it'],
+          ['Save your first article', 'Open an article and press “Save it for later”.', 'Try it now']
+        ]
+      },
+      bye: ['I do not need it any more', 'It slowed the browser', 'It did not do what I wanted']
     }
   };
 
@@ -298,18 +340,15 @@
 
   var CSS = [
     // Icons in small boxes keep to the text, without the identity's icon frame.
-    '.sc-popup .hw-icon, .sc-float .hw-icon, .sc-menu .hw-icon, .sc-toast .hw-icon, .sc-extmenu .hw-icon, .sc-extkey .hw-icon, .sc-chips .hw-icon, .sc-search .hw-icon, .sc-widget .hw-icon, .sc-appicon .hw-icon { inline-size: 1.1em; block-size: 1.1em; padding: 0; background: none; border: 0; border-radius: 0; }',
-    // The browser's toolbar: the extension's key with its badge, the zoom in the address field, a bookmarked star.
-    '.sc-extkey { position: relative; }',
-    '.sc-extkey .hw-icon { inline-size: 18px; block-size: 18px; color: var(--color-accent-text); }',
-    '.sc-extkey[aria-expanded="true"] { background: color-mix(in srgb, var(--color-on-surface) 12%, transparent); }',
-    '.sc-badge { position: absolute; inset-block-end: 0; inset-inline-end: -3px; min-inline-size: 16px; block-size: 15px; padding-inline: 3px; border-radius: 8px; color: var(--color-background); background: var(--color-danger); box-shadow: 0 0 0 1.5px var(--color-background); font-size: 10px; font-weight: 700; line-height: 15px; text-align: center; font-family: var(--font-numerals); font-variant-numeric: tabular-nums; }',
+    '.xt-ppanel .hw-icon, .sc-ptoast .hw-icon, .sc-side .hw-icon, .sc-float .hw-icon, .sc-menu .hw-icon, .sc-toast .hw-icon, .sc-chips .hw-icon, .sc-search .hw-icon, .sc-widget .hw-icon, .sc-appicon .hw-icon { inline-size: 1.1em; block-size: 1.1em; padding: 0; background: none; border: 0; border-radius: 0; }',
+    // The browser's toolbar: the extension's key (the kit's) with its badge at its foot, the zoom in the address
+    // field, a bookmarked star.
+    '.xt-badge:not([data-dot="true"]) { inset-block-start: auto; inset-block-end: 0; min-inline-size: 16px; padding-inline: 3px; }',
     '.sc-zoom { flex: none; padding-block: 2px; padding-inline: 8px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--color-on-surface) 10%, transparent); font-size: 12px; cursor: default; }',
     // The address field shows its focus by its box (the kit's ring), not a second outline on the field itself.
     '.dv-omni .dv-url:focus-visible { outline: none; }',
     '.dv-star[aria-pressed="true"] { color: var(--color-warning); }',
     '.dv-star[aria-pressed="true"] path { fill: currentColor; }',
-    '.dv-tool[data-k="dv-puzzle"][aria-expanded="true"] { background: color-mix(in srgb, var(--color-on-surface) 12%, transparent); }',
     // A page loading: a thin bar under the toolbar.
     '.sc-view { position: relative; min-block-size: 100%; }',
     '.sc-progress { position: sticky; z-index: 6; inset-block-start: 0; block-size: 0; }',
@@ -370,44 +409,23 @@
     // Menus: the share menu over the sentence, the browser's menu at the pointer (in the computer's own look).
     '.sc-menu { position: absolute; z-index: 6; display: grid; min-inline-size: 13rem; padding: 5px; color: var(--color-on-surface); background: color-mix(in srgb, var(--color-background) 88%, transparent); -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8); border: 0.5px solid color-mix(in srgb, var(--color-on-surface) 18%, transparent); border-radius: 10px; box-shadow: 0 16px 40px -8px color-mix(in srgb, var(--color-neutral-950) 32%, transparent); font-size: 13px; line-height: 1.45; animation: sc-pop 0.12s ease-out; }',
     '.sc-share { inset-block-start: calc(100% + var(--space-1)); inset-inline-start: 0; }',
-    '.sc-cmenu { z-index: 70; max-inline-size: calc(100% - 8px); }',
     '@keyframes sc-pop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }',
+    // The browser's menu is the kit's; the extension's item keeps its icon at the text's size, as before the kit.
+    '.xt-menu .xt-tile--menu[data-icon="glyph"] { transform: none; inline-size: 1.1em; block-size: 1.1em; color: inherit; }',
+    '.xt-menu .xt-tile--menu[data-icon="glyph"] > .hw-icon { inline-size: 100%; block-size: 100%; }',
     '.sc-mitem { display: flex; align-items: center; gap: var(--space-2); padding-block: 3px; padding-inline: 8px; border: 0; border-radius: 5px; background: transparent; text-align: start; white-space: nowrap; cursor: default; }',
     '.sc-mitem:hover:not(:disabled), .sc-mitem:focus-visible { color: var(--color-on-primary); background: var(--color-primary); outline: 0; }',
     '.sc-mitem:disabled { opacity: 0.4; }',
     '.sc-mitem[data-ext="true"] { font-weight: 700; }',
     '.sc-menu hr { inline-size: calc(100% - 16px); margin-block: 4px; margin-inline: 8px; border: 0; border-block-start: 1px solid color-mix(in srgb, var(--color-on-surface) 12%, transparent); }',
-    // The extensions menu under the puzzle key.
-    '.sc-extmenu { position: absolute; z-index: 55; inset-block-start: 86px; inset-inline-end: 10px; display: grid; gap: 2px; inline-size: min(18rem, calc(100% - 20px)); padding: 8px; border-radius: 14px; color: var(--color-on-surface); background: var(--color-background); border: 1px solid color-mix(in srgb, var(--color-on-surface) 14%, transparent); box-shadow: 0 18px 50px -12px color-mix(in srgb, var(--color-neutral-950) 40%, transparent); font-size: 13px; animation: dv-pop-in 0.18s cubic-bezier(0.2, 0.8, 0.3, 1.2); }',
-    '.sc-extmenu > strong { padding-block: 4px 6px; padding-inline: 8px; }',
-    '.sc-extrow { display: flex; align-items: center; gap: 4px; }',
-    '.sc-extrow > button:first-child, .sc-extmenu > button { display: flex; align-items: center; gap: 8px; flex: 1; min-inline-size: 0; padding-block: 6px; padding-inline: 8px; border: 0; border-radius: 8px; background: none; text-align: start; cursor: default; }',
-    '.sc-extrow > button:first-child:hover, .sc-extmenu > button:hover { background: color-mix(in srgb, var(--color-on-surface) 7%, transparent); }',
-    '.sc-exticon { display: grid; place-items: center; flex: none; inline-size: 22px; block-size: 22px; border-radius: 6px; color: var(--color-on-primary); background: var(--color-primary); }',
-    '.sc-pin { display: inline-grid; place-items: center; flex: none; inline-size: 30px; block-size: 30px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--color-muted-text); cursor: default; }',
-    '.sc-pin:hover { background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); }',
-    '.sc-pin[aria-pressed="true"] { color: var(--color-accent-text); }',
-    '.sc-pin[aria-pressed="true"] path { fill: currentColor; }',
-    '.sc-pin svg { inline-size: 17px; block-size: 17px; }',
-    '.sc-extmenu hr { inline-size: 100%; margin-block: 4px; border: 0; border-block-start: 1px solid var(--color-border); }',
 
-    // The popup (the kit's .dv-popup frame: under its key, its own scrolling panel).
-    '.sc-popup { font-size: var(--sc-small); line-height: 1.45; color: var(--color-on-surface); }',
-    '.sc-pop-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding-block: var(--space-3) var(--space-2); padding-inline: var(--space-4) var(--space-3); }',
-    '.sc-pop-head strong { display: flex; align-items: center; gap: var(--space-2); min-inline-size: 0; font-family: var(--font-heading); font-size: var(--sc-body); }',
-    '.sc-pop-head strong .hw-icon { color: var(--color-accent-text); }',
-    '.sc-iconkey { display: inline-grid; place-items: center; flex: none; inline-size: 28px; block-size: 28px; padding: 0; color: var(--color-muted-text); background: transparent; border: 0; border-radius: 50%; cursor: pointer; transition: background-color 0.15s ease-out; }',
-    '.sc-iconkey:hover { color: var(--color-on-surface); background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); }',
-    '.sc-iconkey .hw-icon { inline-size: 16px; block-size: 16px; padding: 0; background: none; border: 0; border-radius: 0; }',
-    '.sc-ptabs { flex: none; display: flex; gap: 2px; margin-inline: var(--space-4); padding: 3px; background: var(--color-surface); border-radius: var(--radius-md); }',
-    '.sc-ptabs > button { flex: 1; min-inline-size: 0; padding-block: var(--space-1); color: var(--color-muted-text); background: transparent; border: 0; border-radius: var(--radius-sm); text-align: center; cursor: pointer; transition: background-color 0.15s ease-out, color 0.15s ease-out; }',
-    '.sc-ptabs > button[aria-selected="true"] { color: var(--color-on-surface); background: var(--color-background); font-weight: 700; box-shadow: var(--shadow-sm); }',
-    '.sc-ppanel { flex: 1 1 auto; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding-block: var(--space-3); padding-inline: var(--space-4); }',
+    // The popup (the kit's: its head, tabs and foot); its own parts below. The head's icon keeps the text's size.
+    '.xt-popup .xt-tile--head[data-icon="glyph"], .xt-popup .xt-tile--head[data-icon="glyph"] > .hw-icon { inline-size: 1.1em; block-size: 1.1em; }',
     '.sc-pop-page { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); background: var(--color-surface); border-radius: var(--radius-md); }',
     '.sc-pop-page .dv-fav { inline-size: 26px; block-size: 26px; border-radius: 7px; font-size: 13px; }',
     '.sc-pop-page > span:last-child { display: grid; min-inline-size: 0; }',
     '.sc-pop-page > span:last-child > span { overflow-wrap: anywhere; }',
-    '.sc-pop-page small, .sc-recent small, .sc-pop-foot { color: var(--color-muted-text); }',
+    '.sc-pop-page small, .sc-recent small { color: var(--color-muted-text); }',
     '.sc-field { display: grid; gap: var(--space-1); }',
     '.sc-field > label, .sc-field > span:first-child { font-weight: 700; }',
     '.sc-input, .sc-select { inline-size: 100%; min-inline-size: 0; padding-block: var(--space-2); padding-inline: var(--space-3); color: var(--color-on-surface); background: var(--color-background); border: 1px solid var(--color-control-border); border-radius: var(--radius-md); }',
@@ -429,7 +447,7 @@
     '.sc-done { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding-block: var(--space-2); padding-inline: var(--space-3); color: var(--color-success); background: color-mix(in srgb, var(--color-success) 10%, var(--color-background)); border: 1px solid color-mix(in srgb, var(--color-success) 35%, var(--color-background)); border-radius: var(--radius-md); font-weight: 700; animation: sc-pop 0.16s ease-out; }',
     '.sc-done > span { display: inline-flex; align-items: center; gap: var(--space-1); }',
     '.sc-link { padding: 0; color: var(--color-accent-text); background: transparent; border: 0; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }',
-    '.sc-popup h3 { margin: 0; font-size: var(--sc-small); }',
+    '.xt-popup h3 { margin: 0; font-size: var(--sc-small); }',
     '.sc-recent { display: grid; margin: 0; padding: 0; list-style: none; }',
     '.sc-recent > li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); padding-block: var(--space-2); border-block-end: 1px solid var(--color-border); }',
     '.sc-recent > li > span:first-child { display: grid; flex: 1 1 9rem; min-inline-size: 0; }',
@@ -443,16 +461,18 @@
     '.sc-search { display: flex; align-items: center; gap: var(--space-2); min-inline-size: 0; padding-block: var(--space-1); padding-inline: var(--space-3); color: var(--color-muted-text); background: var(--color-background); border: 1px solid var(--color-control-border); border-radius: var(--radius-full); }',
     '.sc-search > input { flex: 1; min-inline-size: 0; color: var(--color-on-surface); background: transparent; border: 0; outline: 0; }',
     '.sc-search:focus-within { box-shadow: 0 0 0 2px var(--color-focus-ring); }',
-    '.sc-pop-foot { flex: none; display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); padding-block: var(--space-2); padding-inline: var(--space-4); border-block-start: 1px solid var(--color-border); }',
     '.sc-ptoast { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin-inline: var(--space-3); margin-block-end: var(--space-2); padding-block: var(--space-2); padding-inline: var(--space-3); color: var(--color-background); background: var(--color-on-surface); border-radius: var(--radius-md); animation: sc-pop 0.16s ease-out; }',
     '.sc-ptoast button, .sc-toast button { padding: 0; color: inherit; background: transparent; border: 0; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }',
-    '.sc-popup kbd { padding-inline: var(--space-2); border: 1px solid var(--color-border); border-block-end-width: 2px; border-radius: var(--radius-sm); font: inherit; font-variant-numeric: tabular-nums; }',
+    '.xt-popup kbd, .sc-side kbd { padding-inline: var(--space-2); border: 1px solid var(--color-border); border-block-end-width: 2px; border-radius: var(--radius-sm); font: inherit; font-variant-numeric: tabular-nums; }',
     '.sc-alt { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); padding-block: var(--space-2); padding-inline: var(--space-3); color: var(--color-on-surface); background: var(--color-background); border: 1px solid var(--color-control-border); border-radius: var(--radius-md); font-weight: 700; cursor: pointer; }',
     '.sc-alt:hover { background: var(--color-surface); }',
     '.sc-alt[data-danger="true"] { color: var(--color-danger); border-color: color-mix(in srgb, var(--color-danger) 55%, var(--color-background)); }',
     '.sc-danger { display: inline-flex; align-items: center; padding-block: var(--space-2); padding-inline: var(--space-3); color: var(--color-background); background: var(--color-danger); border: 0; border-radius: var(--radius-md); font-weight: 700; cursor: pointer; }',
     '.sc-out { display: grid; gap: var(--space-3); justify-items: center; padding-block: var(--space-4); text-align: center; }',
 
+    // The side panel's settings, and the extension's own new tab page's lists.
+    '.sc-side { display: grid; gap: var(--space-3); }',
+    '.sc-stack { display: grid; justify-items: start; gap: var(--space-2); }',
     // The options page.
     '.sc-options { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); max-inline-size: 44rem; margin-inline: auto; padding: var(--space-5); }',
     '.sc-options-head { display: flex; align-items: center; gap: var(--space-3); }',
@@ -484,7 +504,7 @@
     // Narrower previews.
     '@container scene (max-width: 52rem) { .sc-read { grid-template-columns: minmax(0, 1fr); } }',
     '@container scene (max-width: 44rem) { .sc-read { padding: var(--space-4) var(--space-3); gap: var(--space-4); } .sc-sitebar { padding-inline: var(--space-3); } .sc-options { padding: var(--space-3); } .sc-section { padding: var(--space-3); } .sc-newtab { padding: var(--space-4) var(--space-3); } .sc-oops, .sc-results { padding: var(--space-4) var(--space-3); } }',
-    '@container scene (max-width: 34rem) { .sc-pop-foot { display: none; } .sc-pop-head { padding-block: var(--space-2) var(--space-1); } .sc-ppanel { padding-block: var(--space-2) var(--space-3); } .sc-extmenu { inset-inline: 8px; inline-size: auto; } .sc-menu { min-inline-size: 11rem; } }'
+    '@container scene (max-width: 34rem) { .sc-menu { min-inline-size: 11rem; } }'
   ].join('\n');
 
   // data-k → its node in the latest drawing (handlers of an older drawing focus the new nodes through it), and the
@@ -505,15 +525,12 @@
       nextTab: 3,
       closed: [],
       visits: ['article'],
-      typed: null,
       loading: null,
       zoom: ACTUAL,
       marks: ['site:0', 'site:1'],
-      pinned: true,
-      extMenu: false,
-      popup: false,
-      opened: false,
-      ptab: 0,
+      // The popup, its view, the key pinned, the menus: the extension kit's state (xtPop, xtView, xtPin, xtMenu, xtCtx).
+      installed: true,
+      ntOff: false,
       items: [
         { id: 1, p: 'item:0', folder: 0, w: 1 },
         { id: 2, p: 'item:1', folder: 0, w: 2 },
@@ -533,7 +550,6 @@
       lfolder: -1,
       hue: 0,
       share: false,
-      menu: null,
       subscribed: false,
       set: [true, false, true],
       digest: 1,
@@ -553,7 +569,7 @@
     var T = TEXT[ctx.lang] || TEXT.ar;
     var S = ctx.state;
     var el = ctx.el;
-    var rtl = ctx.lang === 'ar';
+    var ext = ctx.ext;
     made = {};
 
     /* ------------------------------------------------------------ helpers */
@@ -582,12 +598,6 @@
       var b = el('button', cls, text);
       b.type = 'button';
       if (name) k(b, name);
-      return b;
-    }
-    function iconKey(meaning, label, name, cls) {
-      var b = key('sc-iconkey' + (cls ? ' ' + cls : ''), null, name);
-      b.setAttribute('aria-label', label);
-      b.appendChild(ctx.icon(meaning));
       return b;
     }
     function toggle(on, name, label) {
@@ -646,7 +656,7 @@
       if (x === 'article') return T.article.title;
       if (x === 'item') return T.items[Number(arg(p))][0];
       if (x === 'site') return T.tiles[Number(arg(p))][0];
-      if (x === 'options' || x === 'newtab') return T.pages[x][0];
+      if (x === 'options' || x === 'newtab' || x === 'welcome' || x === 'bye') return T.pages[x][0];
       if (x === 'search') return arg(p) + ' - ' + T.results[2];
       return arg(p);
     }
@@ -655,7 +665,7 @@
     }
     function pageUrl(p) {
       var x = kind(p);
-      if (x === 'article' || x === 'options' || x === 'newtab') return T.pages[x][1];
+      if (x === 'article' || x === 'options' || x === 'newtab' || x === 'welcome' || x === 'bye') return T.pages[x][1];
       if (x === 'item') return T.items[Number(arg(p))][1];
       if (x === 'site') return T.tiles[Number(arg(p))][1];
       if (x === 'search') return 'search.example.com/?q=' + arg(p);
@@ -666,7 +676,7 @@
       if (x === 'article') return T.site[0].charAt(0);
       if (x === 'item') return T.items[Number(arg(p))][1].charAt(0).toUpperCase();
       if (x === 'site') return initial(T.tiles[Number(arg(p))][0]);
-      if (x === 'options') return T.name.charAt(0);
+      if (x === 'options' || x === 'welcome' || x === 'bye') return T.name.charAt(0);
       if (x === 'error') return '!';
       return '';
     }
@@ -744,9 +754,9 @@
       });
     }
     function calm() {
-      S.menu = null;
+      S.xtCtx = null;
       S.share = false;
-      S.typed = null;
+      S.xtTyped = null;
     }
     // The tab in front goes to a page (a link, the address field, History, Bookmarks).
     function nav(p, focus) {
@@ -769,8 +779,8 @@
       visit(p);
       if (p !== 'newtab') load(t.id);
       calm();
-      S.popup = false;
-      S.extMenu = false;
+      S.xtPop = false;
+      S.xtMenu = false;
       setThen({}, focus || (p === 'newtab' ? 'dv-url' : 'page'));
     }
     function switchTab(id) {
@@ -794,8 +804,8 @@
         S.nextTab++;
         S.tabs = [fresh];
         S.active = fresh.id;
-        S.popup = false;
-        S.extMenu = false;
+        S.xtPop = false;
+        S.xtMenu = false;
         setThen({ dvWin: 'closed' }, 'dv-reopen');
         return;
       }
@@ -836,7 +846,7 @@
     }
     function go(text) {
       var p = resolve(text);
-      if (!p) return setThen({ typed: null }, 'dv-url');
+      if (!p) return setThen({ xtTyped: null }, 'dv-url');
       nav(p);
     }
     function zoomTo(i, focus) {
@@ -862,14 +872,19 @@
       });
       if (!t) return openTab('options');
       S.active = t.id;
-      S.popup = false;
-      S.extMenu = false;
+      S.xtPop = false;
+      S.xtMenu = false;
       calm();
       setThen({}, 'page');
     }
+    // The settings surface the identity's extension look says: the options page, or the side panel.
+    function openSettings() {
+      if (ext.shell.settings === 'side-panel') ext.openSide();
+      else openOptions();
+    }
     function closeWindow() {
       calm();
-      setThen({ dvWin: 'closed', popup: false, extMenu: false }, 'dv-reopen');
+      setThen({ dvWin: 'closed', xtPop: false, xtMenu: false }, 'dv-reopen');
     }
 
     /* ------------------------------------------------------------ the reading list */
@@ -908,20 +923,67 @@
       var at = S.items.indexOf(it);
       S.items.splice(at, 1);
       S.trash = { item: it, at: at };
-      toast('deleted', { undo: true, focus: 'toast-undo', at: S.popup ? 'popup' : 'page' });
+      toast('deleted', { undo: true, focus: 'toast-undo', at: S.xtPop ? 'popup' : 'page' });
     }
     function undo() {
       if (!S.trash) return;
       S.items.splice(Math.min(S.trash.at, S.items.length), 0, S.trash.item);
       S.trash = null;
-      toast('restored', { at: S.popup ? 'popup' : 'page', focus: S.popup && S.ptab === 1 ? 'search' : null });
+      toast('restored', { at: S.xtPop ? 'popup' : 'page', focus: S.xtPop && popView() === 'list' ? 'search' : null });
     }
+    // Remove (the kit's extensions menu, asked first): its own pages close, the goodbye page opens.
+    function removeIt() {
+      S.tabs.forEach(function (t) {
+        if (t.h[t.at] === 'options' || t.h[t.at] === 'welcome') t.h[t.at] = 'newtab';
+      });
+      S.installed = false;
+      S.share = false;
+      if (ext.pages.uninstall !== 'none') openTab('bye');
+      else toast('removed', { focus: 'dv-puzzle' });
+    }
+    function install() {
+      S.installed = true;
+      S.xtPin = true;
+      S.xtOpened = false;
+      if (ext.pages.welcome !== 'none') {
+        var at = null;
+        S.tabs.forEach(function (t) {
+          if (t.h[t.at] === 'bye') at = t;
+        });
+        if (at) {
+          at.h = at.h.slice(0, at.at + 1).concat(['welcome']);
+          at.at = at.h.length - 1;
+          S.active = at.id;
+          calm();
+          setThen({}, 'page');
+        } else openTab('welcome');
+      } else toast('installed', { focus: 'xt-action' });
+    }
+    // The popup's views: Save, List and Settings (on the options look; elsewhere the settings are in the side panel).
+    var VIEWS = ['save', 'list', 'settings'];
+    function popView() {
+      var v = S.xtView;
+      if (VIEWS.indexOf(v) === -1) v = ext.shell.layout === 'list' ? '' : 'save';
+      if (v === 'settings' && ext.shell.settings !== 'options') v = 'save';
+      return v;
+    }
+
+    ext.use({
+      name: T.name,
+      icon: 'check',
+      letter: T.name.charAt(0),
+      installed: S.installed,
+      badge: S.items.length,
+      onOptions: ext.shell.settings === 'side-panel' ? null : openOptions,
+      onRemove: removeIt,
+      // Its badge is in the danger color at the key's foot (the CSS), as it was before the kit.
+      own: { badgeColor: 'danger' }
+    });
 
     var tab = front();
     var here = current();
     var canBack = tab.at > 0;
     var canForward = tab.at < tab.h.length - 1;
-    var keyShown = S.pinned || S.popup;
 
     /* ------------------------------------------------------------ the page in front */
 
@@ -930,17 +992,48 @@
       n.tabIndex = -1;
       return n;
     }
-    // A right click on a web page opens the browser's menu at the pointer, with the extension's own item.
-    function onContext(e) {
-      e.preventDefault();
-      var box = e.currentTarget.closest('.dv-browser') || e.currentTarget;
-      var r = box.getBoundingClientRect();
-      var x = rtl ? r.right - e.clientX : e.clientX - r.left;
-      var first = canBack ? 'cm-back' : canForward ? 'cm-fwd' : 'cm-reload';
-      setThen(
-        { menu: { x: Math.round(x), y: Math.round(e.clientY - r.top) }, share: false, popup: false, extMenu: false },
-        first
-      );
+    // A right click on a web page opens the browser's menu at the pointer (the kit's), with the extension's own item
+    // (or, with the full extension pages, its name and its items).
+    function withMenu(page) {
+      return ext.contextMenu(page, {
+        k: 'page',
+        label: T.browser,
+        browser: [
+          { label: T.browserMenu[0], disabled: !canBack, run: back },
+          { label: T.browserMenu[1], disabled: !canForward, run: forward },
+          {
+            label: T.browserMenu[2],
+            run: function () {
+              reload('page');
+            }
+          }
+        ],
+        items: [
+          {
+            id: 'save',
+            label: T.ctxItems[0],
+            run: function () {
+              if (savedOf(current())) setThen({}, 'page');
+              else savePage('page');
+            }
+          },
+          {
+            id: 'list',
+            label: T.ctxItems[1],
+            run: function () {
+              ext.open('list');
+            }
+          }
+        ],
+        after: [
+          {
+            label: T.browserMenu[4],
+            run: function () {
+              setThen({}, 'page');
+            }
+          }
+        ]
+      });
     }
     function siteBar(p, name, ltr, subscribe) {
       var bar = el('header', 'sc-sitebar');
@@ -969,10 +1062,10 @@
       for (var i = 0; i < n; i++) l.appendChild(el('span'));
       box.appendChild(l);
     }
-    function menuItem(list, label, name, fn, ext) {
+    function menuItem(list, label, name, fn, own) {
       var b = key('sc-mitem', null, name);
       b.setAttribute('role', 'menuitem');
-      if (ext) {
+      if (own) {
         b.setAttribute('data-ext', 'true');
         b.appendChild(ctx.icon('check'));
       }
@@ -993,8 +1086,11 @@
       article.appendChild(el('span', 'sc-meta', A.meta));
       article.appendChild(el('p', null, A.before));
       var marked = el('div', 'sc-marked');
-      marked.setAttribute('data-bar', String(S.set[0]));
-      if (S.set[0]) {
+      // Over the highlighted sentence: the extension's own small toolbar (inpage float, today's), a chip after it
+      // (inline) or a card at the window's corner (card) through the kit; nothing with none or the setting off.
+      var inpage = S.installed && S.set[0] ? ext.shell.inpage : 'none';
+      marked.setAttribute('data-bar', String(inpage === 'float'));
+      if (inpage === 'float') {
         var fw = el('div', 'sc-float-wrap');
         var float = el('div', 'sc-float');
         float.setAttribute('role', 'toolbar');
@@ -1047,7 +1143,40 @@
       var p = el('p');
       var mark = el('mark', null, A.mark);
       mark.setAttribute('data-hue', String(S.hue));
-      p.appendChild(mark);
+      var isSaved = !!savedOf('article');
+      p.appendChild(
+        inpage === 'inline' || inpage === 'card'
+          ? ext.inPage(mark, {
+              k: 'in-article',
+              title: isSaved ? T.saved[0] : T.save,
+              actions: [
+                isSaved
+                  ? {
+                      id: 'unsave',
+                      label: T.saved[1],
+                      run: function () {
+                        unsave('xt-in-save');
+                      }
+                    }
+                  : {
+                      id: 'save',
+                      label: T.float[0],
+                      primary: true,
+                      run: function () {
+                        savePage('xt-in-unsave');
+                      }
+                    },
+                {
+                  id: 'mark',
+                  label: T.float[1],
+                  run: function () {
+                    setThen({ hue: (S.hue + 1) % 4 }, 'xt-in-mark');
+                  }
+                }
+              ]
+            })
+          : mark
+      );
       p.appendChild(document.createTextNode(' ' + A.after));
       marked.appendChild(p);
       article.appendChild(marked);
@@ -1073,8 +1202,7 @@
       });
       read.appendChild(aside);
       page.appendChild(read);
-      page.addEventListener('contextmenu', onContext);
-      return page;
+      return withMenu(page);
     }
 
     // A saved page (item:N) or a most visited site (site:N): a plain page of that site.
@@ -1096,8 +1224,7 @@
       lines(art, 7);
       read.appendChild(art);
       page.appendChild(read);
-      page.addEventListener('contextmenu', onContext);
-      return page;
+      return withMenu(page);
     }
 
     function errorPage(p) {
@@ -1298,6 +1425,8 @@
 
     function newTabPage() {
       var N = T.newtab;
+      // The full extension pages: the extension's own new tab page (the kit's), until the usual one is asked back.
+      if (S.installed && !S.ntOff && ext.pages.newtab === 'dashboard') return ownNewTab();
       var page = web('sc-newtab');
       var box = el('label', 'sc-search');
       box.appendChild(ctx.icon('search'));
@@ -1326,7 +1455,8 @@
         grid.appendChild(b);
       });
       page.appendChild(grid);
-      if (S.items.length) {
+      // The reading list's corner of the usual page (newtab minimal, today's); none: the browser's page alone.
+      if (S.items.length && S.installed && ext.pages.newtab !== 'none') {
         var widget = el('div', 'sc-widget');
         var wt = el('strong');
         wt.appendChild(ctx.icon('check'));
@@ -1343,6 +1473,95 @@
         });
         page.appendChild(widget);
       }
+      return page;
+    }
+
+    function ownNewTab() {
+      var N = T.newtab;
+      var page = web();
+      var list = el('div', 'sc-stack');
+      S.items.slice(0, 4).forEach(function (it) {
+        var b = key('xt-link', titleOf(it), 'nt-item-' + it.id);
+        b.addEventListener('click', function () {
+          nav(it.p);
+        });
+        list.appendChild(b);
+      });
+      if (!S.items.length) list.appendChild(el('p', 'sc-muted', T.empty[0]));
+      var sites = el('div', 'sc-stack');
+      T.tiles.slice(0, 4).forEach(function (s, i) {
+        var b = key('xt-link', s[0], 'nt-site-' + i);
+        b.addEventListener('click', function () {
+          nav('site:' + i);
+        });
+        sites.appendChild(b);
+      });
+      var recent = el('div', 'sc-stack');
+      S.items.slice(0, 3).forEach(function (it) {
+        var line = el('span');
+        line.appendChild(el('span', null, titleOf(it) + ' · '));
+        line.appendChild(el('small', 'sc-muted', T.when[it.w]));
+        recent.appendChild(line);
+      });
+      page.appendChild(
+        ext.newTab({
+          greeting: N.greeting,
+          search: { placeholder: N.search, onSearch: go },
+          widgets: [
+            { id: 'list', title: N.fromList, body: list },
+            { id: 'sites', title: N.sitesTitle, body: sites },
+            { id: 'recent', title: T.recentTitle, body: recent }
+          ],
+          onRestore: function () {
+            ctx.set({ ntOff: true });
+            ext.focus('nt-search');
+          }
+        })
+      );
+      return page;
+    }
+
+    function welcomePage() {
+      var W = T.welcome;
+      var page = web();
+      var node = ext.welcome({
+        title: T.pages.welcome[0],
+        lead: W.lead,
+        steps: [
+          {
+            id: 'pin',
+            title: W.steps[0][0],
+            body: W.steps[0][1],
+            done: ext.isPinned(),
+            action: {
+              label: W.steps[0][2],
+              run: function () {
+                ext.pin(true);
+              }
+            }
+          },
+          {
+            id: 'try',
+            title: W.steps[1][0],
+            body: W.steps[1][1],
+            action: {
+              label: W.steps[1][2],
+              run: function () {
+                nav('article');
+                ext.open('save');
+              }
+            }
+          }
+        ]
+      });
+      if (node) page.appendChild(node);
+      return page;
+    }
+
+    function byePage() {
+      var page = web();
+      var node = ext.uninstall({ reasons: T.bye, onReinstall: ext.askInstall });
+      if (node) page.appendChild(node);
       return page;
     }
 
@@ -1393,33 +1612,12 @@
       if (x === 'options') return optionsPage();
       if (x === 'error') return errorPage(p);
       if (x === 'search') return searchPage(p);
+      if (x === 'welcome') return welcomePage();
+      if (x === 'bye') return byePage();
       return newTabPage();
     }
 
     /* ------------------------------------------------------------ the extension: its key, popup and menu */
-
-    function extKey() {
-      var b = key('dv-tool sc-extkey', null, 'ext');
-      b.setAttribute('aria-label', T.name);
-      b.setAttribute('aria-haspopup', 'dialog');
-      b.setAttribute('aria-expanded', String(!!S.popup));
-      // Until its popup has been opened once, the key calls for a press (the kit's soft rings).
-      if (!S.opened) b.setAttribute('data-hint', 'true');
-      b.appendChild(ctx.icon('check'));
-      if (S.items.length) {
-        var badge = el('span', 'sc-badge', ctx.num(S.items.length));
-        badge.setAttribute('aria-hidden', 'true');
-        b.appendChild(badge);
-      }
-      b.addEventListener('click', function () {
-        setThen(
-          { popup: !S.popup, opened: true, extMenu: false, menu: null },
-          S.popup ? 'ext' : 'ptab-' + S.ptab,
-          'dv-puzzle'
-        );
-      });
-      return b;
-    }
 
     function toastNode(cls) {
       var tn = el('div', cls);
@@ -1434,78 +1632,47 @@
       return tn;
     }
 
+    // The popup (the kit's): Save, List and Settings, its total and «the whole list» at its foot, its own toast.
     function popupNode() {
-      var pop = el('div', 'dv-popup sc-popup');
-      pop.setAttribute('role', 'dialog');
-      pop.setAttribute('aria-label', T.name);
-      var head = el('div', 'sc-pop-head');
-      var name = el('strong');
-      name.appendChild(ctx.icon('check'));
-      name.appendChild(el('span', null, T.name));
-      head.appendChild(name);
-      var px = iconKey('close', T.close, 'pop-x');
-      px.addEventListener('click', function () {
-        setThen({ popup: false }, 'ext', 'dv-puzzle');
-      });
-      head.appendChild(px);
-      pop.appendChild(head);
-
-      var ptabs = el('div', 'sc-ptabs');
-      ptabs.setAttribute('role', 'tablist');
-      ptabs.setAttribute('aria-label', T.name);
-      T.ptabs.forEach(function (t, i) {
-        var b = key(null, t, 'ptab-' + i);
-        b.setAttribute('role', 'tab');
-        b.setAttribute('aria-selected', String(S.ptab === i));
-        b.setAttribute('aria-controls', 'sc-ppanel');
-        b.tabIndex = S.ptab === i ? 0 : -1;
-        b.addEventListener('click', function () {
-          setThen({ ptab: i }, 'ptab-' + i);
-        });
-        b.addEventListener('keydown', function (e) {
-          var next = rtl ? 'ArrowLeft' : 'ArrowRight';
-          var prev = rtl ? 'ArrowRight' : 'ArrowLeft';
-          var to = e.key === next ? (i + 1) % 3 : e.key === prev ? (i + 2) % 3 : -1;
-          if (to < 0) return;
-          e.preventDefault();
-          setThen({ ptab: to }, 'ptab-' + to);
-        });
-        ptabs.appendChild(b);
-      });
-      pop.appendChild(ptabs);
-      var panel = el('div', 'sc-ppanel');
-      panel.id = 'sc-ppanel';
-      panel.setAttribute('role', 'tabpanel');
-      panel.setAttribute('aria-label', T.ptabs[S.ptab]);
-      panel.setAttribute('data-scroll', 'popup-' + S.ptab);
-
-      if (S.signedOut) {
-        var out = el('div', 'sc-out');
-        out.appendChild(el('span', 'sc-muted', T.account[2]));
-        var si = ctx.button(T.account[3]);
-        k(si, 'signin-p');
-        if (si.tagName === 'BUTTON') si.type = 'button';
-        si.addEventListener('click', function () {
-          S.signedOut = false;
-          toast('signedIn', { focus: 'ptab-' + S.ptab, at: 'popup' });
-        });
-        out.appendChild(si);
-        panel.appendChild(out);
-      } else if (S.ptab === 0) savePanel(panel);
-      else if (S.ptab === 1) listPanel(panel);
-      else settingsPanel(panel);
-      pop.appendChild(panel);
-
-      if (S.toast && S.toast.at === 'popup') pop.appendChild(toastNode('sc-ptoast'));
-
-      var foot = el('div', 'sc-pop-foot');
+      function view(fill) {
+        return function () {
+          var f = document.createDocumentFragment();
+          if (S.signedOut) {
+            var out = el('div', 'sc-out');
+            out.appendChild(el('span', 'sc-muted', T.account[2]));
+            var si = ctx.button(T.account[3]);
+            k(si, 'signin-p');
+            if (si.tagName === 'BUTTON') si.type = 'button';
+            si.addEventListener('click', function () {
+              S.signedOut = false;
+              toast('signedIn', { focus: 'xt-ptab-' + popView(), at: 'popup' });
+            });
+            out.appendChild(si);
+            f.appendChild(out);
+          } else fill(f);
+          return f;
+        };
+      }
+      var views = [
+        { id: 'save', label: T.ptabs[0], icon: 'check', body: view(savePanel) },
+        { id: 'list', label: T.ptabs[1], icon: 'search', body: view(listPanel) }
+      ];
+      if (ext.shell.settings === 'options')
+        views.push({ id: 'settings', label: T.ptabs[2], icon: 'settings', body: view(settingsPanel) });
+      var foot = el('span');
       foot.appendChild(el('span', null, T.total + ': ' + ctx.num(S.items.length)));
       var allKey = key('sc-link', T.all, 'all');
       allKey.addEventListener('click', function () {
-        setThen({ ptab: 1 }, 'search');
+        setThen({ xtView: 'list' }, 'search');
       });
       foot.appendChild(allKey);
-      pop.appendChild(foot);
+      S.xtView = popView();
+      var pop = ext.popup(views, {
+        foot: foot,
+        // On the options look its settings are a view of the popup; elsewhere the kit's key opens the side panel.
+        settings: ext.shell.settings === 'options' ? false : undefined,
+        after: S.toast && S.toast.at === 'popup' ? toastNode('sc-ptoast') : null
+      });
       return pop;
     }
 
@@ -1745,104 +1912,20 @@
       panel.appendChild(accountRow('p'));
     }
 
-    // The puzzle key's menu: the extension (opens its popup), pin or unpin its key, its options page.
-    function extMenuNode() {
-      var box = el('div', 'sc-extmenu');
-      box.setAttribute('role', 'dialog');
-      box.setAttribute('aria-label', T.extMenu[0]);
-      box.appendChild(el('strong', null, T.extMenu[0]));
-      var row = el('div', 'sc-extrow');
-      var openKey = key(null, null, 'em-open');
-      var tile = el('span', 'sc-exticon');
-      tile.appendChild(ctx.icon('check'));
-      openKey.appendChild(tile);
-      openKey.appendChild(el('span', null, T.name));
-      openKey.addEventListener('click', function () {
-        setThen({ popup: true, opened: true, extMenu: false }, 'ptab-' + S.ptab);
+    // The side panel (the side panel and both looks): the settings, the shortcut and the account.
+    function sideContent() {
+      var box = el('div', 'sc-side');
+      T.settings.forEach(function (s, i) {
+        box.appendChild(settingRow(i, 's'));
       });
-      row.appendChild(openKey);
-      var pin = key('sc-pin', null, 'em-pin');
-      pin.setAttribute('aria-pressed', String(S.pinned));
-      pin.setAttribute('aria-label', S.pinned ? T.extMenu[2] : T.extMenu[1]);
-      pin.appendChild(pinGlyph());
-      pin.addEventListener('click', function () {
-        setThen({ pinned: !S.pinned }, 'em-pin');
-      });
-      row.appendChild(pin);
-      box.appendChild(row);
-      box.appendChild(el('hr'));
-      var opt = key(null, T.optionsKey, 'em-options');
-      opt.addEventListener('click', openOptions);
-      box.appendChild(opt);
-      box.addEventListener('keydown', arrows([openKey, pin, opt]));
+      var sc = el('div', 'sc-switch-row');
+      sc.appendChild(el('span', null, T.shortcut[0]));
+      var kb = el('kbd', null, T.shortcut[1]);
+      kb.setAttribute('dir', 'ltr');
+      sc.appendChild(kb);
+      box.appendChild(sc);
+      box.appendChild(accountRow('s'));
       return box;
-    }
-    function pinGlyph() {
-      var NS = 'http://www.w3.org/2000/svg';
-      var svg = document.createElementNS(NS, 'svg');
-      svg.setAttribute('viewBox', '0 0 24 24');
-      svg.setAttribute('aria-hidden', 'true');
-      ['M9 3.5h6l-.8 5.5 3.3 3.5v1.5h-11V12.5L9.8 9z', 'M12 14v6.5'].forEach(function (d) {
-        var p = document.createElementNS(NS, 'path');
-        p.setAttribute('d', d);
-        p.setAttribute('fill', 'none');
-        p.setAttribute('stroke', 'currentColor');
-        p.setAttribute('stroke-width', '1.7');
-        p.setAttribute('stroke-linejoin', 'round');
-        p.setAttribute('stroke-linecap', 'round');
-        svg.appendChild(p);
-      });
-      return svg;
-    }
-
-    // The browser's menu at the pointer.
-    function contextNode() {
-      var bm = el('div', 'sc-menu sc-cmenu');
-      bm.setAttribute('role', 'menu');
-      bm.setAttribute('aria-label', T.browser);
-      bm.style.insetInlineStart = 'clamp(4px, ' + S.menu.x + 'px, calc(100% - 14rem))';
-      bm.style.insetBlockStart = 'clamp(4px, ' + S.menu.y + 'px, calc(100% - 12.5rem))';
-      var list = [];
-      var b0 = menuItem(list, T.browserMenu[0], 'cm-back', function () {
-        S.menu = null;
-        back();
-      });
-      b0.disabled = !canBack;
-      bm.appendChild(b0);
-      var b1 = menuItem(list, T.browserMenu[1], 'cm-fwd', function () {
-        S.menu = null;
-        forward();
-      });
-      b1.disabled = !canForward;
-      bm.appendChild(b1);
-      bm.appendChild(
-        menuItem(list, T.browserMenu[2], 'cm-reload', function () {
-          S.menu = null;
-          reload('page');
-        })
-      );
-      bm.appendChild(el('hr'));
-      bm.appendChild(
-        menuItem(
-          list,
-          T.browserMenu[3],
-          'cm-save',
-          function () {
-            S.menu = null;
-            if (savedOf(current())) setThen({}, 'page');
-            else savePage('page');
-          },
-          true
-        )
-      );
-      bm.appendChild(el('hr'));
-      bm.appendChild(
-        menuItem(list, T.browserMenu[4], 'cm-inspect', function () {
-          setThen({ menu: null }, 'page');
-        })
-      );
-      bm.addEventListener('keydown', arrows(list));
-      return bm;
     }
 
     /* ------------------------------------------------------------ the browser window */
@@ -1854,12 +1937,9 @@
     view.appendChild(pageNode);
 
     var overlay = [];
-    if (S.popup) overlay.push(popupNode());
-    if (S.extMenu) overlay.push(extMenuNode());
-    if (S.menu && isWeb(here)) overlay.push(contextNode());
     if (S.toast && S.toast.at === 'page') overlay.push(toastNode('sc-toast'));
 
-    var win = ctx.browser({
+    var win = ext.browser({
       label: T.browser,
       tabs: S.tabs.map(function (t) {
         var p = t.h[t.at];
@@ -1871,7 +1951,8 @@
       onNew: function () {
         openTab('newtab');
       },
-      url: typeof S.typed === 'string' ? S.typed : pageUrl(here),
+      // What is typed in the address field is the kit's (xtTyped), shown over the address until Enter or Esc.
+      url: pageUrl(here),
       onGo: go,
       secure: isWeb(here) || kind(here) === 'search',
       onBack: back,
@@ -1879,24 +1960,58 @@
       onReload: reload,
       canBack: canBack,
       canForward: canForward,
-      tools: keyShown ? [extKey()] : [],
-      onExtensions: function () {
-        setThen({ extMenu: !S.extMenu, popup: false, menu: null }, S.extMenu ? 'dv-puzzle' : 'em-open');
-      },
       me: T.me,
       page: view,
       overlay: overlay,
-      k: 'page-' + tab.id
+      k: 'page-' + tab.id,
+      // Its key is named by its name alone, as before the kit (the count is on the page's list).
+      action: { label: T.name },
+      popup: popupNode,
+      side: sideContent,
+      sideTitle: T.name,
+      // The full extension pages: «قراءة» / «read» and a space in the address field looks in the list.
+      omnibox: {
+        keyword: T.keyword,
+        suggest: function (q) {
+          var needle = String(q || '')
+            .trim()
+            .toLowerCase();
+          var out = S.items
+            .filter(function (it) {
+              return !needle || (titleOf(it) + ' ' + domainOf(it)).toLowerCase().indexOf(needle) !== -1;
+            })
+            .slice(0, 5)
+            .map(function (it) {
+              return {
+                label: titleOf(it),
+                detail: domainOf(it),
+                run: function () {
+                  nav(it.p);
+                }
+              };
+            });
+          if (needle)
+            out.push({
+              label: T.omni.replace('{q}', String(q).trim()),
+              run: function () {
+                nav('search:' + String(q).trim());
+              }
+            });
+          return out;
+        }
+      },
+      install: {
+        perms: T.perms.map(function (p) {
+          return { label: p[0], why: p[1] };
+        }),
+        onAdd: install,
+        k: 'xt-bye-again'
+      }
     });
 
     // The kit's own keys, made to do what they say here.
     var field = win.querySelector('[data-k="dv-url"]');
-    if (field) {
-      if (kind(here) === 'newtab') field.placeholder = T.newtab.search;
-      field.addEventListener('input', function () {
-        ctx.keep({ typed: field.value });
-      });
-    }
+    if (field && kind(here) === 'newtab' && !field.value) field.placeholder = T.newtab.search;
     S.tabs.forEach(function (t) {
       var x = win.querySelector('[data-k="dv-tab-x-' + t.id + '"]');
       if (x) x.setAttribute('aria-label', T.file[2] + ': ' + tabTitle(t.h[t.at]));
@@ -1906,11 +2021,6 @@
       star.setAttribute('aria-pressed', String(marked(here)));
       if (!isWeb(here)) star.disabled = true;
       star.addEventListener('click', toggleMark);
-    }
-    var puzzle = win.querySelector('[data-k="dv-puzzle"]');
-    if (puzzle) {
-      puzzle.setAttribute('aria-haspopup', 'dialog');
-      puzzle.setAttribute('aria-expanded', String(!!S.extMenu));
     }
     if (S.zoom !== ACTUAL && star && star.parentNode) {
       var pct = ctx.num(ZOOM[S.zoom], { style: 'percent' });
@@ -2056,7 +2166,7 @@
             '-'
           ].concat(tabsList)
         },
-        { label: M[6], items: [{ label: T.help, run: openOptions }] }
+        { label: M[6], items: [{ label: T.help, run: S.installed ? openSettings : openOptions }] }
       ];
     }
 
@@ -2088,11 +2198,12 @@
       var t = e.target;
       if (!t || !t.closest) return;
       var patch = {};
-      if (S.menu && !t.closest('.sc-cmenu')) patch.menu = null;
       if (S.share && !t.closest('.sc-float-wrap')) patch.share = false;
-      if (S.extMenu && !t.closest('.sc-extmenu') && !t.closest('[data-k="dv-puzzle"]')) patch.extMenu = false;
-      if (S.popup && !t.closest('.sc-popup') && !t.closest('[data-k="ext"]') && !t.closest('.sc-extmenu'))
-        patch.popup = false;
+      // Outside the browser (the menu bar, the dock): its popup and extensions menu close too.
+      if (!t.closest('.dv-browser')) {
+        if (S.xtPop) patch.xtPop = false;
+        if (S.xtMenu) patch.xtMenu = false;
+      }
       if (Object.keys(patch).length) ctx.set(patch);
     });
 
@@ -2110,16 +2221,12 @@
       // The extension's own shortcut (Settings: Alt S) saves the page.
       if (e.altKey && !e.metaKey && !e.ctrlKey && e.code === 'KeyS') {
         e.preventDefault();
-        if (isWeb(current()) && !savedOf(current())) savePage(t.getAttribute && t.getAttribute('data-k'));
+        if (S.installed && isWeb(current()) && !savedOf(current()))
+          savePage(t.getAttribute && t.getAttribute('data-k'));
         return;
       }
       if (e.key !== 'Escape') return;
-      if (t.getAttribute && t.getAttribute('data-k') === 'dv-url' && typeof S.typed === 'string')
-        setThen({ typed: null }, 'dv-url');
-      else if (S.menu) setThen({ menu: null }, 'page');
-      else if (S.share) setThen({ share: false }, 'f-share');
-      else if (S.extMenu) setThen({ extMenu: false }, 'dv-puzzle');
-      else if (S.popup) setThen({ popup: false }, 'ext', 'dv-puzzle');
+      if (S.share) setThen({ share: false }, 'f-share');
       else return;
       e.preventDefault();
     });
