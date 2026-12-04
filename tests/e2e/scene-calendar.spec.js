@@ -33,7 +33,7 @@ function watchErrors(page) {
 const k = (page, key) => page.locator(`#preview [data-k="${key}"]`);
 const scene = (page, css) => page.locator(`#preview .scene ${css}`);
 // The identity's desktop app shell (add-ons batch 7): the tests below were written for the Mac (deskshell-mac); the
-// first identity of the page is on Windows, so each test picks its shell.
+// first identity of the page may use another, so each test picks its shell.
 async function useShell(page, shell, overrides) {
   const done = await page.evaluate(
     async ([s, o]) => {

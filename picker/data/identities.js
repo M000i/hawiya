@@ -465,7 +465,7 @@
       "app-flows": "flows-standard",
       "web-shell": "webshell-calm",
       "data-table": "table-lined",
-      "desktop-shell": "deskshell-windows"
+      "desktop-shell": "deskshell-mac"
     }
   },
   {

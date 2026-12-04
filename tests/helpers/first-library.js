@@ -57,7 +57,7 @@ const FIRST = {
   // The web app shell and data tables: the defaults and warm-friendly's own templates.
   'web-shell': ['webshell-calm', 'webshell-simple'],
   'data-table': ['table-lined', 'table-cards'],
-  // The desktop app shell: the default and calm-corporate's own template.
+  // The desktop app shell: the default (both identities' own) and the Windows look, for the tests that choose it.
   'desktop-shell': ['deskshell-mac', 'deskshell-windows']
 };
 const FIRST_IDENTITIES = ['calm-corporate', 'warm-friendly'];
