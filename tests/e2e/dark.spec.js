@@ -18,12 +18,20 @@ async function start(page, colorScheme) {
 }
 
 const grounds = (page) =>
-  page.evaluate(() => ({
-    scheme: getComputedStyle(document.documentElement).colorScheme,
-    page: getComputedStyle(document.body).backgroundColor,
-    text: getComputedStyle(document.body).color,
-    group: getComputedStyle(document.querySelector('.tray-panel:not([hidden])')).backgroundColor
-  }));
+  page.evaluate(() => {
+    const panel = document.querySelector('.tray-panel:not([hidden])');
+    const panelBackground = getComputedStyle(panel).backgroundColor;
+    const group =
+      panelBackground === 'rgba(0, 0, 0, 0)'
+        ? getComputedStyle(panel.closest('.workspace-tools')).backgroundColor
+        : panelBackground;
+    return {
+      scheme: getComputedStyle(document.documentElement).colorScheme,
+      page: getComputedStyle(document.body).backgroundColor,
+      text: getComputedStyle(document.body).color,
+      group
+    };
+  });
 
 test('the page follows the device: light stays light, dark turns dark', async ({ page }) => {
   await start(page, 'light');

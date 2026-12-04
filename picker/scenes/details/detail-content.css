@@ -332,6 +332,7 @@
 .hd-demo[data-detail='date-time-picker'] .hdc-week {
   color: var(--color-muted-text);
   font-size: 0.7rem;
+  white-space: nowrap;
 }
 
 .hd-demo[data-detail='date-time-picker'] .hdc-day {
@@ -369,6 +370,7 @@
 
 @media (pointer: coarse) {
   .hd-demo[data-detail='badges-tags'] .hdc-tag-remove,
+  .hd-demo[data-detail='date-time-picker'] .hdc-day,
   .hd-demo[data-detail='selection-controls'][data-variant='compact'] .hdc-choice {
     min-block-size: 2.75rem;
   }

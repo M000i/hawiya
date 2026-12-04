@@ -50,6 +50,7 @@
         tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     });
     if (changed) els.panels.scrollTop = 0;
+    syncPad();
     document.dispatchEvent(new CustomEvent('hawiya:dock', { detail: { panel: name } }));
   }
 
@@ -123,7 +124,11 @@
     tabs = Array.prototype.slice.call(els.dock.querySelectorAll('[role="tab"]'));
     tabs.forEach(function (tab) {
       tab.addEventListener('click', function () {
-        show(tab.getAttribute('data-tab'));
+        var name = tab.getAttribute('data-tab');
+        show(name);
+        if (name === 'advanced' && getComputedStyle(els.wrap).position === 'static') {
+          document.getElementById('advanced-title').scrollIntoView({ block: 'start' });
+        }
       });
     });
     els.dock.addEventListener('keydown', onKey);

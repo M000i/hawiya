@@ -609,18 +609,40 @@
               data-panel="advanced"
               hidden
             >
-              <section class="group autofill" id="autofill" aria-labelledby="autofill-title" hidden>
-                <h2 id="autofill-title" data-i18n="autofill.title"></h2>
-                <p class="note" id="autofill-lead"></p>
-                <button type="button" id="autofill-btn" class="export-btn" data-i18n="autofill.button"></button>
-                <p class="note" id="autofill-note" role="status" aria-live="polite"></p>
-              </section>
-
               <section class="group advanced" aria-labelledby="advanced-title">
                 <h2 id="advanced-title" data-i18n="advanced.title"></h2>
-                <p class="note identity-lead" data-i18n="advanced.lead"></p>
-                <div id="design-details"></div>
-                <ul class="element-list" id="element-list"></ul>
+                <div class="catalog-picker">
+                  <label for="catalog-group" data-i18n="catalog.group"></label>
+                  <select id="catalog-group" class="type-select">
+                    <optgroup data-i18n-attr="label:catalog.core">
+                      <option value="foundation" data-i18n="catalog.foundation"></option>
+                      <option value="components" data-i18n="catalog.components"></option>
+                      <option value="sites" data-i18n="catalog.sites"></option>
+                      <option value="apps" data-i18n="catalog.apps"></option>
+                      <option value="data" data-i18n="catalog.data"></option>
+                    </optgroup>
+                    <optgroup data-i18n-attr="label:details.firstTitle">
+                      <option value="visual" data-i18n="details.visual"></option>
+                      <option value="states" data-i18n="details.states"></option>
+                      <option value="flows" data-i18n="details.flows"></option>
+                    </optgroup>
+                    <optgroup data-i18n-attr="label:details.secondTitle">
+                      <option value="content" data-i18n="details.content"></option>
+                      <option value="navigation" data-i18n="details.navigation"></option>
+                      <option value="product" data-i18n="details.product"></option>
+                    </optgroup>
+                  </select>
+                </div>
+                <div id="design-details" hidden></div>
+                <div class="catalog-core" id="catalog-core">
+                  <section class="group autofill" id="autofill" aria-labelledby="autofill-title" hidden>
+                    <h2 id="autofill-title" data-i18n="autofill.title"></h2>
+                    <p class="note" id="autofill-lead"></p>
+                    <button type="button" id="autofill-btn" class="export-btn" data-i18n="autofill.button"></button>
+                    <p class="note" id="autofill-note" role="status" aria-live="polite"></p>
+                  </section>
+                  <ul class="element-list" id="element-list"></ul>
+                </div>
               </section>
             </div>
 
@@ -741,6 +763,20 @@
       <p class="notice" id="fonts-notice" role="note" data-i18n="notice.fonts"></p>
     </footer>
 
+    <dialog class="detail-dialog" id="detail-preview-dialog" aria-labelledby="detail-preview-title">
+      <div class="detail-dialog-header">
+        <h2 id="detail-preview-title"></h2>
+        <button
+          type="button"
+          class="secondary-btn"
+          id="detail-preview-close"
+          data-i18n="sheet.close"
+          autofocus
+        ></button>
+      </div>
+      <div id="detail-preview-content"></div>
+    </dialog>
+
     <script src="i18n/ar.js"></script>
     <script src="i18n/en.js"></script>
     <script src="js/ui/i18n.js"></script>
@@ -850,6 +886,7 @@
     <script src="js/ui/elements/extension.js"></script>
     <script src="js/ui/gallery.js"></script>
     <script src="js/ui/design-details.js"></script>
+    <script src="js/ui/advanced-catalog.js"></script>
     <script src="js/ui/autofill-ui.js"></script>
     <script src="js/ui/guided.js"></script>
     <script src="js/ui/app.js"></script>

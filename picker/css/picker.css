@@ -124,6 +124,10 @@
 
   /* Narrow = under 760 px; 760 itself is wide (R-111). */
   @media (max-width: 759.98px) {
+    :root:has(#tab-advanced[aria-selected='true']) .preview-wrap:not(.is-full) {
+      position: static;
+    }
+
     .top,
     .preview-wrap,
     .layout,
@@ -160,8 +164,8 @@
     }
   }
 
-  /* The welcome question (welcome.js) holds the page still behind it. */
-  :root:has(.welcome[open]) {
+  /* Keep the page still behind the welcome question and expanded examples. */
+  :root:has(.welcome[open], .detail-dialog[open]) {
     overflow: hidden;
   }
 
@@ -919,9 +923,8 @@
     list-style: none;
   }
 
-  #design-details,
-  .detail-groups,
-  .detail-phase,
+  .catalog-picker,
+  .catalog-core,
   .detail-group,
   .detail-body {
     display: grid;
@@ -929,33 +932,18 @@
     min-inline-size: 0;
   }
 
-  #design-details {
-    margin-block: var(--pk-space-3) var(--pk-space-4);
-  }
-
-  .detail-heading {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--pk-space-2);
-  }
-
-  .detail-phase {
-    padding-block-start: var(--pk-space-3);
-    margin-block-start: var(--pk-space-2);
-    border-block-start: var(--pk-border-hairline) solid var(--pk-color-border);
-  }
-
-  #design-details h3,
-  .detail-group h4 {
-    margin: 0;
-  }
-
-  .detail-group h4,
-  .detail-sample-label {
-    color: var(--pk-color-muted-text);
+  .catalog-picker {
+    margin-block: var(--pk-space-3);
     font-size: var(--pk-font-size-sm);
+    font-weight: var(--pk-font-weight-semibold);
+  }
+
+  .catalog-picker select {
+    inline-size: 100%;
+  }
+
+  .catalog-core {
+    gap: var(--pk-space-4);
   }
 
   .detail-entry {
@@ -966,7 +954,7 @@
 
   .detail-summary {
     cursor: pointer;
-    padding: var(--pk-space-2) var(--pk-space-3);
+    padding: var(--pk-space-3);
     overflow-wrap: anywhere;
   }
 
@@ -978,16 +966,18 @@
 
   .detail-body {
     position: relative;
-    padding: var(--pk-space-2) var(--pk-space-3) var(--pk-space-3);
+    padding: var(--pk-space-2) var(--pk-space-2) var(--pk-space-3);
   }
 
   .detail-options {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--pk-space-1);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(7.75rem, 100%), 1fr));
+    gap: var(--pk-space-2);
   }
 
   .detail-options button {
+    min-inline-size: 0;
+    text-wrap: wrap;
     padding-inline: var(--pk-space-2);
     text-align: start;
     overflow-wrap: anywhere;
@@ -999,7 +989,6 @@
     color: var(--pk-color-on-primary);
   }
 
-  .detail-sample-label,
   .detail-option-status,
   .detail-guidance {
     margin: 0;
@@ -1017,6 +1006,42 @@
     border: var(--pk-border-hairline) solid var(--pk-color-border);
     border-radius: var(--pk-radius-md);
     overflow: clip;
+  }
+
+  .detail-expand {
+    justify-self: start;
+  }
+
+  .detail-dialog {
+    inline-size: min(52rem, calc(100% - 2 * var(--pk-space-4)));
+    max-block-size: calc(100dvh - 2 * var(--pk-space-4));
+    padding: var(--pk-space-4);
+    color: var(--pk-color-on-surface);
+    background: var(--pk-color-surface);
+    border: var(--pk-border-hairline) solid var(--pk-color-border);
+    border-radius: var(--pk-radius-xl);
+    box-shadow: var(--pk-shadow-lg);
+    overflow: auto;
+  }
+
+  .detail-dialog::backdrop {
+    background: var(--pk-color-scrim);
+  }
+
+  .detail-dialog-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--pk-space-2);
+    margin-block-end: var(--pk-space-3);
+  }
+
+  .detail-dialog-header h2 {
+    min-inline-size: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-size: var(--pk-font-size-lg);
   }
 
   .g-toggle {

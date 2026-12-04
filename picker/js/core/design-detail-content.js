@@ -349,7 +349,14 @@
     var end = null;
     var monthName = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
     var dayName = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-    var weekName = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
+    var dayLabel = new Intl.DateTimeFormat(locale, {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC'
+    });
+    var weekName = new Intl.DateTimeFormat(locale, { weekday: isRtl ? 'narrow' : 'short', timeZone: 'UTC' });
     var dayNumber = new Intl.NumberFormat(locale);
     var toolbar = ctx.el('div', 'hdc-calendar-head');
     var title = ctx.el('h4', 'hdc-month');
@@ -378,6 +385,7 @@
     next.dir = 'ltr';
     previous.setAttribute('aria-label', ctx.t(words('الشهر السابق', 'Previous month')));
     next.setAttribute('aria-label', ctx.t(words('الشهر التالي', 'Next month')));
+    week.setAttribute('aria-hidden', 'true');
     days.setAttribute('role', 'group');
     days.setAttribute('aria-labelledby', 'hdc-month-title');
     title.id = 'hdc-month-title';
@@ -425,7 +433,7 @@
       for (var day = 1; day <= count; day++) {
         var date = Date.UTC(year, monthIndex, day);
         var key = button(ctx, words(dayNumber.format(day), dayNumber.format(day)), 'hdc-day');
-        key.setAttribute('aria-label', dayName.format(date));
+        key.setAttribute('aria-label', dayLabel.format(date));
         key.setAttribute('data-date', String(date));
         key.setAttribute('aria-pressed', String(date === start || date === end));
         key.disabled = new Date(date).getUTCDay() === 5;

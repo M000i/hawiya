@@ -5,16 +5,11 @@
   var H = window.Hawiya;
   var groups = H.designDetails.groups;
   var rows = [];
-  var firstHeadings = [
-    { id: 'visual', key: 'details.visual' },
-    { id: 'states', key: 'details.states' },
-    { id: 'flows', key: 'details.flows' }
-  ];
-  var secondHeadings = [
-    { id: 'content', key: 'details.content' },
-    { id: 'navigation', key: 'details.navigation' },
-    { id: 'product', key: 'details.product' }
-  ];
+  var expandedRow;
+  var dialog;
+  var dialogTitle;
+  var dialogContent;
+  var dockedExample;
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -24,7 +19,7 @@
   }
 
   function t(labels, key) {
-    return labels ? labels[H.i18n.lang()] : H.i18n.t(key);
+    return labels ? labels[H.i18n.lang()] : key ? H.i18n.t(key) : '';
   }
 
   function translated(node, key) {
@@ -42,6 +37,21 @@
       else delete choices.details;
     });
     H.i18n.say(status, ok ? null : 'details.refused');
+  }
+
+  function expandExample(detail, host, button) {
+    if (dialog.open) return;
+    dockedExample = { host: host, parent: host.parentNode, opener: button };
+    dialogTitle.textContent = t(detail.label);
+    dialogContent.append(host);
+    dialog.showModal();
+  }
+
+  function restoreExample() {
+    if (!dockedExample) return;
+    dockedExample.parent.append(dockedExample.host);
+    if (dockedExample.opener.getClientRects().length) dockedExample.opener.focus({ preventScroll: true });
+    dockedExample = null;
   }
 
   function makeRow(group, detail) {
@@ -67,9 +77,15 @@
       return button;
     });
     var guidance = el('p', 'note detail-guidance');
-    var sampleLabel = translated(el('p', 'detail-sample-label'), 'details.sample');
+    var expand = translated(el('button', 'secondary-btn detail-expand'), 'details.expandExample');
+    expand.type = 'button';
+    expand.setAttribute('data-expand-example', '');
+    expand.setAttribute('aria-haspopup', 'dialog');
     var host = el('div', 'detail-example');
-    box.append(controls, status, guidance, sampleLabel, host);
+    expand.addEventListener('click', function () {
+      expandExample(detail, host, expand);
+    });
+    box.append(expand, controls, status, guidance, host);
     row.append(summary, box);
 
     var sample;
@@ -98,7 +114,8 @@
         return option.id === value;
       });
       label.textContent = t(detail.label);
-      current.textContent = t(active && active.label, 'details.base');
+      current.textContent = t(active && active.label);
+      current.hidden = !active;
       buttons.forEach(function (button, index) {
         button.textContent = t(index && detail.options[index - 1].label, 'details.base');
         H.choice.mark(button, button.dataset.detailPreset === (value || ''));
@@ -125,6 +142,15 @@
     }
 
     row.addEventListener('toggle', function () {
+      if (row.open) {
+        if (expandedRow && expandedRow !== row) {
+          expandedRow.open = false;
+          summary.scrollIntoView({ block: 'nearest' });
+        }
+        expandedRow = row;
+      } else if (expandedRow === row) {
+        expandedRow = null;
+      }
       update(H.state.identity(), H.preview.mode());
     });
     rows.push(update);
@@ -139,39 +165,24 @@
     });
   }
 
-  function groupList(headings) {
-    var list = el('div', 'detail-groups');
-    headings.forEach(function (group) {
-      var section = el('section', 'detail-group');
-      section.append(translated(el('h4'), group.key));
-      groups[group.id].forEach(function (detail) {
-        section.append(makeRow(group.id, detail));
-      });
-      list.append(section);
-    });
-    return list;
-  }
-
   function init() {
     var panel = document.getElementById('design-details');
-    var title = translated(el('h3'), 'details.title');
-    var header = el('div', 'detail-heading');
-    var jump = translated(el('button', 'secondary-btn'), 'details.jumpSecond');
-    jump.type = 'button';
-
-    var phase = el('section', 'detail-phase');
-    phase.id = 'design-details-second-wave';
-    phase.setAttribute('aria-labelledby', 'design-details-second-title');
-    var phaseTitle = translated(el('h3'), 'details.secondTitle');
-    phaseTitle.id = 'design-details-second-title';
-    phaseTitle.tabIndex = -1;
-    jump.addEventListener('click', function () {
-      phaseTitle.scrollIntoView({ block: 'start' });
-      phaseTitle.focus({ preventScroll: true });
+    dialog = document.getElementById('detail-preview-dialog');
+    dialogTitle = document.getElementById('detail-preview-title');
+    dialogContent = document.getElementById('detail-preview-content');
+    document.getElementById('detail-preview-close').addEventListener('click', function () {
+      dialog.close();
     });
-    header.append(title, jump);
-    panel.append(header, groupList(firstHeadings), phase);
-    phase.append(phaseTitle, groupList(secondHeadings));
+    dialog.addEventListener('close', restoreExample);
+    Object.keys(groups).forEach(function (group) {
+      var section = el('div', 'detail-group');
+      section.dataset.detailGroup = group;
+      section.hidden = true;
+      groups[group].forEach(function (detail) {
+        section.append(makeRow(group, detail));
+      });
+      panel.append(section);
+    });
     document.addEventListener('hawiya:state', refresh);
     document.addEventListener('hawiya:lang', refresh);
     document.addEventListener('hawiya:preview', function (event) {

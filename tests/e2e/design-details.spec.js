@@ -19,6 +19,8 @@ async function open(page, width = 1440, height = 900) {
 }
 
 const definitions = Object.values(details.groups).flat();
+const groupFor = (id) => Object.keys(details.groups).find((key) => details.groups[key].some((item) => item.id === id));
+const showGroup = (page, id) => page.locator('#catalog-group').selectOption(groupFor(id));
 const secondWave = new Set(details.secondWave);
 for (const [wave, includes] of [
   ['first', (id) => !secondWave.has(id)],
@@ -29,12 +31,13 @@ for (const [wave, includes] of [
     page.on('pageerror', (error) => errors.push(error.message));
     await open(page);
     await expect(page.locator('[data-design-detail]')).toHaveCount(30);
-    const phase = page.locator('#design-details-second-wave [data-design-detail]');
-    expect(await phase.evaluateAll((rows) => rows.map((entry) => entry.dataset.designDetail))).toEqual(
-      details.secondWave
-    );
+    const registered = await page
+      .locator('[data-design-detail]')
+      .evaluateAll((rows) => rows.map((entry) => entry.dataset.designDetail));
+    expect(registered.filter((id) => secondWave.has(id))).toEqual(details.secondWave);
 
     for (const definition of definitions.filter(({ id }) => includes(id))) {
+      await showGroup(page, definition.id);
       const entry = row(page, definition.id);
       await entry.locator(':scope > .detail-summary').click();
       const sample = entry.locator('.detail-example .hd-demo');
@@ -57,32 +60,20 @@ for (const [wave, includes] of [
   });
 }
 
-test('the second wave has a keyboard-accessible shortcut on desktop and mobile', async ({ page }) => {
-  for (const [width, height] of [
-    [1440, 900],
-    [375, 800]
-  ]) {
-    await open(page, width, height);
-    const heading = page.locator('#design-details-second-title');
-    await page.locator('.detail-heading button').press('Enter');
-    await expect(heading).toBeFocused();
-    await expect(heading).toBeInViewport();
-    await expect(row(page, 'badges-tags').locator('.detail-summary')).toBeInViewport();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-  }
-});
-
 test('earlier and second-wave choices can be saved together and described after a reload', async ({ page }) => {
   await open(page);
   const photo = row(page, 'image-treatment');
+  await showGroup(page, 'image-treatment');
   await photo.locator(':scope > .detail-summary').click();
   await photo.locator('[data-detail-preset="portrait"]').click();
   const tone = row(page, 'interface-tone');
   const friendly = tone.locator('[data-detail-preset="friendly"]');
+  await showGroup(page, 'interface-tone');
   await tone.locator(':scope > .detail-summary').click();
   await friendly.click();
   await page.reload();
   await page.locator('#tab-advanced').click();
+  await showGroup(page, 'interface-tone');
   await tone.locator(':scope > .detail-summary').click();
   await expect(friendly).toHaveAttribute('aria-checked', 'true');
   expect(await page.evaluate(() => window.Hawiya.state.identity().extensions.details)).toEqual({
@@ -102,6 +93,7 @@ test('detail choices preserve the scene, change its visuals and survive reloadin
   await blog.click();
   const entry = row(page, 'image-treatment');
   const photo = page.locator('#preview .bl-hero > .bl-art');
+  await showGroup(page, 'image-treatment');
   await entry.locator(':scope > .detail-summary').click();
   const portrait = entry.locator('[data-detail-preset="portrait"]');
   await portrait.click();
@@ -109,6 +101,7 @@ test('detail choices preserve the scene, change its visuals and survive reloadin
   await expect(photo).toHaveCSS('aspect-ratio', '4 / 5');
   await page.reload();
   await page.locator('#tab-advanced').click();
+  await showGroup(page, 'image-treatment');
   await entry.locator(':scope > .detail-summary').click();
   await expect(portrait).toHaveAttribute('aria-checked', 'true');
   await page.locator('#sheet-open').click();
@@ -122,6 +115,7 @@ test('detail choices preserve the scene, change its visuals and survive reloadin
 test('the live examples also fit a phone and follow interface language and preview mode', async ({ page }) => {
   await open(page, 375, 800);
   const entry = row(page, 'layout-grid');
+  await showGroup(page, 'layout-grid');
   await entry.locator(':scope > .detail-summary').click();
   const sample = entry.locator('.detail-example .hd-demo');
   await expect(sample).toHaveAttribute('dir', 'rtl');
@@ -134,7 +128,7 @@ test('the live examples also fit a phone and follow interface language and previ
 
 test('second-wave calendar, attachments and result navigation respond to real in-app actions', async ({ page }) => {
   await open(page);
-  await page.locator('.detail-heading button').click();
+  await showGroup(page, 'date-time-picker');
   const calendar = row(page, 'date-time-picker');
   await calendar.locator(':scope > .detail-summary').click();
   await calendar.locator('[data-detail-preset="range"]').click();
@@ -145,6 +139,7 @@ test('second-wave calendar, attachments and result navigation respond to real in
   await expect(calendar.locator('.detail-example button[data-date][aria-pressed="true"]')).toHaveCount(2);
   await calendar.locator(':scope > .detail-summary').click();
 
+  await showGroup(page, 'file-attachments');
   const attachment = row(page, 'file-attachments');
   await attachment.locator(':scope > .detail-summary').click();
   const demo = attachment.locator('.detail-example');
@@ -161,6 +156,7 @@ test('second-wave calendar, attachments and result navigation respond to real in
   await expect(demo.getByText('review.txt', { exact: true })).toHaveCount(0);
   await attachment.locator(':scope > .detail-summary').click();
 
+  await showGroup(page, 'result-pagination');
   const pagination = row(page, 'result-pagination');
   await pagination.locator(':scope > .detail-summary').click();
   await pagination.locator('[data-detail-preset="load-more"]').click();
@@ -172,6 +168,7 @@ test('second-wave calendar, attachments and result navigation respond to real in
 
 test('reordering has a keyboard alternative and tone changes the text of interactive states', async ({ page }) => {
   await open(page);
+  await showGroup(page, 'drag-reorder');
   const reorder = row(page, 'drag-reorder');
   await reorder.locator(':scope > .detail-summary').click();
   await reorder.locator('[data-detail-preset="buttons"]').click();
@@ -182,6 +179,7 @@ test('reordering has a keyboard alternative and tone changes the text of interac
   await reorder.locator(':scope > .detail-summary').click();
 
   const tone = row(page, 'interface-tone');
+  await showGroup(page, 'interface-tone');
   await tone.locator(':scope > .detail-summary').click();
   await tone.locator('[data-detail-preset="friendly"]').click();
   await tone.locator('.detail-example').getByRole('button', { name: 'خطأ', exact: true }).click();

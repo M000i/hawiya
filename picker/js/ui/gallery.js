@@ -359,6 +359,7 @@
     open: function (element) {
       var li = els.list.querySelector('[data-element="' + element + '"]');
       if (!li) return Promise.reject(new Error('unknown element ' + element));
+      if (H.catalog) H.catalog.showElement(element);
       var button = li.querySelector('.g-toggle');
       if (button.getAttribute('aria-expanded') === 'true') return Promise.resolve();
       return open(

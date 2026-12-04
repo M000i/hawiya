@@ -73,6 +73,8 @@ function patch(proto) {
         if (sheet && !el.contains(sheet) && inSheet === sheet.hidden) H.dock.sheet(inSheet, true);
         const panel = el.closest('.tray-panel');
         if (panel && panel.hidden) H.dock.show(panel.getAttribute('data-panel'));
+        const entry = el.closest('#element-list [data-element]');
+        if (entry && entry.hidden && H.catalog) H.catalog.showElement(entry.dataset.element);
       });
     } catch (e) {
       /* the page is navigating or closed: the action itself reports it */

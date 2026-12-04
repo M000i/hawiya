@@ -5,14 +5,17 @@ const { test, expect } = require('./stage-test.js');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
+// Geometry checks should read settled panels, regardless of how quickly their galleries load.
+test.use({ reducedMotion: 'reduce' });
+
 const PAGE = pathToFileURL(path.join(__dirname, '../../picker/index.html')).href;
-const ELEMENTS = require('../../picker/js/core/resolve.js').ELEMENTS;
 const DESKTOP = { width: 1440, height: 900 };
 const STACKED = [
   { width: 1100, height: 600 },
   { width: 375, height: 800 }
 ];
 const TOOLS_PANE = '.workspace-tools .layout';
+const FOUNDATION_TARGETS = ['g-panel-fonts', 'g-panel-direction'];
 
 function watchErrors(page) {
   const errors = [];
@@ -30,12 +33,20 @@ async function start(page) {
   await page.goto(PAGE);
 }
 
-// Opens every gallery, so the panel of all parts is as long as it gets.
-async function openGalleries(page) {
-  for (const e of ['identities'].concat(ELEMENTS)) {
-    await page.locator(`[data-element="${e}"] > .g-toggle`).click();
+// Opens the galleries in one category so their controls can be reached in a single scroll range.
+async function openFoundationGalleries(page) {
+  await page.locator('#tab-advanced').click();
+  await page.locator('#catalog-group').selectOption('foundation');
+  const entries = await page
+    .locator('#element-list [data-element]:visible')
+    .evaluateAll((rows) => rows.map((row) => row.dataset.element));
+  expect(entries).toEqual(expect.arrayContaining(['fonts', 'direction', 'colors']));
+  await page.evaluate(async (ids) => {
+    for (const id of ids) await window.Hawiya.gallery.open(id);
+  }, entries);
+  for (const id of FOUNDATION_TARGETS) {
+    await expect(page.locator('#' + id + ' [data-template]').first()).toBeVisible();
   }
-  for (const e of ELEMENTS) await expect(page.locator(`#g-panel-${e} [data-template]`).first()).toBeVisible();
 }
 
 // Where the stage, its window and the dock are on screen right now.
@@ -55,6 +66,7 @@ const frame = (page) =>
       height: window.innerHeight,
       width: window.innerWidth,
       stage: box('preview-wrap'),
+      stagePosition: getComputedStyle(document.getElementById('preview-wrap')).position,
       window: box('stage-window'),
       dock: box('dock'),
       pad: getComputedStyle(document.documentElement).scrollPaddingTop
@@ -62,39 +74,46 @@ const frame = (page) =>
   });
 
 for (const viewport of STACKED) {
-  test(`${viewport.width}x${viewport.height}: the stage stays in view while a long panel scrolls, in both languages`, async ({
+  const mobile = viewport.width < 760;
+  test(`${viewport.width}x${viewport.height}: the catalog scrolls with the ${mobile ? 'unpinned' : 'pinned'} stage in both languages`, async ({
     page
   }) => {
     await page.setViewportSize(viewport);
     const errors = watchErrors(page);
     await start(page);
-    await openGalleries(page);
+    await openFoundationGalleries(page);
     for (const lang of ['ar', 'en']) {
       if (lang === 'en') await page.locator('#lang-toggle').click();
-      for (const id of ['g-panel-fonts', 'g-panel-direction']) {
+      for (const id of FOUNDATION_TARGETS) {
         await page.evaluate((target) => document.getElementById(target).scrollIntoView({ block: 'start' }), id);
         const m = await frame(page);
         expect(m.scrolled, `${lang} ${id}: the page really scrolled`).toBeGreaterThan(viewport.height);
-        // The stage is at the screen's top edge and its whole window shows, above the dock.
-        expect([lang, id, m.stage.top, m.window.top >= 0, m.window.bottom <= m.dock.top]).toEqual([
-          lang,
-          id,
-          0,
-          true,
-          true
-        ]);
-        // What was scrolled to starts under the stage, not behind it (the page's scroll padding).
         const top = await page.evaluate(
           (target) => Math.round(document.getElementById(target).getBoundingClientRect().top),
           id
         );
-        expect([lang, id, top >= m.stage.bottom - 1]).toEqual([lang, id, true]);
+        if (mobile) {
+          // Advanced tools use the space otherwise taken by the pinned preview on a phone.
+          expect(m.stagePosition).toBe('static');
+          expect(m.stage.bottom, `${lang} ${id}: the preview scrolls away`).toBeLessThanOrEqual(0);
+          expect(top).toBeGreaterThanOrEqual(-1);
+          expect(top).toBeLessThan(m.dock.top);
+        } else {
+          expect(m.stagePosition).toBe('sticky');
+          expect(m.stage.top).toBe(0);
+          expect(m.window.top).toBeGreaterThanOrEqual(0);
+          expect(m.window.bottom).toBeLessThanOrEqual(m.dock.top);
+          // The requested control starts below the preview when the stage stays pinned.
+          expect(top).toBeGreaterThanOrEqual(m.stage.bottom - 1);
+        }
       }
-      // Nothing is wider than the screen.
-      const over = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
-      );
-      expect([lang, over]).toEqual([lang, 0]);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      ).toBe(0);
+    }
+    if (mobile) {
+      await page.locator('#tab-color').click();
+      await expect(page.locator('#preview-wrap')).toHaveCSS('position', 'sticky');
     }
     expect(errors).toEqual([]);
   });
@@ -104,7 +123,7 @@ test('on desktop, the catalog scrolls beside the stage in both languages', async
   await page.setViewportSize(DESKTOP);
   const errors = watchErrors(page);
   await start(page);
-  await openGalleries(page);
+  await openFoundationGalleries(page);
   const pane = page.locator(TOOLS_PANE);
   const stage = page.locator('#stage-window');
   for (const lang of ['ar', 'en']) {
@@ -122,7 +141,7 @@ test('on desktop, the catalog scrolls beside the stage in both languages', async
       el.scrollTop = 0;
     });
 
-    for (const id of ['g-panel-fonts', 'g-panel-direction']) {
+    for (const id of FOUNDATION_TARGETS) {
       await page.locator('#' + id).evaluate((el) => el.scrollIntoView({ block: 'start' }));
       const [after, toolScroll, target] = await Promise.all([
         frame(page),
@@ -169,16 +188,14 @@ test('desktop sidebar choices keep the selected website preview', async ({ page 
   await expect(page.locator('#preview [data-scene="blog"]')).toBeVisible();
 });
 
-test('focused controls remain visible inside the catalog on desktop and below the stage on mobile', async ({
-  page
-}) => {
+test('focused controls stay within the visible catalog on desktop and mobile', async ({ page }) => {
   for (const [viewport, desktop] of [
     [DESKTOP, true],
     [STACKED[1], false]
   ]) {
     await page.setViewportSize(viewport);
     await start(page);
-    await openGalleries(page);
+    await openFoundationGalleries(page);
     await page.evaluate((selector) => {
       window.scrollTo(0, 0);
       document.querySelector(selector).scrollTop = 0;
@@ -196,7 +213,7 @@ test('focused controls remain visible inside the catalog on desktop and below th
           const area = desktop
             ? document.querySelector(selector).getBoundingClientRect()
             : {
-                top: document.getElementById('preview-wrap').getBoundingClientRect().bottom,
+                top: Math.max(0, document.getElementById('preview-wrap').getBoundingClientRect().bottom),
                 bottom: document.getElementById('dock').getBoundingClientRect().top,
                 left: 0,
                 right: window.innerWidth
@@ -264,7 +281,7 @@ test('the window scrolls by itself when the example is taller: a tab stop then, 
 test('the rule messages stay with the stage while the desktop catalog scrolls', async ({ page }) => {
   await page.setViewportSize(DESKTOP);
   await start(page);
-  await openGalleries(page);
+  await openFoundationGalleries(page);
   await page.locator('[data-contrast-level="AAA"]').click(); // a blocking message with its suggestion
   await expect(page.locator('#rules [data-rules-block]')).toBeVisible();
   const pane = page.locator(TOOLS_PANE);
@@ -338,7 +355,7 @@ test('phones: the first card shows on the first screen above the dock, and every
 test('a screen too short for a pinned stage (a phone on its side) lets everything scroll', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 400 });
   await start(page);
-  await openGalleries(page);
+  await openFoundationGalleries(page);
   const m = await page.evaluate(() => {
     document.getElementById('g-panel-direction').scrollIntoView({ block: 'start' });
     return {
@@ -351,7 +368,8 @@ test('a screen too short for a pinned stage (a phone on its side) lets everythin
   expect(m.position).toBe('static');
   expect(m.stageBottom).toBeLessThan(0); // it scrolled away with the page
   expect(m.pad).toBe('0px');
-  expect(m.top).toBeLessThanOrEqual(1);
+  expect(m.top).toBeGreaterThanOrEqual(0);
+  expect(m.top).toBeLessThanOrEqual(8); // the target reaches the top without any space reserved for the preview
 });
 
 test('the line is at 760 px: at 760 the sheet stands beside the stage, at 759 it rises from the bottom', async ({
