@@ -40,7 +40,14 @@
  *                       site, for the site switch), settings (false: no settings key), after (nodes after the view: a
  *                       toast of the popup's own), title (a node: the example's own head, its mark and name, in place
  *                       of the kit's icon and name on the first view), keys (nodes: the example's own keys in the head,
- *                       before the kit's), close (false: no close key; Esc and a click outside still close it) }.
+ *                       before the kit's), close (false: no close key; Esc and a click outside still close it),
+ *                       focus (the data-k
+ *                       that takes the focus when the popup opens or changes view, instead of its tab or first
+ *                       control), gate (a node, or a function → one: shown in place of the views, without tabs, the
+ *                       list of views or a back key: a lock first), tabsEnd (true: the row of tabs after the view and
+ *                       the after nodes, a bar at the popup's foot) }. A view's mark (a node, or a function → one: its
+ *                       own icon, instead of its icon meaning) is drawn in its tab before the label (which then sits
+ *                       in a span), in its row (list) and in its key (single).
  *                       Sized by popup; the views
  *                       reached by layout: tabs (a row of tabs), single (the first view, the others from keys in its
  *                       head, with a back key), list (a list of the views, each opening with a back key). The
@@ -484,12 +491,16 @@
       var view = views[ids.indexOf(cur)] || null;
       var first = P.layout === 'single' ? ids[0] : '';
       var inside = P.layout === 'list' ? !!view : P.layout === 'single' && cur !== ids[0];
+      // A gate (a lock first): in place of the views, without tabs, a list of views or a back key.
+      var gate = o.gate ? (typeof o.gate === 'function' ? o.gate() : o.gate) : null;
+      if (gate) inside = false;
 
       var pop = el('div', 'dv-popup xt-popup');
       pop.setAttribute('role', 'dialog');
       pop.setAttribute('aria-label', app.name);
       pop.setAttribute('data-size', P.popup);
       pop.setAttribute('data-layout', P.layout);
+      if (o.focus) pop.setAttribute('data-xt-focus', o.focus);
       var head = el('div', 'xt-pop-head');
       if (inside) {
         var bk = iconKey('arrow', 'back', T.back, 'xt-pop-back');
@@ -511,9 +522,11 @@
         if (x) keys.appendChild(x);
       });
       // single: the other views open from keys in the head.
-      if (P.layout === 'single' && !inside)
+      if (P.layout === 'single' && !inside && !gate)
         views.slice(1).forEach(function (v) {
           var vk = iconKey(v.icon, 'menu', v.label, 'xt-view-' + v.id);
+          var vm = typeof v.mark === 'function' ? v.mark() : v.mark;
+          if (vm) vk.replaceChild(vm, vk.firstChild);
           vk.addEventListener('click', function () {
             ext.show(v.id);
           });
@@ -532,13 +545,19 @@
       head.appendChild(keys);
       pop.appendChild(head);
 
-      if (P.layout === 'tabs' && views.length > 1) {
-        var tabs = el('div', 'xt-ptabs');
+      var tabs = null;
+      if (P.layout === 'tabs' && views.length > 1 && !gate) {
+        tabs = el('div', 'xt-ptabs');
         tabs.setAttribute('role', 'tablist');
         tabs.setAttribute('aria-label', say(T.views));
         views.forEach(function (v, i) {
           var on = v.id === cur;
-          var b = button(null, 'xt-ptab-' + v.id, v.label);
+          var mark = typeof v.mark === 'function' ? v.mark() : v.mark;
+          var b = button(null, 'xt-ptab-' + v.id, mark ? null : v.label);
+          if (mark) {
+            b.appendChild(mark);
+            b.appendChild(el('span', null, v.label));
+          }
           b.setAttribute('role', 'tab');
           b.setAttribute('aria-selected', String(on));
           b.setAttribute('aria-controls', 'xt-ppanel');
@@ -558,7 +577,7 @@
           });
           tabs.appendChild(b);
         });
-        pop.appendChild(tabs);
+        if (!o.tabsEnd) pop.appendChild(tabs);
       }
 
       // The notes of an update (badge-dot) and the site switch, over the view.
@@ -573,12 +592,13 @@
 
       var panel = el('div', 'xt-ppanel');
       panel.id = 'xt-ppanel';
-      if (P.layout === 'tabs' && views.length > 1) {
+      if (tabs) {
         panel.setAttribute('role', 'tabpanel');
         panel.setAttribute('aria-label', view ? view.label : app.name);
       }
-      panel.setAttribute('data-scroll', 'xt-pop-' + (cur || 'list'));
-      if (view) {
+      panel.setAttribute('data-scroll', 'xt-pop-' + (gate ? 'gate' : cur || 'list'));
+      if (gate) panel.appendChild(gate);
+      else if (view) {
         var body = typeof view.body === 'function' ? view.body() : view.body;
         if (body) panel.appendChild(body);
       } else {
@@ -590,7 +610,8 @@
           item.setAttribute('role', 'listitem');
           var b = button('xt-vrow', 'xt-view-' + v.id);
           var ic = el('span', 'xt-vrow-icon');
-          ic.appendChild(iconOf(ctx, v.icon, 'menu'));
+          var rm = typeof v.mark === 'function' ? v.mark() : v.mark;
+          ic.appendChild(rm || iconOf(ctx, v.icon, 'menu'));
           b.appendChild(ic);
           var txt = el('span', 'xt-vrow-text');
           txt.appendChild(el('span', null, v.label));
@@ -612,6 +633,7 @@
       [].concat(o.after || []).forEach(function (x) {
         if (x) pop.appendChild(x);
       });
+      if (tabs && o.tabsEnd) pop.appendChild(tabs);
       if (o.foot && P.popup !== 'compact') {
         var foot = el('div', 'xt-pop-foot');
         foot.appendChild(o.foot);
@@ -1741,11 +1763,13 @@
         var n;
         if (want === 'xt-pop') {
           var pop = win.querySelector('.xt-popup');
+          var own = pop && pop.getAttribute('data-xt-focus');
           n =
-            pop &&
-            (pop.querySelector('.xt-ptabs [aria-selected="true"]') ||
-              pop.querySelector('.xt-ppanel :is(input, textarea, select, button:not(:disabled))') ||
-              pop.querySelector('button'));
+            (own && pop.querySelector('[data-k="' + own + '"]')) ||
+            (pop &&
+              (pop.querySelector('.xt-ptabs [aria-selected="true"]') ||
+                pop.querySelector('.xt-ppanel :is(input, textarea, select, button:not(:disabled))') ||
+                pop.querySelector('button')));
         } else if (want === 'xt-side') {
           n = win.querySelector('.xt-side');
         } else n = win.querySelector('[data-k="' + want + '"]');
