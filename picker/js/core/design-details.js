@@ -6,16 +6,36 @@
     module.exports = factory(
       require('./design-detail-visual.js'),
       require('./design-detail-states.js'),
-      require('./design-detail-flows.js')
+      require('./design-detail-flows.js'),
+      require('./design-detail-content.js'),
+      require('./design-detail-navigation.js'),
+      require('./design-detail-product.js')
     );
   } else {
     var H = root.Hawiya;
-    H.designDetails = factory(H.designDetailVisual, H.designDetailStates, H.designDetailFlows);
+    H.designDetails = factory(
+      H.designDetailVisual,
+      H.designDetailStates,
+      H.designDetailFlows,
+      H.designDetailContent,
+      H.designDetailNavigation,
+      H.designDetailProduct
+    );
   }
-})(typeof self !== 'undefined' ? self : this, function (visual, states, flows) {
+})(typeof self !== 'undefined' ? self : this, function (visual, states, flows, content, navigation, product) {
   'use strict';
 
-  var groups = { visual: visual, states: states, flows: flows };
+  var groups = {
+    visual: visual,
+    states: states,
+    flows: flows,
+    content: content,
+    navigation: navigation,
+    product: product
+  };
+  var secondWave = content.concat(navigation, product).map(function (detail) {
+    return detail.id;
+  });
   var order = [
     'layout-grid',
     'surface-layers',
@@ -32,7 +52,7 @@
     'workflow-steps',
     'recovery-states',
     'brand-logo'
-  ];
+  ].concat(secondWave);
   var byId = Object.create(null);
 
   Object.keys(groups).forEach(function (group) {
@@ -63,5 +83,5 @@
     return pairs;
   }
 
-  return { groups: groups, order: order, selected: selected, variables: variables };
+  return { groups: groups, order: order, secondWave: secondWave, selected: selected, variables: variables };
 });

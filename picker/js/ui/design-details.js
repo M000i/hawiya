@@ -5,10 +5,15 @@
   var H = window.Hawiya;
   var groups = H.designDetails.groups;
   var rows = [];
-  var headings = [
+  var firstHeadings = [
     { id: 'visual', key: 'details.visual' },
     { id: 'states', key: 'details.states' },
     { id: 'flows', key: 'details.flows' }
+  ];
+  var secondHeadings = [
+    { id: 'content', key: 'details.content' },
+    { id: 'navigation', key: 'details.navigation' },
+    { id: 'product', key: 'details.product' }
   ];
 
   function el(tag, className, text) {
@@ -134,11 +139,8 @@
     });
   }
 
-  function init() {
-    var panel = document.getElementById('design-details');
-    var title = translated(el('h3'), 'details.title');
+  function groupList(headings) {
     var list = el('div', 'detail-groups');
-    panel.append(title, list);
     headings.forEach(function (group) {
       var section = el('section', 'detail-group');
       section.append(translated(el('h4'), group.key));
@@ -147,6 +149,29 @@
       });
       list.append(section);
     });
+    return list;
+  }
+
+  function init() {
+    var panel = document.getElementById('design-details');
+    var title = translated(el('h3'), 'details.title');
+    var header = el('div', 'detail-heading');
+    var jump = translated(el('button', 'secondary-btn'), 'details.jumpSecond');
+    jump.type = 'button';
+
+    var phase = el('section', 'detail-phase');
+    phase.id = 'design-details-second-wave';
+    phase.setAttribute('aria-labelledby', 'design-details-second-title');
+    var phaseTitle = translated(el('h3'), 'details.secondTitle');
+    phaseTitle.id = 'design-details-second-title';
+    phaseTitle.tabIndex = -1;
+    jump.addEventListener('click', function () {
+      phaseTitle.scrollIntoView({ block: 'start' });
+      phaseTitle.focus({ preventScroll: true });
+    });
+    header.append(title, jump);
+    panel.append(header, groupList(firstHeadings), phase);
+    phase.append(phaseTitle, groupList(secondHeadings));
     document.addEventListener('hawiya:state', refresh);
     document.addEventListener('hawiya:lang', refresh);
     document.addEventListener('hawiya:preview', function (event) {

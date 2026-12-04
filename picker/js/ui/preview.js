@@ -237,6 +237,14 @@
     ],
     'section-backgrounds': [
       '.scene :is(.hw-cta, .st-news) { background-image: var(--detail-section-backgrounds-image); background-size: var(--detail-section-backgrounds-size); }'
+    ],
+    'badges-tags': [
+      '.scene :is(.st-badges, .bl-taglist) { gap: var(--detail-badges-tags-gap); }',
+      '.scene :is(.st-badge, .hw-product-badge, .bl-taglist > button) { border-radius: var(--detail-badges-tags-radius); }'
+    ],
+    'long-form-content': [
+      '.scene .bl-text { max-inline-size: var(--detail-long-form-content-measure); gap: var(--detail-long-form-content-paragraph-gap); }',
+      '.scene .bl-text .bl-quote { border-inline-start-width: var(--detail-long-form-content-quote-border); }'
     ]
   };
 

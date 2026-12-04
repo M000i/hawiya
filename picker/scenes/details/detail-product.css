@@ -1,0 +1,368 @@
+/* Self-contained product interaction samples. */
+.hd-demo .hdp-demo {
+  display: grid;
+  gap: 0.75rem;
+  min-inline-size: 0;
+  padding: 0.15rem;
+}
+
+.hd-demo .hdp-demo h4 {
+  font-family: var(--font-heading, system-ui);
+  font-size: 1rem;
+}
+
+.hd-demo :is(.hdp-status, .hdp-hint) {
+  color: var(--color-muted-text, CanvasText);
+  font-size: 0.85rem;
+}
+
+.hd-demo .hdp-status:empty {
+  position: absolute;
+}
+
+.hd-demo .hdp-button {
+  min-block-size: 2.75rem;
+  max-inline-size: 100%;
+  padding: 0.45rem 0.6rem;
+  color: var(--color-on-surface, CanvasText);
+  background: var(--color-surface, Canvas);
+  border: 1px solid var(--color-control-border, GrayText);
+  border-radius: var(--radius-md, 0.5rem);
+  font-size: 0.875rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.hd-demo .hdp-button[aria-pressed='true'] {
+  color: var(--color-on-primary, HighlightText);
+  background: var(--color-primary, Highlight);
+  border-color: var(--color-primary, Highlight);
+}
+
+.hd-demo .hdp-button:disabled {
+  opacity: 0.6;
+}
+
+.hd-demo :is(.hdp-avatars, .hdp-extra, .hdp-action-controls, .hdp-reorder-arrows) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.hd-demo[data-detail='avatars-team'] .hdp-avatars {
+  gap: var(--detail-avatars-team-avatar-gap, 0.5rem);
+}
+
+.hd-demo[data-detail='avatars-team'] :is(.hdp-avatar, .hdp-more) {
+  position: relative;
+  display: grid;
+  inline-size: var(--detail-avatars-team-avatar-size, 2.75rem);
+  block-size: var(--detail-avatars-team-avatar-size, 2.75rem);
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  padding: 0;
+  place-items: center;
+  border-radius: var(--radius-full, 999px);
+  font-weight: 700;
+}
+
+.hd-demo[data-detail='avatars-team'] .hdp-avatar:not([aria-pressed='true']) {
+  background: color-mix(in srgb, var(--color-primary, Highlight) 13%, var(--color-background, Canvas));
+}
+
+.hd-demo[data-detail='avatars-team'] .hdp-avatar[data-tone='1']:not([aria-pressed='true']) {
+  background: color-mix(in srgb, var(--color-secondary, Highlight) 17%, var(--color-background, Canvas));
+}
+
+.hd-demo[data-detail='avatars-team'] .hdp-avatar[data-tone='2']:not([aria-pressed='true']) {
+  background: var(--color-surface, Canvas);
+}
+
+.hd-demo[data-detail='avatars-team'][data-variant='presence'] .hdp-avatar::after {
+  position: absolute;
+  inset-inline-end: -0.1rem;
+  inset-block-end: -0.15rem;
+  inline-size: var(--detail-avatars-team-presence-size, 0.75rem);
+  block-size: var(--detail-avatars-team-presence-size, 0.75rem);
+  border: 1px solid var(--color-on-surface, CanvasText);
+  border-radius: 50%;
+  background: var(--color-success, Highlight);
+  content: '';
+}
+
+.hd-demo[data-detail='avatars-team'][data-variant='presence'] .hdp-avatar[data-state='busy']::after {
+  border-radius: 20%;
+  background: var(--color-warning, Highlight);
+}
+
+.hd-demo[data-detail='avatars-team'][data-variant='presence'] .hdp-avatar[data-state='away']::after {
+  background: var(--color-background, Canvas);
+}
+
+.hd-demo[data-detail='avatars-team'][data-variant='stack'] .hdp-avatars {
+  gap: 0;
+}
+
+.hd-demo[data-detail='avatars-team'][data-variant='stack'] .hdp-avatars .hdp-avatar,
+.hd-demo[data-detail='avatars-team'][data-variant='stack'] .hdp-more {
+  inline-size: var(--detail-avatars-team-avatar-size, 3.125rem);
+  block-size: var(--detail-avatars-team-avatar-size, 3.125rem);
+}
+
+.hd-demo[data-detail='avatars-team'][data-variant='stack'] .hdp-avatars .hdp-avatar:not(:first-child) {
+  margin-inline-start: calc(-1 * var(--detail-avatars-team-avatar-overlap, 0.25rem));
+}
+
+.hd-demo[data-detail='avatars-team'][data-variant='stack'] .hdp-more {
+  margin-inline-start: 0.35rem;
+}
+
+.hd-demo[data-detail='avatars-team'] .hdp-avatar:focus-visible {
+  z-index: 1;
+}
+
+.hd-demo[data-detail='breadcrumbs'] .hdp-breadcrumbs {
+  min-inline-size: 0;
+}
+
+.hd-demo[data-detail='breadcrumbs'] .hdp-trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.hd-demo[data-detail='breadcrumbs'] .hdp-trail-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  min-inline-size: 0;
+}
+
+.hd-demo[data-detail='breadcrumbs'] .hdp-trail-item + .hdp-trail-item::before {
+  flex: none;
+  display: block;
+  inline-size: 0.3rem;
+  block-size: 0.3rem;
+  margin-inline-end: 0.25rem;
+  border-inline-end: 1px solid var(--color-control-border, GrayText);
+  border-block-start: 1px solid var(--color-control-border, GrayText);
+  transform: rotate(45deg);
+  content: '';
+}
+
+.hd-demo[data-detail='breadcrumbs'][dir='rtl'] .hdp-trail-item + .hdp-trail-item::before {
+  transform: rotate(-135deg);
+}
+
+.hd-demo .hdp-crumb {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: 0.45rem;
+  color: var(--color-accent-text, LinkText);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm, 0.25rem);
+  cursor: pointer;
+}
+
+.hd-demo .hdp-crumb:hover {
+  text-decoration: underline;
+}
+
+.hd-demo summary.hdp-crumb::after {
+  display: inline-block;
+  inline-size: 0.35rem;
+  block-size: 0.35rem;
+  margin-inline-start: 0.5rem;
+  margin-block-end: 0.2rem;
+  border-block-end: 1px solid currentColor;
+  border-inline-end: 1px solid currentColor;
+  transform: rotate(45deg);
+  content: '';
+}
+
+.hd-demo details[open] > summary.hdp-crumb::after {
+  transform: rotate(225deg);
+}
+
+.hd-demo .hdp-current-crumb {
+  gap: 0.4rem;
+  color: var(--color-on-surface, CanvasText);
+  font-weight: 700;
+}
+
+.hd-demo[data-detail='breadcrumbs'] .hdp-hidden-trail {
+  display: grid;
+  gap: 0;
+  min-inline-size: 3rem;
+  margin: 0;
+  padding: 0.25rem;
+  border-inline-start: 1px solid var(--color-border, GrayText);
+  list-style: none;
+}
+
+.hd-demo[data-detail='breadcrumbs'][data-variant='scroll'] .hdp-trail {
+  isolation: isolate;
+  flex-wrap: nowrap;
+  overflow: auto;
+  white-space: nowrap;
+}
+
+.hd-demo[data-detail='breadcrumbs'][data-variant='scroll'] .hdp-trail-item {
+  flex: 0 0 auto;
+}
+
+.hd-demo[data-detail='breadcrumbs'][data-variant='scroll'] .hdp-current-crumb {
+  position: sticky;
+  z-index: 1;
+  inset-inline-end: 0;
+  padding: 0.5rem 0.25rem;
+  background: var(--color-background, Canvas);
+}
+
+.hd-demo[data-detail='drag-reorder'] .hdp-reorder-list {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hd-demo[data-detail='drag-reorder'] .hdp-reorder-row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  min-inline-size: 0;
+  padding: 0.35rem;
+  background: var(--color-surface, Canvas);
+  border: 1px solid var(--color-control-border, GrayText);
+  border-radius: var(--radius-md, 0.5rem);
+}
+
+.hd-demo[data-detail='drag-reorder'] .hdp-task-name {
+  flex: 1 1 3rem;
+  min-inline-size: 0;
+  font-size: 0.9rem;
+}
+
+.hd-demo[data-detail='drag-reorder'] .hdp-icon-key {
+  inline-size: 2.75rem;
+  padding-inline: 0;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.hd-demo[data-detail='drag-reorder'] .hdp-handle {
+  cursor: grab;
+  touch-action: manipulation;
+}
+
+.hd-demo[data-detail='drag-reorder'] .hdp-reorder-row[data-dragging] {
+  opacity: 0.63;
+}
+
+.hd-demo[data-detail='drag-reorder'] .hdp-reorder-row[data-drop] {
+  border-color: var(--color-control-border, GrayText);
+  outline: 2px dashed var(--color-focus-ring, Highlight);
+  outline-offset: -2px;
+}
+
+.hd-demo[data-detail='drag-reorder'][data-variant='drop-zones'] .hdp-reorder-row[data-drop]::before {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  block-size: 3px;
+  border-radius: 999px;
+  background: var(--color-focus-ring, Highlight);
+  pointer-events: none;
+  content: '';
+}
+
+.hd-demo[data-detail='drag-reorder'][data-variant='drop-zones'] .hdp-reorder-row[data-drop='before']::before {
+  inset-block-start: -5px;
+}
+
+.hd-demo[data-detail='drag-reorder'][data-variant='drop-zones'] .hdp-reorder-row[data-drop='after']::before {
+  inset-block-end: -5px;
+}
+
+.hd-demo :is(.hdp-action-card, .hdp-tone-card) {
+  display: grid;
+  justify-items: start;
+  gap: 0.65rem;
+  min-inline-size: 0;
+  padding: 0.7rem;
+  background: var(--color-surface, Canvas);
+  border: 1px solid var(--color-border, GrayText);
+  border-radius: var(--radius-lg, 0.75rem);
+}
+
+.hd-demo[data-detail='item-actions'] :is(.hdp-action-menu, .hdp-copies) {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding-inline-start: 0.5rem;
+  border-inline-start: 1px solid var(--color-border, GrayText);
+  list-style-position: inside;
+}
+
+.hd-demo[data-detail='item-actions'] .hdp-danger {
+  border-color: var(--color-danger, GrayText);
+  box-shadow: inset 3px 0 0 -1px var(--color-danger, GrayText);
+}
+
+.hd-demo[data-detail='item-actions'][dir='rtl'] .hdp-danger {
+  box-shadow: inset -3px 0 0 -1px var(--color-danger, GrayText);
+}
+
+.hd-demo[data-detail='item-actions'] .hdp-action-card[data-archived] {
+  border-style: dashed;
+}
+
+.hd-demo[data-detail='item-actions'] .hdp-confirm {
+  max-inline-size: min(25rem, calc(100% - 2rem));
+  max-block-size: calc(100% - 2rem);
+  padding: 1rem;
+  color: var(--color-on-surface, CanvasText);
+  background: var(--color-surface, Canvas);
+  border: 1px solid var(--color-control-border, GrayText);
+  border-radius: var(--radius-lg, 0.75rem);
+  box-shadow: var(--shadow-md, none);
+}
+
+.hd-demo[data-detail='item-actions'] .hdp-confirm[open] {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.hd-demo[data-detail='item-actions'] .hdp-confirm::backdrop {
+  background: color-mix(in srgb, var(--color-neutral-950, #191919) 55%, transparent);
+}
+
+.hd-demo[data-detail='interface-tone'] .hdp-tone-card {
+  border-inline-start-width: 0.27rem;
+}
+
+.hd-demo[data-detail='interface-tone'] .hdp-tone-card[data-message='success'] {
+  border-inline-start-color: var(--color-success, GrayText);
+}
+
+.hd-demo[data-detail='interface-tone'] .hdp-tone-card[data-message='error'] {
+  border-inline-start-color: var(--color-danger, GrayText);
+}
+
+.hd-demo[data-detail='interface-tone'] .hdp-tone-message {
+  display: grid;
+  gap: 0.25rem;
+}

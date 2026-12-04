@@ -20,10 +20,27 @@ const baseline = {
   selections: Object.fromEntries(resolve.ELEMENTS.map((element) => [element, { template: ready.templates[element] }]))
 };
 
-test('the fifteen picker groups and export schema have the same presets', () => {
+test('all 30 design details match the export schema and wave two follows the approved order', () => {
   const definitions = Object.values(details.groups).flat();
-  assert.equal(definitions.length, 15);
-  assert.equal(new Set(details.order).size, 15);
+  assert.equal(definitions.length, 30);
+  assert.equal(new Set(details.order).size, 30);
+  assert.deepEqual(details.secondWave, [
+    'badges-tags',
+    'long-form-content',
+    'content-tabs',
+    'selection-controls',
+    'date-time-picker',
+    'file-attachments',
+    'contextual-help',
+    'collapsible-sections',
+    'result-pagination',
+    'activity-timeline',
+    'avatars-team',
+    'breadcrumbs',
+    'drag-reorder',
+    'item-actions',
+    'interface-tone'
+  ]);
   const properties = schema.properties.extensions.properties.details.properties;
   assert.deepEqual(Object.keys(properties), details.order);
   for (const definition of definitions) {

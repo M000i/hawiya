@@ -1694,6 +1694,111 @@
                   "adaptive",
                   "symbol"
                 ]
+              },
+              "badges-tags": {
+                "enum": [
+                  "soft",
+                  "outlined",
+                  "solid"
+                ]
+              },
+              "long-form-content": {
+                "enum": [
+                  "editorial",
+                  "compact",
+                  "relaxed"
+                ]
+              },
+              "content-tabs": {
+                "enum": [
+                  "underline",
+                  "segmented",
+                  "adaptive"
+                ]
+              },
+              "selection-controls": {
+                "enum": [
+                  "standard",
+                  "cards",
+                  "compact"
+                ]
+              },
+              "date-time-picker": {
+                "enum": [
+                  "single",
+                  "range",
+                  "appointment"
+                ]
+              },
+              "file-attachments": {
+                "enum": [
+                  "drop-zone",
+                  "attachment-list",
+                  "single-file"
+                ]
+              },
+              "contextual-help": {
+                "enum": [
+                  "tooltip",
+                  "disclosure",
+                  "inline"
+                ]
+              },
+              "collapsible-sections": {
+                "enum": [
+                  "single",
+                  "multiple",
+                  "cards"
+                ]
+              },
+              "result-pagination": {
+                "enum": [
+                  "numbered",
+                  "load-more",
+                  "previous-next"
+                ]
+              },
+              "activity-timeline": {
+                "enum": [
+                  "by-day",
+                  "status-tracking",
+                  "filtered-feed"
+                ]
+              },
+              "avatars-team": {
+                "enum": [
+                  "initials",
+                  "presence",
+                  "stack"
+                ]
+              },
+              "breadcrumbs": {
+                "enum": [
+                  "full",
+                  "collapse",
+                  "scroll"
+                ]
+              },
+              "drag-reorder": {
+                "enum": [
+                  "handles",
+                  "buttons",
+                  "drop-zones"
+                ]
+              },
+              "item-actions": {
+                "enum": [
+                  "inline",
+                  "overflow",
+                  "split"
+                ]
+              },
+              "interface-tone": {
+                "enum": [
+                  "formal",
+                  "direct",
+                  "friendly"
+                ]
               }
             }
           },
