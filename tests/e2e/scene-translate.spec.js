@@ -21,6 +21,15 @@ const translate = (() => {
   );
   return ctx.self.Hawiya.scenes.translate;
 })();
+// The extension kit's own words (scenes/ext-kit.js), in each language.
+const KIT = (() => {
+  const ctx = { self: {} };
+  require('vm').runInNewContext(
+    require('fs').readFileSync(path.join(__dirname, '../../picker/scenes/ext-kit.js'), 'utf8'),
+    ctx
+  );
+  return ctx.self.Hawiya.extKit.text;
+})();
 const AR = translate.text.ar;
 const EN = translate.text.en;
 const fill = (s, v) => s.replace(/\{([a-z]+)\}/g, (all, key) => (key in v ? String(v[key]) : ''));
@@ -132,6 +141,18 @@ const fits = (page) =>
       sideways: Math.max(wrap.scrollWidth - wrap.clientWidth, d.scrollWidth - d.clientWidth)
     };
   });
+
+// A template of the extension's look (ext-shell) or pages (ext-pages), not in the starter data.
+async function choose(page, element, template) {
+  const ok = await page.evaluate(
+    async ([e, t]) => {
+      await window.Hawiya.library.load(e);
+      return window.Hawiya.state.change((c) => (c.selections[e] = { template: t }), [e]);
+    },
+    [element, template]
+  );
+  expect(ok).toBe(true);
+}
 
 test('the first state: the pages open translated, a sample word is highlighted with Jisr’s small key', async ({
   page
@@ -655,6 +676,269 @@ test('at 375 px the states that open fit, in both languages', async ({ page }) =
       await k(page, 'xt-ptab-' + i).click();
       await check(lang + ' stage: popup tab ' + i);
     }
+  }
+  expect(seen.filter((s) => s[1].outside > 0 || s[1].sideways > 0)).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+// The identity's extension look and pages (ext-shell, ext-pages; the kit, scenes/ext-kit.js): the default presets keep
+// Jisr's look (above); the others change its key, popup, settings surface, in-page parts and right-click menu.
+test('the default look: Jisr’s mark on a tile, the kit’s extensions menu opens the options page; a site turned off shows its original', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await expect(k(page, 'xt-action').locator('.xt-tile')).toHaveAttribute('data-icon', 'glyph-on-color');
+  await expect(k(page, 'xt-action').locator('.tr-jmark')).toHaveCount(1);
+  await expect(k(page, 'xt-action')).toHaveAttribute('aria-keyshortcuts', 'Alt+T');
+  // The popup has the settings as its third tab, no gear, no site switch (siteToggle: the options page).
+  await k(page, 'xt-action').click();
+  await expect(k(page, 'xt-ptab-settings')).toHaveText(AR.pop.tabs[2]);
+  await expect(k(page, 'xt-pop-settings')).toHaveCount(0);
+  await expect(k(page, 'xt-site')).toHaveCount(0);
+  await k(page, 'xt-pop-x').click();
+  await k(page, 'dv-puzzle').click();
+  await expect(scene(page, '.xt-extmenu')).toBeVisible();
+  await k(page, 'xt-em-options').click();
+  await expect(k(page, 'dv-url')).toHaveValue(AR.opt.url);
+  await expect(scene(page, '.xt-options')).toContainText(AR.set.target);
+  // The same settings as the popup's (keys «opt-…»); the sites, each with its switch.
+  await k(page, 'opt-set-hover').click();
+  await expect(k(page, 'opt-set-hover')).toHaveAttribute('aria-checked', 'true');
+  await expect(k(page, 'xt-site-0')).toHaveAttribute('aria-checked', 'true');
+  await k(page, 'xt-site-0').click();
+  await expect(k(page, 'xt-site-0')).toHaveAttribute('aria-checked', 'false');
+  // Off on the news site: its original, no bar, no small key, no Jisr item in the right-click menu.
+  await k(page, 'dv-tab-1').click();
+  await expect(block(page, 'p1')).toHaveAttribute('dir', 'ltr');
+  expect(await shownText(page, 'p1')).toBe(para(EN, 'p1'));
+  await expect(scene(page, '.tr-bar')).toHaveCount(0);
+  await expect(k(page, 'mini')).toHaveCount(0);
+  await block(page, 'p1').click({ button: 'right' });
+  await expect(scene(page, '.xt-menu')).toBeVisible();
+  await expect(scene(page, '.xt-menu')).not.toContainText(AR.cm[4]);
+  await page.keyboard.press('Escape');
+  // The recipe's site is still on: translated, with its bar.
+  await k(page, 'dv-tab-2').click();
+  await expect(scene(page, '.tr-bar')).toHaveAttribute('data-state', 'done');
+  expect(errors).toEqual([]);
+});
+
+test('compact: the chip at the top of the page, one view with keys for the others, the options in a tab', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await choose(page, 'ext-shell', 'extshell-compact');
+  await expect(scene(page, '.tr-bar')).toHaveCount(0);
+  const chip = scene(page, '.tr-inrow .xt-chip');
+  await expect(chip).toContainText(fill(AR.bar.done, { a: AR.langs.en, b: AR.langs.ar }));
+  // The bubble and the small key stay in the page.
+  await k(page, 'mini').click();
+  await expect(bubble(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await k(page, 'xt-in-orig').click();
+  expect(await shownText(page, 'p1')).toBe(para(EN, 'p1'));
+  await expect(chip).toContainText(AR.bar.offer);
+  await k(page, 'xt-in-go').click();
+  await expect(chip).toContainText(fill(AR.bar.done, { a: AR.langs.en, b: AR.langs.ar }));
+  expect(await shownText(page, 'p1')).toBe(para(AR, 'p1'));
+  // The popup: compact, the translate view first, keys for the phrasebook and the settings.
+  await k(page, 'xt-action').click();
+  await expect(scene(page, '.tr-pop')).toHaveAttribute('data-size', 'compact');
+  await expect(k(page, 'p-text')).toBeFocused();
+  await expect(scene(page, '.xt-ptabs')).toHaveCount(0);
+  await k(page, 'xt-view-book').click();
+  await expect(scene(page, '.tr-book-item')).toHaveCount(4);
+  await k(page, 'xt-pop-back').click();
+  await k(page, 'xt-view-settings').click();
+  await expect(k(page, 'set-hover')).toBeVisible();
+  // The right-click menu (pages medium): still Jisr's one item.
+  await page.keyboard.press('Escape');
+  await block(page, 'p2').click({ button: 'right' });
+  await expect(scene(page, '[data-k="xt-ctx-4"][data-ext="true"]')).toHaveText(AR.cm[4]);
+  expect(errors).toEqual([]);
+});
+
+test('side panel: the card at the window’s corner, a list of views, the settings in the side panel', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page, 'en');
+  await choose(page, 'ext-shell', 'extshell-sidepanel');
+  await expect(scene(page, '.tr-bar')).toHaveCount(0);
+  const card = scene(page, '.xt-card');
+  await expect(card).toContainText(fill(EN.bar.done, { a: EN.langs.ar, b: EN.langs.en }));
+  await k(page, 'xt-in-orig').click();
+  await expect(card).toContainText(EN.bar.offer);
+  await expect(k(page, 'bar-always')).toBeVisible();
+  // Closed, the card stays away on this page until it is opened again.
+  await card.locator('[data-k="xt-in-x"]').click();
+  await expect(card).toHaveCount(0);
+  // The popup: wide, a list of the views (no settings among them), a gear for the side panel.
+  await k(page, 'xt-action').click();
+  await expect(scene(page, '.tr-pop')).toHaveAttribute('data-size', 'wide');
+  await expect(k(page, 'xt-view-translate')).toBeVisible();
+  await expect(k(page, 'xt-view-settings')).toHaveCount(0);
+  await k(page, 'xt-view-book').click();
+  await expect(scene(page, '.tr-book-item')).toHaveCount(4);
+  await k(page, 'xt-pop-settings').click();
+  const side = scene(page, '.xt-side');
+  await expect(side).toBeVisible();
+  await expect(side).toContainText(EN.set.target);
+  await k(page, 'set-bubble').click();
+  await expect(k(page, 'set-bubble')).toHaveAttribute('aria-checked', 'false');
+  await k(page, 'xt-side-x').click();
+  await expect(side).toHaveCount(0);
+  // The extensions menu opens the side panel; no options page with this look.
+  await k(page, 'dv-puzzle').click();
+  await expect(k(page, 'xt-em-options')).toHaveCount(0);
+  await k(page, 'xt-em-side').click();
+  await expect(side).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('simple: the Safari-like browser, a letter key, nothing inside the page; the right-click item opens the popup', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await choose(page, 'ext-shell', 'extshell-simple');
+  await expect(scene(page, '.xt-browser')).toHaveAttribute('data-xt-look', 'safari');
+  await expect(k(page, 'xt-action').locator('.xt-letter')).toHaveText(AR.name.charAt(0));
+  await expect(scene(page, '.tr-bar')).toHaveCount(0);
+  await expect(scene(page, '.tr-inrow')).toHaveCount(0);
+  await expect(scene(page, '.xt-card')).toHaveCount(0);
+  await expect(k(page, 'mini')).toHaveCount(0);
+  await expect(scene(page, '.tr-tip')).toHaveCount(0);
+  // The settings have no switches for in-page parts.
+  await k(page, 'xt-action').click();
+  await k(page, 'xt-view-settings').click();
+  await expect(k(page, 'set-target')).toBeVisible();
+  await expect(k(page, 'set-hover')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  // A selection: no bubble; the right-click item puts the sentence in the popup.
+  const pt = await wordPoint(page, 'p2', 0, 'الفارق');
+  await page.mouse.dblclick(pt.x, pt.y);
+  await expect(bubble(page)).toHaveCount(0);
+  await page.mouse.click(pt.x, pt.y, { button: 'right' });
+  await k(page, 'xt-ctx-4').click();
+  await expect(scene(page, '.tr-pop')).toBeVisible();
+  await expect(k(page, 'p-text')).toBeFocused();
+  await expect(k(page, 'p-text')).not.toHaveValue('');
+  expect(errors).toEqual([]);
+});
+
+test('pages full: Jisr’s submenu, the address keyword, the site switch in the popup; removed: the survey, then installed again with the welcome', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page, 'en');
+  await choose(page, 'ext-pages', 'extpages-full');
+  // The right-click menu: Jisr's name with both items.
+  await block(page, 'p2').click({ button: 'right' });
+  await k(page, 'xt-ctx-ext').click();
+  await expect(scene(page, '.xt-sub')).toContainText(EN.cm[4]);
+  await expect(scene(page, '.xt-sub')).toContainText(EN.cm[6]);
+  await k(page, 'xt-sub-1').click();
+  await expect(scene(page, '.tr-bar')).toHaveAttribute('data-state', 'offer');
+  // The address field: Jisr's keyword, a space, a sample phrase: its translation is the first suggestion.
+  await k(page, 'dv-url').fill(EN.omni.keyword);
+  await k(page, 'dv-url').press('Space');
+  await page.keyboard.type(AR.phrases[5]);
+  await expect(scene(page, '.xt-sugs')).toContainText(EN.phrases[5]);
+  await page.keyboard.press('Enter');
+  await expect(scene(page, '.tr-pop')).toBeVisible();
+  await expect(scene(page, '.tr-out')).toHaveText(EN.phrases[5]);
+  // The site switch is in the popup too (siteToggle both): off, the page shows its original and no bar.
+  await k(page, 'xt-site').click();
+  await expect(k(page, 'xt-site')).toHaveAttribute('aria-checked', 'false');
+  await expect(scene(page, '.tr-bar')).toHaveCount(0);
+  await k(page, 'xt-site').click();
+  await k(page, 'xt-pop-x').click();
+  // Remove (asked first): the goodbye survey; Jisr's key goes, the pages show their original.
+  await k(page, 'dv-puzzle').click();
+  await k(page, 'xt-em-remove').click();
+  await k(page, 'xt-ask-yes').click();
+  await expect(k(page, 'xt-action')).toHaveCount(0);
+  await expect(scene(page, '.xt-bye')).toHaveAttribute('data-kind', 'survey');
+  await k(page, 'xt-why-1').check();
+  await k(page, 'xt-why-send').click();
+  await expect(scene(page, '.xt-bye')).toContainText(KIT.en.bye.sent);
+  await k(page, 'dv-tab-1').click();
+  await expect(scene(page, '.tr-bar')).toHaveCount(0);
+  await expect(block(page, 'p1')).toHaveAttribute('dir', 'rtl');
+  // Installed again: the permissions explained, the browser's dialog, then the welcome page (unpinned at first).
+  await k(page, 'dv-tab-4').click();
+  await k(page, 'xt-bye-again').click();
+  await k(page, 'xt-explain-go').click();
+  await k(page, 'xt-inst-add').click();
+  await expect(scene(page, '.xt-welcome')).toBeVisible();
+  await expect(k(page, 'xt-action')).toHaveCount(0);
+  await k(page, 'xt-step-pin').click();
+  await expect(k(page, 'xt-action')).toBeVisible();
+  await k(page, 'xt-step-try').click();
+  await expect(scene(page, '.tr-bar')).toHaveAttribute('data-state', 'done');
+  expect(errors).toEqual([]);
+});
+
+test('pages light: removed with no goodbye page, added again with no welcome (toasts say it)', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await choose(page, 'ext-pages', 'extpages-light');
+  await k(page, 'dv-puzzle').click();
+  await k(page, 'xt-em-remove').click();
+  await k(page, 'xt-ask-yes').click();
+  await expect(toast(page)).toHaveText(AR.toasts.removed);
+  await expect(scene(page, '.dv-tab')).toHaveCount(3);
+  await expect(k(page, 'xt-action')).toHaveCount(0);
+  await k(page, 'dv-puzzle').click();
+  await expect(scene(page, '.xt-extmenu')).toContainText(KIT.ar.none);
+  expect(errors).toEqual([]);
+});
+
+test('at 375 px the other looks fit: the compact popup, the card, the side panel, the options and goodbye pages', async ({
+  page
+}) => {
+  test.setTimeout(120000);
+  const errors = watchErrors(page);
+  await open(page, 'ar', { width: 375, height: 800 });
+  const seen = [];
+  const check = async (what) => seen.push([what, await fits(page)]);
+  for (const lang of ['ar', 'en']) {
+    await page.locator(`[data-preview-lang="${lang}"]`).click();
+    await choose(page, 'ext-shell', 'extshell-compact');
+    await page.evaluate(() => window.Hawiya.preview.reset('translate'));
+    await check(lang + ' compact: the chip');
+    await k(page, 'xt-action').click();
+    await check(lang + ' compact popup');
+    await k(page, 'xt-view-settings').click();
+    await check(lang + ' compact settings');
+    await page.keyboard.press('Escape');
+    await k(page, 'dv-puzzle').click();
+    await check(lang + ' extensions menu');
+    await k(page, 'xt-em-options').click();
+    await check(lang + ' options page');
+    await choose(page, 'ext-shell', 'extshell-sidepanel');
+    await k(page, 'dv-tab-1').click();
+    await check(lang + ' the card');
+    await k(page, 'xt-action').click();
+    await check(lang + ' the list of views');
+    await k(page, 'xt-pop-settings').click();
+    await check(lang + ' side panel');
+    await k(page, 'xt-side-x').click();
+    await choose(page, 'ext-pages', 'extpages-full');
+    await block(page, 'p2').click({ button: 'right' });
+    await k(page, 'xt-ctx-ext').click();
+    await check(lang + ' submenu');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    await k(page, 'dv-puzzle').click();
+    await k(page, 'xt-em-remove').click();
+    await k(page, 'xt-ask-yes').click();
+    await check(lang + ' goodbye survey');
+    await choose(page, 'ext-shell', 'extshell-standard');
+    await choose(page, 'ext-pages', 'extpages-medium');
   }
   expect(seen.filter((s) => s[1].outside > 0 || s[1].sideways > 0)).toEqual([]);
   expect(errors).toEqual([]);

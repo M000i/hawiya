@@ -4095,6 +4095,14 @@
     '.tr-rule-text .tr-ico, .tr-rule-text .tr-hw { inline-size: 15px; block-size: 15px; color: var(--color-muted-text); }',
     '.tr-rule .tr-round { inline-size: 26px; block-size: 26px; }',
     '.tr-version { font-size: 11.5px; color: var(--color-muted-text); text-align: center; }',
+    // The settings in the side panel (ext-shell settings side-panel, both) and on Jisr's options page.
+    '.tr-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; font-family: var(--font-body); font-size: 13px; line-height: 1.45; color: var(--color-on-surface); }',
+    '.tr-side :where(h2, h3, p, ul), .tr-own :where(h3, p, ul) { margin: 0; }',
+    '.tr-own .xt-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }',
+    '.tr-own-version { margin-block: 0 var(--space-6); }',
+    // In the page: the kit's chip at the top of the page (ext-shell inpage inline).
+    '.tr-inrow { position: sticky; z-index: 6; inset-block-start: 0; padding-block: 8px; padding-inline: 24px; border-block-end: 1px solid var(--color-border); background: var(--color-background); }',
+    '.tr-inrow .xt-chip { margin-inline-start: 0; }',
 
     // The toast
     '.tr-toast { position: absolute; z-index: 70; inset-block-end: 14px; inset-inline: 0; display: flex; align-items: center; gap: 12px; inline-size: max-content; max-inline-size: calc(100% - 24px); margin-inline: auto; padding-block: 8px; padding-inline: 14px 8px; border-radius: 12px; background: var(--color-on-surface); color: var(--color-background); box-shadow: var(--shadow-lg); font-family: var(--font-body); font-size: 13px; }',
