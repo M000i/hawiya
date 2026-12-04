@@ -256,7 +256,9 @@
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
+    // A sentence built as nodes (ctx.rich: money with the riyal sign) goes in as it is.
+    if (text != null && typeof text === 'object' && text.nodeType) n.appendChild(text);
+    else if (text != null) n.textContent = text;
     return n;
   }
   function key(node, k) {

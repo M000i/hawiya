@@ -629,7 +629,7 @@
         s.toastAt = stamp;
         s.toast = {
           m: 'drop',
-          v: { name: T.products[i][0], price: ctx.moneyText ? ctx.moneyText(s.prices[i]) : String(s.prices[i]) },
+          v: { name: T.products[i][0], amount: s.prices[i] },
           view: true,
           keep: true
         };
@@ -730,7 +730,8 @@
       row.appendChild(ctx.money(S.prices[i]));
       var t = trackedOf(i);
       if (t && S.prices[i] < t.at) {
-        var down = el('small', 'rs-down', fill(T.down, { n: ctx.moneyText(t.at - S.prices[i]) }));
+        var down = el('small', 'rs-down');
+        down.appendChild(ctx.rich(T.down, { n: ctx.money(t.at - S.prices[i]) }));
         row.appendChild(down);
       }
       return row;
@@ -1042,7 +1043,8 @@
       price.appendChild(was);
       var t = trackedOf(i);
       var low = Math.min.apply(null, p.history.concat([S.prices[i]]));
-      var lowText = fill(T.inpage.low, { n: ctx.num(30), price: ctx.moneyText(low) });
+      // The sentence carries the money with the riyal sign, as the price above it does.
+      var lowText = ctx.rich(T.inpage.low, { n: ctx.num(30), price: ctx.money(low) });
       var priceBox = el('div', 'rs-pricebox');
       priceBox.setAttribute('data-inpage', ext.shell.inpage);
       priceBox.appendChild(
@@ -1343,7 +1345,12 @@
       var tn = el('div', 'rs-toast');
       tn.setAttribute('role', 'status');
       tn.appendChild(ext.tile());
-      tn.appendChild(el('span', null, say(S.toast.m, S.toast.v)));
+      var tv = S.toast.v || {};
+      var told = el('span');
+      told.appendChild(
+        ctx.rich(T.toasts[S.toast.m], tv.amount != null ? Object.assign({}, tv, { price: ctx.money(tv.amount) }) : tv)
+      );
+      tn.appendChild(told);
       if (S.toast.view && S.installed) {
         var v = key(null, T.toasts.view, 'rs-toast-view');
         v.addEventListener('click', function () {
