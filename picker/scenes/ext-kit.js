@@ -19,7 +19,8 @@
  *                       the options page), onRemove (after «Remove» is confirmed), own ({ part: value }: the example's
  *                       own look for a part of ext-shell or ext-pages wherever the identity leaves that part at the
  *                       kit's default, so an example made before the kit keeps its look under the default presets:
- *                       e.g. { badgeColor: 'danger' }) }.
+ *                       e.g. { badgeColor: 'danger' }), mark (a function → the extension's own drawn mark, used in
+ *                       its icon instead of the identity's icon for every look but letter) }.
  *   ext.browser(o)      ctx.browser's options (tabs, url, onGo, page, overlay, k …) and: popup (a function → the node
  *                       of ext.popup, drawn while the popup is open), side (a function → the side panel's content),
  *                       omnibox ({ keyword, suggest(query) → [{ label, detail, run }] }), install ({ perms, onAdd }:
@@ -408,6 +409,7 @@
       t.setAttribute('data-icon', P.icon);
       t.setAttribute('aria-hidden', 'true');
       if (P.icon === 'letter') t.appendChild(el('span', 'xt-letter', app.letter));
+      else if (typeof app.mark === 'function') t.appendChild(app.mark());
       else t.appendChild(iconOf(ctx, app.icon, 'puzzle'));
       return t;
     }
