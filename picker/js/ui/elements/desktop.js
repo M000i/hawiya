@@ -173,7 +173,7 @@
     '[dir="rtl"] .dv-glyph[data-mirror="true"] svg{transform:scaleX(-1)}' +
     '.dd-stage :focus-visible{outline:3px solid var(--color-focus-ring);outline-offset:2px}' +
     // A card's small computer: drawn wide, then made small.
-    '.dd-mini{container:scene/inline-size;inline-size:880px;zoom:.24;pointer-events:none}' +
+    '.dd-mini{container:scene/inline-size;inline-size:880px;zoom:.22;pointer-events:none}' +
     // The sample app's page: a list of notes beside the open one.
     '.dd-page{display:grid;grid-template-columns:minmax(150px,36%) minmax(0,1fr);block-size:100%;min-block-size:0}' +
     '.dd-list{margin:0;padding:6px;list-style:none;display:grid;align-content:start;gap:2px;' +

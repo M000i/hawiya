@@ -993,6 +993,9 @@
     inset-inline-end: var(--pk-space-2);
     inline-size: var(--pk-size-check);
     block-size: var(--pk-size-check);
+    /* Above a card's own drawing: the small browsers, desktops and app shells keep their layers in a box of their
+       own (isolation), which would otherwise paint over the check. Still under the sticky preview. */
+    z-index: var(--pk-z-raised);
   }
 
   .identity-card[aria-checked='true']::before,

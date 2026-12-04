@@ -210,7 +210,7 @@
     '[dir="rtl"] .dv-glyph[data-mirror="true"] svg{transform:scaleX(-1)}' +
     '.xe-stage :focus-visible{outline:3px solid var(--color-focus-ring);outline-offset:2px}' +
     // A card's small browser: drawn wide, then made small.
-    '.xe-mini{container:scene/inline-size;inline-size:880px;block-size:560px;zoom:.24;pointer-events:none}' +
+    '.xe-mini{container:scene/inline-size;inline-size:880px;block-size:560px;zoom:.22;pointer-events:none}' +
     '.xe-mini > .dv-window, .xe-live > .dv-window{block-size:100%;border-radius:0;animation:none}' +
     '.xe-live{block-size:480px}' +
     // The sample extension's article and its pieces.

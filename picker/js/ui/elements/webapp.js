@@ -186,7 +186,7 @@
     '.ws-layer>*{position:absolute;inset:0;pointer-events:auto}' +
     '.ws-layer>.wa-toasts{pointer-events:none}' +
     // A card's small app: drawn wide, then made small.
-    '.ws-mini{container-type:inline-size;inline-size:880px;zoom:.24;pointer-events:none}' +
+    '.ws-mini{container-type:inline-size;inline-size:880px;zoom:.22;pointer-events:none}' +
     '.ws-mini .wa-app{min-block-size:0}' +
     '.ws-live .wa-app{min-block-size:30rem}' +
     '.ws-table{padding:12px}' +
