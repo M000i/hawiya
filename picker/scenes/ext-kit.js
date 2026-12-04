@@ -41,7 +41,7 @@
  *                       toast of the popup's own), title (a node: the example's own head, its mark and name, in place
  *                       of the kit's icon and name on the first view), keys (nodes: the example's own keys in the head,
  *                       before the kit's), close (false: no close key; Esc and a click outside still close it),
- *                       focus (the data-k
+ *                       before (nodes between the head and the views: a search of all of them), focus (the data-k
  *                       that takes the focus when the popup opens or changes view, instead of its tab or first
  *                       control), gate (a node, or a function → one: shown in place of the views, without tabs, the
  *                       list of views or a back key: a lock first), tabsEnd (true: the row of tabs after the view and
@@ -544,6 +544,9 @@
       }
       head.appendChild(keys);
       pop.appendChild(head);
+      [].concat(o.before || []).forEach(function (x) {
+        if (x) pop.appendChild(x);
+      });
 
       var tabs = null;
       if (P.layout === 'tabs' && views.length > 1 && !gate) {
