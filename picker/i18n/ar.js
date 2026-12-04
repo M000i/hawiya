@@ -42,6 +42,8 @@
   'welcome.note.browserExtension': 'نافذة صغيرة فوق الصفحة، وأدوات داخلها.',
   'welcome.note.any': 'اعرض كل الأمثلة، وأقرّر لاحقًا.',
   'dock.label': 'عناصر الهوية',
+  'dock.hide': 'إخفاء الأدوات',
+  'dock.show': 'إظهار الأدوات',
   'dock.identities': 'الهوية',
   'dock.color': 'اللون',
   'dock.font': 'الخط',

@@ -10,6 +10,10 @@
     scroll-padding-block: var(--pk-size-stage-pad) var(--pk-size-dock-room);
   }
 
+  :root:has(#editing-dock[hidden]) {
+    --pk-size-dock-room: 0px;
+  }
+
   /* «المنصّة» (owner's choice, 2026-11-30). The bar scrolls away; the stage with the live example stays at the top
      of the screen; the open panel follows in the page's own scroll; the dock floats at the bottom. */
   .top {
@@ -842,8 +846,9 @@
     border-radius: var(--pk-radius-full);
   }
 
-  /* The full-screen key stands under the example, beside the identity's name. */
-  .stage-full-key {
+  /* Preview and editing visibility controls sit beside the identity's name. */
+  .stage-full-key,
+  .editing-toggle {
     font: inherit;
     font-size: var(--pk-font-size-xs);
     font-weight: var(--pk-font-weight-semibold);
@@ -857,7 +862,8 @@
     cursor: pointer;
   }
 
-  .stage-full-key[aria-pressed='true'] {
+  .stage-full-key[aria-pressed='true'],
+  .editing-toggle[aria-expanded='false'] {
     color: var(--pk-color-on-primary);
     background: var(--pk-color-primary);
     border-color: var(--pk-color-primary);
@@ -2417,6 +2423,11 @@
       grid-template-areas: 'tools preview';
     }
 
+    .workspace:has(#editing-dock[hidden]) {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'preview';
+    }
+
     .preview-wrap {
       grid-area: preview;
     }
@@ -2463,6 +2474,10 @@
       background: var(--pk-color-surface);
       border: var(--pk-border-hairline) solid var(--pk-color-border);
       border-radius: var(--pk-radius-xl);
+    }
+
+    .workspace-tools:has(> .dock[hidden]) {
+      display: contents;
     }
 
     .workspace-tools .dock {
@@ -2539,7 +2554,7 @@
       box-shadow: none;
     }
 
-    .workspace-tools .sheet {
+    .workspace-tools:has(> .dock:not([hidden])) .sheet {
       position: relative;
       inset: auto;
       inline-size: 100%;
@@ -2570,6 +2585,7 @@
     .lang-toggle,
     .sheet-open,
     .sheet-close,
+    .editing-toggle,
     .r-apply,
     .r-close,
     .r-ignore,

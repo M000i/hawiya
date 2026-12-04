@@ -43,6 +43,8 @@
   'welcome.note.browserExtension': 'A small popup over the page, and tools inside it.',
   'welcome.note.any': 'Show every example, and decide later.',
   'dock.label': 'Identity parts',
+  'dock.hide': 'Hide tools',
+  'dock.show': 'Show tools',
   'dock.identities': 'Identity',
   'dock.color': 'Color',
   'dock.font': 'Font',

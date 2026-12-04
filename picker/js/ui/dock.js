@@ -27,8 +27,16 @@
     return document.getElementById('panel-' + name);
   }
 
+  function setToolsVisible(visible) {
+    els.nav.hidden = !visible;
+    els.panels.hidden = !visible;
+    els.toolsToggle.setAttribute('aria-expanded', visible ? 'true' : 'false');
+    H.i18n.say(els.toolsToggle, visible ? 'dock.hide' : 'dock.show');
+  }
+
   function show(name, focus) {
     if (!panelOf(name)) return;
+    if (els.nav.hidden) setToolsVisible(true);
     var changed = open !== name;
     open = name;
     tabs.forEach(function (tab) {
@@ -41,7 +49,7 @@
       if (on && els.dock.scrollWidth > els.dock.clientWidth && tab.scrollIntoView)
         tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     });
-    if (changed && els.panels) els.panels.scrollTop = 0;
+    if (changed) els.panels.scrollTop = 0;
     document.dispatchEvent(new CustomEvent('hawiya:dock', { detail: { panel: name } }));
   }
 
@@ -102,7 +110,9 @@
 
   function init() {
     els.dock = document.getElementById('dock');
-    els.panels = document.querySelector('.workspace-tools .layout');
+    els.nav = document.getElementById('editing-dock');
+    els.panels = document.getElementById('editing-panels');
+    els.toolsToggle = document.getElementById('editing-toggle');
     els.name = document.getElementById('stage-name');
     els.glow = document.getElementById('stage-glow');
     els.wrap = document.getElementById('preview-wrap');
@@ -117,6 +127,9 @@
       });
     });
     els.dock.addEventListener('keydown', onKey);
+    els.toolsToggle.addEventListener('click', function () {
+      setToolsVisible(els.nav.hidden);
+    });
     els.sheetOpen.addEventListener('click', function () {
       setSheet(!sheetOpen());
     });

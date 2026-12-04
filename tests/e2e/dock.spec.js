@@ -173,3 +173,74 @@ test('a phone: the dock stays inside the screen and scrolls sideways to the open
     .evaluateAll((l) => l.map((t) => t.getBoundingClientRect()).filter((r) => r.height < 44 || r.width < 44).length);
   expect(small).toBe(0);
 });
+
+test('the desktop editing tools can be hidden and restored without losing the active scene or tab', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page);
+  const toggle = page.locator('#editing-toggle');
+  const dock = page.locator('#editing-dock');
+  const panels = page.locator('#editing-panels');
+  const stage = page.locator('#stage-window');
+  const example = page.locator('[data-preview-scene="blog"]');
+
+  await page.locator('#project-type').selectOption('website');
+  await example.click();
+  await tab(page, 'font').click();
+  const original = await stage.boundingBox();
+
+  await expect(toggle).toHaveAccessibleName(ar['dock.hide']);
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(toggle).toHaveAttribute('aria-controls', 'editing-dock editing-panels');
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAccessibleName(ar['dock.show']);
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(dock).toBeHidden();
+  await expect(panels).toBeHidden();
+  await expect(example).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('#preview [data-scene="blog"]')).toBeVisible();
+  await expect.poll(async () => (await stage.boundingBox()).width).toBeGreaterThan(original.width + 200);
+
+  await page.locator('#lang-toggle').click();
+  await expect(toggle).toHaveAccessibleName(en['dock.show']);
+  await expect(dock).toBeHidden();
+
+  await page.locator('#sheet-open').click();
+  await expect(page.locator('#sheet')).toBeVisible();
+  await expect(page.locator('#describe-text')).toBeVisible();
+  await expect(page.locator('#export-btn')).toBeVisible();
+  await expect(dock).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#sheet')).toBeHidden();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+  await toggle.press('Space');
+  await expect(toggle).toHaveAccessibleName(en['dock.hide']);
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(dock).toBeVisible();
+  await expect(panel(page, 'font')).toBeVisible();
+  await expect(tab(page, 'font')).toHaveAttribute('aria-selected', 'true');
+  await expect(example).toHaveAttribute('aria-checked', 'true');
+  await expect.poll(async () => (await stage.boundingBox()).width).toBeCloseTo(original.width, 0);
+});
+
+test('the editing toggle stays visible on a narrow phone when the dock is hidden', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await open(page);
+  const toggle = page.locator('#editing-toggle');
+
+  await expect(toggle).toBeInViewport();
+  await toggle.click();
+  await expect(toggle).toHaveAccessibleName(ar['dock.show']);
+  await expect(toggle).toBeInViewport();
+  await expect(page.locator('#editing-dock')).toBeHidden();
+  await expect(page.locator('#editing-panels')).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(panel(page, 'identities')).toBeVisible();
+  await expect(tab(page, 'identities')).toBeInViewport();
+});

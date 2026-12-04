@@ -400,6 +400,14 @@
             aria-pressed="false"
             data-i18n="preview.full"
           ></button
+          ><button
+            type="button"
+            class="editing-toggle"
+            id="editing-toggle"
+            aria-controls="editing-dock editing-panels"
+            aria-expanded="true"
+            data-i18n="dock.hide"
+          ></button
           ><span id="mobile-notice" data-i18n="notice.mobile" hidden></span
           ><span class="stage-hint" data-i18n="preview.tryHint"></span>
         </p>
@@ -407,7 +415,7 @@
       </section>
 
       <div class="workspace-tools">
-        <nav class="dock" data-i18n-attr="aria-label:dock.label">
+        <nav class="dock" id="editing-dock" data-i18n-attr="aria-label:dock.label">
           <div class="dock-tabs" id="dock" role="tablist" data-i18n-attr="aria-label:dock.label">
             <button
               type="button"
@@ -496,7 +504,7 @@
           </div>
         </nav>
 
-        <div class="layout">
+        <div class="layout" id="editing-panels">
           <p class="notice notice-warn" id="fonts-offline" role="status"></p>
           <p class="notice notice-warn" id="storage-warning" role="alert"></p>
           <p class="notice notice-warn" id="port-fallback" role="status"></p>
