@@ -250,6 +250,77 @@ for (const [width, height] of [
   });
 }
 
+// Add-ons batch 8, part B: the six browser extension examples follow the identity's extension look (ext-shell). Each
+// one, in each look (standard, compact, side panel, simple), fits a computer and a phone in both languages and both
+// modes, at first and with its popup open: nothing stands out sideways.
+const ON_EXT = ['extension', 'passwords', 'translate', 'blocker', 'tabs', 'pricewatch'];
+const EXT_SHELLS = [
+  ['extshell-standard', 'chromium'],
+  ['extshell-compact', 'chromium'],
+  ['extshell-sidepanel', 'chromium'],
+  ['extshell-simple', 'safari']
+];
+for (const [width, height] of [
+  [1280, 900],
+  [375, 800]
+]) {
+  test(`at ${width} wide the browser extension examples fit in every extension look, in both languages and modes`, async ({
+    page
+  }) => {
+    test.setTimeout(240000);
+    await page.setViewportSize({ width, height });
+    const errors = watchErrors(page);
+    await page.goto(PAGE);
+    for (const [shell, look] of EXT_SHELLS) {
+      const ok = await page.evaluate(async (t) => {
+        await window.Hawiya.library.load('ext-shell');
+        return window.Hawiya.state.change((c) => (c.selections['ext-shell'] = { template: t }), ['ext-shell']);
+      }, shell);
+      expect(ok).toBe(true);
+      for (const scene of ON_EXT) {
+        for (const lang of ['ar', 'en']) {
+          for (const mode of ['light', 'dark']) {
+            await show(page, scene, lang, mode);
+            await page.evaluate((s) => window.Hawiya.preview.reset(s), scene);
+            const drawn = await page.evaluate(() => {
+              const b = document.getElementById('preview').shadowRoot.querySelector('.xt-browser');
+              return b ? b.getAttribute('data-xt-look') : null;
+            });
+            expect([scene, shell, drawn]).toEqual([scene, shell, look]);
+            const s = await state(page);
+            expect([scene, shell, lang, mode, s.pageOverflow]).toEqual([scene, shell, lang, mode, 0]);
+            expect([scene, shell, lang, mode, s.outside <= 0]).toEqual([scene, shell, lang, mode, true]);
+            // Its popup open (the price tracker starts before its install: no key yet).
+            const key = page.locator('#preview [data-k="xt-action"]');
+            if (await key.count()) {
+              await key.click();
+              await expect(page.locator('#preview .xt-popup')).toHaveCount(1);
+              const o = await state(page);
+              expect([scene, shell, lang, mode, 'popup', o.pageOverflow]).toEqual([
+                scene,
+                shell,
+                lang,
+                mode,
+                'popup',
+                0
+              ]);
+              expect([scene, shell, lang, mode, 'popup', o.outside <= 0]).toEqual([
+                scene,
+                shell,
+                lang,
+                mode,
+                'popup',
+                true
+              ]);
+            }
+          }
+        }
+      }
+    }
+    expect(errors).toEqual([]);
+  });
+}
+
 test('the examples in a device, and only they, carry the "approximate" label in the tool language', async ({
   page
 }) => {
