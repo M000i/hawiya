@@ -8,6 +8,9 @@
 // (a tab of its own) holds the week in bars, the filter lists and their update, the allowed sites (checked, removed
 // with undo), the rules as text (checked), backup (export asks first, import checks the file, reset can be undone).
 // The browser's tabs, address field, back, forward, reload and menus work; both languages; every state fits a phone.
+// It is written with the extension kit (ctx.ext, picker/scenes/ext-kit.js): the key, the popup, the extensions menu, the
+// right-click menu, the side panel, the card in the page, the goodbye and welcome pages follow the identity's extension
+// look (ext-shell) and pages (ext-pages); the default ones keep today's look.
 'use strict';
 const { test, expect } = require('./stage-test.js');
 const path = require('path');
@@ -52,7 +55,7 @@ async function open(page, width = 1440, height = 900, full = true, pop = true) {
   await page.locator('[data-preview-scene="blocker"]').click();
   await page.locator('[data-preview-lang="ar"]').click();
   if (full) await page.locator('#stage-full').click();
-  if (pop) await page.locator('#preview [data-k="bk-key"]').click();
+  if (pop) await page.locator('#preview [data-k="xt-action"]').click();
 }
 const k = (page, key) => page.locator(`#preview [data-k="${key}"]`);
 const scene = (page, css) => page.locator(`#preview .scene ${css}`);
@@ -70,7 +73,7 @@ const fmt = (page, n) =>
     const loc = wrap.getAttribute('lang') === 'ar' ? 'ar-u-nu-' + id.extensions.numerals : 'en-u-nu-latn';
     return new Intl.NumberFormat(loc).format(x);
   }, n);
-const badge = (page) => scene(page, '.bk-key .bk-badge');
+const badge = (page) => scene(page, '[data-k="xt-action"] .xt-badge');
 // What covers the page now (a cover that was just blocked stays a moment as an invisible fading copy).
 const COVERS = '.bk-veil:not([data-out]), .bk-wall:not([data-out]), .bk-sticky:not([data-out])';
 const fits = (page) =>
@@ -95,8 +98,28 @@ const fits = (page) =>
       who
     };
   });
+// A template of a setting element not in the starter data, with its parts' adjustments.
+async function choose(page, element, template, overrides) {
+  const ok = await page.evaluate(
+    async ([e, t, o]) => {
+      await window.Hawiya.library.load(e);
+      return window.Hawiya.state.change(
+        (c) => (c.selections[e] = o ? { template: t, overrides: o } : { template: t }),
+        [e]
+      );
+    },
+    [element, template, overrides || null]
+  );
+  expect(ok).toBe(true);
+}
+const fill = (s, v) => String(s).replace(/\{([a-z]+)\}/g, (all, key) => (key in v ? v[key] : ''));
+// Closes the popup (a sheet in it first).
+async function closePopup(page) {
+  for (let i = 0; i < 3 && (await scene(page, '.bk-pop').count()); i++) await page.keyboard.press('Escape');
+  await expect(scene(page, '.bk-pop')).toHaveCount(0);
+}
 async function popup(page) {
-  if (!(await scene(page, '.bk-pop').count())) await k(page, 'bk-key').click();
+  if (!(await scene(page, '.bk-pop').count())) await k(page, 'xt-action').click();
   await expect(scene(page, '.bk-pop')).toBeVisible();
 }
 
@@ -106,7 +129,7 @@ test('the first state: nothing covers the page; the ads folded away, the shield 
   const errors = watchErrors(page);
   // The start state's contract (the scene's header comment).
   const s = blocker.start();
-  expect([s.active, s.tabs.length, s.popup, s.picking, s.pauseUntil, s.allowed.length]).toEqual([
+  expect([s.active, s.tabs.length, !!s.xtPop, s.picking, s.pauseUntil, s.allowed.length]).toEqual([
     1,
     3,
     false,
@@ -132,17 +155,17 @@ test('the first state: nothing covers the page; the ads folded away, the shield 
   await expect(scene(page, COVERS)).toHaveCount(0);
   // Nothing covers the page: no popup yet; the key asks for a look (the kit's rings, none without motion).
   await expect(scene(page, '.dv-popup')).toHaveCount(0);
-  await expect(k(page, 'bk-key')).toHaveAttribute('aria-expanded', 'false');
-  await expect(k(page, 'bk-key')).toHaveAttribute('data-hint', 'true');
-  expect(await k(page, 'bk-key').evaluate((n) => getComputedStyle(n, '::after').animationName)).toBe('none');
+  await expect(k(page, 'xt-action')).toHaveAttribute('aria-expanded', 'false');
+  await expect(k(page, 'xt-action')).toHaveAttribute('data-hint', 'true');
+  expect(await k(page, 'xt-action').evaluate((n) => getComputedStyle(n, '::after').animationName)).toBe('none');
   // The trace of a blocked ad says so on hover.
   await scene(page, '.bk-slot--top').hover();
   await expect(scene(page, '.bk-slot--top .bk-trace > span')).toHaveCSS('opacity', '1');
   await expect(scene(page, '.bk-slot--top .bk-trace')).toContainText(AR.ads.trace);
   // One click opens the popup: this site, the big key, the counters, the trackers by company; the ring is gone.
-  await k(page, 'bk-key').click();
-  await expect(k(page, 'bk-key')).toHaveAttribute('aria-expanded', 'true');
-  await expect(k(page, 'bk-key')).not.toHaveAttribute('data-hint', 'true');
+  await k(page, 'xt-action').click();
+  await expect(k(page, 'xt-action')).toHaveAttribute('aria-expanded', 'true');
+  await expect(k(page, 'xt-action')).not.toHaveAttribute('data-hint', 'true');
   expect(await focused(page)).toBe('pow');
   await expect(scene(page, '.bk-pop')).toBeVisible();
   await expect(scene(page, '.bk-host bdi')).toHaveText('madar-news.example');
@@ -157,13 +180,13 @@ test('the first state: nothing covers the page; the ads folded away, the shield 
   // A click on the page closes the popup, the ring does not come back; the key opens it again, Esc closes it.
   await scene(page, '.bk-n-title').click();
   await expect(scene(page, '.bk-pop')).toHaveCount(0);
-  await expect(k(page, 'bk-key')).toHaveAttribute('aria-expanded', 'false');
-  await expect(k(page, 'bk-key')).not.toHaveAttribute('data-hint', 'true');
-  await k(page, 'bk-key').click();
+  await expect(k(page, 'xt-action')).toHaveAttribute('aria-expanded', 'false');
+  await expect(k(page, 'xt-action')).not.toHaveAttribute('data-hint', 'true');
+  await k(page, 'xt-action').click();
   expect(await focused(page)).toBe('pow');
   await page.keyboard.press('Escape');
   await expect(scene(page, '.bk-pop')).toHaveCount(0);
-  expect(await focused(page)).toBe('bk-key');
+  expect(await focused(page)).toBe('xt-action');
   expect(errors).toEqual([]);
 });
 
@@ -177,7 +200,7 @@ test('turning the site off shows the ads, the pop-up and the cookie wall and zer
   await expect(scene(page, '.bk-state')).toHaveText(AR.pop.off);
   await expect(badge(page)).toHaveText(await fmt(page, 0));
   await expect(badge(page)).toHaveAttribute('data-zero', 'true');
-  await expect(k(page, 'bk-key')).toHaveAttribute('data-on', 'false');
+  await expect(k(page, 'xt-action')).toHaveAttribute('data-on', 'false');
   await expect(scene(page, '.bk-count strong')).toHaveText([
     await fmt(page, 0),
     await fmt(page, 0),
@@ -261,7 +284,7 @@ test('hide an element: picking mode with an outline, Esc cancels, a click hides 
   await page.keyboard.press('Escape');
   await expect(scene(page, '.bk-pickbar')).toHaveCount(0);
   await expect(scene(page, '.bk-view')).toHaveAttribute('data-picking', 'false');
-  expect(await focused(page)).toBe('bk-key');
+  expect(await focused(page)).toBe('xt-action');
   // Picking again: the element under the pointer is outlined; a click hides it.
   await popup(page);
   await k(page, 'act-pick').click();
@@ -533,11 +556,11 @@ test('tabs switch with their own counts; a new tab, the address field, back and 
   await expect(menuItem(page, AR.sites.recipes[1])).toHaveAttribute('aria-checked', 'false');
   await menuItem(page, AR.sites.recipes[1]).click();
   await expect(badge(page)).toHaveText(await fmt(page, 16));
-  // The extensions menu.
+  // The extensions menu (the kit's): its Options open the dashboard's lists.
   await k(page, 'dv-puzzle').click();
-  await expect(scene(page, '.bk-extmenu')).toContainText(AR.ext.title);
+  await expect(scene(page, '.xt-extmenu')).toContainText(AR.name);
   await expect(k(page, 'dv-puzzle')).toHaveAttribute('aria-expanded', 'true');
-  await k(page, 'ext-options').click();
+  await k(page, 'xt-em-options').click();
   await expect(k(page, 'sec-lists')).toHaveAttribute('aria-current', 'page');
   expect(errors).toEqual([]);
 });
@@ -604,7 +627,7 @@ test('on a phone (375) every opened state fits, in both languages', async ({ pag
     await look('shop');
     await k(page, 'dv-puzzle').click();
     await look('extensions');
-    await k(page, 'ext-manage').click();
+    await k(page, 'xt-em-options').click();
     for (const s of ['overview', 'lists', 'allowed', 'rules', 'backup', 'about']) {
       await k(page, 'sec-' + s).click();
       await look('dashboard ' + s);
@@ -621,6 +644,289 @@ test('on a phone (375) every opened state fits, in both languages', async ({ pag
     await look('new tab');
     await popup(page);
     await look('new tab popup');
+    const bad = seen.filter(([, m]) => m.outside > 0 || m.sideways > 1);
+    expect([lang, bad]).toEqual([lang, []]);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('the default look is the kit’s: the key and its badge, a popup of one view with no close key, the kit’s extensions menu; the right-click menu hides what is under it', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page, 1440, 900, true, false);
+  await expect(k(page, 'xt-action')).toHaveAttribute(
+    'aria-label',
+    fill(AR.keyLabel, { e: AR.name, n: await fmt(page, 23) })
+  );
+  await expect(badge(page)).toHaveAttribute('data-color', 'primary');
+  await k(page, 'xt-action').click();
+  await expect(scene(page, '.xt-popup.bk-pop')).toHaveAttribute('data-size', 'standard');
+  await expect(scene(page, '.bk-pop .xt-ptabs')).toHaveCount(0);
+  await expect(k(page, 'xt-pop-x')).toHaveCount(0);
+  await expect(k(page, 'xt-pop-settings')).toHaveCount(0);
+  await expect(scene(page, '.bk-pop .bk-pop-foot')).toContainText('v3.2.0');
+  await closePopup(page);
+  // The right-click menu on the page: the browser's items, then the extension's one (single): hide the newsletter box.
+  await scene(page, '[data-pick="newsletter"]').click({ button: 'right' });
+  const item = scene(page, '.xt-menu [data-ext="true"]');
+  await expect(item).toHaveText(fill(AR.pick.hide, { e: AR.pick.names.newsletter }));
+  await expect(scene(page, '.xt-menu .xt-mitem').first()).toHaveText(AR.items.back);
+  await item.click();
+  await expect(scene(page, '[data-pick="newsletter"]')).toHaveCount(0);
+  await expect(scene(page, '.bk-toast')).toContainText(AR.toasts.hidden);
+  // Elsewhere on the page, from the keyboard (Shift+F10): the item starts picking.
+  await k(page, 'scroll').focus();
+  await page.keyboard.press('Shift+F10');
+  await expect(scene(page, '.xt-menu [data-ext="true"]')).toHaveText(AR.ext.menuPick);
+  await scene(page, '.xt-menu [data-ext="true"]').click();
+  await expect(scene(page, '.bk-view')).toHaveAttribute('data-picking', 'true');
+  await page.keyboard.press('Escape');
+  // Unpinned from the extensions menu the key leaves the toolbar; pinned again it comes back with its count.
+  await k(page, 'dv-puzzle').click();
+  await k(page, 'xt-em-pin').click();
+  await expect(k(page, 'xt-action')).toHaveCount(0);
+  await k(page, 'xt-em-pin').click();
+  await expect(badge(page)).toHaveText(await fmt(page, 23));
+  expect(errors).toEqual([]);
+});
+
+test('the compact look (English): a small popup with its views behind keys in its head, a dot on the key, the traces always said', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page, 1440, 900, true, false);
+  await page.locator('[data-preview-lang="en"]').click();
+  await choose(page, 'ext-shell', 'extshell-compact');
+  await expect(badge(page)).toHaveAttribute('data-dot', 'true');
+  await expect(badge(page)).toHaveText('');
+  await expect(scene(page, '[data-k="xt-action"] .xt-tile')).toHaveAttribute('data-icon', 'glyph-on-color');
+  // inline: the trace says what was blocked without a hover.
+  await expect(scene(page, '.bk-slot--top .bk-trace > span')).toHaveCSS('opacity', '1');
+  await k(page, 'xt-action').click();
+  await expect(scene(page, '.bk-pop')).toHaveAttribute('data-size', 'compact');
+  await expect(scene(page, '.bk-pop .bk-pop-foot')).toHaveCount(0);
+  await expect(k(page, 'pow')).toBeVisible();
+  await expect(k(page, 'q-cookies')).toHaveCount(0);
+  await k(page, 'xt-view-quick').click();
+  await expect(scene(page, '.bk-pop-head')).toContainText(EN.ext.views[1]);
+  await k(page, 'q-cookies').click();
+  await expect(scene(page, '.bk-wall')).toBeVisible();
+  await k(page, 'q-cookies').click();
+  await k(page, 'xt-pop-back').click();
+  await expect(k(page, 'pow')).toBeVisible();
+  await k(page, 'xt-view-tools').click();
+  await k(page, 'act-report').click();
+  await expect(scene(page, '.bk-sheet')).toContainText(EN.report.title);
+  expect(await focused(page)).toBe('rep-back');
+  await page.keyboard.press('Escape');
+  await expect(scene(page, '.bk-sheet')).toHaveCount(0);
+  expect(await focused(page)).toBe('act-report');
+  await page.keyboard.press('Escape');
+  await expect(scene(page, '.bk-pop')).toHaveCount(0);
+  expect(await focused(page)).toBe('xt-action');
+  // Help → Report: the popup opens on its tools with the sheet.
+  await k(page, `dv-menu-6`).click();
+  await menuItem(page, EN.items.report).click();
+  await expect(scene(page, '.bk-sheet')).toBeVisible();
+  await expect(scene(page, '.bk-pop-head')).toContainText(EN.ext.views[2]);
+  expect(errors).toEqual([]);
+});
+
+test('the side panel look: a wide popup listing its views, the settings in the browser’s side panel, a card in the page', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page, 1440, 900, true, false);
+  await choose(page, 'ext-shell', 'extshell-sidepanel');
+  await expect(badge(page)).toHaveAttribute('data-color', 'neutral');
+  // card: the kit's card at the window's corner instead of the traces.
+  await expect(scene(page, '.xt-card')).toContainText(fill(AR.ext.card, { n: await fmt(page, 23) }));
+  await expect(scene(page, '.bk-trace').first()).toBeHidden();
+  await k(page, 'xt-action').click();
+  await expect(scene(page, '.bk-pop')).toHaveAttribute('data-size', 'wide');
+  await expect(k(page, 'xt-view-site')).toContainText(AR.ext.views[0]);
+  await k(page, 'xt-view-site').click();
+  await expect(k(page, 'pow')).toBeVisible();
+  // The settings key opens the side panel: the filter lists act live, an allowed site goes with undo.
+  await k(page, 'xt-pop-settings').click();
+  await expect(scene(page, '.xt-side')).toBeVisible();
+  await expect(scene(page, '.bk-pop')).toHaveCount(0);
+  await k(page, 'sd-list-trackers').click();
+  await expect(k(page, 'sd-list-trackers')).toHaveAttribute('aria-checked', 'false');
+  await expect(badge(page)).toHaveText(await fmt(page, 6));
+  await k(page, 'sd-list-trackers').click();
+  await expect(badge(page)).toHaveText(await fmt(page, 23));
+  await k(page, 'sd-rm-najm-bank.example').click();
+  await expect(k(page, 'sd-rm-najm-bank.example')).toHaveCount(0);
+  await k(page, 'toast-undo').click();
+  await expect(k(page, 'sd-rm-najm-bank.example')).toHaveCount(1);
+  await k(page, 'sd-dash').click();
+  await expect(k(page, 'sec-overview')).toHaveAttribute('aria-current', 'page');
+  await k(page, 'xt-side-x').click();
+  await expect(scene(page, '.xt-side')).toHaveCount(0);
+  // The extensions menu opens the side panel (no options page on this look).
+  await k(page, 'dv-tab-1').click();
+  await k(page, 'dv-puzzle').click();
+  await expect(k(page, 'xt-em-options')).toHaveCount(0);
+  await k(page, 'xt-em-side').click();
+  await expect(scene(page, '.xt-side')).toBeVisible();
+  await k(page, 'xt-side-x').click();
+  // The card's keys: pick an element; turn the site off (the card goes with the blocking).
+  await k(page, 'xt-in-pick').click();
+  await expect(scene(page, '.bk-view')).toHaveAttribute('data-picking', 'true');
+  await expect(scene(page, '.xt-card')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await k(page, 'xt-in-off').click();
+  await expect(badge(page)).toHaveText(await fmt(page, 0));
+  await expect(scene(page, '.xt-card')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('the simple look with the light pages (English): Safari-like, a letter, no badge, nothing in the page; removed, gone with no goodbye page', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page, 1440, 900, true, false);
+  await page.locator('[data-preview-lang="en"]').click();
+  await choose(page, 'ext-shell', 'extshell-simple');
+  await choose(page, 'ext-pages', 'extpages-light');
+  await expect(scene(page, '.dv-browser')).toHaveAttribute('data-xt-look', 'safari');
+  await expect(scene(page, '[data-k="xt-action"] .xt-letter')).toHaveText(EN.name.charAt(0));
+  await expect(badge(page)).toHaveCount(0);
+  await expect(k(page, 'xt-action')).toHaveAttribute('aria-label', fill(EN.keyLabel, { e: EN.name, n: '23' }));
+  await expect(scene(page, '.bk-trace').first()).toBeHidden();
+  await k(page, `dv-menu-${VIEW}`).click();
+  await expect(menuItem(page, EN.items.trace)).toBeDisabled();
+  await page.keyboard.press('Escape');
+  // The right-click menu: the extension's first item only (single).
+  await scene(page, '[data-pick="trending"]').click({ button: 'right' });
+  await expect(scene(page, '.xt-menu [data-ext="true"]')).toHaveCount(1);
+  await expect(scene(page, '.xt-sub')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  // Remove: asked first; no goodbye page; the ads, the pop-up and the cookie wall are back.
+  await k(page, 'dv-puzzle').click();
+  await k(page, 'xt-em-remove').click();
+  await k(page, 'xt-ask-yes').click();
+  await expect(scene(page, '.dv-tab')).toHaveCount(3);
+  await expect(k(page, 'xt-action')).toHaveCount(0);
+  await expect(scene(page, '.bk-toast')).toContainText(EN.toasts.gone);
+  await expect(scene(page, '.bk-slot[data-blocked="false"]')).toHaveCount(5);
+  await expect(scene(page, '.bk-veil')).toBeVisible();
+  await k(page, 'dv-puzzle').click();
+  await expect(k(page, 'xt-em-open')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('the full pages: a submenu on right-click, remove with a survey, install again with the permissions explained, then the welcome steps', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page, 1440, 900, true, false);
+  await choose(page, 'ext-pages', 'extpages-full');
+  await scene(page, '.bk-n-title').click({ button: 'right' });
+  await k(page, 'xt-ctx-ext').click();
+  await expect(scene(page, '.xt-sub .xt-mitem')).toHaveText([AR.ext.menuPick, AR.ext.menuOff, AR.ext.menuReport]);
+  await k(page, 'xt-sub-1').click();
+  await expect(badge(page)).toHaveText(await fmt(page, 0));
+  await expect(scene(page, '.bk-toast')).toContainText('madar-news.example');
+  // siteToggle both: the popup's big key is there, as today.
+  await k(page, 'xt-action').click();
+  await expect(k(page, 'pow')).toHaveAttribute('aria-pressed', 'false');
+  await k(page, 'pow').click();
+  await page.keyboard.press('Escape');
+  // Remove: the goodbye page with its survey; the ads are back.
+  await k(page, 'dv-puzzle').click();
+  await k(page, 'xt-em-remove').click();
+  await k(page, 'xt-ask-yes').click();
+  await expect(k(page, 'dv-url')).toHaveValue('hajib.example/goodbye');
+  await expect(scene(page, '.xt-bye')).toContainText(AR.ext.bye[0]);
+  await expect(k(page, 'xt-action')).toHaveCount(0);
+  await k(page, 'dv-tab-1').click();
+  await expect(scene(page, '.bk-slot[data-blocked="false"]')).toHaveCount(5);
+  // Install again: why each permission first, then the browser's dialog, then the welcome page (not pinned yet).
+  await k(page, 'dv-tab-4').click();
+  await k(page, 'xt-bye-again').click();
+  await expect(scene(page, '.xt-explain')).toContainText(AR.ext.perms[0][1]);
+  await k(page, 'xt-explain-go').click();
+  await k(page, 'xt-inst-add').click();
+  await expect(k(page, 'dv-url')).toHaveValue('extension://hajib/welcome');
+  await expect(k(page, 'xt-action')).toHaveCount(0);
+  await k(page, 'xt-step-pin').click();
+  await expect(k(page, 'xt-action')).toBeVisible();
+  await k(page, 'xt-step-try').click();
+  await expect(scene(page, '.bk-n-title')).toBeVisible();
+  await expect(badge(page)).toHaveText(await fmt(page, 23));
+  expect(errors).toEqual([]);
+});
+
+test('the site switch in the options (an adjustment of the pages): the popup sends to the allowed sites', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page, 1440, 900, true, false);
+  await choose(page, 'ext-pages', 'extpages-medium', { 'site-toggle': 'options' });
+  await k(page, 'xt-action').click();
+  await expect(k(page, 'pow')).toHaveCount(0);
+  await expect(scene(page, '.bk-here')).toContainText(AR.ext.siteNote);
+  await k(page, 'site-opts').click();
+  await expect(k(page, 'sec-allowed')).toHaveAttribute('aria-current', 'page');
+  expect(await focused(page)).toBe('allow-in');
+  expect(errors).toEqual([]);
+});
+
+test('on a phone (375) the other looks and pages fit too, in both languages', async ({ page }) => {
+  test.setTimeout(180000);
+  const errors = watchErrors(page);
+  await open(page, 375, 800, true, false);
+  for (const lang of ['ar', 'en']) {
+    await page.locator(`[data-preview-lang="${lang}"]`).click();
+    const seen = [];
+    const look = async (what) => seen.push([what, await fits(page)]);
+    for (const [shell, pages] of [
+      ['extshell-compact', 'extpages-full'],
+      ['extshell-sidepanel', 'extpages-full'],
+      ['extshell-simple', 'extpages-light']
+    ]) {
+      await choose(page, 'ext-shell', shell);
+      await choose(page, 'ext-pages', pages);
+      await page.evaluate(() => window.Hawiya.preview.reset('blocker'));
+      await look(shell + ' start');
+      await k(page, 'xt-action').click();
+      await look(shell + ' popup');
+      if (await k(page, 'xt-view-tools').count()) {
+        await k(page, 'xt-view-tools').click();
+        await k(page, 'act-report').click();
+        await look(shell + ' report');
+      }
+      await closePopup(page);
+      await scene(page, '.bk-n-title').click({ button: 'right' });
+      if (await k(page, 'xt-ctx-ext').count()) await k(page, 'xt-ctx-ext').click();
+      await look(shell + ' right-click');
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('Escape');
+      if (shell === 'extshell-sidepanel') {
+        await look(shell + ' card');
+        await k(page, 'dv-puzzle').click();
+        await k(page, 'xt-em-side').click();
+        await look(shell + ' side panel');
+        await k(page, 'xt-side-x').click();
+      }
+      await k(page, 'dv-puzzle').click();
+      await look(shell + ' extensions');
+      await k(page, 'xt-em-remove').click();
+      await look(shell + ' remove?');
+      await k(page, 'xt-ask-yes').click();
+      await look(shell + ' removed');
+      if (pages === 'extpages-full') {
+        await k(page, 'xt-bye-again').click();
+        await look(shell + ' why');
+        await k(page, 'xt-explain-go').click();
+        await look(shell + ' install');
+        await k(page, 'xt-inst-add').click();
+        await look(shell + ' welcome');
+      }
+    }
     const bad = seen.filter(([, m]) => m.outside > 0 || m.sideways > 1);
     expect([lang, bad]).toEqual([lang, []]);
   }
