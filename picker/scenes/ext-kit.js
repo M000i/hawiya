@@ -16,11 +16,15 @@
  *   ext.use(o)          the extension, once per drawing, before the rest: { name, icon (a meaning of the identity's
  *                       icons), letter, version, installed (default true), badge (a number), badgeLabel (what the
  *                       number means, for assistive technology), news: { version, notes: [text] }, onOptions (open
- *                       the options page), onRemove (after «Remove» is confirmed) }.
+ *                       the options page), onRemove (after «Remove» is confirmed), own ({ part: value }: the example's
+ *                       own look for a part of ext-shell or ext-pages wherever the identity leaves that part at the
+ *                       kit's default, so an example made before the kit keeps its look under the default presets:
+ *                       e.g. { badgeColor: 'danger' }) }.
  *   ext.browser(o)      ctx.browser's options (tabs, url, onGo, page, overlay, k …) and: popup (a function → the node
  *                       of ext.popup, drawn while the popup is open), side (a function → the side panel's content),
  *                       omnibox ({ keyword, suggest(query) → [{ label, detail, run }] }), install ({ perms, onAdd }:
- *                       drawn after ext.askInstall()), onType(text) (the address field typed in). The extension's key
+ *                       drawn after ext.askInstall()), onType(text) (the address field typed in), action (the options of
+ *                       ext.action for the toolbar key). The extension's key
  *                       (ext.action) is in the toolbar while it is pinned; the extensions menu (the puzzle key) opens
  *                       it, pins it and has Options and Remove (asked first). On «safari» the toolbar is one compact
  *                       row (the window keys, the address field with the extensions beside it) over the tabs. A click
@@ -28,8 +32,11 @@
  *   ext.frame(o)        the computer around it: ctx.mac({ app, menus, window, dock }) with a browser's dock.
  *   ext.action(o)       the toolbar key: the icon as the shell says, its badge (count: at most 4 characters, 999+;
  *                       dot; none) in badgeColor, a dot for news (whatsNew badge-dot), soft rings until first opened.
+ *                       o: { label (the key's name, instead of the name and the badge's meaning), title, extra (nodes
+ *                       added to the key: a lock mark), quiet (no rings) }.
  *   ext.popup(views, o) views: [{ id, label, icon, body: function → node }]; o: { foot (a node), host (the page's
- *                       site, for the site switch), settings (false: no settings key) }. Sized by popup; the views
+ *                       site, for the site switch), settings (false: no settings key), after (nodes after the view: a
+ *                       toast of the popup's own) }. Sized by popup; the views
  *                       reached by layout: tabs (a row of tabs), single (the first view, the others from keys in its
  *                       head, with a back key), list (a list of the views, each opening with a back key). The
  *                       focus goes in when it opens; Esc closes it.
@@ -46,7 +53,8 @@
  *   ext.contextMenu(node, o)   a right click (or Shift+F10, or the menu key) on node opens the browser's menu there:
  *                       o: { k, label, browser: [{ label, run, disabled } | '-'] (the browser's own items),
  *                       items: [{ id, label, run }] (the extension's: single → its first item; submenu → its name
- *                       with all of them) }. The arrows choose (and open the submenu), Esc closes.
+ *                       with all of them), after: [items] (the browser's own items after the extension's) }. The arrows
+ *                       choose (and open the submenu), Esc closes.
  *   ext.askInstall()    the install: the permissions explained first (explain), then the browser's dialog.
  *   ext.installDialog(perms, o), ext.permissionExplain(perms, o)   the two as nodes: perms [{ id, label, why }];
  *                       o: { onAdd, onCancel } / { onGo, onCancel }. permissionExplain is null on dialog-only.
@@ -311,6 +319,11 @@
       });
       if (!app.letter) app.letter = String(app.name || ' ').charAt(0);
       if (app.installed == null) app.installed = true;
+      // The example's own look where the identity keeps the kit's default.
+      Object.keys(o.own || {}).forEach(function (k) {
+        if (Object.prototype.hasOwnProperty.call(DEFAULT_SHELL, k) && P[k] === DEFAULT_SHELL[k]) P[k] = o.own[k];
+        if (Object.prototype.hasOwnProperty.call(DEFAULT_PAGES, k) && G[k] === DEFAULT_PAGES[k]) G[k] = o.own[k];
+      });
       return ext;
     };
 
@@ -412,11 +425,16 @@
       var comma = ctx.lang === 'en' ? ', ' : '، ';
       if (n > 0 && P.badge !== 'none' && app.badgeLabel) label += comma + app.badgeLabel;
       if (S.xtNews && G.whatsNew === 'badge-dot') label += comma + say(T.news);
+      if (o.label) label = o.label;
       b.setAttribute('aria-label', label);
+      if (o.title) b.setAttribute('title', o.title);
       b.setAttribute('aria-haspopup', 'dialog');
       b.setAttribute('aria-expanded', String(!!S.xtPop));
       if (!S.xtOpened && !o.quiet) b.setAttribute('data-hint', 'true');
       b.appendChild(tile());
+      [].concat(o.extra || []).forEach(function (x) {
+        if (x) b.appendChild(x);
+      });
       if (n > 0 && P.badge !== 'none') {
         var badge = el('span', 'xt-badge', P.badge === 'count' ? badgeText(n) : '');
         badge.setAttribute('data-color', P.badgeColor);
@@ -575,6 +593,9 @@
         panel.appendChild(rows);
       }
       pop.appendChild(panel);
+      [].concat(o.after || []).forEach(function (x) {
+        if (x) pop.appendChild(x);
+      });
       if (o.foot && P.popup !== 'compact') {
         var foot = el('div', 'xt-pop-foot');
         foot.appendChild(o.foot);
@@ -1405,6 +1426,12 @@
           menu.appendChild(holder);
         }
       }
+      if (list(o.after).length) {
+        menu.appendChild(el('hr'));
+        list(o.after).forEach(function (it) {
+          item(it, menu);
+        });
+      }
       menu.addEventListener('keydown', function (e) {
         var inSub = !!(e.target.closest && e.target.closest('.xt-sub'));
         var scope = inSub ? e.target.closest('.xt-sub') : menu;
@@ -1549,7 +1576,7 @@
         opts[k] = o[k];
       });
       var tools = list(o.tools).slice();
-      if (app.installed && ext.isPinned()) tools.unshift(ext.action());
+      if (app.installed && ext.isPinned()) tools.unshift(ext.action(o.action));
       opts.tools = tools;
       opts.onExtensions = function () {
         ctx.set({ xtMenu: !S.xtMenu, xtPop: false, xtCtx: null, xtFocus: S.xtMenu ? 'dv-puzzle' : null });
