@@ -23,6 +23,7 @@
     "desktop-app"
   ],
   "layout": true,
+  "isNew": true,
   "templates": {
     "colors": "palette-tailwind-sky-red",
     "modes": "modes-light-only",

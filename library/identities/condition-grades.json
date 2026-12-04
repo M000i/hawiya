@@ -23,6 +23,7 @@
     "browser-extension"
   ],
   "layout": true,
+  "isNew": true,
   "templates": {
     "colors": "palette-radix-lime-bronze",
     "modes": "modes-light-only",

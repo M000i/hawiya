@@ -88,6 +88,54 @@ test('the first thing shown is the ready identity cards, each with its Arabic an
   }
 });
 
+test('the catalog filter shows exactly the 40 new identities and still lets them be applied', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto(PAGE);
+
+  const filter = page.locator('#identity-filter');
+  const all = filter.locator('[data-identity-filter="all"]');
+  const recent = filter.locator('[data-identity-filter="new"]');
+  const catalog = page.locator('#identity-list');
+  const cards = catalog.locator('[data-identity]');
+  const newIds = (await library(page))
+    .filter((entry) => entry.isNew === true)
+    .map((entry) => entry.id)
+    .sort();
+  const displayedIds = () => cards.evaluateAll((items) => items.map((item) => item.dataset.identity).sort());
+  const appliedName = () => page.evaluate(() => window.Hawiya.state.identity().name);
+
+  expect(newIds).toHaveLength(40);
+  await expect(cards).toHaveCount(85);
+  await expect(all).toContainText('كل الهويات');
+  await expect(recent).toContainText('الهويات الجديدة');
+  await expect(all).toHaveAttribute('aria-checked', 'true');
+  const originalName = await appliedName();
+
+  await all.press('End');
+  await expect(recent).toBeFocused();
+  await expect(recent).toHaveAttribute('aria-checked', 'true');
+  await expect(cards).toHaveCount(40);
+  expect(await displayedIds()).toEqual(newIds);
+  expect(await appliedName()).toBe(originalName);
+
+  await page.locator('#lang-toggle').click();
+  await expect(all).toContainText('All identities');
+  await expect(recent).toContainText('New identities');
+  await expect(recent).toHaveAttribute('aria-checked', 'true');
+  await expect(cards).toHaveCount(40);
+  expect(await displayedIds()).toEqual(newIds);
+
+  const station = catalog.locator('[data-identity="station-route"]');
+  await station.click();
+  await expect(station).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('#preview [data-layout="station-route"]')).toBeVisible();
+
+  await all.click();
+  await expect(all).toHaveAttribute('aria-checked', 'true');
+  await expect(cards).toHaveCount(85);
+  await expect(station).toHaveAttribute('aria-checked', 'true');
+});
+
 test('one click fills all elements with a complete, valid identity and the preview follows', async ({ page }) => {
   test.setTimeout(90000);
   const errors = watchErrors(page);

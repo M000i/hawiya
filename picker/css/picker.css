@@ -352,6 +352,23 @@
     clear: both;
   }
 
+  .identity-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--pk-space-1) var(--pk-space-2);
+    margin-block-end: var(--pk-space-0-5);
+  }
+
+  .identity-heading h2 {
+    margin: 0;
+  }
+
+  .seg.identity-filter button {
+    padding-inline: var(--pk-space-2);
+  }
+
   /* Ready identity cards (task 2.8). */
   .identity-list {
     display: grid;
@@ -456,7 +473,7 @@
   }
 
   .identity-lead {
-    margin: 0 0 var(--pk-space-3);
+    margin: 0 0 var(--pk-space-2);
   }
 
   .swatches {
@@ -2216,6 +2233,10 @@
     border-radius: var(--pk-radius-2xl);
     box-shadow: var(--pk-shadow-tray);
     animation: pk-rise var(--pk-duration-enter) var(--pk-ease-out);
+  }
+
+  .tray-panel[data-panel='identities'] {
+    padding-block-start: var(--pk-space-2);
   }
 
   .tray-panel .group,

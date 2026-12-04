@@ -36,6 +36,7 @@
       "web-app"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-tweakcn-pastel-dreams",
       "modes": "modes-system",
@@ -276,6 +277,7 @@
       "web-app"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-daisyui-dim",
       "modes": "modes-dark-first",
@@ -926,6 +928,7 @@
       "html-page"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-shadcn-yellow",
       "modes": "modes-light-first",
@@ -987,6 +990,7 @@
       "web-app"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-daisyui-fantasy",
       "modes": "modes-light-only",
@@ -1049,6 +1053,7 @@
       "browser-extension"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-radix-lime-bronze",
       "modes": "modes-light-only",
@@ -1109,6 +1114,7 @@
       "dashboard"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-open-color-orange-cyan",
       "modes": "modes-light-first",
@@ -1170,6 +1176,7 @@
       "web-app"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-daisyui-abyss",
       "modes": "modes-dark-first",
@@ -1407,6 +1414,7 @@
       "dashboard"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-daisyui-cmyk",
       "modes": "modes-light-only",
@@ -1469,6 +1477,7 @@
       "desktop-app"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-tweakcn-amethyst-haze",
       "modes": "modes-light-only",
@@ -1531,6 +1540,7 @@
       "desktop-app"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-daisyui-coffee",
       "modes": "modes-dark-first",
@@ -1710,6 +1720,7 @@
       "dashboard"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-shadcn-rose",
       "modes": "modes-light-first",
@@ -1892,6 +1903,7 @@
       "web-app"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-tweakcn-mocha-mousse",
       "modes": "modes-light-only",
@@ -1954,6 +1966,7 @@
       "mobile-app"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-tweakcn-darkmatter",
       "modes": "modes-light-first",
@@ -2017,6 +2030,7 @@
       "landing"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-radix-pink-lime",
       "modes": "modes-light-only",
@@ -2136,6 +2150,7 @@
       "web-app"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-tweakcn-kodama-grove",
       "modes": "modes-light-only",
@@ -2256,6 +2271,7 @@
       "web-app"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-tailwind-slate-fuchsia",
       "modes": "modes-system",
@@ -2434,6 +2450,7 @@
       "landing"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-radix-gold-crimson",
       "modes": "modes-light-first",
@@ -2496,6 +2513,7 @@
       "landing"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-tweakcn-modern-minimal",
       "modes": "modes-system",
@@ -2618,6 +2636,7 @@
       "desktop-app"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-tailwind-sky-red",
       "modes": "modes-light-only",
@@ -2739,6 +2758,7 @@
       "website"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-primer-pink-yellow",
       "modes": "modes-light-first",
@@ -2861,6 +2881,7 @@
       "html-page"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-tweakcn-tangerine",
       "modes": "modes-light-only",
@@ -2981,6 +3002,7 @@
       "web-app"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-radix-blue-sky",
       "modes": "modes-dark-only",
@@ -3043,6 +3065,7 @@
       "web-app"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-tailwind-stone-emerald",
       "modes": "modes-system",
@@ -3162,6 +3185,7 @@
       "web-app"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-tailwind-emerald-cyan",
       "modes": "modes-dark-first",
@@ -3283,6 +3307,7 @@
       "web-app"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-tailwind-indigo-yellow",
       "modes": "modes-dark-first",
@@ -3462,6 +3487,7 @@
       "web-app"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-daisyui-dark",
       "modes": "modes-dark-first",
@@ -3641,6 +3667,7 @@
       "landing"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-daisyui-autumn",
       "modes": "modes-light-only",
@@ -3703,6 +3730,7 @@
       "landing"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-shadcn-indigo",
       "modes": "modes-light-first",
@@ -3764,6 +3792,7 @@
       "html-page"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-daisyui-corporate",
       "modes": "modes-light-first",
@@ -3886,6 +3915,7 @@
       "dashboard"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-open-color-grape-orange",
       "modes": "modes-dark-first",
@@ -4068,6 +4098,7 @@
       "browser-extension"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-radix-bronze-grass",
       "modes": "modes-light-first",
@@ -4131,6 +4162,7 @@
       "website"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-tweakcn-amber-minimal",
       "modes": "modes-light-first",
@@ -4193,6 +4225,7 @@
       "landing"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-open-color-cyan-grape",
       "modes": "modes-light-only",
@@ -4256,6 +4289,7 @@
       "website"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-radix-bronze-blue",
       "modes": "modes-light-only",
@@ -4434,6 +4468,7 @@
       "landing"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-radix-teal-crimson",
       "modes": "modes-light-only",
@@ -4497,6 +4532,7 @@
       "browser-extension"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-radix-indigo-amber",
       "modes": "modes-light-first",
@@ -4679,6 +4715,7 @@
       "web-app"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-daisyui-winter",
       "modes": "modes-light-first",
@@ -4802,6 +4839,7 @@
       "dashboard"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-tailwind-blue-green",
       "modes": "modes-light-only",
@@ -4984,6 +5022,7 @@
       "web-app"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-tailwind-navy-violet",
       "modes": "modes-dark-first",
@@ -5046,6 +5085,7 @@
       "website"
     ],
     "layout": true,
+    "isNew": true,
     "templates": {
       "colors": "palette-open-color-violet-lime",
       "modes": "modes-light-first",

@@ -23,6 +23,7 @@
     "landing"
   ],
   "layout": true,
+  "isNew": true,
   "templates": {
     "colors": "palette-shadcn-indigo",
     "modes": "modes-light-first",

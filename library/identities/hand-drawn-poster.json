@@ -23,6 +23,7 @@
     "website"
   ],
   "layout": true,
+  "isNew": true,
   "templates": {
     "colors": "palette-primer-pink-yellow",
     "modes": "modes-light-first",

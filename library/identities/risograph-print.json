@@ -23,6 +23,7 @@
     "landing"
   ],
   "layout": true,
+  "isNew": true,
   "templates": {
     "colors": "palette-open-color-cyan-grape",
     "modes": "modes-light-only",

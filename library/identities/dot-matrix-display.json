@@ -23,6 +23,7 @@
     "dashboard"
   ],
   "layout": true,
+  "isNew": true,
   "templates": {
     "colors": "palette-shadcn-rose",
     "modes": "modes-light-first",

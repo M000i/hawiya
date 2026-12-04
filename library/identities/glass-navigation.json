@@ -23,6 +23,7 @@
     "landing"
   ],
   "layout": true,
+  "isNew": true,
   "templates": {
     "colors": "palette-tweakcn-modern-minimal",
     "modes": "modes-system",

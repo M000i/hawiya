@@ -68,7 +68,8 @@ test('keyboard only: choose a ready identity, export, and download, with a visib
   // The ready identities are one Tab stop (a radiogroup, design system step 8): Tab reaches the list, the arrows
   // move the focus without choosing (a ready identity replaces every choice), and Enter picks «warm friendly».
   await tabTo(page, (f) => watch(f).identity !== null);
-  for (let i = 0; i < 60 && (await focused(page)).identity !== 'warm-friendly'; i++) {
+  const identityCount = await page.locator('#identity-list [data-identity]').count();
+  for (let i = 0; i < identityCount && (await focused(page)).identity !== 'warm-friendly'; i++) {
     await page.keyboard.press('ArrowDown');
     watch(await focused(page));
   }

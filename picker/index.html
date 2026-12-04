@@ -421,7 +421,32 @@
           hidden
         >
           <section class="group identities" aria-labelledby="identity-title">
-            <h2 id="identity-title" data-i18n="identity.title"></h2>
+            <div class="identity-heading">
+              <h2 id="identity-title" data-i18n="identity.title"></h2>
+              <div
+                class="seg identity-filter"
+                id="identity-filter"
+                role="radiogroup"
+                data-i18n-attr="aria-label:identity.filter"
+              >
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked="true"
+                  aria-controls="identity-list"
+                  data-identity-filter="all"
+                  data-i18n="identity.filterAll"
+                ></button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked="false"
+                  aria-controls="identity-list"
+                  data-identity-filter="new"
+                  data-i18n="identity.filterNew"
+                ></button>
+              </div>
+            </div>
             <p class="note identity-lead" data-i18n="identity.lead"></p>
             <p class="note identity-ranked" id="identity-ranked" data-i18n="identity.ranked" hidden></p>
             <div class="identity-list" id="identity-list" aria-labelledby="identity-title"></div>

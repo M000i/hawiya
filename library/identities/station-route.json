@@ -23,6 +23,7 @@
     "web-app"
   ],
   "layout": true,
+  "isNew": true,
   "templates": {
     "colors": "palette-daisyui-winter",
     "modes": "modes-light-first",

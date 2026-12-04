@@ -23,6 +23,7 @@
     "landing"
   ],
   "layout": true,
+  "isNew": true,
   "templates": {
     "colors": "palette-daisyui-autumn",
     "modes": "modes-light-only",

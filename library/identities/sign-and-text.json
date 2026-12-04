@@ -24,6 +24,7 @@
     "browser-extension"
   ],
   "layout": true,
+  "isNew": true,
   "templates": {
     "colors": "palette-radix-indigo-amber",
     "modes": "modes-light-first",

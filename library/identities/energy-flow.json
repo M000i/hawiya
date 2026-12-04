@@ -23,6 +23,7 @@
     "mobile-app"
   ],
   "layout": true,
+  "isNew": true,
   "templates": {
     "colors": "palette-tweakcn-darkmatter",
     "modes": "modes-light-first",

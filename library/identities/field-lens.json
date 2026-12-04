@@ -21,6 +21,7 @@
     "web-app"
   ],
   "layout": true,
+  "isNew": true,
   "templates": {
     "colors": "palette-tweakcn-kodama-grove",
     "modes": "modes-light-only",

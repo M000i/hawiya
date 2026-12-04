@@ -22,6 +22,7 @@
     "html-page"
   ],
   "layout": true,
+  "isNew": true,
   "templates": {
     "colors": "palette-daisyui-corporate",
     "modes": "modes-light-first",

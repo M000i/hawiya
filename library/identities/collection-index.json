@@ -22,6 +22,7 @@
     "web-app"
   ],
   "layout": true,
+  "isNew": true,
   "templates": {
     "colors": "palette-daisyui-fantasy",
     "modes": "modes-light-only",

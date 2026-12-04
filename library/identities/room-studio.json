@@ -24,6 +24,7 @@
     "website"
   ],
   "layout": true,
+  "isNew": true,
   "templates": {
     "colors": "palette-radix-bronze-blue",
     "modes": "modes-light-only",

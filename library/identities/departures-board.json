@@ -23,6 +23,7 @@
     "desktop-app"
   ],
   "layout": true,
+  "isNew": true,
   "templates": {
     "colors": "palette-daisyui-coffee",
     "modes": "modes-dark-first",

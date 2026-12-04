@@ -24,6 +24,7 @@
     "web-app"
   ],
   "layout": true,
+  "isNew": true,
   "templates": {
     "colors": "palette-tailwind-navy-violet",
     "modes": "modes-dark-first",

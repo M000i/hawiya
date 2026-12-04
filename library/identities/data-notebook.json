@@ -23,6 +23,7 @@
     "desktop-app"
   ],
   "layout": true,
+  "isNew": true,
   "templates": {
     "colors": "palette-tweakcn-amethyst-haze",
     "modes": "modes-light-only",

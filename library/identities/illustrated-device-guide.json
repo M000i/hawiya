@@ -24,6 +24,7 @@
     "html-page"
   ],
   "layout": true,
+  "isNew": true,
   "templates": {
     "colors": "palette-tweakcn-tangerine",
     "modes": "modes-light-only",

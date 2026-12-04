@@ -21,6 +21,7 @@
     "dashboard"
   ],
   "layout": true,
+  "isNew": true,
   "templates": {
     "colors": "palette-open-color-orange-cyan",
     "modes": "modes-light-first",

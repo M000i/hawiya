@@ -227,25 +227,30 @@
 
   // The cards can be shown in more than one place: the first screen, and the advanced mode's entry (task 2.9).
   var lists = [];
+  var onlyNew = false;
 
-  function fill(list) {
+  function fill(list, entries) {
     list.textContent = '';
-    ranked().forEach(function (r, i) {
+    entries.forEach(function (r, i) {
       var fits = r.score > 0;
       list.appendChild(card(r.identity, fits && i < SHOW_WHY ? r : null, fits && i === 0));
     });
   }
 
-  function anyFit() {
-    return ranked().some(function (r) {
+  function render() {
+    var entries = ranked();
+    var visible = onlyNew
+      ? entries.filter(function (r) {
+          return r.identity.isNew === true;
+        })
+      : entries;
+    lists.forEach(function (list) {
+      fill(list, list === els.list ? visible : entries);
+    });
+    els.empty.hidden = visible.length > 0;
+    els.ranked.hidden = !visible.some(function (r) {
       return r.score > 0;
     });
-  }
-
-  function render() {
-    lists.forEach(fill);
-    els.empty.hidden = ready().length > 0;
-    els.ranked.hidden = !anyFit();
     mark();
   }
 
@@ -257,7 +262,7 @@
     container.textContent = '';
     container.appendChild(list);
     lists.push(list);
-    fill(list);
+    fill(list, ranked());
     mark();
   }
 
@@ -282,7 +287,26 @@
   function init() {
     els.empty = document.getElementById('identity-empty');
     els.ranked = document.getElementById('identity-ranked');
-    lists.push(H.choice.group(document.getElementById('identity-list'), { manual: true }));
+    els.list = H.choice.group(document.getElementById('identity-list'), { manual: true });
+    lists.push(els.list);
+
+    var filter = H.choice.group(document.getElementById('identity-filter'));
+    var options = filter.querySelectorAll('[data-identity-filter]');
+    filter.hidden = !ready().some(function (identity) {
+      return identity.isNew === true;
+    });
+    options.forEach(function (button) {
+      button.addEventListener('click', function () {
+        var next = button.getAttribute('data-identity-filter') === 'new';
+        if (onlyNew === next) return;
+        onlyNew = next;
+        options.forEach(function (option) {
+          H.choice.mark(option, option === button);
+        });
+        render();
+      });
+    });
+
     render();
     var lastType = (H.state.choices().project || {}).type;
     document.addEventListener('hawiya:state', function (e) {

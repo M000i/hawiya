@@ -24,6 +24,7 @@
     "dashboard"
   ],
   "layout": true,
+  "isNew": true,
   "templates": {
     "colors": "palette-daisyui-cmyk",
     "modes": "modes-light-only",

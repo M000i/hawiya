@@ -80,6 +80,8 @@ const IDENTITY_SCHEMA = {
       uniqueItems: true
     },
     layout: { const: true },
+    // Explicit membership in the catalog's New identities filter.
+    isNew: { const: true },
     templates: { type: 'object', minProperties: 1, propertyNames: { enum: ELEMENTS }, additionalProperties: T.$defs.id }
   }
 };

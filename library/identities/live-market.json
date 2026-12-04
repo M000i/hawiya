@@ -23,6 +23,7 @@
     "web-app"
   ],
   "layout": true,
+  "isNew": true,
   "templates": {
     "colors": "palette-tailwind-emerald-cyan",
     "modes": "modes-dark-first",

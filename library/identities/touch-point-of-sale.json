@@ -25,6 +25,7 @@
     "dashboard"
   ],
   "layout": true,
+  "isNew": true,
   "templates": {
     "colors": "palette-tailwind-blue-green",
     "modes": "modes-light-only",

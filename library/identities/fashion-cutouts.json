@@ -24,6 +24,7 @@
     "landing"
   ],
   "layout": true,
+  "isNew": true,
   "templates": {
     "colors": "palette-radix-pink-lime",
     "modes": "modes-light-only",
