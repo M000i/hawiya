@@ -47,6 +47,17 @@ async function open(page, width = 1440, height = 900, lang = 'ar') {
   await page.locator('[data-preview-scene="passwords"]').click();
   await page.locator(`[data-preview-lang="${lang}"]`).click();
 }
+// A template of a setting element not in the starter data (the extension's look and pages).
+async function choose(page, element, template) {
+  const ok = await page.evaluate(
+    async ([e, t]) => {
+      await window.Hawiya.library.load(e);
+      return window.Hawiya.state.change((c) => (c.selections[e] = { template: t }), [e]);
+    },
+    [element, template]
+  );
+  expect(ok).toBe(true);
+}
 const k = (page, key) => page.locator(`#preview [data-k="${key}"]`);
 const scene = (page, css) => page.locator(`#preview .scene ${css}`);
 const focused = (page) =>
@@ -56,7 +67,7 @@ const focused = (page) =>
   });
 // The popup starts closed: the extension's key opens it.
 async function unlock(page, T = AR) {
-  if (!(await page.locator('#preview .dv-popup').count())) await k(page, 'ext').click();
+  if (!(await page.locator('#preview .dv-popup').count())) await k(page, 'xt-action').click();
   await k(page, 'pop-phrase').fill(T.lock.phrase);
   await k(page, 'pop-unlock').click();
   await expect(k(page, 'pop-q')).toBeVisible();
@@ -91,15 +102,15 @@ test('the popup starts closed, opens locked: a wrong phrase is refused, the samp
   await open(page);
   // Nothing covers the page at first: the key calls for a look and already counts the site's logins.
   await expect(scene(page, '.dv-popup')).toHaveCount(0);
-  await expect(k(page, 'ext')).toHaveAttribute('aria-expanded', 'false');
-  await expect(k(page, 'ext')).toHaveAttribute('data-hint', 'true');
-  await expect(k(page, 'ext')).toHaveAttribute('data-locked', 'true');
-  await expect(scene(page, '.pw-badge')).toHaveText('2');
+  await expect(k(page, 'xt-action')).toHaveAttribute('aria-expanded', 'false');
+  await expect(k(page, 'xt-action')).toHaveAttribute('data-hint', 'true');
+  await expect(k(page, 'xt-action')).toHaveAttribute('data-locked', 'true');
+  await expect(scene(page, '.xt-badge')).toHaveText('2');
   await expect(k(page, 'bank-hisn')).toBeVisible();
-  await k(page, 'ext').click();
+  await k(page, 'xt-action').click();
   await expect(scene(page, '.dv-popup')).toHaveCount(1);
-  await expect(k(page, 'ext')).toHaveAttribute('aria-expanded', 'true');
-  await expect(k(page, 'ext')).not.toHaveAttribute('data-hint', 'true');
+  await expect(k(page, 'xt-action')).toHaveAttribute('aria-expanded', 'true');
+  await expect(k(page, 'xt-action')).not.toHaveAttribute('data-hint', 'true');
   await expect(k(page, 'pop-phrase')).toBeFocused();
   await expect(scene(page, '.pw-pop[role="dialog"]')).toHaveAccessibleName(AR.app);
   await expect(scene(page, '.pw-lock h2')).toHaveText(AR.lock.title);
@@ -123,8 +134,8 @@ test('the popup starts closed, opens locked: a wrong phrase is refused, the samp
   await expect(scene(page, '.pw-pop .pw-h').first()).toContainText('online.wahabank.example');
   await expect(k(page, 'pop-fill-waha1')).toBeVisible();
   await expect(k(page, 'pop-fill-waha2')).toBeVisible();
-  await expect(scene(page, '.pw-badge')).toHaveText('2');
-  await expect(k(page, 'ext')).toHaveAccessibleName(new RegExp(AR.ext.name));
+  await expect(scene(page, '.xt-badge')).toHaveText('2');
+  await expect(k(page, 'xt-action')).toHaveAccessibleName(new RegExp(AR.ext.name));
   // Search and categories.
   await k(page, 'pop-q').fill('برق');
   await expect(scene(page, '.pw-all > li')).toHaveCount(2);
@@ -135,11 +146,11 @@ test('the popup starts closed, opens locked: a wrong phrase is refused, the samp
   await k(page, 'pop-cat-all').click();
   await expect(scene(page, '.pw-all > li')).toHaveCount(14);
   // Lock now (the settings), then the fingerprint.
-  await k(page, 'pop-tab-set').click();
-  await expect(k(page, 'pop-tab-set')).toHaveAttribute('aria-selected', 'true');
+  await k(page, 'xt-ptab-set').click();
+  await expect(k(page, 'xt-ptab-set')).toHaveAttribute('aria-selected', 'true');
   await k(page, 'set-locknow').click();
   await expect(k(page, 'pop-phrase')).toBeVisible();
-  await expect(k(page, 'ext')).toHaveAttribute('data-locked', 'true');
+  await expect(k(page, 'xt-action')).toHaveAttribute('data-locked', 'true');
   await k(page, 'pop-touch').click();
   await expect(k(page, 'pop-touch')).toHaveAttribute('aria-busy', 'true');
   await expect(k(page, 'pop-q')).toBeVisible();
@@ -147,11 +158,11 @@ test('the popup starts closed, opens locked: a wrong phrase is refused, the samp
   // Esc closes the popup and the focus goes back to the extension's key; the key opens it again.
   await page.keyboard.press('Escape');
   await expect(scene(page, '.pw-pop')).toHaveCount(0);
-  await expect(k(page, 'ext')).toBeFocused();
-  await expect(k(page, 'ext')).toHaveAttribute('aria-expanded', 'false');
-  await k(page, 'ext').click();
+  await expect(k(page, 'xt-action')).toBeFocused();
+  await expect(k(page, 'xt-action')).toHaveAttribute('aria-expanded', 'false');
+  await k(page, 'xt-action').click();
   await expect(k(page, 'pop-q')).toBeFocused();
-  await expect(k(page, 'ext')).not.toHaveAttribute('data-hint', 'true');
+  await expect(k(page, 'xt-action')).not.toHaveAttribute('data-hint', 'true');
   expect(errors).toEqual([]);
 });
 
@@ -243,7 +254,7 @@ test('the generator: the options change the password and its strength, copy says
   const errors = watchErrors(page);
   await open(page);
   await unlock(page);
-  await k(page, 'pop-tab-gen').click();
+  await k(page, 'xt-ptab-gen').click();
   const out = k(page, 'gen-out');
   const level = scene(page, '.pw-genbox .pw-strength b');
   const first = await out.textContent();
@@ -356,7 +367,7 @@ test('the security report: a fix changes the password, lowers the count and rais
   const errors = watchErrors(page);
   await open(page);
   await unlock(page);
-  await k(page, 'pop-tab-sec').click();
+  await k(page, 'xt-ptab-sec').click();
   // Weak: two business logins share «Waha2023», the streaming login and the gym's.
   await expect(k(page, 'pop-n-weak')).toHaveText('4');
   await expect(k(page, 'pop-n-reused')).toHaveText('4');
@@ -375,7 +386,7 @@ test('the security report: a fix changes the password, lowers the count and rais
   await k(page, 'pop-fix-reused-mizan').click();
   await expect(k(page, 'pop-n-reused')).toHaveText('2');
   // Settings: the auto-lock select and the switches.
-  await k(page, 'pop-tab-set').click();
+  await k(page, 'xt-ptab-set').click();
   await k(page, 'set-lock').selectOption('3');
   await expect(k(page, 'set-lock')).toHaveValue('3');
   await expect(k(page, 'set-fill')).toHaveAttribute('aria-checked', 'false');
@@ -387,8 +398,8 @@ test('the security report: a fix changes the password, lowers the count and rais
   await expect(k(page, 'bank-user')).toHaveValue('sara.alharbi');
   await expect(scene(page, '.pw-toast')).toContainText(AR.toasts.autoFilled);
   // The inline menu can be turned off.
-  await k(page, 'ext').click();
-  await k(page, 'pop-tab-set').click();
+  await k(page, 'xt-action').click();
+  await k(page, 'xt-ptab-set').click();
   await k(page, 'set-inline').click();
   await page.keyboard.press('Escape');
   await k(page, 'bank-user').click();
@@ -405,12 +416,12 @@ test('the sign-up page: Hisn offers a strong password; after «create account» 
   await k(page, 'dv-tab-t2').click();
   await expect(scene(page, '.pw-pop')).toHaveCount(0);
   await expect(k(page, 'dv-url')).toHaveValue('https://nakhla.example/signup');
-  await expect(scene(page, '.pw-badge')).toHaveCount(0);
+  await expect(scene(page, '.xt-badge')).toHaveCount(0);
   await k(page, 'shop-go').click();
   await expect(scene(page, '.pw-shop .pw-err')).toHaveCount(3);
   await expect(k(page, 'shop-full')).toBeFocused();
   // The identity fills the name and the email (from the popup).
-  await k(page, 'ext').click();
+  await k(page, 'xt-action').click();
   await k(page, 'pop-fillid-me').click();
   await expect(k(page, 'shop-full')).toHaveValue(AR.items.me.full);
   await expect(k(page, 'shop-email')).toHaveValue('sara@barq.example');
@@ -433,9 +444,9 @@ test('the sign-up page: Hisn offers a strong password; after «create account» 
   await k(page, 'offer-save').click();
   await expect(bar).toHaveCount(0);
   await expect(scene(page, '.pw-toast')).toContainText('nakhla.example');
-  await expect(scene(page, '.pw-badge')).toHaveText('1');
+  await expect(scene(page, '.xt-badge')).toHaveText('1');
   await expect(scene(page, '.pw-shop h1')).toContainText('سارة');
-  await k(page, 'ext').click();
+  await k(page, 'xt-action').click();
   await expect(scene(page, '.pw-pop .pw-list').first()).toContainText('sara@barq.example');
   await page.keyboard.press('Escape');
   // Again with another email: «never for this site», and the settings list it.
@@ -447,8 +458,8 @@ test('the sign-up page: Hisn offers a strong password; after «create account» 
   await expect(bar).toBeVisible();
   await k(page, 'offer-never').click();
   await expect(scene(page, '.pw-toast')).toContainText('nakhla.example');
-  await k(page, 'ext').click();
-  await k(page, 'pop-tab-set').click();
+  await k(page, 'xt-action').click();
+  await k(page, 'xt-ptab-set').click();
   await expect(scene(page, '.pw-never')).toContainText('nakhla.example');
   await k(page, 'set-never-0').click();
   await expect(scene(page, '.pw-never')).toHaveCount(0);
@@ -464,7 +475,7 @@ test('the sign-up page: Hisn offers a strong password; after «create account» 
   await expect(scene(page, '.pw-lock')).toContainText('nakhla.example');
   await unlock(page);
   await expect(bar).toHaveCount(0);
-  await expect(scene(page, '.pw-badge')).toHaveText('2');
+  await expect(scene(page, '.xt-badge')).toHaveText('2');
   expect(errors).toEqual([]);
 });
 
@@ -628,17 +639,17 @@ test('the browser: tabs, a new tab, the address field, back and forward, the men
   // The extensions menu unpins Hisn and opens it; View shows it again.
   await k(page, 'dv-puzzle').click();
   await expect(k(page, 'dv-puzzle')).toHaveAttribute('aria-expanded', 'true');
-  await expect(k(page, 'xm-pin')).toHaveAttribute('aria-pressed', 'true');
-  await k(page, 'xm-pin').click();
-  await expect(k(page, 'ext')).toHaveCount(0);
-  await k(page, 'xm-open').click();
+  await expect(k(page, 'xt-em-pin')).toHaveAttribute('aria-pressed', 'true');
+  await k(page, 'xt-em-pin').click();
+  await expect(k(page, 'xt-action')).toHaveCount(0);
+  await k(page, 'xt-em-open').click();
   await expect(scene(page, '.pw-pop')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(k(page, 'dv-puzzle')).toBeFocused();
   await k(page, `dv-menu-${VIEW}`).click();
   await expect(k(page, `dv-item-${VIEW}-1`)).toHaveAttribute('aria-checked', 'false');
   await k(page, `dv-item-${VIEW}-1`).click();
-  await expect(k(page, 'ext')).toBeVisible();
+  await expect(k(page, 'xt-action')).toBeVisible();
   // File → Close Tab.
   await k(page, `dv-menu-${FILE}`).click();
   await k(page, `dv-item-${FILE}-2`).click();
@@ -649,11 +660,11 @@ test('the browser: tabs, a new tab, the address field, back and forward, the men
 test('in English, and what the user did survives a new identity and a language switch', async ({ page }) => {
   const errors = watchErrors(page);
   await open(page, 1440, 900, 'en');
-  await k(page, 'ext').click();
+  await k(page, 'xt-action').click();
   await expect(scene(page, '.pw-lock h2')).toHaveText(EN.lock.title);
   await expect(scene(page, '.pw-lock .pw-phint')).toContainText(EN.lock.phrase);
   await unlock(page, EN);
-  await k(page, 'pop-tab-gen').click();
+  await k(page, 'xt-ptab-gen').click();
   await k(page, 'gen-symbols').click();
   await page.keyboard.press('Escape');
   await k(page, 'bank-user').click();
@@ -667,13 +678,13 @@ test('in English, and what the user did survives a new identity and a language s
   await expect(k(page, 'bank-user')).toHaveValue('sara@alwaha-trading.example');
   await expect(scene(page, '.pw-card h1')).toHaveText(AR.bank.title);
   // The popup opens again on the generator, where it was.
-  await k(page, 'ext').click();
-  await expect(k(page, 'pop-tab-gen')).toHaveAttribute('aria-selected', 'true');
+  await k(page, 'xt-action').click();
+  await expect(k(page, 'xt-ptab-gen')).toHaveAttribute('aria-selected', 'true');
   await expect(k(page, 'gen-symbols')).toHaveAttribute('aria-checked', 'false');
-  await expect(k(page, 'pop-tab-gen')).toHaveText(AR.pop.tabs[1]);
+  await expect(k(page, 'xt-ptab-gen')).toHaveText(AR.pop.tabs[1]);
   await page.locator('[data-preview-lang="en"]').click();
-  await expect(k(page, 'pop-tab-gen')).toHaveText(EN.pop.tabs[1]);
-  await k(page, 'pop-tab-list').click();
+  await expect(k(page, 'xt-ptab-gen')).toHaveText(EN.pop.tabs[1]);
+  await k(page, 'xt-ptab-list').click();
   await expect(k(page, 'pop-it-barq')).toContainText(EN.items.barq.name);
   expect(errors).toEqual([]);
 });
@@ -689,7 +700,7 @@ test('at 375 px every opened state fits, in both languages', async ({ page }) =>
     const seen = [];
     const look = async (what) => seen.push([lang + ' ' + what, await fits(page)]);
     await look('start');
-    await k(page, 'ext').click();
+    await k(page, 'xt-action').click();
     await look('locked popup');
     await k(page, 'pop-unlock').click();
     await look('wrong phrase');
@@ -704,12 +715,12 @@ test('at 375 px every opened state fits, in both languages', async ({ page }) =>
     await k(page, 'pe-save').click();
     await look('edit form');
     await k(page, 'pe-cancel').click();
-    await k(page, 'pop-tab-gen').click();
+    await k(page, 'xt-ptab-gen').click();
     await k(page, 'gen-again').click();
     await look('generator');
-    await k(page, 'pop-tab-sec').click();
+    await k(page, 'xt-ptab-sec').click();
     await look('security');
-    await k(page, 'pop-tab-set').click();
+    await k(page, 'xt-ptab-set').click();
     await look('settings');
     await page.keyboard.press('Escape');
     await k(page, 'bank-user').click();
@@ -733,7 +744,7 @@ test('at 375 px every opened state fits, in both languages', async ({ page }) =>
     await k(page, 'offer-later').click();
     await k(page, 'dv-puzzle').click();
     await look('extensions menu');
-    await k(page, 'xm-open').click();
+    await k(page, 'xt-em-open').click();
     await k(page, 'pop-vault').click();
     await look('vault page');
     await k(page, 'v-row-waha1').click();
@@ -762,5 +773,233 @@ test('at 375 px every opened state fits, in both languages', async ({ page }) =>
     await look('unknown site');
     expect(seen.filter((s) => s[1].outside > 0 || s[1].sideways > 0)).toEqual([]);
   }
+  expect(errors).toEqual([]);
+});
+
+// Unlocks the popup whatever view it opens on (the list of views, on the «side panel» look).
+async function unlockAny(page, T = AR) {
+  if (!(await page.locator('#preview .dv-popup').count())) await k(page, 'xt-action').click();
+  await k(page, 'pop-phrase').fill(T.lock.phrase);
+  await k(page, 'pop-unlock').click();
+  await expect(k(page, 'pop-phrase')).toHaveCount(0);
+}
+// Signs in to the bank with a login Hisn doesn't know, so Hisn asks to save it.
+async function signInTyped(page) {
+  await k(page, 'bank-user').fill('new.user');
+  await page.keyboard.press('Escape');
+  await k(page, 'bank-pass').fill('secret123');
+  await k(page, 'bank-go').click();
+  await expect(scene(page, '.pw-accounts')).toBeVisible();
+}
+
+test('the extension look «compact»: a mark on a color and a dot, one view with keys in its head, a chip after the heading asks to save', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await choose(page, 'ext-shell', 'extshell-compact');
+  await expect(scene(page, '[data-k="xt-action"] .xt-tile')).toHaveAttribute('data-icon', 'glyph-on-color');
+  await expect(scene(page, '.xt-badge')).toHaveAttribute('data-dot', 'true');
+  await expect(k(page, 'xt-action')).toHaveAttribute('data-locked', 'true');
+  await k(page, 'xt-action').click();
+  await expect(scene(page, '.pw-pop')).toHaveAttribute('data-size', 'compact');
+  await expect(scene(page, '.pw-pop')).toHaveAttribute('data-layout', 'single');
+  await expect(k(page, 'pop-phrase')).toBeFocused();
+  await expect(k(page, 'xt-view-gen')).toHaveCount(0);
+  await unlock(page);
+  // The other views open from keys in the head, with a back key.
+  await expect(k(page, 'xt-view-gen')).toHaveAccessibleName(AR.pop.tabs[1]);
+  await k(page, 'xt-view-gen').click();
+  await expect(k(page, 'gen-symbols')).toBeVisible();
+  await k(page, 'xt-pop-back').click();
+  await expect(k(page, 'pop-q')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(scene(page, '.pw-pop')).toHaveCount(0);
+  // The save question is a chip after the page's heading.
+  await signInTyped(page);
+  await expect(scene(page, '.pw-offer')).toHaveCount(0);
+  await expect(scene(page, '.pw-accounts .xt-chip')).toContainText('online.wahabank.example');
+  await expect(k(page, 'xt-in-save')).toBeFocused();
+  await k(page, 'xt-in-save').click();
+  await expect(scene(page, '.xt-chip')).toHaveCount(0);
+  await expect(scene(page, '.pw-toast')).toContainText('online.wahabank.example');
+  // In English.
+  await page.locator('[data-preview-lang="en"]').click();
+  await k(page, 'xt-action').click();
+  await expect(k(page, 'xt-view-gen')).toHaveAccessibleName(EN.pop.tabs[1]);
+  await expect(scene(page, '.pw-pop')).toHaveAccessibleName(EN.app);
+  expect(errors).toEqual([]);
+});
+
+test('the extension look «side panel»: a list of views, the settings in the side panel (locked first), the save question as a card', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page, 1440, 900, 'en');
+  await choose(page, 'ext-shell', 'extshell-sidepanel');
+  await expect(scene(page, '.xt-badge')).toHaveAttribute('data-color', 'neutral');
+  await expect(scene(page, '.xt-badge')).toHaveText('2');
+  await k(page, 'xt-action').click();
+  await expect(scene(page, '.pw-pop')).toHaveAttribute('data-layout', 'list');
+  // Locked: the lock, not the list of views.
+  await expect(scene(page, '.xt-vlist')).toHaveCount(0);
+  await unlockAny(page, EN);
+  await expect(scene(page, '.xt-vlist .xt-vrow')).toHaveCount(4);
+  await k(page, 'xt-view-sec').click();
+  await expect(scene(page, '.pw-pop .pw-score')).toBeVisible();
+  await k(page, 'xt-pop-back').click();
+  await expect(scene(page, '.xt-vlist')).toBeVisible();
+  // The key in the head opens the side panel: the settings, and «lock now» locks it.
+  await k(page, 'xt-pop-settings').click();
+  await expect(scene(page, '.xt-side')).toBeVisible();
+  await expect(scene(page, '.xt-side')).toContainText(EN.set.autoLock);
+  await k(page, 'sd-locknow').click();
+  await expect(k(page, 'sd-phrase')).toBeVisible();
+  await k(page, 'sd-useit').click();
+  await k(page, 'sd-unlock').click();
+  await expect(k(page, 'sd-lock')).toBeFocused();
+  await k(page, 'xt-side-x').click();
+  await expect(scene(page, '.xt-side')).toHaveCount(0);
+  // The extensions menu opens the side panel; there is no options page.
+  await k(page, 'dv-puzzle').click();
+  await expect(k(page, 'xt-em-side')).toBeVisible();
+  await expect(k(page, 'xt-em-options')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  // The save question is a card at the window's end corner.
+  await signInTyped(page);
+  await expect(scene(page, '.pw-offer')).toHaveCount(0);
+  await expect(scene(page, '.xt-card')).toContainText('online.wahabank.example');
+  await expect(scene(page, '.xt-card')).toContainText('new.user');
+  await k(page, 'xt-in-never').click();
+  await expect(scene(page, '.xt-card')).toHaveCount(0);
+  await expect(scene(page, '.pw-toast')).toContainText('online.wahabank.example');
+  expect(errors).toEqual([]);
+});
+
+test('the extension look «simple»: a letter, no badge, the compact browser and nothing inside the page; the right-click menu still reaches Hisn', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await choose(page, 'ext-shell', 'extshell-simple');
+  await expect(scene(page, '.xt-browser')).toHaveAttribute('data-xt-look', 'safari');
+  await expect(scene(page, '[data-k="xt-action"] .xt-letter')).toHaveText(AR.letters.vault);
+  await expect(scene(page, '.xt-badge')).toHaveCount(0);
+  await expect(k(page, 'xt-action')).toHaveAccessibleName(new RegExp(AR.ext.name));
+  await expect(k(page, 'bank-hisn')).toHaveCount(0);
+  await k(page, 'bank-user').click();
+  await expect(scene(page, '.pw-inline')).toHaveCount(0);
+  // The browser's menu on the field: Hisn's item opens the popup (locked first).
+  await k(page, 'bank-user').click({ button: 'right' });
+  await expect(k(page, 'xt-ctx')).toBeVisible();
+  await expect(scene(page, '.xt-mitem[data-ext="true"] .xt-mlabel')).toHaveText(AR.cm.fill);
+  await scene(page, '.xt-mitem[data-ext="true"]').click();
+  await expect(k(page, 'pop-phrase')).toBeVisible();
+  await unlock(page);
+  await page.keyboard.press('Escape');
+  // Nothing asks inside the page.
+  await signInTyped(page);
+  await expect(scene(page, '.pw-offer, .xt-card, .xt-chip')).toHaveCount(0);
+  await page.locator('[data-preview-lang="en"]').click();
+  await expect(scene(page, '[data-k="xt-action"] .xt-letter')).toHaveText(EN.letters.vault);
+  expect(errors).toEqual([]);
+});
+
+test('the right-click menu on the sign-in fields, and removing Hisn: the goodbye page follows the extension pages', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  // Default: one item, Hisn's; Shift+F10 opens it too.
+  await k(page, 'bank-user').click({ button: 'right' });
+  await expect(scene(page, '.xt-mitem[data-ext="true"] .xt-mlabel')).toHaveText(AR.cm.fill);
+  await page.keyboard.press('Escape');
+  await expect(k(page, 'xt-ctx')).toHaveCount(0);
+  await unlock(page);
+  await page.keyboard.press('Escape');
+  await k(page, 'bank-pass').focus();
+  await page.keyboard.press('Shift+F10');
+  await expect(k(page, 'xt-ctx')).toBeVisible();
+  await scene(page, '.xt-mitem[data-ext="true"]').click();
+  await expect(scene(page, '.pw-inline')).toBeVisible();
+  await page.keyboard.press('Escape');
+  // «Full» pages: a submenu under Hisn's name; the strong password on the sign-up page.
+  await choose(page, 'ext-pages', 'extpages-full');
+  await k(page, 'dv-tab-t2').click();
+  await k(page, 'shop-pass').click({ button: 'right' });
+  await k(page, 'xt-ctx-ext').click();
+  await expect(k(page, 'xt-sub-0')).toHaveText(AR.cm.gen);
+  await expect(k(page, 'xt-sub-1')).toHaveText(AR.cm.open);
+  await k(page, 'xt-sub-0').click();
+  await expect(k(page, 'sug-use')).toBeVisible();
+  // Remove, asked first: the goodbye page with its reasons; installing again opens the vault, locked.
+  const tabs = await scene(page, '.dv-tab').count();
+  await k(page, 'dv-puzzle').click();
+  await k(page, 'xt-em-remove').click();
+  await k(page, 'xt-ask-yes').click();
+  await expect(scene(page, '.dv-tab')).toHaveCount(tabs + 1);
+  await expect(scene(page, '.xt-bye')).toHaveAttribute('data-kind', 'survey');
+  await expect(scene(page, '.xt-bye')).toContainText(AR.bye.reasons[1]);
+  await expect(k(page, 'xt-action')).toHaveCount(0);
+  await k(page, 'xt-why-1').check();
+  await k(page, 'xt-why-send').click();
+  await expect(k(page, 'xt-bye-again')).toBeFocused();
+  await k(page, 'dv-tab-t1').click();
+  await expect(k(page, 'bank-hisn')).toHaveCount(0);
+  await k(page, 'bank-user').click({ button: 'right' });
+  await expect(scene(page, '.xt-mitem[data-ext="true"]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await k(page, 'dv-tab-t3').click();
+  await k(page, 'xt-bye-again').click();
+  await expect(k(page, 'v-phrase')).toBeVisible();
+  await expect(k(page, 'xt-action')).toBeVisible();
+  // «Light» pages: removing opens no page.
+  await choose(page, 'ext-pages', 'extpages-light');
+  const now = await scene(page, '.dv-tab').count();
+  await k(page, 'dv-puzzle').click();
+  await k(page, 'xt-em-remove').click();
+  await k(page, 'xt-ask-yes').click();
+  await expect(k(page, 'xt-action')).toHaveCount(0);
+  await expect(scene(page, '.dv-tab')).toHaveCount(now);
+  await expect(scene(page, '.xt-bye')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('at 375 px the other extension looks fit, in both languages', async ({ page }) => {
+  test.setTimeout(120000);
+  const errors = watchErrors(page);
+  await open(page, 375, 800);
+  const seen = [];
+  for (const shell of ['extshell-compact', 'extshell-sidepanel', 'extshell-simple'])
+    for (const lang of ['ar', 'en']) {
+      const T = lang === 'ar' ? AR : EN;
+      await choose(page, 'ext-shell', shell);
+      await page.locator(`[data-preview-lang="${lang}"]`).click();
+      await page.evaluate(() => window.Hawiya.preview.reset('passwords'));
+      const look = async (what) => seen.push([shell + ' ' + lang + ' ' + what, await fits(page)]);
+      await look('start');
+      await k(page, 'xt-action').click();
+      await look('locked popup');
+      await unlockAny(page, T);
+      await look('popup');
+      if (shell !== 'extshell-simple') {
+        await k(page, 'xt-view-sec').click();
+        await look('security');
+      }
+      if (shell === 'extshell-sidepanel') {
+        await k(page, 'xt-pop-settings').click();
+        await look('side panel');
+        await k(page, 'xt-side-x').click();
+      } else await page.keyboard.press('Escape');
+      await k(page, 'dv-puzzle').click();
+      await look('extensions menu');
+      await page.keyboard.press('Escape');
+      await k(page, 'bank-user').click({ button: 'right' });
+      await look('right-click menu');
+      await page.keyboard.press('Escape');
+      await signInTyped(page);
+      await look('save question');
+    }
+  expect(seen.filter((s) => s[1].outside > 0 || s[1].sideways > 0)).toEqual([]);
   expect(errors).toEqual([]);
 });

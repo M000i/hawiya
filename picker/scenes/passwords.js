@@ -1,7 +1,20 @@
 /*
  * Preview scene «passwords»: a password manager extension, «حصن» (Hisn), in a browser on a computer's desktop
  * (owner's request, 2026-11-30: five examples per project type, «an experience close to 100%»). Browser:
- * window.Hawiya.scenes.passwords. It is drawn on the device kit (scenes/devices.js: ctx.mac and ctx.browser).
+ * window.Hawiya.scenes.passwords. It is drawn on the extension kit (scenes/ext-kit.js: ctx.ext, add-ons batch 8):
+ * its toolbar key, popup, extensions menu, right-click menu, side panel and goodbye page are the kit's, so they follow
+ * the identity's extension look (ext-shell) and pages (ext-pages); under the default presets it looks as before.
+ *   - ext-shell: popup (size), layout (the vault, generator, security and settings as tabs at the popup's foot, one
+ *     view with keys in its head, or a list of views; the lock comes first in all three), icon (Hisn's shield, on a
+ *     color, a letter, a ring), badge (the site's logins: a count, a dot or none) and its color, settings (options:
+ *     the vault in a tab is the options page; side-panel: the lock, then the settings in the side panel; both),
+ *     inpage (float: the key in the sign-in field, its menu, the strong password and the bar under the toolbar, as
+ *     before; card: the save question as the kit's card; inline: as a chip after the page's heading; none: nothing in
+ *     the page, the popup does it all), browser (the toolbar);
+ *   - ext-pages: contextMenu (a right click or Shift+F10 on a sign-in field: «fill with Hisn» or «a strong password
+ *     from Hisn», or Hisn's submenu with «open Hisn» too) and uninstall (Remove in the extensions menu, asked first:
+ *     the goodbye page in a new tab, simple or with reasons; install again opens the vault, locked). The other pages
+ *     (welcome, new tab, omnibox, what's new, the site switch) are not this example's.
  *
  * What works:
  *   - the browser: tabs (switch, close, a new tab, reopen a closed one), back and forward in each tab, reload, the
@@ -44,7 +57,8 @@
     bankIn: 'https://online.wahabank.example/accounts',
     shop: 'https://nakhla.example/signup',
     shopIn: 'https://nakhla.example/welcome',
-    vault: 'extension://hisn/vault.html'
+    vault: 'extension://hisn/vault.html',
+    bye: 'https://hisn.example/goodbye'
   };
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   var HOST = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/;
@@ -248,9 +262,13 @@
         shopIn: 'أهلًا بك | نخلة',
         vault: 'خزنة حصن',
         new: 'تبويب جديد',
-        none: 'تعذّر الوصول إلى الموقع'
+        none: 'تعذّر الوصول إلى الموقع',
+        bye: 'إلى اللقاء | حصن'
       },
-      letters: { bank: 'و', shop: 'ن', vault: 'ح', new: '+', none: '!' },
+      letters: { bank: 'و', shop: 'ن', vault: 'ح', new: '+', none: '!', bye: 'ح' },
+      // The browser's right-click menu on a sign-in field (Hisn's items) and the goodbye page's reasons.
+      cm: { fill: 'املأ بحصن', gen: 'كلمة مرور قوية من حصن', open: 'افتح حصن' },
+      bye: { reasons: ['لم أعد أحتاج إليها', 'أستخدم مديرًا آخر لكلمات المرور', 'لم تعمل كما توقعت'] },
       menus: {
         file: [
           'ملف',
@@ -585,9 +603,12 @@
         shopIn: 'Welcome | Nakhla',
         vault: 'Hisn vault',
         new: 'New tab',
-        none: 'Site can’t be reached'
+        none: 'Site can’t be reached',
+        bye: 'Goodbye | Hisn'
       },
-      letters: { bank: 'W', shop: 'N', vault: 'H', new: '+', none: '!' },
+      letters: { bank: 'W', shop: 'N', vault: 'H', new: '+', none: '!', bye: 'H' },
+      cm: { fill: 'Fill with Hisn', gen: 'Strong password from Hisn', open: 'Open Hisn' },
+      bye: { reasons: ['I don’t need it any more', 'I use another password manager', 'It didn’t work as I expected'] },
       menus: {
         file: ['File', 'New Tab', 'Reopen Closed Tab', 'Close Tab', 'Open Location', 'Open Hisn Vault'],
         edit: ['Edit', 'Fill Login with Hisn', 'Suggest a Strong Password', 'Lock Hisn'],
@@ -973,19 +994,21 @@
     '.pw-win .hw-icon { padding: 0; background: none; border: 0; border-radius: 0; }',
     '.pw-win :where(input, textarea, select) { font: inherit; }',
     '.pw-win .hw-btn { font-size: 13px; padding-block: 6px; padding-inline: 14px; }',
-    '.pw-win :where(.pw-pagebox, .pw-pop, .pw-extmenu) button { cursor: pointer; }',
-    '.pw-win :where(.pw-pagebox, .pw-pop, .pw-extmenu) button:disabled { cursor: default; }',
+    '.pw-win :where(.pw-pagebox, .pw-pop) button { cursor: pointer; }',
+    '.pw-win :where(.pw-pagebox, .pw-pop) button:disabled { cursor: default; }',
     // The menu bar's glass on a layer of its own, so its menus blur the window under them (as in desktop.js).
     '.dv-menubar { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }',
     '.dv-menubar::before { content: ""; position: absolute; z-index: -1; inset: 0; background: color-mix(in srgb, var(--color-background) 58%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); }',
 
     // The extension's key in the toolbar, with its count.
-    '.pw-ext { position: relative; color: var(--color-primary) !important; }',
-    '.pw-ext[aria-expanded="true"] { background: color-mix(in srgb, var(--color-primary) 14%, transparent) !important; }',
-    '.pw-ext[data-locked="true"] { color: var(--color-muted-text) !important; }',
-    '.pw-ext .dv-glyph { inline-size: 20px; block-size: 20px; }',
-    '.pw-badge { position: absolute; inset-block-start: 0; inset-inline-end: -3px; min-inline-size: 17px; block-size: 17px; padding-inline: 4px; border-radius: 9px; border: 2px solid var(--color-background); background: var(--color-primary); color: var(--color-on-primary); font: 700 9.5px/13px var(--font-numerals); text-align: center; }',
-    '.pw-badge[data-enter="true"] { animation: pw-pop 0.3s cubic-bezier(0.3, 0.8, 0.4, 1.4); }',
+    // The kit's toolbar key (ext.action) in Hisn's look: its mark in the primary color (muted while locked), a lock
+    // mark, and its count with a ring of the toolbar's color.
+    '.pw-win .xt-action[aria-expanded="true"] { background: color-mix(in srgb, var(--color-primary) 14%, transparent); }',
+    '.pw-win .xt-action .xt-tile[data-icon="glyph"] { inline-size: 20px; block-size: 20px; color: var(--color-primary); }',
+    '.pw-win .xt-action .xt-tile[data-icon="glyph"] > .dv-glyph { inline-size: 20px; block-size: 20px; }',
+    '.pw-win .xt-action[data-locked="true"] .xt-tile[data-icon="glyph"] { color: var(--color-muted-text); }',
+    '.pw-win .xt-badge:not([data-dot="true"]) { block-size: 17px; border-radius: 9px; border: 2px solid var(--color-background); box-shadow: none; font: 700 9.5px/13px var(--font-numerals); font-variant-numeric: normal; }',
+    '.pw-win .xt-badge[data-enter="true"] { animation: pw-pop 0.3s cubic-bezier(0.3, 0.8, 0.4, 1.4); }',
     '.pw-lockdot { position: absolute; inset-block-end: 3px; inset-inline-end: 2px; display: grid; place-items: center; inline-size: 13px; block-size: 13px; border-radius: 50%; background: var(--color-background); color: var(--color-muted-text); }',
     '.pw-lockdot .dv-glyph { inline-size: 10px; block-size: 10px; }',
 
@@ -1189,17 +1212,20 @@
     // The popup
     '.pw-pop { block-size: min(500px, calc(100% - 96px)); animation: none; font-size: 13px; line-height: 1.45; }',
     '.pw-pop[data-enter="true"] { animation: dv-pop-in 0.2s cubic-bezier(0.2, 0.8, 0.3, 1.2); }',
-    '.pw-phead { flex: none; display: flex; align-items: center; gap: 8px; padding-block: 9px; padding-inline: 12px 8px; border-block-end: 1px solid var(--color-border); }',
+    // The kit's popup in Hisn's look: the head with a line under it, the view's own padding, the tabs at the foot.
+    '.pw-pop .xt-pop-head { gap: 8px; padding-block: 9px; padding-inline: 12px 8px; border-block-end: 1px solid var(--color-border); }',
+    '.pw-pop .xt-pop-keys { gap: 8px; }',
+    '.pw-pop .pw-ptitle strong { display: block; overflow-wrap: normal; }',
     '.pw-ptitle { flex: 1; min-inline-size: 0; display: grid; line-height: 1.25; }',
     '.pw-ptitle strong { font-family: var(--font-heading); font-size: 14px; }',
     '.pw-ptitle small { font-size: 11.5px; color: var(--color-muted-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
-    '.pw-pbody { position: relative; flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 12px 14px; }',
+    '.pw-pop .xt-ppanel { position: relative; display: block; padding: 10px 12px 14px; }',
     '.pw-view[data-enter="true"] { animation: pw-in 0.22s ease-out; }',
-    '.pw-ptabs { flex: none; display: flex; gap: 2px; padding: 4px; border-block-start: 1px solid var(--color-border); background: var(--color-surface); }',
-    '.pw-ptab { flex: 1; min-inline-size: 0; display: grid; justify-items: center; gap: 1px; padding: 5px 2px; border: 0; border-radius: 8px; background: none; color: var(--color-muted-text); font-size: 11px; font-weight: 600; transition: background-color 0.15s, color 0.15s; }',
-    '.pw-ptab[aria-selected="true"] { color: var(--color-accent-text); background: color-mix(in srgb, var(--color-primary) 11%, transparent); }',
-    '.pw-ptab .dv-glyph, .pw-ptab .hw-icon { inline-size: 18px; block-size: 18px; }',
-    '.pw-ptab > span:last-child { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
+    '.pw-pop .xt-ptabs { gap: 2px; margin: 0; padding: 4px; border-radius: 0; border-block-start: 1px solid var(--color-border); background: var(--color-surface); }',
+    '.pw-pop .xt-ptabs > button { display: grid; justify-items: center; gap: 1px; padding: 5px 2px; border-radius: 8px; color: var(--color-muted-text); font-size: 11px; font-weight: 600; transition: background-color 0.15s, color 0.15s; }',
+    '.pw-pop .xt-ptabs > button[aria-selected="true"] { color: var(--color-accent-text); background: color-mix(in srgb, var(--color-primary) 11%, transparent); font-weight: 600; box-shadow: none; }',
+    '.pw-pop .xt-ptabs .dv-glyph, .pw-pop .xt-ptabs .hw-icon { inline-size: 18px; block-size: 18px; }',
+    '.pw-pop .xt-ptabs > button > span:last-child { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
     '.pw-pnote { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 7px 12px; font-size: 12px; color: var(--color-background); background: var(--color-on-surface); }',
     '.pw-pnote[data-enter="true"] { animation: pw-rise 0.2s ease-out; }',
     '.pw-pnote > span:not(.dv-glyph) { flex: 1; min-inline-size: 0; }',
@@ -1225,11 +1251,11 @@
     '.pw-sample .dv-glyph { flex: none; inline-size: 16px; block-size: 16px; color: var(--color-warning); }',
     '.pw-pop[data-short="true"] .pw-lock { gap: 7px; }',
     // A very short window (a phone's stage): the tabs keep their icons, their names stay for screen readers.
-    '.pw-pop[data-tight="true"] .pw-phead { padding-block: 5px; }',
-    '.pw-pop[data-tight="true"] .pw-ptabs { padding: 2px; }',
-    '.pw-pop[data-tight="true"] .pw-ptab { padding: 4px 2px; }',
-    '.pw-pop[data-tight="true"] .pw-ptab > span:last-child { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }',
-    '.pw-pop[data-tight="true"] .pw-ptab { position: relative; }',
+    '.pw-pop[data-tight="true"] .xt-pop-head { padding-block: 5px; }',
+    '.pw-pop[data-tight="true"] .xt-ptabs { padding: 2px; }',
+    '.pw-pop[data-tight="true"] .xt-ptabs > button { padding: 4px 2px; }',
+    '.pw-pop[data-tight="true"] .xt-ptabs > button > span:last-child { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }',
+    '.pw-pop[data-tight="true"] .xt-ptabs > button { position: relative; }',
     '.pw-pop[data-tight="true"] .pw-pnote { padding-block: 4px; }',
     '.pw-pop[data-short="true"] .pw-lock-mark, .pw-pop[data-short="true"] .pw-lead { display: none; }',
     // The vault in the popup
@@ -1333,12 +1359,6 @@
     '.pw-about { margin: 12px 0 0; font-size: 11.5px; color: var(--color-muted-text); text-align: center; }',
 
     // The extensions menu
-    '.pw-extmenu { position: absolute; z-index: 55; inset-block-start: 86px; inset-inline-end: 40px; display: grid; gap: 4px; inline-size: min(300px, calc(100% - 20px)); padding: 8px; border-radius: 12px; background: var(--color-background); border: 1px solid color-mix(in srgb, var(--color-on-surface) 14%, transparent); box-shadow: var(--shadow-lg); font-size: 13px; }',
-    '.pw-extmenu[data-enter="true"] { animation: dv-pop-in 0.18s ease-out; }',
-    '.pw-extmenu > strong { padding: 2px 6px 4px; font-size: 12px; color: var(--color-muted-text); }',
-    '.pw-extrow { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 8px; }',
-    '.pw-extrow > span:nth-child(2) { flex: 1; min-inline-size: 0; display: grid; line-height: 1.3; }',
-    '.pw-extrow small { color: var(--color-muted-text); }',
 
     // The vault page
     '.pw-vault { flex: 1; min-block-size: 0; display: grid; grid-template-columns: 210px minmax(0, 1fr); font-size: 13px; }',
@@ -1428,7 +1448,7 @@
     // Narrower windows
     '@container scene (max-width: 52rem) { .pw-vault { grid-template-columns: 180px minmax(0, 1fr); } .pw-vhead, .pw-vrow { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 0.9fr); } .pw-vhead > :nth-child(4), .pw-vrow > :nth-child(4) { display: none; } }',
     '@container scene (max-width: 44rem) { .pw-main { grid-template-columns: minmax(0, 1fr); padding: 20px 16px; } .pw-shop .pw-perks { order: 2; } }',
-    '@container scene (max-width: 34rem) { .pw-site-top { padding: 10px 14px; } .pw-safe { display: none; } .pw-main, .pw-accounts { padding: 14px 12px; gap: 14px; } .pw-card { padding: 16px; } .pw-card h1 { font-size: 19px; } .pw-foot { padding: 12px 14px; } .pw-vault { grid-template-columns: minmax(0, 1fr); } .pw-vside { display: none; } .pw-vsel { display: block; flex: 1 1 100%; } .pw-vmain { padding: 12px; } .pw-vhead { display: none; } .pw-vrow { grid-template-columns: minmax(0, 1fr) auto; padding: 8px 10px; } .pw-vrow > :nth-child(3), .pw-vrow > :nth-child(4) { display: none; } .pw-vrow > span:nth-child(2) > span { display: none; } .pw-vrows .pw-vrow:first-of-type { border-block-start: 0; } .pw-offer { padding: 8px 10px; } .pw-extmenu { inset-inline: 8px; inline-size: auto; } .pw-dialog { padding: 14px; } .pw-vtools .pw-btn > span { display: none; } }'
+    '@container scene (max-width: 34rem) { .pw-site-top { padding: 10px 14px; } .pw-safe { display: none; } .pw-main, .pw-accounts { padding: 14px 12px; gap: 14px; } .pw-card { padding: 16px; } .pw-card h1 { font-size: 19px; } .pw-foot { padding: 12px 14px; } .pw-vault { grid-template-columns: minmax(0, 1fr); } .pw-vside { display: none; } .pw-vsel { display: block; flex: 1 1 100%; } .pw-vmain { padding: 12px; } .pw-vhead { display: none; } .pw-vrow { grid-template-columns: minmax(0, 1fr) auto; padding: 8px 10px; } .pw-vrow > :nth-child(3), .pw-vrow > :nth-child(4) { display: none; } .pw-vrow > span:nth-child(2) > span { display: none; } .pw-vrows .pw-vrow:first-of-type { border-block-start: 0; } .pw-offer { padding: 8px 10px; } .pw-dialog { padding: 14px; } .pw-vtools .pw-btn > span { display: none; } }'
   ].join('\n');
 
   /* ---------------------------------------------------------------- pure helpers */
@@ -1525,17 +1545,13 @@
       closedTabs: [],
       visited: ['bank', 'shop'],
       loading: null,
-      pop: false,
-      popSeen: false,
-      pinned: true,
-      extMenu: false,
+      installed: true,
       locked: true,
       phrase: '',
       lockErr: '',
       shakeN: 0,
       scanning: false,
       pendingSave: false,
-      view: 'list',
       item: null,
       edit: null,
       shown: {},
@@ -1603,6 +1619,8 @@
 
   var memo = typeof WeakMap === 'function' ? new WeakMap() : null;
   var pointer = null;
+  // A right click on a field opens the browser's menu, not Hisn's own menu under it.
+  var rightDown = false;
   // True from a drawing until its own focus restoring is over: a focus then is the redraw's, not the user's.
   var justDrew = false;
   // Nodes that change in place every second (two-step codes, the clipboard countdown) while they are on screen.
@@ -1676,6 +1694,47 @@
     if (S.vItem && !isAlive(S.vItem)) S.vItem = null;
     var tab = tabOf(S.active);
     var at = tab.at;
+
+    /* ---------- the extension (the kit, ctx.ext) ---------- */
+
+    var ext = ctx.ext;
+    // What shows inside the web pages (ext-shell «inpage»): the key in the sign-in field, its menu, the strong
+    // password under the new one and the save question; none: the popup does it all.
+    var inp = ext.shell.inpage;
+    var pageParts = S.installed && inp !== 'none';
+    var hereHost = hostOfTab(tab);
+    ext.use({
+      name: T.app,
+      letter: T.letters.vault,
+      version: '3.2',
+      installed: S.installed,
+      badge: hereHost && S.installed ? siteLogins(hereHost).length : 0,
+      mark: function () {
+        return glyph('shield');
+      },
+      // The vault in a tab of its own is the options page.
+      onOptions:
+        ext.shell.settings === 'side-panel'
+          ? null
+          : function () {
+              openVault(false);
+            },
+      onRemove: removeHisn
+    });
+    // A new view of the popup leaves the item that was open; a closed popup drops its edit and its question.
+    if (S.pwView !== undefined && S.pwView !== (S.xtView || '')) {
+      S.item = null;
+      S.edit = null;
+    }
+    S.pwView = S.xtView || '';
+    if (!S.xtPop) {
+      S.edit = null;
+      S.pendingSave = false;
+    }
+    if (!S.installed) {
+      S.inline = false;
+      S.suggest = false;
+    }
 
     /* ---------- small builders ---------- */
 
@@ -2001,8 +2060,9 @@
       S.focus = name;
     }
     function settle() {
-      S.pop = false;
-      S.extMenu = false;
+      S.xtPop = false;
+      S.xtMenu = false;
+      S.xtCtx = null;
       S.inline = false;
       S.suggest = false;
       S.vItem = null;
@@ -2029,7 +2089,8 @@
     function arrived() {
       var t = tabOf(S.active);
       seen(t.at);
-      if (!S.autoFill || S.locked || t.at !== 'bank' || S.bank.signed || S.bank.user || S.bank.pass) return;
+      if (!S.installed || !S.autoFill || S.locked || t.at !== 'bank' || S.bank.signed || S.bank.user || S.bank.pass)
+        return;
       var first = siteLogins(BANK)[0];
       if (!first) return;
       S.bank.user = val(first, 'user');
@@ -2074,7 +2135,7 @@
       newTab(page);
     }
     function switchTab(id) {
-      if (S.active === id && !S.pop) return;
+      if (S.active === id && !S.xtPop) return;
       S.active = id;
       settle();
       arrived();
@@ -2234,7 +2295,7 @@
       S.locked = true;
       S.item = null;
       S.edit = null;
-      S.view = 'list';
+      S.xtView = '';
       S.vItem = null;
       S.vDialog = null;
       S.inline = false;
@@ -2244,9 +2305,10 @@
       S.scanning = false;
       S.shown = {};
       S.vShow = false;
-      if (S.pop) want('pop-phrase');
+      if (S.xtPop) want('pop-phrase');
+      else if (S.xtSide) want('sd-phrase');
       else if (at === 'vault') want('v-phrase');
-      if (!S.pop) toast('locked');
+      if (!S.xtPop) toast('locked');
     }
     function unlocked(prefix) {
       S.locked = false;
@@ -2255,7 +2317,7 @@
       S.scanning = false;
       if (S.pendingSave && S.offer) saveOffer();
       S.pendingSave = false;
-      want(prefix === 'v' ? 'v-q' : 'pop-q');
+      want(prefix === 'v' ? 'v-q' : prefix === 'sd' ? 'sd-lock' : 'pop-q');
     }
     function tryUnlock(prefix) {
       var typed = norm(S.phrase);
@@ -2363,7 +2425,7 @@
       S.bank.by = it.id;
       S.bank.err = {};
       S.inline = false;
-      S.pop = false;
+      S.xtPop = false;
       toast(how || 'filled');
       want('bank-go');
       redraw();
@@ -2372,7 +2434,7 @@
       S.shop.full = val(it, 'full');
       S.shop.email = val(it, 'email');
       S.shop.err = {};
-      S.pop = false;
+      S.xtPop = false;
       toast('identity');
       want('shop-pass');
       redraw();
@@ -2388,7 +2450,7 @@
       redraw();
     }
     function offerFor(host, user, pass) {
-      if (S.never.indexOf(host) !== -1) return;
+      if (!pageParts || S.never.indexOf(host) !== -1) return;
       var same = siteLogins(host).filter(function (it) {
         return val(it, 'user') === user;
       })[0];
@@ -2428,9 +2490,10 @@
       if (kind === 'save') {
         if (S.locked) {
           S.pendingSave = true;
-          S.pop = true;
-          S.popSeen = true;
-          S.view = 'list';
+          S.xtPop = true;
+          S.xtOpened = true;
+          S.xtMenu = false;
+          S.xtView = '';
           S.item = null;
           want('pop-phrase');
           redraw();
@@ -2448,26 +2511,37 @@
 
     /* ---------- the popup ---------- */
 
+    // The popup is the kit's (ext.popup): its state is the kit's (xtPop, xtView, xtOpened, xtMenu, xtPin).
     function openPop(view) {
-      S.pop = true;
-      S.popSeen = true;
-      S.extMenu = false;
+      S.xtPop = true;
+      S.xtOpened = true;
+      S.xtMenu = false;
+      S.xtCtx = null;
       S.inline = false;
       S.suggest = false;
       if (view) {
-        S.view = view;
+        S.xtView = view;
         S.item = null;
         S.edit = null;
       }
-      want(S.locked ? 'pop-phrase' : S.view === 'list' && !S.item ? 'pop-q' : 'pop-tab-' + S.view);
+      S.xtFocus = 'xt-pop';
       redraw();
     }
     function closePop() {
-      S.pop = false;
       S.edit = null;
       S.pendingSave = false;
-      want(S.pinned ? 'ext' : 'dv-puzzle');
-      redraw();
+      ext.close();
+    }
+    // The view the popup shows: '' is the list of views (layout list), otherwise the first (the vault).
+    function popView() {
+      return S.xtView || (ext.shell.layout === 'list' ? '' : 'list');
+    }
+    // The control that takes the focus when the popup opens.
+    function popFocus() {
+      if (S.locked) return 'pop-phrase';
+      var v = popView();
+      if (v === 'list' && !S.item) return 'pop-q';
+      return v && ext.shell.layout === 'tabs' ? 'xt-ptab-' + v : null;
     }
     function openItem(id) {
       S.item = id;
@@ -2507,7 +2581,7 @@
         age: 0
       });
       var msg = { id: id };
-      if (S.pop) popNote('fixed', msg);
+      if (S.xtPop) popNote('fixed', msg);
       else toast('fixed', msg);
       redraw();
     }
@@ -2635,93 +2709,99 @@
       else newTab('none', 'https://' + host);
     }
 
+    // The popup is the kit's (ext.popup: sized by the shell's popup part, its views reached by its layout) with Hisn's
+    // own head (its mark, its name and the site, its keys), its tabs at the foot with their marks, and the lock first.
+    var VIEWS = [
+      ['list', 'safe', 'home'],
+      ['gen', 'dice', 'plus'],
+      ['sec', 'shieldCheck', 'check'],
+      ['set', null, 'settings']
+    ];
+    function viewBody(id) {
+      var view = el('div', 'pw-view');
+      var viewName = S.item ? 'item-' + S.item + (S.edit ? '-edit' : '') : id;
+      if (entering('view-' + viewName, true) && prev.pop) view.setAttribute('data-enter', 'true');
+      if (S.item) view.appendChild(S.edit ? editForm() : itemView(find(S.item)));
+      else if (id === 'gen') view.appendChild(generator());
+      else if (id === 'sec') view.appendChild(security('pop'));
+      else if (id === 'set') view.appendChild(settings('set'));
+      else view.appendChild(vaultList());
+      return view;
+    }
     function popup() {
-      var pop = el('div', 'dv-popup pw-pop');
-      pop.setAttribute('role', 'dialog');
-      pop.setAttribute('aria-labelledby', 'pw-pop-title');
-      if (short) pop.setAttribute('data-short', 'true');
-      if (tight) pop.setAttribute('data-tight', 'true');
-      if (entering('pop', true)) pop.setAttribute('data-enter', 'true');
-      var head = el('div', 'pw-phead');
-      var logo = el('span', 'pw-logo');
-      logo.appendChild(glyph('shield'));
-      head.appendChild(logo);
-      var title = el('span', 'pw-ptitle');
-      var strong = el('strong', null, T.app);
-      strong.id = 'pw-pop-title';
-      title.appendChild(strong);
+      var title = document.createDocumentFragment();
+      // Hisn's own mark on a color (the shell's glyph look); the kit's tile for the other looks.
+      var logo = ext.tile('xt-tile--head');
+      if (ext.shell.icon === 'glyph') {
+        logo = el('span', 'pw-logo');
+        logo.appendChild(glyph('shield'));
+      }
+      title.appendChild(logo);
+      var name = el('span', 'pw-ptitle');
+      name.appendChild(el('strong', null, T.app));
       var host = hostOfTab(tab);
       var subline = el('small');
       if (host && !S.locked) subline.appendChild(bdi(host));
       else subline.textContent = T.appSub;
-      title.appendChild(subline);
-      head.appendChild(title);
-      if (!S.locked) {
-        head.appendChild(
+      name.appendChild(subline);
+      title.appendChild(name);
+      var keys = [];
+      var gate = null;
+      var after = [];
+      if (S.locked) {
+        gate = el('div', 'pw-view');
+        if (entering('view-lock', true) && prev.pop) gate.setAttribute('data-enter', 'true');
+        gate.appendChild(lockForm('pop'));
+      } else {
+        keys.push(
           ib('pop-add', ctx.icon('plus'), T.pop.add, function () {
             openVault(true);
-          })
-        );
-        head.appendChild(
+          }),
           ib('pop-vault', 'open', T.pop.openVault, function () {
             openVault(false);
-          })
-        );
-        head.appendChild(
+          }),
           ib('pop-lock', 'lock', T.pop.lock, function () {
             lock();
             redraw();
           })
         );
+        if (S.popNote) after.push(noteBar(S.popNote, 'pn'));
+        else if (S.clip) after.push(clipBar());
       }
-      pop.appendChild(head);
-
-      var body = el('div', 'pw-pbody');
-      body.setAttribute('data-scroll', 'pw-pop-' + (S.locked ? 'lock' : S.item ? 'item' : S.view));
-      var view = el('div', 'pw-view');
-      var viewName = S.locked ? 'lock' : S.item ? 'item-' + S.item + (S.edit ? '-edit' : '') : S.view;
-      if (entering('view-' + viewName, true) && prev.pop) view.setAttribute('data-enter', 'true');
-      if (S.locked) view.appendChild(lockForm('pop'));
-      else if (S.item) view.appendChild(S.edit ? editForm() : itemView(find(S.item)));
-      else if (S.view === 'gen') view.appendChild(generator());
-      else if (S.view === 'sec') view.appendChild(security('pop'));
-      else if (S.view === 'set') view.appendChild(settings());
-      else view.appendChild(vaultList());
-      body.appendChild(view);
-      pop.appendChild(body);
-
-      if (!S.locked) {
-        if (S.popNote) pop.appendChild(noteBar(S.popNote, 'pn'));
-        else if (S.clip) pop.appendChild(clipBar());
-        var tabs = el('div', 'pw-ptabs');
-        tabs.setAttribute('role', 'tablist');
-        [
-          ['list', 'safe'],
-          ['gen', 'dice'],
-          ['sec', 'shieldCheck'],
-          ['set', null]
-        ].forEach(function (d, i) {
-          var on = S.view === d[0];
-          var b = btn(
-            'pw-ptab',
-            'pop-tab-' + d[0],
-            null,
-            function () {
-              S.view = d[0];
-              S.item = null;
-              S.edit = null;
-              want('pop-tab-' + d[0]);
-              redraw();
+      var pop = ext.popup(
+        VIEWS.map(function (d, i) {
+          return {
+            id: d[0],
+            label: T.pop.tabs[i],
+            icon: d[2],
+            mark: function () {
+              return d[1] ? glyph(d[1]) : ctx.icon('settings');
             },
-            { role: 'tab', 'aria-selected': String(on) }
-          );
-          b.appendChild(d[1] ? glyph(d[1]) : ctx.icon('settings'));
-          b.appendChild(el('span', null, T.pop.tabs[i]));
-          tabs.appendChild(b);
-        });
-        pop.appendChild(tabs);
-      }
-      // Tab stays inside the popup (it is a window of its own); Esc closes it (the desk's handler).
+            body: function () {
+              return viewBody(d[0]);
+            }
+          };
+        }),
+        {
+          title: title,
+          keys: keys,
+          close: false,
+          // The settings are a view of their own; the key in the head opens the side panel, where there is one.
+          settings: ext.shell.settings === 'options' ? false : undefined,
+          gate: gate,
+          tabsEnd: true,
+          after: after,
+          focus: popFocus()
+        }
+      );
+      pop.classList.add('pw-pop');
+      if (short) pop.setAttribute('data-short', 'true');
+      if (tight) pop.setAttribute('data-tight', 'true');
+      if (entering('pop', true)) pop.setAttribute('data-enter', 'true');
+      var panel = pop.querySelector('.xt-ppanel');
+      if (panel)
+        panel.setAttribute('data-scroll', 'pw-pop-' + (S.locked ? 'lock' : S.item ? 'item' : popView() || 'views'));
+      // Tab stays inside the popup (it is a window of its own); Esc closes it (the kit).
       pop.addEventListener('keydown', function (e) {
         if (e.key !== 'Tab') return;
         var list = Array.prototype.filter.call(pop.querySelectorAll('button, input, select, textarea'), function (n) {
@@ -2777,7 +2857,7 @@
       return bar;
     }
     function openVault(adding) {
-      S.pop = false;
+      S.xtPop = false;
       openPage('vault');
       if (adding && !S.locked) {
         S.vSec = 'all';
@@ -3156,7 +3236,7 @@
             S.shop.pass = genNow();
             S.shop.gen = true;
             S.shop.err = {};
-            S.pop = false;
+            S.xtPop = false;
             toast('strong');
             want('shop-go');
             redraw();
@@ -3351,26 +3431,27 @@
 
     /* ---------- the settings ---------- */
 
-    function settings() {
+    // The settings: a view of the popup (p «set») and the side panel's (p «sd-set»).
+    function settings(p) {
       var box = el('div');
       var set = el('div', 'pw-set');
       var r1 = el('div');
       var l1 = el('label', null, T.set.autoLock);
-      l1.setAttribute('for', 'pw-set-lock');
+      l1.setAttribute('for', 'pw-' + p + '-lock');
       r1.appendChild(l1);
       var opts = LOCK_MINUTES.map(function (m, i) {
         return fill(T.set.lockOptions[i], { n: ctx.num(m) });
       });
-      var s1 = select('set-lock', opts, S.autoLock, function (i) {
+      var s1 = select(p + '-lock', opts, S.autoLock, function (i) {
         S.autoLock = i;
         redraw();
       });
-      s1.id = 'pw-set-lock';
+      s1.id = 'pw-' + p + '-lock';
       r1.appendChild(s1);
       set.appendChild(r1);
       [
-        ['autoFill', 'set-fill', T.set.autoFill, T.set.autoFillHint],
-        ['inlineOn', 'set-inline', T.set.inline, T.set.inlineHint]
+        ['autoFill', p + '-fill', T.set.autoFill, T.set.autoFillHint],
+        ['inlineOn', p + '-inline', T.set.inline, T.set.inlineHint]
       ].forEach(function (d) {
         var r = el('div');
         var t = el('span');
@@ -3396,9 +3477,9 @@
           var li = el('li');
           li.appendChild(bdi(h));
           li.appendChild(
-            ib('set-never-' + i, ctx.icon('close'), fill(T.set.unblock, { host: h }), function () {
+            ib(p + '-never-' + i, ctx.icon('close'), fill(T.set.unblock, { host: h }), function () {
               S.never.splice(i, 1);
-              want('set-fill');
+              want(p + '-fill');
               redraw();
             })
           );
@@ -3411,7 +3492,7 @@
       var acts = el('div', 'pw-acts');
       acts.style.marginBlockStart = '12px';
       acts.appendChild(
-        textBtn(null, 'set-locknow', 'lock', T.set.lockNow, function () {
+        textBtn(null, p + '-locknow', 'lock', T.set.lockNow, function () {
           lock();
           redraw();
         })
@@ -3422,80 +3503,117 @@
       return box;
     }
 
-    /* ---------- the extension's key and the extensions menu ---------- */
+    /* ---------- the extension's key (the kit's ext.action) ---------- */
 
-    function extKey() {
+    // The key's own words and its lock mark; its count (the site's logins) is the kit's badge.
+    function actionOpts() {
       var host = hostOfTab(tab);
       var n = host ? siteLogins(host).length : 0;
-      var b = btn('dv-tool pw-ext', 'ext', null, function () {
-        if (S.pop) closePop();
-        else openPop();
-      });
-      b.setAttribute('aria-haspopup', 'dialog');
-      b.setAttribute('aria-expanded', String(!!S.pop));
       var label = S.locked
         ? fill(T.ext.locked, { name: T.ext.name })
         : n
           ? fill(T.ext.count, { name: T.ext.name, n: ctx.num(n) })
           : T.ext.name;
-      b.setAttribute('aria-label', label);
-      b.setAttribute('title', label);
-      b.appendChild(glyph('shield'));
-      // Until it has been opened once, the key calls for a look (the kit's soft rings).
-      if (!S.popSeen) b.setAttribute('data-hint', 'true');
+      var extra = [];
       if (S.locked) {
-        b.setAttribute('data-locked', 'true');
         var dot = el('span', 'pw-lockdot');
         dot.appendChild(glyph('lock'));
-        b.appendChild(dot);
+        extra.push(dot);
       }
-      // The site's count shows locked too: the extension is at work on the page from the start.
-      if (n) {
-        var badge = el('span', 'pw-badge', ctx.num(n));
-        badge.setAttribute('aria-hidden', 'true');
-        if (entering('badge-' + host + '-' + n, true) && prev['badge-' + host + '-' + (n - 1)])
-          badge.setAttribute('data-enter', 'true');
-        b.appendChild(badge);
-      }
-      return b;
+      return { label: label, title: label, extra: extra };
     }
-    function extMenu() {
-      var m = el('div', 'pw-extmenu');
-      m.setAttribute('role', 'dialog');
-      m.setAttribute('aria-labelledby', 'pw-xm-title');
-      if (entering('extmenu', true)) m.setAttribute('data-enter', 'true');
-      var h = el('strong', null, T.extMenu[0]);
-      h.id = 'pw-xm-title';
-      m.appendChild(h);
-      var row = el('div', 'pw-extrow');
-      var logo = el('span', 'pw-logo');
-      logo.appendChild(glyph('shield'));
-      row.appendChild(logo);
-      var t = el('span');
-      t.appendChild(el('strong', null, T.app));
-      t.appendChild(el('small', null, T.extMenu[1]));
-      row.appendChild(t);
-      row.appendChild(
-        ib(
-          'xm-pin',
-          'pin',
-          T.extMenu[2],
-          function () {
-            S.pinned = !S.pinned;
-            want('xm-pin');
-            redraw();
-          },
-          { 'aria-pressed': String(!!S.pinned) }
-        )
-      );
-      row.appendChild(
-        ib('xm-open', 'open', T.extMenu[3], function () {
-          S.extMenu = false;
+
+    /* ---------- the browser's right-click menu, the side panel, the removal ---------- */
+
+    // A right click (or Shift+F10) on a sign-in field: the browser's menu with Hisn's items (the kit's).
+    function rightClick(field) {
+      field.addEventListener('pointerdown', function (e) {
+        rightDown = e.button === 2;
+      });
+    }
+    function fieldMenu(node, key, first) {
+      var items = [];
+      if (first === 'fill')
+        items.push({
+          id: 'fill',
+          label: T.cm.fill,
+          run: function () {
+            S.xtFocus = null;
+            if (S.locked || !pageParts || !S.inlineOn || at !== 'bank' || S.bank.signed) openPop('list');
+            else {
+              S.inline = true;
+              want('inl-first');
+              redraw();
+            }
+          }
+        });
+      else
+        items.push({
+          id: 'gen',
+          label: T.cm.gen,
+          run: function () {
+            S.xtFocus = null;
+            if (!S.locked && pageParts && S.inlineOn && !S.shop.pass && !S.shop.done) {
+              S.suggest = true;
+              want('sug-use');
+              redraw();
+            } else openPop(S.locked ? null : 'gen');
+          }
+        });
+      items.push({
+        id: 'open',
+        label: T.cm.open,
+        run: function () {
+          S.xtFocus = null;
           openPop();
-        })
-      );
-      m.appendChild(row);
-      return m;
+        }
+      });
+      ext.contextMenu(node, { k: key, items: items });
+    }
+
+    // The side panel (ext-shell settings side-panel or both): the lock first, then the settings and the vault.
+    function sideContent() {
+      var box = el('div', 'pw-sidepanel');
+      if (S.locked) box.appendChild(lockForm('sd'));
+      else {
+        box.appendChild(settings('sd'));
+        var acts = el('div', 'pw-acts');
+        acts.appendChild(
+          textBtn(null, 'sd-vault', 'open', T.pop.openVault, function () {
+            openVault(false);
+          })
+        );
+        box.appendChild(acts);
+      }
+      return box;
+    }
+
+    // Removed from the browser (the kit's extensions menu asks first): the goodbye page (ext-pages uninstall) in a new
+    // tab; installing it again opens the vault, locked.
+    function removeHisn() {
+      S.installed = false;
+      S.inline = false;
+      S.suggest = false;
+      S.offer = null;
+      S.xtSide = false;
+      if (ext.pages.uninstall !== 'none') newTab('bye');
+      else redraw();
+    }
+    function reinstall() {
+      S.installed = true;
+      S.xtPin = true;
+      S.locked = true;
+      S.phrase = '';
+      S.lockErr = '';
+      navigate('vault');
+    }
+    function byePage() {
+      var bye = ext.uninstall({ reasons: T.bye.reasons, onReinstall: reinstall });
+      if (!bye) return newPage();
+      var P = pageBox('bye');
+      P.scroll.appendChild(bye);
+      pageToast(P.box);
+      return P.box;
     }
 
     /* ---------- the pages ---------- */
@@ -3504,7 +3622,10 @@
       var box = el('div', 'pw-pagebox');
       box.setAttribute('data-page', kind);
       if (S.loading && S.loading.tab === S.active) box.appendChild(el('span', 'pw-loadbar'));
-      if (S.offer && S.offer.tab === S.active) box.appendChild(offerBar());
+      if (S.offer && S.offer.tab === S.active && pageParts) {
+        if (inp === 'card') offerCard();
+        else if (inp === 'float') box.appendChild(offerBar());
+      }
       var sc = null;
       if (scroll !== false) {
         sc = el('div', 'pw-scroll');
@@ -3529,6 +3650,65 @@
           })
         );
       box.appendChild(t);
+    }
+    // The save question: a bar under the toolbar (float, today's), the kit's card at the window's end corner (card) or
+    // a chip after the page's heading (inline); none asks nothing in the page.
+    function offerKey() {
+      return inp === 'float' ? 'offer-save' : 'xt-in-save';
+    }
+    function offerActions() {
+      var o = S.offer;
+      var a = [
+        {
+          id: 'save',
+          label: o.kind === 'update' ? T.offer.yesUpdate : T.offer.yes,
+          primary: true,
+          run: function () {
+            offerAction('save');
+          }
+        }
+      ];
+      if (o.kind === 'save')
+        a.push({
+          id: 'never',
+          label: T.offer.never,
+          run: function () {
+            offerAction('never');
+          }
+        });
+      a.push({
+        id: 'later',
+        label: T.offer.later,
+        run: function () {
+          offerAction('later');
+        }
+      });
+      return a;
+    }
+    function offerCard() {
+      var o = S.offer;
+      var q = el('p', 'xt-card-title');
+      q.appendChild(fillNodes(o.kind === 'update' ? T.offer.update : T.offer.save, { host: o.host, user: o.user }));
+      var who = el('p', 'xt-muted');
+      who.appendChild(bdi(o.user));
+      who.appendChild(document.createTextNode(' · '));
+      who.appendChild(ltr(el('span', null, '••••••••••')));
+      ext.inPage(el('span'), {
+        k: 'offer-' + o.host + '-' + o.user,
+        lines: [q, who],
+        actions: offerActions(),
+        host: o.host
+      });
+    }
+    function offerMark(h) {
+      var o = S.offer;
+      if (!o || o.tab !== S.active || !pageParts || inp !== 'inline') return h;
+      return ext.inPage(h, {
+        k: 'offer-' + o.host + '-' + o.user,
+        title: fill(o.kind === 'update' ? T.offer.update : T.offer.save, { host: o.host, user: o.user }),
+        actions: offerActions(),
+        host: o.host
+      });
     }
     function offerBar() {
       var o = S.offer;
@@ -3657,17 +3837,20 @@
       );
       if (B.by) user.setAttribute('data-filled', 'true');
       function openInline() {
-        if (!S.inlineOn || S.inline || B.busy) return;
+        if (!pageParts || !S.inlineOn || S.inline || B.busy) return;
         S.inline = true;
-        S.pop = false;
+        S.xtPop = false;
         redraw();
       }
       user.addEventListener('focus', function () {
-        if (!justDrew) openInline();
+        if (!justDrew && !rightDown) openInline();
+        rightDown = false;
       });
       user.addEventListener('click', openInline);
+      rightClick(user);
+      fieldMenu(user, 'bank-user', 'fill');
       user.addEventListener('keydown', function (e) {
-        if (e.key === 'ArrowDown') {
+        if (e.key === 'ArrowDown' && pageParts) {
           e.preventDefault();
           if (!S.inline) {
             S.inline = true;
@@ -3682,21 +3865,25 @@
       var uwrap = el('div', 'pw-fwrap');
       uwrap.appendChild(user);
       var ends = el('div', 'pw-ends');
-      var hk = ib(
-        'bank-hisn',
-        'shield',
-        T.bank.hisn,
-        function () {
-          S.inline = !S.inline;
-          if (S.inline) want('inl-first');
-          redraw();
-        },
-        { 'aria-expanded': String(!!S.inline) }
-      );
-      hk.classList.add('pw-hisn');
-      ends.appendChild(hk);
-      uwrap.appendChild(ends);
-      if (S.inline) uwrap.appendChild(inlineMenu());
+      var hk = !pageParts
+        ? null
+        : ib(
+            'bank-hisn',
+            'shield',
+            T.bank.hisn,
+            function () {
+              S.inline = !S.inline;
+              if (S.inline) want('inl-first');
+              redraw();
+            },
+            { 'aria-expanded': String(!!S.inline) }
+          );
+      if (hk) {
+        hk.classList.add('pw-hisn');
+        ends.appendChild(hk);
+        uwrap.appendChild(ends);
+      }
+      if (S.inline && pageParts) uwrap.appendChild(inlineMenu());
       card.appendChild(field(T.bank.user, uwrap, B.err.user ? T.bank.errUser : null));
       // The password.
       var pass = input(
@@ -3711,6 +3898,7 @@
         { ltr: true, secret: !B.show, ends: 1 }
       );
       if (B.by) pass.setAttribute('data-filled', 'true');
+      fieldMenu(pass, 'bank-pass', 'fill');
       pass.addEventListener('keydown', function (e) {
         if (e.key === 'Enter') {
           e.preventDefault();
@@ -3866,14 +4054,14 @@
         B.signed = true;
         if (!B.by) offerFor(BANK, B.user.trim(), B.pass);
         S.loading = null;
-        S.focus = S.offer ? 'offer-save' : 'bank-out';
+        S.focus = S.offer ? offerKey() : 'bank-out';
       });
     }
     function accounts() {
       var box = el('div', 'pw-accounts');
       var top = el('div', 'pw-row-end');
       var hgroup = el('div');
-      hgroup.appendChild(el('h1', null, T.bank.hello));
+      hgroup.appendChild(offerMark(el('h1', null, T.bank.hello)));
       hgroup.appendChild(el('p', 'pw-small', fill(T.bank.lastIn, { t: ctx.num(9) + ':' + ctx.num(41) })));
       top.appendChild(hgroup);
       box.appendChild(top);
@@ -3979,15 +4167,18 @@
       );
       if (F.gen) pass.setAttribute('data-filled', 'true');
       function openSuggest() {
-        if (!S.inlineOn || S.suggest || F.pass || F.busy) return;
+        if (!pageParts || !S.inlineOn || S.suggest || F.pass || F.busy) return;
         S.suggest = true;
-        S.pop = false;
+        S.xtPop = false;
         redraw();
       }
       pass.addEventListener('focus', function () {
-        if (!justDrew) openSuggest();
+        if (!justDrew && !rightDown) openSuggest();
+        rightDown = false;
       });
       pass.addEventListener('click', openSuggest);
+      rightClick(pass);
+      fieldMenu(pass, 'shop-pass', 'gen');
       pass.addEventListener('keydown', function (e) {
         if (e.key === 'ArrowDown' && S.suggest) {
           e.preventDefault();
@@ -4013,7 +4204,7 @@
         )
       );
       pwrap.appendChild(pe);
-      if (S.suggest) pwrap.appendChild(suggestMenu());
+      if (S.suggest && pageParts) pwrap.appendChild(suggestMenu());
       var reqs = el('ul', 'pw-reqs');
       [F.pass.length >= 8, /\d/.test(F.pass), /[^a-zA-Z0-9\s]/.test(F.pass)].forEach(function (ok, i) {
         var li = el('li', null, fill(T.shop.reqs[i], { n: ctx.num(8) }));
@@ -4112,7 +4303,7 @@
         F.busy = false;
         F.done = true;
         offerFor(SHOP, F.email.trim(), F.pass);
-        S.focus = S.offer ? 'offer-save' : 'shop-out';
+        S.focus = S.offer ? offerKey() : 'shop-out';
       });
     }
     function shopDone() {
@@ -4123,7 +4314,7 @@
       card.appendChild(mark);
       var hello = el('h1');
       hello.appendChild(fillNodes(T.shop.welcome, { name: S.shop.full.trim().split(/\s+/)[0] }));
-      card.appendChild(hello);
+      card.appendChild(offerMark(hello));
       card.appendChild(el('p', null, T.shop.ready));
       card.appendChild(ltr(el('span', 'pw-coupon', T.shop.code)));
       main.appendChild(card);
@@ -4164,7 +4355,7 @@
       pageToast(P.box);
       return P.box;
     }
-    function nonePage() {
+    function nonePage(url) {
       var P = pageBox('none');
       var box = el('div', 'pw-none');
       box.appendChild(glyph('warn'));
@@ -4173,7 +4364,7 @@
       var parts = T.none.text.split('{url}');
       p.appendChild(document.createTextNode(parts[0]));
       var where = el('b');
-      where.appendChild(bdi(cleanHost(tab.typed) || tab.typed));
+      where.appendChild(bdi(url || cleanHost(tab.typed) || tab.typed));
       p.appendChild(where);
       p.appendChild(document.createTextNode(parts[1] || ''));
       box.appendChild(p);
@@ -4392,7 +4583,7 @@
         P.box.appendChild(panel(find(S.vItem)));
       }
       if (S.vDialog) P.box.appendChild(dialog());
-      if (S.clip && !S.pop && !(S.note && S.note.tab === S.active)) {
+      if (S.clip && !S.xtPop && !(S.note && S.note.tab === S.active)) {
         P.box.appendChild(clipBar('pw-toast'));
       }
       pageToast(P.box);
@@ -4898,7 +5089,7 @@
     /* ---------- the menu bar's menus ---------- */
 
     var M = T.menus;
-    var canFillMenu = at === 'bank' && !S.bank.signed;
+    var canFillMenu = S.installed && at === 'bank' && !S.bank.signed;
     var menus = [
       {
         label: M.file[0],
@@ -4929,6 +5120,7 @@
           },
           {
             label: M.file[5],
+            disabled: !S.installed,
             run: function () {
               openVault(false);
             }
@@ -4950,8 +5142,9 @@
           },
           {
             label: M.edit[2],
+            disabled: !S.installed,
             run: function () {
-              if (at === 'shop' && !S.shop.done && !S.locked) {
+              if (at === 'shop' && !S.shop.done && !S.locked && pageParts) {
                 S.suggest = true;
                 want('shop-pass');
                 redraw();
@@ -4961,7 +5154,7 @@
           '-',
           {
             label: M.edit[3],
-            disabled: S.locked,
+            disabled: S.locked || !S.installed,
             run: function () {
               lock();
               redraw();
@@ -4976,16 +5169,18 @@
           '-',
           {
             label: M.view[2],
-            checked: !!S.pinned,
+            checked: S.installed && ext.isPinned(),
+            disabled: !S.installed,
             run: function () {
-              S.pinned = !S.pinned;
-              S.pop = false;
+              S.xtPin = !ext.isPinned();
+              S.xtPop = false;
               redraw();
             }
           },
           {
             label: M.view[3],
             checked: !!S.inlineOn,
+            disabled: !pageParts,
             run: function () {
               S.inlineOn = !S.inlineOn;
               S.inline = false;
@@ -5023,14 +5218,15 @@
         : at === 'shop'
           ? shopPage()
           : at === 'vault'
-            ? vaultPage()
+            ? S.installed
+              ? vaultPage()
+              : nonePage(ADDR.vault)
             : at === 'none'
               ? nonePage()
-              : newPage();
-    var overlay = [];
-    if (S.pop) overlay.push(popup());
-    if (S.extMenu) overlay.push(extMenu());
-    var win = ctx.browser({
+              : at === 'bye'
+                ? byePage()
+                : newPage();
+    var win = ext.browser({
       label: T.browser,
       tabs: S.tabs.map(function (t) {
         var key = t.at === 'none' ? 'none' : t.at;
@@ -5049,36 +5245,41 @@
       },
       url: urlOf(tab),
       onGo: go,
-      secure: at === 'bank' || at === 'shop',
+      secure: at === 'bank' || at === 'shop' || at === 'bye',
       onBack: goBack,
       onForward: goForward,
       onReload: reload,
       canBack: tab.back.length > 0,
       canForward: tab.fwd.length > 0,
-      onExtensions: function () {
-        S.extMenu = !S.extMenu;
-        S.pop = false;
-        if (S.extMenu) want('xm-pin');
-        redraw();
-      },
-      tools: S.pinned ? [extKey()] : [],
       me: T.me,
       page: page,
-      overlay: overlay,
-      k: 'pw-dvpage'
+      k: 'pw-dvpage',
+      action: actionOpts(),
+      popup: popup,
+      side: sideContent,
+      sideTitle: T.app
     });
     win.classList.add('pw-win');
     var shown = winState === 'open' || winState === 'full';
     if (shown && prev.win !== 'open' && prev.win !== 'full' && ctx.live) win.setAttribute('data-enter', 'true');
-    var puzzle = win.querySelector('[data-k="dv-puzzle"]');
-    if (puzzle) {
-      puzzle.setAttribute('aria-expanded', String(!!S.extMenu));
-      puzzle.setAttribute('aria-haspopup', 'dialog');
+    // The key says it is locked; a new count springs in.
+    var actKey = win.querySelector('[data-k="xt-action"]');
+    if (actKey) {
+      if (S.locked) actKey.setAttribute('data-locked', 'true');
+      var badgeHost = hostOfTab(tab);
+      var badgeN = badgeHost ? siteLogins(badgeHost).length : 0;
+      var badge = actKey.querySelector('.xt-badge');
+      if (
+        badge &&
+        badgeN &&
+        entering('badge-' + badgeHost + '-' + badgeN, true) &&
+        prev['badge-' + badgeHost + '-' + (badgeN - 1)]
+      )
+        badge.setAttribute('data-enter', 'true');
     }
 
-    desk = ctx.mac({
+    desk = ext.frame({
       app: T.browser,
-      glyph: 'browser',
       menus: menus,
       window: win,
       dock: [
@@ -5115,12 +5316,12 @@
         closePanel();
         return true;
       }
-      if (S.pop) {
+      if (S.xtPop) {
         closePop();
         return true;
       }
-      if (S.extMenu) {
-        S.extMenu = false;
+      if (S.xtMenu) {
+        S.xtMenu = false;
         want('dv-puzzle');
         redraw();
         return true;
@@ -5156,16 +5357,7 @@
           return t.closest && t.closest(sel);
         };
         var closed = false;
-        if (S.pop && !inside('.pw-pop, [data-k="ext"], .pw-extmenu, .dv-menubar')) {
-          S.pop = false;
-          S.edit = null;
-          S.pendingSave = false;
-          closed = true;
-        }
-        if (S.extMenu && !inside('.pw-extmenu, [data-k="dv-puzzle"]')) {
-          S.extMenu = false;
-          closed = true;
-        }
+        // The popup and the extensions menu close themselves (the kit).
         if (S.inline && !inside('.pw-inline, [data-k="bank-user"], [data-k="bank-hisn"]')) {
           S.inline = false;
           closed = true;
