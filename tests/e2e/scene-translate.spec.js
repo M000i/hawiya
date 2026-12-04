@@ -137,7 +137,7 @@ test('the first state: the pages open translated, a sample word is highlighted w
   page
 }) => {
   const s = translate.start();
-  expect([s.tabs.map((t) => t.page), s.active, s.popup, s.tr]).toEqual([
+  expect([s.tabs.map((t) => t.page), s.active, !!s.xtPop, s.tr]).toEqual([
     ['news', 'recipe', 'product'],
     1,
     false,
@@ -151,12 +151,12 @@ test('the first state: the pages open translated, a sample word is highlighted w
   await expect(block(page, 'title')).toHaveAttribute('dir', 'rtl');
   await expect(scene(page, '.tr-mark')).toHaveText('الظل');
   await expect(k(page, 'mini')).toBeVisible();
-  await expect(k(page, 'jisr')).toHaveAttribute('data-on', 'true');
-  await expect(k(page, 'jisr')).toHaveAttribute('aria-expanded', 'false');
+  await expect(k(page, 'xt-action')).toHaveAttribute('data-on', 'true');
+  await expect(k(page, 'xt-action')).toHaveAttribute('aria-expanded', 'false');
   // Nothing covers the page: the popup is closed, Jisr's key calls with soft rings until it is first opened; the
   // bar's key is the identity's own button.
   await expect(scene(page, '.tr-pop')).toHaveCount(0);
-  await expect(k(page, 'jisr')).toHaveAttribute('data-hint', 'true');
+  await expect(k(page, 'xt-action')).toHaveAttribute('data-hint', 'true');
   await expect(k(page, 'bar-orig')).toHaveClass(/hw-btn/);
   await expect(k(page, 'dv-url')).toHaveValue(EN.news.url);
   await expect(k(page, 'dv-tab-1')).toContainText(AR.news.tab.slice(0, 12));
@@ -169,9 +169,9 @@ test('the first state: the pages open translated, a sample word is highlighted w
   await page.keyboard.press('Escape');
   await expect(bubble(page)).toHaveCount(0);
   await expect(scene(page, '.tr-mark')).toHaveCount(0);
-  await k(page, 'jisr').click();
-  await k(page, 'pop-x').click();
-  await expect(k(page, 'jisr')).not.toHaveAttribute('data-hint', 'true');
+  await k(page, 'xt-action').click();
+  await k(page, 'xt-pop-x').click();
+  await expect(k(page, 'xt-action')).not.toHaveAttribute('data-hint', 'true');
   expect(errors).toEqual([]);
 });
 
@@ -185,7 +185,7 @@ test('the page: show original, translate with a shimmer, translated blocks keep 
   expect(await shownText(page, 'p1')).toBe(para(EN, 'p1'));
   await expect(block(page, 'p1')).toHaveAttribute('dir', 'ltr');
   await expect(k(page, 'dv-tab-1')).toContainText(EN.news.tab.slice(0, 12));
-  await expect(k(page, 'jisr')).not.toHaveAttribute('data-on', 'true');
+  await expect(k(page, 'xt-action')).not.toHaveAttribute('data-on', 'true');
   // From and to: the page's language and the preview's.
   await expect(k(page, 'bar-from')).toHaveValue('en');
   await expect(k(page, 'bar-to')).toHaveValue('ar');
@@ -212,7 +212,7 @@ test('the page: show original, translate with a shimmer, translated blocks keep 
   await k(page, 'bar-cancel').click();
   await expect(scene(page, '.tr-bar')).toHaveAttribute('data-state', 'offer');
   expect(await shownText(page, 'p1')).toBe(para(EN, 'p1'));
-  await k(page, 'jisr').click();
+  await k(page, 'xt-action').click();
   await expect(scene(page, '.tr-pcard')).toContainText(fill(AR.pop.page[0], { l: AR.langs.en }));
   await k(page, 'pg-tr').click();
   await expect(scene(page, '.tr-bar')).toHaveAttribute('data-state', 'done');
@@ -228,8 +228,8 @@ test('the page: show original, translate with a shimmer, translated blocks keep 
   // «Always translate this site» is a rule in the settings.
   await k(page, 'bar-always').check();
   await expect(toast(page)).toContainText(AR.toasts.always);
-  await k(page, 'jisr').click();
-  await k(page, 'ptab-2').click();
+  await k(page, 'xt-action').click();
+  await k(page, 'xt-ptab-settings').click();
   await expect(k(page, 'rule-always-news')).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -277,7 +277,7 @@ test('selection: a double click on a word or a drag over a sentence shows the bu
   await expect(k(page, 'p-text')).toHaveValue(EN.news.blocks.p3[1]);
   await expect(scene(page, '.tr-out')).toHaveText(AR.news.blocks.p3[1]);
   // The saved word is in the phrasebook.
-  await k(page, 'ptab-1').click();
+  await k(page, 'xt-ptab-book').click();
   await expect(scene(page, '.tr-book-item').first()).toContainText('pavement');
   await expect(scene(page, '.tr-book-item').first()).toContainText(AR.words[1][0]);
   expect(errors).toEqual([]);
@@ -291,25 +291,31 @@ test('the right-click menu has Jisr’s items: translate the sentence under the 
   await k(page, 'bar-orig').click();
   const pt = await wordPoint(page, 'p2', 0, 'gap');
   await page.mouse.click(pt.x, pt.y, { button: 'right' });
-  const menu = scene(page, '.tr-cm[role="menu"]');
+  // The kit's menu: the browser's items (back, forward, reload, copy), then Jisr's one item (ext-pages contextMenu
+  // «single», the default) for the sentence under the pointer.
+  const menu = scene(page, '.xt-menu[role="menu"]');
   await expect(menu).toBeVisible();
   await expect(menu).toContainText(AR.cm[4]);
-  await expect(k(page, 'cm-back')).toBeDisabled();
-  await expect(k(page, 'cm-reload')).toBeFocused();
+  await expect(menu).not.toContainText(AR.cm[5]);
+  await expect(k(page, 'xt-ctx-0')).toBeDisabled();
+  await expect(k(page, 'xt-ctx-2')).toBeFocused();
   await page.keyboard.press('ArrowDown');
-  await expect(k(page, 'cm-copy')).toBeFocused();
-  await k(page, 'cm-sel').click();
+  await expect(k(page, 'xt-ctx-3')).toBeFocused();
+  await expect(k(page, 'xt-ctx-4')).toHaveText(AR.cm[4]);
+  await k(page, 'xt-ctx-4').click();
   await expect(menu).toHaveCount(0);
   await expect(bubble(page).locator('.tr-bub-out')).toHaveText(AR.news.blocks.p2[0]);
   await page.keyboard.press('Escape');
   await expect(bubble(page)).toHaveCount(0);
-  // Esc closes the menu; then «Translate this page with Jisr».
+  // Esc closes the menu; then, right-clicked away from the text, Jisr's item is «Translate this page with Jisr».
   await page.mouse.click(pt.x, pt.y, { button: 'right' });
   await expect(menu).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(menu).toHaveCount(0);
-  await page.mouse.click(pt.x, pt.y, { button: 'right' });
-  await k(page, 'cm-page').click();
+  await expect(k(page, 'site')).toBeFocused();
+  await scene(page, '.tr-mast').click({ button: 'right', position: { x: 4, y: 4 } });
+  await expect(k(page, 'xt-ctx-4')).toHaveText(AR.cm[5]);
+  await k(page, 'xt-ctx-4').click();
   await expect(scene(page, '.tr-bar')).toHaveAttribute('data-state', 'done');
   expect(await shownText(page, 'p2')).toBe(para(AR, 'p2'));
   expect(errors).toEqual([]);
@@ -320,11 +326,11 @@ test('the popup: a sample phrase translates as typed, the languages swap, other 
 }) => {
   const errors = watchErrors(page);
   await open(page);
-  await k(page, 'jisr').click();
+  await k(page, 'xt-action').click();
   const pop = scene(page, '.tr-pop');
   await expect(pop).toBeVisible();
   await expect(pop).toHaveAttribute('role', 'dialog');
-  await expect(k(page, 'jisr')).toHaveAttribute('aria-expanded', 'true');
+  await expect(k(page, 'xt-action')).toHaveAttribute('aria-expanded', 'true');
   await expect(k(page, 'p-text')).toBeFocused();
   await expect(k(page, 'p-swap')).toBeDisabled();
   await page.keyboard.type(EN.phrases[1]);
@@ -367,9 +373,9 @@ test('the popup: a sample phrase translates as typed, the languages swap, other 
   await expect(k(page, 'p-to')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(pop).toHaveCount(0);
-  await expect(k(page, 'jisr')).toBeFocused();
+  await expect(k(page, 'xt-action')).toBeFocused();
   // Recent translations come back in the box.
-  await k(page, 'jisr').click();
+  await k(page, 'xt-action').click();
   await expect(scene(page, '.tr-recent')).toContainText(AR.phrases[1]);
   await k(page, 'rec-0').click();
   await expect(k(page, 'p-text')).not.toHaveValue('');
@@ -385,8 +391,8 @@ test('the phrasebook: search, remove with undo; and it survives a new identity a
 }) => {
   const errors = watchErrors(page);
   await open(page);
-  await k(page, 'jisr').click();
-  await k(page, 'ptab-1').click();
+  await k(page, 'xt-action').click();
+  await k(page, 'xt-ptab-book').click();
   const items = scene(page, '.tr-book-item');
   await expect(items).toHaveCount(4);
   await k(page, 'book-q').fill('هيل');
@@ -406,9 +412,9 @@ test('the phrasebook: search, remove with undo; and it survives a new identity a
   await page.locator('#stage-full').click();
   await page.locator('[data-identity="warm-friendly"]').click();
   await page.locator('[data-preview-lang="en"]').click();
-  await expect(k(page, 'ptab-1')).toHaveAttribute('aria-selected', 'true');
+  await expect(k(page, 'xt-ptab-book')).toHaveAttribute('aria-selected', 'true');
   await expect(items).toHaveCount(3);
-  await expect(k(page, 'ptab-1')).toContainText(EN.pop.tabs[1]);
+  await expect(k(page, 'xt-ptab-book')).toContainText(EN.pop.tabs[1]);
   expect(errors).toEqual([]);
 });
 
@@ -417,8 +423,8 @@ test('settings: translate on hover, the bubble on selection, the default languag
 }) => {
   const errors = watchErrors(page);
   await open(page);
-  await k(page, 'jisr').click();
-  await k(page, 'ptab-2').click();
+  await k(page, 'xt-action').click();
+  await k(page, 'xt-ptab-settings').click();
   await expect(k(page, 'set-hover')).toHaveAttribute('aria-checked', 'false');
   await k(page, 'set-hover').click();
   await expect(k(page, 'set-hover')).toHaveAttribute('aria-checked', 'true');
@@ -447,8 +453,8 @@ test('settings: translate on hover, the bubble on selection, the default languag
   await expect(bubble(page).locator('.tr-bub-out')).toHaveText(AR.words[4][0]);
   await page.keyboard.press('Escape');
   // The default language: French is not part of the sample, and the bar says so.
-  await k(page, 'jisr').click();
-  await k(page, 'ptab-2').click();
+  await k(page, 'xt-action').click();
+  await k(page, 'xt-ptab-settings').click();
   await k(page, 'set-target').selectOption('fr');
   await page.keyboard.press('Escape');
   await expect(k(page, 'bar-to')).toHaveValue('fr');
@@ -456,8 +462,8 @@ test('settings: translate on hover, the bubble on selection, the default languag
   await expect(toast(page)).toContainText(fill(AR.toasts.other, { l: AR.langs.fr }));
   await expect(scene(page, '.tr-bar')).toHaveAttribute('data-state', 'offer');
   // Without the offer, the bar stays away from original pages.
-  await k(page, 'jisr').click();
-  await k(page, 'ptab-2').click();
+  await k(page, 'xt-action').click();
+  await k(page, 'xt-ptab-settings').click();
   await k(page, 'set-offer').click();
   await expect(scene(page, '.tr-bar')).toHaveCount(0);
   expect(errors).toEqual([]);
@@ -516,10 +522,10 @@ test('tabs: the recipe and the product pages work, a new tab, back, close; ⌥T 
   await page.keyboard.press('Alt+KeyT');
   await page.keyboard.press('Escape');
   await expect(scene(page, '.tr-pop')).toHaveCount(0);
-  expect(await focused(page)).toBe('jisr');
+  expect(await focused(page)).toBe('xt-action');
   // The extensions menu opens Jisr too.
   await k(page, 'dv-puzzle').click();
-  await k(page, 'ext-jisr').click();
+  await k(page, 'xt-em-open').click();
   await expect(scene(page, '.tr-pop')).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -538,7 +544,7 @@ test('the computer’s menus: View translates and shows the original, Extensions
   await expect(scene(page, '.tr-bar')).toHaveAttribute('data-state', 'done');
   await k(page, 'dv-menu-5').click();
   await scene(page, '.dv-menu .dv-menu-item').filter({ hasText: EN.menus.ext[2] }).click();
-  await expect(k(page, 'ptab-1')).toHaveAttribute('aria-selected', 'true');
+  await expect(k(page, 'xt-ptab-book')).toHaveAttribute('aria-selected', 'true');
   expect(errors).toEqual([]);
 });
 
@@ -564,7 +570,7 @@ test('in English: Arabic pages open translated into English; the original is rig
   await expect(scene(page, '.tr-bar')).toHaveAttribute('data-state', 'done');
   await expect(block(page, 'p1')).toHaveAttribute('dir', 'ltr');
   // The popup in English: an Arabic phrase translates into English.
-  await k(page, 'jisr').click();
+  await k(page, 'xt-action').click();
   await page.keyboard.type(AR.phrases[5]);
   await expect(scene(page, '.tr-out')).toHaveText(EN.phrases[5]);
   await expect(scene(page, '.tr-detected')).toContainText(EN.langs.ar);
@@ -602,10 +608,10 @@ test('at 375 px the states that open fit, in both languages', async ({ page }) =
     await page.keyboard.press('Escape');
     const pt = await wordPoint(page, 'p2', 0, lang === 'ar' ? 'gap' : 'الفارق');
     await page.mouse.click(pt.x, pt.y, { button: 'right' });
-    await expect(scene(page, '.tr-cm')).toBeVisible();
+    await expect(scene(page, '.xt-menu')).toBeVisible();
     await check(lang + ' right-click menu');
     await page.keyboard.press('Escape');
-    await k(page, 'jisr').click();
+    await k(page, 'xt-action').click();
     await check(lang + ' popup');
     await k(page, 'p-text').fill(lang === 'ar' ? EN.phrases[2] : AR.phrases[2]);
     await check(lang + ' popup with a translation');
@@ -614,11 +620,11 @@ test('at 375 px the states that open fit, in both languages', async ({ page }) =
     await k(page, 'p-to').click();
     await check(lang + ' language picker');
     await page.keyboard.press('Escape');
-    await k(page, 'ptab-1').click();
+    await k(page, 'xt-ptab-book').click();
     await check(lang + ' phrasebook');
-    await k(page, 'ptab-2').click();
+    await k(page, 'xt-ptab-settings').click();
     await check(lang + ' settings');
-    await k(page, 'pop-x').click();
+    await k(page, 'xt-pop-x').click();
     await k(page, 'dv-puzzle').click();
     await check(lang + ' extensions menu');
     await k(page, 'dv-puzzle').click();
@@ -640,13 +646,13 @@ test('at 375 px the states that open fit, in both languages', async ({ page }) =
     await page.keyboard.press('Escape');
     await k(page, 'bar-orig').click();
     await check(lang + ' stage: the offer bar');
-    await k(page, 'jisr').click();
+    await k(page, 'xt-action').click();
     await check(lang + ' stage: popup');
     await k(page, 'p-from').click();
     await check(lang + ' stage: picker');
     await page.keyboard.press('Escape');
-    for (const i of [1, 2]) {
-      await k(page, 'ptab-' + i).click();
+    for (const i of ['book', 'settings']) {
+      await k(page, 'xt-ptab-' + i).click();
       await check(lang + ' stage: popup tab ' + i);
     }
   }

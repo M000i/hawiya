@@ -1,7 +1,7 @@
 /*
  * Preview scene «translate»: a translation browser extension, «Jisr» (owner's request, 2026-11-30: five examples per
- * project type, «an experience close to 100%»). Browser: window.Hawiya.scenes.translate. Drawn in the kit's browser
- * on the computer's desktop (scenes/devices.js: ctx.mac + ctx.browser).
+ * project type, «an experience close to 100%»). Browser: window.Hawiya.scenes.translate. Drawn with the extension kit
+ * (scenes/ext-kit.js, ctx.ext; add-ons batch 8) in its browser on the computer's desktop (ctx.mac).
  *
  * Three web pages in tabs, written in the language the preview does not speak (the preview in Arabic reads English
  * sites, the preview in English reads Arabic ones): a news article, a recipe and a shop's product page. The user has
@@ -27,6 +27,23 @@
  *     tab, reload, the address field, the extensions menu; the computer's menus (File, View, History, Extensions,
  *     Window) do the same things; the pages' own controls work too (a newsletter field, ticks on ingredients, colors,
  *     sizes, quantity and the cart, «helpful» on reviews).
+ * The identity's extension look (ext-shell) and pages (ext-pages), through the kit; Jisr's own look where the identity
+ * keeps the kit's defaults (ext.use own: its mark on a colored tile, the site switches on the options page), so the
+ * default presets look as Jisr did before the kit:
+ *   - the key (ext.action, data-k «xt-action»; a green dot while the page is translated), the extensions menu (open,
+ *     pin, options, remove) and the popup (ext.popup: views translate, phrasebook and, with settings «options», the
+ *     settings; tabs, single or list by layout; standard, compact or wide) are the kit's, restyled as Jisr's;
+ *   - settings: «options» in the popup and on Jisr's options page (a tab, from the extensions menu); «side-panel» in
+ *     the side panel (the popup's gear); «both» the side panel and the options page;
+ *   - in the page (inpage): «float» Jisr's own bar under the toolbar (the kit's float is a small bar under a word),
+ *     «card» the kit's card at the window's corner, «inline» the kit's chip at the top of the page; the bubble, the
+ *     small key and the originals on hover with all three; «none» none of them (the right-click item opens the popup);
+ *   - the right-click menu (ext.contextMenu): the browser's items, then Jisr's: the sentence under the pointer and the
+ *     page (contextMenu «single»: the first of them; «submenu»: Jisr's name with both);
+ *   - pages: the site switches on the options page (siteToggle options, both) or in the popup (popup, both): off, a
+ *     site shows its original and none of Jisr's parts; Remove (the kit's) closes Jisr's pages and opens the goodbye
+ *     page (uninstall), whose «Reinstall» asks as the browser does (permissions) and opens the welcome page
+ *     (welcome); with omnibox «on», Jisr's keyword in the address field translates the sample phrases.
  * Translations are fixed sample pairs: every block and phrase has its Arabic and English text in TEXT, and the
  * «translation» shows the other one; no service is called. Text-only DOM, logical properties, only the identity's CSS
  * variables. The state (scene.start) holds ids, indexes, booleans and what the user typed, never language text.
@@ -59,8 +76,6 @@
   var SWATCH = ['warning', 'success', 'neutral'];
   var MAX = 500;
   var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  // Where the last press in the window began, and whether the popup was open then (an outside click closes it).
-  var press = { open: false, outside: true };
   // Where a press on a page began (a drag from one sentence to another selects them, whatever the browser did).
   var drag = null;
   // The shadow root the example is drawn in, once on screen (to see what has the focus when a timer ends).
@@ -195,7 +210,33 @@
         'افحص',
         'قائمة الصفحة'
       ],
-      ext: ['الإضافات', 'مثبّتة في شريط الأدوات', 'إدارة الإضافات'],
+      opt: {
+        url: 'extension://jisr/options',
+        title: 'جسر: الخيارات',
+        lead: 'اختر لغتك وكيف يعرض جسر الترجمة في الصفحات.',
+        sites: 'تشغيل جسر على المواقع'
+      },
+      welcome: {
+        url: 'extension://jisr/welcome',
+        tab: 'مرحبًا بك في جسر',
+        title: 'أهلًا بك في جسر',
+        lead: 'ثلاث خطوات قصيرة، ثم تُترجم الصفحات بنقرة.',
+        steps: [
+          ['ثبّت جسر في شريط الأدوات', 'ليبقى مفتاحه أمامك في كل صفحة.', 'ثبّته'],
+          ['اختر لغتك', 'تُترجم الصفحات والنصوص إليها.', 'افتح الإعدادات'],
+          ['جرّب صفحة', 'افتح مقالًا وسيعرض جسر ترجمته.', 'افتح المقال']
+        ]
+      },
+      bye: {
+        url: 'jisr.example/bye',
+        reasons: ['الترجمة لم تكن دقيقة', 'لم أعد أحتاجها', 'كانت تظهر كثيرًا في الصفحات', 'سبب آخر']
+      },
+      perms: [
+        ['قراءة الصفحات التي تزورها وتغييرها', 'ليترجم نصها في مكانه ويعرض الأصل عند التمرير.'],
+        ['إضافة عناصر إلى قائمة النقر بالزر الأيمن', 'لتترجم التحديد أو الصفحة من القائمة.']
+      ],
+      omni: { keyword: 'جسر', open: 'ترجم «{q}» في جسر', detail: 'من {a} إلى {b}' },
+      card: 'جسر',
       toasts: {
         saved: 'حُفظت في دفتر العبارات',
         unsaved: 'أُزيلت من دفتر العبارات',
@@ -209,6 +250,8 @@
         other: 'الترجمة إلى {l} ليست ضمن هذا المثال.',
         already: 'هذه الصفحة ب{l} أصلًا.',
         nav: 'هذه صفحة تجريبية، وروابطها لا تفتح صفحات أخرى.',
+        removed: 'أُزيل جسر من المتصفح',
+        added: 'أُضيف جسر إلى المتصفح',
         undo: 'تراجع'
       },
       home: {
@@ -527,7 +570,38 @@
         'Inspect',
         'Page menu'
       ],
-      ext: ['Extensions', 'Pinned to the toolbar', 'Manage extensions'],
+      opt: {
+        url: 'extension://jisr/options',
+        title: 'Jisr: Options',
+        lead: 'Choose your language and how Jisr shows translations on pages.',
+        sites: 'Jisr on each site'
+      },
+      welcome: {
+        url: 'extension://jisr/welcome',
+        tab: 'Welcome to Jisr',
+        title: 'Welcome to Jisr',
+        lead: 'Three short steps, then pages translate with a click.',
+        steps: [
+          ['Pin Jisr to the toolbar', 'So its key stays in front of you on every page.', 'Pin it'],
+          ['Choose your language', 'Pages and text are translated into it.', 'Open the settings'],
+          ['Try a page', 'Open an article and Jisr offers its translation.', 'Open the article']
+        ]
+      },
+      bye: {
+        url: 'jisr.example/bye',
+        reasons: [
+          'The translations weren’t accurate',
+          'I don’t need it any more',
+          'It showed up on pages too often',
+          'Something else'
+        ]
+      },
+      perms: [
+        ['Read and change the pages you visit', 'To translate their text in place and show the original on hover.'],
+        ['Add items to the right-click menu', 'To translate a selection or the page from the menu.']
+      ],
+      omni: { keyword: 'jisr', open: 'Translate “{q}” in Jisr', detail: '{a} to {b}' },
+      card: 'Jisr',
       toasts: {
         saved: 'Saved to your phrasebook',
         unsaved: 'Removed from your phrasebook',
@@ -541,6 +615,8 @@
         other: 'Translating into {l} is not part of this sample.',
         already: 'This page is already in {l}.',
         nav: 'A sample page: its links don’t open other pages.',
+        removed: 'Jisr was removed from the browser',
+        added: 'Jisr was added to the browser',
         undo: 'Undo'
       },
       home: {
@@ -972,11 +1048,9 @@
       // The highlighted sample word («shade» in the headline), with Jisr's small key beside it.
       sel: { page: 'news', b: 'title', s: 0, e: 0, w: 0 },
       bubble: false,
-      cm: null,
-      ext: false,
-      popup: false,
-      seenPop: false,
-      ptab: 0,
+      // The sentence under the last right click (the kit's menu: xtCtx), and whether Jisr is in the browser.
+      cmRef: null,
+      installed: true,
       text: '',
       pfrom: 'auto',
       pto: null,
@@ -1036,6 +1110,32 @@
     var site = PAGES.indexOf(pg) >= 0;
     var desk;
     var win;
+    // The extension kit (scenes/ext-kit.js): Jisr's key, popup, menus, settings surface and in-page parts as the
+    // identity's ext-shell and ext-pages say. Jisr's own look where the identity keeps the kit's defaults: its mark on
+    // a colored tile (icon glyph-on-color) and the site switches on the options page (siteToggle options).
+    var ext = ctx.ext;
+    ext.use({
+      name: T.full,
+      icon: 'arrow',
+      letter: T.name.charAt(0),
+      version: T.version,
+      installed: S.installed !== false,
+      mark: function () {
+        return svg('logo', 'tr-jmark');
+      },
+      onOptions: ext.shell.settings === 'side-panel' ? null : openOptions,
+      onRemove: removeIt,
+      own: { icon: 'glyph-on-color', siteToggle: 'options' }
+    });
+    // Jisr removed, or turned off on a site: those pages show their original.
+    PAGES.forEach(function (p) {
+      if (jisrOn(p)) return;
+      if (S.tr[p]) {
+        S.tr = copyObj(S.tr);
+        S.tr[p] = false;
+      }
+      if (S.busy && S.busy.page === p) S.busy = null;
+    });
 
     /* ---------------------------------------------------------------- small helpers */
 
@@ -1103,10 +1203,26 @@
       return TEXT[F][p].url.split('/')[0];
     }
     function tabTitle(t) {
-      return PAGES.indexOf(t.page) >= 0 ? TEXT[shown(t.page)][t.page].tab : T.home.tab;
+      if (PAGES.indexOf(t.page) >= 0) return TEXT[shown(t.page)][t.page].tab;
+      if (t.page === 'options') return T.opt.title;
+      if (t.page === 'welcome') return T.welcome.tab;
+      if (t.page === 'bye') return fill(ext.text.bye.title, { name: T.full });
+      return T.home.tab;
+    }
+    function urlOf(p) {
+      if (PAGES.indexOf(p) >= 0) return TEXT[F][p].url;
+      if (p === 'options' || p === 'welcome' || p === 'bye') return T[p === 'options' ? 'opt' : p].url;
+      return '';
     }
     function autoTr(p) {
       return !S.never && (S.autoLang || S.always.indexOf(p) >= 0);
+    }
+    // Jisr in the browser and on for this page's site; and allowed to show things inside it (ext-shell inpage).
+    function jisrOn(p) {
+      return S.installed !== false && PAGES.indexOf(p) >= 0 && ext.isOn(domain(p));
+    }
+    function inPage(p) {
+      return jisrOn(p) && ext.shell.inpage !== 'none';
     }
     function fromOf(it) {
       return it.from || F;
@@ -1137,7 +1253,8 @@
       var r = copyObj(S.undo);
       r.undo = null;
       r.toast = null;
-      r.focus = S.popup ? 'ptab-' + S.ptab : 'jisr';
+      r.focus = r.at || (S.xtPop ? popKey() : home());
+      delete r.at;
       ctx.set(r);
     }
     function addRecent(it) {
@@ -1240,17 +1357,21 @@
     function arrive(patch, p, id) {
       if (PAGES.indexOf(p) >= 0) {
         patch.tr = copyObj(S.tr);
-        patch.tr[p] = autoTr(p);
+        patch.tr[p] = autoTr(p) && jisrOn(p);
         patch.barOff = copyObj(S.barOff);
         delete patch.barOff[p];
+        patch.xtHid = (S.xtHid || []).filter(function (h) {
+          return h !== 'tr-offer-' + p;
+        });
         if (S.busy && S.busy.page === p) patch.busy = null;
       }
       patch.sel = null;
       patch.bubble = false;
-      patch.cm = null;
-      patch.popup = false;
+      patch.cmRef = null;
+      patch.xtCtx = null;
+      patch.xtPop = false;
       patch.picker = null;
-      patch.ext = false;
+      patch.xtMenu = false;
       var t = Date.now();
       patch.loading = { id: id, t: t };
       ctx.later(420, function (s) {
@@ -1315,7 +1436,7 @@
     }
     function switchTab(id) {
       if (id === S.active) return;
-      ctx.set({ active: id, sel: null, bubble: false, cm: null, picker: null, ext: false, popup: false });
+      ctx.set({ active: id, sel: null, bubble: false, xtCtx: null, picker: null, xtMenu: false, xtPop: false });
     }
     function newTab(p) {
       var id = S.nextId;
@@ -1343,7 +1464,7 @@
       var tabs = S.tabs.filter(function (t) {
         return t.id !== id;
       });
-      var patch = { closed: [gone.page].concat(S.closed).slice(0, 5), sel: null, bubble: false, cm: null };
+      var patch = { closed: [gone.page].concat(S.closed).slice(0, 5), sel: null, bubble: false, xtCtx: null };
       if (!tabs.length) {
         tabs = [{ id: S.nextId, page: 'home', back: [], fwd: [] }];
         patch.nextId = S.nextId + 1;
@@ -1403,7 +1524,7 @@
       if (from !== F) return say('sample');
       if (to === F) return say('already');
       if (to !== L) return say('other', { x: to });
-      var patch = { sel: null, bubble: false, cm: null };
+      var patch = { sel: null, bubble: false, xtCtx: null };
       if (!ctx.live) {
         patch.tr = copyObj(S.tr);
         patch.tr[p] = true;
@@ -1421,13 +1542,14 @@
           s.busy = null;
           var a = liveRoot && liveRoot.activeElement;
           if (a && a.getAttribute('data-k') === 'bar-cancel') s.focus = 'bar-orig';
+          if (a && a.getAttribute('data-k') === 'xt-in-cancel') s.focus = 'xt-in-orig';
         }
       });
     }
     function showOriginal(p, focus) {
       var tr = copyObj(S.tr);
       tr[p] = false;
-      var patch = { tr: tr, busy: null, sel: null, bubble: false, cm: null };
+      var patch = { tr: tr, busy: null, sel: null, bubble: false, xtCtx: null };
       if (focus) patch.focus = focus;
       ctx.set(patch);
     }
@@ -1524,7 +1646,7 @@
     }
     function openBubble(sel, focus) {
       var info = selInfo(sel);
-      var patch = { sel: sel, bubble: true, cm: null, popup: false, picker: null, speak: null, copied: null };
+      var patch = { sel: sel, bubble: true, xtCtx: null, xtPop: false, picker: null, speak: null, copied: null };
       if (info) patch.recent = addRecent(info.item);
       if (focus) patch.focus = 'bub-say';
       ctx.set(withAnim('bubble', patch));
@@ -1592,7 +1714,7 @@
         node.appendChild(sp);
       });
       // Hovering: a translated block shows its original; with «Translate on hover», an original shows its translation.
-      var tipLang = S.tr[p] ? F : S.hover ? L : null;
+      var tipLang = !inPage(p) ? null : S.tr[p] ? F : S.hover ? L : null;
       if (tipLang && b !== 'meta') {
         node.setAttribute('data-tip', 'true');
         var tip = el('span', 'tr-tip');
@@ -1661,44 +1783,24 @@
             got = { page: p, b: to.b, s: Math.min(from.r.s, to.s), e: Math.max(from.r.s, to.s), w: -1 };
         }
         if (got) {
-          if (S.bubbleOn) openBubble(got, false);
-          else ctx.set({ sel: got, bubble: false, cm: null, popup: false });
+          if (S.bubbleOn && inPage(p)) openBubble(got, false);
+          else ctx.set({ sel: got, bubble: false, xtCtx: null, xtPop: false });
           return;
         }
-        if (S.sel && e.detail <= 1) ctx.set({ sel: null, bubble: false, popup: false });
+        if (S.sel && e.detail <= 1) ctx.set({ sel: null, bubble: false, xtPop: false });
       });
+      // The right click (or Shift+F10, or the menu key): the sentence under it is kept for Jisr's items, then the kit
+      // opens the browser's menu (ext.contextMenu below).
       s.addEventListener('contextmenu', function (e) {
-        e.preventDefault();
-        var w = s.closest('.dv-browser');
-        if (!w) return;
-        var wr = w.getBoundingClientRect();
         var got = selection(s, e);
         var under = refOf(e.target, s);
-        var ref = got || (under ? { page: p, b: under.b, s: under.s, e: under.s, w: -1 } : null);
-        ctx.set(
-          withAnim('cm', {
-            cm: { x: e.clientX - wr.left, y: e.clientY - wr.top, ref: ref, page: p },
-            ext: false,
-            popup: false
-          })
-        );
+        ctx.keep({ cmRef: got || (under ? { page: p, b: under.b, s: under.s, e: under.s, w: -1 } : null) });
       });
       s.addEventListener('keydown', function (e) {
-        if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
-          e.preventDefault();
-          var w = s.closest('.dv-browser');
-          var mark = s.querySelector('.tr-mark') || s.querySelector('[data-s]');
-          if (!w || !mark) return;
-          var wr = w.getBoundingClientRect();
-          var mr = mark.getBoundingClientRect();
-          var ref = S.sel && S.sel.page === p ? S.sel : null;
-          ctx.set(
-            withAnim('cm', {
-              cm: { x: mr.left - wr.left, y: mr.bottom - wr.top + 4, ref: ref, page: p }
-            })
-          );
-        }
+        if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10'))
+          ctx.keep({ cmRef: S.sel && S.sel.page === p ? S.sel : null });
       });
+      ext.contextMenu(s, menuOf(p));
       return s;
     }
     function pageKey(cls, name, text, lang, fn) {
@@ -2137,7 +2239,7 @@
         tiles.appendChild(t);
       });
       var bk = key('tr-tile', 'tile-book', null, function () {
-        openPopup(1);
+        openPopup('book');
       });
       var fv = logo('tr-tile-logo');
       bk.appendChild(fv);
@@ -2166,7 +2268,7 @@
       return sel;
     }
     function bar() {
-      if (!site) return null;
+      if (!site || ext.shell.inpage !== 'float' || !jisrOn(pg)) return null;
       var busy = S.busy && S.busy.page === pg;
       var state = busy ? 'busy' : S.tr[pg] ? 'done' : 'offer';
       if (state === 'done' && S.barOff[pg]) return null;
@@ -2242,7 +2344,7 @@
       var x = round(hwIcon('close'), T.bar.close, 'bar-x', function () {
         var off = copyObj(S.barOff);
         off[pg] = true;
-        ctx.set({ barOff: off, focus: 'jisr' });
+        ctx.set({ barOff: off, focus: home() });
       });
       x.classList.add('tr-bar-x');
       b.appendChild(x);
@@ -2292,20 +2394,18 @@
       acts.appendChild(copyKey(info.out, 'bubble', 'bub-copy'));
       acts.appendChild(starKey(info.item, 'bub-save'));
       var open = key('tr-link tr-bub-open', 'bub-open', null, function () {
-        ctx.set(
-          withAnim('pop', {
-            popup: true,
-            seenPop: true,
-            ptab: 0,
-            text: info.source,
-            pfrom: 'auto',
-            pto: null,
-            picker: null,
-            bubble: false,
-            sel: null,
-            focus: 'p-text'
-          })
-        );
+        ctx.set({
+          xtPop: true,
+          xtOpened: true,
+          xtView: 'translate',
+          text: info.source,
+          pfrom: 'auto',
+          pto: null,
+          picker: null,
+          bubble: false,
+          sel: null,
+          focus: 'p-text'
+        });
       });
       open.appendChild(svg('open'));
       open.appendChild(el('span', null, T.bub.open));
@@ -2377,143 +2477,125 @@
       }
     }
 
-    /* ---------------------------------------------------------------- the right-click menu and the extensions menu */
+    /* ---------------------------------------------------------------- the right-click menu (the kit's) */
 
-    function cmNode() {
-      var m = S.cm;
-      var box = setLang(el('div', 'tr-cm'), L);
-      box.setAttribute('role', 'menu');
-      box.setAttribute('aria-label', T.cm[8]);
-      if (anim.cm) box.setAttribute('data-anim', 'true');
-      function item(label, name, disabled, fn, withLogo) {
-        var b = key('tr-cm-item', name, null, function () {
-          ctx.keep({ focus: 'site' });
-          fn();
+    // The browser's menu on a page (ext.contextMenu): its own items, then Jisr's: the sentence under the pointer (or
+    // the selection) first, then the whole page. ext-pages contextMenu «single» shows the first, «submenu» Jisr's
+    // name with both.
+    function menuOf(p) {
+      var ref = S.cmRef && S.cmRef.page === p ? S.cmRef : null;
+      var info = ref ? selInfo(ref) : null;
+      var translated = S.tr[p];
+      var items = [];
+      if (info)
+        items.push({
+          id: 'sel',
+          label: T.cm[4],
+          run: function () {
+            translateSel(ref);
+          }
         });
-        b.setAttribute('role', 'menuitem');
-        if (disabled) b.disabled = true;
-        b.appendChild(withLogo ? logo() : el('span', 'tr-cm-gap'));
-        b.appendChild(el('span', null, label));
-        box.appendChild(b);
-      }
-      function line() {
-        var hr = el('hr');
-        hr.setAttribute('role', 'separator');
-        box.appendChild(hr);
-      }
-      item(T.cm[0], 'cm-back', !tab.back.length, function () {
-        ctx.keep({ cm: null });
-        back();
-      });
-      item(T.cm[1], 'cm-fwd', !tab.fwd.length, function () {
-        ctx.keep({ cm: null });
-        forward();
-      });
-      item(T.cm[2], 'cm-reload', false, function () {
-        ctx.keep({ cm: null });
-        reload();
-      });
-      line();
-      var info = m.ref ? selInfo(m.ref) : null;
-      item(T.cm[3], 'cm-copy', !info, function () {
-        ctx.keep({ cm: null });
-        copyText(info.source, 'cm');
-      });
-      item(
-        T.cm[4],
-        'cm-sel',
-        !m.ref,
-        function () {
-          openBubble(m.ref, true);
-        },
-        true
-      );
-      var translated = S.tr[m.page];
-      item(
-        translated ? T.cm[6] : T.cm[5],
-        'cm-page',
-        !!(S.busy && S.busy.page === m.page),
-        function () {
-          ctx.keep({ cm: null });
-          if (translated) showOriginal(m.page);
-          else translatePage(m.page);
-        },
-        true
-      );
-      line();
-      item(T.cm[7], 'cm-inspect', true, function () {});
-      box.addEventListener('keydown', function (e) {
-        var items = Array.prototype.filter.call(box.querySelectorAll('button'), function (x) {
-          return !x.disabled;
-        });
-        var i = items.indexOf(e.target);
-        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-          e.preventDefault();
-          var next = items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length];
-          if (next) next.focus();
+      items.push({
+        id: 'page',
+        label: translated ? T.cm[6] : T.cm[5],
+        run: function () {
+          if (S.busy && S.busy.page === p) return;
+          if (translated) showOriginal(p);
+          else translatePage(p);
         }
       });
-      afters.push(function () {
-        var w = desk.querySelector('.dv-browser');
-        if (!w || !box.isConnected) return;
-        var wr = w.getBoundingClientRect();
-        var bw = box.offsetWidth;
-        var bh = box.offsetHeight;
-        var x = L === 'ar' ? m.x - bw : m.x;
-        placeAt(box, w, clamp(x, 6, wr.width - bw - 6), clamp(m.y, 6, Math.max(6, wr.height - bh - 6)));
-        // Opened, the menu takes the focus on its first item that works (arrows move, Esc closes).
-        if (anim.cm) {
-          var first = box.querySelector('button:not(:disabled)');
-          if (first) first.focus({ preventScroll: true });
-        }
-      });
-      return box;
+      return {
+        k: 'site',
+        label: T.cm[8],
+        host: domain(p),
+        browser: [
+          { label: T.cm[0], disabled: !tab.back.length, run: back },
+          { label: T.cm[1], disabled: !tab.fwd.length, run: forward },
+          { label: T.cm[2], run: reload },
+          '-',
+          {
+            label: T.cm[3],
+            disabled: !info,
+            run: function () {
+              copyText(info.source, 'cm');
+            }
+          }
+        ],
+        items: items,
+        after: [{ label: T.cm[7], disabled: true }]
+      };
     }
-    function extNode() {
-      var box = setLang(el('div', 'tr-ext'), L);
-      box.setAttribute('role', 'menu');
-      box.setAttribute('aria-label', T.ext[0]);
-      box.appendChild(el('p', 'tr-ext-h', T.ext[0]));
-      var b = key('tr-ext-item', 'ext-jisr', null, function () {
-        openPopup(0);
+    // A sentence or a word: its bubble in the page, or (no in-page parts there) the popup with its text.
+    function translateSel(ref) {
+      if (inPage(ref.page)) {
+        openBubble(ref, true);
+        return;
+      }
+      var info = selInfo(ref);
+      if (!info) return;
+      ctx.set({
+        xtPop: true,
+        xtOpened: true,
+        xtView: 'translate',
+        text: info.source,
+        pfrom: 'auto',
+        pto: null,
+        picker: null,
+        sel: null,
+        bubble: false,
+        recent: addRecent(info.item),
+        focus: 'p-text'
       });
-      b.setAttribute('role', 'menuitem');
-      b.appendChild(logo());
-      var t = el('span', 'tr-ext-name');
-      t.appendChild(el('strong', null, T.full));
-      t.appendChild(el('span', null, T.ext[1]));
-      b.appendChild(t);
-      box.appendChild(b);
-      var m = key('tr-ext-item', 'ext-manage', null, null);
-      m.setAttribute('role', 'menuitem');
-      m.disabled = true;
-      m.appendChild(hwIcon('settings'));
-      m.appendChild(el('span', null, T.ext[2]));
-      box.appendChild(m);
-      return box;
     }
 
-    /* ---------------------------------------------------------------- the popup */
+    /* ---------------------------------------------------------------- the popup (the kit's) */
 
-    function openPopup(i) {
-      ctx.set(
-        withAnim('pop', {
-          popup: true,
-          seenPop: true,
-          ptab: i,
-          picker: null,
-          cm: null,
-          ext: false,
-          focus: i === 0 ? 'p-text' : 'ptab-' + i
-        })
-      );
+    // Its views: translate and the phrasebook, and the settings while they live in the popup (ext-shell settings
+    // «options»; the options page has them too). «side-panel» and «both»: the settings are in the side panel.
+    function views() {
+      var v = ['translate', 'book'];
+      if (ext.shell.settings === 'options') v.push('settings');
+      return v;
+    }
+    function curView() {
+      var v = views();
+      if (v.indexOf(S.xtView) >= 0) return S.xtView;
+      return ext.shell.layout === 'list' ? '' : v[0];
+    }
+    // Where the focus goes back to: the popup's tab (or its close key), Jisr's key, or the extensions key.
+    function popKey() {
+      var v = curView();
+      return ext.shell.layout === 'tabs' && v ? 'xt-ptab-' + v : 'xt-pop-x';
+    }
+    function home() {
+      return ext.isPinned() ? 'xt-action' : 'dv-puzzle';
+    }
+    function openPopup(view) {
+      if (S.installed === false) return;
+      if (views().indexOf(view) < 0) {
+        ext.openSettings();
+        return;
+      }
+      ctx.set({
+        xtPop: true,
+        xtOpened: true,
+        xtView: view,
+        picker: null,
+        xtCtx: null,
+        xtMenu: false,
+        focus: view === 'translate' ? 'p-text' : null,
+        xtFocus: view === 'translate' ? null : 'xt-pop'
+      });
     }
     function closePopup() {
-      ctx.set({ popup: false, picker: null, focus: 'jisr' });
+      ctx.set({ xtPop: false, picker: null, focus: home() });
     }
     function togglePopup() {
-      if (S.popup) closePopup();
-      else openPopup(S.ptab || 0);
+      if (S.installed === false) return;
+      var v = curView();
+      if (S.xtPop) closePopup();
+      else if (v) openPopup(v);
+      else ext.open('');
     }
     function target() {
       return S.pto || S.target || L;
@@ -2537,52 +2619,68 @@
       if (!m) return { kind: 'sample', det: det, from: from, to: to, sug: suggestions(text) };
       return { kind: 'ok', m: m, det: det, from: m.from, to: to, flipped: flipped, out: textOf(m, to) };
     }
+    // A view's body: its nodes straight in the kit's panel.
+    function viewBody(fill) {
+      return function () {
+        var f = document.createDocumentFragment();
+        fill(f);
+        return f;
+      };
+    }
     function popupNode() {
-      var p = el('div', 'dv-popup tr-pop');
+      var cur = curView();
+      if (cur !== 'translate' && S.picker) S.picker = null;
+      var all = {
+        translate: {
+          id: 'translate',
+          label: T.pop.tabs[0],
+          icon: 'arrow',
+          body: viewBody(function (f) {
+            if (S.picker) pickerPanel(f);
+            else translateTab(f);
+          })
+        },
+        book: {
+          id: 'book',
+          label: T.pop.tabs[1],
+          icon: 'menu',
+          summary: fill(T.pop.book[4], { n: num(S.book.length) }),
+          body: viewBody(bookTab)
+        },
+        settings: { id: 'settings', label: T.pop.tabs[2], icon: 'settings', body: viewBody(settingsTab) }
+      };
+      var p = ext.popup(
+        views().map(function (v) {
+          return all[v];
+        }),
+        { settings: ext.shell.settings !== 'options', host: site ? domain(pg) : null }
+      );
+      // Jisr's own look over the kit's: its classes (its styles and the tests' hooks), the phrasebook's count on its
+      // tab, the scroll kept per view and for the language picker.
+      p.classList.add('tr-pop');
       setLang(p, L);
-      p.setAttribute('role', 'dialog');
-      p.setAttribute('aria-labelledby', 'tr-pop-name');
-      if (anim.pop) p.setAttribute('data-anim', 'true');
-      var head = el('div', 'tr-pop-head');
-      head.appendChild(logo('tr-logo--big'));
-      var name = el('h2', 'tr-pop-name', T.full);
-      name.id = 'tr-pop-name';
-      head.appendChild(name);
-      head.appendChild(round(hwIcon('close'), T.pop.close, 'pop-x', closePopup));
-      p.appendChild(head);
-      var tabs = el('div', 'tr-ptabs');
-      tabs.setAttribute('role', 'tablist');
-      T.pop.tabs.forEach(function (t, i) {
-        var b = key('tr-ptab', 'ptab-' + i, null, function () {
-          ctx.set({ ptab: i, picker: null });
-        });
-        b.id = 'tr-ptab-' + i;
-        b.setAttribute('role', 'tab');
-        b.setAttribute('aria-selected', S.ptab === i ? 'true' : 'false');
-        b.setAttribute('aria-controls', 'tr-ppanel');
-        b.tabIndex = S.ptab === i ? 0 : -1;
-        b.appendChild(el('span', null, t));
-        if (i === 1 && S.book.length) b.appendChild(el('span', 'tr-count', num(S.book.length)));
-        b.addEventListener('keydown', function (e) {
-          if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-          e.preventDefault();
-          var fwd = (e.key === 'ArrowRight') !== (L === 'ar');
-          var n = (i + (fwd ? 1 : 2)) % 3;
-          ctx.set({ ptab: n, picker: null, focus: 'ptab-' + n });
-        });
-        tabs.appendChild(b);
+      var tabs = p.querySelector('.xt-ptabs');
+      if (tabs) tabs.classList.add('tr-ptabs');
+      Array.prototype.forEach.call(p.querySelectorAll('.xt-ptabs > button'), function (b) {
+        var words = el('span', null, b.textContent);
+        b.textContent = '';
+        b.classList.add('tr-ptab');
+        b.appendChild(words);
+        if (b.getAttribute('data-k') === 'xt-ptab-book' && S.book.length)
+          b.appendChild(el('span', 'tr-count', num(S.book.length)));
       });
-      p.appendChild(tabs);
-      var body = el('div', 'tr-pop-body');
-      body.id = 'tr-ppanel';
-      body.setAttribute('role', 'tabpanel');
-      body.setAttribute('aria-labelledby', 'tr-ptab-' + S.ptab);
-      body.setAttribute('data-scroll', 'tr-pop-' + S.ptab + (S.picker ? '-pick' : ''));
-      if (S.ptab === 0 && S.picker) pickerPanel(body);
-      else if (S.ptab === 0) translateTab(body);
-      else if (S.ptab === 1) bookTab(body);
-      else settingsTab(body);
-      p.appendChild(body);
+      var panel = p.querySelector('.xt-ppanel');
+      if (panel) {
+        panel.classList.add('tr-pop-body');
+        panel.setAttribute('data-scroll', 'tr-pop-' + (cur || 'list') + (S.picker ? '-pick' : ''));
+      }
+      // Esc in the language picker goes back to the text box first.
+      p.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' || !S.picker) return;
+        e.preventDefault();
+        e.stopPropagation();
+        ctx.set({ picker: null, focus: 'p-' + S.picker });
+      });
       return p;
     }
     function pageCard() {
@@ -2832,7 +2930,7 @@
           choose(shownCodes[0]);
         } else if (e.key === 'ArrowDown') {
           e.preventDefault();
-          var f = body.querySelector('.tr-opt');
+          var f = ul.querySelector('.tr-opt');
           if (f) f.focus();
         }
       });
@@ -2910,7 +3008,7 @@
           say(
             'unsaved',
             { undo: true },
-            { book: next, undo: { book: S.book.slice() }, focus: next.length ? 'book-q' : 'ptab-1' }
+            { book: next, undo: { book: S.book.slice() }, focus: next.length ? 'book-q' : popKey() }
           );
         });
         rm.classList.add('tr-star');
@@ -2939,31 +3037,41 @@
       row.appendChild(sw);
       return row;
     }
+    // The settings: in the popup and the side panel (keys «set-…»), on the options page (pre «opt-»).
     function settingsTab(body) {
       body.appendChild(el('h3', 'tr-sec', T.set.general));
+      settingsGeneral(body, '');
+      body.appendChild(el('h3', 'tr-sec', T.set.sites));
+      settingsRules(body, '');
+      body.appendChild(el('p', 'tr-version', T.full + ' · ' + T.version));
+    }
+    function settingsGeneral(body, pre) {
       var lab = el('label', 'tr-row tr-row--field');
       lab.appendChild(el('span', 'tr-row-title', T.set.target));
-      var sel = langSelect('set-target', T.set.target, S.target || L, function (v) {
-        ctx.set({ target: v === L ? null : v, focus: 'set-target' });
+      var sel = langSelect(pre + 'set-target', T.set.target, S.target || L, function (v) {
+        ctx.set({ target: v === L ? null : v, focus: pre + 'set-target' });
       });
       sel.removeAttribute('aria-label');
       lab.appendChild(sel);
       body.appendChild(lab);
-      body.appendChild(
-        switchRow('set-hover', T.set.hover, S.hover, function () {
-          ctx.set({ hover: !S.hover });
-        })
-      );
-      body.appendChild(
-        switchRow('set-bubble', T.set.bubble, S.bubbleOn, function () {
-          ctx.set({ bubbleOn: !S.bubbleOn });
-        })
-      );
-      body.appendChild(
-        switchRow('set-offer', T.set.offer, S.offer, function () {
-          ctx.set({ offer: !S.offer });
-        })
-      );
+      // What Jisr shows inside pages (nothing with ext-shell inpage «none», so no switches for it).
+      if (ext.shell.inpage !== 'none') {
+        body.appendChild(
+          switchRow(pre + 'set-hover', T.set.hover, S.hover, function () {
+            ctx.set({ hover: !S.hover });
+          })
+        );
+        body.appendChild(
+          switchRow(pre + 'set-bubble', T.set.bubble, S.bubbleOn, function () {
+            ctx.set({ bubbleOn: !S.bubbleOn });
+          })
+        );
+        body.appendChild(
+          switchRow(pre + 'set-offer', T.set.offer, S.offer, function () {
+            ctx.set({ offer: !S.offer });
+          })
+        );
+      }
       var keys = el('div', 'tr-row');
       var kt = el('div', 'tr-row-text');
       kt.appendChild(el('span', 'tr-row-title', T.set.keys[0]));
@@ -2973,8 +3081,8 @@
       kbd.setAttribute('dir', 'ltr');
       keys.appendChild(kbd);
       body.appendChild(keys);
-
-      body.appendChild(el('h3', 'tr-sec', T.set.sites));
+    }
+    function settingsRules(body, pre) {
       function rules(title, rows) {
         var sec = el('div', 'tr-rules');
         sec.appendChild(el('p', 'tr-rules-h', title));
@@ -2993,7 +3101,7 @@
               t.appendChild(el('span', null, r.text));
             }
             li.appendChild(t);
-            li.appendChild(round(hwIcon('close'), fill(T.set.remove, { t: r.text }), r.key, r.remove));
+            li.appendChild(round(hwIcon('close'), fill(T.set.remove, { t: r.text }), pre + r.key, r.remove));
             ul.appendChild(li);
           });
           sec.appendChild(ul);
@@ -3005,9 +3113,10 @@
           autoLang: S.autoLang,
           never: S.never,
           always: S.always.slice(),
-          neverSites: S.neverSites.slice()
+          neverSites: S.neverSites.slice(),
+          at: pre ? pre + 'set-target' : S.xtPop ? popKey() : 'set-target'
         };
-        patch.focus = 'ptab-2';
+        patch.focus = patch.undo.at;
         say('rule', { undo: true }, patch);
       }
       var always = [];
@@ -3058,7 +3167,6 @@
       });
       body.appendChild(rules(T.set.always, always));
       body.appendChild(rules(T.set.never, never));
-      body.appendChild(el('p', 'tr-version', T.full + ' · ' + T.version));
     }
 
     /* ---------------------------------------------------------------- the toast */
@@ -3079,58 +3187,320 @@
       return box;
     }
 
+    /* ---------------------------------------------------------------- in the page: card and chip */
+
+    // The page's offer and state as ext-shell inpage says: «float» Jisr's own bar under the toolbar (bar() above:
+    // the kit's float is a small bar under a word, too small for a whole page), «card» the kit's card at the
+    // window's end corner, «inline» the kit's chip at the top of the page, «none» nothing.
+    function offerState() {
+      if (!site || !jisrOn(pg)) return null;
+      var state = S.busy && S.busy.page === pg ? 'busy' : S.tr[pg] ? 'done' : 'offer';
+      if (state === 'offer' && (S.never || !S.offer)) return null;
+      return state;
+    }
+    function offerParts(state) {
+      if (state === 'busy')
+        return {
+          title: T.bar.busy,
+          actions: [
+            {
+              id: 'cancel',
+              label: T.bar.cancel,
+              run: function () {
+                ctx.set({ busy: null, focus: 'xt-in-go' });
+              }
+            }
+          ]
+        };
+      if (state === 'done')
+        return {
+          title: fill(T.bar.done, { a: T.langs[F], b: T.langs[L] }),
+          actions: [
+            {
+              id: 'orig',
+              label: T.bar.original,
+              primary: true,
+              run: function () {
+                showOriginal(pg, 'xt-in-go');
+              }
+            }
+          ]
+        };
+      return {
+        title: T.bar.offer,
+        actions: [
+          {
+            id: 'go',
+            label: T.bar.go,
+            primary: true,
+            run: function () {
+              translatePage(pg, 'xt-in-cancel');
+            }
+          },
+          { id: 'never', label: fill(T.bar.never, { l: T.langs[F] }), run: neverLang }
+        ]
+      };
+    }
+    function alwaysBox() {
+      var lab = el('label', 'tr-check');
+      var box = k(el('input'), 'bar-always');
+      box.type = 'checkbox';
+      box.checked = S.always.indexOf(pg) >= 0;
+      box.addEventListener('change', function () {
+        toggleAlways(pg);
+      });
+      lab.appendChild(box);
+      lab.appendChild(el('span', null, T.bar.always));
+      return lab;
+    }
+    function inPageOffer() {
+      var look = ext.shell.inpage;
+      var state = offerState();
+      if (!state || (look !== 'card' && look !== 'inline')) return null;
+      var parts = offerParts(state);
+      var o = { k: 'tr-offer-' + pg, title: parts.title, actions: parts.actions, host: domain(pg) };
+      if (look === 'card') {
+        o.lines = state === 'offer' ? [alwaysBox()] : [];
+        ext.inPage(el('span'), o);
+        return null;
+      }
+      var row = el('div', 'tr-inrow');
+      row.setAttribute('data-state', state);
+      row.appendChild(ext.inPage(el('span', 'tr-inanchor'), o));
+      return row;
+    }
+
+    /* ---------------------------------------------------------------- Jisr's own pages: options, welcome, goodbye */
+
+    function ownPage() {
+      var w = k(setLang(el('div', 'tr-own'), L), 'own-page');
+      w.tabIndex = -1;
+      return w;
+    }
+    function frag(fn, pre) {
+      var f = document.createDocumentFragment();
+      fn(f, pre);
+      return f;
+    }
+    function optionsPage() {
+      var w = ownPage();
+      var sites = ext.siteList({ hosts: PAGES.map(domain) });
+      w.appendChild(
+        ext.optionsPage(
+          [
+            { id: 'general', title: T.set.general, body: frag(settingsGeneral, 'opt-') },
+            { id: 'rules', title: T.set.sites, body: frag(settingsRules, 'opt-') },
+            sites ? { id: 'sites', title: T.opt.sites, body: sites } : null
+          ],
+          { lead: T.opt.lead }
+        )
+      );
+      w.appendChild(el('p', 'tr-version tr-own-version', T.full + ' · ' + T.version));
+      return w;
+    }
+    function welcomePage() {
+      var w = ownPage();
+      var W = T.welcome.steps;
+      var page = ext.welcome({
+        title: T.welcome.title,
+        lead: T.welcome.lead,
+        steps: [
+          {
+            id: 'pin',
+            title: W[0][0],
+            body: W[0][1],
+            done: ext.isPinned(),
+            action: {
+              label: W[0][2],
+              run: function () {
+                ext.pin(true);
+              }
+            }
+          },
+          {
+            id: 'lang',
+            title: W[1][0],
+            body: W[1][1],
+            done: !!S.target,
+            action: {
+              label: W[1][2],
+              run: function () {
+                openPopup('settings');
+              }
+            }
+          },
+          {
+            id: 'try',
+            title: W[2][0],
+            body: W[2][1],
+            action: {
+              label: W[2][2],
+              run: function () {
+                navigate('news');
+              }
+            }
+          }
+        ]
+      });
+      if (page) w.appendChild(page);
+      return w;
+    }
+    function byePage() {
+      var w = ownPage();
+      var page = ext.uninstall({
+        reasons: T.bye.reasons,
+        onReinstall: function () {
+          ext.askInstall();
+        }
+      });
+      if (page) w.appendChild(page);
+      return w;
+    }
+    function openOptions() {
+      var open = S.tabs.filter(function (t) {
+        return t.page === 'options';
+      })[0];
+      if (open) ctx.set({ active: open.id, focus: 'own-page' });
+      else newTab('options');
+    }
+    // Removed (after the kit's «Remove» is confirmed): Jisr's pages close, the pages show their original, and the
+    // goodbye page opens (ext-pages uninstall) or a toast says it.
+    function removeIt() {
+      ctx.set(function (s) {
+        var own = ['options', 'welcome'];
+        var tabs = s.tabs.filter(function (t) {
+          return own.indexOf(t.page) < 0;
+        });
+        if (!tabs.length) {
+          tabs = [{ id: s.nextId, page: 'home', back: [], fwd: [] }];
+          s.nextId += 1;
+        }
+        if (
+          !tabs.some(function (t) {
+            return t.id === s.active;
+          })
+        )
+          s.active = tabs[tabs.length - 1].id;
+        s.tabs = tabs;
+        s.installed = false;
+        s.sel = null;
+        s.bubble = false;
+        s.busy = null;
+        s.toast = null;
+        s.undo = null;
+        s.picker = null;
+        s.xtBye = false;
+        s.xtWhy = null;
+        s.xtWhyMore = '';
+      });
+      if (ext.pages.uninstall !== 'none') newTab('bye');
+      else say('removed');
+    }
+    // Added again (the browser's dialog): unpinned, as a browser adds an extension; the welcome page (ext-pages) or a
+    // toast.
+    function installIt() {
+      var tr = {};
+      PAGES.forEach(function (p) {
+        tr[p] = autoTr(p);
+      });
+      ctx.set({ installed: true, xtPin: false, xtOpened: false, tr: tr, barOff: {} });
+      if (ext.pages.welcome !== 'none') newTab('welcome');
+      else say('added');
+    }
+    // Typed in the address field after Jisr's keyword (ext-pages omnibox «on»): the sample's translation, or the text
+    // in the popup.
+    function openWith(text) {
+      ctx.set({
+        xtPop: true,
+        xtOpened: true,
+        xtView: 'translate',
+        text: text,
+        pfrom: 'auto',
+        pto: null,
+        picker: null,
+        focus: 'p-text'
+      });
+    }
+    function suggest(q) {
+      var text = String(q || '').trim();
+      if (!text) return [];
+      var out = [];
+      var m = match(text);
+      if (m) {
+        var to = other(m.from);
+        out.push({
+          label: textOf(m, to),
+          detail: fill(T.omni.detail, { a: T.langs[m.from], b: T.langs[to] }),
+          run: function () {
+            openWith(text);
+          }
+        });
+      }
+      out.push({
+        label: fill(T.omni.open, { q: text }),
+        run: function () {
+          openWith(text);
+        }
+      });
+      return out;
+    }
+    // The side panel (ext-shell settings «side-panel», «both»): the settings.
+    function sideNode() {
+      var box = setLang(el('div', 'tr-side'), L);
+      settingsTab(box);
+      return box;
+    }
+
     /* ---------------------------------------------------------------- the window */
 
     var doc = el('div', 'tr-doc');
+    doc.setAttribute('data-inpage', site && inPage(pg) ? ext.shell.inpage : 'none');
     if (S.loading && S.loading.id === tab.id) {
       var load = el('span', 'tr-load');
       load.setAttribute('aria-hidden', 'true');
       doc.appendChild(load);
     }
     if (site) {
-      var b = bar();
+      var b = bar() || inPageOffer();
       if (b) doc.appendChild(b);
       var page = pg === 'news' ? newsPage() : pg === 'recipe' ? recipePage() : productPage();
       var hasSel = S.sel && S.sel.page === pg && !(S.busy && S.busy.page === pg);
-      if (hasSel && S.bubble) {
+      if (hasSel && S.bubble && inPage(pg)) {
         var bub = bubbleNode();
         if (bub) {
           page.appendChild(bub);
           afters.push(placeSelection);
         }
-      } else if (hasSel && ctx.live) {
+      } else if (hasSel && ctx.live && inPage(pg)) {
         page.appendChild(miniKey());
         afters.push(placeSelection);
       }
       doc.appendChild(page);
-    } else doc.appendChild(homePage());
-
-    var jisr = k(el('button', 'dv-tool tr-key'), 'jisr');
-    jisr.type = 'button';
-    jisr.setAttribute('aria-label', T.full);
-    jisr.setAttribute('aria-expanded', S.popup ? 'true' : 'false');
-    jisr.setAttribute('aria-haspopup', 'dialog');
-    jisr.setAttribute('aria-keyshortcuts', 'Alt+T');
-    if (site && S.tr[pg]) jisr.setAttribute('data-on', 'true');
-    if (!S.seenPop) jisr.setAttribute('data-hint', 'true');
-    jisr.appendChild(logo());
-    jisr.addEventListener('click', togglePopup);
+    } else if (pg === 'options') doc.appendChild(optionsPage());
+    else if (pg === 'welcome') doc.appendChild(welcomePage());
+    else if (pg === 'bye') doc.appendChild(byePage());
+    else doc.appendChild(homePage());
 
     var overlay = [];
-    if (S.popup) overlay.push(popupNode());
-    if (S.ext) overlay.push(extNode());
-    if (S.cm && S.cm.page === pg) overlay.push(cmNode());
-    if (S.toast) overlay.push(toastNode());
+    if (S.toast) {
+      var tn = toastNode();
+      // The toast's keys work without closing the popup (the kit closes it on a click elsewhere in the window).
+      tn.addEventListener('click', function (e) {
+        e.stopPropagation();
+      });
+      overlay.push(tn);
+    }
 
-    win = ctx.browser({
+    win = ext.browser({
       label: T.browser,
       tabs: S.tabs.map(function (t) {
         var isSite = PAGES.indexOf(t.page) >= 0;
+        var own = t.page === 'options' || t.page === 'welcome' || t.page === 'bye';
         return {
           id: t.id,
           title: tabTitle(t),
-          letter: isSite ? domain(t.page).charAt(0).toUpperCase() : '',
-          tone: isSite ? TONES[t.page] : 'neutral'
+          letter: isSite ? domain(t.page).charAt(0).toUpperCase() : own ? T.name.charAt(0) : '',
+          tone: isSite ? TONES[t.page] : own ? 'primary' : 'neutral'
         };
       }),
       active: S.active,
@@ -3139,7 +3509,7 @@
       onNew: function () {
         newTab();
       },
-      url: site ? TEXT[F][pg].url : '',
+      url: urlOf(pg),
       onGo: go,
       secure: true,
       onBack: back,
@@ -3147,44 +3517,33 @@
       onReload: reload,
       canBack: tab.back.length > 0,
       canForward: tab.fwd.length > 0,
-      tools: [jisr],
-      onExtensions: function () {
-        ctx.set({ ext: !S.ext, popup: false, cm: null, focus: S.ext ? 'dv-puzzle' : 'ext-jisr' });
-      },
       me: T.me,
       page: doc,
       overlay: overlay,
-      k: 'tr-page-' + tab.id
+      k: 'tr-page-' + tab.id,
+      popup: popupNode,
+      side: ext.shell.settings === 'options' ? null : sideNode,
+      sideTitle: T.menus.ext[3],
+      omnibox: { keyword: T.omni.keyword, suggest: suggest },
+      install: {
+        perms: T.perms.map(function (x) {
+          return { label: x[0], why: x[1] };
+        }),
+        onAdd: installIt
+      }
     });
     win.classList.add('tr-win');
     if (anim.win) win.setAttribute('data-anim', 'true');
-    var puzzle = win.querySelector('[data-k="dv-puzzle"]');
-    if (puzzle) puzzle.setAttribute('aria-expanded', S.ext ? 'true' : 'false');
-    // A click outside an open popup, menu or bubble closes it, as in a real browser.
-    // (Judged by where the press began: a control under it may have redrawn the scene, or opened the popup itself.)
-    win.addEventListener(
-      'pointerdown',
-      function (e) {
-        var t = e.target;
-        press.open = !!S.popup;
-        press.outside = !(t && t.closest && t.closest('.tr-pop, [data-k="jisr"], .tr-toast'));
-      },
-      true
-    );
-    win.addEventListener('click', function (e) {
-      var t = e.target;
-      if (!t || !t.closest) return;
-      var patch = {};
-      var outside = press.open && press.outside;
-      press.open = false;
-      if (S.popup && outside) {
-        patch.popup = false;
-        patch.picker = null;
-      }
-      if (S.ext && !t.closest('.tr-ext, [data-k="dv-puzzle"]')) patch.ext = false;
-      if (S.cm && !t.closest('.tr-cm')) patch.cm = null;
-      if (Object.keys(patch).length) ctx.set(patch);
-    });
+    // Jisr's key (the kit's): ⌥T says it too, a green dot while the page is translated; opened from it, the popup
+    // puts the focus in the text box as before.
+    var act = win.querySelector('[data-k="xt-action"]');
+    if (act) {
+      act.setAttribute('aria-keyshortcuts', 'Alt+T');
+      if (site && S.tr[pg]) act.setAttribute('data-on', 'true');
+      act.addEventListener('click', function () {
+        if (S.xtPop && curView() === 'translate' && !S.picker) ext.focus('p-text');
+      });
+    }
 
     /* ---------------------------------------------------------------- the computer's menus */
 
@@ -3261,19 +3620,19 @@
             label: M.ext[1],
             keys: '⌥T',
             run: function () {
-              openPopup(0);
+              openPopup('translate');
             }
           },
           {
             label: M.ext[2],
             run: function () {
-              openPopup(1);
+              openPopup('book');
             }
           },
           {
             label: M.ext[3],
             run: function () {
-              openPopup(2);
+              openPopup('settings');
             }
           }
         ]
@@ -3325,19 +3684,7 @@
 
     // The keyboard: ⌥T opens and closes Jisr from anywhere in the window; Esc closes the top layer.
     function closeTop() {
-      if (S.cm) {
-        ctx.set({ cm: null, focus: 'site' });
-        return true;
-      }
-      if (S.ext) {
-        ctx.set({ ext: false, focus: 'dv-puzzle' });
-        return true;
-      }
-      if (S.popup && S.picker) {
-        ctx.set({ picker: null, focus: 'p-' + S.picker });
-        return true;
-      }
-      if (S.popup) {
+      if (S.xtPop) {
         closePopup();
         return true;
       }
@@ -3380,17 +3727,20 @@
 
   var CSS = [
     '.tr-win:not([data-anim]) { animation: none; }',
-    '.tr-mac .dv-tools .tr-key { position: relative; }',
-    '.tr-key .tr-logo { inline-size: 20px; block-size: 20px; }',
-    '.tr-key[aria-expanded="true"] { background: color-mix(in srgb, var(--color-primary) 16%, transparent); }',
-    '.tr-key[data-on="true"]::before { content: ""; position: absolute; inset-block-end: 3px; inset-inline-end: 3px; inline-size: 7px; block-size: 7px; border-radius: 50%; background: var(--color-success); box-shadow: 0 0 0 1.5px var(--color-background); }',
+    // Jisr's key (the kit's ext.action) and its mark wherever the kit draws its icon: Jisr's own corners and sizes.
+    '.tr-win .xt-action[aria-expanded="true"] { background: color-mix(in srgb, var(--color-primary) 16%, transparent); }',
+    '.tr-win .xt-action[data-on="true"]::before { content: ""; position: absolute; inset-block-end: 3px; inset-inline-end: 3px; inline-size: 7px; block-size: 7px; border-radius: 50%; background: var(--color-success); box-shadow: 0 0 0 1.5px var(--color-background); }',
+    '.tr-win .xt-tile[data-icon="glyph-on-color"] { border-radius: 28%; box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--color-on-surface) 18%, transparent); }',
+    '.tr-win .xt-tile > .tr-jmark { inline-size: 100%; block-size: 100%; }',
+    '.tr-win .xt-tile > .tr-jmark path { stroke-width: 2.1; }',
+    '.tr-win .xt-action .xt-tile:not([data-icon="glyph"]) { inline-size: 20px; block-size: 20px; }',
+    '.tr-pop .xt-tile--head:not([data-icon="glyph"]) { inline-size: 26px; block-size: 26px; border-radius: 8px; }',
     '.tr-ico { display: inline-flex; flex: none; inline-size: 18px; block-size: 18px; }',
     '.tr-ico svg { inline-size: 100%; block-size: 100%; }',
     '.tr-hw.hw-icon { inline-size: 16px; block-size: 16px; padding: 0; background: none; border: 0; border-radius: 0; vertical-align: middle; }',
     '.tr-logo { display: inline-grid; place-items: center; flex: none; inline-size: 18px; block-size: 18px; border-radius: 28%; background: var(--color-primary); color: var(--color-on-primary); box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--color-on-surface) 18%, transparent); }',
     '.tr-logo .tr-ico { inline-size: 100%; block-size: 100%; }',
     '.tr-logo path { stroke-width: 2.1; }',
-    '.tr-logo--big { inline-size: 26px; block-size: 26px; border-radius: 8px; }',
     '.tr-round { display: inline-grid; place-items: center; flex: none; inline-size: 30px; block-size: 30px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; transition: background-color 0.15s ease-out, transform 0.15s ease-out; }',
     '.tr-round:hover:not(:disabled) { background: color-mix(in srgb, var(--color-on-surface) 8%, transparent); }',
     '.tr-round:active:not(:disabled) { transform: scale(0.92); }',
@@ -3643,36 +3993,31 @@
     '.tr-mini[data-placed] { opacity: 1; animation: tr-fade 0.2s ease-out; }',
     '.tr-mini:hover { transform: translateY(-1px) scale(1.06); }',
 
-    // The right-click menu and the extensions menu
-    '.tr-cm, .tr-ext { position: absolute; z-index: 60; padding: 5px; border-radius: 12px; background: color-mix(in srgb, var(--color-background) 94%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); border: 0.5px solid color-mix(in srgb, var(--color-on-surface) 18%, transparent); box-shadow: 0 16px 40px -8px color-mix(in srgb, var(--color-on-surface) 32%, transparent); font-size: 13px; color: var(--color-on-surface); }',
-    '.tr-cm { inset-block-start: 0; inset-inline-start: 0; inline-size: max-content; min-inline-size: 13rem; max-inline-size: calc(100% - 12px); opacity: 0; }',
-    '.tr-cm[data-placed] { opacity: 1; }',
-    '.tr-cm[data-anim][data-placed] { animation: tr-fade 0.12s ease-out; }',
-    '.tr-cm hr, .tr-ext hr { margin: 4px 8px; border: 0; border-block-start: 1px solid color-mix(in srgb, var(--color-on-surface) 12%, transparent); }',
-    '.tr-cm-item, .tr-ext-item { display: flex; align-items: center; gap: 8px; inline-size: 100%; padding-block: 4px; padding-inline: 6px 10px; border: 0; border-radius: 6px; background: none; text-align: start; cursor: default; white-space: normal; }',
-    '.tr-cm-item:hover:not(:disabled), .tr-cm-item:focus-visible, .tr-ext-item:hover:not(:disabled), .tr-ext-item:focus-visible { outline: none; background: var(--color-primary); color: var(--color-on-primary); }',
-    '.tr-cm-item:disabled, .tr-ext-item:disabled { opacity: 0.42; }',
-    '.tr-cm-gap { flex: none; inline-size: 16px; }',
-    '.tr-cm-item .tr-logo { inline-size: 16px; block-size: 16px; }',
-    '.tr-ext { inset-block-start: 86px; inset-inline-end: 10px; inline-size: min(17rem, calc(100% - 20px)); animation: tr-fade 0.14s ease-out; }',
-    '.tr-ext-h { margin-block: 4px 6px; margin-inline: 8px; font-weight: 700; }',
-    '.tr-ext-item { padding-block: 7px; }',
-    '.tr-ext-name { display: grid; min-inline-size: 0; }',
-    '.tr-ext-name > span { font-size: 11.5px; opacity: 0.75; }',
-    '.tr-ext-item .tr-logo { inline-size: 24px; block-size: 24px; border-radius: 7px; }',
+    // The right-click menu (the kit's): Jisr's look for it, its items aligned past the mark's place.
+    '.tr-win .xt-menu { padding: 5px; border-radius: 12px; background: color-mix(in srgb, var(--color-background) 94%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); box-shadow: 0 16px 40px -8px color-mix(in srgb, var(--color-on-surface) 32%, transparent); }',
+    '.tr-win .xt-menu hr { inline-size: auto; margin: 4px 8px; }',
+    '.tr-win .xt-mitem { gap: 8px; padding-block: 4px; padding-inline: 6px 10px; border-radius: 6px; white-space: normal; }',
+    '.tr-win .xt-menu > .xt-mitem:not([data-ext])::before { content: ""; flex: none; inline-size: 16px; }',
+    '.tr-win .xt-mitem:disabled { opacity: 0.42; }',
+    '.tr-win .xt-mitem[data-ext="true"] { font-weight: inherit; }',
+    '.tr-win .xt-tile--menu { transform: none; }',
+    '.tr-win .xt-tile--menu:not([data-icon="glyph"]) { inline-size: 16px; block-size: 16px; }',
 
     // The popup
     '.tr-pop { font-family: var(--font-body); font-size: 13px; line-height: 1.45; color: var(--color-on-surface); }',
-    '.tr-pop:not([data-anim]) { animation: none; }',
     '.tr-pop :where(h2, h3, p, ul) { margin: 0; }',
-    '.tr-pop-head { flex: none; display: flex; align-items: center; gap: 10px; padding-block: 10px 6px; padding-inline: 14px 8px; }',
-    '.tr-pop-name { flex: 1; min-inline-size: 0; font-family: var(--font-heading); font-size: 15px; font-weight: 800; }',
-    '.tr-ptabs { flex: none; display: flex; gap: 2px; padding-inline: 8px; border-block-end: 1px solid var(--color-border); }',
-    '.tr-ptab { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex: 1 1 0; min-inline-size: 0; padding-block: 8px 9px; padding-inline: 4px; border: 0; background: none; font-weight: 600; color: var(--color-muted-text); cursor: pointer; white-space: nowrap; }',
+    // The kit's popup head, tabs and panel in Jisr's look (at the standard size; compact keeps the kit's spacing).
+    '.tr-pop .xt-pop-head { justify-content: flex-start; gap: 10px; padding-block: 10px 6px; padding-inline: 14px 8px; }',
+    '.tr-pop .xt-pop-head strong { gap: 10px; font-size: 15px; font-weight: 800; }',
+    '.tr-pop .xt-pop-head .xt-iconkey { inline-size: 30px; block-size: 30px; color: inherit; transition: background-color 0.15s ease-out, transform 0.15s ease-out; }',
+    '.tr-pop .xt-pop-head .xt-iconkey > * { inline-size: 17px; block-size: 17px; }',
+    '.tr-pop .xt-pop-head .xt-iconkey:active { transform: scale(0.92); }',
+    '.tr-pop .tr-ptabs { flex: none; display: flex; gap: 2px; margin: 0; padding-block: 0; padding-inline: 8px; background: none; border-radius: 0; border-block-end: 1px solid var(--color-border); }',
+    '.tr-pop .tr-ptabs > .tr-ptab, .tr-pop .tr-ptabs > .tr-ptab[aria-selected="true"] { box-shadow: none; border-radius: 0; font-weight: 600; }',
+    '.tr-pop .tr-ptabs > .tr-ptab { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex: 1 1 0; min-inline-size: 0; padding-block: 8px 9px; padding-inline: 4px; border: 0; background: none; font-weight: 600; color: var(--color-muted-text); cursor: pointer; white-space: nowrap; }',
     '.tr-ptab > span:not(.tr-count) { overflow: hidden; text-overflow: ellipsis; }',
-    '.tr-ptab .tr-ico, .tr-ptab .tr-hw { inline-size: 15px; block-size: 15px; }',
     '.tr-ptab::after { content: ""; position: absolute; inset-inline: 8px; inset-block-end: -1px; block-size: 2px; border-radius: 2px; background: var(--color-primary); transform: scaleX(0); transition: transform 0.2s ease-out; }',
-    '.tr-ptab[aria-selected="true"] { color: var(--color-on-surface); }',
+    '.tr-pop .tr-ptabs > .tr-ptab[aria-selected="true"] { color: var(--color-on-surface); background: none; }',
     '.tr-ptab[aria-selected="true"]::after { transform: scaleX(1); }',
     '.tr-count { display: inline-grid; place-items: center; min-inline-size: 17px; block-size: 17px; padding-inline: 4px; border-radius: 999px; background: color-mix(in srgb, var(--color-primary) 16%, transparent); color: var(--color-accent-text); font-size: 10.5px; font-family: var(--font-numerals); }',
     '.tr-pop-body { flex: 1; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; padding-block: 12px 16px; padding-inline: 14px; }',
