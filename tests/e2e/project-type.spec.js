@@ -13,7 +13,7 @@ const ar = require('../../picker/i18n/ar.js');
 const ALL = ['site', 'landing', 'app', 'dashboard', 'form', 'mobile', 'desktop', 'extension'];
 // Five examples or more for each type (owner, 2026-11-30: «every project type at least 5 examples»); the account
 // screens (add-ons batch 3) are the sixth of websites, web apps and mobile apps, the operations centre (add-ons
-// batch 4) the sixth dashboard.
+// batch 4) the sixth dashboard, the price tracker (add-ons batch 8) the sixth browser extension.
 const SCENES = {
   '': ALL,
   website: ['site', 'store', 'blog', 'landing', 'form', 'account'],
@@ -22,7 +22,7 @@ const SCENES = {
   dashboard: ['dashboard', 'analytics', 'finance', 'sales', 'servers', 'operations'],
   'mobile-app': ['mobile', 'wallet', 'delivery', 'fitness', 'travel', 'account-mobile', 'app-flows'],
   'desktop-app': ['desktop', 'calendar', 'music', 'files', 'photos'],
-  'browser-extension': ['extension', 'passwords', 'translate', 'blocker', 'tabs']
+  'browser-extension': ['extension', 'passwords', 'translate', 'blocker', 'tabs', 'pricewatch']
 };
 
 function watchErrors(page) {
