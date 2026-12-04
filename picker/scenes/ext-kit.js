@@ -20,7 +20,8 @@
  *                       own look for a part of ext-shell or ext-pages wherever the identity leaves that part at the
  *                       kit's default, so an example made before the kit keeps its look under the default presets:
  *                       e.g. { badgeColor: 'danger' }), mark (a function → the extension's own drawn mark, used in
- *                       its icon instead of the identity's icon for every look but letter) }.
+ *                       its icon instead of the identity's icon for every look but letter), badgeZero (true: a count
+ *                       badge shows 0 too, marked data-zero, instead of going away) }.
  *   ext.browser(o)      ctx.browser's options (tabs, url, onGo, page, overlay, k …) and: popup (a function → the node
  *                       of ext.popup, drawn while the popup is open), side (a function → the side panel's content),
  *                       omnibox ({ keyword, suggest(query) → [{ label, detail, run }] }), install ({ perms, onAdd }:
@@ -37,7 +38,10 @@
  *                       added to the key: a lock mark), quiet (no rings) }.
  *   ext.popup(views, o) views: [{ id, label, icon, body: function → node }]; o: { foot (a node), host (the page's
  *                       site, for the site switch), settings (false: no settings key), after (nodes after the view: a
- *                       toast of the popup's own) }. Sized by popup; the views
+ *                       toast of the popup's own), title (a node: the example's own head, its mark and name, in place
+ *                       of the kit's icon and name on the first view), keys (nodes: the example's own keys in the head,
+ *                       before the kit's), close (false: no close key; Esc and a click outside still close it) }.
+ *                       Sized by popup; the views
  *                       reached by layout: tabs (a row of tabs), single (the first view, the others from keys in its
  *                       head, with a back key), list (a list of the views, each opening with a back key). The
  *                       focus goes in when it opens; Esc closes it.
@@ -437,8 +441,10 @@
       [].concat(o.extra || []).forEach(function (x) {
         if (x) b.appendChild(x);
       });
-      if (n > 0 && P.badge !== 'none') {
+      var zero = n === 0 && app.badgeZero && P.badge === 'count';
+      if ((n > 0 || zero) && P.badge !== 'none') {
         var badge = el('span', 'xt-badge', P.badge === 'count' ? badgeText(n) : '');
+        if (zero) badge.setAttribute('data-zero', 'true');
         badge.setAttribute('data-color', P.badgeColor);
         if (P.badge === 'dot') badge.setAttribute('data-dot', 'true');
         badge.setAttribute('aria-hidden', 'true');
@@ -493,11 +499,17 @@
         });
         head.appendChild(bk);
       }
-      var name = el('strong');
-      name.appendChild(tile('xt-tile--head'));
-      name.appendChild(el('span', null, inside && view ? view.label : app.name));
-      head.appendChild(name);
+      if (o.title && !inside) head.appendChild(o.title);
+      else {
+        var name = el('strong');
+        name.appendChild(tile('xt-tile--head'));
+        name.appendChild(el('span', null, inside && view ? view.label : app.name));
+        head.appendChild(name);
+      }
       var keys = el('span', 'xt-pop-keys');
+      [].concat(o.keys || []).forEach(function (x) {
+        if (x) keys.appendChild(x);
+      });
       // single: the other views open from keys in the head.
       if (P.layout === 'single' && !inside)
         views.slice(1).forEach(function (v) {
@@ -512,9 +524,11 @@
         gear.addEventListener('click', ext.openSettings);
         keys.appendChild(gear);
       }
-      var px = iconKey('close', 'close', T.close, 'xt-pop-x');
-      px.addEventListener('click', ext.close);
-      keys.appendChild(px);
+      if (o.close !== false) {
+        var px = iconKey('close', 'close', T.close, 'xt-pop-x');
+        px.addEventListener('click', ext.close);
+        keys.appendChild(px);
+      }
       head.appendChild(keys);
       pop.appendChild(head);
 
