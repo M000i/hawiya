@@ -4,7 +4,7 @@
 // the contact form, the site search, the newsletter, the language key and a drawer on a phone. What the user did
 // stays through a new identity; the opened states fit a phone in both languages.
 'use strict';
-const { test, expect } = require('./stage-test.js');
+const { test, expect, mediumRadius } = require('./stage-test.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -223,7 +223,8 @@ test('what the user did stays through a new identity', async ({ page }) => {
   await k(page, 'nav-blog').click();
   await k(page, 'cat-2').click();
   await page.locator('[data-identity="warm-friendly"]').click();
-  await page.locator('#radius-input').fill('20');
+  const radius = await mediumRadius(page);
+  await radius.fill('20');
   expect(await shown(page)).toBe('blog');
   await expect(k(page, 'cat-2')).toHaveAttribute('aria-pressed', 'true');
 });

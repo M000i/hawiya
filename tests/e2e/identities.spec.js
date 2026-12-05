@@ -1,7 +1,7 @@
 // Task 2.8 (R-020): the first screen shows the ready identities, each in Arabic and English; one click fills
 // every element with a complete identity that passes the checker, and the preview follows.
 'use strict';
-const { test, expect } = require('./stage-test.js');
+const { test, expect, mediumRadius } = require('./stage-test.js');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -283,7 +283,8 @@ test('adjustments are cleared by a click; a name the user typed is kept', async 
   await page.goto(PAGE);
   const calm = page.locator('[data-identity="calm-corporate"]');
   await expect(calm).toHaveAttribute('aria-checked', 'true');
-  await page.locator('#radius-input').fill('22');
+  const radius = await mediumRadius(page);
+  await radius.fill('22');
   await expect(calm).toHaveAttribute('aria-checked', 'false');
   await calm.click();
   await expect(calm).toHaveAttribute('aria-checked', 'true');

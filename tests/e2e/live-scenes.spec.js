@@ -4,7 +4,7 @@
 // in the stage's window; later() runs and redraws only while the scene is on screen; the review page's drawings
 // start fresh. A small test scene is drawn for this; each example has its own spec for what it does.
 'use strict';
-const { test, expect } = require('./stage-test.js');
+const { test, expect, mediumRadius } = require('./stage-test.js');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -70,7 +70,8 @@ test('a scene keeps its state through clicks, new identities, languages and mode
   await inScene(page, "root.querySelector('.p-add').click(); root.querySelector('.p-add').click();");
   expect(await count()).toBe('2');
   await page.locator('[data-identity="warm-friendly"]').click();
-  await page.locator('#radius-input').fill('20');
+  const radius = await mediumRadius(page);
+  await radius.fill('20');
   await page.locator('[data-preview-lang="en"]').click();
   await page.locator('[data-preview-mode="dark"]').click();
   expect(await count()).toBe('2');

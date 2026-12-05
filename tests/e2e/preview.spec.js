@@ -1,7 +1,7 @@
 // Task 2.6 (R-028, R-029): the landing scene follows every choice at once, in Arabic/English × light/dark,
 // and its styles never mix with the tool's.
 'use strict';
-const { test, expect } = require('./stage-test.js');
+const { test, expect, mediumRadius } = require('./stage-test.js');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -60,7 +60,8 @@ for (const lang of ['ar', 'en']) {
       expect(s.cardTitle).toBe(T[lang].cards[0][0]);
 
       // Corners: the scene's button takes the new medium radius, the card keeps the large one.
-      await page.locator('#radius-input').fill('18');
+      const radius = await mediumRadius(page);
+      await radius.fill('18');
       s = await scene(page);
       let id = await identity(page);
       expect(s.buttonRadius).toBe('18px');

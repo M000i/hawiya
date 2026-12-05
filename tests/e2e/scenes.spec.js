@@ -1,7 +1,7 @@
 // Task 2.7 (R-028, R-034): the four scenes work in Arabic/English × light/dark, without errors or horizontal
 // scrolling, follow every choice, and the mobile scene carries the "approximate" label.
 'use strict';
-const { test, expect } = require('./stage-test.js');
+const { test, expect, mediumRadius } = require('./stage-test.js');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -115,7 +115,8 @@ for (const scene of SCENES) {
         await page.goto(PAGE);
         await show(page, scene, lang, mode);
         await expect(page.locator(`[data-preview-scene="${scene}"]`)).toHaveAttribute('aria-checked', 'true');
-        await page.locator('#radius-input').fill('16');
+        const radius = await mediumRadius(page);
+        await radius.fill('16');
         const id = await page.evaluate(() => window.Hawiya.state.identity());
         const s = await state(page);
         expect([s.scene, s.dir, s.mode]).toEqual([scene, lang === 'ar' ? 'rtl' : 'ltr', mode]);

@@ -427,7 +427,7 @@
               tabindex="-1"
               data-tab="identities"
             >
-              <span data-i18n="dock.identities"></span><small class="dock-value" data-dock-value="identities"></small>
+              <span data-i18n="dock.identities"></span>
             </button>
             <button
               type="button"
@@ -439,7 +439,7 @@
               tabindex="-1"
               data-tab="color"
             >
-              <span data-i18n="dock.color"></span><small class="dock-value" data-dock-value="color" dir="ltr"></small>
+              <span data-i18n="dock.color"></span><span class="dock-swatch" aria-hidden="true"></span>
             </button>
             <button
               type="button"
@@ -451,19 +451,7 @@
               tabindex="-1"
               data-tab="font"
             >
-              <span data-i18n="dock.font"></span><small class="dock-value" data-dock-value="font" dir="ltr"></small>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              class="dock-tab"
-              id="tab-radius"
-              aria-controls="panel-radius"
-              aria-selected="false"
-              tabindex="-1"
-              data-tab="radius"
-            >
-              <span data-i18n="dock.radius"></span><small class="dock-value" data-dock-value="radius" dir="ltr"></small>
+              <span data-i18n="dock.font"></span>
             </button>
             <button
               type="button"
@@ -475,31 +463,7 @@
               tabindex="-1"
               data-tab="advanced"
             >
-              <span data-i18n="dock.advanced"></span><small class="dock-value" data-dock-value="advanced"></small>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              class="dock-tab"
-              id="tab-guided"
-              aria-controls="panel-guided"
-              aria-selected="false"
-              tabindex="-1"
-              data-tab="guided"
-            >
-              <span data-i18n="dock.guided"></span><small class="dock-value" data-dock-value="guided"></small>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              class="dock-tab"
-              id="tab-saved"
-              aria-controls="panel-saved"
-              aria-selected="false"
-              tabindex="-1"
-              data-tab="saved"
-            >
-              <span data-i18n="dock.saved"></span><small class="dock-value" data-dock-value="saved"></small>
+              <span data-i18n="dock.advanced"></span>
             </button>
           </div>
         </nav>
@@ -517,30 +481,58 @@
               data-panel="identities"
               hidden
             >
-              <section class="group identities" aria-labelledby="identity-title">
+              <section
+                class="group identities"
+                id="identity-presets-view"
+                data-identity-view="presets"
+                aria-labelledby="identity-title"
+              >
                 <div class="identity-heading">
-                  <h2 id="identity-title" data-i18n="identity.title"></h2>
-                  <div
-                    class="seg identity-filter"
-                    id="identity-filter"
-                    role="radiogroup"
-                    data-i18n-attr="aria-label:identity.filter"
-                  >
+                  <div class="identity-title-row">
+                    <div class="identity-title-copy">
+                      <h2 id="identity-title" data-i18n="identity.title"></h2>
+                      <p class="picker-current-value">
+                        <span data-i18n="dock.current"></span> <bdi id="current-identity"></bdi>
+                      </p>
+                    </div>
                     <button
                       type="button"
-                      role="radio"
-                      aria-checked="true"
-                      aria-controls="identity-list"
-                      data-identity-filter="all"
-                      data-i18n="identity.filterAll"
+                      class="secondary-btn"
+                      id="identity-saved"
+                      data-i18n="dock.saved"
+                      aria-controls="panel-saved"
                     ></button>
+                  </div>
+                  <div class="identity-actions">
+                    <div
+                      class="seg identity-filter"
+                      id="identity-filter"
+                      role="radiogroup"
+                      data-i18n-attr="aria-label:identity.filter"
+                    >
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked="true"
+                        aria-controls="identity-list"
+                        data-identity-filter="all"
+                        data-i18n="identity.filterAll"
+                      ></button>
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked="false"
+                        aria-controls="identity-list"
+                        data-identity-filter="new"
+                        data-i18n="identity.filterNew"
+                      ></button>
+                    </div>
                     <button
                       type="button"
-                      role="radio"
-                      aria-checked="false"
-                      aria-controls="identity-list"
-                      data-identity-filter="new"
-                      data-i18n="identity.filterNew"
+                      class="secondary-btn"
+                      id="identity-guided"
+                      data-i18n="dock.guided"
+                      aria-controls="panel-guided"
                     ></button>
                   </div>
                 </div>
@@ -549,6 +541,74 @@
                 <div class="identity-list" id="identity-list" aria-labelledby="identity-title"></div>
                 <p class="note" id="identity-empty" data-i18n="identity.empty" hidden></p>
               </section>
+              <div id="panel-guided" data-identity-view="guided" hidden>
+                <section class="group guided" id="guided" aria-labelledby="guided-title">
+                  <div class="identity-title-row">
+                    <h2 id="guided-title" data-i18n="guided.title" tabindex="-1"></h2>
+                    <button
+                      type="button"
+                      class="secondary-btn"
+                      id="guided-back-to-identities"
+                      data-i18n="identity.back"
+                    ></button>
+                  </div>
+                  <p class="note identity-lead" data-i18n="guided.lead"></p>
+                  <button type="button" id="guided-start" class="secondary-btn" data-i18n="guided.start"></button>
+                  <div id="guided-body" class="guided-body" hidden>
+                    <p id="guided-progress" class="note gd-progress"></p>
+                    <div id="guided-question">
+                      <h3 id="guided-heading" class="gd-heading" tabindex="-1"></h3>
+                      <p id="guided-hint" class="note"></p>
+                      <div id="guided-options" class="gd-all"></div>
+                    </div>
+                    <p id="guided-done" class="gd-done" tabindex="-1" hidden></p>
+                    <div class="gd-nav">
+                      <button type="button" id="guided-back" class="secondary-btn" data-i18n="guided.back"></button>
+                      <button type="button" id="guided-next" class="secondary-btn gd-next"></button>
+                      <button
+                        type="button"
+                        id="guided-advanced"
+                        class="secondary-btn"
+                        data-i18n="guided.toAdvanced"
+                      ></button>
+                    </div>
+                  </div>
+                  <p id="guided-note" class="note gd-note" role="status" aria-live="polite"></p>
+                </section>
+              </div>
+
+              <div id="panel-saved" data-identity-view="saved" hidden>
+                <section class="group saved" aria-labelledby="saved-title">
+                  <div class="identity-title-row">
+                    <h2 id="saved-title" data-i18n="saved.title" tabindex="-1"></h2>
+                    <button
+                      type="button"
+                      class="secondary-btn"
+                      id="saved-back-to-identities"
+                      data-i18n="identity.back"
+                    ></button>
+                  </div>
+                  <label class="field" for="identity-name">
+                    <span data-i18n="saved.nameLabel"></span>
+                    <input
+                      type="text"
+                      id="identity-name"
+                      name="identity-name"
+                      maxlength="80"
+                      dir="auto"
+                      autocomplete="off"
+                    />
+                  </label>
+                  <p class="field-error" id="identity-name-error" data-i18n="saved.nameInvalid" hidden></p>
+                  <div class="saved-actions">
+                    <button type="button" id="save-btn" class="secondary-btn" data-i18n="saved.save"></button>
+                    <button type="button" id="save-new-btn" class="secondary-btn" data-i18n="saved.saveNew"></button>
+                  </div>
+                  <p class="note" id="saved-note" role="status" aria-live="polite"></p>
+                  <p class="note" id="saved-empty" data-i18n="saved.empty"></p>
+                  <ul class="saved-list" id="saved-list"></ul>
+                </section>
+              </div>
             </div>
 
             <div
@@ -561,6 +621,9 @@
             >
               <fieldset class="group">
                 <legend data-i18n="color.legend"></legend>
+                <p class="picker-current-value">
+                  <span data-i18n="dock.previewColor"></span> <bdi id="current-primary-color" dir="ltr"></bdi>
+                </p>
                 <div class="swatches" id="swatches"></div>
                 <label class="custom-color">
                   <span data-i18n="color.custom"></span>
@@ -572,32 +635,10 @@
             <div class="tray-panel" id="panel-font" role="tabpanel" aria-labelledby="tab-font" data-panel="font" hidden>
               <fieldset class="group">
                 <legend data-i18n="font.legend"></legend>
+                <p class="picker-current-value">
+                  <span data-i18n="dock.current"></span> <bdi id="current-font" dir="ltr"></bdi>
+                </p>
                 <div class="fonts" id="fonts"></div>
-              </fieldset>
-            </div>
-
-            <div
-              class="tray-panel"
-              id="panel-radius"
-              role="tabpanel"
-              aria-labelledby="tab-radius"
-              data-panel="radius"
-              hidden
-            >
-              <fieldset class="group">
-                <legend data-i18n="radius.legend"></legend>
-                <div class="radius-row">
-                  <input
-                    type="range"
-                    id="radius-input"
-                    name="radius"
-                    min="0"
-                    max="24"
-                    step="2"
-                    data-i18n-attr="aria-label:radius.legend"
-                  />
-                  <output id="radius-value" for="radius-input" dir="ltr"></output>
-                </div>
               </fieldset>
             </div>
 
@@ -645,77 +686,10 @@
                 </div>
               </section>
             </div>
-
-            <div
-              class="tray-panel"
-              id="panel-guided"
-              role="tabpanel"
-              aria-labelledby="tab-guided"
-              data-panel="guided"
-              hidden
-            >
-              <section class="group guided" id="guided" aria-labelledby="guided-title">
-                <h2 id="guided-title" data-i18n="guided.title"></h2>
-                <p class="note identity-lead" data-i18n="guided.lead"></p>
-                <button type="button" id="guided-start" class="secondary-btn" data-i18n="guided.start"></button>
-                <div id="guided-body" class="guided-body" hidden>
-                  <p id="guided-progress" class="note gd-progress"></p>
-                  <div id="guided-question">
-                    <h3 id="guided-heading" class="gd-heading" tabindex="-1"></h3>
-                    <p id="guided-hint" class="note"></p>
-                    <div id="guided-options" class="gd-all"></div>
-                  </div>
-                  <p id="guided-done" class="gd-done" tabindex="-1" hidden></p>
-                  <div class="gd-nav">
-                    <button type="button" id="guided-back" class="secondary-btn" data-i18n="guided.back"></button>
-                    <button type="button" id="guided-next" class="secondary-btn gd-next"></button>
-                    <button
-                      type="button"
-                      id="guided-advanced"
-                      class="secondary-btn"
-                      data-i18n="guided.toAdvanced"
-                    ></button>
-                  </div>
-                </div>
-                <p id="guided-note" class="note gd-note" role="status" aria-live="polite"></p>
-              </section>
-            </div>
-
-            <div
-              class="tray-panel"
-              id="panel-saved"
-              role="tabpanel"
-              aria-labelledby="tab-saved"
-              data-panel="saved"
-              hidden
-            >
-              <section class="group saved" aria-labelledby="saved-title">
-                <h2 id="saved-title" data-i18n="saved.title"></h2>
-                <label class="field" for="identity-name">
-                  <span data-i18n="saved.nameLabel"></span>
-                  <input
-                    type="text"
-                    id="identity-name"
-                    name="identity-name"
-                    maxlength="80"
-                    dir="auto"
-                    autocomplete="off"
-                  />
-                </label>
-                <p class="field-error" id="identity-name-error" data-i18n="saved.nameInvalid" hidden></p>
-                <div class="saved-actions">
-                  <button type="button" id="save-btn" class="secondary-btn" data-i18n="saved.save"></button>
-                  <button type="button" id="save-new-btn" class="secondary-btn" data-i18n="saved.saveNew"></button>
-                </div>
-                <p class="note" id="saved-note" role="status" aria-live="polite"></p>
-                <p class="note" id="saved-empty" data-i18n="saved.empty"></p>
-                <ul class="saved-list" id="saved-list"></ul>
-              </section>
-            </div>
           </form>
         </div>
 
-        <!-- «Describe your choices» and the export: a sheet over the page, opened from the bar (dock.js). -->
+        <!-- «Describe & export» and the export: a sheet over the page, opened from the bar (dock.js). -->
         <div class="sheet" id="sheet" role="dialog" data-i18n-attr="aria-label:sheet.label" hidden>
           <button type="button" class="sheet-close" id="sheet-close" data-i18n="sheet.close"></button>
           <!-- The text that describes the identity on screen, to copy into an AI builder (describe-ui.js). -->

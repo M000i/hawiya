@@ -1,5 +1,5 @@
-// The Stage design (owner's choice, 2026-11-30): the dock, its panels, the stage's light and the description sheet
-// (picker/js/ui/dock.js). These tests use the plain runner, not stage-test.js: here the dock is pressed for real.
+// The editor dock, the identity views and the description and export sheet.
+// Use the plain runner so these tests open each view through its real controls.
 'use strict';
 const { test, expect } = require('@playwright/test');
 const path = require('path');
@@ -8,7 +8,8 @@ const { pathToFileURL } = require('url');
 const PAGE = pathToFileURL(path.join(__dirname, '../../picker/index.html')).href;
 const ar = require('../../picker/i18n/ar.js');
 const en = require('../../picker/i18n/en.js');
-const PANELS = ['identities', 'color', 'font', 'radius', 'advanced', 'guided', 'saved'];
+const PANELS = ['identities', 'color', 'font', 'advanced'];
+const LABELS = { ar: ['الهوية', 'اللون', 'الخط', 'التفاصيل'], en: ['Identity', 'Color', 'Font', 'Details'] };
 
 function watchErrors(page) {
   const errors = [];
@@ -31,21 +32,27 @@ async function open(page) {
 const tab = (page, name) => page.locator(`#tab-${name}`);
 const panel = (page, name) => page.locator(`#panel-${name}`);
 const shown = (page) =>
-  page.locator('.tray-panel').evaluateAll((l) => l.filter((p) => !p.hidden).map((p) => p.getAttribute('data-panel')));
+  page
+    .locator('#dock [role="tab"][aria-selected="true"]')
+    .evaluateAll((tabs) => tabs.map((t) => t.getAttribute('data-tab')));
 
 test('one panel shows at a time, picked from the dock; the ready identities open first', async ({ page }) => {
   const errors = watchErrors(page);
   await open(page);
   await expect(page.locator('#dock')).toHaveAttribute('role', 'tablist');
   await expect(page.locator('#dock')).toHaveAccessibleName(ar['dock.label']);
+  await expect(page.locator('#dock [role="tab"]')).toHaveCount(PANELS.length);
   expect(await shown(page)).toEqual(['identities']);
   for (const name of PANELS) {
     await tab(page, name).click();
     await expect(tab(page, name)).toHaveAttribute('aria-selected', 'true');
-    await expect(tab(page, name).locator('span')).toHaveText(ar['dock.' + name]);
+    await expect(tab(page, name)).toHaveAccessibleName(ar['dock.' + name]);
     expect(await shown(page), name).toEqual([name]);
     await expect(panel(page, name)).toBeVisible();
     await expect(panel(page, name)).toHaveAttribute('aria-labelledby', 'tab-' + name);
+    for (const other of PANELS.filter((candidate) => candidate !== name)) {
+      await expect(panel(page, other)).toBeHidden();
+    }
     // Exactly one tab is chosen, and it is the dock's one Tab stop.
     const state = await page
       .locator('#dock [role="tab"]')
@@ -67,62 +74,56 @@ test('the arrows move between tabs and open them, in the reading direction; Home
   await page.keyboard.press('ArrowRight');
   await expect(tab(page, 'identities')).toBeFocused();
   await page.keyboard.press('ArrowRight'); // wraps to the last
-  await expect(tab(page, 'saved')).toBeFocused();
+  await expect(tab(page, 'advanced')).toBeFocused();
   await page.keyboard.press('Home');
   await expect(tab(page, 'identities')).toBeFocused();
   await page.keyboard.press('End');
-  expect(await shown(page)).toEqual(['saved']);
+  expect(await shown(page)).toEqual(['advanced']);
   // English: left to right.
   await page.locator('#lang-toggle').click();
-  await tab(page, 'saved').focus();
+  await tab(page, 'advanced').focus();
   await page.keyboard.press('Home');
   await page.keyboard.press('ArrowRight');
   await expect(tab(page, 'color')).toBeFocused();
-  await expect(tab(page, 'color').locator('span')).toHaveText(en['dock.color']);
+  await expect(tab(page, 'color')).toHaveAccessibleName(en['dock.color']);
 });
 
-test('the dock says the current choice under each of its first four tabs, and the stage follows the identity', async ({
-  page
-}) => {
+test('panels show full choices, and the dock swatch follows the preview mode', async ({ page }) => {
   await open(page);
-  const values = () =>
-    page
-      .locator('[data-dock-value]')
-      .evaluateAll((l) => Object.fromEntries(l.map((e) => [e.getAttribute('data-dock-value'), e.textContent])));
   const identity = () => page.evaluate(() => window.Hawiya.state.identity());
   const glow = () => page.locator('#stage-glow').evaluate((g) => g.style.backgroundColor);
   const rgb = (hex) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`;
+  const swatch = page.locator('.dock-swatch');
 
+  await page.locator('[data-preview-mode="light"]').click();
   await page.locator('[data-identity="warm-friendly"]').click();
   let id = await identity();
-  let v = await values();
-  expect(v.identities).toBe(id.name);
-  expect(v.color).toBe(id.tokens.color.light.primary);
-  expect(v.font).toBe(id.tokens.font.body.arabic);
-  expect(v.radius).toContain(String(id.tokens.radius.md));
-  expect([v.advanced, v.guided, v.saved]).toEqual(['', '', '']);
+  await expect(page.locator('#current-identity')).toHaveText(id.name);
   await expect(page.locator('#stage-name')).toHaveText(id.name);
   expect(await glow()).toBe(rgb(id.tokens.color.light.primary));
+  await expect(swatch).toHaveCSS('background-color', rgb(id.tokens.color.light.primary));
 
-  // A change made in a panel shows in the dock at once.
-  await tab(page, 'radius').click();
-  await page.locator('#radius-input').fill('20');
-  expect((await values()).radius).toContain('20');
+  await tab(page, 'font').click();
+  const bodyFonts = [...new Set([id.tokens.font.body.arabic, id.tokens.font.body.latin].filter(Boolean))];
+  await expect(page.locator('#current-font')).toHaveText(bodyFonts.join(' + '));
   await tab(page, 'color').click();
   await page.locator('#swatches label').nth(2).click();
   id = await identity();
-  v = await values();
-  expect(v.color).toBe(id.tokens.color.light.primary);
+  await expect(page.locator('#current-primary-color')).toHaveText(id.tokens.color.light.primary);
   expect(await glow()).toBe(rgb(id.tokens.color.light.primary));
+  await expect(swatch).toHaveCSS('background-color', rgb(id.tokens.color.light.primary));
+  await page.locator('[data-preview-mode="dark"]').click();
+  await expect(page.locator('#current-primary-color')).toHaveText(id.tokens.color.dark.primary);
+  await expect(swatch).toHaveCSS('background-color', rgb(id.tokens.color.dark.primary));
 });
 
-test('«Describe your choices» opens the sheet with the description and the export; the close key and Esc close it', async ({
+test('«Describe & export» opens the sheet with the description and the export; the close key and Esc close it', async ({
   page
 }) => {
   await open(page);
   const key = page.locator('#sheet-open');
   const sheet = page.locator('#sheet');
-  await expect(key).toHaveText(ar['sheet.open']);
+  await expect(key).toHaveText('وصف وتصدير');
   await expect(sheet).toBeHidden();
   await expect(key).toHaveAttribute('aria-expanded', 'false');
   await key.click();
@@ -144,11 +145,13 @@ test('«Describe your choices» opens the sheet with the description and the exp
   await expect(sheet).toBeHidden();
   await expect(key).toBeFocused();
   await expect(key).toHaveAttribute('aria-expanded', 'false');
+  await page.locator('#lang-toggle').click();
+  await expect(key).toHaveText('Describe & export');
 });
 
 test('«to the detailed choices» in the guided questions opens the panel of all parts', async ({ page }) => {
   await open(page);
-  await tab(page, 'guided').click();
+  await page.locator('#identity-guided').click();
   await page.locator('#guided-start').click();
   await page.locator('#guided-advanced').click();
   expect(await shown(page)).toEqual(['advanced']);
@@ -156,23 +159,99 @@ test('«to the detailed choices» in the guided questions opens the panel of all
   await expect(tab(page, 'advanced')).toHaveAttribute('aria-selected', 'true');
 });
 
-test('a phone: the dock stays inside the screen and scrolls sideways to the open tab', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 800 });
+test('identity actions keep their tab and preview scene selected when opening and returning', async ({ page }) => {
   await open(page);
-  const box = await page.locator('#dock').boundingBox();
-  expect(box.x).toBeGreaterThanOrEqual(0);
-  expect(box.x + box.width).toBeLessThanOrEqual(375);
-  expect(box.y + box.height).toBeLessThanOrEqual(800);
-  await page.evaluate(() => window.Hawiya.dock.show('saved'));
-  const tabBox = await tab(page, 'saved').boundingBox();
-  expect(tabBox.x).toBeGreaterThanOrEqual(box.x - 1);
-  expect(tabBox.x + tabBox.width).toBeLessThanOrEqual(box.x + box.width + 1);
-  // Every tab is a full touch target.
-  const small = await page
-    .locator('#dock [role="tab"]')
-    .evaluateAll((l) => l.map((t) => t.getBoundingClientRect()).filter((r) => r.height < 44 || r.width < 44).length);
-  expect(small).toBe(0);
+  await page.locator('#project-type').selectOption('website');
+  const scene = page.locator('[data-preview-scene="blog"]');
+  await scene.click();
+  const choices = () => page.evaluate(() => window.Hawiya.state.choices());
+  const before = await choices();
+
+  for (const name of ['guided', 'saved']) {
+    const action = page.locator(`#identity-${name}`);
+    await action.press('Enter');
+    await expect(page.locator(`#${name}-title`)).toBeFocused();
+    await expect(page.locator('#identity-list')).toBeHidden();
+    await expect(tab(page, 'identities')).toHaveAttribute('aria-selected', 'true');
+    expect(await choices()).toEqual(before);
+    await expect(scene).toHaveAttribute('aria-checked', 'true');
+    await page.locator(`#${name}-back-to-identities`).press('Enter');
+    await expect(page.locator('#identity-list')).toBeVisible();
+    await expect(action).toBeFocused();
+    await expect(scene).toHaveAttribute('aria-checked', 'true');
+  }
 });
+
+test('the corners gallery remains editable under Details and the foundation group', async ({ page }) => {
+  await open(page);
+  await tab(page, 'advanced').click();
+  await page.locator('#catalog-group').selectOption('foundation');
+  await page.locator('#element-list [data-element="radius"] > .g-toggle').click();
+  const radius = page.locator('#g-panel-radius');
+  await expect(radius).toBeVisible();
+  for (const name of ['sm', 'md', 'lg']) {
+    await expect(radius.locator(`input[data-adjust="${name}"]`)).toBeVisible();
+  }
+  await radius.locator('input[data-adjust="md"]').fill('20');
+  expect(await page.evaluate(() => window.Hawiya.state.identity().tokens.radius.md)).toBe(20);
+});
+
+for (const [width, height] of [
+  [320, 640],
+  [375, 800],
+  [1120, 720],
+  [1440, 900]
+]) {
+  test.describe(`editor dock at ${width}×${height}`, () => {
+    test.use({ viewport: { width, height }, hasTouch: width < 760, isMobile: width < 760 });
+
+    test('all four labels fit in a single row without horizontal scroll in Arabic and English', async ({ page }) => {
+      await open(page);
+      for (const lang of ['ar', 'en']) {
+        if (lang === 'en') await page.locator('#lang-toggle').click();
+        await expect(page.locator('html')).toHaveAttribute('lang', lang);
+        const dock = page.locator('#dock');
+        await expect(dock.getByRole('tab')).toHaveCount(PANELS.length);
+        for (const [index, label] of LABELS[lang].entries()) {
+          await expect(dock.getByRole('tab').nth(index)).toHaveAccessibleName(label);
+        }
+        const layout = await dock.evaluate((row) => ({
+          bounds: row.getBoundingClientRect().toJSON(),
+          scrollWidth: row.scrollWidth,
+          clientWidth: row.clientWidth,
+          pageScrollWidth: document.documentElement.scrollWidth,
+          pageClientWidth: document.documentElement.clientWidth,
+          tabs: [...row.querySelectorAll('[role="tab"]')].map((tab) => {
+            const range = document.createRange();
+            range.selectNodeContents(tab.querySelector('[data-i18n]'));
+            return { bounds: tab.getBoundingClientRect().toJSON(), text: range.getBoundingClientRect().toJSON() };
+          })
+        }));
+        expect(layout.scrollWidth, lang).toBe(layout.clientWidth);
+        expect(layout.pageScrollWidth, lang).toBe(layout.pageClientWidth);
+        expect(layout.bounds.left).toBeGreaterThanOrEqual(0);
+        expect(layout.bounds.right).toBeLessThanOrEqual(width + 1);
+        expect(layout.bounds.bottom).toBeLessThanOrEqual(height + 1);
+        for (const [index, { bounds, text }] of layout.tabs.entries()) {
+          expect(bounds.top).toBeCloseTo(layout.tabs[0].bounds.top, 0);
+          expect(bounds.left).toBeGreaterThanOrEqual(layout.bounds.left - 1);
+          expect(bounds.right).toBeLessThanOrEqual(layout.bounds.right + 1);
+          expect(text.left).toBeGreaterThanOrEqual(bounds.left - 1);
+          expect(text.right).toBeLessThanOrEqual(bounds.right + 1);
+          if (width < 760) {
+            expect(bounds.width).toBeGreaterThanOrEqual(44);
+            expect(bounds.height).toBeGreaterThanOrEqual(44);
+          }
+          if (index > 0) {
+            const previous = layout.tabs[index - 1].bounds;
+            if (lang === 'ar') expect(bounds.right).toBeLessThanOrEqual(previous.left + 1);
+            else expect(bounds.left).toBeGreaterThanOrEqual(previous.right - 1);
+          }
+        }
+      }
+    });
+  });
+}
 
 test('the desktop editing tools can be hidden and restored without losing the active scene or tab', async ({
   page

@@ -47,13 +47,15 @@
   'dock.identities': 'الهوية',
   'dock.color': 'اللون',
   'dock.font': 'الخط',
-  'dock.radius': 'الزوايا',
-  'dock.advanced': 'كل العناصر',
+  'dock.advanced': 'التفاصيل',
   'dock.guided': 'اختر معي',
   'dock.saved': 'هوياتي',
+  'dock.current': 'الحالي',
+  'dock.previewColor': 'لون المعاينة',
   'sheet.label': 'الوصف والتصدير',
-  'sheet.open': 'وصف اختياراتك',
+  'sheet.open': 'وصف وتصدير',
   'sheet.close': 'إغلاق',
+  'identity.back': 'العودة للهويات',
   'identity.title': 'الهويات الجاهزة',
   'identity.lead': 'ضغطة واحدة تملأ كل العناصر وتحدّث المعاينة. يمكنك التعديل بعدها.',
   'identity.filter': 'تصفية الهويات الجاهزة',
@@ -116,9 +118,6 @@
 
   'font.legend': 'الخط',
   'font.sample': 'هوية واضحة',
-
-  'radius.legend': 'الزوايا',
-  'radius.value': '{value} px',
 
   'storage.unavailable':
     'هذا المتصفح لا يسمح بالحفظ الآن، فاختياراتك لن تبقى بعد إغلاق الصفحة. الاختيار والمعاينة والتصدير تعمل كالمعتاد.',
@@ -201,7 +200,7 @@
   'autofill.failed': 'تعذّر تحميل بعض العناصر، فلم يتغير شيء. حاول مرة أخرى.',
   'autofill.refused': 'لم يتغير شيء: اختياراتك الحالية تخالف قاعدة منع، أصلحها أولًا.',
   'autofill.mark': 'مكمَّل آليًا',
-  'advanced.title': 'الاختيار التفصيلي',
+  'advanced.title': 'تفاصيل التصميم',
   'catalog.group': 'مجموعة العناصر',
   'catalog.core': 'العناصر الأساسية',
   'catalog.foundation': 'الهوية والأساسيات',

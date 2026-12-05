@@ -7,7 +7,7 @@
 // subscribe dialog check what is typed; a writer, About, Contact and a missing link work; a drawer holds it all on a
 // phone, and the opened states fit a phone in both languages.
 'use strict';
-const { test, expect } = require('./stage-test.js');
+const { test, expect, mediumRadius } = require('./stage-test.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -571,7 +571,8 @@ test('what the reader did stays through a new identity and the English preview',
   await k(page, 'clap').click();
   await k(page, 'font-up').click();
   await page.locator('[data-identity="warm-friendly"]').click();
-  await page.locator('#radius-input').fill('20');
+  const radius = await mediumRadius(page);
+  await radius.fill('20');
   expect(await shown(page)).toBe('article');
   await expect(k(page, 'clap')).toHaveAttribute('data-count', String(ar.articles[0][10] + 1));
   await expect(scene(page, '.bl-text')).toHaveAttribute('data-size', '2');

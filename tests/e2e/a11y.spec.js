@@ -78,7 +78,7 @@ test('keyboard only: choose a ready identity, export, and download, with a visib
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-identity="warm-friendly"]')).toHaveAttribute('aria-checked', 'true');
   expect(await page.evaluate(() => window.Hawiya.state.identity().selections.buttons.template)).toBe('button-soft');
-  // On to «Export»: it is in the sheet that «Describe your choices» in the bar opens (the Stage design).
+  // On to «Export»: it is in the sheet opened by «Describe & export» in the bar.
   await tabTo(page, (f) => watch(f).id === 'sheet-open');
   await page.keyboard.press('Enter');
   await expect(page.locator('#sheet-close')).toBeFocused();
@@ -99,10 +99,9 @@ test('every keyboard stop of the whole page shows a focus ring (galleries, guide
 }) => {
   await start(page);
   await openEverything(page);
-  // The Stage design shows one panel at a time: the walk goes round the page once for each panel of the dock, and
-  // once more with the description sheet open.
+  // Walk the four toolbar panels, the two Identity views, and the description and export sheet.
   const stops = [];
-  for (const where of ['identities', 'color', 'font', 'radius', 'advanced', 'guided', 'saved', 'sheet']) {
+  for (const where of ['identities', 'color', 'font', 'advanced', 'guided', 'saved', 'sheet']) {
     await page.evaluate((w) => {
       window.Hawiya.dock.sheet(w === 'sheet', true);
       if (w !== 'sheet') window.Hawiya.dock.show(w);

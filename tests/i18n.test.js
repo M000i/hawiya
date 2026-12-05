@@ -61,7 +61,7 @@ test('Arabic and English have the same keys, non-empty texts and the same placeh
 });
 
 test('each language reads as itself', () => {
-  const brandOnly = new Set(['lang.switchTo', 'radius.value', 'export.listSeparator', 'gallery.px', 'gallery.number']);
+  const brandOnly = new Set(['lang.switchTo', 'export.listSeparator', 'gallery.px', 'gallery.number']);
   // Font specimens are the same in both interfaces: an Arabic and a Latin sample of each font.
   for (const k of ['fonts.specimen.ar', 'fonts.specimen.latin']) assert.equal(ar[k], en[k], k);
   brandOnly.add('fonts.specimen.ar');

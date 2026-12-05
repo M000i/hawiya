@@ -1,5 +1,5 @@
 /*
- * Prototype controls (color, font, corners) on top of the real choices (task 2.5): every control edits
+ * Quick controls (color and font) on top of the real choices (task 2.5): every control edits
  * H.state (one template per element plus adjustments), so each change is part of the identity that is saved
  * as the draft. The full galleries replace these controls in tasks 2.8 to 2.13.
  */
@@ -143,8 +143,6 @@
     Array.prototype.forEach.call(els.fonts.querySelectorAll('input[name="font"]'), function (r) {
       r.checked = r.value === v.font;
     });
-    els.radiusInput.value = String(v.radius);
-    els.radiusValue.textContent = t('radius.value', { value: v.radius });
   }
 
   function render() {
@@ -175,13 +173,6 @@
     H.state.change(function (c) {
       var tpl = template('colors', c.selections.colors.template);
       setOverride(c, 'colors', 'primary', hex.toLowerCase(), tpl.tokens.color.primary.$value.hex.toLowerCase());
-    });
-  }
-
-  function setRadius(px) {
-    H.state.change(function (c) {
-      var tpl = template('radius', c.selections.radius.template);
-      setOverride(c, 'radius', 'md', px, tpl.tokens.radius.md.$value.value);
     });
   }
 
@@ -220,17 +211,11 @@
     els.swatches = document.getElementById('swatches');
     els.colorInput = document.getElementById('color-input');
     els.fonts = document.getElementById('fonts');
-    els.radiusInput = document.getElementById('radius-input');
-    els.radiusValue = document.getElementById('radius-value');
 
     buildSwatches();
     buildFonts();
     H.i18n.apply(els.swatches);
     H.i18n.apply(els.fonts);
-    document.addEventListener('hawiya:lang', function () {
-      // apply() already refreshed every data-i18n element; only computed text is left.
-      els.radiusValue.textContent = t('radius.value', { value: view().radius });
-    });
     H.preview.mount(document.getElementById('preview'));
 
     els.swatches.addEventListener('change', function (e) {
@@ -241,10 +226,6 @@
     });
     els.fonts.addEventListener('change', function (e) {
       if (e.target.name === 'font' && template('fonts', e.target.value)) setFont(e.target.value);
-    });
-    els.radiusInput.addEventListener('input', function (e) {
-      var v = parseInt(e.target.value, 10);
-      if (!isNaN(v)) setRadius(v);
     });
     // Preview keys: language and light/dark of the preview only (not the tool, not the identity). Each switch and
     // the scenes are one radiogroup (choice.js).

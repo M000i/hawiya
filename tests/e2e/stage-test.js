@@ -4,7 +4,7 @@
 // for it (…/index.html?welcome) is left alone: welcome.spec.js tests the question itself that way.
 //
 // The Stage design (2026-11-30) shows one panel of choices at a time, picked from the dock, and keeps the
-// description and the export in a sheet (picker/js/ui/dock.js). A user reaches a control by pressing its tab first.
+// description and the export in a sheet (picker/js/ui/dock.js). Guided and saved views open from Identity.
 // These tests are about the controls themselves, so every locator action and assertion made through this module
 // first opens the panel (or the sheet) that holds its element, the way that press would; an element outside an
 // open sheet closes it, as it would cover the page. The dock and the sheet themselves are tested in dock.spec.js,
@@ -72,7 +72,13 @@ function patch(proto) {
         // (The page itself, or anything else that holds the sheet, leaves it as it is.)
         if (sheet && !el.contains(sheet) && inSheet === sheet.hidden) H.dock.sheet(inSheet, true);
         const panel = el.closest('.tray-panel');
-        if (panel && panel.hidden) H.dock.show(panel.getAttribute('data-panel'));
+        const identityView = el.closest('[data-identity-view]');
+        if (identityView && (identityView.hidden || panel.hidden)) {
+          const view = identityView.getAttribute('data-identity-view');
+          H.dock.show(view === 'presets' ? 'identities' : view);
+        } else if (panel && panel.hidden) {
+          H.dock.show(panel.getAttribute('data-panel'));
+        }
         const entry = el.closest('#element-list [data-element]');
         if (entry && entry.hidden && H.catalog) H.catalog.showElement(entry.dataset.element);
       });
@@ -108,4 +114,14 @@ const test = base.test.extend({
   ]
 });
 
-module.exports = { test, expect: base.expect };
+// Gallery controls are rendered only after opening the entry and loading its templates.
+async function mediumRadius(page) {
+  await page.evaluate(async () => {
+    const H = window.Hawiya;
+    H.dock.show('advanced');
+    await H.gallery.open('radius');
+  });
+  return page.locator('#g-radius-md');
+}
+
+module.exports = { test, expect: base.expect, mediumRadius };

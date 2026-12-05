@@ -7,7 +7,7 @@
 // order number that tracking finds, the wishlist counts, the sign-in takes a mobile number and a code, the slider and
 // the countdown change in place, both languages and currencies work, and the opened states fit a phone.
 'use strict';
-const { test, expect } = require('./stage-test.js');
+const { test, expect, mediumRadius } = require('./stage-test.js');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -645,7 +645,8 @@ test('both languages and currencies: English text, prices in another currency, t
   // What the user did stays through a new identity.
   await k(page, 'best-0-wish').click();
   await page.locator('[data-identity="warm-friendly"]').click();
-  await page.locator('#radius-input').fill('20');
+  const radius = await mediumRadius(page);
+  await radius.fill('20');
   await expect(k(page, 'best-0-wish')).toHaveAttribute('aria-pressed', 'true');
   expect(errors).toEqual([]);
 });

@@ -35,9 +35,8 @@
     --pk-color-primary-hover: light-dark(#303030, #c6c6c6);
     --pk-color-on-primary: light-dark(#ffffff, #141414);
 
-    /* The dock (ink): a tab at rest and the value under its name; the open tab takes the surface */
+    /* The dock (ink): a tab at rest; the open tab takes the surface */
     --pk-color-dock-text: light-dark(#c9cdd3, #3a3f47);
-    --pk-color-dock-value: light-dark(#a2a8b0, #555b64);
 
     /* Under the pointer (only where there is one: @media (hover: hover)) */
     --pk-color-hover-fill: light-dark(#efefef, #262626);
@@ -140,10 +139,11 @@
     --pk-size-stage-max: 60rem;
     --pk-size-workspace-tools: clamp(20rem, 25%, 30rem);
     --pk-size-stage: clamp(220px, calc(100dvh - 30rem), 560px);
-    --pk-size-stage-narrow: clamp(180px, 31dvh, 300px);
-    --pk-size-dock-room: 104px;
-    --pk-size-dock-tab: 6.5rem;
-    --pk-size-dock-tab-narrow: 5.25rem;
+    --pk-size-stage-narrow: clamp(180px, 28dvh, 300px);
+    --pk-size-dock-room: calc(
+      var(--pk-size-control-lg) + 2 * var(--pk-space-1) + var(--pk-space-4) + var(--pk-focus-room)
+    );
+    --pk-size-dock-max: 28rem;
     --pk-size-sheet: 26rem;
     --pk-size-sheet-top: 4.5rem;
     /* The pinned stage's height, kept by dock.js: what scrolls into view stops under it, not behind it */

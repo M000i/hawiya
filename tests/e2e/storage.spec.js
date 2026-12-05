@@ -2,7 +2,7 @@
 // never lose work or block export.
 'use strict';
 const { chromium } = require('@playwright/test');
-const { test, expect } = require('./stage-test.js');
+const { test, expect, mediumRadius } = require('./stage-test.js');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -36,7 +36,8 @@ test('choices survive closing the browser and opening the page again', async () 
     const errors = watchErrors(page);
     await page.goto(PAGE);
     await tealSwatch(page).check();
-    await page.locator('#radius-input').fill('14');
+    const radius = await mediumRadius(page);
+    await radius.fill('14');
     await page.locator('#fonts input[value="pair-cairo"]').check();
     await page.locator('#identity-name').fill('متجر الورد');
     expect(errors).toEqual([]);
@@ -46,7 +47,7 @@ test('choices survive closing the browser and opening the page again', async () 
     page = await ctx.newPage();
     await page.goto(PAGE);
     await expect(tealSwatch(page)).toBeChecked();
-    await expect(page.locator('#radius-input')).toHaveValue('14');
+    await expect(await mediumRadius(page)).toHaveValue('14');
     await expect(page.locator('#fonts input[value="pair-cairo"]')).toBeChecked();
     await expect(page.locator('#identity-name')).toHaveValue('متجر الورد');
     await expect(page.locator('[data-identity="calm-corporate"]')).toHaveAttribute('aria-checked', 'false');
@@ -76,7 +77,8 @@ test('save under a name, change, open it again, update it, and save a new copy',
   await expect(page.locator('#identity-name')).toHaveValue('مشروعي');
 
   // Edit and Save: the same entry is updated.
-  await page.locator('#radius-input').fill('20');
+  const radius = await mediumRadius(page);
+  await radius.fill('20');
   await page.locator('#save-btn').click();
   await expect(page.locator('#saved-note')).toHaveText(fill(ar['saved.updated'], { name: 'مشروعي' }));
   await expect(page.locator('.saved-item')).toHaveCount(1);
@@ -86,7 +88,7 @@ test('save under a name, change, open it again, update it, and save a new copy',
   // After a reload the list and the opened identity are still there.
   await page.reload();
   await expect(page.locator('.saved-item')).toHaveCount(2);
-  await expect(page.locator('#radius-input')).toHaveValue('20');
+  await expect(await mediumRadius(page)).toHaveValue('20');
   expect(errors).toEqual([]);
 });
 

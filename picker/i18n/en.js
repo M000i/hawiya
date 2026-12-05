@@ -48,13 +48,15 @@
   'dock.identities': 'Identity',
   'dock.color': 'Color',
   'dock.font': 'Font',
-  'dock.radius': 'Corners',
-  'dock.advanced': 'All parts',
+  'dock.advanced': 'Details',
   'dock.guided': 'Guide me',
   'dock.saved': 'Saved',
+  'dock.current': 'Current',
+  'dock.previewColor': 'Preview color',
   'sheet.label': 'Description and export',
-  'sheet.open': 'Description',
+  'sheet.open': 'Describe & export',
   'sheet.close': 'Close',
+  'identity.back': 'Back to identities',
   'identity.title': 'Ready identities',
   'identity.lead': 'One click fills every element and updates the preview. You can adjust it afterwards.',
   'identity.filter': 'Filter ready identities',
@@ -117,9 +119,6 @@
 
   'font.legend': 'Font',
   'font.sample': 'Clear identity',
-
-  'radius.legend': 'Corners',
-  'radius.value': '{value} px',
 
   'storage.unavailable':
     'This browser does not allow saving right now, so your choices will not stay after the page is closed. Choosing, previewing and exporting work as usual.',
@@ -205,7 +204,7 @@
   'autofill.failed': 'Some elements could not be loaded, so nothing changed. Try again.',
   'autofill.refused': 'Nothing changed: your current choices break a blocking rule. Fix that first.',
   'autofill.mark': 'Filled automatically',
-  'advanced.title': 'Detailed choice',
+  'advanced.title': 'Design details',
   'catalog.group': 'Element group',
   'catalog.core': 'Core elements',
   'catalog.foundation': 'Identity and foundations',

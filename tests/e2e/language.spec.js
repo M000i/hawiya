@@ -1,6 +1,6 @@
 // Task 2.3 (R-032, R-034): the language key flips every text and the direction, and the page says where fonts come from.
 'use strict';
-const { test, expect } = require('./stage-test.js');
+const { test, expect, mediumRadius } = require('./stage-test.js');
 const fill = require('./fill');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -31,7 +31,7 @@ async function visibleText(page) {
     const skip = [
       document.getElementById('lang-toggle'),
       document.getElementById('stage-name'),
-      ...document.querySelectorAll('[data-dock-value]'), // the dock's values: a name, a hex code, a font, a size
+      ...document.querySelectorAll('#current-identity, #current-primary-color, #current-font'),
       ...document.querySelectorAll('.identity-name, .identity-name-en')
     ];
     skip.forEach((n) => (n.hidden = true));
@@ -68,7 +68,7 @@ test('the language key flips every text and the direction, and back', async ({ p
   await page.goto(PAGE);
   // The dock reads in the page's direction: its first tab is on the right in Arabic, on the left in English.
   const firstTabX = async () => (await page.locator('#tab-identities').boundingBox()).x;
-  const lastTabX = async () => (await page.locator('#tab-saved').boundingBox()).x;
+  const lastTabX = async () => (await page.locator('#tab-advanced').boundingBox()).x;
 
   expect(await firstTabX()).toBeGreaterThan(await lastTabX());
   const toggle = page.locator('#lang-toggle');
@@ -91,7 +91,8 @@ test('the language key flips every text and the direction, and back', async ({ p
     )
   );
   for (const a of attrs) expect(a).not.toMatch(ARABIC);
-  await expect(page.locator('#radius-value')).toHaveText(fill(en['radius.value'], { value: '8' }));
+  await expect(await mediumRadius(page)).toHaveValue('8');
+  await expect(page.locator('output[for="g-radius-md"]')).toHaveText(fill(en['gallery.px'], { value: '8' }));
   await expect(page.locator('#swatches input').first()).toHaveAttribute('aria-label', en['color.blue']);
   await expect(toggle).toHaveText('العربية');
   await expect(toggle).toHaveAttribute('lang', 'ar');
@@ -147,7 +148,7 @@ test('export messages and buttons follow the language, even after they are shown
   await expect(page.locator('#download-btn')).toHaveText(en['export.downloadZip']);
 
   // A changed choice makes the export stale; the message is in the current language.
-  await page.locator('#radius-input').fill('12');
+  await (await mediumRadius(page)).fill('12');
   await expect(page.locator('#export-status')).toHaveText(en['export.changed']);
   await expect(page.locator('html')).toHaveAttribute('data-hawiya-export', 'stale');
   await page.locator('#lang-toggle').click();

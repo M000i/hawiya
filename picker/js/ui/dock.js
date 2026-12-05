@@ -2,16 +2,15 @@
  * The Stage design (owner's choice, 2026-11-30): the dock, its panels, the stage's light and the description sheet.
  * Browser: window.Hawiya.dock. Loads after state.js, app.js and project-type.js.
  *
- * The dock picks one panel at a time: ready identities, color, font, corners, every part, guided questions,
- * or saved identities. On a wide screen it sits above the tools; on a narrow screen it floats at the bottom.
- * The first four tabs carry the current value under their name.
+ * The dock picks one panel at a time: identities, color, font or the catalog. Guided questions and saved
+ * identities open inside the identity panel. The dock sits above the tools on desktop and floats on mobile.
  *   - keyboard: one Tab stop; the arrows move between tabs and open them (ArrowLeft is next on a right-to-left
  *     page), Home and End go to the first and the last;
  *   - the stage's floor light takes the identity's primary color, and the caption its name;
- *   - «Describe your choices» in the bar opens the sheet with the description and the export; the close key or
+ *   - «Describe & export» in the bar opens the sheet with the description and the export; the close key or
  *     Esc closes it and the focus goes back to the key that opened it.
  *
- *   dock.show(name)   opens that panel (other modules call it before moving the focus into a panel)
+ *   dock.show(name)   opens a panel or an identity subview before a module moves focus into it
  *   dock.current()    the open panel's name
  *   dock.sheet(on [, quiet])   opens or closes the description sheet; quiet leaves the focus where it is
  */
@@ -22,6 +21,7 @@
   var tabs = [];
   var els = {};
   var open = 'identities';
+  var identityView = 'presets';
 
   function panelOf(name) {
     return document.getElementById('panel-' + name);
@@ -34,8 +34,18 @@
     H.i18n.say(els.toolsToggle, visible ? 'dock.hide' : 'dock.show');
   }
 
-  function show(name, focus) {
+  function setIdentityView(name) {
+    if (identityView === name) return;
+    identityView = name;
+    els.identityViews.forEach(function (view) {
+      view.hidden = view.dataset.identityView !== name;
+    });
+    els.panels.scrollTop = 0;
+  }
+
+  function show(name, focus, view) {
     if (!panelOf(name)) return;
+    if (name === 'identities') setIdentityView(view || 'presets');
     if (els.nav.hidden) setToolsVisible(true);
     var changed = open !== name;
     open = name;
@@ -45,9 +55,6 @@
       tab.setAttribute('tabindex', on ? '0' : '-1');
       panelOf(tab.getAttribute('data-tab')).hidden = !on;
       if (on && focus) tab.focus();
-      // The dock scrolls sideways on a narrow screen: the open tab is brought into it.
-      if (on && els.dock.scrollWidth > els.dock.clientWidth && tab.scrollIntoView)
-        tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     });
     if (changed) els.panels.scrollTop = 0;
     syncPad();
@@ -68,23 +75,41 @@
     show(tabs[(to + tabs.length) % tabs.length].getAttribute('data-tab'), true);
   }
 
-  /* What the first four tabs say under their name, the stage's light and its caption. */
+  function setValue(el, text) {
+    if (el.textContent !== text) el.textContent = text;
+  }
+
+  function syncPreviewColor() {
+    var color = H.state.identity().tokens.color[H.preview.mode()].primary;
+    els.swatch.style.setProperty('--pk-dock-swatch', color);
+    setValue(els.currentColor, color);
+  }
+
   function sync() {
     var id = H.state.identity();
     var font = id.tokens.font.body;
-    var values = {
-      identities: id.name,
-      color: id.tokens.color.light.primary,
-      font: font.arabic || font.latin || '',
-      radius: H.i18n.t('radius.value', { value: id.tokens.radius.md })
-    };
-    Array.prototype.forEach.call(document.querySelectorAll('[data-dock-value]'), function (el) {
-      var text = values[el.getAttribute('data-dock-value')] || '';
-      if (el.textContent !== text) el.textContent = text;
-    });
-    var text = id.name;
-    if (els.name.textContent !== text) els.name.textContent = text;
+    var families = [font.arabic, font.latin].filter(Boolean);
+    setValue(els.currentIdentity, id.name);
+    setValue(els.currentFont, Array.from(new Set(families)).join(' + '));
+    setValue(els.name, id.name);
     els.glow.style.backgroundColor = id.tokens.color.light.primary;
+    syncPreviewColor();
+  }
+
+  function wireIdentityViews() {
+    ['guided', 'saved'].forEach(function (name) {
+      var opener = document.getElementById('identity-' + name);
+      var heading = document.getElementById(name + '-title');
+      var back = document.getElementById(name + '-back-to-identities');
+      opener.addEventListener('click', function () {
+        setIdentityView(name);
+        heading.focus();
+      });
+      back.addEventListener('click', function () {
+        setIdentityView('presets');
+        opener.focus();
+      });
+    });
   }
 
   /* The pinned stage's height, for the page's scroll padding (picker.css): 0 where the stage is not pinned. */
@@ -121,6 +146,12 @@
     els.sheetOpen = document.getElementById('sheet-open');
     els.sheetClose = document.getElementById('sheet-close');
     if (!els.dock || !els.sheet) return;
+    els.identityViews = Array.prototype.slice.call(panelOf('identities').querySelectorAll('[data-identity-view]'));
+    els.swatch = els.dock.querySelector('.dock-swatch');
+    els.currentIdentity = document.getElementById('current-identity');
+    els.currentColor = document.getElementById('current-primary-color');
+    els.currentFont = document.getElementById('current-font');
+    wireIdentityViews();
     tabs = Array.prototype.slice.call(els.dock.querySelectorAll('[role="tab"]'));
     tabs.forEach(function (tab) {
       tab.addEventListener('click', function () {
@@ -149,6 +180,7 @@
     });
     document.addEventListener('hawiya:state', sync);
     document.addEventListener('hawiya:lang', sync);
+    document.addEventListener('hawiya:preview', syncPreviewColor);
     window.addEventListener('resize', syncPad);
     if (window.ResizeObserver) new window.ResizeObserver(syncPad).observe(els.wrap);
     show(open);
@@ -158,7 +190,8 @@
 
   H.dock = {
     show: function (name) {
-      show(name);
+      if (name === 'guided' || name === 'saved') show('identities', false, name);
+      else show(name);
     },
     current: function () {
       return open;
