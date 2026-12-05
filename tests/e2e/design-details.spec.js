@@ -15,7 +15,12 @@ async function open(page, width = 1440, height = 900) {
     route.fulfill({ status: 200, contentType: 'text/css', body: '' })
   );
   await page.goto(PAGE);
+  await enterCatalog(page);
+}
+
+async function enterCatalog(page) {
   await page.locator('#tab-advanced').click();
+  await page.locator('#system-catalog-tab').click();
 }
 
 const definitions = Object.values(details.groups).flat();
@@ -72,7 +77,7 @@ test('earlier and second-wave choices can be saved together and described after 
   await tone.locator(':scope > .detail-summary').click();
   await friendly.click();
   await page.reload();
-  await page.locator('#tab-advanced').click();
+  await enterCatalog(page);
   await showGroup(page, 'interface-tone');
   await tone.locator(':scope > .detail-summary').click();
   await expect(friendly).toHaveAttribute('aria-checked', 'true');
@@ -100,7 +105,7 @@ test('detail choices preserve the scene, change its visuals and survive reloadin
   await expect(blog).toHaveAttribute('aria-checked', 'true');
   await expect(photo).toHaveCSS('aspect-ratio', '4 / 5');
   await page.reload();
-  await page.locator('#tab-advanced').click();
+  await enterCatalog(page);
   await showGroup(page, 'image-treatment');
   await entry.locator(':scope > .detail-summary').click();
   await expect(portrait).toHaveAttribute('aria-checked', 'true');

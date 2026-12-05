@@ -47,6 +47,8 @@ const UI = [
   'picker/js/ui/describe-ui.js',
   'picker/js/ui/project-type.js',
   'picker/js/ui/dock.js',
+  'picker/js/ui/interface-system.js',
+  'picker/js/ui/shipping-demo.js',
   'picker/js/ui/welcome.js'
 ];
 
@@ -101,6 +103,7 @@ test('every key the page uses exists, and every key is used', () => {
       for (const k of m[1].matchAll(/'([a-zA-Z]+(?:\.[a-zA-Z]+)+)'/g)) used.add(k[1]);
     // Design details call their bilingual label helper with keys for the shared labels.
     if (file.endsWith('design-details.js')) for (const m of src.matchAll(/'(details\.[a-zA-Z]+)'/g)) used.add(m[1]);
+    if (file.endsWith('shipping-demo.js')) for (const m of src.matchAll(/'(shippingDemo\.[a-zA-Z]+)'/g)) used.add(m[1]);
     // state.js shows panel messages through note('key', params).
     for (const m of src.matchAll(/\bnote\('([a-zA-Z.]+)'/g)) used.add(m[1]);
     // export.js keeps messages as ['name', params] parts, read as 'export.' + name.

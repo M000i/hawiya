@@ -1,0 +1,158 @@
+@layer tokens, reset, base, layout, components, utilities;
+
+@layer components {
+  .shipping-demo {
+    display: grid;
+    gap: var(--pk-space-3);
+    min-inline-size: 0;
+    padding: var(--pk-space-3);
+    border: var(--pk-border-hairline) solid var(--pk-color-border);
+    border-radius: var(--pk-radius-lg);
+    background: var(--pk-color-surface-sunken);
+  }
+
+  .shipping-demo-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--pk-space-2);
+  }
+
+  .shipping-demo-connection {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--pk-space-2);
+    min-block-size: 44px;
+    max-inline-size: 100%;
+    font-size: var(--pk-font-size-sm);
+    cursor: pointer;
+  }
+
+  .shipping-demo-connection input {
+    inline-size: var(--pk-space-4);
+    block-size: var(--pk-space-4);
+    margin: var(--pk-focus-offset);
+  }
+
+  .shipping-demo-toolbar button {
+    max-inline-size: 100%;
+    padding-inline: var(--pk-space-3);
+    font-size: var(--pk-font-size-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .shipping-demo-view {
+    display: grid;
+    gap: var(--pk-space-3);
+    min-inline-size: 0;
+    padding: var(--pk-space-3);
+    border: var(--pk-border-hairline) solid var(--pk-color-border);
+    border-radius: var(--pk-radius-md);
+    background: var(--pk-color-surface);
+  }
+
+  .shipping-demo-title {
+    margin: 0;
+    font-size: var(--pk-font-size-base);
+    line-height: 1.4;
+  }
+
+  .shipping-demo-view .note {
+    margin: 0;
+  }
+
+  .shipping-demo-view button {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .shipping-demo[data-shipping-state='saving'] .export-btn[aria-disabled='true'] {
+    background: var(--pk-color-disabled-fill);
+    color: var(--pk-color-disabled-text);
+    border-color: var(--pk-color-disabled-border);
+    cursor: progress;
+  }
+
+  .shipping-demo-field {
+    display: grid;
+    min-inline-size: 0;
+    gap: var(--pk-space-1);
+    font-size: var(--pk-font-size-sm);
+  }
+
+  .shipping-demo-field input {
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 44px;
+    padding: var(--pk-space-2);
+    border: var(--pk-border-hairline) solid var(--pk-color-control-border);
+    border-radius: var(--pk-radius-sm);
+    background: var(--pk-color-surface);
+    color: var(--pk-color-on-surface);
+    font: inherit;
+  }
+
+  .shipping-demo-field input[aria-invalid='true'] {
+    border-color: var(--pk-color-danger);
+  }
+
+  .shipping-demo-error {
+    margin: 0;
+    color: var(--pk-color-danger);
+  }
+
+  .shipping-demo-address {
+    display: grid;
+    gap: var(--pk-space-1);
+    min-inline-size: 0;
+    margin: 0;
+    font-size: var(--pk-font-size-sm);
+  }
+
+  .shipping-demo-address dt {
+    font-weight: var(--pk-font-weight-semibold);
+  }
+
+  .shipping-demo-address dd {
+    margin: 0 0 var(--pk-space-1);
+    overflow-wrap: anywhere;
+  }
+
+  .shipping-demo-status {
+    margin: 0;
+    padding: var(--pk-space-2);
+    border: var(--pk-border-hairline) solid var(--pk-color-border);
+    border-radius: var(--pk-radius-sm);
+    background: var(--pk-color-surface);
+    color: var(--pk-color-muted-text);
+    font-size: var(--pk-font-size-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .shipping-demo[data-shipping-state='saving'] .shipping-demo-status {
+    background: var(--pk-color-info-soft);
+    color: var(--pk-color-on-info-soft);
+    border-color: var(--pk-color-info-border);
+  }
+
+  .shipping-demo[data-shipping-state='offline'] .shipping-demo-status {
+    background: var(--pk-color-warning-soft);
+    color: var(--pk-color-on-warning-soft);
+    border-color: var(--pk-color-warning-border);
+  }
+
+  .shipping-demo[data-shipping-state='invalid'] .shipping-demo-status {
+    background: var(--pk-color-danger-soft);
+    color: var(--pk-color-on-danger-soft);
+    border-color: var(--pk-color-danger-border);
+  }
+
+  .shipping-demo[data-shipping-state='saved'] .shipping-demo-status {
+    background: var(--pk-color-success-soft);
+    color: var(--pk-color-on-success-soft);
+    border-color: var(--pk-color-success-border);
+  }
+}

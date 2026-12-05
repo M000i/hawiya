@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="css/tokens.css" />
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/picker.css" />
+    <link rel="stylesheet" href="css/shipping-demo.css" />
   </head>
   <body>
     <!-- Every visible text comes from picker/i18n/ (data-i18n); this file holds none (task 2.3). -->
@@ -408,6 +409,13 @@
             aria-expanded="true"
             data-i18n="dock.hide"
           ></button
+          ><button
+            type="button"
+            class="stage-system-key"
+            id="system-test"
+            aria-controls="system-workflow-view"
+            data-i18n="system.test"
+          ></button
           ><span id="mobile-notice" data-i18n="notice.mobile" hidden></span
           ><span class="stage-hint" data-i18n="preview.tryHint"></span>
         </p>
@@ -650,7 +658,70 @@
               data-panel="advanced"
               hidden
             >
-              <section class="group advanced" aria-labelledby="advanced-title">
+              <header class="system-header group">
+                <h2 id="system-title" data-i18n="system.title" tabindex="-1"></h2>
+                <div class="system-switch seg" role="group" aria-labelledby="system-title">
+                  <button
+                    type="button"
+                    id="system-workflow-tab"
+                    aria-controls="system-workflow-view"
+                    aria-pressed="true"
+                    data-i18n="system.workflow"
+                  ></button>
+                  <button
+                    type="button"
+                    id="system-catalog-tab"
+                    aria-controls="system-catalog-view"
+                    aria-pressed="false"
+                    data-i18n="system.catalog"
+                  ></button>
+                </div>
+              </header>
+
+              <section class="group system-workflow" id="system-workflow-view" aria-labelledby="system-flow-title">
+                <div class="system-intro">
+                  <h3 id="system-flow-title"></h3>
+                  <p class="note" id="system-flow-summary"></p>
+                </div>
+                <div class="system-map">
+                  <h3 data-i18n="system.screenMap"></h3>
+                  <ol id="system-screens" class="system-screens"></ol>
+                  <p id="system-screen-rule" class="note"></p>
+                </div>
+                <label class="field" for="system-outcome">
+                  <span data-i18n="system.outcome"></span>
+                  <select id="system-outcome" class="type-select">
+                    <option value="shipping-review" data-i18n="system.afterReview"></option>
+                    <option value="shipping-stay" data-i18n="system.afterStay"></option>
+                  </select>
+                </label>
+                <section class="system-example" aria-labelledby="system-demo-title">
+                  <h3 id="system-demo-title" data-i18n="system.tryTitle" tabindex="-1"></h3>
+                  <div id="system-demo"></div>
+                </section>
+                <details class="detail-entry system-disclosure" id="system-states">
+                  <summary class="detail-summary" data-i18n="system.states"></summary>
+                  <dl id="system-state-list"></dl>
+                </details>
+                <section class="system-handoff" aria-labelledby="system-handoff-title">
+                  <h3 id="system-handoff-title" data-i18n="system.handoff"></h3>
+                  <details class="detail-entry system-disclosure" id="system-criteria">
+                    <summary class="detail-summary" data-i18n="system.acceptance"></summary>
+                    <ol id="system-acceptance"></ol>
+                  </details>
+                  <button type="button" id="system-apply" class="secondary-btn" data-i18n="system.apply"></button>
+                  <button
+                    type="button"
+                    id="system-remove"
+                    class="secondary-btn"
+                    data-i18n="system.remove"
+                    hidden
+                  ></button>
+                  <p id="system-export-status" class="note" role="status" aria-live="polite"></p>
+                </section>
+              </section>
+
+              <section class="group advanced" id="system-catalog-view" aria-labelledby="advanced-title" hidden>
                 <h2 id="advanced-title" data-i18n="advanced.title"></h2>
                 <div class="catalog-picker">
                   <label for="catalog-group" data-i18n="catalog.group"></label>
@@ -779,6 +850,7 @@
     <script src="js/core/design-detail-navigation.js"></script>
     <script src="js/core/design-detail-product.js"></script>
     <script src="js/core/design-details.js"></script>
+    <script src="js/core/interface-system.js"></script>
     <script src="js/core/generate.js"></script>
     <script src="js/core/bundle.js"></script>
     <script src="js/core/zip.js"></script>
@@ -865,6 +937,8 @@
     <script src="js/ui/guided.js"></script>
     <script src="js/ui/app.js"></script>
     <script src="js/ui/project-type.js"></script>
+    <script src="js/ui/shipping-demo.js"></script>
+    <script src="js/ui/interface-system.js"></script>
     <script src="js/ui/dock.js"></script>
     <script src="js/ui/welcome.js"></script>
     <script src="js/ui/export.js"></script>

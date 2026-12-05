@@ -1584,6 +1584,13 @@
               }
             }
           },
+          "interfaceFlow": {
+            "description": "Approved checkout shipping-address behavior. A successful save opens the order review or stays on the address screen.",
+            "enum": [
+              "shipping-review",
+              "shipping-stay"
+            ]
+          },
           "details": {
             "description": "Explicit design detail presets selected by the user, across layouts and interface patterns.",
             "type": "object",

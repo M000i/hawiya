@@ -46,6 +46,7 @@
   function show(name, focus, view) {
     if (!panelOf(name)) return;
     if (name === 'identities') setIdentityView(view || 'presets');
+    if (name === 'advanced' && view) H.interfaceSystemView.show(view);
     if (els.nav.hidden) setToolsVisible(true);
     var changed = open !== name;
     open = name;
@@ -158,7 +159,7 @@
         var name = tab.getAttribute('data-tab');
         show(name);
         if (name === 'advanced' && getComputedStyle(els.wrap).position === 'static') {
-          document.getElementById('advanced-title').scrollIntoView({ block: 'start' });
+          document.getElementById('system-title').scrollIntoView({ block: 'start' });
         }
       });
     });
@@ -191,6 +192,8 @@
   H.dock = {
     show: function (name) {
       if (name === 'guided' || name === 'saved') show('identities', false, name);
+      else if (name === 'advanced') show('advanced', false, 'catalog');
+      else if (name === 'system') show('advanced', false, 'workflow');
       else show(name);
     },
     current: function () {

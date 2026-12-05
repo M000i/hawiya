@@ -131,6 +131,7 @@
       if (olderExt(identity, e)) delete c.selections[e];
     });
     if (identity.extensions.layout) c.layout = identity.extensions.layout;
+    if (identity.extensions.interfaceFlow) c.interfaceFlow = identity.extensions.interfaceFlow;
     if (identity.extensions.details) c.details = identity.extensions.details;
     c.autoFilled = identity.autoFilled.slice();
     c.leaveToAI = identity.leaveToAI.slice();

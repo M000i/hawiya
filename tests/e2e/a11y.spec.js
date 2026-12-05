@@ -99,9 +99,9 @@ test('every keyboard stop of the whole page shows a focus ring (galleries, guide
 }) => {
   await start(page);
   await openEverything(page);
-  // Walk the four toolbar panels, the two Identity views, and the description and export sheet.
+  // Walk the four toolbar panels, both System views, the two Identity views, and the export sheet.
   const stops = [];
-  for (const where of ['identities', 'color', 'font', 'advanced', 'guided', 'saved', 'sheet']) {
+  for (const where of ['identities', 'color', 'font', 'system', 'advanced', 'guided', 'saved', 'sheet']) {
     await page.evaluate((w) => {
       window.Hawiya.dock.sheet(w === 'sheet', true);
       if (w !== 'sheet') window.Hawiya.dock.show(w);

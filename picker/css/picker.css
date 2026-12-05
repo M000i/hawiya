@@ -868,7 +868,8 @@
 
   /* Preview and editing visibility controls sit beside the identity's name. */
   .stage-full-key,
-  .editing-toggle {
+  .editing-toggle,
+  .stage-system-key {
     font: inherit;
     font-size: var(--pk-font-size-xs);
     font-weight: var(--pk-font-weight-semibold);
@@ -960,6 +961,116 @@
 
   .catalog-core {
     gap: var(--pk-space-4);
+  }
+
+  .system-header h2 {
+    margin-block-end: var(--pk-space-2);
+  }
+
+  .system-switch {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .system-switch button[aria-pressed='true'] {
+    color: var(--pk-color-on-primary);
+    background: var(--pk-color-primary);
+  }
+
+  .system-workflow {
+    display: grid;
+    gap: var(--pk-space-4);
+  }
+
+  .system-workflow h3 {
+    margin: 0 0 var(--pk-space-2);
+    font-size: var(--pk-font-size-base);
+    line-height: 1.4;
+  }
+
+  .system-intro h3 {
+    font-size: var(--pk-font-size-lg);
+  }
+
+  .system-screens {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--pk-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .system-screens button {
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: var(--pk-size-control-md);
+    padding: var(--pk-space-1);
+    font: inherit;
+    font-size: var(--pk-font-size-sm);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    color: var(--pk-color-on-surface);
+    background: var(--pk-color-surface);
+    border: var(--pk-border-hairline) solid var(--pk-color-control-border);
+    border-radius: var(--pk-radius-md);
+    cursor: pointer;
+  }
+
+  .system-screens button[aria-current='step'] {
+    font-weight: var(--pk-font-weight-bold);
+    background: var(--pk-color-surface-sunken);
+    border-color: var(--pk-color-on-surface);
+  }
+
+  .system-workflow .type-select {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .system-disclosure :is(dl, ol) {
+    margin: 0 var(--pk-space-3) var(--pk-space-3);
+    font-size: var(--pk-font-size-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .system-disclosure ol {
+    padding-inline-start: var(--pk-space-4);
+  }
+
+  .system-disclosure li + li {
+    margin-block-start: var(--pk-space-2);
+  }
+
+  #system-state-list {
+    display: grid;
+    gap: var(--pk-space-2);
+  }
+
+  #system-state-list > div {
+    padding: var(--pk-space-2);
+    border-radius: var(--pk-radius-md);
+  }
+
+  #system-state-list dt {
+    font-weight: var(--pk-font-weight-semibold);
+  }
+
+  #system-state-list dd {
+    margin: 0;
+    color: var(--pk-color-muted-text);
+  }
+
+  .system-state-current {
+    background: var(--pk-color-surface-sunken);
+  }
+
+  .system-handoff > button {
+    margin-block-start: var(--pk-space-3);
+  }
+
+  #system-export-status:empty {
+    display: none;
   }
 
   .detail-entry {
@@ -2501,6 +2612,9 @@
       min-inline-size: 0;
       justify-content: flex-end;
     }
+    .stage-caption {
+      column-gap: var(--pk-space-1);
+    }
     .sheet-open {
       padding-inline: var(--pk-space-2);
       font-size: var(--pk-font-size-sm);
@@ -2733,6 +2847,8 @@
     .sheet-open,
     .sheet-close,
     .editing-toggle,
+    .stage-system-key,
+    .system-screens button,
     .r-apply,
     .r-close,
     .r-ignore,
@@ -2793,6 +2909,8 @@
       color: HighlightText;
       background: Highlight;
     }
+    .system-switch button[aria-pressed='true'],
+    .system-screens button[aria-current='step'],
     .dock .dock-tab[aria-selected='true'] {
       forced-color-adjust: none;
       color: HighlightText;

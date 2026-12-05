@@ -19,6 +19,7 @@ async function enterCatalog(page, width, height, language) {
   if (language === 'en') await page.locator('#lang-toggle').click();
   await expect(page.locator('html')).toHaveAttribute('dir', language === 'ar' ? 'rtl' : 'ltr');
   await page.locator('#tab-advanced').click();
+  await page.locator('#system-catalog-tab').click();
   return page.locator('#catalog-group');
 }
 

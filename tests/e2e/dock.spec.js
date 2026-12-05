@@ -9,7 +9,7 @@ const PAGE = pathToFileURL(path.join(__dirname, '../../picker/index.html')).href
 const ar = require('../../picker/i18n/ar.js');
 const en = require('../../picker/i18n/en.js');
 const PANELS = ['identities', 'color', 'font', 'advanced'];
-const LABELS = { ar: ['الهوية', 'اللون', 'الخط', 'التفاصيل'], en: ['Identity', 'Color', 'Font', 'Details'] };
+const LABELS = { ar: ['الهوية', 'اللون', 'الخط', 'النظام'], en: ['Identity', 'Color', 'Font', 'System'] };
 
 function watchErrors(page) {
   const errors = [];
@@ -182,9 +182,10 @@ test('identity actions keep their tab and preview scene selected when opening an
   }
 });
 
-test('the corners gallery remains editable under Details and the foundation group', async ({ page }) => {
+test('the corners gallery remains editable under System, the catalog and the foundation group', async ({ page }) => {
   await open(page);
   await tab(page, 'advanced').click();
+  await page.locator('#system-catalog-tab').click();
   await page.locator('#catalog-group').selectOption('foundation');
   await page.locator('#element-list [data-element="radius"] > .g-toggle').click();
   const radius = page.locator('#g-panel-radius');

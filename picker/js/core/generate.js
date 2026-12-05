@@ -12,7 +12,8 @@
  *    control-border colors it uses (both reach 3:1 against background and surface when the identity allows it).
  *
  *    generate.styleGuide(identity)  (task 1.10) - style-guide.html; generate.cssVariables(identity, mode) - the
- *    preview's variables. The page builds all six files through bundle.js (task 1.11).
+ *    preview's variables. The page builds all six files through bundle.js (task 1.11). Load interface-system.js
+ *    before exporting an identity that includes an approved interface flow.
  *
  *    Latin size adjustment (task 6.2, R-103): tokens.css, theme.css and style-guide.html carry @font-face rules of the
  *    adjusted Latin family, from the rules recorded by `npm run fonts` (picker/data/font-faces.js). Browser: load
@@ -251,6 +252,16 @@
   function designDetails() {
     if (typeof module === 'object' && module.exports) return require('./design-details.js');
     return (typeof self !== 'undefined' ? self.Hawiya : window.Hawiya).designDetails;
+  }
+
+  function interfaceContract(id, lang) {
+    var choice = id.extensions.interfaceFlow;
+    if (!choice) return null;
+    var system = typeof module === 'object' && module.exports
+      ? require('./interface-system.js')
+      : (typeof self !== 'undefined' ? self.Hawiya : window.Hawiya).interfaceSystem;
+    if (!system) fail('load interface-system.js before generating an identity with an interface flow');
+    return system.contract(choice, lang);
   }
 
   function detailPairs(id) {
@@ -1330,6 +1341,23 @@
       b.push('');
     }
 
+    var flow = interfaceContract(id, 'en');
+    if (flow) {
+      b.push('## Interface system', '', '### ' + flow.title, '', flow.summary, '');
+      [[flow.labels.screens, flow.screens], [flow.labels.states, flow.states]].forEach(function (section) {
+        b.push('**' + section[0] + '**', '');
+        section[1].forEach(function (entry) {
+          b.push('- **' + entry.name + '** \u2014 ' + entry.rule);
+        });
+        b.push('');
+      });
+      b.push('**' + flow.labels.acceptance + '**', '');
+      flow.acceptance.forEach(function (criterion) {
+        b.push('- ' + criterion);
+      });
+      b.push('');
+    }
+
     b.push('## ' + AR_SECTION, '');
     if (id.project.language === 'ar') b.push('- Pages: `<html lang="ar" dir="rtl">`.');
     else if (id.project.language === 'en') b.push('- Pages: `<html lang="en" dir="ltr">`; Arabic passages inside get `lang="ar" dir="rtl"`.');
@@ -2362,6 +2390,23 @@
         lines.push('<dt><strong>' + escapeHtml(name) + '</strong></dt><dd>' + escapeHtml(entry.option.guidance[lang]) + '</dd>');
       });
       lines.push('</dl></section>');
+    }
+    var flow = interfaceContract(id, lang);
+    if (flow) {
+      lines.push('<section class="shared" data-section="interface-system"><h2>' + escapeHtml(flow.title) + '</h2>');
+      lines.push('<p>' + escapeHtml(flow.summary) + '</p>');
+      [[flow.labels.screens, flow.screens], [flow.labels.states, flow.states]].forEach(function (section) {
+        lines.push('<h3>' + escapeHtml(section[0]) + '</h3><dl>');
+        section[1].forEach(function (entry) {
+          lines.push('<dt><strong>' + escapeHtml(entry.name) + '</strong></dt><dd>' + escapeHtml(entry.rule) + '</dd>');
+        });
+        lines.push('</dl>');
+      });
+      lines.push('<h3>' + escapeHtml(flow.labels.acceptance) + '</h3><ul>');
+      flow.acceptance.forEach(function (criterion) {
+        lines.push('<li>' + escapeHtml(criterion) + '</li>');
+      });
+      lines.push('</ul></section>');
     }
     lines.push('<section class="shared" data-section="ramps"><h2>' + label('ramps') + '</h2>');
     RAMPS.forEach(function (r) {

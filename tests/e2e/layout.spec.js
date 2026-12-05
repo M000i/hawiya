@@ -36,6 +36,7 @@ async function start(page) {
 // Opens the galleries in one category so their controls can be reached in a single scroll range.
 async function openFoundationGalleries(page) {
   await page.locator('#tab-advanced').click();
+  await page.locator('#system-catalog-tab').click();
   await page.locator('#catalog-group').selectOption('foundation');
   const entries = await page
     .locator('#element-list [data-element]:visible')

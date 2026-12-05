@@ -73,10 +73,11 @@ function patch(proto) {
         if (sheet && !el.contains(sheet) && inSheet === sheet.hidden) H.dock.sheet(inSheet, true);
         const panel = el.closest('.tray-panel');
         const identityView = el.closest('[data-identity-view]');
+        const catalogView = el.closest('#system-catalog-view');
         if (identityView && (identityView.hidden || panel.hidden)) {
           const view = identityView.getAttribute('data-identity-view');
           H.dock.show(view === 'presets' ? 'identities' : view);
-        } else if (panel && panel.hidden) {
+        } else if (panel && (panel.hidden || (catalogView && catalogView.hidden))) {
           H.dock.show(panel.getAttribute('data-panel'));
         }
         const entry = el.closest('#element-list [data-element]');

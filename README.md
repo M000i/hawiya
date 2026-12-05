@@ -25,6 +25,8 @@
 
 تعمل على مشاريع الويب: صفحات الهبوط، والمواقع، وتطبيقات الويب، ولوحات التحكم، وصفحات HTML المستقلة.
 
+في **النظام ← مسار الشاشات**، جرّب حفظ عنوان الشحن مع نجاح الحفظ أو انقطاع الاتصال. اختر ما يحدث بعد النجاح، ثم اضغط **أضف المسار للتصدير** لإرفاق خريطة الشاشات وحالاتها ومعايير القبول في ملفات التسليم للوكيل.
+
 ### التثبيت كمهارة
 
 **ما تحتاجه:** git، ومتصفح حديث. وللحفظ التلقائي في مشروعك: Node 18 أو أحدث، أو Python 3.8 أو أحدث (أغلب أجهزة
@@ -134,6 +136,8 @@ The result is six files in your project's `design/` folder that any coding agent
 | `style-guide.html` | A page that shows the whole identity |
 
 It is for web projects: landing pages, websites, web apps, dashboards and standalone HTML pages.
+
+Open **System → Screen flow** to try saving a shipping address online and offline. Choose what happens after a successful save, then select **Include flow in export** to give your agent the screen map, states and acceptance criteria.
 
 ### Install as a skill
 
