@@ -46,7 +46,11 @@ async function open(page, o = {}) {
         });
       }, o.account)
     ).toBe(true);
-  await page.evaluate(() => window.Hawiya.preview.setScene('account'));
+  // Since the identities with their own layout (21f02de), the page keeps on screen only the chosen type's examples
+  // (the lead ones while no type is chosen), so a later choice moved an example opened by the engine away. It is
+  // opened as a user would: a type that lists it (web app, the identity's default type), then its key.
+  await page.locator('#project-type').selectOption('web-app');
+  await page.locator('[data-preview-scene="account"]').click();
   await page.locator(`[data-preview-lang="${o.lang || 'ar'}"]`).click();
 }
 const k = (page, key) => page.locator(`#preview [data-k="${key}"]`);

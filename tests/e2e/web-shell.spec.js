@@ -26,6 +26,11 @@ const kitBox = { self: {} };
 vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'picker/scenes/webapp-kit.js'), 'utf8'), kitBox);
 const KIT = kitBox.self.Hawiya.webApp.text;
 const PARTS = ['sidebar', 'topbar', 'density', 'palette', 'shortcuts', 'notifications', 'save', 'undo', 'offline'];
+// Since the editing panels moved to the sidebar on a wide screen (0ef5dcc: 20-30rem from 70rem wide), the live
+// app there is narrower than the kit's 34rem breakpoint, so it draws the phone layout (the side column in the drawer;
+// the last test checks that). The tests of the wide app open the page just under 70rem, where the panel spans the
+// page (about 900px, as the panel was before) and the app shows its side column, rail and top navigation.
+const WIDE_APP = { width: 1100, height: 800 };
 
 function watchErrors(page) {
   const errors = [];
@@ -130,6 +135,7 @@ test('the rows: each part an adjustment of the template; the live app follows; a
   page
 }) => {
   const errors = watchErrors(page);
+  await page.setViewportSize(WIDE_APP);
   await page.goto(PAGE);
   await openShell(page);
   for (const p of PARTS) await expect(panel(page).locator(`[data-ws-part="${p}"]`)).toBeVisible();
@@ -195,6 +201,7 @@ test('the palette: Ctrl+K and ⌘K open it, typing filters, the arrows choose, E
   page
 }) => {
   const errors = watchErrors(page);
+  await page.setViewportSize(WIDE_APP);
   await page.goto(PAGE);
   await openShell(page);
   const palette = app(page).locator('.wa-palette[role="dialog"]');
@@ -240,6 +247,7 @@ test('the palette: Ctrl+K and ⌘K open it, typing filters, the arrows choose, E
 
 test('the shortcuts, the notifications, saving, undo or a confirmation, and offline', async ({ page }) => {
   const errors = watchErrors(page);
+  await page.setViewportSize(WIDE_APP);
   await page.goto(PAGE);
   await openShell(page);
   // «?» opens the shortcuts (the kit's own and the app's «N»); Esc closes them and the focus goes back.
@@ -339,6 +347,7 @@ test('the checklist and the tour: it starts only from its key, dims the page aro
   page
 }) => {
   const errors = watchErrors(page);
+  await page.setViewportSize(WIDE_APP);
   await page.goto(PAGE);
   await openShell(page);
   // Nothing covers the app at first: the checklist shows, with the identity's button to start the tour.

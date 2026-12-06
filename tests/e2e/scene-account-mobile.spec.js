@@ -47,8 +47,11 @@ async function open(page, o = {}) {
         });
       }, o.account)
     ).toBe(true);
-  // The mobile-app type lists it (its key shows); any other type reaches it through the engine.
-  await page.evaluate(() => window.Hawiya.preview.setScene('account-mobile'));
+  // The mobile-app type lists it (its key shows). Since the identities with their own layout (21f02de), the page keeps
+  // on screen only the chosen type's examples (the lead ones while no type is chosen), so a later choice (an app
+  // shell, an account layout) moved an example opened by the engine away: it is opened as a user would, type first.
+  await page.locator('#project-type').selectOption('mobile-app');
+  await page.locator('[data-preview-scene="account-mobile"]').click();
   await page.locator(`[data-preview-lang="${o.lang || 'ar'}"]`).click();
 }
 const k = (page, key) => page.locator(`#preview [data-k="${key}"]`);

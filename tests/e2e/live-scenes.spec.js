@@ -66,6 +66,16 @@ const inScene = (page, fn, arg) =>
 
 test('a scene keeps its state through clicks, new identities, languages and modes', async ({ page }) => {
   await open(page);
+  // Since the identities with their own layout (21f02de), the page keeps on screen only the examples it lists (with
+  // no project type chosen, the lead ones): a later choice, such as a new identity, moves any other scene to the
+  // first of them. A user only ever sees listed examples, so the probe stands in for the first lead example here
+  // («site»), fresh, and is reached through that example's key.
+  await page.evaluate(() => {
+    const H = window.Hawiya;
+    H.scenes.site = H.scenes.probe;
+    H.preview.reset('site');
+    H.preview.setScene('site');
+  });
   const count = () => inScene(page, "return root.querySelector('.p-add').textContent");
   await inScene(page, "root.querySelector('.p-add').click(); root.querySelector('.p-add').click();");
   expect(await count()).toBe('2');
@@ -77,10 +87,10 @@ test('a scene keeps its state through clicks, new identities, languages and mode
   expect(await count()).toBe('2');
   // Another example and back: still there.
   await page.locator('[data-preview-scene="dashboard"]').click();
-  await page.evaluate(() => window.Hawiya.preview.setScene('probe'));
+  await page.locator('[data-preview-scene="site"]').click();
   expect(await count()).toBe('2');
   // reset() starts it again.
-  await page.evaluate(() => window.Hawiya.preview.reset('probe'));
+  await page.evaluate(() => window.Hawiya.preview.reset('site'));
   expect(await count()).toBe('0');
 });
 
