@@ -2,7 +2,7 @@
 
 <!-- impeccable:product-schema 1 -->
 
-Written 2026-11-30 from the repository (spec.md, the picker page) and the owner's words in the working session.
+Written 2026-11-30 (numbers updated 2026-12-07) from the repository (spec.md, the picker page) and the owner's words in the working session.
 Lines marked (inferred) were read from the project, not confirmed in an interview.
 
 ## Platform
@@ -34,8 +34,8 @@ pick produces a broken identity.
 ## Operating Context
 
 - One page, opened from the public site or as a local file; no account, no server needed.
-- The preview shows the identity on examples per project type: website, landing page, web app, dashboard,
-  mobile app, desktop app, browser extension.
+- The preview shows the identity on 38 live examples, five to seven per project type: website, landing page, web
+  app, dashboard, mobile app, desktop app, browser extension.
 - 85 ready identities fill every choice in one press. Forty have a dedicated layout preview. Each element can then be changed on its own.
 - The description text is the main output; an older export of six files is still on the page.
 
@@ -55,7 +55,7 @@ pick produces a broken identity.
 ## Evidence on Hand
 
 - The library: 631 reviewed templates and 85 ready identities (library/, picker/data/).
-- Seven preview scenes (picker/scenes/).
+- 38 live examples (picker/scenes/), 34 library elements and 30 selectable design details.
 - No testimonials, customer names, prices or usage numbers exist; none may be invented.
 
 ## Product Principles
