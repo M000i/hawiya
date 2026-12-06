@@ -891,6 +891,9 @@
     '@keyframes an-bump { from { transform: translateY(-3px); opacity: 0.4; } }',
     '.an-icon { display: inline-grid; place-items: center; flex: none; inline-size: 2.25rem; block-size: 2.25rem; border-radius: var(--radius-md); color: var(--color-muted-text); border: 1px solid var(--color-border); transition: background-color 0.15s, color 0.15s; }',
     '.an-icon:hover { color: var(--color-on-surface); background: color-mix(in srgb, var(--color-on-surface) 6%, transparent); }',
+    // The key is the icon's frame: an identity whose icons sit in a circle or a square draws them bare here, so the
+    // frame is not doubled and the icon does not stand out of the key.
+    '.an-icon .hw-icon { inline-size: 1.25rem; block-size: 1.25rem; padding: 0; background: none; border: 0; }',
     '.an-menu { display: none; }',
     // The bar of period, comparison, segment, filters and export.
     '.an-bar { position: relative; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding-block: var(--space-2); padding-inline: var(--space-5); background: color-mix(in srgb, var(--color-surface) 94%, transparent); border-block-end: 1px solid var(--color-border); }',

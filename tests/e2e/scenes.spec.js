@@ -81,7 +81,19 @@ const rgb = (hex) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 1
 
 async function show(page, scene, lang, mode) {
   // A key of another project type's example is hidden until that type is chosen: the engine shows it directly.
+  // Since the ready identities with their own layout (2026-12-04), the page keeps only the examples of the chosen type
+  // (or the lead ones) through any later choice, so an example of another type is opened as a user would: its type
+  // first, then its key.
   const key = page.locator(`[data-preview-scene="${scene}"]`);
+  // The identity's own layout shows only for a ready identity that has one.
+  if (scene === 'identity-layout') await page.locator('[data-identity="weighted-bento"]').first().click();
+  if (!(await key.isVisible())) {
+    const type = await page.evaluate((s) => {
+      const types = ['website', 'landing', 'web-app', 'dashboard', 'mobile-app', 'desktop-app', 'browser-extension'];
+      return types.find((t) => window.Hawiya.projectType.scenes(t).indexOf(s) !== -1) || null;
+    }, scene);
+    if (type) await page.locator('#project-type').selectOption(type);
+  }
   if (await key.isVisible()) await key.click();
   else await page.evaluate((s) => window.Hawiya.preview.setScene(s), scene);
   await page.locator(`[data-preview-lang="${lang}"]`).click();
@@ -92,7 +104,8 @@ const state = (page) =>
   page.evaluate(() => {
     const root = document.getElementById('preview').shadowRoot;
     const wrap = root.querySelector('.scene');
-    const btn = root.querySelector('.hw-btn');
+    // An identity's own layout (identity-layout) draws its main key itself, with the identity's medium corners.
+    const btn = root.querySelector('.hw-btn') || root.querySelector('.hla-accent');
     const doc = document.documentElement;
     return {
       scene: wrap.getAttribute('data-scene'),
@@ -121,7 +134,8 @@ for (const scene of SCENES) {
         const s = await state(page);
         expect([s.scene, s.dir, s.mode]).toEqual([scene, lang === 'ar' ? 'rtl' : 'ltr', mode]);
         expect(s.background).toBe(rgb(id.tokens.color[mode].background));
-        expect(s.buttonRadius).toBe('16px');
+        // An identity's own layout is a short drawing; some have no key at all.
+        if (scene !== 'identity-layout' || s.buttonRadius !== null) expect(s.buttonRadius).toBe('16px');
         expect(s.pageOverflow).toBeLessThanOrEqual(0);
         expect(s.sceneOverflow).toBeLessThanOrEqual(0);
         expect(s.outside).toBeLessThanOrEqual(0);

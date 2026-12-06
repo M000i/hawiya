@@ -169,7 +169,7 @@
   }
 
   // welcome.js asks the same question on the first visit, with these options and this choice.
-  H.projectType = { options: OPTIONS, pick: pick, chosen: chosen };
+  H.projectType = { options: OPTIONS, pick: pick, chosen: chosen, scenes: scenesFor };
 
   function boot() {
     H.state.whenReady(init);
