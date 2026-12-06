@@ -46,6 +46,12 @@ const focused = (page) =>
     return a ? a.getAttribute('data-k') : null;
   });
 
+// What the next two tests check is the desktop the sample draws at a computer's width (its menus, the taskbar).
+// Since the controls moved to a sidebar on wide screens (0ef5dcc, «Expand the desktop preview and move controls to the
+// sidebar») the panel there is 260–400px wide and the sample takes its phone form (the frame goes, as it does in the
+// preview; see the phone-width test below). Under 70rem the page stacks and the panel spans it again (912px, as before).
+const DESKTOP_PANEL = { width: 1100, height: 720 };
+
 async function openDesk(page) {
   await page.locator('[data-element="desktop-shell"] > .g-toggle').click();
   await expect(panel(page).locator('[data-template]')).toHaveCount(SHELLS.length);
@@ -194,6 +200,7 @@ test('on a Mac: tabs, a right-click menu, a second window, settings, the update,
   page
 }) => {
   const errors = watchErrors(page);
+  await page.setViewportSize(DESKTOP_PANEL);
   await page.goto(PAGE);
   await openDesk(page);
   await card(page, 'deskshell-compact').click();
@@ -273,6 +280,7 @@ test('on Windows: the taskbar, the start menu, the calendar, a toast; the window
   page
 }) => {
   const errors = watchErrors(page);
+  await page.setViewportSize(DESKTOP_PANEL);
   await page.goto(PAGE);
   await openDesk(page);
   await card(page, 'deskshell-windows').click();

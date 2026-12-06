@@ -141,7 +141,12 @@ test('the first state: a browser on a Mac desktop, the menu bar with its menus, 
   await k(page, 'xt-action').click();
   await expect(scene(page, '.dv-popup')).toHaveCount(0);
   await expect(k(page, 'xt-action')).not.toHaveAttribute('data-hint', 'true');
-  // In the stage the desktop is short: no dock. Full screen (the tool's key) makes it tall: the dock shows.
+  // The dock shows when the desktop is tall enough. Since the wider, taller preview (0ef5dcc, «Expand the desktop
+  // preview») the stage at 1440×900 is tall already: the dock shows there.
+  await expect(scene(page, '.dv-dock')).toBeVisible();
+  // A shorter stage (the stacked layout under 70rem, as the stage was before): no dock. Full screen (the tool's key)
+  // makes it tall: the dock shows.
+  await page.setViewportSize({ width: 1024, height: 900 });
   await expect(scene(page, '.dv-dock')).toBeHidden();
   await page.locator('#stage-full').click();
   await expect(scene(page, '.dv-dock')).toBeVisible();

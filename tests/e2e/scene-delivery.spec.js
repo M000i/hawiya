@@ -165,9 +165,16 @@ test('the frame: an iPhone on a wide preview, larger in full screen; on a phone 
   await expect(scene(page, '.dv-key')).toHaveCount(4);
   const small = await box(page, '.dv-phone');
   expect(parseFloat(small.radius)).toBeGreaterThan(20);
+  // Since the preview got wider and taller (0ef5dcc, «Expand the desktop preview»), the phone is already large in the
+  // page, so full screen no longer makes it 1.4× taller. The promise stays: full screen gives the stage more height,
+  // and the phone, sized by that height, grows with it.
+  const room = () => page.locator('#stage-window').evaluate((w) => w.clientHeight);
+  const before = await room();
   await page.locator('#stage-full').click();
   await expect(page.locator('#preview-wrap')).toHaveClass(/is-full/);
-  await expect.poll(async () => (await box(page, '.dv-phone')).height).toBeGreaterThan(small.height * 1.4);
+  await expect.poll(room).toBeGreaterThan(before);
+  const grown = (await room()) - before;
+  await expect.poll(async () => (await box(page, '.dv-phone')).height).toBeGreaterThan(small.height + grown * 0.9);
   await page.locator('#stage-full').click();
   await expect(page.locator('#preview-wrap')).not.toHaveClass(/is-full/);
   await page.setViewportSize({ width: 375, height: 800 });

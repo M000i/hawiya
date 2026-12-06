@@ -122,7 +122,13 @@ test('the first state: a Mac desktop, the menu bar with the app menus, the notes
   // macOS sizes: 13 px text, compact rows.
   expect(await fontSize(page, 'folder-all')).toBe(13);
   expect((await k(page, 'folder-all').boundingBox()).height).toBeLessThanOrEqual(32);
-  // In the stage the window is short: no dock. Full screen (the tool's key) makes it tall: the dock shows.
+  // The dock shows when the desktop is tall enough. Since the wider, taller preview (0ef5dcc, «Expand the desktop
+  // preview») the stage at 1440×900 is tall already: the dock shows there.
+  await expect(scene(page, '.dv-mac')).toHaveAttribute('data-room', 'tall');
+  await expect(scene(page, '.dv-dock')).toBeVisible();
+  // A shorter stage (the stacked layout under 70rem, as the stage was before): short, no dock. Full screen (the
+  // tool's key) makes it tall: the dock shows.
+  await page.setViewportSize({ width: 1024, height: 900 });
   await expect(scene(page, '.dv-mac')).toHaveAttribute('data-room', 'short');
   await expect(scene(page, '.dv-dock')).toBeHidden();
   await page.locator('#stage-full').click();
