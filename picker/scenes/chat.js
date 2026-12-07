@@ -4916,18 +4916,29 @@
     return app;
   }
 
-  // The «Screens» panel (catalog plan, phase 2): the example moved to a screen of the assistant's blueprint
-  // (blueprints/assistant.js). Only the conversation is drawn here: the chat with the assistant (Rafiq), opened with
-  // a question of the user's and his answer. What was open (a menu, a dialog, a panel, the suggestions, an edit)
-  // closes. Returns false for a screen the example does not draw.
-  var SCREENS = ['conversation'];
+  // The «Screens» panel (catalog plan, phase 2): the example moved to a screen of a blueprint. What was open (a menu,
+  // a dialog, a panel, the suggestions, an edit) closes first. The screens it draws:
+  //   conversation   (assistant, blueprints/assistant.js) the chat with the assistant (Rafiq), opened with a question
+  //                  of the user's and his answer.
+  //   groups         (community, blueprints/community.js) the channel browser: search, join, open, create.
+  //   channel        (community) the «general» channel, read: its topic, members, pinned reminder and messages.
+  //   post           (community) the launch plan post in «launch», its thread of replies open beside it from the top.
+  //   messages       (community) the direct conversation with Faisal.
+  //   notifications  (community) the mentions list, newest first.
+  // Returns false for a screen the example does not draw.
+  var SCREENS = ['conversation', 'groups', 'channel', 'post', 'messages', 'notifications'];
+  var POST = 2; // the launch plan, with two replies in its thread
   var ASK = {
     ar: ['ذكّرني بمراجعة الشاشات غدًا.', 'مراجعة الشاشات'],
     en: ['Remind me to review the screens tomorrow.', 'review the screens']
   };
+  function readAll(s, id) {
+    s.msgs = s.msgs.map(function (m) {
+      return m.c === id && (m.u || m.mu) ? Object.assign({}, m, { u: false, mu: false }) : m;
+    });
+  }
   function visit(s, screen, opts) {
     if (SCREENS.indexOf(screen) === -1) return false;
-    var ask = ASK[opts && opts.lang === 'en' ? 'en' : 'ar'];
     s.pop = null;
     s.popUp = false;
     s.addMenu = false;
@@ -4940,14 +4951,47 @@
     s.flash = null;
     s.focus = null;
     s.opener = null;
-    s.cur = 'dm6';
     s.view = 'conv';
     s.screen = 'chat';
     s.newLine = null;
     s.jump = 'end';
-    s.msgs = s.msgs.map(function (m) {
-      return m.c === 'dm6' && (m.u || m.mu) ? Object.assign({}, m, { u: false, mu: false }) : m;
-    });
+    s.tjump = null;
+    if (screen === 'groups') {
+      // The channel browser over the side column (over «launch» on a wide preview).
+      s.cur = 'launch';
+      s.screen = 'list';
+      s.dialog = 'browse';
+      s.bq = '';
+      return true;
+    }
+    if (screen === 'channel') {
+      s.cur = 'general';
+      readAll(s, 'general');
+      return true;
+    }
+    if (screen === 'post') {
+      s.cur = 'launch';
+      readAll(s, 'launch');
+      s.panel = { k: 'thread', id: POST };
+      s.jump = POST;
+      return true;
+    }
+    if (screen === 'messages') {
+      s.cur = 'dm1';
+      readAll(s, 'dm1');
+      return true;
+    }
+    if (screen === 'notifications') {
+      // As the «Mentions» key does: the list opens and the mention badge clears (unread rows stay marked).
+      s.view = 'mentions';
+      s.msgs = s.msgs.map(function (m) {
+        return m.mu ? Object.assign({}, m, { mu: false }) : m;
+      });
+      return true;
+    }
+    var ask = ASK[opts && opts.lang === 'en' ? 'en' : 'ar'];
+    s.cur = 'dm6';
+    readAll(s, 'dm6');
     var asked = s.msgs.some(function (m) {
       return m.c === 'dm6' && m.bt === 'remind';
     });

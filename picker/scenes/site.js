@@ -786,7 +786,8 @@
       toast: null,
       toastId: 0,
       rq: '', // the results page's search
-      shareCard: false // the article's share card shown
+      shareCard: false, // the article's share card shown
+      jump: null // a block to scroll to once drawn (set by visit())
     };
   }
 
@@ -2401,6 +2402,15 @@
       ctx.layer.appendChild(so);
     }
 
+    // Opened on one screen by visit(): once this drawing is on screen, the window scrolls to that screen's block.
+    if (S.jump) {
+      var wanted = S.jump;
+      S.jump = null;
+      Promise.resolve().then(function () {
+        if (main.isConnected) ctx.reveal('[data-block="' + wanted + '"]');
+      });
+    }
+
     // The site extras the identity chooses: the WhatsApp key and back to the top.
     ctx.whatsapp();
     ctx.toTop();
@@ -2441,12 +2451,14 @@
     return root;
   }
 
-  // The «Screens» panel (blueprints/company.js): moves the state to a screen of the company website and returns
-  // true, or false for a screen this example does not draw. Closes the search, the menu, the toast and the share card;
-  // a sent or sending contact form starts again. The quote request is the contact form with the last service chosen
-  // (as the services page's «request a quote» opens it).
+  // The «Screens» panel (blueprints/company.js, blueprints/portfolio.js): moves the state to a screen of the website
+  // and returns true, or false for a screen this example does not draw. Closes the search, the menu, the toast and the
+  // share card; a sent or sending contact form starts again. The quote request is the contact form with the last
+  // service chosen (as the services page's «request a quote» opens it). The portfolio's work gallery is the home's
+  // projects gallery with every group shown, scrolled into view once drawn (as «see our work» does).
   var SCREENS = {
     home: 'home',
+    work: 'home',
     services: 'services',
     about: 'about',
     blog: 'blog',
@@ -2463,6 +2475,8 @@
     s.opener = null;
     s.toast = null;
     s.shareCard = false;
+    s.jump = screen === 'work' ? 'works' : null;
+    if (screen === 'work') s.work = 0;
     if (screen === 'blog') s.blog = { q: '', cat: 0, page: 0 };
     if (screen === 'contact' || screen === 'quote') {
       var subject = screen === 'quote' ? s.svc + 1 : 0;

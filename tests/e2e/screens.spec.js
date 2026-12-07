@@ -243,3 +243,23 @@ test('a dashboard offers the work tools; every «Show» of the CRM opens its exa
   await expect(page.locator('#screens-domain')).toHaveValue('crm');
   expect(errors).toEqual([]);
 });
+
+test('a mobile app offers the restaurant; every «Show» opens its example, and a website keeps it', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await page.locator('#project-type').selectOption('mobile-app');
+  await openPanel(page);
+  await page.locator('#screens-domain').selectOption('restaurant');
+  await expect(page.locator('#screens-status')).toHaveText(ar['screens.added']);
+  expect(await blueprint(page)).toEqual(bp.defaults('restaurant'));
+  const r = bp.get('restaurant');
+  await expect(page.locator('#screens-list > li')).toHaveCount(r.screens.length);
+  for (const x of r.screens.filter((y) => y.preview)) {
+    await page.locator(`[data-screen-show="${x.id}"]`).click();
+    await expect.poll(() => scene(page)).toBe(x.preview);
+  }
+  await page.locator('#project-type').selectOption('website');
+  await expect(page.locator('#screens-domain')).toHaveValue('restaurant');
+  await expect(page.locator('#describe-text')).toHaveValue(new RegExp('الشاشات والميزات — ' + r.name.ar));
+  expect(errors).toEqual([]);
+});

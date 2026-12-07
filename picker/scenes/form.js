@@ -1636,9 +1636,12 @@
   }
 
   // Opens the example on one screen of a blueprint (the «Screens» panel): «signup» is the create-account tab at its
-  // first step. An account already created (or being created) starts again, as its «Start again» key does; a form
-  // still being filled keeps what was typed. Open lists, the calendar and the toast close.
-  var SCREENS = ['signup'];
+  // first step; «apply» (a multi-step application with documents, the government services) is its review step, with
+  // the steps before it done: the fields still empty get sample values and the file is uploaded, so the review, its
+  // «Edit» keys and the declaration show something. An account already created (or being created) starts again, as
+  // its «Start again» key does; a form still being filled keeps what was typed. Open lists, the calendar and the
+  // toast close.
+  var SCREENS = ['signup', 'apply'];
   function visit(s, screen) {
     if (SCREENS.indexOf(screen) === -1) return false;
     if (s.done || s.sending) {
@@ -1649,6 +1652,17 @@
     }
     s.tab = 0;
     s.step = 0;
+    if (screen === 'apply') {
+      var f = s.f;
+      if (!f.pass) f.pass = f.pass2 = 'Sample-2026';
+      if (f.size < 0) f.size = 0;
+      if (!f.phone) f.phone = '0551234567';
+      if (!f.date) f.date = [1, 14];
+      if (f.interests.indexOf(true) === -1) f.interests[0] = true;
+      if (!f.file || f.file.p < 1) f.file = { p: 1 };
+      s.step = 3;
+      s.seen = 3;
+    }
     s.open = null;
     s.toast = 0;
     return true;

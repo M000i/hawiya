@@ -104,7 +104,18 @@
     { id: 'assistant', types: ['web-app', 'mobile-app'], name: both('محادثة ذكاء اصطناعي', 'AI chat assistant') },
     { id: 'saas', types: ['website', 'web-app'], name: both('برنامج اشتراكات (SaaS)', 'Subscription software (SaaS)') },
     { id: 'hr', types: ['web-app', 'dashboard'], name: both('موارد بشرية', 'Human resources') },
-    { id: 'inventory', types: ['dashboard', 'web-app'], name: both('مخزون ونقاط بيع', 'Inventory and point of sale') }
+    { id: 'inventory', types: ['dashboard', 'web-app'], name: both('مخزون ونقاط بيع', 'Inventory and point of sale') },
+    { id: 'restaurant', types: ['website', 'mobile-app'], name: both('مطعم وقائمة طعام', 'Restaurant and menu') },
+    { id: 'realestate', types: ['website', 'mobile-app'], name: both('عقار', 'Real estate') },
+    { id: 'government', types: ['website', 'mobile-app'], name: both('خدمات حكومية', 'Government services') },
+    { id: 'charity', types: ['website', 'mobile-app'], name: both('جمعية خيرية', 'Charity and donations') },
+    {
+      id: 'marketplace',
+      types: ['website', 'mobile-app'],
+      name: both('سوق بائعين ومشترين', 'Marketplace (buyers and sellers)')
+    },
+    { id: 'community', types: ['web-app', 'mobile-app'], name: both('مجتمع وتواصل', 'Community') },
+    { id: 'portfolio', types: ['website'], name: both('معرض أعمال', 'Portfolio') }
   ];
   var DATA = {};
 

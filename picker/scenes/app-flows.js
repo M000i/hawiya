@@ -26,6 +26,7 @@
  *                connects again
  *   update       a key in Account: a prompt that can wait, or a screen that blocks until the update
  *
+ * visit(state, screen) opens home, menu, item, tracking or rewards for the «Screens» panel (see visit() at the end).
  * The state, start(): the welcome pages, page one; nothing open. step: splash | welcome | permissions | signin | app;
  * page, playing (the video poster); askStep (0 location, 1 notifications), ask (the system dialog on screen), perms
  * { location, notifications } (null not asked yet, later, once, while, allow, deny); bio { method, phase }, pass (the
@@ -851,6 +852,10 @@
       var id = Date.now();
       a.haptic('success', 'af-place');
       ctx.set({ order: { item: S.sheet, step: 0, id: id }, sheet: null, tab: 0, toast: T.order.placed });
+      advance(id);
+    }
+    // The order's clocks: received, then being made, then ready (a live drawing only).
+    function advance(id) {
       ctx.later(STEP_MS[0], function (s) {
         if (s.order && s.order.id === id && s.order.step === 0) s.order.step = 1;
         if (s.toast === T.order.placed) s.toast = null;
@@ -1067,6 +1072,11 @@
 
     /* ---------- the drawing ---------- */
 
+    // An order that visit() put under way has no clocks yet: they start with its first live drawing.
+    if (ctx.live && S.order && S.order.resume) {
+      delete S.order.resume;
+      advance(S.order.id);
+    }
     var screen;
     if (S.step === 'splash') {
       screen = a.screen({});
@@ -1120,5 +1130,41 @@
     return a.frame({ screen: screen, label: T.app, live: live, bar: light ? 'light' : 'dark' });
   }
 
-  H.scenes['app-flows'] = { css: CSS, render: render, text: TEXT, start: start, device: 'phone' };
+  /* The screens the «Screens» panel opens here (the restaurant blueprint, picker/blueprints/restaurant.js): visit()
+     moves the state to one of them, signed in, with nothing open over it, and returns true (false for a screen it
+     does not know). home: the Home tab; menu: the Order tab; item: the order sheet of the first drink; tracking: an
+     order just received, its clocks starting with the next live drawing (an order already under way stays);
+     rewards: the Rewards tab. */
+  var SCREENS = ['home', 'menu', 'item', 'tracking', 'rewards'];
+  function visit(s, screen) {
+    if (SCREENS.indexOf(screen) === -1) return false;
+    s.step = 'app';
+    s.playing = false;
+    s.ask = null;
+    s.bio = null;
+    s.pass = null;
+    s.sheet = null;
+    s.live = false;
+    s.rate = null;
+    s.home = false;
+    s.paywall = false;
+    s.offline = false;
+    s.retry = false;
+    s.update = null;
+    s.toast = null;
+    if (screen === 'home') s.tab = 0;
+    else if (screen === 'menu') s.tab = 1;
+    else if (screen === 'item') {
+      s.tab = 1;
+      s.sheet = 0;
+      s.size = 1;
+      s.notify = s.perms.notifications === 'allow';
+    } else if (screen === 'tracking') {
+      s.tab = 0;
+      if (!s.order) s.order = { item: 0, step: 0, id: Date.now(), resume: true };
+    } else if (screen === 'rewards') s.tab = 2;
+    return true;
+  }
+
+  H.scenes['app-flows'] = { css: CSS, render: render, text: TEXT, start: start, visit: visit, device: 'phone' };
 })(typeof self !== 'undefined' ? self : this);

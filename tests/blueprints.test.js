@@ -40,15 +40,42 @@ const DOMAINS = bp.list().map((d) => d.id);
 test('the domains: offered by project type, one file each', () => {
   assert.deepEqual(
     bp.forType('website').map((b) => b.id),
-    ['store', 'company', 'news', 'courses', 'events', 'booking', 'saas']
+    [
+      'store',
+      'company',
+      'news',
+      'courses',
+      'events',
+      'booking',
+      'saas',
+      'restaurant',
+      'realestate',
+      'government',
+      'charity',
+      'marketplace',
+      'portfolio'
+    ]
   );
   assert.deepEqual(
     bp.forType('mobile-app').map((b) => b.id),
-    ['booking', 'delivery', 'travel', 'fitness', 'wallet', 'assistant']
+    [
+      'booking',
+      'delivery',
+      'travel',
+      'fitness',
+      'wallet',
+      'assistant',
+      'restaurant',
+      'realestate',
+      'government',
+      'charity',
+      'marketplace',
+      'community'
+    ]
   );
   assert.deepEqual(
     bp.forType('web-app').map((b) => b.id),
-    ['courses', 'crm', 'projects', 'assistant', 'saas', 'hr', 'inventory']
+    ['courses', 'crm', 'projects', 'assistant', 'saas', 'hr', 'inventory', 'community']
   );
   assert.deepEqual(
     bp.forType('dashboard').map((b) => b.id),
