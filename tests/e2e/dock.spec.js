@@ -8,8 +8,11 @@ const { pathToFileURL } = require('url');
 const PAGE = pathToFileURL(path.join(__dirname, '../../picker/index.html')).href;
 const ar = require('../../picker/i18n/ar.js');
 const en = require('../../picker/i18n/en.js');
-const PANELS = ['identities', 'color', 'font', 'advanced'];
-const LABELS = { ar: ['الهوية', 'اللون', 'الخط', 'النظام'], en: ['Identity', 'Color', 'Font', 'System'] };
+const PANELS = ['identities', 'screens', 'color', 'font', 'advanced'];
+const LABELS = {
+  ar: ['الهوية', 'الشاشات', 'اللون', 'الخط', 'النظام'],
+  en: ['Identity', 'Screens', 'Color', 'Font', 'System']
+};
 
 function watchErrors(page) {
   const errors = [];
@@ -69,8 +72,8 @@ test('the arrows move between tabs and open them, in the reading direction; Home
   await open(page);
   await tab(page, 'identities').focus();
   await page.keyboard.press('ArrowLeft'); // right to left: ArrowLeft is next
-  await expect(tab(page, 'color')).toBeFocused();
-  expect(await shown(page)).toEqual(['color']);
+  await expect(tab(page, 'screens')).toBeFocused();
+  expect(await shown(page)).toEqual(['screens']);
   await page.keyboard.press('ArrowRight');
   await expect(tab(page, 'identities')).toBeFocused();
   await page.keyboard.press('ArrowRight'); // wraps to the last
@@ -84,8 +87,8 @@ test('the arrows move between tabs and open them, in the reading direction; Home
   await tab(page, 'advanced').focus();
   await page.keyboard.press('Home');
   await page.keyboard.press('ArrowRight');
-  await expect(tab(page, 'color')).toBeFocused();
-  await expect(tab(page, 'color')).toHaveAccessibleName(en['dock.color']);
+  await expect(tab(page, 'screens')).toBeFocused();
+  await expect(tab(page, 'screens')).toHaveAccessibleName(en['dock.screens']);
 });
 
 test('panels show full choices, and the dock swatch follows the preview mode', async ({ page }) => {
@@ -206,7 +209,7 @@ for (const [width, height] of [
   test.describe(`editor dock at ${width}×${height}`, () => {
     test.use({ viewport: { width, height }, hasTouch: width < 760, isMobile: width < 760 });
 
-    test('all four labels fit in a single row without horizontal scroll in Arabic and English', async ({ page }) => {
+    test('all five labels fit in a single row without horizontal scroll in Arabic and English', async ({ page }) => {
       await open(page);
       for (const lang of ['ar', 'en']) {
         if (lang === 'en') await page.locator('#lang-toggle').click();

@@ -1119,7 +1119,8 @@
           'leaveToAI',
           'layout',
           'details',
-          'interfaceFlow'
+          'interfaceFlow',
+          'blueprint'
         ].indexOf(k) === -1
       )
         problems.push('unknown choice "' + k + '"');
@@ -1460,7 +1461,8 @@
       sizes ||
       choices.layout !== undefined ||
       choices.details !== undefined ||
-      choices.interfaceFlow !== undefined
+      choices.interfaceFlow !== undefined ||
+      choices.blueprint !== undefined
     ) {
       var ext = identity.extensions;
       var rtl = ext.rtl;
@@ -1482,6 +1484,7 @@
       if (choices.layout !== undefined) ext.layout = JSON.parse(JSON.stringify(choices.layout));
       if (choices.interfaceFlow !== undefined) ext.interfaceFlow = choices.interfaceFlow;
       if (choices.details !== undefined) ext.details = JSON.parse(JSON.stringify(choices.details));
+      if (choices.blueprint !== undefined) ext.blueprint = JSON.parse(JSON.stringify(choices.blueprint));
       ext.rtl = rtl;
     }
 

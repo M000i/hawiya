@@ -45,6 +45,7 @@
   'dock.hide': 'إخفاء الأدوات',
   'dock.show': 'إظهار الأدوات',
   'dock.identities': 'الهوية',
+  'dock.screens': 'الشاشات',
   'dock.color': 'اللون',
   'dock.font': 'الخط',
   'dock.advanced': 'النظام',
@@ -218,6 +219,25 @@
   'system.included': 'المسار مضاف إلى «وصف وتصدير».',
   'system.removed': 'أُزيل المسار من التصدير.',
   'system.refused': 'تعذّر تغيير إعداد التصدير.',
+  'screens.title': 'الشاشات والميزات',
+  'screens.intro':
+    'اختر نوع الموقع لتُكتب شاشاته وميزاته في الملفات: غرض كل شاشة وأقسامها وحالاتها ومعايير قبولها، وما يُحفظ، والتنقّل، ونصوص جاهزة. أبقِ ما تحتاجه واحذف الباقي.',
+  'screens.otherType': 'الشاشات متاحة الآن لنوع «موقع إلكتروني» (المتجر الإلكتروني). اختر هذا النوع لتظهر.',
+  'screens.makeWebsite': 'اجعله موقعًا إلكترونيًا',
+  'screens.domain': 'نوع الموقع',
+  'screens.domainNone': 'بلا شاشات (الشكل فقط)',
+  'screens.domainStore': 'متجر إلكتروني',
+  'screens.screens': 'الشاشات',
+  'screens.screensNote':
+    'الشاشات الأساسية تبقى دائمًا. «اعرض» يفتح الشاشة في المعاينة، واختيار شكل يغيّرها في المعاينة والملفات معًا.',
+  'screens.features': 'الميزات',
+  'screens.required': 'أساسية',
+  'screens.show': 'اعرض',
+  'screens.noPreview': 'بلا معاينة',
+  'screens.form': 'الشكل',
+  'screens.refused': 'تعذّر هذا التغيير.',
+  'screens.added': 'أُضيفت شاشات المتجر وميزاته إلى الملفات.',
+  'screens.removed': 'أُزيلت الشاشات من الملفات، والشكل باقٍ كما هو.',
   'shippingDemo.cart': 'السلة',
   'shippingDemo.shipping': 'عنوان الشحن',
   'shippingDemo.review': 'مراجعة الطلب',
@@ -1530,5 +1550,7 @@
   'describe.notes': 'ملاحظات',
   'describe.autoFilled': 'لم أختر هذه بنفسي، فاختارتها الأداة تلقائيًا، ويمكنك تحسينها: {list}.',
   'describe.leaveToAI': 'تركت هذه لتقديرك: {list}.',
+  'describe.blueprintMore':
+    'كل شاشة مكتوبة بأقسامها وحالاتها ومعايير قبولها في design/DESIGN.md تحت «Screens»، ومعها ما يُحفظ والتنقّل والنصوص الجاهزة.',
   'describe.outro': 'إن احتجت قيمة غير موجودة هنا فاشتقها من هذه القيم، ولا تضف ألوانًا أو خطوطًا من عندك.'
 });

@@ -510,6 +510,11 @@
     return (typeof self !== 'undefined' ? self.Hawiya : window.Hawiya).interfaceSystem;
   }
 
+  function blueprints() {
+    if (typeof module === 'object' && module.exports) return require('./blueprints.js');
+    return (typeof self !== 'undefined' ? self.Hawiya : window.Hawiya).blueprints;
+  }
+
   function text(identity, dict, templateName, options) {
     var typeChosen = !(options && options.typeChosen === false);
     if (!identity || typeof identity !== 'object') throw new Error('Hawiya.describe: no identity');
@@ -955,6 +960,31 @@
         head(flow.labels.acceptance);
         flow.acceptance.forEach(line);
       }
+    }
+
+    // The screens and features the user kept (blueprints.js): a short list here; DESIGN.md has each screen in full.
+    var plan =
+      ext.blueprint && blueprints() ? blueprints().contract(ext, options && options.lang === 'en' ? 'en' : 'ar') : null;
+    if (plan) {
+      var comma = options && options.lang === 'en' ? ', ' : '\u060c ';
+      head(plan.labels.title + ' \u2014 ' + plan.title);
+      line(plan.summary);
+      plan.screens.forEach(function (scr) {
+        line(scr.name + (scr.variant ? ' (' + scr.variant + ')' : '') + ' \u2014 ' + scr.purpose);
+      });
+      if (plan.left.length) line(plan.labels.left + ': ' + plan.left.join(comma) + '.');
+      if (plan.features.length)
+        line(
+          plan.labels.features +
+            ': ' +
+            plan.features
+              .map(function (f) {
+                return f.name;
+              })
+              .join(comma) +
+            '.'
+        );
+      line(t('describe.blueprintMore'));
     }
 
     var auto = identity.autoFilled || [];

@@ -133,6 +133,7 @@
     if (identity.extensions.layout) c.layout = identity.extensions.layout;
     if (identity.extensions.interfaceFlow) c.interfaceFlow = identity.extensions.interfaceFlow;
     if (identity.extensions.details) c.details = identity.extensions.details;
+    if (identity.extensions.blueprint) c.blueprint = identity.extensions.blueprint;
     c.autoFilled = identity.autoFilled.slice();
     c.leaveToAI = identity.leaveToAI.slice();
     return c;

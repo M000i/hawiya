@@ -2518,7 +2518,7 @@
 
   .dock-tabs {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     inline-size: min(var(--pk-size-dock-max), 100%);
     gap: var(--pk-space-1);
     padding: var(--pk-space-1);
@@ -3241,5 +3241,149 @@
     .welcome-title {
       font-size: var(--pk-font-size-2xl);
     }
+  }
+
+  /* The «Screens» panel (catalog plan, phase 1): a kind of website, its screens with their forms, its features. */
+  .screens {
+    display: grid;
+    gap: var(--pk-space-3);
+  }
+
+  .screens .screens-title {
+    margin-block-end: 0;
+  }
+
+  .screens .note {
+    margin-block-start: 0;
+  }
+
+  .screens-other,
+  .screens-body,
+  .screens-plan {
+    display: grid;
+    gap: var(--pk-space-3);
+    justify-items: start;
+  }
+
+  .screens-other[hidden],
+  .screens-body[hidden],
+  .screens-plan[hidden] {
+    display: none;
+  }
+
+  .screens-plan {
+    justify-items: stretch;
+  }
+
+  .screens-domain {
+    display: grid;
+    gap: var(--pk-space-1);
+    font-size: var(--pk-font-size-sm);
+    font-weight: var(--pk-font-weight-semibold);
+  }
+
+  .screens-sub {
+    margin: var(--pk-space-2) 0 0;
+    font-size: var(--pk-font-size-base);
+    font-weight: var(--pk-font-weight-bold);
+  }
+
+  .screens-list,
+  .screens-features {
+    display: grid;
+    gap: var(--pk-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .screen-row {
+    display: grid;
+    gap: var(--pk-space-2);
+    padding: var(--pk-space-3);
+    border: var(--pk-border-hairline) solid var(--pk-color-border);
+    border-radius: var(--pk-radius-lg);
+    background: var(--pk-color-surface);
+  }
+
+  .screen-row[data-dropped] {
+    background: var(--pk-color-surface-sunken);
+  }
+
+  .screen-row[data-dropped] .screen-purpose,
+  .screen-row[data-dropped] .screen-forms {
+    display: none;
+  }
+
+  .screen-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--pk-space-2);
+  }
+
+  .screen-check {
+    display: flex;
+    align-items: start;
+    gap: var(--pk-space-2);
+    flex: 1 1 12rem;
+    min-inline-size: 0;
+    cursor: pointer;
+  }
+
+  .screen-check input {
+    flex: none;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    margin: 0.2em 0 0;
+  }
+
+  .screen-check input:disabled {
+    cursor: default;
+  }
+
+  .screen-name {
+    font-weight: var(--pk-font-weight-semibold);
+  }
+
+  .screen-tag {
+    font-size: var(--pk-font-size-xs);
+    color: var(--pk-color-muted-text);
+  }
+
+  .screen-show {
+    min-block-size: var(--pk-size-control-sm);
+    font-size: var(--pk-font-size-sm);
+    padding-inline: var(--pk-space-3);
+  }
+
+  .screen-forms {
+    flex-wrap: wrap;
+    justify-self: start;
+    border-radius: var(--pk-radius-lg);
+  }
+
+  .screen-forms button {
+    border-radius: var(--pk-radius-md);
+    text-align: start;
+    padding-block: var(--pk-space-1);
+  }
+
+  .feature-row .screen-check {
+    padding-block: var(--pk-space-1);
+  }
+
+  .feature-words {
+    display: grid;
+    gap: 2px;
+  }
+
+  .feature-rule {
+    font-size: var(--pk-font-size-sm);
+    color: var(--pk-color-muted-text);
+  }
+
+  #screens-status:empty {
+    display: none;
   }
 }

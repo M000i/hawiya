@@ -6606,5 +6606,82 @@
     return wrap;
   }
 
-  H.scenes.store = { css: CSS, render: render, text: TEXT, start: start };
+  // Opens the store on one screen of the store blueprint (catalog plan, phase 1: the «Screens» panel). The cart, the
+  // checkout and the confirmation get sample pieces so they are not empty; the cart opens where the identity says
+  // (its drawer or its own page). opts: { commerce: ctx.site.commerce, lang: 'ar' | 'en' }.
+  var SCREENS = ['home', 'category', 'search', 'product', 'cart', 'checkout', 'confirmation', 'orders', 'wishlist'];
+  function visit(s, screen, opts) {
+    if (SCREENS.indexOf(screen) === -1) return false;
+    var cm = (opts && opts.commerce) || (H.web && H.web.COMMERCE_DEFAULT) || {};
+    var lang = opts && opts.lang === 'en' ? 'en' : 'ar';
+    function sample() {
+      if (s.items.length) return;
+      s.items = [
+        { id: s.nextId, pid: 0, c: 0, s: 0, q: 1 },
+        { id: s.nextId + 1, pid: 2, c: 0, s: 0, q: 2 }
+      ];
+      s.nextId += 2;
+    }
+    s.cart = false;
+    s.dialog = null;
+    s.mega = false;
+    s.acct = false;
+    s.drawer = false;
+    s.filters = false;
+    s.suggest = false;
+    s.toast = null;
+    s.loading = false;
+    if (screen === 'home') s.page = 'home';
+    else if (screen === 'search') {
+      // The suggestions open under the field, for a word that finds a department and products.
+      s.page = 'home';
+      s.q = lang === 'en' ? 'coffee' : 'قهوة';
+      s.suggest = true;
+      s.active = -1;
+    } else if (screen === 'category') {
+      s.page = 'category';
+      s.cat = -1;
+      s.list = 'all';
+      s.shown = PAGE;
+    } else if (screen === 'product') {
+      s.page = 'product';
+      s.pid = 0;
+      s.pick = freshPick();
+      s.tab = 0;
+    } else if (screen === 'cart') {
+      sample();
+      if (cm.cart === 'page') s.page = 'cart';
+      else {
+        if (s.page === 'checkout' || s.page === 'done') s.page = 'home';
+        s.cart = true;
+      }
+    } else if (screen === 'checkout') {
+      sample();
+      s.page = 'checkout';
+      s.co = freshCheckout();
+    } else if (screen === 'confirmation') {
+      var n = ORDER + s.orders.length;
+      s.orders = s.orders.concat([{ n: n, step: 1 }]);
+      s.last = {
+        n: n,
+        total: ITEMS[0].price + ITEMS[2].price * 2,
+        name: lang === 'en' ? 'Sara' : 'سارة',
+        days: CITY_DAYS[0],
+        at: Date.now(),
+        lines: [
+          { pid: 0, q: 1, amount: ITEMS[0].price },
+          { pid: 2, q: 2, amount: ITEMS[2].price * 2 }
+        ]
+      };
+      s.invoice = true; // open, so the identity's invoice (a receipt or a tax invoice) is seen
+      s.page = 'done';
+    } else if (screen === 'orders') s.page = 'track';
+    else if (screen === 'wishlist') {
+      if (!s.wish.length) s.wish = [0, 3];
+      s.page = 'wishlist';
+    }
+    return true;
+  }
+
+  H.scenes.store = { css: CSS, render: render, text: TEXT, start: start, visit: visit };
 })(typeof self !== 'undefined' ? self : this);

@@ -35,13 +35,15 @@
     desktopApp: { elements: ['desktop-shell'], extensions: ['desktopApp'], components: [] },
     browserExt: { elements: ['ext-shell', 'ext-pages'], extensions: ['browserExt'], components: [] },
     chart: { elements: ['chart-colors', 'charts', 'kpi'], extensions: ['chart'], components: ['kpi'] },
-    account: { elements: ['account'], extensions: ['account'], components: [] }
+    account: { elements: ['account'], extensions: ['account'], components: [] },
+    // The screens and features of a kind of project (blueprints.js): only the store, a website, in this phase.
+    blueprint: { elements: [], extensions: ['blueprint'], components: [] }
   };
 
   // The groups each project type uses. A website or a landing page has no charts and no app shell; a landing page
   // and a single HTML page have no account screens; an app of any kind has its own shell and no website header.
   var USES = {
-    website: ['site', 'account'],
+    website: ['site', 'account', 'blueprint'],
     landing: ['site'],
     'html-page': ['site'],
     'web-app': ['webApp', 'chart', 'account'],

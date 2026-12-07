@@ -272,6 +272,16 @@
     return system.contract(choice, lang);
   }
 
+  // The screens and features the user kept (blueprints.js), or null.
+  function blueprintContract(id, lang) {
+    if (!id.extensions.blueprint) return null;
+    var bp = typeof module === 'object' && module.exports
+      ? require('./blueprints.js')
+      : (typeof self !== 'undefined' ? self.Hawiya : window.Hawiya).blueprints;
+    if (!bp) fail('load blueprints.js before generating an identity with screens');
+    return bp.contract(id.extensions, lang);
+  }
+
   function detailPairs(id) {
     return id.extensions.details ? designDetails().variables(id.extensions.details) : [];
   }
@@ -1427,6 +1437,58 @@
       b.push('**' + flow.labels.acceptance + '**', '');
       flow.acceptance.forEach(function (criterion) {
         b.push('- ' + criterion);
+      });
+      b.push('');
+    }
+
+    var plan = blueprintContract(id, 'en');
+    var planAr = plan && blueprintContract(id, 'ar');
+    if (plan) {
+      b.push('## Screens', '', '### ' + plan.title, '', plan.summary, '');
+      b.push('Build these screens with the parts above. Each screen lists its purpose, its sections, the states it must handle and how to check it is done. The ready texts in both languages are at the end of this section.', '');
+      b.push('**' + plan.labels.users + '**', '');
+      plan.users.forEach(function (u) {
+        b.push('- **' + u.name + '** \u2014 ' + u.rule);
+      });
+      b.push('');
+      plan.screens.forEach(function (scr) {
+        b.push('### ' + scr.name + ' (`' + scr.id + '`)', '');
+        b.push('- ' + plan.labels.purpose + ': ' + scr.purpose);
+        if (scr.variant) b.push('- ' + plan.labels.variant + ': ' + scr.variant + '.');
+        b.push('- ' + plan.labels.sections + ':');
+        scr.sections.forEach(function (x) {
+          b.push('  - ' + x);
+        });
+        b.push('- ' + plan.labels.states + ':');
+        scr.states.forEach(function (x) {
+          b.push('  - **' + x.name + '** \u2014 ' + x.rule);
+        });
+        b.push('- ' + plan.labels.acceptance + ':');
+        scr.acceptance.forEach(function (x) {
+          b.push('  - [ ] ' + x);
+        });
+        b.push('');
+      });
+      if (plan.left.length) b.push('**' + plan.labels.left + ':** ' + plan.left.join(', ') + '.', '');
+      if (plan.features.length) {
+        b.push('**' + plan.labels.features + '**', '');
+        plan.features.forEach(function (f) {
+          b.push('- **' + f.name + '** \u2014 ' + f.rule);
+        });
+        b.push('');
+      }
+      b.push('**' + plan.labels.data + '**', '');
+      plan.data.forEach(function (d) {
+        b.push('- **' + d.name + '**: ' + d.fields + '.');
+      });
+      b.push('', '**' + plan.labels.nav + '**', '');
+      plan.nav.forEach(function (x) {
+        b.push('- ' + x);
+      });
+      b.push('', '**' + plan.labels.copy + '**', '');
+      b.push('| key | \u0627\u0644\u0639\u0631\u0628\u064a\u0629 | English |', '| --- | --- | --- |');
+      plan.copy.forEach(function (c, i) {
+        b.push('| `' + c.key + '` | ' + planAr.copy[i].text + ' | ' + c.text + ' |');
       });
       b.push('');
     }

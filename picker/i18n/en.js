@@ -46,6 +46,7 @@
   'dock.hide': 'Hide tools',
   'dock.show': 'Show tools',
   'dock.identities': 'Identity',
+  'dock.screens': 'Screens',
   'dock.color': 'Color',
   'dock.font': 'Font',
   'dock.advanced': 'System',
@@ -222,6 +223,26 @@
   'system.included': 'The flow is included in Describe & export.',
   'system.removed': 'The flow was removed from the export.',
   'system.refused': 'The export setting could not be changed.',
+  'screens.title': 'Screens and features',
+  'screens.intro':
+    'Choose a kind of website and its screens and features are written into the files: each screen’s purpose, sections, states and acceptance criteria, what is stored, the navigation and ready texts. Keep what you need and drop the rest.',
+  'screens.otherType':
+    'Screens are offered for the «Website» type for now (the online store). Choose that type to see them.',
+  'screens.makeWebsite': 'Make it a website',
+  'screens.domain': 'Kind of website',
+  'screens.domainNone': 'No screens (the look only)',
+  'screens.domainStore': 'Online store',
+  'screens.screens': 'Screens',
+  'screens.screensNote':
+    'The core screens always stay. «Show» opens a screen in the preview, and choosing a form changes it in the preview and the files alike.',
+  'screens.features': 'Features',
+  'screens.required': 'Core',
+  'screens.show': 'Show',
+  'screens.noPreview': 'No preview',
+  'screens.form': 'Form',
+  'screens.refused': 'This change could not be made.',
+  'screens.added': 'The store’s screens and features are added to the files.',
+  'screens.removed': 'The screens are taken out of the files; the look stays as it is.',
   'shippingDemo.cart': 'Cart',
   'shippingDemo.shipping': 'Shipping address',
   'shippingDemo.review': 'Order review',
@@ -1566,6 +1587,8 @@
   'describe.notes': 'Notes',
   'describe.autoFilled': 'I did not choose these myself; the tool filled them in, and you may refine them: {list}.',
   'describe.leaveToAI': 'I left these to your judgment: {list}.',
+  'describe.blueprintMore':
+    'Each screen is written out with its sections, states and acceptance criteria in design/DESIGN.md under «Screens», with what is stored, the navigation and the ready texts.',
   'describe.outro':
     'If you need a value that is not here, derive it from these values; do not add colors or fonts of your own.'
 });

@@ -7,6 +7,7 @@
  *   preview.setLang('ar'|'en')   preview language (independent of the tool's interface language)
  *   preview.setMode('light'|'dark')
  *   preview.lang() / preview.mode() / preview.scene()
+ *   preview.visit(scene, screen)  opens a screen of an example (the «Screens» panel)
  *
  * The identity reaches the scene only as the CSS variables tokens.css would hold (generate.cssVariables), so
  * the preview shows what the exported files say. Button and card come from the chosen library recipes by id;
@@ -1418,6 +1419,24 @@
       var first = firstControl();
       if (first) first.focus();
       return !!first;
+    },
+    /* Opens a screen of an example (the «Screens» panel): the example's own visit(state, screen, opts) moves its
+       state to that screen; an example without one starts again from its first state. Loads the example's file
+       first when needed. Returns a promise that is done once it is drawn. */
+    visit: function (name, screen) {
+      var loader = H.sceneLoader;
+      function go() {
+        var scene = H.scenes && H.scenes[name];
+        if (!scene) return;
+        if (typeof scene.visit === 'function') {
+          var state = memory[name] || (memory[name] = fresh(scene));
+          scene.visit(state, screen, { commerce: identity ? siteOf(identity).commerce : null, lang: lang() });
+        } else delete memory[name];
+        H.preview.setScene(name);
+      }
+      if (loader && !loader.ready(name) && loader.known(name)) return loader.ensure(name).then(go);
+      go();
+      return Promise.resolve();
     },
     // Starts a scene again from its first state (and the next draw shows it so).
     reset: function (name) {

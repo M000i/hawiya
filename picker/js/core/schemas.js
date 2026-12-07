@@ -1673,6 +1673,60 @@
               }
             }
           },
+          "blueprint": {
+            "description": "The screens and features the user kept for a kind of project (picker/js/core/blueprints.js). Their forms are parts of site.commerce and account.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "domain",
+              "screens",
+              "features"
+            ],
+            "properties": {
+              "domain": {
+                "enum": [
+                  "store"
+                ]
+              },
+              "screens": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "home",
+                    "category",
+                    "search",
+                    "product",
+                    "cart",
+                    "checkout",
+                    "confirmation",
+                    "signin",
+                    "orders",
+                    "wishlist",
+                    "admin"
+                  ]
+                }
+              },
+              "features": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "coupon",
+                    "reviews",
+                    "wishlist",
+                    "tracking",
+                    "guest",
+                    "nationalAddress",
+                    "vat",
+                    "freeShipping",
+                    "languages",
+                    "newsletter"
+                  ]
+                }
+              }
+            }
+          },
           "interfaceFlow": {
             "description": "Approved checkout shipping-address behavior. A successful save opens the order review or stays on the address screen.",
             "enum": [

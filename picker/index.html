@@ -441,6 +441,18 @@
               type="button"
               role="tab"
               class="dock-tab"
+              id="tab-screens"
+              aria-controls="panel-screens"
+              aria-selected="false"
+              tabindex="-1"
+              data-tab="screens"
+            >
+              <span data-i18n="dock.screens"></span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="dock-tab"
               id="tab-color"
               aria-controls="panel-color"
               aria-selected="false"
@@ -617,6 +629,46 @@
                   <ul class="saved-list" id="saved-list"></ul>
                 </section>
               </div>
+            </div>
+
+            <div
+              class="tray-panel"
+              id="panel-screens"
+              role="tabpanel"
+              aria-labelledby="tab-screens"
+              data-panel="screens"
+              hidden
+            >
+              <section class="group screens" aria-labelledby="screens-title">
+                <h2 class="screens-title" id="screens-title" data-i18n="screens.title"></h2>
+                <p class="note" data-i18n="screens.intro"></p>
+                <div class="screens-other" id="screens-other" hidden>
+                  <p class="note" data-i18n="screens.otherType"></p>
+                  <button
+                    type="button"
+                    class="secondary-btn"
+                    id="screens-website"
+                    data-i18n="screens.makeWebsite"
+                  ></button>
+                </div>
+                <div class="screens-body" id="screens-body">
+                  <label class="screens-domain">
+                    <span data-i18n="screens.domain"></span>
+                    <select class="type-select" id="screens-domain" name="screens-domain">
+                      <option value="" data-i18n="screens.domainNone"></option>
+                      <option value="store" data-i18n="screens.domainStore"></option>
+                    </select>
+                  </label>
+                  <div class="screens-plan" id="screens-plan" hidden>
+                    <h3 class="screens-sub" data-i18n="screens.screens"></h3>
+                    <p class="note" data-i18n="screens.screensNote"></p>
+                    <ul class="screens-list" id="screens-list"></ul>
+                    <h3 class="screens-sub" data-i18n="screens.features"></h3>
+                    <ul class="screens-features" id="screens-features"></ul>
+                  </div>
+                  <p class="note" id="screens-status" role="status" aria-live="polite"></p>
+                </div>
+              </section>
             </div>
 
             <div
@@ -851,6 +903,7 @@
     <script src="js/core/design-detail-product.js"></script>
     <script src="js/core/design-details.js"></script>
     <script src="js/core/interface-system.js"></script>
+    <script src="js/core/blueprints.js"></script>
     <script src="js/core/generate.js"></script>
     <script src="js/core/bundle.js"></script>
     <script src="js/core/zip.js"></script>
@@ -904,6 +957,7 @@
     <script src="js/ui/project-type.js"></script>
     <script src="js/ui/shipping-demo.js"></script>
     <script src="js/ui/interface-system.js"></script>
+    <script src="js/ui/screens.js"></script>
     <script src="js/ui/dock.js"></script>
     <script src="js/ui/welcome.js"></script>
     <script src="js/ui/export.js"></script>

@@ -48,6 +48,7 @@ const UI = [
   'picker/js/ui/project-type.js',
   'picker/js/ui/dock.js',
   'picker/js/ui/interface-system.js',
+  'picker/js/ui/screens.js',
   'picker/js/ui/shipping-demo.js',
   'picker/js/ui/welcome.js'
 ];
