@@ -195,13 +195,13 @@
         layout: both(
           [
             'في الأعلى: العنوان وحقل البحث، ثم شريط أقسام يبقى ظاهرًا أعلى الشاشة عند التمرير، تحت القسم الحالي خط بلون الأساسي.',
-            'المحتوى أقسام متتالية: عنوان القسم، ثم صفوف نصية بلا صور (الاسم، سطر الوصف، السعر)، وزر إضافة صغير في نهاية كل صف.',
+            'المحتوى أقسام متتالية: عنوان القسم، ثم صفوف يقودها النص (الاسم، سطر الوصف، السعر)، وزر إضافة صغير في نهاية كل صف؛ صورة العنصر، إن كانت، صغيرة (48px) في بداية الصف.',
             'الضغط على قسم في الشريط ينزل إليه، والتمرير يحدّث القسم المضغوط.',
             'من 768px يصير شريط الأقسام عمودًا جانبيًا ثابتًا في البداية، والأقسام بجانبه.'
           ],
           [
             'At the top: the title and the search field, then a section strip that stays at the top while scrolling, with a line in the primary color under the current section.',
-            'The content is sections one after another: the section title, then text rows without pictures (name, a line about it, price) with a small add key at the end of each row.',
+            "The content is sections one after another: the section title, then rows led by their text (name, a line about it, price) with a small add key at the end of each row; the item's picture, when it has one, is small (48px) at the start of the row.",
             'A section in the strip scrolls to it, and scrolling updates the pressed section.',
             'From 768px the strip becomes a fixed side column at the start, with the sections beside it.'
           ]

@@ -1516,7 +1516,7 @@
       b.push('');
       if (shapes) {
         b.push('### Reference layouts', '');
-        b.push('The layout each screen above takes, as markup and CSS in the variables of `tokens.css`. Build the screen to this shape: the same order of parts, the same columns on a phone and from 768px, the same parts that stay in view. The content, the names and the data are the screen\'s own (its sections above); the shape is this one. Repeated items are written twice, then a comment.', '');
+        b.push('The layout each screen above takes, as markup and CSS in the variables of `tokens.css`. Build the screen to this shape: the same order of parts, the same columns on a phone and from 768px, the same parts that stay in view. The content, the names and the data are the screen\'s own: every section the screen lists above has its place in this shape, and where the two seem to differ, keep the section and put it where this shape has room for it. Draw the keys, fields and cards with the button, field and card styles above (their corners, borders and states); the reference CSS gives the layout, not their look. Repeated items are written twice, then a comment.', '');
         shapes.forms.forEach(function (f) {
           b.push('#### ' + f.pattern + ': ' + f.name + ' (`' + f.id + '`)', '', '```html', f.html, '```', '', '```css', f.css, '```', '');
         });

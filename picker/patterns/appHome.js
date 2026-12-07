@@ -145,13 +145,13 @@
             'في الأعلى: عنوان قصير، ثم حقل بحث كبير بارز بعرض الشاشة هو أول ما تقع عليه العين.',
             'تحته صف رقائق لعمليات البحث الأخيرة أو الشائعة.',
             'ثم شبكة أقسام: ثلاثة أعمدة على الجوال، كل قسم مربع بلون فاتح من الأساسي واسمه تحته؛ ستة أعمدة من 768px.',
-            'لا بطاقة ترحيب ولا عروض: الصفحة كلها تقود إلى البحث أو إلى قسم.'
+            'البحث والأقسام أولًا: ترحيب أو عروض، إن كانت في الشاشة، تأتي بعد الأقسام صفًّا صغيرًا، لا فوق البحث أبدًا.'
           ],
           [
             'At the top: a short title, then a big, prominent search field across the screen, the first thing the eye lands on.',
             'Below it a row of chips for recent or popular searches.',
             'Then a grid of sections: three columns on a phone, each section a square in a light tint of the primary color with its name under it; six columns from 768px.',
-            'No greeting card and no offers: the whole page leads to a search or a section.'
+            'Search and sections first: a greeting or offers, when the screen has them, come after the sections as a small row, never above the search.'
           ]
         ),
         tree: h(
