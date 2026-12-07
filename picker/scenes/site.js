@@ -2441,5 +2441,37 @@
     return root;
   }
 
-  H.scenes.site = { css: CSS, render: render, text: TEXT, start: start };
+  // The «Screens» panel (blueprints/company.js): moves the state to a screen of the company website and returns
+  // true, or false for a screen this example does not draw. Closes the search, the menu, the toast and the share card;
+  // a sent or sending contact form starts again. The quote request is the contact form with the last service chosen
+  // (as the services page's «request a quote» opens it).
+  var SCREENS = {
+    home: 'home',
+    services: 'services',
+    about: 'about',
+    blog: 'blog',
+    contact: 'contact',
+    quote: 'contact',
+    notFound: 'missing'
+  };
+  function visit(s, screen) {
+    if (!Object.prototype.hasOwnProperty.call(SCREENS, screen)) return false;
+    s.page = SCREENS[screen];
+    s.drawer = false;
+    s.search = false;
+    s.q = '';
+    s.opener = null;
+    s.toast = null;
+    s.shareCard = false;
+    if (screen === 'blog') s.blog = { q: '', cat: 0, page: 0 };
+    if (screen === 'contact' || screen === 'quote') {
+      var subject = screen === 'quote' ? s.svc + 1 : 0;
+      if (s.contact.phase !== 'form') s.contact = freshContact(subject);
+      s.contact.subject = subject;
+      s.contact.errors = [false, false, false];
+    }
+    return true;
+  }
+
+  H.scenes.site = { css: CSS, render: render, text: TEXT, start: start, visit: visit };
 })(typeof self !== 'undefined' ? self : this);

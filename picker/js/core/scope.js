@@ -23,6 +23,12 @@
 
   var hasOwn = Function.prototype.call.bind(Object.prototype.hasOwnProperty);
 
+  function blueprints() {
+    if (typeof module === 'object' && module && module.exports) return require('./blueprints.js');
+    var H = (typeof self !== 'undefined' ? self : this).Hawiya;
+    return H && H.blueprints;
+  }
+
   // Each group: its elements (selections, autoFilled, leaveToAI), its extensions and its components.
   var GROUPS = {
     site: {
@@ -36,7 +42,8 @@
     browserExt: { elements: ['ext-shell', 'ext-pages'], extensions: ['browserExt'], components: [] },
     chart: { elements: ['chart-colors', 'charts', 'kpi'], extensions: ['chart'], components: ['kpi'] },
     account: { elements: ['account'], extensions: ['account'], components: [] },
-    // The screens and features of a kind of project (blueprints.js): only the store, a website, in this phase.
+    // The screens and features of a kind of project (blueprints.js): websites, web apps and mobile apps have domains.
+    // A domain chosen for another type (the type changed after) is left out too.
     blueprint: { elements: [], extensions: ['blueprint'], components: [] }
   };
 
@@ -46,9 +53,9 @@
     website: ['site', 'account', 'blueprint'],
     landing: ['site'],
     'html-page': ['site'],
-    'web-app': ['webApp', 'chart', 'account'],
+    'web-app': ['webApp', 'chart', 'account', 'blueprint'],
     dashboard: ['webApp', 'chart', 'account'],
-    'mobile-app': ['app', 'chart', 'account'],
+    'mobile-app': ['app', 'chart', 'account', 'blueprint'],
     'desktop-app': ['desktopApp', 'chart', 'account'],
     'browser-extension': ['browserExt']
   };
@@ -79,6 +86,10 @@
         if (out.selections) delete out.selections[e];
       });
     });
+    // A domain this type is not offered (the user changed the type after choosing it).
+    var bp = ext.blueprint && blueprints();
+    var domain = bp && bp.info(ext.blueprint.domain);
+    if (ext.blueprint && domain && domain.types.indexOf(type) === -1) delete ext.blueprint;
     ['autoFilled', 'leaveToAI'].forEach(function (k) {
       if (Array.isArray(out[k]))
         out[k] = out[k].filter(function (e) {

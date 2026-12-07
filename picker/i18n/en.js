@@ -225,13 +225,12 @@
   'system.refused': 'The export setting could not be changed.',
   'screens.title': 'Screens and features',
   'screens.intro':
-    'Choose a kind of website and its screens and features are written into the files: each screen’s purpose, sections, states and acceptance criteria, what is stored, the navigation and ready texts. Keep what you need and drop the rest.',
+    'Choose what you are building and its screens and features are written into the files: each screen’s purpose, sections, states and acceptance criteria, what is stored, the navigation and ready texts. Keep what you need and drop the rest.',
   'screens.otherType':
-    'Screens are offered for the «Website» type for now (the online store). Choose that type to see them.',
+    'Screens are offered for websites, web apps and mobile apps for now. Choose one of them to see them.',
   'screens.makeWebsite': 'Make it a website',
-  'screens.domain': 'Kind of website',
+  'screens.domain': 'What you are building',
   'screens.domainNone': 'No screens (the look only)',
-  'screens.domainStore': 'Online store',
   'screens.screens': 'Screens',
   'screens.screensNote':
     'The core screens always stay. «Show» opens a screen in the preview, and choosing a form changes it in the preview and the files alike.',
@@ -241,8 +240,9 @@
   'screens.noPreview': 'No preview',
   'screens.form': 'Form',
   'screens.refused': 'This change could not be made.',
-  'screens.added': 'The store’s screens and features are added to the files.',
+  'screens.added': 'The screens and features are added to the files.',
   'screens.removed': 'The screens are taken out of the files; the look stays as it is.',
+  'screens.loadFailed': 'The screens could not be loaded. Check the connection and choose again.',
   'shippingDemo.cart': 'Cart',
   'shippingDemo.shipping': 'Shipping address',
   'shippingDemo.review': 'Order review',

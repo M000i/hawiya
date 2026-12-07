@@ -251,6 +251,13 @@
   }
 
   function onExport() {
+    // The identity's domain is still loading (a saved identity just opened): its screens belong in the files.
+    var wait = H.blueprints && H.blueprints.pendingFor(H.state.identity());
+    if (wait) return wait.then(build, build);
+    build();
+  }
+
+  function build() {
     var bundle;
     try {
       bundle = H.bundle.build(packIdentity());

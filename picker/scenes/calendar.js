@@ -3426,5 +3426,37 @@
     return desk;
   }
 
-  H.scenes.calendar = { css: CSS, render: render, text: TEXT, start: start, device: 'mac' };
+  /* Opens a screen of a project's blueprint (the «Screens» panel, picker/js/ui/screens.js): the appointment
+     booking's staff schedule is this week of events. Closes what is open (sheets, the event's popover, the «more»
+     list, the search, the drawer, a toast, the notification), shows every calendar and goes to this week at the
+     morning hours, as «Today» does. Returns false for a screen it does not draw. */
+  var SCREENS = ['schedule'];
+  function visit(s, screen) {
+    if (SCREENS.indexOf(screen) === -1) return false;
+    s.dialog = null;
+    s.draft = null;
+    s.errors = {};
+    s.insp = null;
+    s.inspDay = null;
+    s.inspBad = null;
+    s.more = null;
+    s.naming = null;
+    s.drawer = false;
+    s.find = false;
+    s.q = '';
+    s.results = false;
+    s.toast = null;
+    s.say = null;
+    s.sel = null;
+    s.selDay = null;
+    if (s.banner === 2) s.banner = 3;
+    s.hidden = {};
+    s.view = 1;
+    s.cur = TODAY;
+    s.mini = 0;
+    s.jump = Math.round(HOUR * 7.75);
+    return true;
+  }
+
+  H.scenes.calendar = { css: CSS, render: render, text: TEXT, start: start, visit: visit, device: 'mac' };
 })(typeof self !== 'undefined' ? self : this);

@@ -5226,5 +5226,159 @@
     return out;
   }
 
-  H.scenes.travel = { css: CSS, render: render, text: TEXT, start: start, device: 'phone' };
+  // Opens the app on one screen of the travel blueprint (catalog plan, phase 2: the «Screens» panel). A pushed screen
+  // gets the stack the app would have built on the way (the results under a flight, the seats under the travellers);
+  // the seat map, the payment and the confirmation get a sample choice so they are not empty, and a hotel's page a
+  // chosen room so its total shows. opts: { lang: 'ar' | 'en' }.
+  var SCREENS = [
+    'search',
+    'results',
+    'flightDetail',
+    'seats',
+    'hotelDetail',
+    'travellers',
+    'payment',
+    'confirmation',
+    'myTrips',
+    'saved'
+  ];
+  function visit(s, screen, opts) {
+    if (SCREENS.indexOf(screen) === -1) return false;
+    var me = TEXT[opts && opts.lang === 'en' ? 'en' : 'ar'].me;
+    s.sheet = null;
+    s.alert = null;
+    s.draft = null;
+    s.checkin = null;
+    s.loading = 0;
+    s.paying = false;
+    s.banner = 0;
+    s.bannerOut = false;
+    s.fx = null;
+    s.out = false;
+    s.tab = 0;
+    s.stack = [];
+    var n = s.adults + s.kids;
+    var list = flightsFor({
+      from: s.from,
+      to: s.to,
+      day: s.dep,
+      cabin: s.cabin,
+      round: s.round,
+      drop: s.drop[s.from + '-' + s.to] || 0
+    });
+    var f =
+      list.filter(function (x) {
+        return x.id === s.flight;
+      })[0] || null;
+    function toFlight() {
+      // The results, then the chosen flight (the first of the day when none is chosen yet).
+      s.mode = 0;
+      if (!f) {
+        f = list[0];
+        s.flight = f.id;
+        s.fare = 0;
+        s.seats = [];
+      }
+      s.stack = [
+        { to: 'flights', from: 'search-go' },
+        { to: 'flight', id: f.id, from: 'flight-' + f.id }
+      ];
+    }
+    function toPassenger() {
+      toFlight();
+      s.stack.push({ to: 'seats', from: 'to-seats' }, { to: 'passenger', from: 'to-pax' });
+      while (s.pax.length < n) s.pax.push({ t: 0, first: '', last: '' });
+      s.pax.length = n;
+      s.tried = false;
+    }
+    function sampleSeats() {
+      // Free seats side by side in the cabin's middle, one for each traveller.
+      if (s.seats.length) return;
+      for (var row = 6; row <= ROWS && s.seats.length < n; row++) {
+        var got = [];
+        for (var c = 0; c < LETTERS.length && got.length < n; c++) {
+          var seat = seatOf(row, c);
+          if (!seat.taken && !seat.extra) got.push(seat.id);
+        }
+        if (got.length === n) s.seats = got;
+      }
+    }
+    if (screen === 'search') s.tab = 0;
+    else if (screen === 'results') {
+      s.mode = 0;
+      s.stack = [{ to: 'flights', from: 'search-go' }];
+    } else if (screen === 'flightDetail') toFlight();
+    else if (screen === 'seats') {
+      toFlight();
+      sampleSeats();
+      s.stack.push({ to: 'seats', from: 'to-seats' });
+    } else if (screen === 'travellers') toPassenger();
+    else if (screen === 'payment') {
+      toPassenger();
+      if (!s.pax[0].first && !s.pax[0].last) {
+        s.pax[0].first = me.first;
+        s.pax[0].last = me.last;
+      }
+      if (!s.email) s.email = me.email;
+      if (!s.phone) s.phone = '512345678';
+      s.payFor = 'flight';
+      if (s.pay === 3) s.pay = 0;
+      s.sheet = { kind: 'pay' };
+      s.ret0 = 'pax-next';
+    } else if (screen === 'confirmation') {
+      // A new flight booking on the searched route, as paying makes it.
+      toFlight();
+      sampleSeats();
+      var extra = s.seats.reduce(function (sum, id) {
+        return sum + seatOf(parseInt(id, 10), LETTERS.indexOf(id.slice(-1))).extra;
+      }, 0);
+      var id = s.seq++;
+      s.trips.push({
+        id: id,
+        kind: 'flight',
+        status: 'up',
+        from: s.from,
+        to: s.to,
+        day: s.dep,
+        back: s.round ? s.ret : null,
+        dep: f.dep,
+        al: f.al,
+        no: f.no,
+        dur: f.dur,
+        stops: f.stops,
+        via: f.via,
+        fare: s.fare,
+        cabin: s.cabin,
+        seats: s.seats.slice(),
+        names: null,
+        n: n,
+        price: (f.price + FARE_ADD[s.fare]) * n + extra,
+        checked: false
+      });
+      s.stack = [{ to: 'done', id: id, from: 'search-go' }];
+    } else if (screen === 'hotelDetail') {
+      var h = HOTELS[s.hotel - 1];
+      if (!h || h.city !== s.city)
+        h = HOTELS.filter(function (x) {
+          return x.city === s.city;
+        })[0];
+      s.mode = 1;
+      s.hotel = h.id;
+      s.photo = 0;
+      if (s.room < 0) s.room = 1;
+      s.stack = [
+        { to: 'hotels', from: 'search-go' },
+        { to: 'hotel', id: h.id, from: 'hotel-' + h.id }
+      ];
+    } else if (screen === 'myTrips') {
+      s.tab = 1;
+      s.tseg = 0;
+    } else if (screen === 'saved') {
+      s.tab = 2;
+      s.sseg = 0;
+    }
+    return true;
+  }
+
+  H.scenes.travel = { css: CSS, render: render, text: TEXT, start: start, visit: visit, device: 'phone' };
 })(typeof self !== 'undefined' ? self : this);

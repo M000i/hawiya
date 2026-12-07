@@ -1,6 +1,6 @@
-// The «Screens» panel (catalog plan, phase 1): a website can carry the screens and features of an online store. The
-// user keeps or drops them, picks each screen's form, and «Show» opens the screen in the example; the identity and
-// the description follow.
+// The «Screens» panel (catalog plan, phases 1 and 2): a website, a web app or a mobile app can carry the screens and
+// features of a domain (an online store, delivery…). The user keeps or drops them, picks each screen's form, and
+// «Show» opens the screen in its example; the identity and the description follow. A domain's file loads when chosen.
 'use strict';
 const { test, expect } = require('./stage-test.js');
 const path = require('path');
@@ -64,6 +64,9 @@ test('choosing the store adds its screens and features, and opens the store', as
   await open(page);
   await page.locator('#project-type').selectOption('website');
   await openPanel(page);
+  // The website's domains, after «No screens».
+  const offered = await page.locator('#screens-domain option').evaluateAll((l) => l.map((o) => o.value));
+  expect(offered).toEqual([''].concat(bp.forType('website').map((d) => d.id)));
   await page.locator('#screens-domain').selectOption('store');
   await expect(page.locator('#screens-status')).toHaveText(ar['screens.added']);
   expect(await blueprint(page)).toEqual(bp.defaults('store'));
@@ -134,7 +137,7 @@ test('a screen form changes the identity and opens that screen; «Show» opens e
 
   await page.locator('[data-screen="signin"] [data-screen-form="phone"]').click();
   expect(await page.evaluate(() => window.Hawiya.state.identity().extensions.account.layout)).toBe('phone');
-  expect(await scene(page)).toBe('account');
+  await expect.poll(() => scene(page)).toBe('account');
 
   await page.locator('[data-screen-show="wishlist"]').click();
   await expect.poll(() => scene(page)).toBe('store');
@@ -156,4 +159,62 @@ test('the panel follows the language', async ({ page }) => {
   await expect(page.locator('[data-screen="home"] .screen-name')).toHaveText('Home');
   await expect(page.locator('#screens-title')).toHaveText('Screens and features');
   await expect(page.locator('[data-screen="home"] [data-screen-keep]')).toBeChecked();
+});
+
+test('a mobile app offers its own domains; a domain loads when chosen and leaves the files of another type', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  const loads = [];
+  page.on('request', (r) => {
+    if (/\/blueprints\/[a-z]+\.js$/.test(r.url())) loads.push(r.url().split('/').pop());
+  });
+  await open(page);
+  expect(loads).toEqual([]);
+  await page.locator('#project-type').selectOption('mobile-app');
+  await openPanel(page);
+  const offered = await page.locator('#screens-domain option').evaluateAll((l) => l.map((o) => o.value));
+  expect(offered).toEqual([''].concat(bp.forType('mobile-app').map((d) => d.id)));
+  await page.locator('#screens-domain').selectOption('delivery');
+  await expect(page.locator('#screens-status')).toHaveText(ar['screens.added']);
+  expect(loads).toEqual(['delivery.js']);
+  expect(await blueprint(page)).toEqual(bp.defaults('delivery'));
+  const delivery = bp.get('delivery');
+  await expect(page.locator('#screens-list > li')).toHaveCount(delivery.screens.length);
+  const first = delivery.screens.find((x) => x.preview);
+  await expect.poll(() => scene(page)).toBe(first.preview);
+  await expect(page.locator('#describe-text')).toHaveValue(new RegExp('الشاشات والميزات — ' + delivery.name.ar));
+  // Every «Show» opens its example.
+  for (const x of delivery.screens.filter((y) => y.preview)) {
+    await page.locator(`[data-screen-show="${x.id}"]`).click();
+    await expect.poll(() => scene(page)).toBe(x.preview);
+  }
+  // A website is not offered delivery: the panel and the description leave it out, the identity keeps it.
+  await page.locator('#project-type').selectOption('website');
+  await expect(page.locator('#screens-domain')).toHaveValue('');
+  await expect(page.locator('#screens-plan')).toBeHidden();
+  await expect(page.locator('#describe-text')).not.toHaveValue(/الشاشات والميزات/);
+  expect((await blueprint(page)).domain).toBe('delivery');
+  // Back to a mobile app: it is there again, with no second load.
+  await page.locator('#project-type').selectOption('mobile-app');
+  await expect(page.locator('#screens-domain')).toHaveValue('delivery');
+  await expect(page.locator('#screens-plan')).toBeVisible();
+  expect(loads).toEqual(['delivery.js']);
+  expect(errors).toEqual([]);
+});
+
+test('a saved domain loads after a reload, and its screens reach the files', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await page.locator('#project-type').selectOption('website');
+  await openPanel(page);
+  await page.locator('#screens-domain').selectOption('news');
+  await expect(page.locator('#screens-status')).toHaveText(ar['screens.added']);
+  await page.reload();
+  await page.evaluate(() => new Promise((done) => window.Hawiya.state.whenReady(done)));
+  await expect(page.locator('#describe-text')).toHaveValue(new RegExp('الشاشات والميزات — ' + bp.info('news').name.ar));
+  await openPanel(page);
+  await expect(page.locator('#screens-domain')).toHaveValue('news');
+  await expect(page.locator('#screens-list > li')).toHaveCount(bp.get('news').screens.length);
+  expect(errors).toEqual([]);
 });

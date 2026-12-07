@@ -1,9 +1,11 @@
 'use strict';
-// Project blueprints (catalog plan, phase 1): a website can carry the screens and features of an online store. The
-// user keeps or drops screens and features; the identity holds the choice (extensions.blueprint) and the pack writes
-// each kept screen out in DESIGN.md «Screens» and in short in the description.
+// Project blueprints (catalog plan, phases 1 and 2): a website, a web app or a mobile app can carry the screens and
+// features of a domain (an online store, a company website, delivery…). The user keeps or drops screens and features;
+// the identity holds the choice (extensions.blueprint) and the pack writes each kept screen out in DESIGN.md
+// «Screens» and in short in the description. Each domain's content is a file of its own in picker/blueprints/.
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('fs');
 const path = require('path');
 
 const bp = require('../picker/js/core/blueprints.js');
@@ -33,50 +35,117 @@ function choices(type, blueprint) {
 }
 const make = (type, blueprint) => resolve.resolve(choices(type, blueprint), DATA);
 
-test('the store blueprint is complete in both languages', () => {
-  const store = bp.get('store');
-  assert.ok(store);
+const DOMAINS = bp.list().map((d) => d.id);
+
+test('the domains: offered by project type, one file each', () => {
   assert.deepEqual(
     bp.forType('website').map((b) => b.id),
-    ['store']
+    ['store', 'company', 'news', 'courses', 'events', 'booking']
   );
-  for (const type of ['landing', 'web-app', 'mobile-app', 'browser-extension']) assert.deepEqual(bp.forType(type), []);
-  for (const lang of ['ar', 'en']) {
-    for (const s of store.screens) {
-      assert.ok(s.name[lang] && s.purpose[lang], `${s.id} ${lang}`);
-      assert.ok(s.sections[lang].length >= 2, `${s.id} sections`);
-      assert.ok(s.states[lang].length >= 1, `${s.id} states`);
-      assert.ok(s.acceptance[lang].length >= 1, `${s.id} acceptance`);
-      // The two languages say the same things.
-      assert.equal(s.sections.ar.length, s.sections.en.length, `${s.id} sections ar/en`);
-      assert.equal(s.states.ar.length, s.states.en.length, `${s.id} states ar/en`);
-      assert.equal(s.acceptance.ar.length, s.acceptance.en.length, `${s.id} acceptance ar/en`);
-    }
-    for (const f of store.features) assert.ok(f[2][lang] && f[3][lang], `${f[0]} ${lang}`);
-    for (const c of store.copy) assert.ok(c[2][lang], `${c[0]} ${lang}`);
-  }
-  // Arabic texts are Arabic, English texts are not.
-  for (const s of store.screens) {
-    assert.match(s.purpose.ar, /[؀-ۿ]/);
-    assert.doesNotMatch(s.purpose.en, /[؀-ۿ]/);
+  assert.deepEqual(
+    bp.forType('mobile-app').map((b) => b.id),
+    ['booking', 'delivery', 'travel', 'fitness', 'wallet']
+  );
+  assert.deepEqual(
+    bp.forType('web-app').map((b) => b.id),
+    ['courses']
+  );
+  for (const type of ['landing', 'html-page', 'dashboard', 'desktop-app', 'browser-extension'])
+    assert.deepEqual(bp.forType(type), [], type);
+  // Every domain has its file, and every file is a domain (the browser loads blueprints/<id>.js).
+  const files = fs
+    .readdirSync(path.join(ROOT, 'picker/blueprints'))
+    .filter((n) => n.endsWith('.js'))
+    .map((n) => n.slice(0, -3))
+    .sort();
+  assert.deepEqual(files, DOMAINS.slice().sort());
+  // The files load when chosen: the page does not list them.
+  const html = fs.readFileSync(path.join(ROOT, 'picker/index.html'), 'utf8');
+  assert.doesNotMatch(html, /src="blueprints\//);
+  for (const id of DOMAINS) {
+    const b = bp.get(id);
+    assert.equal(b.id, id);
+    assert.deepEqual(b.name, bp.info(id).name);
+    assert.ok(bp.loaded(id));
   }
 });
 
-test('the schema knows every screen and feature, and each form is a value the part accepts', () => {
-  const store = bp.get('store');
+test('every domain is complete in both languages', () => {
+  for (const id of DOMAINS) {
+    const b = bp.get(id);
+    assert.ok(b.screens.filter((s) => s.required).length >= 3, `${id}: core screens`);
+    assert.equal(new Set(bp.screenIds(id)).size, b.screens.length, `${id}: screen ids once`);
+    assert.equal(new Set(bp.featureIds(id)).size, b.features.length, `${id}: feature ids once`);
+    for (const lang of ['ar', 'en']) {
+      assert.ok(b.summary[lang] && b.name[lang], `${id} ${lang}`);
+      for (const u of b.users) assert.ok(u[1][lang] && u[2][lang], `${id} ${u[0]} ${lang}`);
+      for (const s of b.screens) {
+        const at = `${id}.${s.id}`;
+        assert.ok(s.name[lang] && s.purpose[lang], `${at} ${lang}`);
+        assert.ok(s.sections[lang].length >= 2, `${at} sections`);
+        assert.ok(s.states[lang].length >= 1, `${at} states`);
+        assert.ok(s.acceptance[lang].length >= 1, `${at} acceptance`);
+        // The two languages say the same things.
+        assert.equal(s.sections.ar.length, s.sections.en.length, `${at} sections ar/en`);
+        assert.equal(s.states.ar.length, s.states.en.length, `${at} states ar/en`);
+        assert.equal(s.acceptance.ar.length, s.acceptance.en.length, `${at} acceptance ar/en`);
+      }
+      for (const f of b.features) assert.ok(f[2][lang] && f[3][lang], `${id} ${f[0]} ${lang}`);
+      for (const d of b.data) assert.ok(d[2][lang] && d[3][lang], `${id} ${d[0]} ${lang}`);
+      for (const c of b.copy) assert.ok(c[2][lang], `${id} ${c[0]} ${lang}`);
+      assert.ok(b.nav[lang].length >= 2, `${id} nav`);
+    }
+    assert.equal(b.nav.ar.length, b.nav.en.length, `${id} nav ar/en`);
+    // What a data entry or a text needs is one of the domain's features.
+    const feats = bp.featureIds(id);
+    for (const x of b.data.concat(b.copy)) assert.ok(x[1] === null || feats.includes(x[1]), `${id} ${x[0]}`);
+    // Arabic texts are Arabic, English texts are not.
+    for (const s of b.screens) {
+      assert.match(s.purpose.ar, /[؀-ۿ]/, `${id}.${s.id}`);
+      assert.doesNotMatch(s.purpose.en, /[؀-ۿ]/, `${id}.${s.id}`);
+    }
+  }
+});
+
+test('the schema knows every domain, screen and feature, and each form is a value the part accepts', () => {
   const props = EXT.blueprint.properties;
-  assert.deepEqual(props.domain.enum, ['store']);
-  assert.deepEqual(props.screens.items.enum, bp.screenIds('store'));
-  assert.deepEqual(props.features.items.enum, bp.featureIds('store'));
+  assert.deepEqual(props.domain.enum, DOMAINS);
+  assert.deepEqual(props.screens.items.enum, bp.allScreenIds());
+  assert.deepEqual(props.features.items.enum, bp.allFeatureIds());
   const commerce = EXT.site.properties.commerce.properties;
   const account = EXT.account.properties;
-  for (const s of store.screens) {
-    if (!s.variants) continue;
-    const part = s.variants.element === 'commerce' ? commerce[s.variants.part] : account[s.variants.part];
-    assert.ok(part, `${s.id}: ${s.variants.element}.${s.variants.part}`);
-    for (const [value] of s.variants.values) assert.ok(part.enum.includes(value), `${s.id}: ${value}`);
-    assert.ok(s.variants.values.length >= 2, `${s.id} has a choice`);
+  for (const id of DOMAINS)
+    for (const s of bp.get(id).screens) {
+      if (!s.variants) continue;
+      const part = s.variants.element === 'commerce' ? commerce[s.variants.part] : account[s.variants.part];
+      assert.ok(part, `${id}.${s.id}: ${s.variants.element}.${s.variants.part}`);
+      for (const [value] of s.variants.values) assert.ok(part.enum.includes(value), `${id}.${s.id}: ${value}`);
+      assert.ok(s.variants.values.length >= 2, `${id}.${s.id} has a choice`);
+    }
+});
+
+test('each domain makes a valid identity, and its screens reach DESIGN.md and the description', () => {
+  for (const id of DOMAINS) {
+    const type = bp.info(id).types[0];
+    const identity = make(type, bp.defaults(id));
+    assert.deepEqual(validate.check('identity', identity).errors, [], id);
+    const out = scope.forType(identity, true);
+    assert.deepEqual(out.extensions.blueprint, bp.defaults(id), id);
+    assert.deepEqual(bundle.verify(bundle.build(out)), [], id);
+    const md = generate.designMd(out);
+    assert.ok(md.includes('## Screens\n\n### ' + bp.info(id).name.en), id);
+    for (const s of bp.get(id).screens)
+      assert.ok(md.includes('### ' + s.name.en + ' (`' + s.id + '`)'), `${id}.${s.id}`);
+    assert.ok(describe.text(out, ar, () => null, { lang: 'ar' }).includes('الشاشات والميزات — ' + bp.info(id).name.ar));
   }
+});
+
+test("a domain chosen for another type stays in the identity but out of that type's files", () => {
+  const id = make('website', bp.defaults('delivery'));
+  assert.ok(id.extensions.blueprint, 'kept in the identity');
+  assert.ok(!scope.forType(id, true).extensions.blueprint, 'a website pack leaves out a mobile app domain');
+  const app = make('mobile-app', bp.defaults('delivery'));
+  assert.ok(scope.forType(app, true).extensions.blueprint, 'a mobile app keeps it');
 });
 
 test('defaults keep every screen; normalize keeps the core screens and known ids in order', () => {
@@ -187,5 +256,26 @@ test('the store example opens each screen it draws', () => {
   assert.equal(s.suggest, true);
   assert.ok(s.q);
   assert.equal(scene.visit(scene.start(), 'admin', {}), false, 'the admin dashboard is not in the store example');
+  delete global.Hawiya;
+});
+
+test('every screen with a preview opens in its example', () => {
+  global.self = global;
+  global.Hawiya = { scenes: {}, web: {}, app: {} };
+  const FILES = { 'account-mobile': 'account' };
+  for (const id of DOMAINS)
+    for (const s of bp.get(id).screens) {
+      if (!s.preview) continue;
+      const file = require.resolve('../picker/scenes/' + (FILES[s.preview] || s.preview) + '.js');
+      // Read again into this test's Hawiya (an earlier test may have read it into its own).
+      if (!global.Hawiya.scenes[s.preview]) delete require.cache[file];
+      require(file);
+      const scene = global.Hawiya.scenes[s.preview];
+      assert.ok(scene, `${id}.${s.id}: ${s.preview}`);
+      // The account screens are drawn from the identity; the others move to the screen.
+      if (s.preview === 'account' || s.preview === 'account-mobile') continue;
+      assert.equal(scene.visit(scene.start(), s.id, { lang: 'ar', commerce: {} }), true, `${id}.${s.id}`);
+      assert.equal(scene.visit(scene.start(), s.id, { lang: 'en', commerce: {} }), true, `${id}.${s.id} en`);
+    }
   delete global.Hawiya;
 });

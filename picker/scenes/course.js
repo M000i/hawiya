@@ -3493,5 +3493,44 @@
     return root;
   }
 
-  H.scenes.course = { css: CSS, render: render, text: TEXT, start: start };
+  /* The «Screens» panel (blueprint «courses»): moves the state to a screen this example draws (the course page, the
+     enrolment dialog, the player on a free lesson) and returns true; false for any other screen. What was open on
+     top is closed first; what the visitor typed in the enrolment stays, as it does when they open it again. */
+  var SCREENS = ['courseDetail', 'enroll', 'lesson'];
+  function visit(s, screen) {
+    if (SCREENS.indexOf(screen) === -1) return false;
+    s.drawer = false;
+    s.dialog = null;
+    s.opener = null;
+    s.toast = null;
+    s.loading = false;
+    s.video.playing = false;
+    if (screen === 'courseDetail') s.nav = -1;
+    else if (screen === 'enroll') {
+      var e = s.en;
+      if (e.step === 'done' || e.plan !== 'one') {
+        s.en = freshEnroll('one');
+        s.en.name = e.name;
+        s.en.email = e.email;
+        s.en.company = e.company;
+        s.en.terms = e.terms;
+      }
+      if (s.en.step === 'paying') s.en.step = 2;
+      s.en.err = [false, false, false, false, false, false, false];
+      s.dialog = 'enroll';
+    } else {
+      // The first lesson a visitor may watch (a free preview), paused at its start.
+      var first = 0;
+      for (var i = 0; i < FLAT.length; i++)
+        if (FLAT[i].type === 'video' && FLAT[i].free) {
+          first = i;
+          break;
+        }
+      s.video = { lesson: first, at: 0, playing: false, muted: s.video.muted, rate: s.video.rate };
+      s.dialog = 'video';
+    }
+    return true;
+  }
+
+  H.scenes.course = { css: CSS, render: render, text: TEXT, start: start, visit: visit };
 })(typeof self !== 'undefined' ? self : this);

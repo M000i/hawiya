@@ -3785,5 +3785,48 @@
     timers.run = 0;
   }
 
-  H.scenes.fitness = { css: CSS, render: render, text: TEXT, start: start, device: 'phone' };
+  // The «Screens» panel (catalog plan, phase 2): moves the state to one of the fitness blueprint's screens, with
+  // the sheets, alerts and banners closed and the user signed in. → true, or false for a screen it does not draw.
+  var SCREENS = ['today', 'workouts', 'live', 'summary', 'sleep', 'progress', 'profile'];
+  function visit(s, screen) {
+    if (SCREENS.indexOf(screen) === -1) return false;
+    s.sheet = null;
+    s.alert = null;
+    s.banner = 0;
+    s.out = false;
+    s.signing = false;
+    s.ret = null;
+    s.stack = [];
+    s.fx = null;
+    if (screen !== 'live') s.session = null;
+    if (screen === 'today') {
+      s.tab = 0;
+      s.day = 6;
+      s.fx = { rings: true };
+    } else if (screen === 'workouts') {
+      s.tab = 1;
+      s.cat = 0;
+    } else if (screen === 'live') {
+      // An outdoor run twelve and a half minutes in, toward a 5 km goal; its clock keeps ticking.
+      s.tab = 1;
+      s.session = { w: 0, acc: 754000, since: Date.now(), locked: false, goal: 2, amount: 5, hit: false };
+      s.stack = [{ to: 'live', from: 'go-0' }];
+    } else if (screen === 'summary') {
+      // This morning's run: its route, splits and zones.
+      s.tab = 1;
+      s.cat = 0;
+      s.stack = [{ to: 'summary', id: HIST[0].id, from: 'rec-' + HIST[0].id }];
+    } else if (screen === 'sleep') {
+      s.tab = 2;
+      s.stage = -1;
+    } else if (screen === 'progress') {
+      s.tab = 3;
+      s.tseg = 0;
+      s.tmetric = 0;
+      s.tbar = -1;
+    } else s.tab = 4;
+    return true;
+  }
+
+  H.scenes.fitness = { css: CSS, render: render, text: TEXT, start: start, visit: visit, device: 'phone' };
 })(typeof self !== 'undefined' ? self : this);

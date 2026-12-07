@@ -1,9 +1,11 @@
 /*
- * The «Screens» panel (catalog plan, phase 1, 2026-12-07): what a website is made of, beyond its look. The user picks a
- * kind of project (an online store in this phase), keeps or drops its screens and features, and picks each screen's
- * form among the ones the preview draws; «Show» opens that screen in the example. The choice goes into the identity
- * (extensions.blueprint) and the pack (DESIGN.md «Screens», the description). A screen's forms are parts of the store
- * and payment or of the account screens, so this panel and the catalog's panels set the same values.
+ * The «Screens» panel (catalog plan, phases 1 and 2, 2026-12-07): what a project is made of, beyond its look. The user
+ * picks what they are building (the domains of the chosen project type: a store, a company website, delivery…), keeps
+ * or drops its screens and features, and picks each screen's form among the ones the preview draws; «Show» opens that
+ * screen in its example. The choice goes into the identity (extensions.blueprint) and the pack (DESIGN.md «Screens»,
+ * the description). A screen's forms are parts of the store and payment or of the account screens, so this panel and
+ * the catalog's panels set the same values. A domain's content loads the first time it is chosen (or found in the
+ * saved identity); the panel and the files show it once it is there.
  * Browser only: loads after state.js, preview.js, project-type.js, the elements' panels (site.js, account.js) and
  * blueprints.js, before dock.js.
  */
@@ -60,6 +62,34 @@
   function show(scr) {
     if (!scr.preview) return;
     H.preview.visit(scr.preview, scr.id);
+  }
+
+  // The domain's file is there: the panel, the description and the files are drawn again with its content.
+  function whenLoaded(domain) {
+    H.blueprints.ensure(domain).then(
+      function () {
+        document.dispatchEvent(new CustomEvent('hawiya:state', { detail: { choices: H.state.choices() } }));
+      },
+      function () {
+        say('screens.loadFailed');
+      }
+    );
+  }
+
+  // The domains offered for the project type, after «No screens».
+  function fillDomains(type) {
+    var L = uiLang();
+    var key = type + ':' + L;
+    if (els.domain.getAttribute('data-for') === key) return;
+    els.domain.setAttribute('data-for', key);
+    Array.prototype.slice.call(els.domain.options, 1).forEach(function (o) {
+      o.remove();
+    });
+    H.blueprints.forType(type).forEach(function (d) {
+      var o = el('option', null, d.name[L]);
+      o.value = d.id;
+      els.domain.appendChild(o);
+    });
   }
 
   function pickVariant(scr, value) {
@@ -178,12 +208,25 @@
   function sync() {
     if (!els.panel) return;
     var type = H.projectType ? H.projectType.chosen() : '';
-    var offered = H.blueprints.forType(type).length > 0;
-    els.other.hidden = offered;
-    els.body.hidden = !offered;
+    var offered = H.blueprints.forType(type);
+    els.other.hidden = offered.length > 0;
+    els.body.hidden = !offered.length;
+    fillDomains(type);
     var c = choice();
+    // A domain of another project type (the type changed after) is not shown; the files leave it out too.
+    if (
+      c &&
+      !offered.some(function (d) {
+        return d.id === c.domain;
+      })
+    )
+      c = null;
     var domain = c ? c.domain : '';
     if (els.domain.value !== domain) els.domain.value = domain;
+    if (c && !H.blueprints.loaded(domain)) {
+      els.plan.hidden = true;
+      return whenLoaded(domain);
+    }
     els.plan.hidden = !c;
     if (!c) return;
     if (built !== domain + ':' + uiLang()) build(domain);
@@ -217,13 +260,27 @@
     els.status = document.getElementById('screens-status');
     els.domain.addEventListener('change', function () {
       var value = els.domain.value;
-      var ok = setChoice(function (c) {
-        if (value) c.blueprint = H.blueprints.defaults(value);
-        else delete c.blueprint;
+      function apply() {
+        if (els.domain.value !== value) return; // another domain was chosen while this one loaded
+        var ok = setChoice(function (c) {
+          if (value) c.blueprint = H.blueprints.defaults(value);
+          else delete c.blueprint;
+        });
+        if (!ok) return sync();
+        say(value ? 'screens.added' : 'screens.removed');
+        // The first screen the preview draws.
+        var first = value
+          ? H.blueprints.get(value).screens.filter(function (s) {
+              return s.preview;
+            })[0]
+          : null;
+        if (first) show(first);
+      }
+      if (!value) return apply();
+      H.blueprints.ensure(value).then(apply, function () {
+        say('screens.loadFailed');
+        sync();
       });
-      if (!ok) return sync();
-      say(value ? 'screens.added' : 'screens.removed');
-      if (value) H.preview.visit('store', 'home');
     });
     document.getElementById('screens-website').addEventListener('click', function () {
       H.projectType.pick('website');
@@ -232,6 +289,7 @@
     document.addEventListener('hawiya:state', sync);
     document.addEventListener('hawiya:lang', function () {
       built = null;
+      els.domain.removeAttribute('data-for');
       sync();
     });
     sync();

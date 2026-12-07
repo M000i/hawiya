@@ -4289,5 +4289,73 @@
     return out;
   }
 
-  H.scenes.wallet = { css: CSS, render: render, text: TEXT, start: start, device: 'phone' };
+  // The «Screens» panel (catalog plan, phase 2): the example moved to a screen of the wallet's blueprint
+  // (blueprints/wallet.js). What was open (a sheet, an alert, a face scan, the PIN, a banner, a turned card) closes; a
+  // scan or a PIN that was counting stops (its id moves on). Returns false for a screen the example does not draw.
+  var SCREENS = ['unlock', 'home', 'transfer', 'cards', 'activity', 'txDetail', 'bills', 'topUp', 'profile'];
+  function visit(s, screen, opts) {
+    if (SCREENS.indexOf(screen) === -1) return false;
+    var lang = opts && opts.lang === 'en' ? 'en' : 'ar';
+    s.sheet = null;
+    s.alert = null;
+    s.auth = null;
+    s.authId = (s.authId || 0) + 1;
+    s.pin = null;
+    s.pinId = (s.pinId || 0) + 1;
+    s.banner = 0;
+    s.bannerOut = false;
+    s.flip = false;
+    s.showNum = false;
+    s.appSwipe = null;
+    s.out = false;
+    s.stack = [];
+    s.ret = null;
+    s.fx = null;
+    if (screen === 'unlock') {
+      // Signed out: the locked screen, whose face scan opens Home.
+      s.tab = 0;
+      s.out = true;
+    } else if (screen === 'home') s.tab = 0;
+    else if (screen === 'transfer') {
+      // The review before the face scan: 250 to the first contact, with a note and the purpose.
+      s.tab = 0;
+      s.send = blankSend();
+      s.send.to = 0;
+      s.send.raw = '250';
+      s.send.note = TEXT[lang].send.noteChips[0];
+      s.stack = [
+        { to: 'contacts', from: 'act-send' },
+        { to: 'amount', from: 'recent-0' },
+        { to: 'note', from: 'amount-next' },
+        { to: 'review', from: 'note-next' }
+      ];
+    } else if (screen === 'cards') {
+      s.tab = 1;
+      s.card = 0;
+    } else if (screen === 'activity') {
+      s.tab = 2;
+      s.chip = 0;
+      s.aq = '';
+    } else if (screen === 'txDetail') {
+      // A card payment with its place on the map (the groceries of yesterday when it is still there).
+      s.tab = 2;
+      var t = null;
+      s.txs.forEach(function (x) {
+        if (!t && x.ref === 2) t = x;
+      });
+      t = t || s.txs[0];
+      if (t) s.stack = [{ to: 'tx', id: t.id, from: 'tx-' + t.id }];
+    } else if (screen === 'bills') {
+      s.tab = 0;
+      s.sheet = { kind: 'bills' };
+      s.ret = 'act-bills';
+    } else if (screen === 'topUp') {
+      s.tab = 0;
+      s.sheet = { kind: 'topup' };
+      s.ret = 'act-topup';
+    } else if (screen === 'profile') s.tab = 3;
+    return true;
+  }
+
+  H.scenes.wallet = { css: CSS, render: render, text: TEXT, start: start, visit: visit, device: 'phone' };
 })(typeof self !== 'undefined' ? self : this);

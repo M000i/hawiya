@@ -4989,5 +4989,63 @@
     return mag;
   }
 
-  H.scenes.blog = { css: CSS, render: render, text: TEXT, start: start };
+  // Opens the magazine on one screen of the news blueprint (catalog plan, phase 2: the «Screens» panel). Closes the
+  // search, the drawer, the letters dialog, a footnote and a toast, then shows the screen with sample content: the
+  // design section, the «user experience» tag, the week's story, a search that finds an article, a writer and a
+  // topic, the first writer, a reading list that is not empty, or the letters dialog over the home page.
+  // opts: { lang: 'ar' | 'en' }.
+  var SCREENS = ['home', 'section', 'tag', 'article', 'search', 'author', 'saved', 'newsletter', 'contact'];
+  function visit(s, screen, opts) {
+    if (SCREENS.indexOf(screen) === -1) return false;
+    var lang = opts && opts.lang === 'en' ? 'en' : 'ar';
+    run.hidden = false;
+    s.drawer = false;
+    s.search = false;
+    s.q = '';
+    s.sub.open = false;
+    if (s.sub.phase === 'sending') s.sub.phase = 'form';
+    s.sub.errors = [false, false];
+    s.opener = null;
+    s.note = -1;
+    s.toc = -1;
+    s.tocOpen = false;
+    s.sharePreview = false;
+    s.copied = null;
+    s.burstOn = false;
+    s.toast = null;
+    s.loading = false;
+    s.cm.reply = null;
+    s.cm.replyText = '';
+    s.cm.replyErr = false;
+    s.cm.errs = [false, false];
+    if (screen === 'home') s.page = 'home';
+    else if (screen === 'section' || screen === 'tag') {
+      s.page = screen;
+      if (screen === 'section') s.section = 1;
+      else s.tag = 2;
+      s.topic = -1;
+      s.sort = 0;
+      s.shown = PER;
+    } else if (screen === 'article') {
+      s.page = 'article';
+      s.article = 0;
+    } else if (screen === 'search') {
+      // The search over the home page, with a word that finds an article, a writer's line and a topic.
+      s.page = 'home';
+      s.search = true;
+      s.q = lang === 'en' ? 'Arabic' : 'العربي';
+    } else if (screen === 'author') {
+      s.page = 'writer';
+      s.writer = 0;
+    } else if (screen === 'saved') {
+      s.page = 'saved';
+      if (!s.saved.length) s.saved = [5, 0];
+    } else if (screen === 'newsletter') {
+      s.page = 'home';
+      s.sub.open = true;
+    } else s.page = 'contact';
+    return true;
+  }
+
+  H.scenes.blog = { css: CSS, render: render, text: TEXT, start: start, visit: visit };
 })(typeof self !== 'undefined' ? self : this);

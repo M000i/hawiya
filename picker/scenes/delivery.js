@@ -38,6 +38,7 @@
  *   alert  null | { kind: 'newcart', rest, lines } | { kind: 'call' } | { kind: 'signout' }
  *   cart   { rest: -1 or a restaurant, lines: [{ id, dish, size, extras, qty, note }] }
  *   order  null | the order on its way: { id, rest, lines, tip, promo, pay, at, step 0–3, rideAt, chat, ... }
+ *          (resume: true on an order visit() made: its clocks start with the next live drawing)
  *   the rest is what the user did (q, cat, sort, favs, addr, addrs, promo, tip, pay, orders, prefs, out, the
  *   banner), and fx: what the next drawing animates once (a push, a sheet rising…).
  * The tool shows the "approximate" label next to the scene keys (device: 'phone'). Sample content in both preview
@@ -2956,16 +2957,18 @@
         { focus: v === CODE ? 'promo-remove' : 'promo' }
       );
     }
-    // The order's steps move on by themselves; the last one asks for a rating.
-    function schedule(id) {
-      ctx.later(AT_PREP, function (s) {
+    // The order's steps move on by themselves; the last one asks for a rating. `gone` (ms) is how much of the order's
+    // clock has already run (an order the «Screens» panel opened on its way, see visit()).
+    function schedule(id, gone) {
+      gone = gone || 0;
+      ctx.later(Math.max(0, AT_PREP - gone), function (s) {
         var o = s.order;
         if (o && o.id === id && o.step < 1) {
           o.step = 1;
           if (s.prefs.updates) banner(s, 'preparing', { rest: o.rest });
         }
       });
-      ctx.later(AT_WAY, function (s) {
+      ctx.later(Math.max(0, AT_WAY - gone), function (s) {
         var o = s.order;
         if (o && o.id === id && o.step < 2) {
           o.step = 2;
@@ -2973,7 +2976,7 @@
           if (s.prefs.updates) banner(s, 'way');
         }
       });
-      ctx.later(AT_WAY + RIDE, function (s) {
+      ctx.later(Math.max(0, AT_WAY + RIDE - gone), function (s) {
         var o = s.order;
         if (o && o.id === id && o.step < 3) {
           arrive(s, o);
@@ -5357,6 +5360,11 @@
       });
     }
 
+    // An order that visit() put on its way has no clocks yet: they start with its first live drawing.
+    if (ctx.live && S.order && S.order.resume) {
+      delete S.order.resume;
+      schedule(S.order.id, Math.max(0, now - S.order.at));
+    }
     // A cart that empties itself of a restaurant that is gone, a sheet about a dish that is not there: back to sense.
     if (!S.cart.lines.length) S.cart.rest = -1;
     var screen = kit.screen({ className: 'dl-screen' });
@@ -5479,5 +5487,120 @@
     return out;
   }
 
-  H.scenes.delivery = { css: CSS, render: render, text: TEXT, start: start, device: 'phone' };
+  /* ---------------------------------------------------------------- the «Screens» panel */
+
+  // Opens one of the order delivery blueprint's screens (blueprints/delivery.js) from whatever the user did: closes
+  // the sheet, the alert and the banner, signs back in, and sets the tab, the stack and sample data so the screen
+  // shows something. Returns false for a screen this example does not draw.
+  var SCREENS = ['home', 'search', 'restaurant', 'dish', 'cart', 'tracking', 'orders', 'rating', 'addresses'];
+  function visit(s, screen, opts) {
+    if (SCREENS.indexOf(screen) === -1) return false;
+    var lang = opts && opts.lang === 'en' ? 'en' : 'ar';
+    // The sample: Al Deerah Mandi's chicken mandi for two with daqoos, and two laban.
+    var REST = 0;
+    var DISH = 0;
+    function sampleLines() {
+      return [
+        { id: 0, dish: 0, size: 1, extras: [1], qty: 1, note: '' },
+        { id: 0, dish: 6, size: 0, extras: [], qty: 2, note: '' }
+      ];
+    }
+    function fillCart() {
+      if (s.cart.lines.length) return;
+      s.cart = {
+        rest: REST,
+        lines: sampleLines().map(function (l) {
+          l.id = s.seq++;
+          return l;
+        })
+      };
+    }
+    function pastList() {
+      if (!s.orders.length) s.orders = pastOrders();
+    }
+    s.sheet = null;
+    s.alert = null;
+    s.out = false;
+    s.placing = false;
+    s.banner = 0;
+    s.bannerOut = false;
+    s.undo = null;
+    s.ret = null;
+    s.fx = null;
+    s.q = '';
+    s.stack = [];
+    if (screen === 'home') {
+      s.tab = 0;
+    } else if (screen === 'search') {
+      // A word that finds a restaurant and its dishes.
+      s.tab = 0;
+      s.q = lang === 'en' ? 'shawarma' : 'شاورما';
+    } else if (screen === 'restaurant' || screen === 'dish') {
+      s.tab = 0;
+      s.stack = [{ to: 'rest', id: REST, from: null }];
+      s.section = 0;
+      if (s.seen.indexOf(REST) < 0) s.seen.push(REST);
+      scrolls['rest-' + REST] = 0;
+      if (screen === 'dish') {
+        var kind = MENUS[REST][DISH][1];
+        s.sheet = {
+          kind: 'dish',
+          rest: REST,
+          dish: DISH,
+          size: 0,
+          extras:
+            kind >= 0
+              ? OPTS[kind].extras.map(function () {
+                  return false;
+                })
+              : [],
+          qty: 1,
+          note: ''
+        };
+      }
+    } else if (screen === 'cart') {
+      fillCart();
+      s.stack = [{ to: 'cart', from: null }];
+    } else if (screen === 'tracking') {
+      // The live order, or a new one already on its way (render starts its clocks: it arrives, then asks to rate).
+      if (!s.order || s.order.step >= 3) {
+        var at = Date.now();
+        s.order = {
+          id: ORDER_NO + s.orderSeq++,
+          rest: REST,
+          lines: sampleLines(),
+          tip: s.tip,
+          promo: false,
+          pay: s.pay,
+          addr: s.addr,
+          at: at - AT_WAY,
+          step: 2,
+          rideAt: at,
+          chat: [],
+          typing: false,
+          open: false,
+          resume: true
+        };
+      }
+      s.stack = [{ to: 'track', from: null }];
+    } else if (screen === 'orders') {
+      pastList();
+      s.tab = 1;
+    } else if (screen === 'rating') {
+      // The rating sheet over My orders, for the first past order not rated yet (or the first one).
+      pastList();
+      s.tab = 1;
+      var o = s.orders[0];
+      s.orders.forEach(function (x) {
+        if (!x.rating && o.rating) o = x;
+      });
+      s.sheet = { kind: 'rate', order: o.id, stars: 0, tags: [], note: '' };
+    } else if (screen === 'addresses') {
+      s.tab = 0;
+      s.sheet = { kind: 'addr', view: 'list', draft: null };
+    }
+    return true;
+  }
+
+  H.scenes.delivery = { css: CSS, render: render, text: TEXT, start: start, visit: visit, device: 'phone' };
 })(typeof self !== 'undefined' ? self : this);

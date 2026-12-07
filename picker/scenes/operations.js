@@ -1883,5 +1883,21 @@
     return app;
   }
 
-  H.scenes.operations = { css: CSS, render: render, text: TEXT, start: start };
+  // The «Screens» panel (the order delivery blueprint's operations dashboard, blueprints/delivery.js): the dashboard
+  // as the user left it (period, region, service, sort and limit stay), with nothing over it: no menu, dialog, toast
+  // or big-screen mode. Returns false for a screen this example does not draw.
+  function visit(s, screen) {
+    if (screen !== 'operations') return false;
+    s.menu = false;
+    s.draft = null;
+    s.dateError = false;
+    s.toast = null;
+    s.tv = false;
+    s.tvPaused = false;
+    s.cross = null;
+    s.focus = null;
+    return true;
+  }
+
+  H.scenes.operations = { css: CSS, render: render, text: TEXT, start: start, visit: visit };
 })(typeof self !== 'undefined' ? self : this);

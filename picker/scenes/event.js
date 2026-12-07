@@ -836,7 +836,8 @@
       seen: {}, // sections already revealed
       counted: false,
       toast: null,
-      toastId: 0
+      toastId: 0,
+      go: null // a section to scroll to on the next drawing ('top' or a section's name: the «Screens» panel)
     };
   }
 
@@ -3096,6 +3097,15 @@
           });
         });
       }
+      // Opened on one screen by visit(): once this drawing is on screen, the window scrolls to that screen's section.
+      if (S.go) {
+        var wanted = S.go;
+        S.go = null;
+        hold = Date.now() + 1200;
+        Promise.resolve().then(function () {
+          if (page.isConnected) ctx.reveal(wanted === 'top' ? 0 : '[data-anchor="' + wanted + '"]');
+        });
+      }
       last = JSON.parse(
         JSON.stringify({
           track: S.track,
@@ -3116,5 +3126,79 @@
     return page;
   }
 
-  H.scenes.event = { css: CSS, render: render, text: TEXT, start: start };
+  // Opens the conference on one screen of the events blueprint (catalog plan, phase 2: the «Screens» panel). What is
+  // open on top closes; the agenda gets two starred sessions and an open abstract, the tickets two chosen tickets, the
+  // booking its form, and the tickets once booked two sample holders; the window then scrolls to the screen's section.
+  // opts: { lang: 'ar' | 'en' }.
+  var SCREENS = ['eventPage', 'agenda', 'speakers', 'tickets', 'checkout', 'ticket'];
+  var HOLDERS = {
+    ar: [
+      ['سارة القحطاني', 'sara@example.com'],
+      ['محمد العتيبي', 'mohammed@example.com']
+    ],
+    en: [
+      ['Sara Alqahtani', 'sara@example.com'],
+      ['Mohammed Alotaibi', 'mohammed@example.com']
+    ]
+  };
+  function visit(s, screen, opts) {
+    if (SCREENS.indexOf(screen) === -1) return false;
+    var lang = opts && opts.lang === 'en' ? 'en' : 'ar';
+    function sample() {
+      if (!ticketList(s.qty).length) s.qty = [0, 2, 0];
+    }
+    function booking(filled) {
+      var list = ticketList(s.qty);
+      s.co = freshCheckout();
+      s.co.people = list.map(function (t, i) {
+        var h = HOLDERS[lang][i % 2];
+        return filled ? { name: h[0], email: h[1] } : { name: '', email: '' };
+      });
+      s.co.errors = list.map(function () {
+        return [false, false];
+      });
+      s.dialog = 'checkout';
+    }
+    s.drawer = false;
+    s.menu = false;
+    s.dialog = null;
+    s.opener = null;
+    s.toast = null;
+    // A booking that was paid (or being paid) is over, as when its dialog closes: the order starts empty again.
+    if (s.co.phase !== 'form') {
+      s.qty = [0, 0, 0];
+      s.co = freshCheckout();
+    }
+    if (screen === 'eventPage') {
+      s.nav = -1;
+      s.go = 'top';
+    } else if (screen === 'agenda') {
+      s.nav = 1;
+      s.go = 'agenda';
+      s.day = 0;
+      s.agTrack = -1;
+      if (!s.mine.length) s.mine = ['0-1', '0-2'];
+      s.open = '0-2';
+    } else if (screen === 'speakers') {
+      s.nav = 0;
+      s.go = 'speakers';
+      s.track = -1;
+      s.speaker = 0;
+      s.dialog = 'speaker';
+    } else {
+      s.nav = 2;
+      s.go = 'tickets';
+      sample();
+      if (screen === 'checkout') booking(false);
+      else {
+        booking(true);
+        s.co.phase = 'done';
+        s.co.order = 48213;
+        s.co.at = 0;
+      }
+    }
+    return true;
+  }
+
+  H.scenes.event = { css: CSS, render: render, text: TEXT, start: start, visit: visit };
 })(typeof self !== 'undefined' ? self : this);
