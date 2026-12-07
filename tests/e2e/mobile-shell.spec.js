@@ -6,6 +6,7 @@
 // Android phone; a draft from before the element reopens unchanged and gains nothing until the shell is chosen.
 'use strict';
 const { test, expect } = require('./stage-test.js');
+const { asBefore } = require('../helpers/as-before.js');
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -295,7 +296,7 @@ test('a draft from after the store and payment reopens unchanged; the first choi
   const old = JSON.parse(BEFORE['hawiya.draft']).identity;
   await expect(page.locator('#identity-name')).toHaveValue(old.name);
   let id = await identity(page);
-  expect(id.extensions).toEqual(old.extensions);
+  expect(asBefore(id.extensions)).toEqual(old.extensions);
   expect('mobile-shell' in (await choices(page)).selections).toBe(false);
   await openShell(page);
   await expect(card(page, 'shell-ios')).toHaveAttribute('aria-checked', 'true');
@@ -304,7 +305,11 @@ test('a draft from after the store and payment reopens unchanged; the first choi
   expect((await live(page)).frame).toBe('dv-phone');
   await key(page, 'haptics', 'rich').click();
   id = await identity(page);
-  expect(Object.keys(id.extensions).slice(-3)).toEqual(['site', 'app', 'rtl']);
+  expect(
+    Object.keys(id.extensions)
+      .filter((k) => k !== 'modes')
+      .slice(-4)
+  ).toEqual(['site', 'app', 'sizes', 'rtl']);
   expect(Object.keys(id.extensions.app)).toEqual(['shell']);
   expect(id.extensions.app.shell.haptics).toBe('rich');
   expect((await choices(page)).selections['mobile-shell']).toEqual({

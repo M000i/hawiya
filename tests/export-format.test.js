@@ -54,7 +54,7 @@ test('agent text starts with plain instructions and names the design folder', ()
 // Task 9.3 (CHG-8, R-110, B-095): agents pasting the text dropped the last line break of a file, so the saved file no
 // longer matched the export byte for byte. The instructions now say each file ends with one line break to keep; the
 // other lines are as before.
-test('the instructions say to keep the one line break each file ends with; nothing else changes', () => {
+test('the instructions say to keep the one line break each file ends with, and to pin DESIGN.md as the skill does', () => {
   const text = fmt.agentText(filesOf(SAMPLES[0]));
   const head = text.slice(0, text.indexOf('\n\n')).split('\n');
   assert.deepEqual(head, [
@@ -64,6 +64,8 @@ test('the instructions say to keep the one line break each file ends with; nothi
     'Each file starts after its "===== HAWIYA FILE: design/<name> =====" line and ends right before the "===== HAWIYA END FILE =====" line.',
     'Every file ends with exactly one line break (the one right before its "===== HAWIYA END FILE =====" line): keep it when you save the file, so the saved file matches the export byte for byte.',
     'After saving, follow design/DESIGN.md for all UI work.',
+    'Then add this exact line at the end of CLAUDE.md and of AGENTS.md (each one that exists, unless it already has a line containing "Follow design/DESIGN.md"; if neither exists, create the one your agent reads with just this line), and change nothing else in them:',
+    '- Follow design/DESIGN.md for all UI work (colors, fonts, corners, components). التزم بـ design/DESIGN.md.',
     'Not included here (ask the user to use the Download button): style-guide.html.'
   ]);
   // The new line is plain text: the parser still finds the five files, and each still ends with one line break.

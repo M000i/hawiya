@@ -1561,6 +1561,95 @@
               }
             }
           },
+          "modes": {
+            "description": "Optional (written by the picker only when the modes template is not the default «follow the device, switch offered»): which mode the app opens in and whether it offers a light/dark switch. default = system (follow the device), light or dark; switch = offered (a light/dark switch in the app) or none (one mode only: the other mode's colors are not used).",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "default",
+              "switch"
+            ],
+            "properties": {
+              "default": {
+                "enum": [
+                  "system",
+                  "light",
+                  "dark"
+                ]
+              },
+              "switch": {
+                "enum": [
+                  "offered",
+                  "none"
+                ]
+              }
+            }
+          },
+          "sizes": {
+            "description": "Optional (written by the picker from the chosen buttons, cards and icons templates): the sizes those templates draw with, in px. button = its inner padding (block, inline); card = its inner padding; icon = its size and, for line icons, the stroke width.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "button",
+              "card",
+              "icon"
+            ],
+            "properties": {
+              "button": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "paddingBlock",
+                  "paddingInline"
+                ],
+                "properties": {
+                  "paddingBlock": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 64
+                  },
+                  "paddingInline": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 64
+                  }
+                }
+              },
+              "card": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "padding"
+                ],
+                "properties": {
+                  "padding": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 96
+                  }
+                }
+              },
+              "icon": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "size"
+                ],
+                "properties": {
+                  "size": {
+                    "type": "integer",
+                    "minimum": 8,
+                    "maximum": 64
+                  },
+                  "strokeWidth": {
+                    "type": "number",
+                    "minimum": 0.25,
+                    "maximum": 4
+                  }
+                }
+              }
+            }
+          },
           "layout": {
             "description": "The ready identity's layout guidance. Survives edits, saving and export.",
             "type": "object",

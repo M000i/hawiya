@@ -48,6 +48,15 @@ function choices(id = 'calm-corporate', name) {
   return { name: name || ready.name.ar, selections };
 }
 const identity = (c) => resolve.resolve(c, DATA);
+// An identity rebuilt from old choices, without the two parts every identity gained in the catalog plan's phase 1
+// (extensions.sizes, and extensions.modes for a mode other than the default): the rest must be as it was, byte for
+// byte. Those two parts are tested in resolve.test.js and generate.test.js.
+const asBefore = (id) => {
+  const x = JSON.parse(JSON.stringify(id));
+  delete x.extensions.sizes;
+  delete x.extensions.modes;
+  return x;
+};
 const savedRaw = (store) => JSON.parse(store.map.get(KEYS.saved));
 const backups = (store, key) => [...store.map.keys()].filter((k) => k.startsWith(key + '.unreadable-'));
 
@@ -556,7 +565,7 @@ test('add-ons: an old draft still opens, with the default status, named in the c
   assert.equal('motion' in d.choices, false);
   // What it listed before, then the add-ons.
   assert.deepEqual(d.choices.autoFilled, [...old.autoFilled, ...ADDONS]);
-  const rebuilt = identity(d.choices);
+  const rebuilt = asBefore(identity(d.choices));
   // The same colors, and every other value, byte for byte; only the new choices, the motion values and the form
   // fields and alerts styles (their defaults) are added.
   assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens));
@@ -597,7 +606,7 @@ test('add-ons: old saved identities are listed and open; their rebuilt files kee
   for (const item of saved) {
     const r = s.open(item.id);
     assert.equal(r.ok, true, item.id);
-    const rebuilt = identity(r.choices);
+    const rebuilt = asBefore(identity(r.choices));
     const old = item.identity;
     assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), item.id);
     // The CSS and the style guide come from the tokens and settings only: byte-identical to the old identity's,
@@ -619,13 +628,13 @@ test('add-ons: saving an opened old identity writes the status choice; the next 
   const store = new FakeStore(BEFORE);
   const s = make(store);
   const r = s.open('old2');
-  const rebuilt = identity(r.choices);
+  const rebuilt = asBefore(identity(r.choices));
   const saved = s.save(rebuilt, 'old2', r.updatedAt);
   assert.equal(saved.ok, true);
   const back = s.open('old2');
   assert.deepEqual(back.choices.selections.status, { template: 'status-classic' });
   assert.equal(back.choices.autoFilled.filter((e) => e === 'status').length, 1, 'listed once');
-  assert.deepEqual(identity(back.choices), rebuilt);
+  assert.deepEqual(asBefore(identity(back.choices)), rebuilt);
 });
 
 /* ---------- the motion element: data saved with a motion level only (choices.motion) ---------- */
@@ -658,7 +667,7 @@ test('motion: a saved "strong" reopens as motion-strong (never the default), and
     const r = s.open(item.id);
     assert.equal(r.ok, true, item.id);
     assert.deepEqual(r.choices.selections.motion, { template: `motion-${level}` });
-    const rebuilt = identity(r.choices);
+    const rebuilt = asBefore(identity(r.choices));
     assert.equal(rebuilt.extensions.motion, level);
     // Everything else as it was: colors and the other settings.
     assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(item.identity.tokens));
@@ -670,7 +679,7 @@ test('motion: a saved "strong" reopens as motion-strong (never the default), and
     const back = s.open(item.id);
     assert.deepEqual(back.choices.selections.motion, { template: `motion-${level}` });
     assert.equal('motion' in back.choices, false);
-    assert.deepEqual(identity(back.choices), rebuilt);
+    assert.deepEqual(asBefore(identity(back.choices)), rebuilt);
   }
   // Reading never changed the draft.
   assert.equal(store.map.get(KEYS.draft), BEFORE_MOTION[KEYS.draft]);
@@ -716,7 +725,7 @@ test('inputs and alerts: an old draft and old saved identities open with the def
       [...old.autoFilled, 'inputs', 'alerts', 'locale', 'account', ...LATER],
       old.name
     );
-    const rebuilt = identity(choices);
+    const rebuilt = asBefore(identity(choices));
     // Every value as it was, byte for byte (its motion and status included); only the two styles are added.
     assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), old.name);
     assert.equal(JSON.stringify(rebuilt.project), JSON.stringify(old.project), old.name);
@@ -750,14 +759,14 @@ test('inputs and alerts: an opened old identity saved again keeps the defaults o
   const s = make(store);
   for (const item of inputsItems()) {
     const r = s.open(item.id);
-    const rebuilt = identity(r.choices);
+    const rebuilt = asBefore(identity(r.choices));
     // (The second entry's project type was chosen: it is saved as chosen again.)
     const typeChosen = Boolean(r.choices.project && r.choices.project.type);
     assert.equal(s.save(rebuilt, item.id, r.updatedAt, typeChosen).ok, true, item.id);
     const back = s.open(item.id);
     assert.deepEqual(back.choices.selections.inputs, { template: 'input-outline' });
     assert.equal(back.choices.autoFilled.filter((e) => e === 'alerts').length, 1, 'listed once');
-    assert.deepEqual(identity(back.choices), rebuilt);
+    assert.deepEqual(asBefore(identity(back.choices)), rebuilt);
   }
 });
 
@@ -813,7 +822,7 @@ test('locale: an old draft and old saved identities reopen with the same numeral
     assert.equal('locale' in choices.selections, false, old.name);
     assert.deepEqual(choices.selections.direction, old.selections.direction, old.name);
     assert.deepEqual(choices.autoFilled, [...old.autoFilled, 'locale', 'account', ...LATER], old.name);
-    const rebuilt = identity(choices);
+    const rebuilt = asBefore(identity(choices));
     assert.equal(pairOf(rebuilt), pairOf(old), old.name);
     // Every value as it was, byte for byte: no currency, phone or address is added.
     assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), old.name);
@@ -873,14 +882,14 @@ test('locale: an opened old identity saved again keeps its numbers and gains not
   const s = make(store);
   for (const item of localeItems()) {
     const r = s.open(item.id);
-    const rebuilt = identity(r.choices);
+    const rebuilt = asBefore(identity(r.choices));
     const typeChosen = Boolean(r.choices.project && r.choices.project.type);
     assert.equal(s.save(rebuilt, item.id, r.updatedAt, typeChosen).ok, true, item.id);
     const back = s.open(item.id);
     // Stored now with the locale named, but still without its new parts: it stays out of the choices.
     assert.equal('locale' in back.choices.selections, false, item.id);
     assert.equal(back.choices.autoFilled.filter((e) => e === 'locale').length, 1, 'listed once');
-    assert.deepEqual(identity(back.choices), rebuilt);
+    assert.deepEqual(asBefore(identity(back.choices)), rebuilt);
   }
 });
 
@@ -944,7 +953,7 @@ test('account: an old draft and old saved identities reopen unchanged, with no a
     // The account screens stay out of the choices: the rebuild takes the default, filled automatically.
     assert.equal('account' in choices.selections, false, old.name);
     assert.deepEqual(choices.autoFilled, [...old.autoFilled, 'account', ...LATER], old.name);
-    const rebuilt = identity(choices);
+    const rebuilt = asBefore(identity(choices));
     assert.equal('account' in rebuilt.extensions, false, old.name);
     // Every value as it was, byte for byte.
     assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), old.name);
@@ -996,14 +1005,14 @@ test('account: an opened old identity saved again gains nothing; the next read i
   const s = make(store);
   for (const item of accountItems()) {
     const r = s.open(item.id);
-    const rebuilt = identity(r.choices);
+    const rebuilt = asBefore(identity(r.choices));
     const typeChosen = Boolean(r.choices.project && r.choices.project.type);
     assert.equal(s.save(rebuilt, item.id, r.updatedAt, typeChosen).ok, true, item.id);
     const back = s.open(item.id);
     // Stored now with the default named, but without account screens of its own: it stays out of the choices.
     assert.equal('account' in back.choices.selections, false, item.id);
     assert.equal(back.choices.autoFilled.filter((e) => e === 'account').length, 1, 'listed once');
-    assert.deepEqual(identity(back.choices), rebuilt);
+    assert.deepEqual(asBefore(identity(back.choices)), rebuilt);
     assert.equal('account' in identity(back.choices).extensions, false, item.id);
   }
 });
@@ -1076,7 +1085,7 @@ test('charts: an old draft and old saved identities reopen unchanged, with no ch
     // The three stay out of the choices: the rebuild takes the defaults, filled automatically.
     for (const e of CHARTS) assert.equal(e in choices.selections, false, `${old.name} ${e}`);
     assert.deepEqual(choices.autoFilled, [...old.autoFilled, ...LATER], old.name);
-    const rebuilt = identity(choices);
+    const rebuilt = asBefore(identity(choices));
     assert.equal('chart' in rebuilt.extensions, false, old.name);
     // Every value as it was, byte for byte.
     assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), old.name);
@@ -1124,7 +1133,7 @@ test('charts: an opened old identity saved again gains nothing; the next read is
   const s = make(store);
   for (const item of chartItems()) {
     const r = s.open(item.id);
-    const rebuilt = identity(r.choices);
+    const rebuilt = asBefore(identity(r.choices));
     const typeChosen = Boolean(r.choices.project && r.choices.project.type);
     assert.equal(s.save(rebuilt, item.id, r.updatedAt, typeChosen).ok, true, item.id);
     const back = s.open(item.id);
@@ -1132,7 +1141,7 @@ test('charts: an opened old identity saved again gains nothing; the next read is
       assert.equal(e in back.choices.selections, false, `${item.id} ${e}`);
       assert.equal(back.choices.autoFilled.filter((x) => x === e).length, 1, `${e} listed once`);
     }
-    assert.deepEqual(identity(back.choices), rebuilt);
+    assert.deepEqual(asBefore(identity(back.choices)), rebuilt);
     assert.equal('chart' in identity(back.choices).extensions, false, item.id);
   }
 });
@@ -1213,7 +1222,7 @@ test('websites: an old draft and old saved identities reopen unchanged, with not
     // The three stay out of the choices: the rebuild takes the defaults, filled automatically.
     for (const e of SITE) assert.equal(e in choices.selections, false, `${old.name} ${e}`);
     assert.deepEqual(choices.autoFilled, [...old.autoFilled, ...SITE, ...APP, ...WEB, ...DESK, ...EXT], old.name);
-    const rebuilt = identity(choices);
+    const rebuilt = asBefore(identity(choices));
     assert.equal('site' in rebuilt.extensions, false, old.name);
     // Every value as it was, byte for byte.
     assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), old.name);
@@ -1265,7 +1274,7 @@ test('websites: an opened old identity saved again gains nothing; the next read 
   const s = make(store);
   for (const item of siteItems()) {
     const r = s.open(item.id);
-    const rebuilt = identity(r.choices);
+    const rebuilt = asBefore(identity(r.choices));
     const typeChosen = Boolean(r.choices.project && r.choices.project.type);
     assert.equal(s.save(rebuilt, item.id, r.updatedAt, typeChosen).ok, true, item.id);
     const back = s.open(item.id);
@@ -1273,7 +1282,7 @@ test('websites: an opened old identity saved again gains nothing; the next read 
       assert.equal(e in back.choices.selections, false, `${item.id} ${e}`);
       assert.equal(back.choices.autoFilled.filter((x) => x === e).length, 1, `${e} listed once`);
     }
-    assert.deepEqual(identity(back.choices), rebuilt);
+    assert.deepEqual(asBefore(identity(back.choices)), rebuilt);
     assert.equal('site' in identity(back.choices).extensions, false, item.id);
   }
 });
@@ -1357,7 +1366,7 @@ test('websites part B: an old draft and old saved identities reopen unchanged, w
       [...old.autoFilled, ...PART_B, 'commerce', ...APP, ...WEB, ...DESK, ...EXT],
       old.name
     );
-    const rebuilt = identity(choices);
+    const rebuilt = asBefore(identity(choices));
     assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), old.name);
     assert.equal(JSON.stringify(rebuilt.extensions), JSON.stringify(old.extensions), old.name);
     assert.deepEqual(Object.keys(rebuilt.extensions.site), ['header', 'extras'], old.name);
@@ -1462,7 +1471,7 @@ test('websites part C: an old draft and old saved identities reopen unchanged, w
     for (const e of ['header', 'footer', 'site-extras', 'hero', 'sections'])
       assert.deepEqual(choices.selections[e], old.selections[e], `${old.name} ${e}`);
     assert.deepEqual(choices.autoFilled, [...old.autoFilled, 'commerce', ...APP, ...WEB, ...DESK, ...EXT], old.name);
-    const rebuilt = identity(choices);
+    const rebuilt = asBefore(identity(choices));
     assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), old.name);
     assert.equal(JSON.stringify(rebuilt.extensions), JSON.stringify(old.extensions), old.name);
     assert.deepEqual(
@@ -1550,7 +1559,7 @@ test('mobile apps: an old draft and old saved identities reopen unchanged, with 
     for (const e of APP) assert.equal(e in choices.selections, false, `${old.name} ${e}`);
     for (const e of SITE) assert.deepEqual(choices.selections[e], old.selections[e], `${old.name} ${e}`);
     assert.deepEqual(choices.autoFilled, [...old.autoFilled, ...APP, ...WEB, ...DESK, ...EXT], old.name);
-    const rebuilt = identity(choices);
+    const rebuilt = asBefore(identity(choices));
     assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), old.name);
     assert.equal(JSON.stringify(rebuilt.extensions), JSON.stringify(old.extensions), old.name);
     assert.deepEqual(
@@ -1584,7 +1593,12 @@ test('mobile apps: the app shell and the app icon chosen are kept with their par
   c.selections['mobile-shell'] = { template: 'shell-android', overrides: { nav: 'drawer', touch: '44' } };
   c.selections['app-icon'] = { template: 'icon-letter', overrides: { splash: 'shapes' } };
   const chosen = identity(c);
-  assert.deepEqual(Object.keys(chosen.extensions).slice(-3), ['site', 'app', 'rtl']);
+  assert.deepEqual(
+    Object.keys(chosen.extensions)
+      .filter((k) => k !== 'modes')
+      .slice(-4),
+    ['site', 'app', 'sizes', 'rtl']
+  );
   assert.deepEqual(chosen.extensions.app, {
     shell: {
       platform: 'android',
@@ -1651,7 +1665,7 @@ test('mobile apps part B: an old draft and old saved identities reopen unchanged
     for (const e of ['mobile-shell', 'app-icon'])
       assert.deepEqual(choices.selections[e], old.selections[e], `${old.name} ${e}`);
     assert.deepEqual(choices.autoFilled, [...old.autoFilled, 'app-flows', ...WEB, ...DESK, ...EXT], old.name);
-    const rebuilt = identity(choices);
+    const rebuilt = asBefore(identity(choices));
     assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), old.name);
     assert.equal(JSON.stringify(rebuilt.extensions), JSON.stringify(old.extensions), old.name);
     assert.deepEqual(
@@ -1690,7 +1704,12 @@ test('mobile apps part B: the app flows chosen are kept with their parts through
   const c = r.choices;
   c.selections['app-flows'] = { template: 'flows-premium', overrides: { offline: 'screen', update: 'forced' } };
   const chosen = identity(c);
-  assert.deepEqual(Object.keys(chosen.extensions).slice(-3), ['site', 'app', 'rtl']);
+  assert.deepEqual(
+    Object.keys(chosen.extensions)
+      .filter((k) => k !== 'modes')
+      .slice(-4),
+    ['site', 'app', 'sizes', 'rtl']
+  );
   assert.deepEqual(Object.keys(chosen.extensions.app), ['shell', 'icon', 'flows']);
   assert.deepEqual(chosen.extensions.app.flows, {
     welcome: 'video',
@@ -1749,7 +1768,7 @@ test('web apps: an old draft and old saved identities reopen unchanged, with no 
     for (const e of ['mobile-shell', 'kpi', 'app-flows'])
       assert.deepEqual(choices.selections[e], old.selections[e], `${old.name} ${e}`);
     assert.deepEqual(choices.autoFilled, [...old.autoFilled, ...WEB, ...DESK, ...EXT], old.name);
-    const rebuilt = identity(choices);
+    const rebuilt = asBefore(identity(choices));
     assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), old.name);
     assert.equal(JSON.stringify(rebuilt.extensions), JSON.stringify(old.extensions), old.name);
     assert.deepEqual(
@@ -1784,7 +1803,12 @@ test('web apps: the web app shell and data tables chosen are kept with their par
   c.selections['web-shell'] = { template: 'webshell-pro', overrides: { sidebar: 'top', save: 'manual' } };
   c.selections['data-table'] = { template: 'table-zebra-soft' };
   const chosen = identity(c);
-  assert.deepEqual(Object.keys(chosen.extensions).slice(-3), ['app', 'webApp', 'rtl']);
+  assert.deepEqual(
+    Object.keys(chosen.extensions)
+      .filter((k) => k !== 'modes')
+      .slice(-4),
+    ['app', 'webApp', 'sizes', 'rtl']
+  );
   assert.deepEqual(chosen.extensions.webApp.shell, {
     sidebar: 'top',
     topbar: 'search',
@@ -1851,7 +1875,7 @@ test('desktop apps: an old draft and old saved identities reopen unchanged, with
     for (const e of ['web-shell', 'data-table', 'mobile-shell'])
       assert.deepEqual(choices.selections[e], old.selections[e], `${old.name} ${e}`);
     assert.deepEqual(choices.autoFilled, [...old.autoFilled, ...DESK, ...EXT], old.name);
-    const rebuilt = identity(choices);
+    const rebuilt = asBefore(identity(choices));
     assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), old.name);
     assert.equal(JSON.stringify(rebuilt.extensions), JSON.stringify(old.extensions), old.name);
     assert.deepEqual(rebuilt.selections, { ...old.selections, ...DESK_DEFAULTS, ...EXT_DEFAULTS }, old.name);
@@ -1881,7 +1905,12 @@ test('desktop apps: the desktop app shell chosen is kept with its parts through 
   const c = r.choices;
   c.selections['desktop-shell'] = { template: 'deskshell-windows', overrides: { tray: 'none', density: 'compact' } };
   const chosen = identity(c);
-  assert.deepEqual(Object.keys(chosen.extensions).slice(-3), ['webApp', 'desktopApp', 'rtl']);
+  assert.deepEqual(
+    Object.keys(chosen.extensions)
+      .filter((k) => k !== 'modes')
+      .slice(-4),
+    ['webApp', 'desktopApp', 'sizes', 'rtl']
+  );
   assert.deepEqual(chosen.extensions.desktopApp.shell, {
     platform: 'windows',
     window: 'unified',
@@ -1944,7 +1973,7 @@ test('browser extensions: an old draft and old saved identities reopen unchanged
     for (const e of ['desktop-shell', 'web-shell', 'data-table'])
       assert.deepEqual(choices.selections[e], old.selections[e], `${old.name} ${e}`);
     assert.deepEqual(choices.autoFilled, [...old.autoFilled, ...EXT], old.name);
-    const rebuilt = identity(choices);
+    const rebuilt = asBefore(identity(choices));
     assert.equal(JSON.stringify(rebuilt.tokens), JSON.stringify(old.tokens), old.name);
     assert.equal(JSON.stringify(rebuilt.extensions), JSON.stringify(old.extensions), old.name);
     assert.deepEqual(rebuilt.selections, { ...old.selections, ...EXT_DEFAULTS }, old.name);
@@ -1977,7 +2006,12 @@ test('browser extensions: the look and pages chosen are kept with their parts th
     overrides: { 'badge-color': 'danger', browser: 'safari' }
   };
   const chosen = identity(c);
-  assert.deepEqual(Object.keys(chosen.extensions).slice(-3), ['desktopApp', 'browserExt', 'rtl']);
+  assert.deepEqual(
+    Object.keys(chosen.extensions)
+      .filter((k) => k !== 'modes')
+      .slice(-4),
+    ['desktopApp', 'browserExt', 'sizes', 'rtl']
+  );
   // Only the look was chosen: the pages stay out.
   assert.deepEqual(chosen.extensions.browserExt, {
     shell: {

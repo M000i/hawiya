@@ -5,6 +5,7 @@
 // until a locale is chosen; the guided numerals and calendar answers adjust the locale.
 'use strict';
 const { test, expect } = require('./stage-test.js');
+const { asBefore } = require('../helpers/as-before.js');
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -208,7 +209,7 @@ test('a draft and saved identities from before the element keep their numerals a
   await expect(page.locator('#identity-name')).toHaveValue(old.name);
   let id = await identity(page);
   expect([id.extensions.numerals, id.extensions.calendar]).toEqual(['arab', 'islamic-umalqura']);
-  expect(id.extensions).toEqual(old.extensions);
+  expect(asBefore(id.extensions)).toEqual(old.extensions);
   expect(id.tokens).toEqual(old.tokens);
   expect('locale' in (await choices(page)).selections).toBe(false);
   // The panel shows the locale it was built with, and says the new parts are not in its files yet.
@@ -228,7 +229,7 @@ test('a draft and saved identities from before the element keep their numerals a
   await page.locator(`.saved-item button[data-open="${hijri.id}"]`).click();
   await expect(page.locator('#identity-name')).toHaveValue(hijri.identity.name);
   id = await identity(page);
-  expect(id.extensions).toEqual(hijri.identity.extensions);
+  expect(asBefore(id.extensions)).toEqual(hijri.identity.extensions);
   await expect(panel(page).locator('[data-locale-calendar="islamic-umalqura"]')).toHaveAttribute(
     'aria-checked',
     'true'

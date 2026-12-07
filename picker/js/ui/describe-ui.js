@@ -21,10 +21,10 @@
     var lang = H.i18n.lang();
     try {
       var project = H.state.choices().project || {};
-      return H.describe.text(H.state.identity(), H.i18nData[lang], templateName(lang), {
-        lang: lang,
-        typeChosen: typeof project.type === 'string' // «Not decided yet»: the default type is not said
-      });
+      var chosen = typeof project.type === 'string'; // «Not decided yet»: the default type is not said
+      // A chosen type keeps only its own parts (scope.js); «Not decided yet» describes every part.
+      var identity = H.scope ? H.scope.forType(H.state.identity(), chosen) : H.state.identity();
+      return H.describe.text(identity, H.i18nData[lang], templateName(lang), { lang: lang, typeChosen: chosen });
     } catch (e) {
       return null;
     }

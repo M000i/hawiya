@@ -5,6 +5,7 @@
 // colors are chosen.
 'use strict';
 const { test, expect } = require('./stage-test.js');
+const { asBefore } = require('../helpers/as-before.js');
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -157,7 +158,7 @@ test('a draft and saved identities from before the element reopen unchanged, and
   const old = JSON.parse(BEFORE['hawiya.draft']).identity;
   await expect(page.locator('#identity-name')).toHaveValue(old.name);
   let id = await identity(page);
-  expect(id.extensions).toEqual(old.extensions);
+  expect(asBefore(id.extensions)).toEqual(old.extensions);
   expect(id.tokens).toEqual(old.tokens);
   for (const e of ['chart-colors', 'charts', 'kpi']) expect(e in (await choices(page)).selections).toBe(false);
   expect(id.autoFilled).toEqual([
@@ -189,7 +190,7 @@ test('a draft and saved identities from before the element reopen unchanged, and
   await page.locator(`.saved-item button[data-open="${items[2].id}"]`).click();
   await expect(page.locator('#identity-name')).toHaveValue(items[2].identity.name);
   id = await identity(page);
-  expect(id.extensions).toEqual(items[2].identity.extensions);
+  expect(asBefore(id.extensions)).toEqual(items[2].identity.extensions);
   // The first choice made here writes the colors into the choices and the files.
   await card(page, 'chart-desert').click();
   id = await identity(page);

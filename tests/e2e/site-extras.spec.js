@@ -5,6 +5,7 @@
 // unchanged and gains nothing until the extras are chosen.
 'use strict';
 const { test, expect } = require('./stage-test.js');
+const { asBefore } = require('../helpers/as-before.js');
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -176,7 +177,7 @@ test('a draft from before the element reopens unchanged; the first choice writes
   const old = JSON.parse(BEFORE['hawiya.draft']).identity;
   await expect(page.locator('#identity-name')).toHaveValue(old.name);
   let id = await identity(page);
-  expect(id.extensions).toEqual(old.extensions);
+  expect(asBefore(id.extensions)).toEqual(old.extensions);
   expect('site-extras' in (await choices(page)).selections).toBe(false);
   await openExtras(page);
   await expect(card(page, 'extras-simple')).toHaveAttribute('aria-checked', 'true');

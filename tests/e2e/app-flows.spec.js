@@ -7,6 +7,7 @@
 // and the update prompt waits or blocks; a draft from before the element reopens unchanged.
 'use strict';
 const { test, expect } = require('./stage-test.js');
+const { asBefore } = require('../helpers/as-before.js');
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -366,7 +367,7 @@ test('a draft from after the app shell and icon reopens unchanged; the first cho
   const old = JSON.parse(BEFORE['hawiya.draft']).identity;
   await expect(page.locator('#identity-name')).toHaveValue(old.name);
   let id = await identity(page);
-  expect(id.extensions).toEqual(old.extensions);
+  expect(asBefore(id.extensions)).toEqual(old.extensions);
   expect('app-flows' in (await choices(page)).selections).toBe(false);
   await openFlows(page);
   await expect(card(page, 'flows-standard')).toHaveAttribute('aria-checked', 'true');

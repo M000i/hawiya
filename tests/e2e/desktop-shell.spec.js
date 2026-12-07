@@ -8,6 +8,7 @@
 // mirrored in Arabic; the frame goes at a phone's width; a draft from before the element reopens unchanged.
 'use strict';
 const { test, expect } = require('./stage-test.js');
+const { asBefore } = require('../helpers/as-before.js');
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -391,7 +392,7 @@ test('a draft from after the web apps reopens unchanged; the first choice writes
   const old = JSON.parse(BEFORE['hawiya.draft']).identity;
   await expect(page.locator('#identity-name')).toHaveValue(old.name);
   let id = await identity(page);
-  expect(id.extensions).toEqual(old.extensions);
+  expect(asBefore(id.extensions)).toEqual(old.extensions);
   expect('desktop-shell' in (await choices(page)).selections).toBe(false);
   await openDesk(page);
   await expect(card(page, 'deskshell-mac')).toHaveAttribute('aria-checked', 'true');
@@ -400,7 +401,11 @@ test('a draft from after the web apps reopens unchanged; the first choice writes
   expect((await live(page)).frame).toBe('mac');
   await key(page, 'tabs', 'off').click();
   id = await identity(page);
-  expect(Object.keys(id.extensions).slice(-3)).toEqual(['webApp', 'desktopApp', 'rtl']);
+  expect(
+    Object.keys(id.extensions)
+      .filter((k) => k !== 'modes')
+      .slice(-4)
+  ).toEqual(['webApp', 'desktopApp', 'sizes', 'rtl']);
   expect(id.extensions.desktopApp.shell.tabs).toBe('off');
   expect((await choices(page)).selections['desktop-shell']).toEqual({
     template: 'deskshell-mac',

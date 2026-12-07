@@ -950,21 +950,27 @@ test('locale: each template gives its five parts, and each part can be adjusted 
     assert.equal(validate.check('identity', id).valid, true, tpl);
     // The three new parts sit after the calendar, in the identity schema's order (then the account screens, the
     // charts, the website parts, the mobile app and the web app).
-    assert.deepEqual(Object.keys(id.extensions).slice(-13), [
-      'numerals',
-      'calendar',
-      'currency',
-      'phone',
-      'address',
-      'account',
-      'chart',
-      'site',
-      'app',
-      'webApp',
-      'desktopApp',
-      'browserExt',
-      'rtl'
-    ]);
+    assert.deepEqual(
+      Object.keys(id.extensions)
+        .filter((k) => k !== 'modes')
+        .slice(-14),
+      [
+        'numerals',
+        'calendar',
+        'currency',
+        'phone',
+        'address',
+        'account',
+        'chart',
+        'site',
+        'app',
+        'webApp',
+        'desktopApp',
+        'browserExt',
+        'sizes',
+        'rtl'
+      ]
+    );
   }
   const c = fromIdentity('calm-corporate');
   c.selections.locale = { template: 'locale-sa-modern', overrides: { currency: 'word', calendar: 'both' } };
@@ -1060,8 +1066,10 @@ test('account: each template gives its four parts, in extensions.account, after 
     assert.deepEqual(Object.keys(accountOf(id)), ['layout', 'method', 'providers', 'signup'], tpl);
     assert.equal(validate.check('identity', id).valid, true, tpl);
     assert.deepEqual(
-      Object.keys(id.extensions).slice(-8),
-      ['account', 'chart', 'site', 'app', 'webApp', 'desktopApp', 'browserExt', 'rtl'],
+      Object.keys(id.extensions)
+        .filter((k) => k !== 'modes')
+        .slice(-9),
+      ['account', 'chart', 'site', 'app', 'webApp', 'desktopApp', 'browserExt', 'sizes', 'rtl'],
       tpl
     );
     assert.deepEqual(id.selections.account, { template: tpl });
@@ -1391,8 +1399,10 @@ test('header: each template gives its two behavior parts in extensions.site.head
     // The website parts sit after the charts, before the mobile app, the web app and the right-to-left notes (the
     // identity schema's order).
     assert.deepEqual(
-      Object.keys(id.extensions).slice(-7),
-      ['chart', 'site', 'app', 'webApp', 'desktopApp', 'browserExt', 'rtl'],
+      Object.keys(id.extensions)
+        .filter((k) => k !== 'modes')
+        .slice(-8),
+      ['chart', 'site', 'app', 'webApp', 'desktopApp', 'browserExt', 'sizes', 'rtl'],
       tpl
     );
     assert.deepEqual(Object.keys(id.extensions.site), ['header', 'extras', 'hero', 'sections', 'commerce'], tpl);
@@ -1768,8 +1778,10 @@ test('mobile apps: each app shell template gives its nine parts in extensions.ap
     // After the website parts, before the web app and the right-to-left notes; the shell before the icon, then the
     // flows (part B).
     assert.deepEqual(
-      Object.keys(id.extensions).slice(-6),
-      ['site', 'app', 'webApp', 'desktopApp', 'browserExt', 'rtl'],
+      Object.keys(id.extensions)
+        .filter((k) => k !== 'modes')
+        .slice(-7),
+      ['site', 'app', 'webApp', 'desktopApp', 'browserExt', 'sizes', 'rtl'],
       tpl
     );
     assert.deepEqual(Object.keys(id.extensions.app), ['shell', 'icon', 'flows'], tpl);
@@ -1959,7 +1971,13 @@ test('web apps: each web app shell template gives its nine parts in extensions.w
     assert.deepEqual(Object.keys(id.extensions.webApp.shell), resolve.WEB_SHELL_PARTS, tpl);
     assert.deepEqual(Object.values(id.extensions.webApp.shell), parts, tpl);
     // After the mobile app, before the right-to-left notes (the identity schema's order).
-    assert.deepEqual(Object.keys(id.extensions).slice(-5), ['app', 'webApp', 'desktopApp', 'browserExt', 'rtl'], tpl);
+    assert.deepEqual(
+      Object.keys(id.extensions)
+        .filter((k) => k !== 'modes')
+        .slice(-6),
+      ['app', 'webApp', 'desktopApp', 'browserExt', 'sizes', 'rtl'],
+      tpl
+    );
     // The shell first, then the data tables' layout (fromIdentity chose both).
     assert.deepEqual(Object.keys(id.extensions.webApp), ['shell', 'table'], tpl);
   }
@@ -2118,7 +2136,13 @@ test('desktop apps: each desktop app shell template gives its ten parts in exten
     assert.deepEqual(Object.keys(id.extensions.desktopApp.shell), resolve.DESKTOP_SHELL_PARTS, tpl);
     assert.deepEqual(Object.values(id.extensions.desktopApp.shell), parts, tpl);
     // After the web app, before the right-to-left notes (the identity schema's order).
-    assert.deepEqual(Object.keys(id.extensions).slice(-4), ['webApp', 'desktopApp', 'browserExt', 'rtl'], tpl);
+    assert.deepEqual(
+      Object.keys(id.extensions)
+        .filter((k) => k !== 'modes')
+        .slice(-5),
+      ['webApp', 'desktopApp', 'browserExt', 'sizes', 'rtl'],
+      tpl
+    );
   }
   for (const part of resolve.DESKTOP_SHELL_PARTS)
     for (const v of resolve.DESKTOP_SHELL[part]) {
@@ -2228,7 +2252,13 @@ test('browser extensions: each look and pages template gives its eight parts in 
       assert.deepEqual(Object.keys(id.extensions.browserExt[KEY[element]]), PARTS[element], tpl);
       assert.deepEqual(Object.values(id.extensions.browserExt[KEY[element]]), parts, tpl);
       // After the desktop app, before the right-to-left notes (the identity schema's order).
-      assert.deepEqual(Object.keys(id.extensions).slice(-3), ['desktopApp', 'browserExt', 'rtl'], tpl);
+      assert.deepEqual(
+        Object.keys(id.extensions)
+          .filter((k) => k !== 'modes')
+          .slice(-4),
+        ['desktopApp', 'browserExt', 'sizes', 'rtl'],
+        tpl
+      );
     }
     for (const part of PARTS[element])
       for (const v of VALUES[element][part]) {

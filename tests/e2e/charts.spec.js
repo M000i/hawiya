@@ -4,6 +4,7 @@
 // the element reopens unchanged and gains nothing until a style is chosen.
 'use strict';
 const { test, expect } = require('./stage-test.js');
+const { asBefore } = require('../helpers/as-before.js');
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -172,7 +173,7 @@ test('a draft from before the element reopens unchanged; the first choice writes
   await page.goto(PAGE);
   const old = JSON.parse(BEFORE['hawiya.draft']).identity;
   await expect(page.locator('#identity-name')).toHaveValue(old.name);
-  expect((await identity(page)).extensions).toEqual(old.extensions);
+  expect(asBefore((await identity(page)).extensions)).toEqual(old.extensions);
   await openStyle(page);
   await expect(card(page, 'charts-clean')).toHaveAttribute('aria-checked', 'true');
   await expect(panel(page).locator('[data-charts-older]')).toBeVisible();

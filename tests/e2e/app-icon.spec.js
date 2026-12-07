@@ -5,6 +5,7 @@
 // identity's platform; a draft from before the element reopens unchanged and gains nothing until it is chosen.
 'use strict';
 const { test, expect } = require('./stage-test.js');
+const { asBefore } = require('../helpers/as-before.js');
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -210,7 +211,7 @@ test('a draft from after the store and payment reopens unchanged; the first choi
   const old = JSON.parse(BEFORE['hawiya.draft']).identity;
   await expect(page.locator('#identity-name')).toHaveValue(old.name);
   let id = await identity(page);
-  expect(id.extensions).toEqual(old.extensions);
+  expect(asBefore(id.extensions)).toEqual(old.extensions);
   expect('app-icon' in (await choices(page)).selections).toBe(false);
   await openIcon(page);
   await expect(card(page, 'icon-gradient')).toHaveAttribute('aria-checked', 'true');

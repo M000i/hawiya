@@ -667,6 +667,14 @@
         container: word(CONTAINER, icons.container)
       })
     );
+    // The icon size and stroke of the chosen template (catalog plan, phase 1; B-036).
+    var sizes = ext.sizes;
+    if (sizes)
+      line(
+        hasOwn(sizes.icon, 'strokeWidth')
+          ? t('describe.iconSizeStroke', { size: px(sizes.icon.size), stroke: sizes.icon.strokeWidth })
+          : t('describe.iconSize', { size: px(sizes.icon.size) })
+      );
 
     head(t('describe.components'));
     ['buttons', 'cards', 'inputs', 'alerts'].forEach(function (element) {
@@ -676,6 +684,14 @@
     // Number cards (add-ons batch 4): only for an identity that chose them (older ones are described as before).
     var kpiName = ext.components && ext.components.kpi ? chosenName('kpi') : null;
     if (kpiName) line(t('describe.kpi', { name: kpiName }));
+    if (sizes)
+      line(
+        t('describe.sizes', {
+          block: px(sizes.button.paddingBlock),
+          inline: px(sizes.button.paddingInline),
+          card: px(sizes.card.padding)
+        })
+      );
     line(t('describe.motion', { motion: word(MOTION, ext.motion) }));
 
     head(t(ELEMENT.direction), 'direction');

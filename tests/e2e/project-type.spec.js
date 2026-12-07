@@ -40,6 +40,9 @@ async function open(page) {
     route.fulfill({ status: 200, contentType: 'text/css', body: '' })
   );
   await page.goto(PAGE);
+  // The list answers once the page is ready (project-type.js starts with the state); a choice made before that is
+  // not taken, and «not decided» opens on the same first example, so a test would not notice it.
+  await page.evaluate(() => new Promise((done) => window.Hawiya.state.whenReady(done)));
 }
 const list = (page) => page.locator('#project-type');
 const choose = (page, value) => list(page).selectOption(value);
@@ -163,4 +166,24 @@ test('the type is said in the description, survives a reload and a ready identit
   await choose(page, '');
   expect(await shownScenes(page)).toEqual(ALL);
   expect(await description(page)).not.toContain('- النوع:');
+});
+
+// Catalog plan, phase 1: a chosen type keeps only its own parts in the description (scope.js); «Not decided yet»
+// describes every part the identity has.
+test('the description keeps only the chosen type’s parts', async ({ page }) => {
+  await open(page);
+  const heads = async () => {
+    const s = await description(page);
+    return ['describe.site', 'describe.app', 'describe.browserExt'].filter((k) => s.includes(ar[k] + ':'));
+  };
+  const all = await heads();
+  expect(all).toEqual(['describe.site', 'describe.app', 'describe.browserExt']);
+  await choose(page, 'website');
+  expect(await heads()).toEqual(['describe.site']);
+  await choose(page, 'mobile-app');
+  expect(await heads()).toEqual(['describe.app']);
+  await choose(page, 'browser-extension');
+  expect(await heads()).toEqual(['describe.browserExt']);
+  await choose(page, '');
+  expect(await heads()).toEqual(all);
 });

@@ -4,6 +4,7 @@
 // and on a wide screen; a draft from before the element reopens unchanged and gains nothing until a header is chosen.
 'use strict';
 const { test, expect } = require('./stage-test.js');
+const { asBefore } = require('../helpers/as-before.js');
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -202,7 +203,7 @@ test('a draft and saved identities from before the element reopen unchanged, and
   const old = JSON.parse(BEFORE['hawiya.draft']).identity;
   await expect(page.locator('#identity-name')).toHaveValue(old.name);
   let id = await identity(page);
-  expect(id.extensions).toEqual(old.extensions);
+  expect(asBefore(id.extensions)).toEqual(old.extensions);
   expect(id.tokens).toEqual(old.tokens);
   expect('header' in (await choices(page)).selections).toBe(false);
   expect(id.autoFilled).toEqual([

@@ -6,6 +6,7 @@
 // panel's width on a phone; a draft from before the elements reopens unchanged.
 'use strict';
 const { test, expect } = require('./stage-test.js');
+const { asBefore } = require('../helpers/as-before.js');
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -295,7 +296,7 @@ test('a draft from before the extension elements reopens unchanged; the first ch
   const old = JSON.parse(BEFORE['hawiya.draft']).identity;
   await expect(page.locator('#identity-name')).toHaveValue(old.name);
   let id = await identity(page);
-  expect(id.extensions).toEqual(old.extensions);
+  expect(asBefore(id.extensions)).toEqual(old.extensions);
   expect('ext-shell' in (await choices(page)).selections).toBe(false);
   await open(page, 'ext-shell');
   await expect(card(page, 'ext-shell', 'extshell-standard')).toHaveAttribute('aria-checked', 'true');
@@ -304,7 +305,11 @@ test('a draft from before the extension elements reopens unchanged; the first ch
   expect((await drawn(page, 'ext-shell')).look).toBe('chromium');
   await key(page, 'ext-shell', 'badge', 'dot').click();
   id = await identity(page);
-  expect(Object.keys(id.extensions).slice(-3)).toEqual(['desktopApp', 'browserExt', 'rtl']);
+  expect(
+    Object.keys(id.extensions)
+      .filter((k) => k !== 'modes')
+      .slice(-4)
+  ).toEqual(['desktopApp', 'browserExt', 'sizes', 'rtl']);
   expect(id.extensions.browserExt.shell.badge).toBe('dot');
   expect('pages' in id.extensions.browserExt).toBe(false);
   expect((await choices(page)).selections['ext-shell']).toEqual({

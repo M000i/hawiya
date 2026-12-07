@@ -176,7 +176,7 @@
     var sentKey = JSON.stringify(bundle.files);
     var stillCurrent = function () {
       try {
-        return JSON.stringify(H.bundle.build(H.state.identity()).files) === sentKey;
+        return JSON.stringify(H.bundle.build(packIdentity()).files) === sentKey;
       } catch (e) {
         return false;
       }
@@ -238,14 +238,22 @@
 
   /* ---------- export ---------- */
 
+  // The identity the pack is built from: once the user chose a project type, only the parts that type uses
+  // (scope.js); with «Not decided yet», every part.
+  function packIdentity() {
+    var project = H.state.choices().project || {};
+    var identity = H.state.identity();
+    return H.scope ? H.scope.forType(identity, typeof project.type === 'string') : identity;
+  }
+
   function identityKey() {
-    return JSON.stringify(H.state.identity());
+    return JSON.stringify(packIdentity());
   }
 
   function onExport() {
     var bundle;
     try {
-      bundle = H.bundle.build(H.state.identity());
+      bundle = H.bundle.build(packIdentity());
       if (H.bundle.verify(bundle).length) throw new Error('the export bundle does not check');
       current = { bundle: bundle, text: H.exportFormat.agentText(bundle.files), key: identityKey() };
     } catch (e) {

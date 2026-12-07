@@ -5,6 +5,7 @@
 // phone's width cards or a sideways scroll as the template says; a draft from before the element reopens unchanged.
 'use strict';
 const { test, expect } = require('./stage-test.js');
+const { asBefore } = require('../helpers/as-before.js');
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -217,7 +218,7 @@ test('a draft from after the mobile apps reopens unchanged; the first choice wri
   const old = JSON.parse(BEFORE['hawiya.draft']).identity;
   await expect(page.locator('#identity-name')).toHaveValue(old.name);
   let id = await identity(page);
-  expect(id.extensions).toEqual(old.extensions);
+  expect(asBefore(id.extensions)).toEqual(old.extensions);
   expect('data-table' in (await choices(page)).selections).toBe(false);
   await openTables(page);
   await expect(card(page, 'table-lined')).toHaveAttribute('aria-checked', 'true');

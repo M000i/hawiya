@@ -1338,6 +1338,31 @@
     // The browser extension's look and pages (batch 8): only for a chosen template.
     var extShellParts = extLegacy['ext-shell'] ? null : partsOf('ext-shell', T['ext-shell'], O['ext-shell'], problems);
     var extPagesParts = extLegacy['ext-pages'] ? null : partsOf('ext-pages', T['ext-pages'], O['ext-pages'], problems);
+    // Light and dark (catalog plan, phase 1; B-032, B-072): the mode the app opens in and whether it offers a switch.
+    // The default «follow the device, switch offered» is what the files always said, so it adds nothing.
+    var modeTok = (T.modes.tokens && T.modes.tokens.mode) || {};
+    var modeParts = {
+      default: plain(modeTok.default, 'modes.default', problems),
+      switch: plain(modeTok.switch, 'modes.switch', problems)
+    };
+    if (['system', 'light', 'dark'].indexOf(modeParts.default) === -1)
+      problems.push('modes: the template default is not system, light or dark');
+    if (['offered', 'none'].indexOf(modeParts.switch) === -1)
+      problems.push('modes: the template switch is not offered or none');
+    if (modeParts.default === 'system' && modeParts.switch === 'offered') modeParts = null;
+    // The sizes the buttons, cards and icons templates draw with (B-036), so a builder does not guess them.
+    var bt = (T.buttons.tokens && T.buttons.tokens.button) || {};
+    var ct = (T.cards.tokens && T.cards.tokens.card) || {};
+    var it = (T.icons.tokens && T.icons.tokens.icon) || {};
+    var sizes = {
+      button: {
+        paddingBlock: px(bt.paddingBlock, 'buttons.paddingBlock', problems),
+        paddingInline: px(bt.paddingInline, 'buttons.paddingInline', problems)
+      },
+      card: { padding: px(ct.padding, 'cards.padding', problems) },
+      icon: { size: px(it.size, 'icons.size', problems) }
+    };
+    if (it.strokeWidth) sizes.icon.strokeWidth = plain(it.strokeWidth, 'icons.strokeWidth', problems);
 
     var identity = {
       schemaVersion: 1,
@@ -1431,6 +1456,8 @@
       webApp ||
       desktopApp ||
       browserExt ||
+      modeParts ||
+      sizes ||
       choices.layout !== undefined ||
       choices.details !== undefined ||
       choices.interfaceFlow !== undefined
@@ -1450,6 +1477,8 @@
       if (webApp) ext.webApp = webApp;
       if (desktopApp) ext.desktopApp = desktopApp;
       if (browserExt) ext.browserExt = browserExt;
+      if (modeParts) ext.modes = modeParts;
+      ext.sizes = sizes;
       if (choices.layout !== undefined) ext.layout = JSON.parse(JSON.stringify(choices.layout));
       if (choices.interfaceFlow !== undefined) ext.interfaceFlow = choices.interfaceFlow;
       if (choices.details !== undefined) ext.details = JSON.parse(JSON.stringify(choices.details));
