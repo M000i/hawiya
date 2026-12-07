@@ -3119,5 +3119,38 @@
     return root;
   }
 
-  H.scenes.dashboard = { css: CSS, render: render, text: TEXT, start: start };
+  // Opens the back office on one screen of a blueprint (catalog plan, phase 2: the «Screens» panel). Inventory:
+  // the overview (today's numbers), the sales list (the orders page), the reports and the staff (the team tab of
+  // the settings). SaaS: the team and billing tabs of the settings. Menus, the drawer, panels, dialogs and toasts
+  // close; the sign-in page (after signing out) gives way to the screen.
+  var SCREENS = {
+    overview: 'overview',
+    reports: 'reports',
+    staff: 'settings',
+    team: 'settings',
+    billing: 'settings'
+  };
+  function visit(s, screen) {
+    if (!Object.prototype.hasOwnProperty.call(SCREENS, screen)) return false;
+    s.page = SCREENS[screen];
+    s.signedOut = false;
+    s.drawer = false;
+    s.pop = null;
+    s.order = null;
+    s.customer = null;
+    s.dialog = null;
+    s.errors = {};
+    s.picked = [];
+    s.toast = null;
+    s.undo = null;
+    s.exporting = false;
+    s.focus = null;
+    s.opener = null;
+    if (screen === 'overview') s.period = 0;
+    else if (screen === 'billing') s.stab = 3;
+    else if (screen !== 'reports') s.stab = 1;
+    return true;
+  }
+
+  H.scenes.dashboard = { css: CSS, render: render, text: TEXT, start: start, visit: visit };
 })(typeof self !== 'undefined' ? self : this);

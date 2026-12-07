@@ -4916,5 +4916,53 @@
     return app;
   }
 
-  H.scenes.chat = { css: CSS, render: render, text: TEXT, start: start };
+  // The «Screens» panel (catalog plan, phase 2): the example moved to a screen of the assistant's blueprint
+  // (blueprints/assistant.js). Only the conversation is drawn here: the chat with the assistant (Rafiq), opened with
+  // a question of the user's and his answer. What was open (a menu, a dialog, a panel, the suggestions, an edit)
+  // closes. Returns false for a screen the example does not draw.
+  var SCREENS = ['conversation'];
+  var ASK = {
+    ar: ['ذكّرني بمراجعة الشاشات غدًا.', 'مراجعة الشاشات'],
+    en: ['Remind me to review the screens tomorrow.', 'review the screens']
+  };
+  function visit(s, screen, opts) {
+    if (SCREENS.indexOf(screen) === -1) return false;
+    var ask = ASK[opts && opts.lang === 'en' ? 'en' : 'ar'];
+    s.pop = null;
+    s.popUp = false;
+    s.addMenu = false;
+    s.dialog = null;
+    s.target = null;
+    s.panel = null;
+    s.ac = null;
+    s.editing = null;
+    s.back = null;
+    s.flash = null;
+    s.focus = null;
+    s.opener = null;
+    s.cur = 'dm6';
+    s.view = 'conv';
+    s.screen = 'chat';
+    s.newLine = null;
+    s.jump = 'end';
+    s.msgs = s.msgs.map(function (m) {
+      return m.c === 'dm6' && (m.u || m.mu) ? Object.assign({}, m, { u: false, mu: false }) : m;
+    });
+    var asked = s.msgs.some(function (m) {
+      return m.c === 'dm6' && m.bt === 'remind';
+    });
+    if (!asked) {
+      var base = { c: 'dm6', d: 2, k: null, e: false, pin: false, u: false, mu: false, f: null, l: null };
+      var rest = { code: null, poll: null, r: [], th: [], sys: null, eph: false, live: false, rp: null };
+      s.msgs = s.msgs.concat([
+        Object.assign({ id: s.nextId, w: ME, t: NOW + s.tick, x: ask[0], bt: null, arg: null }, base, rest),
+        Object.assign({ id: s.nextId + 1, w: BOT, t: NOW + s.tick + 1, x: null, bt: 'remind', arg: ask[1] }, base, rest)
+      ]);
+      s.nextId += 2;
+      s.tick += 2;
+    }
+    return true;
+  }
+
+  H.scenes.chat = { css: CSS, render: render, text: TEXT, start: start, visit: visit };
 })(typeof self !== 'undefined' ? self : this);

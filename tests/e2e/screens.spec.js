@@ -218,3 +218,28 @@ test('a saved domain loads after a reload, and its screens reach the files', asy
   await expect(page.locator('#screens-list > li')).toHaveCount(bp.get('news').screens.length);
   expect(errors).toEqual([]);
 });
+
+test('a dashboard offers the work tools; every «Show» of the CRM opens its example', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await page.locator('#project-type').selectOption('dashboard');
+  await openPanel(page);
+  const offered = await page.locator('#screens-domain option').evaluateAll((l) => l.map((o) => o.value));
+  expect(offered).toEqual([''].concat(bp.forType('dashboard').map((d) => d.id)));
+  await page.locator('#screens-domain').selectOption('crm');
+  await expect(page.locator('#screens-status')).toHaveText(ar['screens.added']);
+  expect(await blueprint(page)).toEqual(bp.defaults('crm'));
+  const crm = bp.get('crm');
+  await expect(page.locator('#screens-list > li')).toHaveCount(crm.screens.length);
+  for (const x of crm.screens.filter((y) => y.preview)) {
+    await page.locator(`[data-screen-show="${x.id}"]`).click();
+    await expect.poll(() => scene(page)).toBe(x.preview);
+  }
+  await expect(page.locator('#describe-text')).toHaveValue(
+    new RegExp('الشاشات والميزات — ' + crm.name.ar.replace(/[()]/g, '\\$&'))
+  );
+  // A web app offers it too, and keeps it.
+  await page.locator('#project-type').selectOption('web-app');
+  await expect(page.locator('#screens-domain')).toHaveValue('crm');
+  expect(errors).toEqual([]);
+});

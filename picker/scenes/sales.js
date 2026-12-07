@@ -4816,5 +4816,84 @@
     return app;
   }
 
-  H.scenes.sales = { css: CSS, render: render, text: TEXT, start: start };
+  // The «Screens» panel (catalog plan, phase 2): the example moved to a screen of the CRM's blueprint
+  // (blueprints/crm.js). What was open (a popover, the drawer, a card's menu, a side panel, a dialog, the toast and its
+  // undo) closes, and a signed-out example is signed in again. Returns false for a screen the example does not draw.
+  var SCREENS = ['overview', 'pipeline', 'deal', 'newDeal', 'contacts', 'profile', 'tasks', 'search'];
+  function visit(s, screen, opts) {
+    if (SCREENS.indexOf(screen) === -1) return false;
+    var lang = opts && opts.lang === 'en' ? 'en' : 'ar';
+    s.out = false;
+    s.pop = null;
+    s.drawer = false;
+    s.menu = null;
+    s.deal = null;
+    s.person = null;
+    s.company = null;
+    s.dialog = null;
+    s.lostFor = null;
+    s.lostBefore = null;
+    s.lostDraft = { r: -1, text: '' };
+    s.nextEdit = false;
+    s.noteDraft = '';
+    s.actFilter = 0;
+    s.errors = {};
+    s.toast = null;
+    s.undo = null;
+    s.loading = false;
+    s.exporting = false;
+    s.focus = null;
+    s.opener = null;
+    s.dlgOpener = null;
+    s.enter = null;
+    s.landed = null;
+    s.party = null;
+    s.boardTo = null;
+    s.ticked = null;
+    if (screen === 'overview') {
+      s.page = 'overview';
+      s.team = 0;
+    } else if (screen === 'pipeline') {
+      // The board with every deal showing (no owner, value or word filter).
+      s.page = 'pipeline';
+      s.view = 0;
+      s.owner = -1;
+      s.band = 0;
+      s.pq = '';
+    } else if (screen === 'deal') {
+      // The Alsalama Hospital deal in negotiation, with its activity, over the board.
+      s.page = 'pipeline';
+      s.deal = 209;
+      s.enter = 'panel';
+    } else if (screen === 'newDeal') {
+      s.page = 'pipeline';
+      s.dialog = 'new';
+      s.draft = { company: '', name: '', value: '', stage: 0, owner: 0, close: '' };
+      s.enter = 'dialog';
+    } else if (screen === 'contacts') {
+      s.page = 'contacts';
+      s.ctab = 0;
+      s.cq = '';
+    } else if (screen === 'profile') {
+      // Nakheel Tech's profile (two people, a deal in negotiation and a won one) over the companies tab.
+      s.page = 'contacts';
+      s.ctab = 1;
+      s.cq = '';
+      s.company = 0;
+      s.enter = 'panel';
+    } else if (screen === 'tasks') {
+      s.page = 'tasks';
+      s.ttab = 0;
+    } else if (screen === 'search') {
+      // A company's name in the header's search: its deals, its people and the company itself, grouped.
+      s.page = 'overview';
+      s.gq = lang === 'en' ? 'Nakheel' : 'نخيل';
+      s.gsel = 0;
+      s.pop = 'search';
+      s.enter = 'pop';
+    }
+    return true;
+  }
+
+  H.scenes.sales = { css: CSS, render: render, text: TEXT, start: start, visit: visit };
 })(typeof self !== 'undefined' ? self : this);

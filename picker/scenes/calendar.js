@@ -83,6 +83,25 @@
     [34, 20, 360, 450, 0]
   ];
 
+  // A team's leave (the human resources blueprint's leave calendar, visit()): the leave calendars [key, tone], then
+  // the leaves [text (index in TEXT.events), calendar key, day (from today), days], all day, Sunday to Thursday.
+  var LEAVE_CALS = [
+    ['annual', 'primary'],
+    ['sick', 'danger'],
+    ['other', 'secondary'],
+    ['pending', 'warning']
+  ];
+  var LEAVE = [
+    [41, 'sick', -4, 2],
+    [35, 'annual', 0, 5],
+    [36, 'sick', 1, 2],
+    [42, 'other', 3, 2],
+    [37, 'annual', 7, 12],
+    [38, 'other', 9, 3],
+    [39, 'other', 14, 5],
+    [40, 'pending', 21, 5]
+  ];
+
   // Line drawings the kit does not have (24 grid, stroke).
   var OWN = {
     sidebar: ['M4 5.5h16v13H4z', 'M9.5 5.5v13'],
@@ -128,6 +147,8 @@
       },
       views: ['يوم', 'أسبوع', 'شهر', 'سنة'],
       cals: { work: 'العمل', home: 'المنزل', family: 'العائلة', trips: 'الرحلات' },
+      // A team's leave calendars (the human resources blueprint's leave calendar, visit()).
+      leave: { annual: 'إجازات سنوية', sick: 'إجازات مرضية', other: 'إجازات أخرى', pending: 'بانتظار الموافقة' },
       ui: {
         // The tray window (the desktop app shell's tray part): the rest of today.
         tray: 'بقية اليوم',
@@ -276,7 +297,15 @@
         ['اجتماع ختام السنة', 'قاعة الاجتماعات الكبرى', ''],
         ['إجازة في العُلا', 'العُلا', ''],
         ['جولة في البلدة القديمة', 'البلدة القديمة، العُلا', ''],
-        ['رحلة منطاد عند الشروق', 'العُلا', 'الحجز مؤكد، والانطلاق من الفندق.']
+        ['رحلة منطاد عند الشروق', 'العُلا', 'الحجز مؤكد، والانطلاق من الفندق.'],
+        ['سارة العتيبي: إجازة سنوية', '', 'البديلة: ريم الشهري.'],
+        ['خالد الحربي: إجازة مرضية', '', 'التقرير الطبي مرفق بالطلب.'],
+        ['نورة القحطاني: إجازة سنوية', '', ''],
+        ['فهد الدوسري: إجازة مولود', '', ''],
+        ['عبدالله الزهراني: إجازة زواج', '', ''],
+        ['ماجد الشمري: إجازة سنوية', '', 'بانتظار موافقة المدير.'],
+        ['لمى العنزي: إجازة مرضية', '', ''],
+        ['ريم الشهري: إجازة اختبارات', '', '']
       ]
     },
     en: {
@@ -311,6 +340,7 @@
       },
       views: ['Day', 'Week', 'Month', 'Year'],
       cals: { work: 'Work', home: 'Home', family: 'Family', trips: 'Trips' },
+      leave: { annual: 'Annual leave', sick: 'Sick leave', other: 'Other leave', pending: 'Awaiting approval' },
       ui: {
         // The tray window (the desktop app shell's tray part): the rest of today.
         tray: 'Rest of today',
@@ -454,7 +484,15 @@
         ['Year-end wrap-up', 'Main meeting room', ''],
         ['Holiday in AlUla', 'AlUla', ''],
         ['Old Town walking tour', 'Old Town, AlUla', ''],
-        ['Sunrise balloon ride', 'AlUla', 'Booking confirmed; pick-up from the hotel.']
+        ['Sunrise balloon ride', 'AlUla', 'Booking confirmed; pick-up from the hotel.'],
+        ['Sara Al-Otaibi: annual leave', '', 'Cover: Reem Al-Shehri.'],
+        ['Khalid Al-Harbi: sick leave', '', 'The sick note is attached to the request.'],
+        ['Noura Al-Qahtani: annual leave', '', ''],
+        ['Fahad Al-Dosari: birth of a child', '', ''],
+        ['Abdullah Al-Zahrani: marriage leave', '', ''],
+        ['Majed Al-Shammari: annual leave', '', 'Waiting for the manager.'],
+        ['Lama Al-Anazi: sick leave', '', ''],
+        ['Reem Al-Shehri: exam leave', '', '']
       ]
     }
   };
@@ -977,6 +1015,7 @@
       draft: null,
       errors: {},
       impCal: 'trips',
+      sample: null,
       history: [],
       lastEdit: null,
       toast: null,
@@ -1154,15 +1193,23 @@
       if (TONE[id]) return { id: id, name: T.cals[id], tone: TONE[id], own: false };
       for (var i = 0; i < S.cals.length; i++)
         if (S.cals[i].id === id)
-          return { id: id, name: S.cals[i].name.trim() || T.ui.untitledCal, tone: S.cals[i].tone, own: true };
+          return {
+            id: id,
+            name: (S.cals[i].key ? T.leave[S.cals[i].key] : S.cals[i].name.trim()) || T.ui.untitledCal,
+            tone: S.cals[i].tone,
+            own: true
+          };
       return null;
     }
     function allCals() {
-      return CALS.concat(
-        S.cals.map(function (c) {
-          return c.id;
-        })
-      ).map(cal);
+      // A team's leave (visit) shows its own calendars only.
+      return (S.sample === 'leave' ? [] : CALS)
+        .concat(
+          S.cals.map(function (c) {
+            return c.id;
+          })
+        )
+        .map(cal);
     }
     function firstCal() {
       var list = allCals().filter(function (c) {
@@ -3426,11 +3473,37 @@
     return desk;
   }
 
-  /* Opens a screen of a project's blueprint (the «Screens» panel, picker/js/ui/screens.js): the appointment
-     booking's staff schedule is this week of events. Closes what is open (sheets, the event's popover, the «more»
-     list, the search, the drawer, a toast, the notification), shows every calendar and goes to this week at the
-     morning hours, as «Today» does. Returns false for a screen it does not draw. */
-  var SCREENS = ['schedule'];
+  /* Opens a screen of a project's blueprint (the «Screens» panel, picker/js/ui/screens.js). The appointment
+     booking's staff schedule is this week of events; the human resources' leave calendar is a team's leave in the
+     month (the leave calendars, annual, sick, other and awaiting approval, in place of the four of the sample).
+     Closes what is open (sheets, the event's popover, the «more» list, the search, the drawer, a toast, the
+     notification), shows every calendar and goes to today, as «Today» does. Returns false for a screen it does not
+     draw. */
+  var SCREENS = ['schedule', 'leaveCalendar'];
+  function leaveSample(s) {
+    s.events = LEAVE.map(function (r, i) {
+      return {
+        id: i + 1,
+        n: r[0],
+        cal: 'lv-' + r[1],
+        day: TODAY + r[2],
+        s: 540,
+        e: 600,
+        all: true,
+        days: r[3],
+        alert: 0,
+        rep: 0,
+        title: null,
+        loc: null,
+        notes: null
+      };
+    });
+    s.cals = LEAVE_CALS.map(function (c) {
+      return { id: 'lv-' + c[0], key: c[0], name: '', tone: c[1] };
+    });
+    s.impCal = 'lv-annual';
+    s.sample = 'leave';
+  }
   function visit(s, screen) {
     if (SCREENS.indexOf(screen) === -1) return false;
     s.dialog = null;
@@ -3451,10 +3524,29 @@
     s.selDay = null;
     if (s.banner === 2) s.banner = 3;
     s.hidden = {};
-    s.view = 1;
     s.cur = TODAY;
     s.mini = 0;
     s.jump = Math.round(HOUR * 7.75);
+    if (screen === 'leaveCalendar') {
+      if (s.sample !== 'leave') {
+        leaveSample(s);
+        s.history = [];
+        s.lastEdit = null;
+      }
+      s.view = 2;
+      return true;
+    }
+    // Back from a team's leave to the sample's own week.
+    if (s.sample === 'leave') {
+      var first = start();
+      s.events = first.events;
+      s.cals = first.cals;
+      s.impCal = first.impCal;
+      s.sample = null;
+      s.history = [];
+      s.lastEdit = null;
+    }
+    s.view = 1;
     return true;
   }
 

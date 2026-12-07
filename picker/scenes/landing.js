@@ -406,7 +406,8 @@
       cookie: 'wait', // 'wait' (until the visitor scrolls a little) | 'ask' | 'custom' | 'done'
       cookieKinds: [true, false, false],
       toast: null,
-      toastId: 0
+      toastId: 0,
+      go: null // a section to scroll to on the next drawing ('top' or a section's name: the «Screens» panel)
     };
   }
 
@@ -1354,8 +1355,37 @@
     }
     ctx.layer.addEventListener('keydown', keys);
 
+    // Opened on one screen by visit(): once this drawing is on screen, the window scrolls to that screen's section.
+    if (S.go) {
+      var wanted = S.go;
+      S.go = null;
+      Promise.resolve().then(function () {
+        if (root.isConnected) ctx.reveal(wanted === 'top' ? 0 : '[data-anchor="' + wanted + '"]');
+      });
+    }
+
     return root;
   }
 
-  H.scenes.landing = { css: CSS, render: render, text: TEXT, start: start };
+  // Opens the page on one screen of a blueprint (the «Screens» panel): the top of the page, or its prices. What is
+  // open on top (a dialog, the menu drawer, the player, a toast) closes; what the visitor chose stays.
+  var SCREENS = ['home', 'pricing'];
+  function visit(s, screen) {
+    if (SCREENS.indexOf(screen) === -1) return false;
+    s.dialog = null;
+    s.drawer = false;
+    s.opener = null;
+    s.playing = false;
+    s.toast = null;
+    if (screen === 'home') {
+      s.nav = -1;
+      s.go = 'top';
+    } else {
+      s.nav = SECTIONS.indexOf('pricing');
+      s.go = 'pricing';
+    }
+    return true;
+  }
+
+  H.scenes.landing = { css: CSS, render: render, text: TEXT, start: start, visit: visit };
 })(typeof self !== 'undefined' ? self : this);

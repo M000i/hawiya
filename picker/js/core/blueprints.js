@@ -98,7 +98,13 @@
     { id: 'delivery', types: ['mobile-app'], name: both('توصيل طلبات', 'Order delivery') },
     { id: 'travel', types: ['mobile-app'], name: both('سفر وحجوزات', 'Travel and bookings') },
     { id: 'fitness', types: ['mobile-app'], name: both('لياقة وصحة', 'Fitness and health') },
-    { id: 'wallet', types: ['mobile-app'], name: both('مالية شخصية ومحفظة', 'Personal finance and wallet') }
+    { id: 'wallet', types: ['mobile-app'], name: both('مالية شخصية ومحفظة', 'Personal finance and wallet') },
+    { id: 'crm', types: ['web-app', 'dashboard'], name: both('إدارة عملاء (CRM)', 'Customer relationships (CRM)') },
+    { id: 'projects', types: ['web-app'], name: both('إدارة مشاريع ومهام', 'Projects and tasks') },
+    { id: 'assistant', types: ['web-app', 'mobile-app'], name: both('محادثة ذكاء اصطناعي', 'AI chat assistant') },
+    { id: 'saas', types: ['website', 'web-app'], name: both('برنامج اشتراكات (SaaS)', 'Subscription software (SaaS)') },
+    { id: 'hr', types: ['web-app', 'dashboard'], name: both('موارد بشرية', 'Human resources') },
+    { id: 'inventory', types: ['dashboard', 'web-app'], name: both('مخزون ونقاط بيع', 'Inventory and point of sale') }
   ];
   var DATA = {};
 

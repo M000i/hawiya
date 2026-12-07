@@ -227,7 +227,7 @@
   'screens.intro':
     'Choose what you are building and its screens and features are written into the files: each screen’s purpose, sections, states and acceptance criteria, what is stored, the navigation and ready texts. Keep what you need and drop the rest.',
   'screens.otherType':
-    'Screens are offered for websites, web apps and mobile apps for now. Choose one of them to see them.',
+    'Screens are offered for websites, web apps, dashboards and mobile apps for now. Choose one of them to see them.',
   'screens.makeWebsite': 'Make it a website',
   'screens.domain': 'What you are building',
   'screens.domainNone': 'No screens (the look only)',

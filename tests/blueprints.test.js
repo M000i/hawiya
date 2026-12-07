@@ -40,17 +40,21 @@ const DOMAINS = bp.list().map((d) => d.id);
 test('the domains: offered by project type, one file each', () => {
   assert.deepEqual(
     bp.forType('website').map((b) => b.id),
-    ['store', 'company', 'news', 'courses', 'events', 'booking']
+    ['store', 'company', 'news', 'courses', 'events', 'booking', 'saas']
   );
   assert.deepEqual(
     bp.forType('mobile-app').map((b) => b.id),
-    ['booking', 'delivery', 'travel', 'fitness', 'wallet']
+    ['booking', 'delivery', 'travel', 'fitness', 'wallet', 'assistant']
   );
   assert.deepEqual(
     bp.forType('web-app').map((b) => b.id),
-    ['courses']
+    ['courses', 'crm', 'projects', 'assistant', 'saas', 'hr', 'inventory']
   );
-  for (const type of ['landing', 'html-page', 'dashboard', 'desktop-app', 'browser-extension'])
+  assert.deepEqual(
+    bp.forType('dashboard').map((b) => b.id),
+    ['crm', 'hr', 'inventory']
+  );
+  for (const type of ['landing', 'html-page', 'desktop-app', 'browser-extension'])
     assert.deepEqual(bp.forType(type), [], type);
   // Every domain has its file, and every file is a domain (the browser loads blueprints/<id>.js).
   const files = fs

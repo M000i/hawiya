@@ -1738,5 +1738,37 @@
     '@container (max-width: 34rem) { .wk-cal-day { min-block-size: 3.6rem; } .wk-cal-task { font-size: 0; block-size: 0.4rem; padding: 0; } .wk-cal[data-view="week"] .wk-cal-task { font-size: 0.75rem; block-size: auto; } .wk-cal-wd { font-size: 0.65rem; } .wk-faces { display: none; } }'
   ].join('\n');
 
-  H.scenes.workspace = { css: CSS, render: render, text: TEXT, start: start };
+  // The screens of the projects domain (picker/blueprints/projects.js) this example draws: the «Screens» panel opens
+  // them here. visit moves the state to the page (closing what is open over it first) and returns true; false for a
+  // screen it does not draw.
+  var SCREENS = { members: 'members', activity: 'activity', settings: 'settings' };
+  function visit(s, screen) {
+    if (!Object.prototype.hasOwnProperty.call(SCREENS, screen)) return false;
+    s.page = SCREENS[screen];
+    s.menuFor = null;
+    s.adding = null;
+    s.addText = '';
+    s.say = null;
+    s.askRemove = null;
+    s.askDanger = null;
+    s.inviteError = null;
+    s.focus = null;
+    // The kit's layers and messages (the palette, the shortcuts, the alerts panel, a confirmation, the tour, the drawer).
+    s.waPalette = null;
+    s.waPq = '';
+    s.waPsel = 0;
+    s.waKeys = null;
+    s.waBell = false;
+    s.waConfirm = null;
+    s.waTour = null;
+    s.waDrawer = false;
+    s.waToast = null;
+    s.waUndo = null;
+    s.waFocus = null;
+    if (screen === 'activity') s.logFilter = 'all';
+    else if (screen === 'settings') s.tab = 'general';
+    return true;
+  }
+
+  H.scenes.workspace = { css: CSS, render: render, text: TEXT, start: start, visit: visit };
 })(typeof self !== 'undefined' ? self : this);

@@ -42,7 +42,8 @@
     browserExt: { elements: ['ext-shell', 'ext-pages'], extensions: ['browserExt'], components: [] },
     chart: { elements: ['chart-colors', 'charts', 'kpi'], extensions: ['chart'], components: ['kpi'] },
     account: { elements: ['account'], extensions: ['account'], components: [] },
-    // The screens and features of a kind of project (blueprints.js): websites, web apps and mobile apps have domains.
+    // The screens and features of a kind of project (blueprints.js): websites, web apps, dashboards and mobile apps have
+    // domains.
     // A domain chosen for another type (the type changed after) is left out too.
     blueprint: { elements: [], extensions: ['blueprint'], components: [] }
   };
@@ -54,7 +55,7 @@
     landing: ['site'],
     'html-page': ['site'],
     'web-app': ['webApp', 'chart', 'account', 'blueprint'],
-    dashboard: ['webApp', 'chart', 'account'],
+    dashboard: ['webApp', 'chart', 'account', 'blueprint'],
     'mobile-app': ['app', 'chart', 'account', 'blueprint'],
     'desktop-app': ['desktopApp', 'chart', 'account'],
     'browser-extension': ['browserExt']

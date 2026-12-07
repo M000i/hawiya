@@ -2549,5 +2549,83 @@
     return root;
   }
 
-  H.scenes.app = { css: CSS, render: render, text: TEXT, start: start };
+  // The screens of the projects domain (picker/blueprints/projects.js) this example draws: the «Screens» panel opens
+  // them here. visit moves the state to the screen (closing what is open over the page first) and returns true; false
+  // for a screen it does not draw.
+  var SCREENS = ['myTasks', 'board', 'list', 'calendar', 'task', 'newProject', 'inbox'];
+  function visit(s, screen) {
+    if (SCREENS.indexOf(screen) === -1) return false;
+    s.pop = null;
+    s.dialog = null;
+    s.draft = null;
+    s.errors = {};
+    s.open = null;
+    s.people = false;
+    s.menuFor = null;
+    s.adding = null;
+    s.addText = '';
+    s.comment = '';
+    s.newItem = '';
+    s.alertsPage = false;
+    s.focus = null;
+    s.opener = null;
+    // The kit's layers and messages (the palette, the shortcuts, the alerts panel, a confirmation, the tour, the drawer).
+    s.waPalette = null;
+    s.waPq = '';
+    s.waPsel = 0;
+    s.waKeys = null;
+    s.waBell = false;
+    s.waConfirm = null;
+    s.waTour = null;
+    s.waDrawer = false;
+    s.waToast = null;
+    s.waUndo = null;
+    s.waFocus = null;
+    s.mine = false;
+    s.week = false;
+    s.flabel = null;
+    // The first project holds the sample tasks (one the user made may be empty).
+    s.project = 0;
+    s.view = 0;
+    s.month = 0;
+    if (screen === 'myTasks') {
+      // «My tasks» from the side column, as a list.
+      s.mine = true;
+      s.view = 1;
+    } else if (screen === 'list') {
+      // Two open tasks ticked, so the bulk bar shows.
+      s.view = 1;
+      var picked = s.tasks
+        .filter(function (t) {
+          return t.project === 0 && t.status !== 'done';
+        })
+        .slice(0, 2)
+        .map(function (t) {
+          return t.id;
+        });
+      s['table-list'] = Object.assign({}, s['table-list'], { filter: 'all', q: '', page: 0, sel: picked });
+    } else if (screen === 'calendar') s.view = 2;
+    else if (screen === 'task') {
+      // The first sample task (or any left), in its side panel over its project's board.
+      var t =
+        s.tasks.filter(function (x) {
+          return x.id === 1;
+        })[0] || s.tasks[0];
+      if (t) {
+        s.project = t.project;
+        s.open = t.id;
+      }
+    } else if (screen === 'newProject') {
+      s.dialog = 'project';
+      s.draft = { name: '', color: 0 };
+      s.opener = 'wa-group-1';
+    } else if (screen === 'inbox') {
+      // The alerts as a page (whichever way the shell shows them), with some unread.
+      s.alertsPage = true;
+      if (!s.unread.some(Boolean)) s.unread = [true, true, false];
+    }
+    return true;
+  }
+
+  H.scenes.app = { css: CSS, render: render, text: TEXT, start: start, visit: visit };
 })(typeof self !== 'undefined' ? self : this);

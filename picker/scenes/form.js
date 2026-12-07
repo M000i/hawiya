@@ -1635,5 +1635,24 @@
     }
   }
 
-  H.scenes.form = { css: CSS, render: render, text: TEXT, start: start };
+  // Opens the example on one screen of a blueprint (the «Screens» panel): «signup» is the create-account tab at its
+  // first step. An account already created (or being created) starts again, as its «Start again» key does; a form
+  // still being filled keeps what was typed. Open lists, the calendar and the toast close.
+  var SCREENS = ['signup'];
+  function visit(s, screen) {
+    if (SCREENS.indexOf(screen) === -1) return false;
+    if (s.done || s.sending) {
+      var fresh = start();
+      Object.keys(fresh).forEach(function (k) {
+        s[k] = fresh[k];
+      });
+    }
+    s.tab = 0;
+    s.step = 0;
+    s.open = null;
+    s.toast = 0;
+    return true;
+  }
+
+  H.scenes.form = { css: CSS, render: render, text: TEXT, start: start, visit: visit };
 })(typeof self !== 'undefined' ? self : this);
