@@ -31,7 +31,10 @@ const SCENES = fs
         .readFileSync(path.join(__dirname, `../../picker/scenes/${f}`), 'utf8')
         .matchAll(/H\.scenes(?:\.([a-z]+)|\['([a-z-]+)'\]) =/g)
     ].map((m) => m[1] || m[2])
-  );
+  )
+  // A screen pattern's form (pattern.js) has no key in the bar: the «Screens» panel opens it; patterns.spec.js draws
+  // every form in it with the same checks.
+  .filter((s) => s !== 'pattern' && s !== 'pattern-phone');
 
 function watchErrors(page) {
   const errors = [];

@@ -282,6 +282,16 @@
     return bp.contract(id.extensions, lang);
   }
 
+  // The layouts of the kept screens that take a pattern (patterns.js: its form, in words and in code), or null.
+  function patternContract(id, lang) {
+    if (!id.extensions.blueprint) return null;
+    var pt = typeof module === 'object' && module.exports
+      ? require('./patterns.js')
+      : (typeof self !== 'undefined' ? self.Hawiya : window.Hawiya).patterns;
+    if (!pt) return null;
+    return pt.contract(id.extensions, id.project.type, lang, id.project.language === 'en' ? 'en' : 'ar');
+  }
+
   function detailPairs(id) {
     return id.extensions.details ? designDetails().variables(id.extensions.details) : [];
   }
@@ -1443,6 +1453,12 @@
 
     var plan = blueprintContract(id, 'en');
     var planAr = plan && blueprintContract(id, 'ar');
+    var shapes = plan && patternContract(id, 'en');
+    var shapeOf = function (screenId) {
+      if (!shapes) return null;
+      for (var i = 0; i < shapes.screens.length; i++) if (shapes.screens[i].screen === screenId) return shapes.screens[i];
+      return null;
+    };
     if (plan) {
       b.push('## Screens', '', '### ' + plan.title, '', plan.summary, '');
       b.push('Build these screens with the parts above. Each screen lists its purpose, its sections, the states it must handle and how to check it is done. The ready texts in both languages are at the end of this section.', '');
@@ -1455,6 +1471,13 @@
         b.push('### ' + scr.name + ' (`' + scr.id + '`)', '');
         b.push('- ' + plan.labels.purpose + ': ' + scr.purpose);
         if (scr.variant) b.push('- ' + plan.labels.variant + ': ' + scr.variant + '.');
+        var shape = shapeOf(scr.id);
+        if (shape) {
+          b.push('- Layout: ' + shape.pattern + ', **' + shape.form + '** (`' + shape.formId + '`, in code under "Reference layouts" below):');
+          shape.layout.forEach(function (x) {
+            b.push('  - ' + x);
+          });
+        }
         b.push('- ' + plan.labels.sections + ':');
         scr.sections.forEach(function (x) {
           b.push('  - ' + x);
@@ -1491,6 +1514,13 @@
         b.push('| `' + c.key + '` | ' + planAr.copy[i].text + ' | ' + c.text + ' |');
       });
       b.push('');
+      if (shapes) {
+        b.push('### Reference layouts', '');
+        b.push('The layout each screen above takes, as markup and CSS in the variables of `tokens.css`. Build the screen to this shape: the same order of parts, the same columns on a phone and from 768px, the same parts that stay in view. The content, the names and the data are the screen\'s own (its sections above); the shape is this one. Repeated items are written twice, then a comment.', '');
+        shapes.forms.forEach(function (f) {
+          b.push('#### ' + f.pattern + ': ' + f.name + ' (`' + f.id + '`)', '', '```html', f.html, '```', '', '```css', f.css, '```', '');
+        });
+      }
     }
 
     b.push('## ' + AR_SECTION, '');

@@ -1,0 +1,538 @@
+/*
+ * Screen patterns (catalog plan, phase 3, 2026-12-07): the shapes a screen can take, shared across domains. A domain
+ * says what a screen is for (blueprints.js); a pattern says how such a screen is laid out. «A list with filters»
+ * serves a store's products, a menu, the courses and the employees; each of its forms (a card grid, rows, sections,
+ * big cards) is drawn live in the identity, and the one the user picks goes into the files: how the screen is laid
+ * out, in words, and its reference markup and CSS in the identity's own variables.
+ *
+ * The owner approved 42 patterns in 11 groups (2026-12-07); they get their forms in batches. This file holds the
+ * list, the groups, which domain screen uses which pattern, and the rules; each pattern's forms are a file of its own
+ * in picker/patterns/, loaded when needed (the page stays light on a phone). In Node every pattern file is read when
+ * asked for.
+ * Browser: window.Hawiya.patterns; Node: require.
+ *
+ *   list()                       -> the 42 patterns, in order ({ id, group, name })
+ *   groups()                     -> the 11 groups, in order ({ id, name, patterns: [ids] })
+ *   info(id)                     -> a pattern's { id, group, name } or null
+ *   drawn(id)                    -> true when the pattern has its forms (a file in picker/patterns/)
+ *   get(id)                      -> a drawn pattern with its forms, or null (browser: null until its file is loaded)
+ *   loaded(id), ensure(id)       -> as blueprints.js: whether its file is there; (browser) a promise of get(id)
+ *   register(pattern)            -> (the pattern files) adds a pattern's forms
+ *   linkOf(domain, screen, type) -> the pattern a domain's screen takes in a project type, or null
+ *   links()                      -> a copy of the table of links (the tests check it against the domains)
+ *   offered(domain, scr, type)   -> { pattern, forms, bound } for a screen whose pattern is drawn and loaded, else
+ *                                   null; bound: the screen's forms are a part of the identity (scr.variants), and
+ *                                   only the forms that part has are offered
+ *   chosen(domain, scr, ext, type) -> the id of the screen's form: the identity part's (bound), the one the user
+ *                                   picked (extensions.blueprint.forms), else the pattern's first
+ *   form(patternId, formId)      -> a form, or null
+ *   html(form, lang)             -> the form's reference markup as text (the files)
+ *   build(doc, form, lang)       -> the same as DOM nodes (the preview, the thumbnails), never parsed from text
+ *   frameCss(form)               -> its CSS for a frame in the page: the 768px rule asks the frame (container pt)
+ *   contract(ext, type, lang, codeLang) -> per kept screen with a pattern: { screen, pattern, form, formId, layout }
+ *                                   and the forms used, once each, with their code (its texts in codeLang); null
+ *                                   without a blueprint or without a screen that has a drawn pattern
+ *   needed(ext, type)            -> the drawn patterns the kept screens take (their domain loaded)
+ *   pendingFor(identity)         -> (browser) a promise while those patterns' files are loading, else null
+ *   allFormIds()                 -> (Node) every drawn form's id, once each (the identity schema lists them)
+ *   both, tag                    -> what the pattern files are written with
+ */
+(function (root, factory) {
+  var node = typeof module === 'object' && module && module.exports;
+  if (node) module.exports = factory(true);
+  else {
+    root.Hawiya = root.Hawiya || {};
+    root.Hawiya.patterns = factory(false);
+  }
+})(typeof self !== 'undefined' ? self : this, function (NODE) {
+  'use strict';
+
+  var hasOwn = Function.prototype.call.bind(Object.prototype.hasOwnProperty);
+
+  function both(ar, en) {
+    return { ar: ar, en: en };
+  }
+
+  // The owner's list (2026-12-07): 11 groups, 42 patterns. Emails are a project type of their own (phase 7).
+  var GROUPS = [
+    {
+      id: 'entry',
+      name: both('الدخول وأول مرة', 'Entry and first run'),
+      patterns: [
+        ['signin', both('الدخول والتسجيل', 'Sign in and sign up')],
+        ['onboarding', both('التعريف أول مرة', 'First run')]
+      ]
+    },
+    {
+      id: 'home',
+      name: both('الرئيسية', 'Home'),
+      patterns: [
+        ['siteHome', both('رئيسية موقع', 'Website home')],
+        ['appHome', both('رئيسية تطبيق', 'App home')],
+        ['overview', both('لوحة نظرة عامة', 'Overview dashboard')]
+      ]
+    },
+    {
+      id: 'browse',
+      name: both('التصفّح', 'Browsing'),
+      patterns: [
+        ['list', both('قائمة مع تصفية', 'List with filters')],
+        ['search', both('البحث ونتائجه', 'Search and results')],
+        ['map', both('خريطة مع قائمة', 'Map with a list')],
+        ['details', both('صفحة التفاصيل', 'Details page')]
+      ]
+    },
+    {
+      id: 'buy',
+      name: both('الشراء والدفع', 'Buying and paying'),
+      patterns: [
+        ['cart', both('السلة', 'Cart')],
+        ['checkout', both('الدفع', 'Checkout')],
+        ['confirmation', both('تأكيد الطلب', 'Order confirmation')],
+        ['invoice', both('الفاتورة والإيصال', 'Invoice and receipt')],
+        ['pricing', both('الأسعار والباقات', 'Pricing and plans')],
+        ['billing', both('الاشتراك والفوترة', 'Subscription and billing')]
+      ]
+    },
+    {
+      id: 'follow',
+      name: both('المتابعة', 'Following up'),
+      patterns: [
+        ['orders', both('الطلبات وسجلها', 'Orders and their history')],
+        ['tracking', both('التتبّع بالمراحل', 'Tracking by steps')],
+        ['activity', both('سجل النشاط', 'Activity log')]
+      ]
+    },
+    {
+      id: 'time',
+      name: both('الوقت', 'Time'),
+      patterns: [
+        ['slot', both('اختيار موعد', 'Picking a time')],
+        ['calendar', both('التقويم', 'Calendar')],
+        ['bookings', both('المواعيد والحجوزات', 'Appointments and bookings')]
+      ]
+    },
+    {
+      id: 'talk',
+      name: both('التواصل', 'Talking'),
+      patterns: [
+        ['chat', both('المحادثة', 'Chat')],
+        ['aiChat', both('محادثة الذكاء الاصطناعي', 'AI chat')],
+        ['notifications', both('الإشعارات', 'Notifications')],
+        ['comments', both('التعليقات والنقاش', 'Comments and discussion')],
+        ['reviews', both('التقييمات', 'Ratings and reviews')]
+      ]
+    },
+    {
+      id: 'work',
+      name: both('أدوات العمل', 'Work tools'),
+      patterns: [
+        ['table', both('الجدول', 'Table')],
+        ['board', both('لوحة بأعمدة', 'Board with columns')],
+        ['record', both('سجلّ مع لوحة جانبية', 'Record with a side panel')],
+        ['approvals', both('طابور الموافقات', 'Approvals queue')],
+        ['reports', both('التقارير', 'Reports')]
+      ]
+    },
+    {
+      id: 'account',
+      name: both('الحساب', 'Account'),
+      patterns: [
+        ['profile', both('الملف الشخصي', 'Profile')],
+        ['settings', both('الإعدادات', 'Settings')],
+        ['team', both('الفريق والصلاحيات', 'Team and roles')]
+      ]
+    },
+    {
+      id: 'content',
+      name: both('المحتوى', 'Content'),
+      patterns: [
+        ['article', both('المقالة', 'Article')],
+        ['gallery', both('معرض الصور والأعمال', 'Gallery')],
+        ['faq', both('الأسئلة الشائعة', 'Questions and answers')],
+        ['contact', both('التواصل ونموذج الطلب', 'Contact and request form')]
+      ]
+    },
+    {
+      id: 'help',
+      name: both('أدوات مساعدة', 'Helpers'),
+      patterns: [
+        ['wizard', both('نموذج طويل بالخطوات', 'Long form in steps')],
+        ['upload', both('رفع الملفات', 'Uploading files')],
+        ['share', both('المشاركة والدعوة', 'Sharing and inviting')],
+        ['blank', both('صفحات الفراغ والخطأ والصيانة', 'Empty, error and maintenance pages')]
+      ]
+    }
+  ];
+
+  var INDEX = [];
+  GROUPS.forEach(function (g) {
+    g.patterns.forEach(function (p) {
+      INDEX.push({ id: p[0], group: g.id, name: p[1] });
+    });
+  });
+
+  // The patterns that have their forms (batch 1 of phase 3). A pattern's file is picker/patterns/<id>.js.
+  var DRAWN = ['signin', 'appHome', 'list', 'details', 'checkout', 'settings'];
+
+  /* Which pattern each domain screen takes. A value is a pattern id, or { type: id } where the screen is a different
+     thing in a website and in a phone app (a website's home is not an app's home). Every sign-in screen (its forms
+     are the account screens' layouts) takes «signin» without being listed. Batch 6 of phase 3 links the rest. */
+  var APP = { 'mobile-app': 'appHome' };
+  var LINKS = {
+    store: { product: 'details', checkout: 'checkout' },
+    news: { section: 'list', tag: 'list' },
+    courses: { catalog: 'list', courseDetail: 'details', enroll: 'checkout' },
+    events: { speakers: 'list', checkout: 'checkout' },
+    booking: { home: APP, service: 'details' },
+    delivery: { home: 'appHome', restaurant: 'list', dish: 'details', cart: 'checkout' },
+    travel: { results: 'list', hotelDetail: 'details', flightDetail: 'details', payment: 'checkout' },
+    fitness: { today: 'appHome', profile: 'settings' },
+    wallet: { home: 'appHome', activity: 'list', profile: 'settings' },
+    crm: { settings: 'settings' },
+    projects: { settings: 'settings' },
+    assistant: { settings: 'settings' },
+    saas: { checkout: 'checkout', settings: 'settings' },
+    hr: { settings: 'settings' },
+    restaurant: { home: APP, menu: 'list', item: 'details', cart: 'checkout' },
+    realestate: { home: APP, property: 'details' },
+    government: { home: APP, services: 'list', service: 'details', payment: 'checkout' },
+    charity: { home: APP, projects: 'list', project: 'details', donate: 'checkout' },
+    marketplace: { home: APP, product: 'details', checkout: 'checkout' },
+    community: { groups: 'list' }
+  };
+
+  var DATA = {};
+  function info(id) {
+    for (var i = 0; i < INDEX.length; i++) if (INDEX[i].id === id) return INDEX[i];
+    return null;
+  }
+  function drawn(id) {
+    return DRAWN.indexOf(id) !== -1;
+  }
+  function register(p) {
+    var i = p && info(p.id);
+    if (!i || !drawn(p.id)) throw new Error('Hawiya.patterns: no drawn pattern ' + (p && p.id));
+    p.name = i.name;
+    p.group = i.group;
+    p.forms.forEach(function (f) {
+      f.pattern = p.id;
+    });
+    DATA[p.id] = p;
+    return p;
+  }
+  function get(id) {
+    if (hasOwn(DATA, id)) return DATA[id];
+    if (!drawn(id)) return null;
+    if (NODE) return register(require('../../patterns/' + id + '.js'));
+    return null;
+  }
+  function loaded(id) {
+    return hasOwn(DATA, id);
+  }
+  var loading = {};
+  function ensure(id) {
+    if (loaded(id)) return Promise.resolve(DATA[id]);
+    if (!drawn(id)) return Promise.reject(new Error('Hawiya.patterns: no drawn pattern ' + id));
+    if (NODE) return Promise.resolve(get(id));
+    if (!loading[id])
+      loading[id] = new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = 'patterns/' + id + '.js';
+        s.onload = function () {
+          if (loaded(id)) resolve(DATA[id]);
+          else reject(new Error('Hawiya.patterns: patterns/' + id + '.js did not register'));
+        };
+        s.onerror = function () {
+          delete loading[id];
+          s.remove();
+          reject(new Error('Hawiya.patterns: could not load patterns/' + id + '.js'));
+        };
+        document.head.appendChild(s);
+      });
+    return loading[id];
+  }
+
+  function signinScreen(scr) {
+    return !!(scr && scr.variants && scr.variants.element === 'account' && scr.variants.part === 'layout');
+  }
+  function linkOf(domain, scr, type) {
+    if (signinScreen(scr)) return 'signin';
+    var map = hasOwn(LINKS, domain) ? LINKS[domain] : null;
+    var v = map && scr && hasOwn(map, scr.id) ? map[scr.id] : null;
+    if (v && typeof v === 'object') v = hasOwn(v, type) ? v[type] : null;
+    return v || null;
+  }
+
+  function form(pid, fid) {
+    var p = get(pid);
+    if (!p) return null;
+    for (var i = 0; i < p.forms.length; i++) if (p.forms[i].id === fid) return p.forms[i];
+    return null;
+  }
+
+  function offered(domain, scr, type) {
+    var pid = linkOf(domain, scr, type);
+    var p = pid ? get(pid) : null;
+    if (!p) return null;
+    var bound = !!scr.variants;
+    var forms = p.forms;
+    if (bound) {
+      var ids = scr.variants.values.map(function (x) {
+        return x[0];
+      });
+      forms = forms.filter(function (f) {
+        return ids.indexOf(f.id) !== -1;
+      });
+      if (!forms.length) return null;
+    }
+    return { pattern: p, forms: forms, bound: bound };
+  }
+
+  // The identity part a bound screen's forms set (the account screens' layout, the store's checkout).
+  function partOf(scr, ext) {
+    var v = scr && scr.variants;
+    if (!v || !ext) return null;
+    var group = v.element === 'commerce' ? ext.site && ext.site.commerce : v.element === 'account' ? ext.account : null;
+    return group && hasOwn(group, v.part) ? group[v.part] : null;
+  }
+
+  function chosen(domain, scr, ext, type) {
+    var o = offered(domain, scr, type);
+    if (!o) return null;
+    var ids = o.forms.map(function (f) {
+      return f.id;
+    });
+    var want = o.bound
+      ? partOf(scr, ext)
+      : ext && ext.blueprint && ext.blueprint.forms && hasOwn(ext.blueprint.forms, scr.id)
+        ? ext.blueprint.forms[scr.id]
+        : null;
+    return ids.indexOf(want) !== -1 ? want : ids[0];
+  }
+
+  /* ---------- a form's markup: a small tree, written once, drawn as DOM or written out as text ----------
+     A node is [selector, attrs?, ...children]: the selector is 'tag.class.class', attrs an optional plain object, a
+     child a node, a text ({ ar, en } or a string) or a list of nodes. */
+  function tag(sel) {
+    return [sel].concat(Array.prototype.slice.call(arguments, 1));
+  }
+  function textOf(x, lang) {
+    if (typeof x === 'string') return x;
+    return x && typeof x === 'object' && !Array.isArray(x) && hasOwn(x, 'ar') ? x[lang] : null;
+  }
+  function parts(n) {
+    var sel = n[0].split('.');
+    var rest = n.slice(1);
+    var attrs =
+      rest.length && rest[0] && typeof rest[0] === 'object' && !Array.isArray(rest[0]) && !hasOwn(rest[0], 'ar')
+        ? rest.shift()
+        : null;
+    return { tag: sel[0] || 'div', cls: sel.slice(1), attrs: attrs || {}, kids: rest };
+  }
+  var VOID = ['img', 'input', 'br', 'hr'];
+  // A node's children with the lists (made by a loop) opened up.
+  function flat(kids) {
+    var out = [];
+    kids.forEach(function (k) {
+      if (k === null || k === undefined) return;
+      if (Array.isArray(k) && typeof k[0] !== 'string') out.push.apply(out, flat(k));
+      else out.push(k);
+    });
+    return out;
+  }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function html(f, lang) {
+    var L = lang === 'en' ? 'en' : 'ar';
+    var out = [];
+    function walk(n, depth) {
+      var pad = new Array(depth + 1).join('  ');
+      var t = textOf(n, L);
+      if (t !== null) return out.push(pad + esc(t));
+      if (!Array.isArray(n)) return;
+      if (typeof n[0] !== 'string')
+        return n.forEach(function (c) {
+          walk(c, depth);
+        });
+      var p = parts(n);
+      var open = '<' + p.tag + (p.cls.length ? ' class="' + p.cls.join(' ') + '"' : '');
+      Object.keys(p.attrs).forEach(function (k) {
+        var v = textOf(p.attrs[k], L);
+        open += v === '' ? ' ' + k : ' ' + k + '="' + esc(v === null ? p.attrs[k] : v) + '"';
+      });
+      open += '>';
+      if (VOID.indexOf(p.tag) !== -1) return out.push(pad + open);
+      var kids = flat(p.kids);
+      var simple = kids.length === 1 && textOf(kids[0], L) !== null;
+      if (!kids.length || simple)
+        return out.push(pad + open + (simple ? esc(textOf(kids[0], L)) : '') + '</' + p.tag + '>');
+      out.push(pad + open);
+      // A long run of the same item (the cards of a grid, the rows of a list: 4 or more) is written twice, then a note.
+      var run = function (at) {
+        var k = 0;
+        while (at + k < kids.length && Array.isArray(kids[at + k]) && kids[at + k][0] === kids[at][0]) k++;
+        return k;
+      };
+      for (var i = 0; i < kids.length;) {
+        var count = Array.isArray(kids[i]) ? run(i) : 1;
+        if (count < 4) {
+          for (var j = 0; j < count; j++) walk(kids[i + j], depth + 1);
+        } else {
+          walk(kids[i], depth + 1);
+          walk(kids[i + 1], depth + 1);
+          out.push(pad + '  <!-- ' + (L === 'ar' ? 'والمثل لكل عنصر' : 'the same for each item') + ' -->');
+        }
+        i += count;
+      }
+      out.push(pad + '</' + p.tag + '>');
+    }
+    walk(f.tree, 0);
+    return out.join('\n');
+  }
+  function build(doc, f, lang) {
+    var L = lang === 'en' ? 'en' : 'ar';
+    var frag = doc.createDocumentFragment();
+    function walk(n, into) {
+      var t = textOf(n, L);
+      if (t !== null) return into.appendChild(doc.createTextNode(t));
+      if (!Array.isArray(n)) return;
+      if (typeof n[0] !== 'string')
+        return n.forEach(function (c) {
+          walk(c, into);
+        });
+      var p = parts(n);
+      var e = doc.createElement(p.tag);
+      if (p.cls.length) e.className = p.cls.join(' ');
+      Object.keys(p.attrs).forEach(function (k) {
+        var v = textOf(p.attrs[k], L);
+        e.setAttribute(k, v === null ? String(p.attrs[k]) : v);
+      });
+      p.kids.forEach(function (k) {
+        walk(k, e);
+      });
+      into.appendChild(e);
+    }
+    walk(f.tree, frag);
+    return frag;
+  }
+
+  /* A form's CSS for a frame inside the page (the preview, the thumbnails): the files' second layout starts at a
+     768px screen; a frame is narrower or wider than the page it sits in, so the rule asks the frame (a container named
+     pt) instead, and a screen-height length (vh) is the frame's (var(--pt-vh): one hundredth of its height). */
+  function frameCss(f) {
+    return f.css
+      .replace(/@media \(min-width: (\d+)px\)/g, '@container pt (min-width: $1px)')
+      .replace(/(\d+(?:\.\d+)?)vh\b/g, 'calc(var(--pt-vh, 1vh) * $1)');
+  }
+
+  /* ---------- the files ---------- */
+  function blueprints() {
+    return NODE ? require('./blueprints.js') : self.Hawiya && self.Hawiya.blueprints;
+  }
+  // The patterns the kept screens of an identity's domain take (its domain loaded), drawn ones only.
+  function needed(ext, type) {
+    var choice = ext && ext.blueprint;
+    var bp = blueprints();
+    var b = choice && bp ? bp.get(choice.domain) : null;
+    var out = [];
+    if (b)
+      b.screens.forEach(function (scr) {
+        var pid = choice.screens.indexOf(scr.id) !== -1 ? linkOf(b.id, scr, type) : null;
+        if (pid && drawn(pid) && out.indexOf(pid) === -1) out.push(pid);
+      });
+    return out;
+  }
+  function pendingFor(identity) {
+    var ext = identity && identity.extensions;
+    var type = identity && identity.project && identity.project.type;
+    var wait = needed(ext, type).filter(function (pid) {
+      return !loaded(pid);
+    });
+    return wait.length ? Promise.all(wait.map(ensure)) : null;
+  }
+
+  function contract(ext, type, lang, codeLang) {
+    var choice = ext && ext.blueprint;
+    var bp = blueprints();
+    var b = choice && bp ? bp.get(choice.domain) : null;
+    if (!b) return null;
+    var L = lang === 'en' ? 'en' : 'ar';
+    var C = codeLang === 'en' ? 'en' : 'ar';
+    var screens = [];
+    var used = [];
+    b.screens.forEach(function (scr) {
+      if (choice.screens.indexOf(scr.id) === -1) return;
+      var o = offered(b.id, scr, type);
+      if (!o) return;
+      var f = form(o.pattern.id, chosen(b.id, scr, ext, type));
+      screens.push({
+        screen: scr.id,
+        pattern: o.pattern.name[L],
+        form: f.name[L],
+        formId: o.pattern.id + '.' + f.id,
+        layout: f.layout[L].slice()
+      });
+      if (used.indexOf(f) === -1) used.push(f);
+    });
+    if (!screens.length) return null;
+    return {
+      screens: screens,
+      forms: used.map(function (f) {
+        var p = f.pattern;
+        return { id: p + '.' + f.id, pattern: get(p).name[L], name: f.name[L], html: html(f, C), css: f.css.trim() };
+      })
+    };
+  }
+  function allFormIds() {
+    var out = [];
+    DRAWN.forEach(function (id) {
+      var p = get(id);
+      if (p)
+        p.forms.forEach(function (f) {
+          if (out.indexOf(f.id) === -1) out.push(f.id);
+        });
+    });
+    return out;
+  }
+
+  return {
+    list: function () {
+      return INDEX.slice();
+    },
+    groups: function () {
+      return GROUPS.map(function (g) {
+        return {
+          id: g.id,
+          name: g.name,
+          patterns: g.patterns.map(function (p) {
+            return p[0];
+          })
+        };
+      });
+    },
+    info: info,
+    drawn: drawn,
+    get: get,
+    loaded: loaded,
+    ensure: ensure,
+    register: register,
+    linkOf: linkOf,
+    links: function () {
+      return JSON.parse(JSON.stringify(LINKS));
+    },
+    offered: offered,
+    chosen: chosen,
+    form: form,
+    html: html,
+    build: build,
+    frameCss: frameCss,
+    contract: contract,
+    needed: needed,
+    pendingFor: pendingFor,
+    allFormIds: allFormIds,
+    both: both,
+    tag: tag
+  };
+});

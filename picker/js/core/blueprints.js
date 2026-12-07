@@ -21,6 +21,7 @@
  *   register(blueprint)         -> (the domain files) adds a domain's content
  *   defaults(id)                -> { domain, screens, features }: every screen and the features that start on
  *   normalize(choice)           -> the choice with known ids only, in the blueprint's order, required screens kept;
+ *                                  the picked forms (forms) of kept screens only;
  *                                  null when it names no known (or loaded) blueprint
  *   screenIds(id), featureIds(id) -> a domain's ids, in order
  *   allScreenIds(), allFeatureIds() -> (Node) every domain's ids, once each (the identity schema lists them)
@@ -238,7 +239,7 @@
     if (!b) return null;
     var screens = Array.isArray(choice.screens) ? choice.screens : [];
     var features = Array.isArray(choice.features) ? choice.features : [];
-    return {
+    var out = {
       domain: b.id,
       screens: b.screens
         .filter(function (s) {
@@ -251,6 +252,16 @@
         return features.indexOf(f) !== -1;
       })
     };
+    // The forms picked for screens whose layout is a pattern (patterns.js): kept screens only, without their variants
+    // (those forms are the identity's commerce and account parts), in the blueprint's order; none, no key.
+    var picked = choice.forms && typeof choice.forms === 'object' && !Array.isArray(choice.forms) ? choice.forms : {};
+    var forms = {};
+    b.screens.forEach(function (s) {
+      if (s.variants || out.screens.indexOf(s.id) === -1 || !hasOwn(picked, s.id)) return;
+      if (typeof picked[s.id] === 'string' && /^[a-z][a-z0-9-]*$/.test(picked[s.id])) forms[s.id] = picked[s.id];
+    });
+    if (Object.keys(forms).length) out.forms = forms;
+    return out;
   }
 
   // The value of the identity part a screen's alternatives set (extensions.site.commerce or extensions.account).

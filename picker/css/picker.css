@@ -3383,7 +3383,133 @@
     color: var(--pk-color-muted-text);
   }
 
-  #screens-status:empty {
+  #screens-status:empty,
+  #screens-pattern-status:empty {
+    display: none;
+  }
+
+  /* Screen patterns (catalog plan, phase 3; the owner's pick «the strip»): under a screen, its forms as live
+     thumbnails in the identity (each a .g-card: the ink edge and the check when chosen); the switch to every
+     pattern, by group, with a search. */
+  .screens-view {
+    justify-self: start;
+  }
+
+  .screens-view[hidden],
+  .screens-patterns[hidden] {
+    display: none;
+  }
+
+  .screens-patterns {
+    display: grid;
+    gap: var(--pk-space-3);
+  }
+
+  .screens-groups,
+  .screens-pattern-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--pk-space-2);
+  }
+
+  .screens-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--pk-space-1);
+    min-block-size: var(--pk-size-control-sm);
+    padding-inline: var(--pk-space-3);
+    font: inherit;
+    font-size: var(--pk-font-size-sm);
+    color: inherit;
+    background: var(--pk-color-surface);
+    border: var(--pk-border-hairline) solid var(--pk-color-border);
+    border-radius: var(--pk-radius-full);
+    cursor: pointer;
+  }
+
+  .screens-chip[aria-checked='true'] {
+    border-color: var(--pk-color-primary);
+    box-shadow: inset 0 0 0 var(--pk-border-hairline) var(--pk-color-primary);
+    font-weight: var(--pk-font-weight-semibold);
+  }
+
+  .screens-chip:disabled {
+    cursor: default;
+    color: var(--pk-color-muted-text);
+    background: var(--pk-color-surface-sunken);
+  }
+
+  .screens-dot {
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: var(--pk-radius-full);
+    background: var(--pk-color-primary);
+  }
+
+  .screens-soon {
+    font-size: var(--pk-font-size-xs);
+  }
+
+  .screens-pattern-pick {
+    display: grid;
+    gap: var(--pk-space-2);
+  }
+
+  .screens-pattern-pick:empty {
+    display: none;
+  }
+
+  .screen-strip {
+    display: flex;
+    gap: var(--pk-space-2);
+    overflow-x: auto;
+    padding-block: 2px var(--pk-space-1);
+    scrollbar-width: thin;
+  }
+
+  .screen-thumb {
+    flex: none;
+    align-content: start;
+    gap: var(--pk-space-1);
+    inline-size: 96px;
+    padding: var(--pk-space-2);
+  }
+
+  .screen-thumb:has(.is-web) {
+    inline-size: 144px;
+  }
+
+  .screen-thumb-pic {
+    display: block;
+    overflow: hidden;
+    border: var(--pk-border-hairline) solid var(--pk-color-border);
+    border-radius: var(--pk-radius-sm);
+    background: var(--pk-color-surface-sunken);
+  }
+
+  .screen-thumb-pic.is-phone {
+    inline-size: 64px;
+    block-size: 128px;
+  }
+
+  .screen-thumb-pic.is-web {
+    inline-size: 120px;
+    block-size: 76px;
+  }
+
+  .screen-thumb-name {
+    font-size: var(--pk-font-size-xs);
+    font-weight: var(--pk-font-weight-semibold);
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  .screen-fit:empty {
+    display: none;
+  }
+
+  .screen-row[data-dropped] .screen-strip,
+  .screen-row[data-dropped] .screen-fit {
     display: none;
   }
 }

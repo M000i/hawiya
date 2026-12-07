@@ -515,6 +515,11 @@
     return (typeof self !== 'undefined' ? self.Hawiya : window.Hawiya).blueprints;
   }
 
+  function patterns() {
+    if (typeof module === 'object' && module.exports) return require('./patterns.js');
+    return (typeof self !== 'undefined' ? self.Hawiya : window.Hawiya).patterns;
+  }
+
   function text(identity, dict, templateName, options) {
     var typeChosen = !(options && options.typeChosen === false);
     if (!identity || typeof identity !== 'object') throw new Error('Hawiya.describe: no identity');
@@ -969,8 +974,25 @@
       var comma = options && options.lang === 'en' ? ', ' : '\u060c ';
       head(plan.labels.title + ' \u2014 ' + plan.title);
       line(plan.summary);
+      // A screen whose layout is a pattern (patterns.js) says the form it takes, as a bound screen says its variant.
+      var shapes = patterns()
+        ? patterns().contract(
+            ext,
+            identity.project && identity.project.type,
+            options && options.lang === 'en' ? 'en' : 'ar'
+          )
+        : null;
+      var formOf = function (id) {
+        var hit = shapes
+          ? shapes.screens.filter(function (x) {
+              return x.screen === id;
+            })[0]
+          : null;
+        return hit ? hit.form : null;
+      };
       plan.screens.forEach(function (scr) {
-        line(scr.name + (scr.variant ? ' (' + scr.variant + ')' : '') + ' \u2014 ' + scr.purpose);
+        var shape = scr.variant || formOf(scr.id);
+        line(scr.name + (shape ? ' (' + shape + ')' : '') + ' \u2014 ' + scr.purpose);
       });
       if (plan.left.length) line(plan.labels.left + ': ' + plan.left.join(comma) + '.');
       if (plan.features.length)

@@ -251,8 +251,15 @@
   }
 
   function onExport() {
-    // The identity's domain is still loading (a saved identity just opened): its screens belong in the files.
+    // The identity's domain is still loading (a saved identity just opened): its screens belong in the files. Then
+    // the patterns its kept screens take (their layouts belong there too).
     var wait = H.blueprints && H.blueprints.pendingFor(H.state.identity());
+    if (wait) return wait.then(afterDomain, afterDomain);
+    afterDomain();
+  }
+
+  function afterDomain() {
+    var wait = H.patterns && H.patterns.pendingFor(H.state.identity());
     if (wait) return wait.then(build, build);
     build();
   }

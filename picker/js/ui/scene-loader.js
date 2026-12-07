@@ -59,11 +59,14 @@
     'account',
     'operations',
     'app-flows',
-    'workspace'
+    'workspace',
+    'pattern'
   ].forEach(function (name) {
     FILES[name] = name;
   });
   FILES['account-mobile'] = 'account';
+  // A screen pattern's form, in a phone or as a page (the «Screens» panel, catalog plan phase 3).
+  FILES['pattern-phone'] = 'pattern';
 
   var loading = {};
 

@@ -642,6 +642,25 @@
               <section class="group screens" aria-labelledby="screens-title">
                 <h2 class="screens-title" id="screens-title" data-i18n="screens.title"></h2>
                 <p class="note" data-i18n="screens.intro"></p>
+                <div class="seg screens-view" id="screens-view" data-i18n-attr="aria-label:screens.viewLabel">
+                  <button type="button" data-screens-view="mine" data-i18n="screens.viewMine"></button>
+                  <button type="button" data-screens-view="all" data-i18n="screens.viewAll"></button>
+                </div>
+                <div class="screens-patterns" id="screens-patterns" hidden>
+                  <p class="note" data-i18n="screens.patternsNote"></p>
+                  <label class="field" for="screens-pattern-search">
+                    <span data-i18n="screens.patternSearch"></span>
+                    <input type="search" id="screens-pattern-search" name="screens-pattern-search" autocomplete="off" />
+                  </label>
+                  <div class="screens-groups" id="screens-groups" data-i18n-attr="aria-label:screens.groups"></div>
+                  <div
+                    class="screens-pattern-list"
+                    id="screens-pattern-list"
+                    data-i18n-attr="aria-label:screens.patterns"
+                  ></div>
+                  <div class="screens-pattern-pick" id="screens-pattern-pick"></div>
+                  <p class="note" id="screens-pattern-status" role="status" aria-live="polite"></p>
+                </div>
                 <div class="screens-other" id="screens-other" hidden>
                   <p class="note" data-i18n="screens.otherType"></p>
                   <button
@@ -903,6 +922,7 @@
     <script src="js/core/design-details.js"></script>
     <script src="js/core/interface-system.js"></script>
     <script src="js/core/blueprints.js"></script>
+    <script src="js/core/patterns.js"></script>
     <script src="js/core/generate.js"></script>
     <script src="js/core/bundle.js"></script>
     <script src="js/core/zip.js"></script>

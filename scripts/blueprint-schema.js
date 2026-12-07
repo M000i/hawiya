@@ -2,7 +2,8 @@
 
 /*
  * Writes the blueprint lists in schema/identity.schema.json from the domain files (catalog plan, phase 2): the domain
- * ids, and every domain's screen and feature ids once each (picker/js/core/blueprints.js allScreenIds/allFeatureIds).
+ * ids, every domain's screen and feature ids once each (picker/js/core/blueprints.js allScreenIds/allFeatureIds), and
+ * the ids of the patterns' forms (picker/js/core/patterns.js allFormIds) a screen can be given.
  * Run it after adding or changing a domain in picker/blueprints/, then `node scripts/build-schemas.js`.
  * tests/blueprints.test.js fails when the schema is out of date.
  *
@@ -13,6 +14,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const bp = require('../picker/js/core/blueprints.js');
+const pt = require('../picker/js/core/patterns.js');
 
 const FILE = path.join(__dirname, '..', 'schema', 'identity.schema.json');
 
@@ -32,6 +34,8 @@ function render(text) {
   swap(/("domain": \{ "enum": )\[[^\]]*\]/, bp.list().map((d) => d.id));
   swap(/("screens": \{[^{]*"items": \{ "enum": )\[[^\]]*\]/, bp.allScreenIds());
   swap(/("features": \{[^{]*"items": \{ "enum": )\[[^\]]*\]/, bp.allFeatureIds());
+  swap(/("forms": \{[^{]*"propertyNames": \{ "enum": )\[[^\]]*\]/, bp.allScreenIds());
+  swap(/("forms": \{[^{]*\{[^}]*\},\s*"additionalProperties": \{ "enum": )\[[^\]]*\]/, pt.allFormIds());
   return text.slice(0, start) + block + text.slice(end);
 }
 
