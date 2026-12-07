@@ -87,12 +87,38 @@ function patch(proto) {
       /* the page is navigating or closed: the action itself reports it */
     }
   }
+  // The examples load when they are first shown (scene-loader.js): after a press, wait until the preview is no longer
+  // busy loading one, so a test reads the example it asked for, as a person would see it once it is there.
+  async function settle(locator) {
+    try {
+      await locator.page().evaluate(
+        () =>
+          new Promise((done) => {
+            const p = document.getElementById('preview');
+            if (!p || !p.hasAttribute('aria-busy')) return done();
+            const watch = new MutationObserver(() => {
+              if (!p.hasAttribute('aria-busy')) {
+                watch.disconnect();
+                done();
+              }
+            });
+            watch.observe(p, { attributes: true, attributeFilter: ['aria-busy'] });
+            setTimeout(done, 10000);
+          })
+      );
+    } catch (e) {
+      /* the page is navigating or closed: the next step reports it */
+    }
+  }
+  const PRESSES = new Set(['click', 'dblclick', 'press', 'selectOption', 'tap', 'check', 'uncheck', 'setChecked']);
   for (const name of ACTIONS) {
     const original = proto[name];
     if (typeof original !== 'function') continue;
     proto[name] = async function (...args) {
       await reveal(this);
-      return original.apply(this, args);
+      const result = await original.apply(this, args);
+      if (PRESSES.has(name)) await settle(this);
+      return result;
     };
   }
 }

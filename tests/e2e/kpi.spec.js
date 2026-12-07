@@ -4,6 +4,7 @@
 // before the element reopens unchanged and gains nothing until number cards are chosen.
 'use strict';
 const { test, expect } = require('./stage-test.js');
+const { asBefore } = require('../helpers/as-before.js');
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
@@ -38,6 +39,8 @@ async function openKpi(page) {
 test('the gallery: eight templates, each drawn with its real recipe, a rise and a fall', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto(PAGE);
+  // The examples load when shown (scene-loader.js); these tests draw them directly.
+  await page.evaluate(() => window.Hawiya.sceneLoader.ensureAll());
   await expect(page.locator('[data-element="kpi"] .g-toggle-label')).toHaveText(ar['element.kpi']);
   await openKpi(page);
   expect(KPI.map((t) => t.id)).toEqual([
@@ -82,6 +85,8 @@ test('four live cards: a value, a change in the status colors, a sparkline and a
 }) => {
   const errors = watchErrors(page);
   await page.goto(PAGE);
+  // The examples load when shown (scene-loader.js); these tests draw them directly.
+  await page.evaluate(() => window.Hawiya.sceneLoader.ensureAll());
   await openKpi(page);
   const live = () =>
     panel(page)
@@ -146,9 +151,11 @@ test('a draft from before the element reopens unchanged; the first choice writes
     for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, v);
   }, BEFORE);
   await page.goto(PAGE);
+  // The examples load when shown (scene-loader.js); these tests draw them directly.
+  await page.evaluate(() => window.Hawiya.sceneLoader.ensureAll());
   const old = JSON.parse(BEFORE['hawiya.draft']).identity;
   await expect(page.locator('#identity-name')).toHaveValue(old.name);
-  expect((await identity(page)).extensions).toEqual(old.extensions);
+  expect(asBefore((await identity(page)).extensions)).toEqual(old.extensions);
   await openKpi(page);
   await expect(card(page, 'kpi-plain')).toHaveAttribute('aria-checked', 'true');
   await expect(panel(page).locator('[data-kpi-older]')).toBeVisible();

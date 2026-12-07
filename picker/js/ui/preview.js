@@ -1256,6 +1256,24 @@
   /* quiet: a redraw after something the user did inside the example; the rest of the tool is not told. */
   function draw(quiet) {
     if (!shadow || !identity) return;
+    // An example whose file is not loaded yet (scene-loader.js): the one on screen stays, marked busy, until it is.
+    var loader = H.sceneLoader;
+    if (loader && !loader.ready(sceneName) && loader.known(sceneName)) {
+      var wanted = sceneName;
+      host.setAttribute('aria-busy', 'true');
+      loader.ensure(wanted).then(
+        function () {
+          if (sceneName !== wanted) return;
+          host.removeAttribute('aria-busy');
+          draw();
+        },
+        function () {
+          if (sceneName === wanted) host.removeAttribute('aria-busy');
+        }
+      );
+      return;
+    }
+    host.removeAttribute('aria-busy');
     var L = lang();
     var M = mode();
     var keep = quiet ? snapshot() : null;
@@ -1349,7 +1367,8 @@
       draw();
     },
     setScene: function (name) {
-      if (!H.scenes || !Object.prototype.hasOwnProperty.call(H.scenes, name)) return;
+      var loadable = H.sceneLoader ? H.sceneLoader.known(name) : false;
+      if (!loadable && (!H.scenes || !Object.prototype.hasOwnProperty.call(H.scenes, name))) return;
       if (name === 'identity-layout') {
         var layout = identity && identity.extensions.layout;
         if (!layout || !H.scenes[name].has(layout.id)) return;

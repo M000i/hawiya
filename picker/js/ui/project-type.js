@@ -134,7 +134,9 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-preview-scene]'), function (b) {
       var name = b.getAttribute('data-preview-scene');
       // An example that is not loaded (yet) has no key.
-      b.hidden = shown.indexOf(name) === -1 || !H.scenes || !H.scenes[name];
+      b.hidden =
+        shown.indexOf(name) === -1 ||
+        !(H.sceneLoader ? H.sceneLoader.known(name) : H.scenes && Object.prototype.hasOwnProperty.call(H.scenes, name));
       var k = nameOf(name, type);
       if (k && b.getAttribute('data-i18n') !== k) {
         b.setAttribute('data-i18n', k);

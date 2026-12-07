@@ -126,6 +126,8 @@ for (const scene of SCENES) {
       test(`${scene}: ${lang} / ${mode} works, follows choices, no horizontal scroll`, async ({ page }) => {
         const errors = watchErrors(page);
         await page.goto(PAGE);
+        // The examples load when shown (scene-loader.js); these tests draw them directly.
+        await page.evaluate(() => window.Hawiya.sceneLoader.ensureAll());
         await show(page, scene, lang, mode);
         await expect(page.locator(`[data-preview-scene="${scene}"]`)).toHaveAttribute('aria-checked', 'true');
         const radius = await mediumRadius(page);
@@ -159,6 +161,8 @@ test('at phone width every scene fits in both languages', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   const errors = watchErrors(page);
   await page.goto(PAGE);
+  // The examples load when shown (scene-loader.js); these tests draw them directly.
+  await page.evaluate(() => window.Hawiya.sceneLoader.ensureAll());
   for (const scene of SCENES) {
     for (const lang of ['ar', 'en']) {
       await show(page, scene, lang, 'light');
@@ -181,6 +185,8 @@ test('at phone width the phone examples fit on Android and in the unified look, 
   await page.setViewportSize({ width: 375, height: 800 });
   const errors = watchErrors(page);
   await page.goto(PAGE);
+  // The examples load when shown (scene-loader.js); these tests draw them directly.
+  await page.evaluate(() => window.Hawiya.sceneLoader.ensureAll());
   for (const shell of ['shell-android', 'shell-unified']) {
     const ok = await page.evaluate(async (t) => {
       await window.Hawiya.library.load('mobile-shell');
@@ -231,6 +237,8 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height });
     const errors = watchErrors(page);
     await page.goto(PAGE);
+    // The examples load when shown (scene-loader.js); these tests draw them directly.
+    await page.evaluate(() => window.Hawiya.sceneLoader.ensureAll());
     for (const [shell, frame] of DESK_SHELLS) {
       const ok = await page.evaluate(async (t) => {
         await window.Hawiya.library.load('desktop-shell');
@@ -286,6 +294,8 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height });
     const errors = watchErrors(page);
     await page.goto(PAGE);
+    // The examples load when shown (scene-loader.js); these tests draw them directly.
+    await page.evaluate(() => window.Hawiya.sceneLoader.ensureAll());
     for (const [shell, look] of EXT_SHELLS) {
       const ok = await page.evaluate(async (t) => {
         await window.Hawiya.library.load('ext-shell');
@@ -340,6 +350,8 @@ test('the examples in a device, and only they, carry the "approximate" label in 
   page
 }) => {
   await page.goto(PAGE);
+  // The examples load when shown (scene-loader.js); these tests draw them directly.
+  await page.evaluate(() => window.Hawiya.sceneLoader.ensureAll());
   const badge = page.locator('#approx-badge');
   await expect(badge).toBeHidden();
   await page.locator('[data-preview-scene="mobile"]').click();
@@ -354,6 +366,8 @@ test('the examples in a device, and only they, carry the "approximate" label in 
 
 test('dashboard numbers use the identity digits in Arabic and Latin digits in English', async ({ page }) => {
   await page.goto(PAGE);
+  // The examples load when shown (scene-loader.js); these tests draw them directly.
+  await page.evaluate(() => window.Hawiya.sceneLoader.ensureAll());
   await show(page, 'dashboard', 'ar', 'light');
   const kpi = () =>
     page.evaluate(() => document.getElementById('preview').shadowRoot.querySelector('.hw-kpi-value').textContent);
@@ -384,6 +398,8 @@ test('at phone width the six dashboards fit with every chart style and number ca
   );
   const errors = watchErrors(page);
   await page.goto(PAGE);
+  // The examples load when shown (scene-loader.js); these tests draw them directly.
+  await page.evaluate(() => window.Hawiya.sceneLoader.ensureAll());
   const result = await page.evaluate(() => {
     const H = window.Hawiya;
     const root = document.getElementById('preview').shadowRoot;
@@ -448,6 +464,8 @@ for (const group of GROUPS)
     );
     const errors = watchErrors(page);
     await page.goto(fullPickerPage());
+    // The examples load when shown (scene-loader.js); these tests draw them directly.
+    await page.evaluate(() => window.Hawiya.sceneLoader.ensureAll());
     const result = await page.evaluate((scenes) => {
       const H = window.Hawiya;
       const root = document.getElementById('preview').shadowRoot;
