@@ -2278,7 +2278,20 @@
                     "bar",
                     "timeline",
                     "feed",
-                    "table"
+                    "table",
+                    "days",
+                    "month",
+                    "week",
+                    "agenda",
+                    "thread",
+                    "inbox",
+                    "start",
+                    "side",
+                    "list",
+                    "center",
+                    "flat",
+                    "write",
+                    "wall"
                   ]
                 }
               }

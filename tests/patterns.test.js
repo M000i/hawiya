@@ -38,7 +38,15 @@ const DRAWN = [
   'billing',
   'orders',
   'tracking',
-  'activity'
+  'activity',
+  'slot',
+  'calendar',
+  'bookings',
+  'chat',
+  'aiChat',
+  'notifications',
+  'comments',
+  'reviews'
 ];
 const TYPES = ['website', 'web-app', 'dashboard', 'mobile-app'];
 
@@ -140,8 +148,11 @@ test('the links: each a real screen of a real domain, to a drawn pattern, with f
     for (const [sid, to] of Object.entries(screens)) {
       const scr = b.screens.find((s) => s.id === sid);
       assert.ok(scr, `${domain}.${sid}`);
-      for (const pid of typeof to === 'string' ? [to] : Object.values(to))
+      for (const link of typeof to === 'string' ? [to] : Object.values(to)) {
+        const [pid, start] = link.split('.');
         assert.ok(pt.drawn(pid), `${domain}.${sid} -> ${pid}`);
+        if (start) assert.ok(pt.form(pid, start), `${domain}.${sid} starts with ${link}`);
+      }
     }
   }
   // A bound screen (its forms are an identity part) offers the forms that part has: the account screens' five
@@ -175,6 +186,11 @@ test('the links: each a real screen of a real domain, to a drawn pattern, with f
   const booking = bp.get('booking').screens.find((s) => s.id === 'home');
   assert.equal(pt.linkOf('booking', booking, 'mobile-app'), 'appHome');
   assert.equal(pt.linkOf('booking', booking, 'website'), null);
+  // A link may name the form a screen starts with; the user's pick still wins.
+  const rating = bp.get('delivery').screens.find((s) => s.id === 'rating');
+  assert.equal(pt.linkOf('delivery', rating, 'mobile-app'), 'reviews');
+  assert.equal(pt.chosen('delivery', rating, {}, 'mobile-app'), 'write');
+  assert.equal(pt.chosen('delivery', rating, { blueprint: { forms: { rating: 'wall' } } }, 'mobile-app'), 'wall');
   assert.ok(TYPES.every((t) => typeof t === 'string'));
 });
 

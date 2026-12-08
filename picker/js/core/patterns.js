@@ -172,8 +172,8 @@
     });
   });
 
-  // The patterns that have their forms (batch 1 of phase 3; batch 2: buying and following up). A pattern's file is
-  // picker/patterns/<id>.js.
+  // The patterns that have their forms (batch 1 of phase 3; batch 2: buying and following up; batch 3: time and
+  // talking). A pattern's file is picker/patterns/<id>.js.
   var DRAWN = [
     'signin',
     'appHome',
@@ -188,7 +188,15 @@
     'billing',
     'orders',
     'tracking',
-    'activity'
+    'activity',
+    'slot',
+    'calendar',
+    'bookings',
+    'chat',
+    'aiChat',
+    'notifications',
+    'comments',
+    'reviews'
   ];
 
   /* Which pattern each domain screen takes. A value is a pattern id, or { type: id } where the screen is a different
@@ -199,40 +207,65 @@
     store: { product: 'details', cart: 'cart', checkout: 'checkout', confirmation: 'invoice', orders: 'orders' },
     news: { section: 'list', tag: 'list' },
     courses: { catalog: 'list', courseDetail: 'details', enroll: 'checkout' },
-    events: { speakers: 'list', tickets: 'pricing', checkout: 'checkout', ticket: 'confirmation', myTickets: 'orders' },
-    booking: { home: APP, service: 'details', confirmation: 'confirmation' },
+    events: {
+      speakers: 'list',
+      agenda: 'calendar.agenda',
+      tickets: 'pricing',
+      checkout: 'checkout',
+      ticket: 'confirmation',
+      myTickets: 'orders'
+    },
+    booking: {
+      home: APP,
+      service: 'details',
+      pickTime: 'slot',
+      confirmation: 'confirmation',
+      myAppointments: 'bookings',
+      schedule: 'calendar.week'
+    },
     delivery: {
       home: 'appHome',
       restaurant: 'list',
       dish: 'details',
       cart: 'checkout',
       tracking: 'tracking',
-      orders: 'orders'
+      orders: 'orders',
+      rating: 'reviews.write'
     },
     travel: {
       results: 'list',
       hotelDetail: 'details',
       flightDetail: 'details',
       payment: 'checkout',
-      confirmation: 'confirmation'
+      confirmation: 'confirmation',
+      myTrips: 'bookings'
     },
     fitness: { today: 'appHome', profile: 'settings' },
     wallet: { home: 'appHome', activity: 'list', txDetail: 'invoice', profile: 'settings' },
     crm: { settings: 'settings' },
-    projects: { activity: 'activity', settings: 'settings' },
-    assistant: { usage: 'billing', settings: 'settings' },
+    projects: { calendar: 'calendar', inbox: 'notifications', activity: 'activity', settings: 'settings' },
+    assistant: { newChat: 'aiChat', conversation: 'aiChat.thread', usage: 'billing', settings: 'settings' },
     saas: { pricing: 'pricing', checkout: 'checkout', billing: 'billing', invoice: 'invoice', settings: 'settings' },
-    hr: { settings: 'settings' },
+    hr: { leaveCalendar: 'calendar', settings: 'settings' },
     restaurant: {
       home: APP,
       menu: 'list',
       item: 'details',
+      reservation: 'slot',
       cart: 'checkout',
       tracking: 'tracking',
       orders: 'orders'
     },
     realestate: { home: APP, property: 'details', myRequests: 'orders' },
-    government: { home: APP, services: 'list', service: 'details', payment: 'checkout', requests: 'orders' },
+    government: {
+      home: APP,
+      services: 'list',
+      service: 'details',
+      payment: 'checkout',
+      requests: 'orders',
+      appointments: 'slot.month',
+      notifications: 'notifications'
+    },
     charity: {
       home: APP,
       projects: 'list',
@@ -241,8 +274,22 @@
       receipt: 'confirmation',
       myDonations: 'orders'
     },
-    marketplace: { home: APP, product: 'details', cart: 'cart', checkout: 'checkout', orders: 'orders' },
-    community: { groups: 'list' }
+    marketplace: {
+      home: APP,
+      product: 'details',
+      cart: 'cart',
+      checkout: 'checkout',
+      orders: 'orders',
+      messages: 'chat.thread'
+    },
+    community: {
+      groups: 'list',
+      post: 'comments',
+      messages: 'chat',
+      notifications: 'notifications',
+      events: 'bookings'
+    },
+    portfolio: { testimonials: 'reviews.wall', bookCall: 'slot.month' }
   };
 
   var DATA = {};
@@ -299,12 +346,18 @@
   function signinScreen(scr) {
     return !!(scr && scr.variants && scr.variants.element === 'account' && scr.variants.part === 'layout');
   }
-  function linkOf(domain, scr, type) {
+  // A link is 'pattern', or 'pattern.form' when another form suits the screen better as a start (a delivery
+  // rating is a review being written, not a page of reviews).
+  function rawLink(domain, scr, type) {
     if (signinScreen(scr)) return 'signin';
     var map = hasOwn(LINKS, domain) ? LINKS[domain] : null;
     var v = map && scr && hasOwn(map, scr.id) ? map[scr.id] : null;
     if (v && typeof v === 'object') v = hasOwn(v, type) ? v[type] : null;
     return v || null;
+  }
+  function linkOf(domain, scr, type) {
+    var v = rawLink(domain, scr, type);
+    return v ? v.split('.')[0] : null;
   }
 
   function form(pid, fid) {
@@ -351,7 +404,9 @@
       : ext && ext.blueprint && ext.blueprint.forms && hasOwn(ext.blueprint.forms, scr.id)
         ? ext.blueprint.forms[scr.id]
         : null;
-    return ids.indexOf(want) !== -1 ? want : ids[0];
+    if (ids.indexOf(want) !== -1) return want;
+    var start = (rawLink(domain, scr, type) || '').split('.')[1];
+    return ids.indexOf(start) !== -1 ? start : ids[0];
   }
 
   /* ---------- a form's markup: a small tree, written once, drawn as DOM or written out as text ----------
