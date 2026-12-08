@@ -29,7 +29,20 @@ function theBundle() {
   return BUNDLE;
 }
 
+// "@appbundle": the same identity made a mobile app (catalog plan, phase 4), so the bundle also carries the four app
+// theme files.
+let APP_BUNDLE = null;
+function theAppBundle() {
+  if (!APP_BUNDLE) {
+    const id = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'identity', 'valid', SPEC.bundleIdentity), 'utf8'));
+    id.project.type = 'mobile-app';
+    APP_BUNDLE = bundleMod.build(id);
+  }
+  return APP_BUNDLE;
+}
+
 function fixture(v) {
+  if (typeof v === 'string' && v.startsWith('@appbundle:')) return theAppBundle().files[v.slice('@appbundle:'.length)];
   if (typeof v === 'string' && v.startsWith('@bundle:')) return theBundle().files[v.slice('@bundle:'.length)];
   if (typeof v === 'string' && v.startsWith('@')) return SPEC.fixtures[v.slice(1)];
   return v;
@@ -77,6 +90,7 @@ function applyChanges(b, changes) {
 
 function resolveBody(body, changes) {
   if (body === '@bundle') return applyChanges(structuredClone(theBundle()), changes);
+  if (body === '@appbundle') return applyChanges(structuredClone(theAppBundle()), changes);
   const out = JSON.parse(JSON.stringify(body));
   if (out.files && typeof out.files === 'object') {
     for (const k of Object.keys(out.files)) out.files[k] = fixture(out.files[k]);

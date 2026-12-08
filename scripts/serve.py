@@ -14,9 +14,9 @@ Usage: python3 -I scripts/serve.py <project-dir> [--replace] [--idle-timeout <se
 - GET /api/session (token in X-Hawiya-Token): {"session": ...} from <project>/design/hawiya-session.json when it is a
   plain file that passes the session schema; 404 otherwise.
 - POST /api/export (token, application/json, at most 5 MB): one complete export bundle. Accepted only when the
-  bundle is whole (format, all six files, each SHA-256, identity == identity.json) and identity.json, the exact
-  text written, passes the identity checker below (a port of picker/js/core/validate.js). Only the six names are
-  written, into <project>/design/. Existing files are never replaced (409) unless --replace was given; then the
+  bundle is whole (format, all six files and all four app theme files or none, each SHA-256, identity ==
+  identity.json) and identity.json, the exact text written, passes the identity checker below (a port of
+  picker/js/core/validate.js). Only these fixed names are written, into <project>/design/. Existing files are never replaced (409) unless --replace was given; then the
   old files are first copied into design/backup-YYYYMMDD-HHMMSS/. Prints {"status":"saved","written":[...]}, exit 0.
 - Exits 1 with {"status":"closed","reason":...} after the idle timeout or 5 failed token attempts; 2 on bad usage.
 """
@@ -39,7 +39,10 @@ import unicodedata
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote
 
-ALLOWED_FILES = ["identity.json", "DESIGN.md", "tokens.json", "tokens.css", "theme.css", "style-guide.html"]
+REQUIRED_FILES = ["identity.json", "DESIGN.md", "tokens.json", "tokens.css", "theme.css", "style-guide.html"]
+# The app theme files a mobile or desktop app's export adds (catalog plan, phase 4): all four or none.
+APP_FILES = ["hawiya_theme.dart", "HawiyaTheme.swift", "HawiyaTheme.kt", "hawiya-theme.ts"]
+ALLOWED_FILES = REQUIRED_FILES + APP_FILES
 MAX_BODY_BYTES = 5 * 1024 * 1024
 MAX_FAILED_ATTEMPTS = 5
 MAX_SESSION_BYTES = 64 * 1024
@@ -921,7 +924,8 @@ def verify_bundle(b):
     version = b.get("schemaVersion")
     if b.get("format") != BUNDLE_FORMAT or isinstance(version, bool) or not isinstance(version, (int, float)) or version != 1:
         bad.append("(format)")
-    for n in ALLOWED_FILES:
+    with_app = any(n in files or n in sums for n in APP_FILES)
+    for n in (ALLOWED_FILES if with_app else REQUIRED_FILES):
         ok = (n in files and n in sums and isinstance(files[n], str) and isinstance(sums[n], str)
               and _sha256_hex(files[n]) == sums[n])
         if not ok:

@@ -2,8 +2,9 @@
  * ZIP writer for the download (task 1.15, R-013). Browser: window.Hawiya.zip (designZip also needs bundle.js);
  * Node: require. No libraries, no clock.
  *
- *   designZip(bundle)  -> Uint8Array of hawiya-design.zip: a "design/" folder with the six files of a bundle that
- *                         passes bundle.verify (a damaged bundle is refused, never zipped)
+ *   designZip(bundle)  -> Uint8Array of hawiya-design.zip: a "design/" folder with the files of a bundle that
+ *                         passes bundle.verify (the six, plus the four app theme files of a mobile or desktop app;
+ *                         a damaged bundle is refused, never zipped)
  *   build(entries)     -> Uint8Array; entries = [{ name: 'design/DESIGN.md', data: string | Uint8Array }]
  *                         (a name ending in "/" is a folder); text is written as UTF-8
  *   list(bytes)        -> [{ name, data, dosDate, ... }] read back from the central directory (used by the tests)
@@ -212,7 +213,7 @@
     var problems = b.verify(copy);
     if (problems.length) fail('the bundle is incomplete or damaged: ' + problems.join(', '));
     var entries = [{ name: FOLDER }];
-    b.NAMES.forEach(function (n) {
+    (b.namesOf ? b.namesOf(copy) : b.NAMES).forEach(function (n) {
       entries.push({ name: FOLDER + n, data: copy.files[n] });
     });
     return build(entries);

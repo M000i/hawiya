@@ -16,8 +16,18 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var ORDER = ['identity.json', 'DESIGN.md', 'tokens.json', 'tokens.css', 'theme.css', 'style-guide.html'];
-  var DOWNLOAD_ONLY = ['style-guide.html']; // too long to paste into a chat; delivered by download or the server
+  // The six files, then the app theme files of a mobile or desktop app (catalog plan, phase 4).
+  var APP = ['hawiya_theme.dart', 'HawiyaTheme.swift', 'HawiyaTheme.kt', 'hawiya-theme.ts'];
+  var APP_LABEL = {
+    'hawiya_theme.dart': 'Flutter',
+    'HawiyaTheme.swift': 'SwiftUI',
+    'HawiyaTheme.kt': 'Jetpack Compose',
+    'hawiya-theme.ts': 'React Native'
+  };
+  var ORDER = ['identity.json', 'DESIGN.md', 'tokens.json', 'tokens.css', 'theme.css', 'style-guide.html'].concat(APP);
+  // Too long to paste into a chat (the four theme files together are about 50 KB); delivered by download or the
+  // server.
+  var DOWNLOAD_ONLY = ['style-guide.html'].concat(APP);
   var BEGIN = '===== HAWIYA FILE: design/';
   var BEGIN_END = ' =====';
   var END = '===== HAWIYA END FILE =====';
@@ -67,7 +77,10 @@
       return DOWNLOAD_ONLY.indexOf(n) === -1;
     });
     var skipped = names.filter(function (n) {
-      return DOWNLOAD_ONLY.indexOf(n) !== -1;
+      return DOWNLOAD_ONLY.indexOf(n) !== -1 && APP.indexOf(n) === -1;
+    });
+    var app = names.filter(function (n) {
+      return APP.indexOf(n) !== -1;
     });
     var out = [
       'Hawiya export: the UI identity chosen by the user.',
@@ -83,6 +96,17 @@
     ];
     if (skipped.length) {
       out.push('Not included here (ask the user to use the Download button): ' + skipped.join(', ') + '.');
+    }
+    if (app.length) {
+      out.push(
+        'The download also has ready theme files for the app: ' +
+          app
+            .map(function (n) {
+              return n + ' (' + APP_LABEL[n] + ')';
+            })
+            .join(', ') +
+          '. If the app is built with one of these, ask the user for that file and put it in the app\'s code as it is.'
+      );
     }
     out.push('');
     pasted.forEach(function (n) {
@@ -120,5 +144,5 @@
     return files;
   }
 
-  return { ORDER: ORDER, bundle: bundle, agentText: agentText, parseAgentText: parseAgentText };
+  return { ORDER: ORDER, APP: APP, bundle: bundle, agentText: agentText, parseAgentText: parseAgentText };
 });

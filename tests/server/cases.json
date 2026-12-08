@@ -1817,6 +1817,89 @@
         ],
         "exits": false
       }
+    },
+    {
+      "name": "an app's export (catalog plan, phase 4): the six files and the four app theme files are written as sent",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/export",
+          "headers": {
+            "Content-Type": "application/json",
+            "Origin": "{ORIGIN}",
+            "X-Hawiya-Token": "{TOKEN}"
+          },
+          "body": "@appbundle",
+          "expectStatus": 200
+        }
+      ],
+      "expect": {
+        "files": {
+          "design/identity.json": "@appbundle:identity.json",
+          "design/DESIGN.md": "@appbundle:DESIGN.md",
+          "design/tokens.json": "@appbundle:tokens.json",
+          "design/tokens.css": "@appbundle:tokens.css",
+          "design/theme.css": "@appbundle:theme.css",
+          "design/style-guide.html": "@appbundle:style-guide.html",
+          "design/hawiya_theme.dart": "@appbundle:hawiya_theme.dart",
+          "design/HawiyaTheme.swift": "@appbundle:HawiyaTheme.swift",
+          "design/HawiyaTheme.kt": "@appbundle:HawiyaTheme.kt",
+          "design/hawiya-theme.ts": "@appbundle:hawiya-theme.ts"
+        },
+        "exits": true,
+        "exitCode": 0,
+        "stdoutStatus": "saved",
+        "written": [
+          "identity.json",
+          "DESIGN.md",
+          "tokens.json",
+          "tokens.css",
+          "theme.css",
+          "style-guide.html",
+          "hawiya_theme.dart",
+          "HawiyaTheme.swift",
+          "HawiyaTheme.kt",
+          "hawiya-theme.ts"
+        ],
+        "backup": null
+      }
+    },
+    {
+      "name": "an app's export missing one app theme file is rejected and nothing is written",
+      "requests": [
+        {
+          "method": "POST",
+          "path": "/api/export",
+          "headers": {
+            "Content-Type": "application/json",
+            "Origin": "{ORIGIN}",
+            "X-Hawiya-Token": "{TOKEN}"
+          },
+          "body": "@appbundle",
+          "expectStatus": 400,
+          "change": [
+            {
+              "delete": [
+                "files",
+                "HawiyaTheme.kt"
+              ]
+            },
+            {
+              "delete": [
+                "sha256",
+                "HawiyaTheme.kt"
+              ]
+            }
+          ],
+          "expectBodyContains": "HawiyaTheme.kt"
+        }
+      ],
+      "expect": {
+        "absent": [
+          "design"
+        ],
+        "exits": false
+      }
     }
   ],
   "bundleIdentity": "identity-bilingual-landing.json"

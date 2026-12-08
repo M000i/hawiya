@@ -23,6 +23,9 @@
 | `theme.css` | تنسيقات جاهزة للأزرار والكروت والنصوص |
 | `style-guide.html` | صفحة تعرض الهوية كاملة |
 
+وإذا كان مشروعك تطبيق جوال أو حاسوب، تزيد أربعة ملفات فيها القيم نفسها جاهزة لكود التطبيق: `hawiya_theme.dart` لـFlutter،
+و`HawiyaTheme.swift` لـSwiftUI، و`HawiyaTheme.kt` لـJetpack Compose، و`hawiya-theme.ts` لـReact Native. تصلك مع التنزيل.
+
 تعمل على مشاريع الويب: صفحات الهبوط، والمواقع، وتطبيقات الويب، ولوحات التحكم، وصفحات HTML المستقلة.
 
 في **النظام ← مسار الشاشات**، جرّب حفظ عنوان الشحن مع نجاح الحفظ أو انقطاع الاتصال. اختر ما يحدث بعد النجاح، ثم اضغط **أضف المسار للتصدير** لإرفاق خريطة الشاشات وحالاتها ومعايير القبول في ملفات التسليم للوكيل.
@@ -134,6 +137,10 @@ The result is six files in your project's `design/` folder that any coding agent
 | `tokens.css` | The values as CSS variables, light and dark |
 | `theme.css` | Ready-made styles for buttons, cards and text |
 | `style-guide.html` | A page that shows the whole identity |
+
+For a mobile or desktop app, four more files carry the same values ready for the app's code: `hawiya_theme.dart`
+(Flutter), `HawiyaTheme.swift` (SwiftUI), `HawiyaTheme.kt` (Jetpack Compose) and `hawiya-theme.ts` (React Native).
+They come with the download.
 
 It is for web projects: landing pages, websites, web apps, dashboards and standalone HTML pages.
 

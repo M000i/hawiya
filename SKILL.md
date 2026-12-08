@@ -18,8 +18,8 @@ commands (they may contain spaces). Details live in `<skill>/references/`: read 
 - Never read or list `<skill>/library/`. The page does the matching.
 - Write only inside `<project>/design/`, plus the one commit line of Step 6 in `CLAUDE.md` and/or `AGENTS.md`.
   Change no other file.
-- The output files are: identity.json, DESIGN.md, tokens.json, tokens.css, theme.css, style-guide.html.
-  Never overwrite or delete any of them in `<project>/design/` without the user's explicit yes (Step 2).
+- The output files are: identity.json, DESIGN.md, tokens.json, tokens.css, theme.css, style-guide.html, and for a
+  mobile or desktop app also hawiya_theme.dart, HawiyaTheme.swift, HawiyaTheme.kt, hawiya-theme.ts. Never overwrite or delete any of them in `<project>/design/` without the user's explicit yes (Step 2).
 - The picker URL contains a one-time token: give it to the user, but never write it into project files or commits.
 - Talk to the user in their language (Arabic if they write Arabic).
 
@@ -36,7 +36,7 @@ pubspec.yaml, ...), the main page or layout file, existing CSS/theme files. Deci
 
 ## Step 2 — Existing identity
 If `<project>/design` exists but is not a plain folder (a symlink/shortcut or a file), stop: tell the user and
-write nothing. If `<project>/design/` contains any of the six output files, list them and ask whether to replace them.
+write nothing. If `<project>/design/` contains any of the output files, list them and ask whether to replace them.
 - User says no → stop the whole skill; write nothing.
 - User says yes → move those files (never delete) into `<project>/design/backup-<YYYYMMDD-HHMMSS>/`
   (local time), then continue.
@@ -98,15 +98,15 @@ Go to Step 5 with `files`.
 
 **Tier 3 — anything else.** Ask the user to double-click `<skill>/picker/index.html`, choose, press «تصدير»,
 then «نسخ للوكيل», and paste the result in the chat. Go to Step 5 with the pasted text. The pasted text
-leaves out `style-guide.html`: if the user also wants it, they press «تنزيل» and unzip `hawiya-design.zip`
-into the project root (it holds a `design/` folder with all six files).
+leaves out `style-guide.html` (and an app's four theme files): if the user also wants them, they press «تنزيل» and
+unzip `hawiya-design.zip` into the project root (it holds a `design/` folder with all the files).
 
 ## Step 5 — Save the files (Tiers 2 and 3 only)
 The formats are in `references/export-format.md`. Write each file into `<project>/design/` exactly as given:
 same name, same content, UTF-8, LF line endings,
 nothing added, removed or reformatted. In pasted text, a file's content is every line after its
 `===== HAWIYA FILE: design/<name> =====` line up to (not including) the `===== HAWIYA END FILE =====` line;
-each file ends with one newline. Only the six output names are allowed. If a marker is missing, a name is
+each file ends with one newline. Only the output names above are allowed. If a marker is missing, a name is
 unknown, or anything looks cut off, ask the user to copy again instead of guessing. Check that `identity.json`
 parses as JSON; if it does not, ask the user to copy again (do not fix it yourself).
 

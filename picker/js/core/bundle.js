@@ -3,9 +3,12 @@
  * generate.js first); Node: require.
  *
  *   build(identity)  -> { format: 'hawiya-export', schemaVersion: 1, identity, files: { name: text }, sha256: { name: hex } }
- *                       the six files in a fixed order; identity is the checked identity in schema key order.
- *   verify(bundle)   -> [] when the bundle is whole: the format, all six files present with matching SHA-256, no
- *                       other file names, and identity equal to identity.json; else what is wrong (see verify).
+ *                       the six files in a fixed order, then for a mobile or desktop app the four app theme files
+ *                       (native.js; browser: load it before bundle.js); identity is the checked identity in schema
+ *                       key order.
+ *   verify(bundle)   -> [] when the bundle is whole: the format, all six files present with matching SHA-256 (and all
+ *                       four app theme files, or none), no other file names, and identity equal to identity.json;
+ *                       else what is wrong (see verify).
  *   sha256(text)     -> hex SHA-256 of the UTF-8 bytes of text (lone surrogates as U+FFFD, like TextEncoder).
  *
  * SHA-256 is written out here (FIPS 180-4) because the browser's crypto.subtle is asynchronous and missing on some
@@ -14,19 +17,33 @@
  */
 (function (root, factory) {
   if (typeof module === 'object' && module && module.exports && typeof require === 'function') {
-    module.exports = factory(function () {
-      return require('./generate.js');
-    });
+    module.exports = factory(
+      function () {
+        return require('./generate.js');
+      },
+      function () {
+        return require('./native.js');
+      }
+    );
   } else {
     root.Hawiya = root.Hawiya || {};
-    root.Hawiya.bundle = factory(function () {
-      return root.Hawiya.generate;
-    });
+    root.Hawiya.bundle = factory(
+      function () {
+        return root.Hawiya.generate;
+      },
+      function () {
+        return root.Hawiya.native;
+      }
+    );
   }
-})(typeof self !== 'undefined' ? self : this, function (getGenerate) {
+})(typeof self !== 'undefined' ? self : this, function (getGenerate, getNative) {
   'use strict';
 
   var NAMES = ['identity.json', 'DESIGN.md', 'tokens.json', 'tokens.css', 'theme.css', 'style-guide.html'];
+  // Catalog plan, phase 4: the app theme files (native.js), in the export of a mobile or desktop app only. A bundle
+  // holds all four or none of them.
+  var APP_NAMES = ['hawiya_theme.dart', 'HawiyaTheme.swift', 'HawiyaTheme.kt', 'hawiya-theme.ts'];
+  var ALL_NAMES = NAMES.concat(APP_NAMES);
   var hasOwn = Function.prototype.call.bind(Object.prototype.hasOwnProperty);
 
   /* ---------- SHA-256 ---------- */
@@ -141,9 +158,18 @@
       'theme.css': values['theme.css'],
       'style-guide.html': g.styleGuide(identity)
     };
+    var names = NAMES;
+    var nat = getNative && getNative();
+    if (nat && nat.forType(identity.project.type)) {
+      var app = nat.files(identity);
+      APP_NAMES.forEach(function (n) {
+        all[n] = app[n];
+      });
+      names = ALL_NAMES;
+    }
     var files = {};
     var sums = {};
-    NAMES.forEach(function (n) {
+    names.forEach(function (n) {
       files[n] = all[n];
       sums[n] = sha256(all[n]);
     });
@@ -151,12 +177,13 @@
   }
 
   var IS_NAME = {};
-  NAMES.forEach(function (n) {
+  ALL_NAMES.forEach(function (n) {
     IS_NAME[n] = true;
   });
 
   // Lists what is wrong, in a fixed order: '(bundle)' or '(format)', then each of the six files that is missing or
-  // whose content does not match its fingerprint, then unknown file names, then '(identity)' when the bundled
+  // whose content does not match its fingerprint (and each app theme file, when the bundle has any of them: then it
+  // needs all four), then unknown file names, then '(identity)' when the bundled
   // identity object and identity.json disagree. One pass over the keys (no quadratic work on large bodies).
   // The fingerprints catch damage in transit or copying; they are not a signature (anyone can recompute them).
   function verify(b) {
@@ -165,7 +192,10 @@
     }
     var bad = [];
     if (b.format !== 'hawiya-export' || b.schemaVersion !== 1) bad.push('(format)');
-    NAMES.forEach(function (n) {
+    var withApp = APP_NAMES.some(function (n) {
+      return hasOwn(b.files, n) || hasOwn(b.sha256, n);
+    });
+    (withApp ? ALL_NAMES : NAMES).forEach(function (n) {
       var ok =
         hasOwn(b.files, n) &&
         hasOwn(b.sha256, n) &&
@@ -191,5 +221,15 @@
     return bad;
   }
 
-  return { NAMES: NAMES, build: build, verify: verify, sha256: sha256 };
+  // NAMES: the six files every bundle has; APP_NAMES: the four app theme files; namesOf(bundle): the names a
+  // bundle carries, in this order (the six, then the four when it has them).
+  function namesOf(b) {
+    return b && b.files && APP_NAMES.some(function (n) {
+      return hasOwn(b.files, n);
+    })
+      ? ALL_NAMES.slice()
+      : NAMES.slice();
+  }
+
+  return { NAMES: NAMES, APP_NAMES: APP_NAMES, ALL_NAMES: ALL_NAMES, namesOf: namesOf, build: build, verify: verify, sha256: sha256 };
 });

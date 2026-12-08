@@ -1087,7 +1087,11 @@
         DIRECTION_LABEL[id.project.direction] + '. The tokens above are normative; `tokens.css`, `theme.css` (Tailwind v4) and `tokens.json` next to this file carry the same values for code. Where this file is silent, stay plain and consistent rather than decorative.'
     );
     b.push('');
-    if (NATIVE[id.project.type]) b.push('- Built as a ' + TYPE_LABEL[id.project.type] + ': the values here are written for the web (CSS, px); carry the same values into the app\'s own styling (1px = 1pt or 1dp).');
+    // Catalog plan, phase 4: the export of a mobile or desktop app carries the four app theme files (native.js).
+    if (NATIVE[id.project.type])
+      b.push(
+        '- Built as a ' + TYPE_LABEL[id.project.type] + ': the values here are written for the web (CSS, px). `hawiya_theme.dart` (Flutter), `HawiyaTheme.swift` (SwiftUI), `HawiyaTheme.kt` (Jetpack Compose) and `hawiya-theme.ts` (React Native) next to this file carry the same values ready for the app\'s code (1px = 1pt or 1dp): put the one of the app\'s framework in the app as it is and take every color, size and style from it. With another framework, carry the same values into the app\'s own styling.'
+      );
     b.push('- ' + (NATIVE[id.project.type] ? '' : 'Platform: web. ') + 'Contrast target: WCAG ' + id.project.contrast + ' (' + (id.project.contrast === 'AAA' ? '7:1' : '4.5:1') + ' for body text).');
     b.push('- Button style: `' + ext.components.button + '`. Card style: `' + ext.components.card + '`.');
     // Form fields and alerts (add-ons batch 1): only for an identity that names them (older ones keep their bytes).
@@ -2585,6 +2589,95 @@
     lines.push('</body>', '</html>');
     return lines.join('\n') + '\n';
   }
+
+  /*
+   * Catalog plan, phase 4: the values of a checked identity as plain data, for the app theme files (native.js:
+   * Flutter, SwiftUI, Jetpack Compose, React Native). The same values tokens.css and DESIGN.md give: the colors of
+   * each mode with the focus ring and control border, the ramps, the chart colors, the fonts the text uses, the
+   * type styles of DESIGN.md (name, role, size, weight), the line height, radius, spacing, shadows, the component
+   * sizes and the motion, and the light and dark rule (modeOf). Throws, like valueFiles, on an invalid identity.
+   */
+  generate.nativeSpec = function (identity) {
+    var schema = checkIdentity(identity);
+    var id = canonical(schema, schema, identity);
+    var t = id.tokens;
+    var ext = id.extensions;
+    var m = modeOf(id);
+    var modes = m.only ? [m.only] : ['light', 'dark'];
+    var colors = {};
+    var shadows = {};
+    modes.forEach(function (mode) {
+      var set = {};
+      ROLES.forEach(function (role) {
+        set[role] = t.color[mode][role];
+      });
+      var ui = uiColors(t.color[mode]);
+      set.focusRing = ui.focusRing;
+      set.controlBorder = ui.controlBorder;
+      // Material's error buttons need a color on the danger fill: white or black, whichever reads better on it.
+      set.onDanger = c().ratio('#ffffff', set.danger) >= c().ratio('#000000', set.danger) ? '#ffffff' : '#000000';
+      colors[mode] = set;
+      shadows[mode] = {};
+      SIZES.forEach(function (sz) {
+        shadows[mode][sz] = t.shadow[mode][sz].map(function (l) {
+          return { x: l.x, y: l.y, blur: l.blur, spread: l.spread, color: l.color, alpha: l.alpha, inset: l.inset === true };
+        });
+      });
+    });
+    var chart = null;
+    if (ext.chart && ext.chart.colors) {
+      chart = {};
+      modes.forEach(function (mode) {
+        var set = ext.chart.colors[mode];
+        chart[mode] = { series: set.categorical.slice(), sequential: set.sequential.slice(), diverging: set.diverging.slice() };
+      });
+    }
+    function font(name) {
+      return { name: name, device: deviceFont(name) };
+    }
+    var names = sizeNames(t.typeScale);
+    var text = [];
+    for (var i = t.typeScale.steps.length - 1; i >= 0; i--) {
+      var nm = names[i];
+      var px = t.typeScale.steps[i];
+      if (nm === 'base') {
+        text.push({ name: 'body-md', role: 'body', size: px, weight: 400 });
+        text.push({ name: 'label-md', role: 'body', size: px, weight: 600 });
+        text.push({ name: 'numeric-md', role: 'numerals', size: px, weight: 400, tabular: true });
+      } else if (nm === 'sm' || /xs$/.test(nm)) {
+        text.push({ name: 'body-' + nm, role: 'body', size: px, weight: 400 });
+      } else {
+        text.push({ name: 'headline-' + nm, role: 'heading', size: px, weight: 700 });
+      }
+    }
+    var ramps = {};
+    RAMPS.forEach(function (r) {
+      ramps[r] = t.color.ramps[r].slice();
+    });
+    return {
+      name: id.name,
+      type: id.project.type,
+      typeLabel: TYPE_LABEL[id.project.type],
+      language: id.project.language,
+      direction: id.project.direction,
+      contrast: id.project.contrast,
+      mode: { open: m.open, offersSwitch: m.forced, only: m.only },
+      modes: modes,
+      colors: colors,
+      ramps: ramps,
+      chart: chart,
+      fonts: { heading: font(mainFontName(id, 'heading')), body: font(mainFontName(id, 'body')), numerals: font(numeralsFontName(id)) },
+      easternArabicDigits: ext.numerals === 'arab',
+      lineHeight: mainLineHeight(id),
+      text: text,
+      radius: { sm: t.radius.sm, md: t.radius.md, lg: t.radius.lg, full: t.radius.full },
+      spacing: { unit: t.spacing.unit, scale: t.spacing.scale.slice() },
+      shadows: shadows,
+      sizes: ext.sizes ? JSON.parse(JSON.stringify(ext.sizes)) : null,
+      motion: ext.motionSpec ? JSON.parse(JSON.stringify(ext.motionSpec)) : null
+    };
+  };
+  generate.NATIVE_TYPES = Object.keys(NATIVE);
 
   generate.styleGuide = styleGuide;
   generate.escapeHtml = escapeHtml;

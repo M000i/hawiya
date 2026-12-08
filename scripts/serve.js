@@ -17,8 +17,9 @@
  *   when it is a plain file that passes the session schema; 404 otherwise.
  * - POST /api/export (token in X-Hawiya-Token, application/json, at most 5 MB): one complete export bundle
  *   (picker/js/core/bundle.js). It is accepted only when bundle.verify finds nothing wrong (format, all six files,
- *   each SHA-256, identity == identity.json) and identity.json, the exact text to be written, passes the identity
- *   checker (picker/js/core/validate.js). Only the six fixed names are written, into <project>/design/.
+ *   and all four app theme files or none, each SHA-256, identity == identity.json) and identity.json, the exact text
+ *   to be written, passes the identity checker (picker/js/core/validate.js). Only these fixed names are written, into
+ *   <project>/design/.
  *   Existing files are never replaced (409) unless --replace was given (the agent asks the user first); then the old
  *   files are first copied into design/backup-YYYYMMDD-HHMMSS/.
  *   On success prints {"status":"saved","written":[...]} and exits 0.
@@ -36,7 +37,8 @@ const CORE = path.join(__dirname, '..', 'picker', 'js', 'core');
 const validator = require(path.join(CORE, 'validate.js'));
 const bundleMod = require(path.join(CORE, 'bundle.js'));
 
-const ALLOWED_FILES = ['identity.json', 'DESIGN.md', 'tokens.json', 'tokens.css', 'theme.css', 'style-guide.html'];
+// The six files, then the four app theme files a mobile or desktop app's export adds (catalog plan, phase 4).
+const ALLOWED_FILES = bundleMod.ALL_NAMES.slice();
 const MAX_BODY_BYTES = 5 * 1024 * 1024;
 const MAX_FAILED_ATTEMPTS = 5;
 const MAX_SESSION_BYTES = 64 * 1024;

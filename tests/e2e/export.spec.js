@@ -315,3 +315,25 @@ test('a tab left from an earlier run (same address, old token) never sends a sav
     stop(first, dir);
   }
 });
+
+// Catalog plan, phase 4: a mobile or desktop app's export adds the four app theme files, the same bytes as Node builds.
+test('an app project exports the six files and the four app theme files, as Node builds them', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page, PAGE);
+  for (const type of ['mobile-app', 'desktop-app']) {
+    await page.locator('#project-type').selectOption(type);
+    await page.locator('#export-btn').click();
+    await expect(page.locator('html')).toHaveAttribute('data-hawiya-export', 'ready');
+    const files = (await exported(page)).files;
+    expect(Object.keys(files)).toEqual(bundleMod.ALL_NAMES);
+    const id = JSON.parse(files['identity.json']);
+    expect(id.project.type).toBe(type);
+    expect(files).toEqual(bundleMod.build(id).files);
+    expect(files['DESIGN.md']).toContain('`HawiyaTheme.swift` (SwiftUI)');
+  }
+  await page.locator('#project-type').selectOption('website');
+  await page.locator('#export-btn').click();
+  await expect(page.locator('html')).toHaveAttribute('data-hawiya-export', 'ready');
+  expect(Object.keys((await exported(page)).files)).toEqual(SIX);
+  expect(errors).toEqual([]);
+});
