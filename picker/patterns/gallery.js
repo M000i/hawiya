@@ -315,7 +315,7 @@
         ),
         layout: both(
           [
-            'في الأعلى العنوان وبجانبه عدد المشاريع، وسطر تعريف قصير؛ ثم شارات التصفية بنوع العمل (الكل، هوية بصرية، واجهات وتجربة مستخدم، تغليف، موشن) وتحتها شارات القطاع إن وُجد، كل مجموعة بعنوانها، تلتف على أكثر من سطر، والمختارة ممتلئة بلون الأساسي ومعلَّمة بـaria-pressed.',
+            'في الأعلى العنوان وبجانبه عدد المشاريع، وسطر تعريف قصير؛ ثم شارات التصفية بأنواع الشاشة نفسها («الكل» أولًا، مثل: هوية بصرية، تغليف؛ أو: سكني، تجاري، ضيافة) وتحتها شارات المجموعة الثانية إن وُجدت (القطاع أو الخدمة)، كل مجموعة بعنوانها، تلتف على أكثر من سطر، والمختارة ممتلئة بلون الأساسي ومعلَّمة بـaria-pressed.',
             'ثم شبكة متساوية من الأغلفة بنسبة 3:2: عمود واحد على الجوال وثلاثة أعمدة من 768px؛ تحت كل غلاف اسم المشروع (هو الرابط، والبطاقة كلها تفتحه) ثم العميل، ثم سطر قصير عن المشروع، ثم نوع العمل والسنة.',
             'السطر القصير ظاهر دائمًا تحت الاسم فلا يخسر الجوال شيئًا؛ المرور بالفأرة أو التركيز بلوحة المفاتيح يبدّل الغلاف بصورة ثانية من المشروع ويسطّر الاسم، ويظهر إطار التركيز حول البطاقة.',
             'بعد 12 مشروعًا يتوقف العرض: سطر «تُعرض 12 من 48» وزر «عرض المزيد» في الوسط يضيف 12 أخرى في المكان نفسه دون الانتقال لصفحة.',
@@ -323,7 +323,7 @@
             'الصفحة بعرض أقصاه 1200px في الوسط.'
           ],
           [
-            'At the top the title with the number of projects beside it, and a short intro line; then filter chips by kind of work (All, Brand identity, UI and UX, Packaging, Motion) and under them chips by sector when there is one, each group with its label, wrapping onto more lines, the chosen one filled in the primary colour and marked with aria-pressed.',
+            'At the top the title with the number of projects beside it, and a short intro line; then filter chips by the screen’s own kinds («All» first; such as brand identity, packaging; or homes, commercial, hospitality) and under them the second group when there is one (sector or service), each group with its label, wrapping onto more lines, the chosen one filled in the primary colour and marked with aria-pressed.',
             'Then an even grid of 3:2 covers: one column on a phone and three from 768px; under each cover the project name (the link; the whole card opens it), then the client, then a short line about the project, then the kind of work and the year.',
             'The short line is always shown under the name, so a phone loses nothing; hovering with a mouse or focusing with the keyboard swaps the cover for a second picture of the project and underlines the name, with a focus ring around the card.',
             'After 12 projects the grid stops: a «Showing 12 of 48» line and a centred «Show more» key that adds 12 more in place, without going to another page.',
