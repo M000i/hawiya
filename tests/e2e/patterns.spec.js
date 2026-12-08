@@ -120,6 +120,13 @@ test('a website: wide thumbnails; a bound screen’s form is the identity part, 
   expect(await page.evaluate(() => window.Hawiya.state.identity().extensions.site.commerce.checkout)).toBe('steps');
   expect(await forms(page)).toBe(null);
   await expect(strip(page, 'signin').locator('[data-screen-form]')).toHaveCount(5);
+  // The cart and the invoice (batch 2) are store parts too: a pick sets the part.
+  await strip(page, 'cart').locator('[data-screen-form="page"]').click();
+  expect(await page.evaluate(() => window.Hawiya.state.identity().extensions.site.commerce.cart)).toBe('page');
+  await expect(strip(page, 'confirmation').locator('[data-screen-form]')).toHaveCount(2);
+  await strip(page, 'confirmation').locator('[data-screen-form="vat"]').click();
+  expect(await page.evaluate(() => window.Hawiya.state.identity().extensions.site.commerce.invoice)).toBe('vat');
+  expect(await forms(page)).toBe(null);
   // A free screen (the product page) draws as a page.
   await strip(page, 'product').locator('[data-screen-form="tabs"]').click();
   expect(await forms(page)).toEqual({ product: 'tabs' });

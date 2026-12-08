@@ -2259,7 +2259,26 @@
                     "express",
                     "grouped",
                     "profile",
-                    "sidebar"
+                    "sidebar",
+                    "drawer",
+                    "page",
+                    "by-seller",
+                    "thanks",
+                    "pass",
+                    "next",
+                    "simple",
+                    "vat",
+                    "detail",
+                    "compare",
+                    "tiers",
+                    "summary",
+                    "usage",
+                    "history",
+                    "map",
+                    "bar",
+                    "timeline",
+                    "feed",
+                    "table"
                   ]
                 }
               }

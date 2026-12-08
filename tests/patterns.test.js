@@ -23,7 +23,23 @@ const SCHEMA = require('../schema/identity.schema.json');
 const ROOT = path.join(__dirname, '..');
 const DATA = build.select(build.load(path.join(ROOT, 'library'))).data;
 const ARABIC = /[؀-ۿ]/;
-const DRAWN = ['signin', 'appHome', 'list', 'details', 'checkout', 'settings'];
+// Batch 1: sign in, app home, list, details, checkout, settings. Batch 2: buying and following up.
+const DRAWN = [
+  'signin',
+  'appHome',
+  'list',
+  'details',
+  'checkout',
+  'settings',
+  'cart',
+  'confirmation',
+  'invoice',
+  'pricing',
+  'billing',
+  'orders',
+  'tracking',
+  'activity'
+];
 const TYPES = ['website', 'web-app', 'dashboard', 'mobile-app'];
 
 function make(type, blueprint) {
@@ -49,7 +65,7 @@ test('the owner’s list: 42 patterns in 11 groups, each once, with both names',
   }
 });
 
-test('batch 1 draws six patterns, one file each, and every file is a drawn pattern', () => {
+test('the drawn patterns, one file each, and every file is a drawn pattern', () => {
   for (const id of ids()) assert.equal(pt.drawn(id), DRAWN.includes(id), id);
   const files = fs
     .readdirSync(path.join(ROOT, 'picker/patterns'))

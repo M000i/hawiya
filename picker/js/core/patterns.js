@@ -172,33 +172,76 @@
     });
   });
 
-  // The patterns that have their forms (batch 1 of phase 3). A pattern's file is picker/patterns/<id>.js.
-  var DRAWN = ['signin', 'appHome', 'list', 'details', 'checkout', 'settings'];
+  // The patterns that have their forms (batch 1 of phase 3; batch 2: buying and following up). A pattern's file is
+  // picker/patterns/<id>.js.
+  var DRAWN = [
+    'signin',
+    'appHome',
+    'list',
+    'details',
+    'checkout',
+    'settings',
+    'cart',
+    'confirmation',
+    'invoice',
+    'pricing',
+    'billing',
+    'orders',
+    'tracking',
+    'activity'
+  ];
 
   /* Which pattern each domain screen takes. A value is a pattern id, or { type: id } where the screen is a different
      thing in a website and in a phone app (a website's home is not an app's home). Every sign-in screen (its forms
      are the account screens' layouts) takes «signin» without being listed. Batch 6 of phase 3 links the rest. */
   var APP = { 'mobile-app': 'appHome' };
   var LINKS = {
-    store: { product: 'details', checkout: 'checkout' },
+    store: { product: 'details', cart: 'cart', checkout: 'checkout', confirmation: 'invoice', orders: 'orders' },
     news: { section: 'list', tag: 'list' },
     courses: { catalog: 'list', courseDetail: 'details', enroll: 'checkout' },
-    events: { speakers: 'list', checkout: 'checkout' },
-    booking: { home: APP, service: 'details' },
-    delivery: { home: 'appHome', restaurant: 'list', dish: 'details', cart: 'checkout' },
-    travel: { results: 'list', hotelDetail: 'details', flightDetail: 'details', payment: 'checkout' },
+    events: { speakers: 'list', tickets: 'pricing', checkout: 'checkout', ticket: 'confirmation', myTickets: 'orders' },
+    booking: { home: APP, service: 'details', confirmation: 'confirmation' },
+    delivery: {
+      home: 'appHome',
+      restaurant: 'list',
+      dish: 'details',
+      cart: 'checkout',
+      tracking: 'tracking',
+      orders: 'orders'
+    },
+    travel: {
+      results: 'list',
+      hotelDetail: 'details',
+      flightDetail: 'details',
+      payment: 'checkout',
+      confirmation: 'confirmation'
+    },
     fitness: { today: 'appHome', profile: 'settings' },
-    wallet: { home: 'appHome', activity: 'list', profile: 'settings' },
+    wallet: { home: 'appHome', activity: 'list', txDetail: 'invoice', profile: 'settings' },
     crm: { settings: 'settings' },
-    projects: { settings: 'settings' },
-    assistant: { settings: 'settings' },
-    saas: { checkout: 'checkout', settings: 'settings' },
+    projects: { activity: 'activity', settings: 'settings' },
+    assistant: { usage: 'billing', settings: 'settings' },
+    saas: { pricing: 'pricing', checkout: 'checkout', billing: 'billing', invoice: 'invoice', settings: 'settings' },
     hr: { settings: 'settings' },
-    restaurant: { home: APP, menu: 'list', item: 'details', cart: 'checkout' },
-    realestate: { home: APP, property: 'details' },
-    government: { home: APP, services: 'list', service: 'details', payment: 'checkout' },
-    charity: { home: APP, projects: 'list', project: 'details', donate: 'checkout' },
-    marketplace: { home: APP, product: 'details', checkout: 'checkout' },
+    restaurant: {
+      home: APP,
+      menu: 'list',
+      item: 'details',
+      cart: 'checkout',
+      tracking: 'tracking',
+      orders: 'orders'
+    },
+    realestate: { home: APP, property: 'details', myRequests: 'orders' },
+    government: { home: APP, services: 'list', service: 'details', payment: 'checkout', requests: 'orders' },
+    charity: {
+      home: APP,
+      projects: 'list',
+      project: 'details',
+      donate: 'checkout',
+      receipt: 'confirmation',
+      myDonations: 'orders'
+    },
+    marketplace: { home: APP, product: 'details', cart: 'cart', checkout: 'checkout', orders: 'orders' },
     community: { groups: 'list' }
   };
 
