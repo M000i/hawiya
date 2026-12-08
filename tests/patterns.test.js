@@ -54,7 +54,19 @@ const DRAWN = [
   'approvals',
   'reports',
   'profile',
-  'team'
+  'team',
+  'onboarding',
+  'siteHome',
+  'search',
+  'map',
+  'article',
+  'gallery',
+  'faq',
+  'contact',
+  'wizard',
+  'upload',
+  'share',
+  'blank'
 ];
 const TYPES = ['website', 'web-app', 'dashboard', 'mobile-app'];
 
@@ -193,7 +205,7 @@ test('the links: each a real screen of a real domain, to a drawn pattern, with f
   // A website's home is not an app's home.
   const booking = bp.get('booking').screens.find((s) => s.id === 'home');
   assert.equal(pt.linkOf('booking', booking, 'mobile-app'), 'appHome');
-  assert.equal(pt.linkOf('booking', booking, 'website'), null);
+  assert.equal(pt.linkOf('booking', booking, 'website'), 'siteHome');
   // A link may name the form a screen starts with; the user's pick still wins.
   const rating = bp.get('delivery').screens.find((s) => s.id === 'rating');
   assert.equal(pt.linkOf('delivery', rating, 'mobile-app'), 'reviews');

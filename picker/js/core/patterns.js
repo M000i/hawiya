@@ -204,13 +204,26 @@
     'approvals',
     'reports',
     'profile',
-    'team'
+    'team',
+    'onboarding',
+    'siteHome',
+    'search',
+    'map',
+    'article',
+    'gallery',
+    'faq',
+    'contact',
+    'wizard',
+    'upload',
+    'share',
+    'blank'
   ];
 
   /* Which pattern each domain screen takes. A value is a pattern id, or { type: id } where the screen is a different
      thing in a website and in a phone app (a website's home is not an app's home). Every sign-in screen (its forms
-     are the account screens' layouts) takes «signin» without being listed. Batch 6 of phase 3 links the rest. */
-  var APP = { 'mobile-app': 'appHome' };
+     are the account screens' layouts) takes «signin» without being listed. Batch 5 of phase 3 drew the last of the 42. */
+  var APP = { 'mobile-app': 'appHome', website: 'siteHome' };
+  var SHOP = { 'mobile-app': 'appHome', website: 'siteHome.shop' };
   var LINKS = {
     store: {
       product: 'details',
@@ -218,9 +231,27 @@
       checkout: 'checkout',
       confirmation: 'invoice',
       orders: 'orders',
-      admin: 'overview.queue'
+      admin: 'overview.queue',
+      home: 'siteHome.shop',
+      search: 'search.results'
     },
-    news: { section: 'list', tag: 'list', author: 'profile.centered' },
+    company: {
+      home: 'siteHome',
+      projects: 'gallery.mosaic',
+      blog: 'article.index',
+      contact: 'contact',
+      quote: 'contact.request',
+      notFound: 'blank'
+    },
+    news: {
+      home: 'siteHome.front',
+      section: 'list',
+      tag: 'list',
+      article: 'article',
+      search: 'search',
+      author: 'profile.centered',
+      contact: 'contact'
+    },
     courses: { catalog: 'list', courseDetail: 'details', enroll: 'checkout', admin: 'overview.queue' },
     events: {
       speakers: 'list',
@@ -247,7 +278,9 @@
       tracking: 'tracking',
       orders: 'orders',
       rating: 'reviews.write',
-      operations: 'overview'
+      operations: 'overview',
+      search: 'search',
+      addresses: 'map.pin'
     },
     travel: {
       results: 'list',
@@ -255,15 +288,17 @@
       flightDetail: 'details',
       payment: 'checkout',
       confirmation: 'confirmation',
-      myTrips: 'bookings'
+      myTrips: 'bookings',
+      search: 'search.form'
     },
-    fitness: { today: 'appHome', profile: 'settings' },
+    fitness: { onboarding: 'onboarding', today: 'appHome', profile: 'settings' },
     wallet: { home: 'appHome', activity: 'list', txDetail: 'invoice', profile: 'settings' },
     crm: {
       overview: 'overview',
       pipeline: 'board.summary',
       deal: 'record',
       contacts: 'table',
+      search: 'search',
       profile: 'record',
       settings: 'settings'
     },
@@ -281,10 +316,15 @@
       newChat: 'aiChat',
       conversation: 'aiChat.thread',
       usage: 'billing',
+      attachments: 'upload',
+      share: 'share',
       team: 'team',
       settings: 'settings'
     },
     saas: {
+      home: 'siteHome',
+      signup: 'wizard',
+      onboarding: 'onboarding.checklist',
       pricing: 'pricing',
       checkout: 'checkout',
       billing: 'billing',
@@ -308,7 +348,8 @@
       staff: 'team.roles'
     },
     restaurant: {
-      home: APP,
+      home: SHOP,
+      branches: 'map.sheet',
       menu: 'list',
       item: 'details',
       reservation: 'slot',
@@ -317,11 +358,20 @@
       orders: 'orders',
       kitchen: 'board.tickets'
     },
-    realestate: { home: APP, property: 'details', myRequests: 'orders', agentDashboard: 'overview.queue' },
+    realestate: {
+      home: APP,
+      results: 'map',
+      property: 'details',
+      contact: 'contact.choice',
+      listProperty: 'wizard.side',
+      myRequests: 'orders',
+      agentDashboard: 'overview.queue'
+    },
     government: {
       home: APP,
       services: 'list',
       service: 'details',
+      apply: 'wizard',
       payment: 'checkout',
       requests: 'orders',
       appointments: 'slot.month',
@@ -336,7 +386,8 @@
       myDonations: 'orders'
     },
     marketplace: {
-      home: APP,
+      home: SHOP,
+      sellerOnboarding: 'wizard.side',
       product: 'details',
       cart: 'cart',
       checkout: 'checkout',
@@ -353,7 +404,16 @@
       author: 'profile',
       moderation: 'approvals.cards'
     },
-    portfolio: { testimonials: 'reviews.wall', bookCall: 'slot.month' }
+    portfolio: {
+      home: 'siteHome',
+      work: 'gallery',
+      caseStudy: 'article.case',
+      blog: 'article.index',
+      contact: 'contact.request',
+      testimonials: 'reviews.wall',
+      bookCall: 'slot.month',
+      notFound: 'blank'
+    }
   };
 
   var DATA = {};

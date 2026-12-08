@@ -151,7 +151,8 @@ test('every pattern: by group with a dot on the drawn ones, a search, the forms 
   await page.locator('[data-pattern-group="browse"]').click();
   const chips = page.locator('#screens-pattern-list [data-pattern]');
   await expect(chips).toHaveCount(4);
-  await expect(page.locator('[data-pattern="search"]')).toBeDisabled();
+  // Since phase 3 batch 5 every pattern is drawn: none of them is disabled.
+  await expect(page.locator('#screens-pattern-list [data-pattern]:disabled')).toHaveCount(0);
   await expect(page.locator('[data-pattern="list"]')).toHaveAttribute('aria-checked', 'true');
   await expect(page.locator('#screens-pattern-pick [data-screen-form]')).toHaveCount(4);
   await expect(page.locator('[data-pattern-used]')).toContainText(ar['screens.usedIn'].split(':')[0]);
