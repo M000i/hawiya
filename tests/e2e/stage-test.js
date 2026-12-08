@@ -1,6 +1,6 @@
 // The welcome question (welcome.js, 2026-11-30) asks the project type on the first visit, in a modal dialog over the
 // page. These tests are about the page behind it, so every page opened in a worker that loads this module starts as
-// a returning visitor's: the welcome is marked as answered before the page's scripts run. A page whose address asks
+// a returning visitor's: the welcome is marked as answered before the page's scripts start (see answered()). A page whose address asks
 // for it (…/index.html?welcome) is left alone: welcome.spec.js tests the question itself that way.
 //
 // The Stage design (2026-11-30) shows one panel of choices at a time, picked from the dock, and keeps the
@@ -37,13 +37,21 @@ const ACTIONS = [
 ];
 let patched = false;
 
+// The mark is set when the HTML has been read (DOMContentLoaded), not at once: an init script runs as the document is
+// created, and on a page opened as a file (file://) Chrome under heavy load can then hand it a local storage of its
+// own, empty and apart from the page's real one. The page, and its scripts after it, would then start without the
+// draft it saved before a reload (2026-12-08: about 1 in 20 reloads with 10 workers; none over http, none when the
+// storage is first touched at DOMContentLoaded). This listener is added before any of the page's own, so the mark is
+// in place before state.js and welcome.js start, which both wait for DOMContentLoaded.
 function answered() {
-  try {
-    if (!/[?&]welcome(?:[=&]|$)/.test(location.search) && !localStorage.getItem('hawiya.welcome'))
-      localStorage.setItem('hawiya.welcome', 'answered');
-  } catch (e) {
-    /* a page without storage (about:blank) */
-  }
+  document.addEventListener('DOMContentLoaded', () => {
+    try {
+      if (!/[?&]welcome(?:[=&]|$)/.test(location.search) && !localStorage.getItem('hawiya.welcome'))
+        localStorage.setItem('hawiya.welcome', 'answered');
+    } catch (e) {
+      /* a page without storage (about:blank) */
+    }
+  });
 }
 
 // Every page a context opens (the test's own page, browser.newPage(), persistent contexts) gets the mark.
