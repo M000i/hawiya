@@ -63,7 +63,8 @@ test('the instructions say to keep the one line break each file ends with, and t
     'Do not replace existing files in design/ without asking the user first.',
     'Each file starts after its "===== HAWIYA FILE: design/<name> =====" line and ends right before the "===== HAWIYA END FILE =====" line.',
     'Every file ends with exactly one line break (the one right before its "===== HAWIYA END FILE =====" line): keep it when you save the file, so the saved file matches the export byte for byte.',
-    'After saving, follow design/DESIGN.md for all UI work.',
+    // Catalog plan, phase 4: and the order to build in.
+    'After saving, follow design/DESIGN.md for all UI work, and build in the order of its "Build order" section.',
     'Then add this exact line at the end of CLAUDE.md and of AGENTS.md (each one that exists, unless it already has a line containing "Follow design/DESIGN.md"; if neither exists, create the one your agent reads with just this line), and change nothing else in them:',
     '- Follow design/DESIGN.md for all UI work (colors, fonts, corners, components). التزم بـ design/DESIGN.md.',
     'Not included here (ask the user to use the Download button): style-guide.html.'

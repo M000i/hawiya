@@ -89,7 +89,8 @@
       'Each file starts after its "' + BEGIN + '<name>' + BEGIN_END + '" line and ends right before the "' + END + '" line.',
       // Task 9.3 (CHG-8, R-110, B-095): agents tended to drop that last line break.
       'Every file ends with exactly one line break (the one right before its "' + END + '" line): keep it when you save the file, so the saved file matches the export byte for byte.',
-      'After saving, follow design/DESIGN.md for all UI work.',
+      // Catalog plan, phase 4: DESIGN.md opens with the order to build in.
+      'After saving, follow design/DESIGN.md for all UI work, and build in the order of its "Build order" section.',
       // Catalog plan, phase 1 (B-096): the same commit line as the skill (SKILL.md, step 6), so later chats keep it.
       'Then add this exact line at the end of CLAUDE.md and of AGENTS.md (each one that exists, unless it already has a line containing "Follow design/DESIGN.md"; if neither exists, create the one your agent reads with just this line), and change nothing else in them:',
       PIN_LINE

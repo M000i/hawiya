@@ -270,3 +270,114 @@ test(
     }
   }
 );
+
+/* ---------- the build order in DESIGN.md (phase 4, batch 2) ---------- */
+
+const build = require('../tools/build.js');
+const resolve = require('../picker/js/core/resolve.js');
+const bp = require('../picker/js/core/blueprints.js');
+const scope = require('../picker/js/core/scope.js');
+const { execFileSync } = require('node:child_process');
+const DATA = build.select(build.load(path.join(__dirname, '..', 'library'))).data;
+
+// An identity as the page exports it: a ready identity's templates, a project type, a domain's screens or none.
+function made(type, domain, keepScreens) {
+  const ready = DATA.identities.find((i) => i.id === 'calm-corporate');
+  const selections = {};
+  for (const e of resolve.ELEMENTS) selections[e] = { template: ready.templates[e] || DATA.templates[e][0].id };
+  const c = { name: 'X', project: { type }, selections };
+  if (domain) {
+    const choice = bp.defaults(domain);
+    if (keepScreens) choice.screens = choice.screens.filter(keepScreens);
+    c.blueprint = bp.normalize(choice);
+  }
+  return scope.forType(resolve.resolve(c, DATA), true);
+}
+function orderOf(md) {
+  const at = md.indexOf('## Build order\n');
+  return md.slice(at, md.indexOf('\n## ', at + 3));
+}
+
+test('build order: right after the overview, five steps, naming only sections the file has', () => {
+  const cases = [
+    ['mobile-app', 'delivery'],
+    ['website', 'store'],
+    ['web-app', null],
+    ['dashboard', null],
+    ['desktop-app', null],
+    ['browser-extension', null],
+    ['landing', null]
+  ];
+  for (const [type, domain] of cases) {
+    const md = generate.designMd(made(type, domain));
+    const heads = md
+      .split('\n')
+      .filter((l) => l.startsWith('## '))
+      .map((l) => l.slice(3));
+    assert.deepEqual(heads.slice(0, 2), ['Overview', 'Build order'], type);
+    const order = orderOf(md);
+    assert.deepEqual(
+      order
+        .split('\n')
+        .filter((l) => /^\d\. /.test(l))
+        .map((l) => l.slice(0, 2)),
+      ['1.', '2.', '3.', '4.', '5.'],
+      type
+    );
+    for (const [, name] of order.matchAll(/"([^"]+)"/g))
+      // A section, a heading inside one, or a label in bold (the screen plan's "What is stored" and "Navigation").
+      assert.ok(
+        md.includes('\n## ' + name + '\n') ||
+          md.includes('\n### ' + name + '\n') ||
+          md.includes('\n**' + name + '**\n'),
+        `${type}: "${name}" is in the file`
+      );
+    assert.equal(order.includes('hawiya_theme.dart'), type === 'mobile-app' || type === 'desktop-app', type);
+    assert.equal(order.includes('`tokens.css`'), !(type === 'mobile-app' || type === 'desktop-app'), type);
+  }
+});
+
+test('build order: the screens in the order of the plan, without the ones not wanted', () => {
+  const plan = bp.contract(made('mobile-app', 'delivery').extensions, 'en');
+  const md = generate.designMd(made('mobile-app', 'delivery'));
+  const order = orderOf(md);
+  const listed = [...order.matchAll(/\(`([a-z0-9-]+)`\)/gi)].map((m) => m[1]);
+  assert.deepEqual(
+    listed,
+    plan.screens.map((s) => s.id)
+  );
+  const fewer = made('mobile-app', 'delivery', (s) => s !== 'rating' && s !== 'addresses');
+  const fewerOrder = orderOf(generate.designMd(fewer));
+  assert.ok(!fewerOrder.includes('(`rating`)') && !fewerOrder.includes('(`addresses`)'));
+  assert.match(fewerOrder, /Build none of the screens not wanted/);
+  // Without a domain, the screens are the user's own.
+  assert.match(orderOf(generate.designMd(made('web-app', null))), /3\. \*\*The screens\*\* the user asks for/);
+});
+
+test('build order: a phone app is checked by touch and screen reader, a bilingual one in both directions', () => {
+  const phone = orderOf(generate.designMd(made('mobile-app', null)));
+  assert.match(phone, /\(pressed, disabled, error\)/);
+  assert.match(phone, /screen reader \(VoiceOver, TalkBack\)/);
+  assert.doesNotMatch(phone, /hover|keyboard alone/);
+  const site = orderOf(generate.designMd(base('identity-bilingual-landing')));
+  assert.match(site, /in Arabic \(right to left\) and English \(left to right\)/);
+  assert.match(site, /keyboard alone/);
+});
+
+test('build order: the DESIGN.md of an app with screens passes the official check', () => {
+  const bin = path.join(__dirname, '..', 'node_modules', '@google', 'design.md', 'dist', 'index.js');
+  const dir = tmp();
+  try {
+    const file = path.join(dir, 'DESIGN.md');
+    fs.writeFileSync(file, generate.designMd(made('mobile-app', 'delivery')));
+    const report = JSON.parse(
+      execFileSync(process.execPath, [bin, 'lint', '--format', 'json', file], { encoding: 'utf8' })
+    );
+    assert.deepEqual(
+      report.findings.filter((x) => x.severity !== 'info'),
+      []
+    );
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

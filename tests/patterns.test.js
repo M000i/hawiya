@@ -244,7 +244,8 @@ test('a picked form reaches the identity, DESIGN.md (in words and in code) and t
   assert.deepEqual(validate.check('identity', id).errors, []);
   assert.deepEqual(id.extensions.blueprint.forms, { home: 'offers', restaurant: 'rows', dish: 'sheet' });
   const md = generate.designMd(id);
-  const home = md.slice(md.indexOf('(`home`)'), md.indexOf('\n### ', md.indexOf('(`home`)')));
+  // The screen's own heading (the build order at the top also names it, in a list).
+  const home = md.slice(md.indexOf('(`home`)\n'), md.indexOf('\n### ', md.indexOf('(`home`)\n')));
   assert.match(home, /- Layout: App home, \*\*Offers in a strip\*\* \(`appHome\.offers`/);
   assert.match(home, /sideways-scrolling offers strip/);
   const ref = md.slice(md.indexOf('### Reference layouts'));

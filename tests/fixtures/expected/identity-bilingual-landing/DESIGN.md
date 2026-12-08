@@ -219,6 +219,16 @@ A design identity for a landing page in Arabic and English, written both directi
 - Platform: web. Contrast target: WCAG AAA (7:1 for body text).
 - Button style: `button-solid`. Card style: `card-bordered`.
 
+## Build order
+
+Build in this order and finish each step, with its check, before the next. The sections named here are in this file.
+
+1. **The identity.** Link `tokens.css` (or, with Tailwind, import `theme.css` after Tailwind) and the fonts of "Typography". Set the language and direction ("Arabic & Direction (العربي والاتجاه)") and the light and dark rule ("Colors"). Check: the background, the body text and a primary button show the values of "Colors" in both modes.
+2. **The parts.** Build once the parts every screen shares: "Components" (buttons, card, input field, badge, link, focus, status), each with its states (hover, pressed, keyboard focus, disabled, error). Screens are made of these parts: no screen draws its own button, field or card. Check: every part shows every state in both modes.
+3. **The screens** the user asks for, made only of the parts of step 2. Check: every screen opens from the navigation.
+4. **The states.** For every screen, its empty, loading and error states (and offline when it needs the network), with the status part and plain messages. Check: each state can be reached.
+5. **The final check.** Every screen in both modes, in Arabic (right to left) and English (left to right), at 375px and 1280px wide, with the keyboard alone, and against "Do's and Don'ts". Where the result differs from this file, change the result.
+
 ## Colors
 
 Two modes share the same roles. In the tokens above the light value has the plain name (`primary`) and the dark value a `dark-` prefix (`dark-primary`). In code both live under one variable (`--color-primary` in tokens.css, `bg-primary` in Tailwind) that switches with the mode.

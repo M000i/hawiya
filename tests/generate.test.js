@@ -510,8 +510,9 @@ function exportDtcg(markdown) {
   }
 }
 
+// 'Build order' (catalog plan, phase 4) comes right after the overview.
 const SECTIONS_1_9 = [
-  'Overview', 'Colors', 'Typography', 'Layout', 'Elevation & Depth', 'Shapes', 'Components', "Do's and Don'ts",
+  'Overview', 'Build order', 'Colors', 'Typography', 'Layout', 'Elevation & Depth', 'Shapes', 'Components', "Do's and Don'ts",
   'Iconography', 'Motion', 'Numbers & Calendar', 'Arabic & Direction (العربي والاتجاه)'
 ];
 
@@ -627,7 +628,7 @@ test('[1.9] icons, motion, numbers, calendar, Arabic rules, mirroring and the La
     assert.ok(nums.includes(ext.numerals === 'arab' ? 'nu-arab' : 'nu-latn'), `${f}: numbering system`);
     assert.ok(nums.includes(`ca-${ext.calendar}`), `${f}: calendar`);
     assert.ok(nums.includes('tabular-nums'), `${f}: tabular numbers`);
-    const ar = sectionText(md, SECTIONS_1_9[11]);
+    const ar = sectionText(md, SECTIONS_1_9[SECTIONS_1_9.length - 1]);
     for (const m of ext.rtl.mirror) assert.ok(ar.includes(`\`${m}\``), `${f}: mirror ${m}`);
     for (const m of ext.rtl.neverMirror) assert.ok(ar.includes(`\`${m}\``), `${f}: never mirror ${m}`);
     assert.ok(ar.indexOf('Mirror in right-to-left') < ar.indexOf('Never mirror'), f);
@@ -745,7 +746,7 @@ test('[1.9] bilingual projects get per-language number and date formats; mirrori
       const tag = JSON.parse(loc);
       assert.deepEqual(Intl.getCanonicalLocales(tag), [tag], `${f}: ${tag} is a canonical BCP 47 tag`);
     }
-    assert.ok(sectionText(md, SECTIONS_1_9[11]).includes(':dir(rtl) { scale: -1 1; }'), `${f}: mirroring example`);
+    assert.ok(sectionText(md, SECTIONS_1_9[SECTIONS_1_9.length - 1]).includes(':dir(rtl) { scale: -1 1; }'), `${f}: mirroring example`);
     const layout = sectionText(md, 'Layout');
     id.tokens.spacing.scale.forEach((sp, k) => {
       const mult = sp / id.tokens.spacing.unit;
@@ -1195,6 +1196,16 @@ test('DESIGN.md names the new project types; computer and mobile apps are told h
   }
 });
 
+// DESIGN.md without its build order (catalog plan, phase 4): the build order names the sections the file has, so the
+// tests that check "a section is added and the rest stays the same" compare the rest without it (its own test is
+// tests/native.test.js).
+function designMdNoOrder(id) {
+  const md = generate.designMd(id);
+  const at = md.indexOf('## Build order\n');
+  if (at === -1) return md;
+  return md.slice(0, at) + md.slice(md.indexOf('\n## ', at + 3) + 1);
+}
+
 /* ---------- motion values (add-ons batch 1): written only for an identity with extensions.motionSpec ---------- */
 
 const SPEC = {
@@ -1367,11 +1378,11 @@ const CARD = { layout: 'card', method: 'password', providers: ['google', 'apple'
 test('account: DESIGN.md gains an Account screens section only for an identity that chose them; the rest stays', () => {
   for (const [f, base] of IDENTITIES) {
     assert.equal('account' in base.extensions, false, `${f}: from before`);
-    const before = generate.designMd(base);
+    const before = designMdNoOrder(base);
     assert.doesNotMatch(before, /Account screens|one-time-code/, f);
     const id = withAccount(base, CARD);
     assert.equal(validateMod.check('identity', id).valid, true, f);
-    const after = generate.designMd(id);
+    const after = designMdNoOrder(id);
     // Everything before the new section is the same, and it sits before the Arabic section.
     const at = after.indexOf('## Account screens\n');
     assert.ok(at > after.indexOf('## Numbers & Calendar') && at < after.indexOf('## Arabic & Direction'), f);
@@ -1496,11 +1507,11 @@ const withCharts = (base, { colors = 'chart-okabe-ito', style = STYLE_CLEAN, kpi
 test('charts: DESIGN.md gains a Charts section only for an identity that chose them; the rest stays', () => {
   for (const [f, base] of IDENTITIES) {
     assert.equal('chart' in base.extensions, false, `${f}: from before`);
-    const before = generate.designMd(base);
+    const before = designMdNoOrder(base);
     assert.doesNotMatch(before, /## Charts|--color-chart|hw-kpi/, f);
     const id = withCharts(base);
     assert.equal(validateMod.check('identity', id).valid, true, f);
-    const after = generate.designMd(id);
+    const after = designMdNoOrder(id);
     const at = after.indexOf('## Charts\n');
     assert.ok(at > after.indexOf('## Numbers & Calendar') && at < after.indexOf('## Arabic & Direction'), f);
     assert.equal(after.slice(0, at), before.slice(0, at), f);
@@ -1685,11 +1696,11 @@ const withSite = (
 test('websites: DESIGN.md gains a Website section only for an identity that chose them; the rest stays', () => {
   for (const [f, base] of IDENTITIES) {
     assert.equal('site' in base.extensions, false, `${f}: from before`);
-    const before = generate.designMd(base);
+    const before = designMdNoOrder(base);
     assert.doesNotMatch(before, /## Website|hw-header|hw-footer/, f);
     const id = withSite(base);
     assert.equal(validateMod.check('identity', id).valid, true, f);
-    const after = generate.designMd(id);
+    const after = designMdNoOrder(id);
     const at = after.indexOf('## Website\n');
     assert.ok(at > 0 && at < after.indexOf('## Arabic & Direction'), f);
     assert.equal(after.slice(0, at), before.slice(0, at), f);
@@ -1804,10 +1815,10 @@ const withPartB = (base, { hero = HERO_PARTS, sections = SECTION_PARTS } = {}) =
 
 test('websites part B: the Website section gains the first screen and the ready sections only when chosen', () => {
   for (const [f, base] of IDENTITIES) {
-    const before = generate.designMd(base);
+    const before = designMdNoOrder(base);
     const id = withPartB(base);
     assert.equal(validateMod.check('identity', id).valid, true, f);
-    const after = generate.designMd(id);
+    const after = designMdNoOrder(id);
     const at = after.indexOf('## Website\n');
     assert.ok(at > 0 && at < after.indexOf('## Arabic & Direction'), f);
     assert.equal(after.slice(0, at), before.slice(0, at), f);
@@ -1832,10 +1843,10 @@ test('websites part B: the Website section gains the first screen and the ready 
   }
   // Each alone, and the quiet values.
   const [, base] = IDENTITIES[0];
-  const heroOnly = generate.designMd(withPartB(base, { sections: null }));
+  const heroOnly = designMdNoOrder(withPartB(base, { sections: null }));
   assert.match(heroOnly, /### First screen/);
   assert.doesNotMatch(heroOnly, /### Ready sections/);
-  const quiet = generate.designMd(
+  const quiet = designMdNoOrder(
     withPartB(base, { hero: null, sections: { ...SECTION_PARTS, reveal: 'none', exitOffer: 'none' } })
   );
   assert.doesNotMatch(quiet, /### First screen/);
@@ -1880,11 +1891,11 @@ const withPartC = (base, commerce = COMMERCE_PARTS) => {
 
 test('websites part C: the Website section gains the store and payment only when chosen, with the ZATCA note', () => {
   for (const [f, base] of IDENTITIES) {
-    const before = generate.designMd(base);
+    const before = designMdNoOrder(base);
     assert.doesNotMatch(before, /### Store and payment|ZATCA/, f);
     const id = withPartC(base);
     assert.equal(validateMod.check('identity', id).valid, true, f);
-    const after = generate.designMd(id);
+    const after = designMdNoOrder(id);
     const at = after.indexOf('## Website\n');
     assert.ok(at > 0 && at < after.indexOf('## Arabic & Direction'), f);
     assert.equal(after.slice(0, at), before.slice(0, at), f);
@@ -1905,7 +1916,7 @@ test('websites part C: the Website section gains the store and payment only when
   }
   // The quiet values.
   const [, base] = IDENTITIES[0];
-  const quiet = generate.designMd(
+  const quiet = designMdNoOrder(
     withPartC(base, { ...COMMERCE_PARTS, payments: [], installments: 'none', invoice: 'simple', checkout: 'steps' })
   );
   assert.match(quiet, /\*\*Payment methods:\*\* none listed/);
@@ -1954,11 +1965,11 @@ const withApp = (base, app = { shell: SHELL_PARTS, icon: ICON_PARTS }) => {
 
 test('mobile apps: DESIGN.md gains the Mobile app section only when chosen, before Arabic & Direction', () => {
   for (const [f, base] of IDENTITIES) {
-    const before = generate.designMd(base);
+    const before = designMdNoOrder(base);
     assert.doesNotMatch(before, /## Mobile app|### Mobile shell|### App icon/, f);
     const id = withApp(base);
     assert.equal(validateMod.check('identity', id).valid, true, f);
-    const after = generate.designMd(id);
+    const after = designMdNoOrder(id);
     const at = after.indexOf('## Mobile app\n');
     assert.ok(at > 0 && at < after.indexOf('## Arabic & Direction'), f);
     assert.equal(after.slice(0, at), before.slice(0, at), f);
@@ -1987,7 +1998,7 @@ test('mobile apps: DESIGN.md gains the Mobile app section only when chosen, befo
   }
   // The other values, and each one alone.
   const [, base] = IDENTITIES[0];
-  const ios = generate.designMd(
+  const ios = designMdNoOrder(
     withApp(base, {
       shell: { ...SHELL_PARTS, platform: 'ios', nav: 'tabbar', swipe: 'off', refresh: 'off', haptics: 'none', touch: '44' }
     })
@@ -1998,9 +2009,9 @@ test('mobile apps: DESIGN.md gains the Mobile app section only when chosen, befo
   assert.match(ios, /\*\*Haptics:\*\* \*\*none\*\*\./);
   assert.match(ios, /at least \*\*44 points\*\*/);
   assert.doesNotMatch(ios, /### App icon/);
-  const unified = generate.designMd(withApp(base, { shell: { ...SHELL_PARTS, platform: 'unified' } }));
+  const unified = designMdNoOrder(withApp(base, { shell: { ...SHELL_PARTS, platform: 'unified' } }));
   assert.match(unified, /neither Apple's nor Google's/);
-  const letter = generate.designMd(withApp(base, { icon: { ...ICON_PARTS, icon: 'letter', notification: 'standard' } }));
+  const letter = designMdNoOrder(withApp(base, { icon: { ...ICON_PARTS, icon: 'letter', notification: 'standard' } }));
   assert.doesNotMatch(letter, /### Mobile shell/);
   assert.match(letter, /first letter/);
   assert.doesNotMatch(letter, /icon of the \*\*/);
@@ -2127,11 +2138,11 @@ const withWeb = (base, web = { shell: WEB_SHELL, table: { phone: 'cards', sticky
 
 test('web apps: DESIGN.md gains the Web app section only when chosen, before Arabic & Direction', () => {
   for (const [f, base] of IDENTITIES) {
-    const before = generate.designMd(base);
+    const before = designMdNoOrder(base);
     assert.doesNotMatch(before, /## Web app|### Web app shell|### Data tables/, f);
     const id = withWeb(base);
     assert.equal(validateMod.check('identity', id).valid, true, f);
-    const after = generate.designMd(id);
+    const after = designMdNoOrder(id);
     const at = after.indexOf('## Web app\n');
     assert.ok(at > 0 && at < after.indexOf('## Arabic & Direction'), f);
     assert.equal(after.slice(0, at), before.slice(0, at), f);
@@ -2163,7 +2174,7 @@ test('web apps: DESIGN.md gains the Web app section only when chosen, before Ara
   }
   // The other values, and each one alone.
   const [, base] = IDENTITIES[0];
-  const other = generate.designMd(
+  const other = designMdNoOrder(
     withWeb(base, {
       shell: { ...WEB_SHELL, sidebar: 'top', topbar: 'minimal', density: 'comfortable', palette: 'off', shortcuts: 'off', notifications: 'page', save: 'auto', undo: 'toast', offline: 'none' }
     })
@@ -2178,7 +2189,7 @@ test('web apps: DESIGN.md gains the Web app section only when chosen, before Ara
   assert.match(other, /an \*\*"Undo" key\*\*/);
   assert.match(other, /the save state says "Waiting for a connection"/);
   assert.doesNotMatch(other, /### Data tables/);
-  const table = generate.designMd(withWeb(base, { table: { phone: 'scroll', stickyFirst: false } }, 'table-lined'));
+  const table = designMdNoOrder(withWeb(base, { table: { phone: 'scroll', stickyFirst: false } }, 'table-lined'));
   assert.doesNotMatch(table, /### Web app shell|### Keyboard|### Onboarding/);
   assert.match(table, /### Data tables \(`table-lined`\)/);
   assert.match(table, /\*\*scrolls sideways in its own box\*\*/);
@@ -2223,11 +2234,11 @@ const withDesk = (base, shell = DESK_SHELL, tpl = 'deskshell-windows') => {
 
 test('desktop apps: DESIGN.md gains the Desktop app section only when chosen, before Arabic & Direction', () => {
   for (const [f, base] of IDENTITIES) {
-    const before = generate.designMd(base);
+    const before = designMdNoOrder(base);
     assert.doesNotMatch(before, /## Desktop app|### Desktop app shell/, f);
     const id = withDesk(base);
     assert.equal(validateMod.check('identity', id).valid, true, f);
-    const after = generate.designMd(id);
+    const after = designMdNoOrder(id);
     const at = after.indexOf('## Desktop app\n');
     assert.ok(at > 0 && at < after.indexOf('## Arabic & Direction'), f);
     assert.equal(after.slice(0, at), before.slice(0, at), f);
@@ -2256,7 +2267,7 @@ test('desktop apps: DESIGN.md gains the Desktop app section only when chosen, be
   }
   // The Mac's words and the other values.
   const [, base] = IDENTITIES[0];
-  const mac = generate.designMd(
+  const mac = designMdNoOrder(
     withDesk(
       base,
       { ...DESK_SHELL, platform: 'macos', window: 'unified', sidebar: 'translucent', toolbar: 'icons', statusbar: 'off', tabs: 'off', density: 'comfortable', tray: 'none', badge: 'off', notify: 'none' },
@@ -2277,7 +2288,7 @@ test('desktop apps: DESIGN.md gains the Desktop app section only when chosen, be
   assert.match(mac, /\*\*Notifications:\*\* \*\*none\*\*/);
   assert.match(mac, /with \*\*⌘\*\* \(Command\): new ⌘N/);
   assert.match(mac, /Settings… \(⌘,\) in the app menu/);
-  const neutral = generate.designMd(withDesk(base, { ...DESK_SHELL, platform: 'neutral', window: 'frameless' }, 'deskshell-neutral'));
+  const neutral = designMdNoOrder(withDesk(base, { ...DESK_SHELL, platform: 'neutral', window: 'frameless' }, 'deskshell-neutral'));
   assert.match(neutral, /\*\*neutral\*\*: the identity's own look for the window/);
   assert.match(neutral, /\*\*frameless\*\*: no title bar/);
   assert.match(neutral, /the identity's icon keys at the \*\*end\*\* of the title bar/);
@@ -2331,11 +2342,11 @@ const withExt = (base, bx = { shell: EXT_SHELL, pages: EXT_PAGES }) => {
 
 test('browser extensions: DESIGN.md gains the Browser extension section only when chosen, before Arabic & Direction', () => {
   for (const [f, base] of IDENTITIES) {
-    const before = generate.designMd(base);
+    const before = designMdNoOrder(base);
     assert.doesNotMatch(before, /## Browser extension|### Extension look|### Extension pages/, f);
     const id = withExt(base);
     assert.equal(validateMod.check('identity', id).valid, true, f);
-    const after = generate.designMd(id);
+    const after = designMdNoOrder(id);
     const at = after.indexOf('## Browser extension\n');
     assert.ok(at > 0 && at < after.indexOf('## Arabic & Direction'), f);
     assert.equal(after.slice(0, at), before.slice(0, at), f);
@@ -2370,7 +2381,7 @@ test('browser extensions: DESIGN.md gains the Browser extension section only whe
   }
   const [, base] = IDENTITIES[0];
   // The other values, and each of the two alone.
-  const plain = generate.designMd(
+  const plain = designMdNoOrder(
     withExt(base, {
       shell: { ...EXT_SHELL, popup: 'standard', layout: 'tabs', icon: 'glyph', badge: 'none', settings: 'options', inpage: 'none', browser: 'chromium' }
     })
@@ -2381,7 +2392,7 @@ test('browser extensions: DESIGN.md gains the Browser extension section only whe
   assert.match(plain, /\*\*Badge:\*\* \*\*none\*\*\./);
   assert.match(plain, /\*\*nothing\*\*: the extension works from its popup only\.\n/);
   assert.match(plain, /\*\*tabs above a toolbar\*\* \(Chromium browsers\)/);
-  const light = generate.designMd(
+  const light = designMdNoOrder(
     withExt(base, {
       pages: { welcome: 'none', permissions: 'dialog-only', contextMenu: 'single', omnibox: 'off', newtab: 'none', siteToggle: 'popup', whatsNew: 'none', uninstall: 'none' }
     })

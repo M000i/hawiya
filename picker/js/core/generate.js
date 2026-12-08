@@ -1538,7 +1538,106 @@
     b.push('- Latin snippets inside Arabic text (emails, URLs, code, product names) go in `<bdi>` or an element with `dir="ltr"` (add `lang="en"` for English words), so their order stays correct.');
     b.push('');
 
+    // Catalog plan, phase 4: the build order, right after the overview (and before the first section it names).
+    var at = b.indexOf('## Overview');
+    var next = -1;
+    for (var k = at + 1; k < b.length; k++) {
+      if (/^## /.test(b[k])) {
+        next = k;
+        break;
+      }
+    }
+    var order = buildOrder(id, b, plan, flow);
+    b.splice.apply(b, [next, 0].concat(order));
+
     return y.join('\n') + '\n\n' + b.join('\n').replace(/\n+$/, '') + '\n';
+  }
+
+  /* ---------- Build order (catalog plan, phase 4) ----------
+   * Five steps an agent follows in order: the identity, the shared parts, the screens (in the order of the screen
+   * plan when there is one), their states, the final check. It names only the sections this DESIGN.md has: the
+   * headings are read from the finished body (b), so a section the project type leaves out is never named. */
+  var CORE_SECTIONS = ['Overview', 'Colors', 'Typography', 'Layout', 'Elevation & Depth', 'Shapes', 'Components',
+    'Do\'s and Don\'ts', 'Iconography', 'Motion', 'Numbers & Calendar', 'Locale', 'Screens', 'Interface system'];
+  var APP_FILES_TEXT = '`hawiya_theme.dart` (Flutter), `HawiyaTheme.swift` (SwiftUI), `HawiyaTheme.kt` (Jetpack Compose) or `hawiya-theme.ts` (React Native)';
+  function buildOrder(id, body, plan, flow) {
+    var heads = body
+      .filter(function (l) {
+        return /^## /.test(l);
+      })
+      .map(function (l) {
+        return l.slice(3);
+      });
+    // The project's own frame first (its shell, header or layout), then the rest in the file's order.
+    var FIRST = ['Interface layout', 'Mobile app', 'Website', 'Web app', 'Desktop app', 'Browser extension'];
+    var parts = heads.filter(function (h) {
+      return CORE_SECTIONS.indexOf(h) === -1 && h !== AR_SECTION;
+    });
+    parts = parts
+      .filter(function (h) {
+        return FIRST.indexOf(h) !== -1;
+      })
+      .sort(function (a2, b2) {
+        return FIRST.indexOf(a2) - FIRST.indexOf(b2);
+      })
+      .concat(
+        parts.filter(function (h) {
+          return FIRST.indexOf(h) === -1;
+        })
+      );
+    var touch = id.project.type === 'mobile-app';
+    var quote = function (h) {
+      return '"' + h + '"';
+    };
+    var m = modeOf(id);
+    var modes = m.only ? 'in the ' + m.only + ' mode (the only one)' : 'in both modes';
+    var app = NATIVE[id.project.type];
+    var out = ['## Build order', ''];
+    out.push('Build in this order and finish each step, with its check, before the next. The sections named here are in this file.', '');
+    out.push(
+      '1. **The identity.** ' +
+        (app
+          ? 'Put the theme file of the app\'s framework in the app as it is (' + APP_FILES_TEXT + ', next to this file); with another framework, carry the values of "Colors", "Typography" and "Shapes" into its styling. Add the fonts of "Typography".'
+          : 'Link `tokens.css` (or, with Tailwind, import `theme.css` after Tailwind) and the fonts of "Typography".') +
+        ' Set the language and direction ("' + AR_SECTION + '") and the light and dark rule ("Colors"). Check: the background, the body text and a primary button show the values of "Colors" ' + modes + '.'
+    );
+    out.push(
+      '2. **The parts.** Build once the parts every screen shares: "Components" (buttons, card, input field, badge, link, focus, status)' +
+        (parts.length ? ', then ' + parts.map(quote).join(', ') : '') +
+        ', each with its states (' + (touch ? 'pressed, disabled, error' : 'hover, pressed, keyboard focus, disabled, error') + '). Screens are made of these parts: no screen draws its own button, field or card. Check: every part shows every state ' + modes + '.'
+    );
+    if (plan) {
+      out.push(
+        '3. **The screens,** in this order: ' +
+          plan.screens
+            .map(function (s) {
+              return s.name + ' (`' + s.id + '`)';
+            })
+            .join(', ') +
+          '. Each one with its layout (under the screen, in code under "Reference layouts" when it has one), its sections, the ready texts and sample records of "' + plan.labels.data + '", linked as "' + plan.labels.nav + '" says. Build none of the screens not wanted. Check: every screen opens from the navigation.'
+      );
+      out.push(
+        '4. **The states.** Every state listed under each screen (empty, loading, error, offline and the others named there)' +
+          (flow ? ', and the flow of "Interface system"' : '') +
+          ', with the ready texts. Check: each state can be reached, and every acceptance box of every screen is ticked.'
+      );
+    } else {
+      out.push('3. **The screens** the user asks for, made only of the parts of step 2' + (flow ? ', the flow of "Interface system" first' : '') + '. Check: every screen opens from the navigation.');
+      out.push(
+        '4. **The states.** For every screen, its empty, loading and error states (and offline when it needs the network)' +
+          (flow ? ', and the states of "Interface system"' : '') +
+          ', with the status part and plain messages. Check: each state can be reached.'
+      );
+    }
+    out.push(
+      '5. **The final check.** Every screen ' + modes +
+        (id.project.direction === 'both' ? ', in Arabic (right to left) and English (left to right)' : '') +
+        (app ? ', on the smallest and the largest device the app runs on' : ', at 375px and 1280px wide') +
+        (touch ? ', with the largest text size and with the screen reader (VoiceOver, TalkBack)' : ', with the keyboard alone') +
+        ', and against "Do\'s and Don\'ts". Where the result differs from this file, change the result.'
+    );
+    out.push('');
+    return out;
   }
 
   /* ---------- Charts (add-ons batch 4) ---------- */
