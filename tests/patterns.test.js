@@ -46,7 +46,15 @@ const DRAWN = [
   'aiChat',
   'notifications',
   'comments',
-  'reviews'
+  'reviews',
+  'overview',
+  'table',
+  'board',
+  'record',
+  'approvals',
+  'reports',
+  'profile',
+  'team'
 ];
 const TYPES = ['website', 'web-app', 'dashboard', 'mobile-app'];
 
@@ -191,6 +199,9 @@ test('the links: each a real screen of a real domain, to a drawn pattern, with f
   assert.equal(pt.linkOf('delivery', rating, 'mobile-app'), 'reviews');
   assert.equal(pt.chosen('delivery', rating, {}, 'mobile-app'), 'write');
   assert.equal(pt.chosen('delivery', rating, { blueprint: { forms: { rating: 'wall' } } }, 'mobile-app'), 'wall');
+  const file = bp.get('hr').screens.find((s) => s.id === 'employeeProfile');
+  assert.equal(pt.linkOf('hr', file, 'web-app'), 'record');
+  assert.equal(pt.chosen('hr', file, {}, 'web-app'), 'tabs');
   assert.ok(TYPES.every((t) => typeof t === 'string'));
 });
 

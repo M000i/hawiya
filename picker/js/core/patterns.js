@@ -196,7 +196,15 @@
     'aiChat',
     'notifications',
     'comments',
-    'reviews'
+    'reviews',
+    'overview',
+    'table',
+    'board',
+    'record',
+    'approvals',
+    'reports',
+    'profile',
+    'team'
   ];
 
   /* Which pattern each domain screen takes. A value is a pattern id, or { type: id } where the screen is a different
@@ -204,16 +212,24 @@
      are the account screens' layouts) takes «signin» without being listed. Batch 6 of phase 3 links the rest. */
   var APP = { 'mobile-app': 'appHome' };
   var LINKS = {
-    store: { product: 'details', cart: 'cart', checkout: 'checkout', confirmation: 'invoice', orders: 'orders' },
-    news: { section: 'list', tag: 'list' },
-    courses: { catalog: 'list', courseDetail: 'details', enroll: 'checkout' },
+    store: {
+      product: 'details',
+      cart: 'cart',
+      checkout: 'checkout',
+      confirmation: 'invoice',
+      orders: 'orders',
+      admin: 'overview.queue'
+    },
+    news: { section: 'list', tag: 'list', author: 'profile.centered' },
+    courses: { catalog: 'list', courseDetail: 'details', enroll: 'checkout', admin: 'overview.queue' },
     events: {
       speakers: 'list',
       agenda: 'calendar.agenda',
       tickets: 'pricing',
       checkout: 'checkout',
       ticket: 'confirmation',
-      myTickets: 'orders'
+      myTickets: 'orders',
+      admin: 'overview.queue'
     },
     booking: {
       home: APP,
@@ -230,7 +246,8 @@
       cart: 'checkout',
       tracking: 'tracking',
       orders: 'orders',
-      rating: 'reviews.write'
+      rating: 'reviews.write',
+      operations: 'overview'
     },
     travel: {
       results: 'list',
@@ -242,11 +259,54 @@
     },
     fitness: { today: 'appHome', profile: 'settings' },
     wallet: { home: 'appHome', activity: 'list', txDetail: 'invoice', profile: 'settings' },
-    crm: { settings: 'settings' },
-    projects: { calendar: 'calendar', inbox: 'notifications', activity: 'activity', settings: 'settings' },
-    assistant: { newChat: 'aiChat', conversation: 'aiChat.thread', usage: 'billing', settings: 'settings' },
-    saas: { pricing: 'pricing', checkout: 'checkout', billing: 'billing', invoice: 'invoice', settings: 'settings' },
-    hr: { leaveCalendar: 'calendar', settings: 'settings' },
+    crm: {
+      overview: 'overview',
+      pipeline: 'board.summary',
+      deal: 'record',
+      contacts: 'table',
+      profile: 'record',
+      settings: 'settings'
+    },
+    projects: {
+      board: 'board',
+      list: 'table.grouped',
+      task: 'record.doc',
+      members: 'team.invite',
+      calendar: 'calendar',
+      inbox: 'notifications',
+      activity: 'activity',
+      settings: 'settings'
+    },
+    assistant: {
+      newChat: 'aiChat',
+      conversation: 'aiChat.thread',
+      usage: 'billing',
+      team: 'team',
+      settings: 'settings'
+    },
+    saas: {
+      pricing: 'pricing',
+      checkout: 'checkout',
+      billing: 'billing',
+      invoice: 'invoice',
+      team: 'team',
+      settings: 'settings'
+    },
+    hr: {
+      home: 'overview.queue',
+      employees: 'table',
+      employeeProfile: 'record.tabs',
+      approvals: 'approvals',
+      leaveCalendar: 'calendar',
+      settings: 'settings'
+    },
+    inventory: {
+      overview: 'overview.split',
+      products: 'table',
+      sales: 'table.scroll',
+      reports: 'reports',
+      staff: 'team.roles'
+    },
     restaurant: {
       home: APP,
       menu: 'list',
@@ -254,9 +314,10 @@
       reservation: 'slot',
       cart: 'checkout',
       tracking: 'tracking',
-      orders: 'orders'
+      orders: 'orders',
+      kitchen: 'board.tickets'
     },
-    realestate: { home: APP, property: 'details', myRequests: 'orders' },
+    realestate: { home: APP, property: 'details', myRequests: 'orders', agentDashboard: 'overview.queue' },
     government: {
       home: APP,
       services: 'list',
@@ -280,14 +341,17 @@
       cart: 'cart',
       checkout: 'checkout',
       orders: 'orders',
-      messages: 'chat.thread'
+      messages: 'chat.thread',
+      overview: 'overview.queue'
     },
     community: {
       groups: 'list',
       post: 'comments',
       messages: 'chat',
       notifications: 'notifications',
-      events: 'bookings'
+      events: 'bookings',
+      author: 'profile',
+      moderation: 'approvals.cards'
     },
     portfolio: { testimonials: 'reviews.wall', bookCall: 'slot.month' }
   };

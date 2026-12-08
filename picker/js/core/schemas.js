@@ -2291,7 +2291,19 @@
                     "center",
                     "flat",
                     "write",
-                    "wall"
+                    "wall",
+                    "kpis",
+                    "queue",
+                    "scroll",
+                    "columns",
+                    "tickets",
+                    "doc",
+                    "batch",
+                    "filters",
+                    "cover",
+                    "centered",
+                    "invite",
+                    "roles"
                   ]
                 }
               }
