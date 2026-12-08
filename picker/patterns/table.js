@@ -136,14 +136,14 @@
       h(
         'button.' + c + '-page',
         { type: 'button', disabled: '', 'aria-label': both('الصفحة السابقة', 'Previous page') },
-        both('›', '‹')
+        '‹'
       ),
       h('button.' + c + '-page', { type: 'button', 'aria-current': 'page' }, '1'),
       h('button.' + c + '-page', { type: 'button' }, '2'),
       h('button.' + c + '-page', { type: 'button' }, '3'),
       h('span.' + c + '-gap', { 'aria-hidden': 'true' }, '…'),
       h('button.' + c + '-page', { type: 'button' }, last),
-      h('button.' + c + '-page', { type: 'button', 'aria-label': both('الصفحة التالية', 'Next page') }, both('‹', '›'))
+      h('button.' + c + '-page', { type: 'button', 'aria-label': both('الصفحة التالية', 'Next page') }, '›')
     );
   }
   function pagesCss(c) {

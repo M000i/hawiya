@@ -44,7 +44,7 @@
         { href: '#' },
         h('span', name),
         VALUE[n] ? h('span.' + c + '-value', VALUE[n]) : null,
-        h('span.' + c + '-go', { 'aria-hidden': 'true' }, both('‹', '›'))
+        h('span.' + c + '-go', { 'aria-hidden': 'true' }, '›')
       )
     );
   }

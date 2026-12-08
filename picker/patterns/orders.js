@@ -430,7 +430,7 @@
                   h('td.pt-orows-items', count(r[2])),
                   h('td.pt-orows-num', money(r[3])),
                   h('td.pt-orows-state', status('pt-orows', r[4])),
-                  h('td.pt-orows-go', { 'aria-hidden': 'true' }, both('‹', '›'))
+                  h('td.pt-orows-go', { 'aria-hidden': 'true' }, '›')
                 );
               })
             )

@@ -381,18 +381,14 @@
               h(
                 'button.pt-smonth-step',
                 { type: 'button', 'aria-label': both('الشهر السابق', 'Previous month'), disabled: '' },
-                both('›', '‹')
+                '‹'
               ),
               h(
                 'div.pt-smonth-title',
                 h('h2', both('ديسمبر 2026', 'December 2026')),
                 h('p', both('جمادى الآخرة – رجب 1448 هـ', 'Jumada II – Rajab 1448 AH'))
               ),
-              h(
-                'button.pt-smonth-step',
-                { type: 'button', 'aria-label': both('الشهر التالي', 'Next month') },
-                both('‹', '›')
-              )
+              h('button.pt-smonth-step', { type: 'button', 'aria-label': both('الشهر التالي', 'Next month') }, '›')
             ),
             h(
               'ol.pt-smonth-names',

@@ -51,9 +51,9 @@
   // The month's previous and next keys: in Arabic the previous month is on the right and points that way.
   function stepKeys(c, what) {
     return [
-      h('button.' + c + '-step', { type: 'button', 'aria-label': what[0] }, both('›', '‹')),
+      h('button.' + c + '-step', { type: 'button', 'aria-label': what[0] }, '‹'),
       h('h2', what[2]),
-      h('button.' + c + '-step', { type: 'button', 'aria-label': what[1] }, both('‹', '›'))
+      h('button.' + c + '-step', { type: 'button', 'aria-label': what[1] }, '›')
     ];
   }
   function navCss(c) {

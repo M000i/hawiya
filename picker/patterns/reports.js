@@ -775,7 +775,7 @@
           'main.pt-rpsheet',
           h(
             'div.pt-rpsheet-bar',
-            h('a.pt-rpsheet-back', { href: '#' }, h('span', { 'aria-hidden': 'true' }, both('›', '‹')), TITLE),
+            h('a.pt-rpsheet-back', { href: '#' }, h('span', { 'aria-hidden': 'true' }, '‹'), TITLE),
             h(
               'div.pt-rpsheet-keys',
               h(

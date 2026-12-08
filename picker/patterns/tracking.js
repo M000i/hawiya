@@ -289,7 +289,7 @@
             h('span.pt-tmap-pin.pt-tmap-to', { 'aria-hidden': 'true' }, both('المنزل', 'Home')),
             h('span.pt-tmap-rider', { 'aria-hidden': 'true' })
           ),
-          h('button.pt-tmap-back', { type: 'button', 'aria-label': both('رجوع', 'Back') }, both('›', '‹')),
+          h('button.pt-tmap-back', { type: 'button', 'aria-label': both('رجوع', 'Back') }, '‹'),
           h(
             'section.pt-tmap-sheet',
             h('span.pt-tmap-handle', { 'aria-hidden': 'true' }),
@@ -413,7 +413,7 @@
               h('strong', both('تحتاج مساعدة؟', 'Need help?')),
               h('span', both('تواصل مع الدعم بخصوص هذا الطلب', 'Contact support about this order'))
             ),
-            h('span.pt-tbar-chev', { 'aria-hidden': 'true' }, both('‹', '›'))
+            h('span.pt-tbar-chev', { 'aria-hidden': 'true' }, '›')
           )
         ),
         css:

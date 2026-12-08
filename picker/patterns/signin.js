@@ -275,7 +275,7 @@
           'main.pt-step',
           h(
             'header.pt-step-head',
-            h('button.pt-step-back', { type: 'button', 'aria-label': both('رجوع', 'Back') }, both('›', '‹')),
+            h('button.pt-step-back', { type: 'button', 'aria-label': both('رجوع', 'Back') }, '‹'),
             h(
               'div.pt-step-bar',
               {

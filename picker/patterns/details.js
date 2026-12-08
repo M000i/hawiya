@@ -84,7 +84,7 @@
           h(
             'div.pt-hero-media',
             { role: 'img', 'aria-label': NAME },
-            h('button.pt-hero-back', { type: 'button', 'aria-label': both('رجوع', 'Back') }, both('›', '‹'))
+            h('button.pt-hero-back', { type: 'button', 'aria-label': both('رجوع', 'Back') }, '‹')
           ),
           h(
             'section.pt-hero-sheet',
