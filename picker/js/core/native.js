@@ -566,8 +566,11 @@
     );
     o.push('    ),');
     o.push('    textButtonTheme: TextButtonThemeData(');
+    // Every button kind gets the chosen padding (phase 4 measurement: a text button left on Material's default).
     o.push(
-      '      style: TextButton.styleFrom(foregroundColor: c.accentText, textStyle: HawiyaText.labelMd, shape: shape),'
+      '      style: TextButton.styleFrom(foregroundColor: c.accentText, textStyle: HawiyaText.labelMd, shape: shape' +
+        pad +
+        '),'
     );
     o.push('    ),');
     o.push('    inputDecorationTheme: InputDecorationTheme(');

@@ -120,6 +120,13 @@ test("one mode only: the other mode's colors are left out; the mode rule is writ
   assert.match(light['hawiya-theme.ts'], /opensIn: 'light', offersSwitch: false/);
 });
 
+test('Flutter: every button kind gets the chosen padding (filled, elevated, outlined, text)', () => {
+  const dart = native.files(SAMPLES['system, switch'])['hawiya_theme.dart'];
+  for (const kind of ['FilledButton', 'ElevatedButton', 'OutlinedButton', 'TextButton']) {
+    assert.match(dart, new RegExp(kind + '\\.styleFrom\\([^\\n]*padding: HawiyaSizes\\.buttonPadding\\)'), kind);
+  }
+});
+
 test("a device font needs no file: no font name, the platform's own font", () => {
   const id = SAMPLES['light only'];
   const dev = structuredClone(id);
