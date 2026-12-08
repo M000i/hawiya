@@ -442,7 +442,7 @@
           '.pt-cmt-by > div { flex: 1; min-inline-size: 0; display: grid; }\n' +
           '.pt-cmt-meta { margin: 0; font-size: var(--font-size-sm); color: var(--color-muted-text); }\n' +
           '.pt-cmt-meta a { color: var(--color-accent-text); font-weight: 600; text-decoration: none; }\n' +
-          '.pt-cmt-edited { font-style: italic; }\n' +
+          '.pt-cmt-edited { color: var(--color-muted-text); }\n' +
           '.pt-cmt-dots { flex: none; inline-size: 36px; block-size: 36px; border: 0; border-radius: var(--radius-full); background: none; color: var(--color-muted-text); font: inherit; font-size: var(--font-size-lg); line-height: 1; }\n' +
           '.pt-cmt-say { margin: 0; }\n' +
           '.pt-cmt-pic { aspect-ratio: 16 / 9; border-radius: var(--radius-md); background: linear-gradient(180deg, color-mix(in srgb, var(--color-warning) 45%, var(--color-surface)) 0%, color-mix(in srgb, var(--color-danger) 30%, var(--color-surface)) 55%, color-mix(in srgb, var(--color-primary) 55%, var(--color-neutral-950)) 100%); }\n' +
@@ -654,7 +654,7 @@
         ),
         layout: both(
           [
-            'في الأعلى العنوان «النقاش» وسطر باهت «عن:» ورابط المنشور الذي يدور حوله.',
+            'في الأعلى العنوان «النقاش» وسطر باهت «عن:» ورابط المنشور الذي يدور حوله؛ وفي شاشة تعرض المنشور نفسه يأتي المنشور قبله بطاقةً مختصرة، ثم هذا النقاش.',
             'ثم شريط ثابت أعلى الشاشة عند التمرير: العدد («248 تعليقًا») في البداية، وأزرار الترتيب «الأقدم» و«الأحدث» و«الأكثر تفاعلًا» في النهاية، المختار بلون الأساسي.',
             'ثم التعليقات صفوفًا مضغوطة في بطاقة واحدة يفصل بينها خط رفيع: دائرة صغيرة، ثم الاسم عريضًا والوقت باهتًا في سطر، ثم النص مقصوصًا عند سطرين وبعده «المزيد» لما طال.',
             'تحت النص صف صغير: «رد» والتفاعل بعدده و«⋯»، ثم الردود مطويّة في زر «عرض 4 ردود» بلون الأساسي.',
@@ -662,7 +662,7 @@
             'من 768px: عمود في الوسط بعرض أقصاه 880px، وصف الأزرار ينتقل إلى نهاية كل صف بجانب الاسم.'
           ],
           [
-            'At the top the title «Discussion» and a muted line «About:» with a link to the post it is about.',
+            'At the top the title «Discussion» and a muted line «About:» with a link to the post it is about; on a screen that shows the post itself, the post comes first as a compact card, then this discussion.',
             'Then a bar that stays at the top while scrolling: the count («248 comments») at the start, and the sort keys «Oldest», «Newest» and «Most active» at the end, the chosen one in the primary colour.',
             'Then the comments as compact rows in one card split by thin lines: a small circle, then the name in bold and the time muted on one line, then the text cut at two lines with «More» after it when it is long.',
             'Under the text a small row: «Reply», the reaction with its count and «⋯», then the replies folded into a «Show 4 replies» key in the primary colour.',

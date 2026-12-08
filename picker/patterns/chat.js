@@ -508,7 +508,7 @@
           [
             'في الأعلى: العنوان ومفتاح «محادثة جديدة» في النهاية، ثم حقل بحث بعرض الشاشة.',
             'ثم شرائح التصفية (الكل، غير المقروءة، المشترون، البائعون، الطلبات؛ وفي مجتمع: المجموعات) وعدد بجانب بعضها، تلتفّ على أكثر من سطر، والمختارة بلون الأساسي.',
-            'ثم «المثبّتة» أولًا ثم «كل المحادثات»، لكل منهما عنوان صغير باهت؛ الصفوف في بطاقة واحدة يفصلها خط رفيع: الصورة بنقطة خضراء لمن هو متصل، الاسم، آخر رسالة في سطر واحد أو «يكتب الآن…» بلون مميز وخط مائل، الوقت، وعدد غير المقروء في دائرة.',
+            'ثم «المثبّتة» أولًا ثم «كل المحادثات»، لكل منهما عنوان صغير باهت؛ الصفوف في بطاقة واحدة يفصلها خط رفيع: الصورة بنقطة خضراء لمن هو متصل، الاسم، آخر رسالة في سطر واحد أو «يكتب الآن…» بلون مميز وخط أعرض، الوقت، وعدد غير المقروء في دائرة.',
             'المحادثة المكتومة عليها كلمة «مكتومة» صغيرة باهتة، والمثبّتة شارة صغيرة «مثبّتة» بجانب الاسم؛ غير المقروءة اسمها أعرض.',
             '«الطلبات» قائمة منفصلة لرسائل من لا تتابعهم، يقبلها المستخدم أو يرفضها.',
             'من 768px: الصفوف في عمود والمحادثة المختارة (بخلفية فاتحة) تظهر في عمود جانبي بعرض 360px في جهة النهاية: اسمها، آخر رسائلها، ومفتاح «فتح المحادثة».'
@@ -516,7 +516,7 @@
           [
             'At the top: the title and a «New conversation» key at the end, then a full-width search field.',
             'Then the filter chips (All, Unread, Buyers, Sellers, Requests; in a community: Groups) with a count beside some, wrapping onto more lines, the chosen one in the primary colour.',
-            'Then «Pinned» first and «All conversations» after it, each with a small muted heading; the rows in one card split by thin lines: the photo with a green dot for someone online, the name, the last message on one line or «typing…» in an accent colour and italics, the time, and the unread count in a circle.',
+            'Then «Pinned» first and «All conversations» after it, each with a small muted heading; the rows in one card split by thin lines: the photo with a green dot for someone online, the name, the last message on one line or «typing…» in an accent colour and a heavier weight, the time, and the unread count in a circle.',
             'A muted conversation carries a small muted word «Muted», a pinned one a small «Pinned» badge beside the name; unread ones have a bolder name.',
             '«Requests» is a list of its own for messages from people you do not follow, to accept or decline.',
             'From 768px: the rows in one column and the selected conversation (on a light tint) shows in a 360px side column at the end: its name, its latest messages and an «Open conversation» key.'
@@ -720,7 +720,7 @@
           '.pt-cinbox-name b { font-weight: 600; }\n' +
           '.pt-cinbox-pin { flex: none; padding-inline: var(--space-2); border-radius: var(--radius-full); border: 1px solid var(--color-border); color: var(--color-muted-text); font-size: var(--font-size-sm); font-weight: 400; }\n' +
           '.pt-cinbox-last { font-size: var(--font-size-sm); color: var(--color-muted-text); }\n' +
-          '.pt-cinbox-typing { color: var(--color-accent-text); font-style: italic; font-weight: 600; }\n' +
+          '.pt-cinbox-typing { color: var(--color-accent-text); font-weight: 600; }\n' +
           '.pt-cinbox-unseen .pt-cinbox-name b { font-weight: 800; }\n' +
           '.pt-cinbox-unseen .pt-cinbox-last { color: var(--color-on-surface); }\n' +
           '.pt-cinbox-end { flex: none; display: grid; justify-items: end; gap: var(--space-1); }\n' +

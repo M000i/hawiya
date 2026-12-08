@@ -66,11 +66,15 @@
   function titleCss(c) {
     return '.' + c + '-title { margin: 0; font-family: var(--font-heading); font-size: var(--font-size-xl); }\n';
   }
-  function newCss(c) {
+  // The «book» key at the top; outlined where the screen's one primary key is further down (next up first).
+  function newCss(c, outlined) {
     return (
       '.' +
       c +
-      '-new { flex: none; min-block-size: 44px; padding-inline: var(--space-4); border: 0; border-radius: var(--radius-full); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-weight: 700; }\n'
+      '-new { flex: none; min-block-size: 44px; padding-inline: var(--space-4); border-radius: var(--radius-full); font: inherit; font-weight: 700; ' +
+      (outlined
+        ? 'border: 1px solid var(--color-control-border); background: var(--color-surface); color: var(--color-on-surface); }\n'
+        : 'border: 0; background: var(--color-primary); color: var(--color-on-primary); }\n')
     );
   }
   var BASE =
@@ -369,7 +373,7 @@
         ),
         layout: both(
           [
-            'في الأعلى: العنوان وعدد الحجوزات القادمة في البداية، وزر أساسي «احجز موعدًا» في النهاية.',
+            'في الأعلى: العنوان وعدد الحجوزات القادمة في البداية، وزر بإطار «احجز موعدًا» في النهاية (الزر الأساسي الوحيد في الشاشة هو الذي في بطاقة القادم).',
             'ثم بطاقة كبيرة للحجز القادم على لون فاتح من الأساسي: «موعدك القادم» صغيرًا، ثم العدّ التنازلي بأرقام كبيرة عريضة («بعد يومين و3 ساعات»)، ثم ما حُجز عنوانًا، ثم قائمة تفاصيل بعناوين باهتة (الموعد، مع، المكان، الحالة بنقطة وكلمة).',
             'في البطاقة الإجراء الرئيسي زرًّا أساسيًا بعرضها (الاتجاهات، أو تسجيل الوصول لرحلة، أو «سأحضر» لفعالية) وتحته زر بإطار «أضف إلى التقويم»، ثم رابطا «تغيير الموعد» و«إلغاء» في سطر، وسطر باهت يقول متى يُفتح تسجيل الوصول.',
             'تحتها «بعدها»: الحجوزات الباقية مجمّعة باليوم، لكل يوم عنوان صغير باهت، ثم صفوف صغيرة في بطاقة واحدة يفصلها خط رفيع: الوقت بالأرقام في البداية، ثم ما حُجز ومع من وأين، وشارة الحالة في النهاية، والصف كله يفتح الحجز.',
@@ -377,7 +381,7 @@
             'من 768px: البطاقة الكبيرة في عمود جانبي بعرض 340px في جهة النهاية تبقى ظاهرة عند التمرير، والقائمة في العمود الرئيسي.'
           ],
           [
-            'At the top: the title and the number of upcoming bookings at the start, and a primary «Book an appointment» key at the end.',
+            'At the top: the title and the number of upcoming bookings at the start, and an outlined «Book an appointment» key at the end (the screen’s one primary key is the one in the next-up card).',
             'Then a large card for the next booking on a light tint of the primary colour: «Your next appointment» small, then the countdown in large bold numerals («In 2 days and 3 hours»), then what is booked as a heading, then a list of details with muted labels (when, with, where, the status with a dot and a word).',
             'In the card the main action is a full-width primary key (directions, or check-in for a flight, or «Going» for an event) with an outlined «Add to calendar» key under it, then «Reschedule» and «Cancel» links on one line, and a muted line saying when check-in opens.',
             'Under it «After that»: the remaining bookings grouped by day, each day with a small muted heading, then small rows in one card split by thin lines: the time in numerals at the start, then what is booked, with whom and where, and the status chip at the end; the whole row opens the booking.',
@@ -466,7 +470,7 @@
           '.pt-bnext-head > div { display: grid; gap: var(--space-1); min-inline-size: 0; }\n' +
           titleCss('pt-bnext') +
           '.pt-bnext-sub { margin: 0; font-size: var(--font-size-sm); color: var(--color-muted-text); font-family: var(--font-numerals); }\n' +
-          newCss('pt-bnext') +
+          newCss('pt-bnext', true) +
           '.pt-bnext-hero { display: grid; gap: var(--space-3); padding: var(--space-5); background: color-mix(in srgb, var(--color-primary) 9%, var(--color-surface)); border: 1px solid color-mix(in srgb, var(--color-primary) 30%, var(--color-border)); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }\n' +
           '.pt-bnext-label { margin: 0; font-size: var(--font-size-sm); font-weight: 600; color: var(--color-accent-text); }\n' +
           '.pt-bnext-in { margin: 0; font-family: var(--font-numerals); font-size: var(--font-size-2xl); font-weight: 700; line-height: 1.2; }\n' +
