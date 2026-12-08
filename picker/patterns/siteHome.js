@@ -349,7 +349,7 @@
         ),
         layout: both(
           [
-            'الترويسة ثابتة أعلى الصفحة: الشعار في البداية، ثم روابط الصفحات، ثم اللغة وزر أساسي («اطلب عرض سعر») في النهاية؛ على الجوال تُطوى الروابط واللغة في زر قائمة في النهاية بجانب الزر الأساسي.',
+            'الترويسة ثابتة أعلى الصفحة: الشعار في البداية، ثم روابط الصفحات، ثم اللغة وزر بإطار بلون الأساسي («اطلب عرض سعر») في النهاية، لأن الزر الأساسي الوحيد في الصفحة هو زر الشاشة الأولى؛ على الجوال تُطوى الروابط واللغة في زر قائمة في النهاية بجانب ذلك الزر.',
             'الشاشة الأولى: سطر صغير بخلفية خفيفة، ثم جملة واحدة بأكبر حجم تقول ما يُقدَّم ولمن، ثم سطر قصير، ثم الإجراء الرئيسي للصفحة: زران (أساسي «اطلب استشارة» وآخر بإطار «شاهد أعمالنا»)، أو مربع بحث عريض مكانهما حين يكون البحث هو الإجراء (عقار، خدمات جهة حكومية)، أو مبالغ تبرع سريعة (50، 100، 500 ر.س) لجمعية؛ تحته سطر طمأنة صغير.',
             'على الجوال الصورة تحت النص؛ من 768px النص في البداية والصورة أو لقطة المنتج بجانبه، وعلى الصورة بطاقة صغيرة باسم المشروع وسنته.',
             'ثم شريط بخلفية السطح: أرقام قصيرة (الرقم كبير والكلمة تحته، ثلاثة في صف) ثم شعارات العملاء كأسماء رمادية تلتف.',
@@ -358,7 +358,7 @@
             'ثم اقتباس عميل في الوسط باسمه ودوره وأحرف اسمه، ثم شريط دعوة أخير بلون الأساسي بزرين، ثم التذييل: أعمدة روابط وتواصل، وسطر أخير فيه حقوق النشر ورقم السجل التجاري والرقم الضريبي.'
           ],
           [
-            'The header stays at the top of the page: the logo at the start, then the page links, then the language and a primary key («Request a quote») at the end; on a phone the links and the language fold into a menu key at the end, next to the primary key.',
+            'The header stays at the top of the page: the logo at the start, then the page links, then the language and a key outlined in the primary colour («Request a quote») at the end, because the page’s one primary key is the first screen’s; on a phone the links and the language fold into a menu key at the end, next to that key.',
             'The first screen: a small line on a light tint, then one sentence in the largest size saying what is offered and to whom, then a short line, then the page’s main action: two keys (a primary «Ask for a consultation» and an outlined «See our work»), or a wide search box in their place where searching is the action (property, an agency’s services), or quick giving amounts (SAR 50, 100, 500) for a charity; under it a small reassuring line.',
             'On a phone the picture sits under the text; from 768px the text is at the start and the picture or product shot beside it, with a small card on the picture naming the project and its year.',
             'Then a band on the surface colour: short numbers (the number large, its word under it, three in a row), then client logos as grey wordmarks that wrap.',
@@ -623,7 +623,7 @@
           '.pt-shhero-nav a { color: var(--color-on-surface); text-decoration: none; font-weight: 500; }\n' +
           '.pt-shhero-tools { margin-inline-start: auto; display: flex; align-items: center; gap: var(--space-2); }\n' +
           '.pt-shhero-lang { display: none; color: var(--color-on-surface); font-size: var(--font-size-sm); font-weight: 600; text-decoration: none; }\n' +
-          '.pt-shhero-cta { display: inline-flex; align-items: center; min-block-size: 40px; padding-inline: var(--space-4); border-radius: var(--radius-full); background: var(--color-primary); color: var(--color-on-primary); font-weight: 700; font-size: var(--font-size-sm); text-decoration: none; white-space: nowrap; }\n' +
+          '.pt-shhero-cta { display: inline-flex; align-items: center; min-block-size: 40px; padding-inline: var(--space-4); border-radius: var(--radius-full); border: 1.5px solid var(--color-primary); background: transparent; color: var(--color-accent-text); font-weight: 700; font-size: var(--font-size-sm); text-decoration: none; white-space: nowrap; }\n' +
           '.pt-shhero-first { display: grid; gap: var(--space-6); padding-block: var(--space-7); background: linear-gradient(180deg, color-mix(in srgb, var(--color-primary) 7%, var(--color-background)), var(--color-background)); }\n' +
           '.pt-shhero-text { display: grid; gap: var(--space-4); align-content: center; justify-items: start; }\n' +
           '.pt-shhero-eyebrow { margin: 0; padding: var(--space-1) var(--space-3); border-radius: var(--radius-full); background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface)); color: var(--color-accent-text); font-size: var(--font-size-sm); font-weight: 600; }\n' +
