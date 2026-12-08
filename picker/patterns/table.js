@@ -418,7 +418,7 @@
           [
             'في الأعلى العنوان والعدد الكامل في البداية، وفي النهاية زر «استيراد» بإطار والزر الأساسي «إضافة» بلون الأساسي؛ تحتهما تبويبان حين للشاشة جدولان (الأشخاص، الشركات) وعلى كلٍّ عدده.',
             'ثم شريط أدوات: حقل بحث، وقائمة «العرض» للعروض المحفوظة، وشرائح التصفية المفعّلة (كل شريحة كلمتها وعلامة × لإزالتها) وبعدها «+ تصفية»، وفي نهاية الشريط زرّا «الأعمدة» و«تصدير».',
-            'حين تُختار صفوف يظهر فوق الجدول شريط التحديد بخلفية خفيفة من لون الأساسي: «3 صفوف مختارة» ثم الإجراءات الجماعية (تغيير المسؤول، إضافة وسم، تصدير، و«حذف» بلون الخطر) و«إلغاء التحديد» في النهاية؛ بعد تغيير جماعي يظهر «تراجع».',
+            'حين تُختار صفوف يظهر فوق الجدول شريط التحديد بخلفية خفيفة من لون الأساسي: «3 صفوف مختارة» ثم الإجراءات الجماعية التي للشاشة (مثل تغيير المسؤول أو المدير، إضافة وسم، تصدير، و«حذف» بلون الخطر) و«إلغاء التحديد» في النهاية؛ بعد تغيير جماعي يظهر «تراجع».',
             'الجدول في بطاقة: عمود مربعات تحديد في البداية، ثم الاسم بصورة مستديرة صغيرة (صورة المنتج أو الموظف، أو الحرف الأول) والبريد تحته، ثم بقية الأعمدة، والحالة آخرها شارة بنقطة وكلمة؛ الصف المختار بخلفية خفيفة.',
             'عناوين الأعمدة القابلة للترتيب أزرار، والمرتّب منها عليه سهم بلون الأساسي يبيّن الاتجاه، وغير المرتّب سهم مزدوج باهت.',
             'أسفل البطاقة: «1–50 من 1,284» في البداية وأزرار الصفحات في النهاية (السابقة، الأرقام والحالية بلون الأساسي، التالية).',
@@ -427,7 +427,7 @@
           [
             'At the top the title and the full count at the start, and at the end an outlined «Import» key and the primary «Add» key in the primary colour; under them two tabs when the screen has two tables (people, companies), each with its count.',
             'Then a toolbar: a search field, a «View» list for the saved views, the active filter chips (each chip its words and a × to remove it) followed by «+ Filter», and at the end of the bar the «Columns» and «Export» keys.',
-            'When rows are picked, the selection bar shows above the table on a light tint of the primary colour: «3 rows selected», then the bulk actions (change owner, add a tag, export, and «Delete» in the danger colour) and «Clear selection» at the end; after a bulk change an «Undo» shows.',
+            'When rows are picked, the selection bar shows above the table on a light tint of the primary colour: «3 rows selected», then the screen’s own bulk actions (such as change the owner or manager, add a tag, export, and «Delete» in the danger colour) and «Clear selection» at the end; after a bulk change an «Undo» shows.',
             'The table sits in a card: a column of tick boxes at the start, then the name with a small round picture (the product’s or the employee’s photo, or the first letter) and the email under it, then the other columns, the status last as a chip with a dot and a word; a picked row has a light tint.',
             'The sortable column heads are keys; the sorted one carries an arrow in the primary colour that shows the direction, the unsorted ones a faint double arrow.',
             'Under the card: «1–50 of 1,284» at the start and the page keys at the end (previous, the numbers with the current one in the primary colour, next).',
