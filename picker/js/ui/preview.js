@@ -123,6 +123,9 @@
  *                     biometric, passcode, paywall, ratePrompt, offline and updatePrompt. Its styles come with
  *                     the device frames'. ctx.ramps: the identity's three color ramps (tokens.color.ramps); ctx.brandColors: its
  *                     light mode's colors (the app icon's, the same in both modes)
+ *   ctx.pos           the point of sale and kiosk kit (catalog plan, phase 7, scenes/pos-kit.js): product tiles, the
+ *                     order, the number pad, payment, the receipt, offline sales, a kiosk's attract screen and idle
+ *                     timer, on the counter's screen with its card reader or an upright kiosk (ctx.counter, ctx.kiosk)
  *   ctx.tablet        the tablet kit (catalog plan, phase 7, scenes/tablet-kit.js): a tablet app's sidebar, columns,
  *                     popovers, form sheets, keyboard shortcuts and floating toolbar, in an iPad or an Android tablet
  *                     as the identity's app shell says (ctx.ipad, ctx.androidTablet)
@@ -929,6 +932,7 @@
         ? H.devices.css +
           (H.appKit ? '\n' + H.appKit.css : '') +
           (H.tabletKit ? '\n' + H.tabletKit.css : '') +
+          (H.posKit ? '\n' + H.posKit.css : '') +
           (H.deskKit ? '\n' + H.deskKit.css : '') +
           (H.extKit ? '\n' + H.extKit.css : '')
         : '';
@@ -1171,19 +1175,32 @@
         };
       }
     );
-    // The device frames (scenes/devices.js): an iPhone, an Android phone, the tablets, a computer's desktop and window,
-    // a browser.
-    ['phone', 'android', 'ipad', 'androidTablet', 'mac', 'macWindow', 'windows', 'winWindow', 'browser'].forEach(
-      function (name) {
-        ctx[name] = function (o) {
-          return H.devices ? H.devices[name](ctx, o) : el('div');
-        };
-      }
-    );
+    // The device frames (scenes/devices.js): an iPhone, an Android phone, the tablets, the cashier's counter and the
+    // kiosk, a computer's desktop and window, a browser.
+    [
+      'phone',
+      'android',
+      'ipad',
+      'androidTablet',
+      'counter',
+      'kiosk',
+      'mac',
+      'macWindow',
+      'windows',
+      'winWindow',
+      'browser'
+    ].forEach(function (name) {
+      ctx[name] = function (o) {
+        return H.devices ? H.devices[name](ctx, o) : el('div');
+      };
+    });
     // The app kit (scenes/app-kit.js): iOS, Android or the identity's own look, as its app shell says.
     ctx.app = H.appKit ? H.appKit.make(ctx, appOf(identity)) : null;
     // The tablet kit (catalog plan, phase 7): the app kit's blocks in a tablet's columns, popovers and keys.
     ctx.tablet = H.tabletKit && ctx.app ? H.tabletKit.make(ctx) : null;
+    // The point of sale and kiosk kit (catalog plan, phase 7): product tiles, the order, the number pad, the payment,
+    // the receipt, offline sales and the kiosk's attract screen and idle timer, on the counter's screen or a kiosk.
+    ctx.pos = H.posKit ? H.posKit.make(ctx) : null;
     // The web app kit (scenes/webapp-kit.js): the shell as the identity's web app shell says, and its data tables.
     ctx.shell = H.webApp ? H.webApp.make(ctx, web.shell) : null;
     ctx.table = function (o) {

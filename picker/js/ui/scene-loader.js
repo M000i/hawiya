@@ -68,7 +68,12 @@
     'tablet-mail',
     'tablet-lessons',
     'tablet-clinic',
-    'tablet-sales'
+    'tablet-sales',
+    'pos-cafe',
+    'pos-retail',
+    'pos-tables',
+    'kiosk-order',
+    'kiosk-checkin'
   ].forEach(function (name) {
     FILES[name] = name;
   });
@@ -103,6 +108,11 @@
     'tablet-lessons': ['tablet'],
     'tablet-clinic': ['tablet'],
     'tablet-sales': ['tablet'],
+    'pos-cafe': ['pos'],
+    'pos-retail': ['pos'],
+    'pos-tables': ['pos'],
+    'kiosk-order': ['pos'],
+    'kiosk-checkin': ['pos'],
     desktop: ['desk'],
     calendar: ['desk'],
     music: ['desk'],

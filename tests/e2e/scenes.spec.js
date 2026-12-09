@@ -13,6 +13,7 @@ const KITS = [
   'devices.js',
   'app-kit.js',
   'tablet-kit.js',
+  'pos-kit.js',
   'web.js',
   'blocks.js',
   'shop.js',
@@ -100,6 +101,7 @@ async function show(page, scene, lang, mode) {
         'dashboard',
         'mobile-app',
         'tablet-app',
+        'pos-kiosk',
         'desktop-app',
         'browser-extension'
       ];

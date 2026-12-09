@@ -782,7 +782,7 @@
   /* Preview header and its two keys (task 2.6). */
   .preview-head {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--pk-space-2) var(--pk-space-4);
@@ -867,19 +867,33 @@
   }
 
   /* Scene switcher and the "approximate" label of the mobile scene (task 2.7). */
+  /* One row of example keys: when a type has more keys than fit (ten before a type is chosen), the row scrolls
+     sideways instead of taking a second row from the stage (phase 7, batch 2). */
   .preview-scenes {
     display: flex;
-    flex-wrap: wrap;
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
     align-items: center;
     gap: var(--pk-space-2);
+    min-inline-size: 0;
+    overflow-x: auto;
+    padding: var(--pk-focus-room);
+    margin: calc(-1 * var(--pk-focus-room));
+    scrollbar-width: none;
+  }
+
+  .preview-scenes > *,
+  .preview-controls {
+    flex: none;
   }
 
   .seg-scenes {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     border-radius: var(--pk-radius-lg);
   }
 
   .seg-scenes button {
+    padding-inline: var(--pk-space-2);
     border-radius: var(--pk-radius-md);
   }
 

@@ -45,6 +45,7 @@ const KITS = [
   'devices.js',
   'app-kit.js',
   'tablet-kit.js',
+  'pos-kit.js',
   'web.js',
   'blocks.js',
   'shop.js',

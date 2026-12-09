@@ -59,6 +59,9 @@
     'mobile-app': ['app', 'chart', 'account', 'blueprint'],
     // A tablet app is drawn with the phone app's kit, wide (catalog plan, phase 7).
     'tablet-app': ['app', 'chart', 'account', 'blueprint'],
+    // A point of sale or a kiosk runs one app full screen on a touch screen: no phone or web app shell (catalog plan,
+    // phase 7).
+    'pos-kiosk': ['chart', 'account', 'blueprint'],
     'desktop-app': ['desktopApp', 'chart', 'account'],
     'browser-extension': ['browserExt']
   };

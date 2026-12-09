@@ -10,7 +10,19 @@ const ROOT = path.join(__dirname, '../..');
 const PAGE = pathToFileURL(path.join(ROOT, 'picker/index.html')).href;
 const ar = require('../../picker/i18n/ar.js');
 
-const ALL = ['site', 'landing', 'app', 'dashboard', 'form', 'mobile', 'tablet-notes', 'desktop', 'extension'];
+const ALL = [
+  'site',
+  'landing',
+  'app',
+  'dashboard',
+  'form',
+  'mobile',
+  'tablet-notes',
+  'pos-cafe',
+  'desktop',
+  'extension'
+];
+const LEAD = (s) => ({ 'tablet-notes': 'tablet', 'pos-cafe': 'pos' })[s] || s;
 // Five examples or more for each type (owner, 2026-11-30: «every project type at least 5 examples»); the account
 // screens (add-ons batch 3) are the sixth of websites, web apps and mobile apps, the operations centre (add-ons
 // batch 4) the sixth dashboard, the price tracker (add-ons batch 8) the sixth browser extension.
@@ -23,6 +35,8 @@ const SCENES = {
   'mobile-app': ['mobile', 'wallet', 'delivery', 'fitness', 'travel', 'account-mobile', 'app-flows'],
   // Catalog plan, phase 7: the tablet app.
   'tablet-app': ['tablet-notes', 'tablet-mail', 'tablet-lessons', 'tablet-clinic', 'tablet-sales'],
+  // Batch 2: the points of sale and kiosks.
+  'pos-kiosk': ['pos-cafe', 'pos-retail', 'pos-tables', 'kiosk-order', 'kiosk-checkin'],
   'desktop-app': ['desktop', 'calendar', 'music', 'files', 'photos'],
   'browser-extension': ['extension', 'passwords', 'translate', 'blocker', 'tabs', 'pricewatch']
 };
@@ -102,11 +116,15 @@ test('the example keys are named by what they show, in the tool language', async
     page
       .locator('[data-preview-scene]')
       .evaluateAll((l) => l.filter((b) => !b.hidden).map((b) => b.textContent.trim()));
-  // The tablet's lead key is named by the device (its first example is the notes).
-  expect(await names()).toEqual(ALL.map((s) => ar['preview.scene.' + (s === 'tablet-notes' ? 'tablet' : s)]));
+  // The tablet's and the cashier's lead keys are named by the device (their first examples are the notes and the café).
+  expect(await names()).toEqual(ALL.map((s) => ar['preview.scene.' + LEAD(s)]));
   await choose(page, 'tablet-app');
   expect(await names()).toEqual(
     ['Notes', 'Mail', 'Lessons', 'Clinic', 'Sales'].map((n) => ar['preview.example.tablet' + n])
+  );
+  await choose(page, 'pos-kiosk');
+  expect(await names()).toEqual(
+    ['posCafe', 'posRetail', 'posTables', 'kioskOrder', 'kioskCheckin'].map((n) => ar['preview.example.' + n])
   );
   await choose(page, 'mobile-app');
   expect(await names()).toEqual(
@@ -134,7 +152,7 @@ test('the example keys are named by what they show, in the tool language', async
     en['preview.example.account']
   ]);
   await choose(page, '');
-  expect(await names()).toEqual(ALL.map((s) => en['preview.scene.' + (s === 'tablet-notes' ? 'tablet' : s)]));
+  expect(await names()).toEqual(ALL.map((s) => en['preview.scene.' + LEAD(s)]));
 });
 
 test('a website opens on the multi-page site, also when the page is opened again', async ({ page }) => {

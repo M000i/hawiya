@@ -20,6 +20,7 @@ const TYPES = [
   'dashboard',
   'mobile-app',
   'tablet-app',
+  'pos-kiosk',
   'desktop-app',
   'browser-extension',
   ''
@@ -31,11 +32,23 @@ const NAME = {
   dashboard: 'projectType.dashboard',
   'mobile-app': 'projectType.mobileApp',
   'tablet-app': 'projectType.tabletApp',
+  'pos-kiosk': 'projectType.posKiosk',
   'desktop-app': 'projectType.desktopApp',
   'browser-extension': 'projectType.browserExtension',
   '': 'projectType.any'
 };
-const ALL = ['site', 'landing', 'app', 'dashboard', 'form', 'mobile', 'tablet-notes', 'desktop', 'extension'];
+const ALL = [
+  'site',
+  'landing',
+  'app',
+  'dashboard',
+  'form',
+  'mobile',
+  'tablet-notes',
+  'pos-cafe',
+  'desktop',
+  'extension'
+];
 
 function watchErrors(page) {
   const errors = [];

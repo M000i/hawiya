@@ -910,7 +910,7 @@
   }
 
   var TYPE_LABEL = { landing: 'landing page', website: 'website', 'web-app': 'web application', dashboard: 'dashboard', 'html-page': 'single HTML page',
-    'mobile-app': 'mobile app', 'tablet-app': 'tablet app', 'desktop-app': 'desktop app', 'browser-extension': 'browser extension' };
+    'mobile-app': 'mobile app', 'tablet-app': 'tablet app', 'pos-kiosk': 'point of sale or kiosk', 'desktop-app': 'desktop app', 'browser-extension': 'browser extension' };
   // Built outside the browser page: the values below are written for the web (CSS px) and carried over by hand.
   var NATIVE = { 'mobile-app': true, 'tablet-app': true, 'desktop-app': true };
   var LANGUAGE_LABEL = { ar: 'Arabic', en: 'English', 'ar+en': 'Arabic and English' };
@@ -1470,6 +1470,11 @@
     if (id.project.type === 'tablet-app') tabletSection(id).forEach(function (l) {
       b.push(l);
     });
+    // Catalog plan, phase 7, batch 2: a point of sale's or kiosk's own rules (touch at arm's length, the order in
+    // view, payment at the reader, the tax invoice, working offline, the kiosk's attract and idle screens).
+    if (id.project.type === 'pos-kiosk') posSection(id).forEach(function (l) {
+      b.push(l);
+    });
 
     // Add-ons batch 7: the web app, only for an identity that chose its shell or its data tables (it carries
     // extensions.webApp or components.table); an identity made before the elements keeps its bytes.
@@ -1653,6 +1658,7 @@
       );
     var touch = id.project.type === 'mobile-app';
     var tablet = id.project.type === 'tablet-app'; // touch, and a keyboard and a pointer too
+    var pos = id.project.type === 'pos-kiosk'; // touch at arm's length, on fixed screens
     var quote = function (h) {
       return '"' + h + '"';
     };
@@ -1704,12 +1710,18 @@
     out.push(
       '5. **The final check.** Every screen ' + modes +
         (id.project.direction === 'both' ? ', in Arabic (right to left) and English (left to right)' : '') +
-        (app ? ', on the smallest and the largest device the app runs on' : ', at 375px and 1280px wide') +
+        (app
+          ? ', on the smallest and the largest device the app runs on'
+          : pos
+            ? ', on the counter\'s screen (1366\u00d7768, on its side) and the kiosk\'s (1080\u00d71920, upright), and at 375px wide'
+            : ', at 375px and 1280px wide') +
         (touch
           ? ', with the largest text size and with the screen reader (VoiceOver, TalkBack)'
           : tablet
             ? ', upright and on its side, in a narrow window (Split View, Slide Over), with the largest text size, with the screen reader (VoiceOver, TalkBack) and with a hardware keyboard alone'
-            : ', with the keyboard alone') +
+            : pos
+              ? ', by touch alone, with the keyboard alone, with the screen reader, with the connection off, and through a whole sale from the first tap to the receipt'
+              : ', with the keyboard alone') +
         ', and against "Do\'s and Don\'ts". Where the result differs from this file, change the result.'
     );
     out.push('');
@@ -2108,6 +2120,31 @@
     out.push('- **Pencil (where the app draws or writes):** draw with the pencil and scroll with a finger; pressure and tilt shape the line; the tools (pen, marker, eraser, lasso, colors, undo and redo) sit in a floating toolbar; Scribble (iPadOS) or handwriting input (Android) writes into text fields. Nothing needs the pencil that a finger cannot do.');
     out.push('- **Multitasking and orientation:** the app supports every orientation and resizing (iPadOS: all four orientations and multitasking; Android: resizable, no fixed orientation), keeps its state through a resize or a rotation, and never letterboxes. A line of text is never wider than about 70 characters: on a wide column the text gets a measure and the space goes to the margins.');
     out.push('- **Touch targets:** the same as the phone (at least 44 points or 48dp); denser rows only for the pointer.');
+    out.push('');
+    return out;
+  }
+
+  /* ---------- Points of sale and kiosks (catalog plan, phase 7, batch 2) ---------- */
+
+  function posSection(id) {
+    var vat = id.project.language !== 'en'; // an Arabic project: Saudi VAT and the ZATCA invoice
+    var out = ['## Point of sale and kiosk', ''];
+    out.push('Screens used standing, by touch, many times an hour: the cashier\'s screen on the counter (on its side, about 1366\u00d7768, with a card reader and a receipt printer beside it) and the self-service kiosk (upright, about 1080\u00d71920, with its own reader and printer). It is a web app that runs full screen in a locked browser (kiosk mode); every rule of the rest of this file still holds, and this section adds what a counter and a kiosk need.');
+    out.push('');
+    out.push('- **Touch at arm\'s length:** every key at least **56px** on the cashier\'s screen and **72px** on the kiosk, with at least 8px between keys; the main action (Pay, Add to order) the biggest key on the screen, and **the only one filled with the primary color**: a chosen category tab or a chosen option is marked with a border, a tint or a check, not the primary fill. Nothing depends on hover, a double tap, a long press or a swipe alone: every action is a visible key. A tap answers at once (the key\'s pressed state), even when the work behind it takes longer.');
+    out.push('- **The order always in view:** on the cashier\'s screen the products (categories as tabs, then tiles with the name and the price) take the wide part and **the order stays in a column beside them**, with its lines, the quantity stepper on each line, and the totals and the Pay key fixed at its foot. On the kiosk the order is a bar at the bottom (the count, the total, "Review order") that opens the full order. Adding an item never hides the order; the tile shows how many are already in it.');
+    out.push('- **Items with choices:** an item with choices (size, milk, extras, what to leave out) opens them in a dialog with each choice\'s added price, the line\'s total on the Add key, and the required choices chosen by default. An item that is sold out stays in its place, dimmed and marked "Sold out" in words, and cannot be added.');
+    out.push('- **Prices and tax:** ' + (vat ? 'prices are shown **with VAT included** (15% in Saudi Arabia); the totals say the items\' sum, any discount, **the VAT included in it** (VAT = total \u00d7 15 \u00f7 115) and the total to pay, in the numbers font with tabular figures and the currency as the identity writes it.' : 'prices are shown as the law where the store is asks (with tax included or added at the end); the totals say the items\' sum, any discount, the tax and the total to pay, in the numbers font with tabular figures.') + ' Money is never rounded on the way: it is computed in the smallest unit (halalas, cents) and shown with two decimals only where they are not zero.');
+    out.push('- **Payment steps:** Pay opens the methods (cash, card, phone wallets) as big choices. **Cash:** a number pad (in the calculator\'s order, 1 2 3 from the left, in Arabic too) and quick amounts (the exact total, then the next round notes), the amount received and **the change to give** in large type; the sale cannot finish while the amount is short. **Card and phone:** the screen says "Present the card at the reader" and the reader shows the amount; the states are **waiting, checking, approved, declined**, each said in words (`role="status"`), with Cancel while waiting and "Try again" or another method after a decline. Nothing is charged twice: the Pay key is disabled from the first tap until the answer.');
+    out.push('- **The receipt:** after the payment, the receipt shows on the screen with "Print" and "New order"; ' + (vat ? 'in Saudi Arabia it is a **simplified tax invoice** (ZATCA e-invoicing): the seller\'s name and VAT number, the invoice number, the date and time, the lines, the VAT and the total, and the **QR code** the phase requires' : 'it carries what the law where the store is requires (the seller, the number, the date and time, the lines, the tax and the total)') + '. It is laid out for a narrow paper roll (58 or 80mm): one column, the store at the top, the totals in bold.');
+    out.push('- **Working offline:** the connection drops at a counter. The bar says "Offline" in words with **how many sales are waiting**; sales go on (cash and an offline card mode if the provider allows it) and are kept on the device; when the connection returns they are sent in order and a message says how many were sent. Prices and products are kept on the device so the screen never empties.');
+    out.push('- **Hold, clear and undo:** an order can be **held** (with a short label) and resumed from a list with a count; "Clear order" removes it at once with **Undo** for a few seconds, never a dialog for every line. Removing a line that was already sent (to the kitchen, to the customer) needs a reason.');
+    out.push('- **The cashier\'s keyboard and scanner:** a barcode scanner types into the code field and ends with Enter, so the field keeps the focus between scans; shortcuts for the main actions (search, pay, new order) are shown next to their keys. The focus is always visible and the dialogs keep it inside until they close, then give it back.');
+    out.push('- **The kiosk\'s attract screen:** when nobody uses it, the kiosk shows an **attract screen** (the brand, one offer, "Touch to start") and, on it, the choice of language. The first touch starts the order; there is no account and no sign-in to order.');
+    out.push('- **The kiosk\'s idle timeout:** after about 30 seconds without a touch on any screen but the attract one, a dialog asks "Are you still there?" with a **countdown** (about 20 seconds, said in words and shown as a ring) and two keys, "Continue" and "Start over". When it ends, the order is **cleared** and the attract screen returns, so the next person never sees the last one\'s order, phone number or name.');
+    out.push('- **Reach and readability (kiosk):** one key, always visible, moves the content to the **lower part of the screen** so it can be reached from a wheelchair (and a short person), and makes the text larger; a second press undoes it. The language can be changed on any screen. Text is never smaller than 18px on the kiosk.');
+    out.push('- **The order number and the ticket:** a kiosk order ends with the **order number** in very large type on the screen and on the printed ticket, what to do next ("Watch the screen", "Take a table number"), and the attract screen a few seconds later.');
+    out.push('- **Privacy at the counter:** a phone number or a name typed for loyalty is shown grouped and partly hidden once found; nothing personal stays on the screen after the sale.');
     out.push('');
     return out;
   }

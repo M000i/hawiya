@@ -81,6 +81,7 @@
       'html-page': { key: 'fit.type.htmlPage' },
       'mobile-app': { key: 'projectType.mobileApp' },
       'tablet-app': { key: 'projectType.tabletApp' },
+      'pos-kiosk': { key: 'projectType.posKiosk' },
       'desktop-app': { key: 'projectType.desktopApp' },
       'browser-extension': { key: 'projectType.browserExtension' }
     }

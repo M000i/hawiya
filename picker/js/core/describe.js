@@ -70,6 +70,7 @@
     'html-page': 'describe.type.htmlPage',
     'mobile-app': 'describe.type.mobileApp',
     'tablet-app': 'describe.type.tabletApp',
+    'pos-kiosk': 'describe.type.posKiosk',
     'desktop-app': 'describe.type.desktopApp',
     'browser-extension': 'describe.type.browserExtension'
   };

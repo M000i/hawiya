@@ -96,7 +96,11 @@
     { id: 'news', types: ['website'], name: both('أخبار ومدونة', 'News and blog') },
     { id: 'courses', types: ['website', 'web-app', 'tablet-app'], name: both('تعليم ودورات', 'Courses and learning') },
     { id: 'events', types: ['website'], name: both('فعاليات وتذاكر', 'Events and tickets') },
-    { id: 'booking', types: ['website', 'mobile-app', 'tablet-app'], name: both('حجز مواعيد', 'Appointment booking') },
+    {
+      id: 'booking',
+      types: ['website', 'mobile-app', 'tablet-app', 'pos-kiosk'],
+      name: both('حجز مواعيد', 'Appointment booking')
+    },
     { id: 'delivery', types: ['mobile-app'], name: both('توصيل طلبات', 'Order delivery') },
     { id: 'travel', types: ['mobile-app'], name: both('سفر وحجوزات', 'Travel and bookings') },
     { id: 'fitness', types: ['mobile-app'], name: both('لياقة وصحة', 'Fitness and health') },
@@ -116,12 +120,12 @@
     { id: 'hr', types: ['web-app', 'dashboard'], name: both('موارد بشرية', 'Human resources') },
     {
       id: 'inventory',
-      types: ['dashboard', 'web-app', 'tablet-app'],
+      types: ['dashboard', 'web-app', 'tablet-app', 'pos-kiosk'],
       name: both('مخزون ونقاط بيع', 'Inventory and point of sale')
     },
     {
       id: 'restaurant',
-      types: ['website', 'mobile-app', 'tablet-app'],
+      types: ['website', 'mobile-app', 'tablet-app', 'pos-kiosk'],
       name: both('مطعم وقائمة طعام', 'Restaurant and menu')
     },
     { id: 'realestate', types: ['website', 'mobile-app', 'tablet-app'], name: both('عقار', 'Real estate') },

@@ -28,6 +28,7 @@
     { value: 'dashboard', key: 'welcome.note.dashboard' },
     { value: 'mobile-app', key: 'welcome.note.mobileApp' },
     { value: 'tablet-app', key: 'welcome.note.tabletApp' },
+    { value: 'pos-kiosk', key: 'welcome.note.posKiosk' },
     { value: 'desktop-app', key: 'welcome.note.desktopApp' },
     { value: 'browser-extension', key: 'welcome.note.browserExtension' },
     { value: '', key: 'welcome.note.any' }
@@ -151,6 +152,29 @@
       ['r', 'soft', 73, 29, 30, 2, 1],
       ['r', 'tint', 73, 36, 34, 20, 3],
       ['r', 'accent', 95, 60, 12, 4, 2]
+    ],
+    // The cashier's screen on its stand: the product tiles, the order beside them, and the card reader.
+    'pos-kiosk': [
+      ['r', 'phone', 12, 5, 90, 52, 4],
+      ['r', 'tint', 16, 10, 12, 12, 2],
+      ['r', 'tint', 30, 10, 12, 12, 2],
+      ['r', 'accent', 44, 10, 12, 12, 2],
+      ['r', 'tint', 16, 25, 12, 12, 2],
+      ['r', 'tint', 30, 25, 12, 12, 2],
+      ['r', 'tint', 44, 25, 12, 12, 2],
+      ['r', 'tint', 16, 40, 12, 12, 2],
+      ['r', 'tint', 30, 40, 12, 12, 2],
+      ['r', 'side', 61, 9, 37, 44, 2],
+      ['r', 'ink', 65, 13, 16, 2.5, 1.25],
+      ['r', 'soft', 65, 20, 28, 2, 1],
+      ['r', 'soft', 65, 26, 24, 2, 1],
+      ['r', 'soft', 65, 32, 26, 2, 1],
+      ['r', 'ink', 65, 40, 29, 3, 1.5],
+      ['r', 'accent', 65, 46, 29, 4.5, 2.25],
+      ['r', 'frame', 50, 57, 14, 9, 0],
+      ['r', 'frame', 38, 66, 38, 4, 2],
+      ['r', 'frame', 98, 50, 11, 18, 2.5],
+      ['r', 'field', 100, 52.5, 7, 5, 1]
     ],
     'desktop-app': [
       ['r', 'frame', 6, 8, 108, 64, 4],

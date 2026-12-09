@@ -584,6 +584,103 @@
     return tablet(ctx, o, 'droid');
   }
 
+  /* ------------------------------------------- the cashier's counter and the kiosk (catalog plan, phase 7) */
+
+  // Both are drawn at their size and scaled to the window like the tablets (--dv-tzoom). Neither is an iPad or an
+  // Android device: a point of sale or a kiosk runs one app full screen, so there is no status bar.
+  var STAND = { counter: { w: 1366, h: 768, pad: 16, foot: 176 }, kiosk: { w: 720, h: 1280, pad: 22, foot: 250 } };
+
+  // The card reader: its little screen says what it waits for (o.reader: { state: 'idle' | 'wait' | 'ok' | 'fail',
+  // text }); its light follows the state.
+  function reader(o) {
+    var r = el('div', 'dv-reader dv-reader--' + ((o && o.state) || 'idle'));
+    r.setAttribute('aria-hidden', 'true');
+    var scr = el('span', 'dv-reader-screen');
+    scr.appendChild(el('span', 'dv-reader-text', (o && o.text) || ''));
+    r.appendChild(scr);
+    var pad = el('span', 'dv-reader-pad');
+    for (var i = 0; i < 12; i++) pad.appendChild(el('span', 'dv-reader-key'));
+    r.appendChild(pad);
+    r.appendChild(el('span', 'dv-reader-light'));
+    return r;
+  }
+
+  function stand(ctx, o, kind) {
+    o = o || {};
+    var size = STAND[kind];
+    var stage = el('div', 'dv-tab-stage dv-pos-stage dv-pos-stage--' + kind);
+    var unit = el('div', 'dv-pos dv-pos--' + kind);
+    unit.setAttribute('role', 'group');
+    if (o.label) unit.setAttribute('aria-label', o.label);
+    if (kind === 'kiosk') {
+      var crown = el('div', 'dv-kiosk-crown');
+      crown.setAttribute('aria-hidden', 'true');
+      if (o.brand) crown.appendChild(el('span', 'dv-kiosk-brand', o.brand));
+      unit.appendChild(crown);
+    }
+    var bezel = el('div', 'dv-pos-bezel');
+    var glass = el('div', 'dv-glass dv-pglass');
+    if (o.screen) glass.appendChild(o.screen);
+    bezel.appendChild(glass);
+    unit.appendChild(bezel);
+    var foot = el('div', 'dv-pos-foot');
+    if (kind === 'counter') {
+      var neck = el('span', 'dv-pos-neck');
+      neck.setAttribute('aria-hidden', 'true');
+      foot.appendChild(neck);
+      var base = el('span', 'dv-pos-base');
+      base.setAttribute('aria-hidden', 'true');
+      foot.appendChild(base);
+      foot.appendChild(reader(o.reader));
+    } else {
+      var panel = el('div', 'dv-kiosk-panel');
+      panel.appendChild(reader(o.reader));
+      var slot = el('div', 'dv-printer' + (o.ticket ? ' dv-printer--out' : ''));
+      var mouth = el('span', 'dv-printer-mouth');
+      mouth.setAttribute('aria-hidden', 'true');
+      slot.appendChild(mouth);
+      // The printed ticket slides out of the slot: it is the example's node (a number, a receipt), readable.
+      if (o.ticket) {
+        var paper = el('div', 'dv-ticket');
+        paper.appendChild(o.ticket);
+        slot.appendChild(paper);
+      }
+      panel.appendChild(slot);
+      foot.appendChild(panel);
+    }
+    unit.appendChild(foot);
+    stage.appendChild(unit);
+    var full = { w: size.w + 2 * size.pad + (kind === 'counter' ? 0 : 0), h: size.h + 2 * size.pad + size.foot };
+    function fit() {
+      var w = stage.clientWidth - 24;
+      var h = (ctx.view || 760) - 32;
+      if (w <= 0) return;
+      var z = Math.max(0.25, Math.min(1, w / full.w, h / full.h));
+      unit.style.setProperty('--dv-tzoom', String(Math.round(z * 1000) / 1000));
+    }
+    var Watch = root.ResizeObserver;
+    if (ctx.live && typeof Watch === 'function') {
+      var ro = new Watch(function () {
+        if (!stage.isConnected) return ro.disconnect();
+        fit();
+      });
+      Promise.resolve().then(function () {
+        if (stage.isConnected) {
+          fit();
+          ro.observe(stage);
+        }
+      });
+    }
+    settle(ctx, unit, '.ps-scrim, .ps-modal, .ps-toast, .ps-idle, .dv-ticket', 'dvSeenPos');
+    return stage;
+  }
+  function counter(ctx, o) {
+    return stand(ctx, o, 'counter');
+  }
+  function kiosk(ctx, o) {
+    return stand(ctx, o, 'kiosk');
+  }
+
   // Android's notification shade: a key over the status bar (and a drag down from it) opens it over the screen.
   function shade(ctx, glass, o) {
     var T = TEXT[ctx.lang] || TEXT.ar;
@@ -1631,6 +1728,42 @@
     '.dv-tablet--droid .dv-thome { inline-size: 120px; block-size: 4px; }',
     '@container scene (max-width: 48rem) { .dv-tab-stage { padding: 0; min-block-size: 0; background: none; } .dv-tablet, .dv-tablet--droid { zoom: 1; inline-size: 100%; block-size: var(--sc-view); min-block-size: 420px; padding: 0; border-radius: 0; background: none; box-shadow: none; } .dv-tkey, .dv-tcam, .dv-thome { display: none; } .dv-tglass, .dv-tablet--droid .dv-tglass { border-radius: 0; --dv-top: 0px; --dv-bottom: 0px; } .dv-tstatus { display: none; } }',
 
+    // --- the cashier's counter and the kiosk (catalog plan, phase 7): a screen on a stand with a card reader, and an
+    // upright kiosk with its reader and receipt printer; scaled like the tablets
+    '.dv-pos-stage { background: radial-gradient(60% 55% at 50% 40%, color-mix(in srgb, var(--color-primary) 10%, transparent), transparent 70%), linear-gradient(180deg, var(--color-surface) 70%, color-mix(in srgb, var(--color-on-surface) 6%, var(--color-surface))); }',
+    '.dv-pos { zoom: 0.5; zoom: var(--dv-tzoom, clamp(0.25, (var(--sc-view-n) - 40) / 1100, 0.6)); position: relative; flex: none; display: grid; justify-items: center; }',
+    '.dv-pos-bezel { position: relative; z-index: 1; padding: 16px; border-radius: 22px; background: linear-gradient(160deg, #2b2c30, #111214 55%, #222326); box-shadow: inset 0 0 0 1.5px #4a4b50, 0 40px 80px -36px rgb(0 0 0 / 0.55), 0 16px 30px -18px rgb(0 0 0 / 0.4); }',
+    '.dv-pos--counter .dv-pos-bezel { inline-size: 1398px; block-size: 800px; }',
+    '.dv-pglass { border-radius: 8px; --dv-top: 0px; --dv-bottom: 0px; font-size: 16px; }',
+    '.dv-pos-foot { position: relative; inline-size: 100%; display: grid; justify-items: center; }',
+    '.dv-pos-neck { inline-size: 120px; block-size: 150px; background: linear-gradient(90deg, #1a1b1e, #3d3e43 45%, #1a1b1e); }',
+    '.dv-pos-base { inline-size: 420px; block-size: 26px; border-radius: 14px 14px 8px 8px; background: linear-gradient(180deg, #45464b, #1c1d20); box-shadow: 0 18px 30px -14px rgb(0 0 0 / 0.5); }',
+    '.dv-pos--counter .dv-reader { position: absolute; inset-block-end: 0; inset-inline-start: 60px; inline-size: 112px; block-size: 168px; padding: 10px; gap: 8px; }',
+    '.dv-pos--counter .dv-reader-screen { block-size: 54px; font-size: 12px; }',
+    '.dv-reader { inline-size: 132px; block-size: 214px; padding: 12px; display: grid; grid-template-rows: auto 1fr auto; gap: 10px; border-radius: 20px; background: linear-gradient(170deg, #34353a, #141518); box-shadow: inset 0 0 0 1.5px #55565c, 0 20px 30px -16px rgb(0 0 0 / 0.55); }',
+    '.dv-reader-screen { block-size: 68px; display: grid; place-items: center; padding: 6px; border-radius: 8px; background: #0b1a16; color: #b9f3dc; font: 600 13px/1.25 var(--font-body); text-align: center; overflow: hidden; }',
+    '.dv-reader-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }',
+    '.dv-reader-key { border-radius: 5px; background: #4a4b51; box-shadow: inset 0 -2px 0 #222; }',
+    '.dv-reader-light { justify-self: center; inline-size: 40px; block-size: 5px; border-radius: 3px; background: #3a3b40; }',
+    '.dv-reader--wait .dv-reader-light { background: #f5b942; box-shadow: 0 0 10px #f5b942; animation: dv-reader-blink 1s ease-in-out infinite; }',
+    '.dv-reader--ok .dv-reader-light { background: #3fd68b; box-shadow: 0 0 12px #3fd68b; }',
+    '.dv-reader--fail .dv-reader-light { background: #ff5a5a; box-shadow: 0 0 12px #ff5a5a; }',
+    '.dv-reader--ok .dv-reader-screen { color: #3fd68b; }',
+    '.dv-reader--fail .dv-reader-screen { color: #ff8a8a; }',
+    '@keyframes dv-reader-blink { 50% { opacity: 0.35; } }',
+    '@media (prefers-reduced-motion: reduce) { .dv-reader--wait .dv-reader-light { animation: none; } }',
+    '.dv-kiosk-crown { inline-size: 800px; block-size: 70px; display: grid; place-items: center; border-radius: 26px 26px 0 0; background: linear-gradient(180deg, color-mix(in srgb, var(--color-primary) 80%, #000), color-mix(in srgb, var(--color-primary) 55%, #000)); color: #fff; font: 700 26px var(--font-heading); }',
+    '.dv-pos--kiosk .dv-pos-bezel { inline-size: 800px; block-size: 1324px; border-radius: 0; padding: 22px 40px; }',
+    '.dv-kiosk-panel { inline-size: 800px; block-size: 250px; display: flex; justify-content: center; align-items: start; gap: 90px; padding-block-start: 22px; border-radius: 0 0 26px 26px; background: linear-gradient(180deg, #26272b, #141518); box-shadow: 0 50px 80px -40px rgb(0 0 0 / 0.6); }',
+    '.dv-kiosk-panel .dv-reader { block-size: 200px; }',
+    '.dv-printer { position: relative; inline-size: 240px; display: grid; justify-items: center; }',
+    '.dv-printer-mouth { inline-size: 240px; block-size: 18px; border-radius: 9px; background: #050506; box-shadow: inset 0 3px 6px #000, 0 1px 0 #4a4b50; }',
+    '.dv-ticket { position: relative; inline-size: 210px; margin-block-start: -9px; padding: 22px 16px 18px; background: #fbfbf8; color: #1b1b1d; font: 15px/1.4 var(--font-body); text-align: center; box-shadow: 0 14px 24px -12px rgb(0 0 0 / 0.6); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), 90% 100%, 80% calc(100% - 8px), 70% 100%, 60% calc(100% - 8px), 50% 100%, 40% calc(100% - 8px), 30% 100%, 20% calc(100% - 8px), 10% 100%, 0 calc(100% - 8px)); animation: dv-ticket-out 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; transform-origin: 50% 0; }',
+    '.dv-ticket.dv-still { animation: none; }',
+    '@keyframes dv-ticket-out { from { clip-path: inset(0 0 100% 0); translate: 0 -30px; } }',
+    '@media (prefers-reduced-motion: reduce) { .dv-ticket { animation: none; } }',
+    '@container scene (max-width: 48rem) { .dv-pos { zoom: 1; inline-size: 100%; } .dv-pos-bezel, .dv-pos--counter .dv-pos-bezel, .dv-pos--kiosk .dv-pos-bezel { inline-size: 100%; block-size: var(--sc-view); min-block-size: 480px; padding: 0; border-radius: 0; background: none; box-shadow: none; } .dv-pglass { border-radius: 0; } .dv-kiosk-crown, .dv-pos-neck, .dv-pos-base, .dv-reader { display: none; } .dv-pos-foot, .dv-kiosk-panel { position: static; inline-size: 100%; block-size: auto; padding: 0; gap: 0; background: none; box-shadow: none; } .dv-printer-mouth { display: none; } .dv-ticket { margin: 12px auto; } }',
+
     // --- iOS building blocks (the app's screen is an .ios-screen)
     '.ios-screen { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--color-background); color: var(--color-on-surface); font-family: var(--font-body); }',
     '.ios-screen :where(button, input, select, textarea) { font: inherit; color: inherit; }',
@@ -2121,6 +2254,8 @@
     android: android,
     ipad: ipad,
     androidTablet: androidTablet,
+    counter: counter,
+    kiosk: kiosk,
     mac: mac,
     macWindow: macWindow,
     windows: windows,

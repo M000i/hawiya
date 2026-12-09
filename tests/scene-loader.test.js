@@ -38,11 +38,12 @@ const USES = {
   desk: /ctx\.desk\b|H\.deskKit\b|['" ]dk-[a-z]/,
   ext: /ctx\.ext\b|H\.extKit\b|['" ]xt-[a-z]/,
   // (the computer examples' toolbars name their keys «tb-…»: only the kit itself counts here)
-  tablet: /ctx\.tablet\b|H\.tabletKit\b/
+  tablet: /ctx\.tablet\b|H\.tabletKit\b/,
+  pos: /ctx\.pos\b|H\.posKit\b/
 };
 // A kit that brings another (loader.js): the app, desktop and extension kits are drawn in the device frames; the
 // tablet kit is the app kit's blocks in a tablet.
-const BRINGS = { app: ['devices'], desk: ['devices'], ext: ['devices'], tablet: ['devices', 'app'] };
+const BRINGS = { app: ['devices'], desk: ['devices'], ext: ['devices'], tablet: ['devices', 'app'], pos: ['devices'] };
 
 test('each example loads the kits it draws with, and no other', () => {
   const names = H.sceneLoader.names();

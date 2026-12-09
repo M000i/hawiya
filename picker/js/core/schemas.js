@@ -82,6 +82,7 @@
               "html-page",
               "mobile-app",
               "tablet-app",
+              "pos-kiosk",
               "desktop-app",
               "browser-extension"
             ]
