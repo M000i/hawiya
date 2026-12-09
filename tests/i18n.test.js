@@ -20,6 +20,7 @@ const UI = [
   'picker/js/ui/export.js',
   'picker/js/ui/state.js',
   'picker/js/ui/storage.js',
+  'picker/js/ui/projects.js',
   'picker/js/ui/identities.js',
   'picker/js/ui/library.js',
   'picker/js/ui/gallery.js',

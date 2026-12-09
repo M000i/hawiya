@@ -23,6 +23,44 @@
         <select id="project-type" name="project-type" class="type-select"></select>
       </div>
       <div class="top-actions">
+        <!-- This browser's projects (projects.js): open one, start one, rename or delete the open one. -->
+        <div class="project-menu" id="project-menu" hidden>
+          <button type="button" class="project-key" id="project-key" aria-expanded="false" aria-controls="project-pop">
+            <span data-i18n="projects.label"></span> <bdi class="project-key-name" id="project-key-name"></bdi>
+          </button>
+          <div class="project-pop" id="project-pop" role="region" aria-labelledby="project-pop-title" hidden>
+            <h2 class="project-pop-title" id="project-pop-title" data-i18n="projects.title"></h2>
+            <ul class="project-list" id="project-list"></ul>
+            <button type="button" class="secondary-btn project-new" id="project-new" data-i18n="projects.new"></button>
+            <label class="field project-name" for="project-name">
+              <span data-i18n="projects.name"></span>
+              <input type="text" id="project-name" maxlength="60" dir="auto" autocomplete="off" />
+            </label>
+            <button
+              type="button"
+              class="link-btn project-delete"
+              id="project-delete"
+              data-i18n="projects.delete"
+            ></button>
+            <div class="project-confirm" id="project-confirm" hidden>
+              <p class="note" data-i18n="projects.deleteNote"></p>
+              <div class="project-confirm-keys">
+                <button
+                  type="button"
+                  class="secondary-btn"
+                  id="project-delete-no"
+                  data-i18n="projects.deleteNo"
+                ></button>
+                <button
+                  type="button"
+                  class="danger-btn"
+                  id="project-delete-yes"
+                  data-i18n="projects.deleteYes"
+                ></button>
+              </div>
+            </div>
+          </div>
+        </div>
         <!-- Named by its own text, the other language in that language (lang set by app.js), so voice control
              users can say what they see (WCAG 2.5.3). -->
         <button type="button" class="lang-toggle" id="lang-toggle" data-i18n="lang.switchTo"></button>
@@ -461,6 +499,7 @@
           <p class="notice notice-warn" id="fonts-offline" role="status"></p>
           <p class="notice notice-warn" id="storage-warning" role="alert"></p>
           <p class="notice notice-warn" id="port-fallback" role="status"></p>
+          <p class="notice" id="project-note" role="status"></p>
           <!-- The ready identities, under the stage at every step: one press replaces every choice (dock.js). -->
           <div class="ready-strip" id="ready-strip">
             <span class="ready-strip-title" id="ready-strip-title" data-i18n="strip.title"></span>
@@ -908,6 +947,25 @@
                 ></textarea>
               </div>
             </section>
+
+            <!-- The share link (projects.js): the open project's choices in the link itself. -->
+            <section class="group share" id="share" aria-labelledby="share-title" hidden>
+              <h2 id="share-title" data-i18n="share.title"></h2>
+              <p class="note" id="share-note" data-i18n="share.note"></p>
+              <div class="share-row">
+                <input
+                  type="text"
+                  class="share-link"
+                  id="share-link"
+                  readonly
+                  dir="ltr"
+                  aria-labelledby="share-title"
+                  aria-describedby="share-note"
+                />
+                <button type="button" class="secondary-btn" id="share-copy" data-i18n="share.copy"></button>
+              </div>
+              <p class="note share-status" id="share-status" role="status" aria-live="polite"></p>
+            </section>
           </div>
           <div class="step-foot" id="step-foot">
             <button type="button" class="secondary-btn" id="step-prev" data-i18n="steps.prev"></button>
@@ -996,6 +1054,8 @@
     <script src="js/ui/preview.js"></script>
     <script src="js/ui/library.js"></script>
     <script src="js/ui/storage.js"></script>
+    <script src="js/core/share.js"></script>
+    <script src="js/ui/projects.js"></script>
     <script src="js/ui/state.js"></script>
     <script src="js/ui/rules-ui.js"></script>
     <script src="js/ui/identities.js"></script>

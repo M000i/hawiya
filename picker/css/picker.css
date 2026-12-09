@@ -2780,6 +2780,157 @@
     flex: 1;
   }
 
+  /* ---------- Projects (phase 6, batch 2): the menu in the bar, and the share link in the Pack step ---------- */
+
+  .project-menu {
+    position: relative;
+    min-inline-size: 0;
+  }
+
+  .project-key {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--pk-space-1);
+    max-inline-size: 16rem;
+    min-block-size: var(--pk-size-control-sm);
+    padding-inline: var(--pk-space-3);
+    font: inherit;
+    font-size: var(--pk-font-size-sm);
+    font-weight: var(--pk-font-weight-medium);
+    line-height: 1.4;
+    color: var(--pk-color-on-surface);
+    background: var(--pk-color-surface);
+    border: var(--pk-border-hairline) solid var(--pk-color-control-border);
+    border-radius: var(--pk-radius-full);
+    cursor: pointer;
+  }
+
+  .project-key-name {
+    overflow: hidden;
+    font-weight: var(--pk-font-weight-bold);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* Hangs under its key, toward the page's middle; above the pinned stage. */
+  .project-pop {
+    position: absolute;
+    z-index: var(--pk-z-sheet);
+    inset-block-start: calc(100% + var(--pk-space-2));
+    inset-inline-end: 0;
+    display: grid;
+    gap: var(--pk-space-3);
+    inline-size: min(20rem, calc(100vw - 2 * var(--pk-space-4)));
+    padding: var(--pk-space-4);
+    background: var(--pk-color-surface);
+    border: var(--pk-border-hairline) solid var(--pk-color-border);
+    border-radius: var(--pk-radius-xl);
+    box-shadow: var(--pk-shadow-lg);
+  }
+
+  .project-pop-title {
+    margin: 0;
+    font-size: var(--pk-font-size-sm);
+    color: var(--pk-color-muted-text);
+  }
+
+  .project-list {
+    display: grid;
+    gap: var(--pk-space-1);
+    max-block-size: 40vh;
+    margin: 0;
+    padding: var(--pk-focus-room);
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  .project-item {
+    inline-size: 100%;
+    min-block-size: var(--pk-size-control-md);
+    padding-inline: var(--pk-space-3);
+    font: inherit;
+    font-size: var(--pk-font-size-md);
+    text-align: start;
+    color: var(--pk-color-on-surface);
+    background: transparent;
+    border: var(--pk-border-hairline) solid transparent;
+    border-radius: var(--pk-radius-md);
+    cursor: pointer;
+  }
+
+  .project-item[aria-current='true'] {
+    font-weight: var(--pk-font-weight-bold);
+    background: var(--pk-color-surface-sunken);
+    border-color: var(--pk-color-border);
+  }
+
+  .project-name {
+    margin: 0;
+  }
+
+  .project-delete {
+    justify-self: start;
+    color: var(--pk-color-danger);
+  }
+
+  .project-confirm {
+    display: grid;
+    gap: var(--pk-space-2);
+    padding: var(--pk-space-3);
+    color: var(--pk-color-on-danger-soft);
+    background: var(--pk-color-danger-soft);
+    border: var(--pk-border-hairline) solid var(--pk-color-danger-border);
+    border-radius: var(--pk-radius-md);
+  }
+
+  .project-confirm .note {
+    margin: 0;
+    color: inherit;
+  }
+
+  .project-confirm-keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--pk-space-2);
+  }
+
+  .danger-btn {
+    min-block-size: var(--pk-size-control-md);
+    padding-inline: var(--pk-space-4);
+    font: inherit;
+    font-size: var(--pk-font-size-md);
+    font-weight: var(--pk-font-weight-semibold);
+    line-height: 1.4;
+    color: var(--pk-color-on-primary);
+    background: var(--pk-color-danger);
+    border: var(--pk-border-hairline) solid var(--pk-color-danger);
+    border-radius: var(--pk-radius-full);
+    cursor: pointer;
+  }
+
+  .share-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--pk-space-2);
+  }
+
+  .share-link {
+    flex: 1 1 14rem;
+    min-inline-size: 0;
+    min-block-size: var(--pk-size-control-md);
+    padding-inline: var(--pk-space-3);
+    font: var(--pk-font-size-xs) / 1.4 var(--pk-font-mono);
+    color: var(--pk-color-on-surface);
+    background: var(--pk-color-surface-sunken);
+    border: var(--pk-border-hairline) solid var(--pk-color-control-border);
+    border-radius: var(--pk-radius-md);
+    text-overflow: ellipsis;
+  }
+
+  .share-status:empty {
+    margin: 0;
+  }
+
   @media (max-width: 759.98px) {
     .top {
       column-gap: var(--pk-space-2);
@@ -2791,6 +2942,18 @@
     }
     .stage-caption {
       column-gap: var(--pk-space-1);
+    }
+    /* The projects menu hangs from the whole bar, inside the screen. */
+    .top {
+      position: relative;
+    }
+    .project-menu {
+      position: static;
+    }
+    .project-pop {
+      inset-inline: var(--pk-space-4);
+      inset-block-start: calc(100% - var(--pk-space-1));
+      inline-size: auto;
     }
     /* The steps on a phone: the disc over the name; the answers stay with the panels. */
     .step {
@@ -2985,6 +3148,8 @@
      buttons are already 48px. */
   @media (pointer: coarse) {
     .secondary-btn,
+    .project-key,
+    .danger-btn,
     .ready-chip,
     .ready-strip-more,
     .link-btn,

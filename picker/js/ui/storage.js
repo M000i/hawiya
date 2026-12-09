@@ -7,14 +7,17 @@
  *     check    identity => boolean        (validate.check('identity', x).valid)
  *     resolve  choices => identity        (resolve.resolve; throws when the library cannot build them)
  *     now      () => milliseconds         (Date.now)
- *     project  the project id from the save server's link (16 lowercase hex digits; task 3.0b, CHG-1 / R-101):
- *              the draft is then kept per project ("hawiya.draft.<id>"), while the saved identities stay one list
- *              for every project. Without it (the page opened as a file) the one general draft, as before. A page
- *              for a project never reads, replaces or deletes the general draft or another project's.
+ *     project  the project id (16 lowercase hex digits): from the save server's link (task 3.0b, CHG-1 / R-101), or
+ *              one of this browser's projects (projects.js, phase 6 batch 2): the draft is then kept per project
+ *              ("hawiya.draft.<id>"), while the saved identities stay one list for every project. Without it the one
+ *              general draft, as before (this browser's first project). A page for a project never reads, replaces or
+ *              deletes the general draft or another project's.
  *
  *   s.available()            can we write right now?
  *   s.readDraft()            { status: 'none' | 'ok' | 'unreadable', choices? }
  *   s.writeDraft(identity [, openedId, openedAt, typeChosen])   { ok, reason? }   reason: 'unavailable' | 'full'
+ *   s.removeDraft()          deletes this project's draft (projects.js, after the user confirms deleting the project);
+ *                            true when it is gone. The general draft is never removed this way.
  *   s.list()                 [{ id, name, updatedAt, schemaVersion, status: 'ok' | 'older' | 'newer' | 'damaged' }]
  *   s.save(identity, id?, since?)  { ok, id, created, updatedAt, conflict?, reason? }   updates entry `id` when it is
  *                            a current, readable one AND was last changed at `since` (its updatedAt when this page
@@ -468,6 +471,16 @@
       };
     }
 
+    function removeDraft() {
+      if (!store || DRAFT_KEY === DRAFT) return false;
+      try {
+        store.removeItem(DRAFT_KEY);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
     function available() {
       if (!store) return false;
       var probe = 'hawiya.probe';
@@ -484,6 +497,7 @@
       available: available,
       readDraft: readDraft,
       writeDraft: writeDraft,
+      removeDraft: removeDraft,
       draftSelections: draftSelections,
       entrySelections: entrySelections,
       list: list,

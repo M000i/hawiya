@@ -304,6 +304,9 @@
       setToolsVisible(els.panels.hidden);
     });
     document.addEventListener('hawiya:state', sync);
+    document.addEventListener('hawiya:project', function () {
+      skipped = {}; // another project: its steps say their own answers
+    });
     document.addEventListener('hawiya:lang', function () {
       buildTypeCards();
       sync();

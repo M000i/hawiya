@@ -2042,3 +2042,27 @@ test('browser extensions: the look and pages chosen are kept with their parts th
   assert.equal(s.save(both, id, s.open(id).updatedAt, true).ok, true);
   assert.deepEqual(identity(s.open(id).choices), both);
 });
+
+/* ---------- phase 6, batch 2: deleting one of this browser's projects removes its draft only ---------- */
+
+test('removeDraft deletes that project’s draft only; the general draft is never removed this way', () => {
+  const store = new FakeStore();
+  const general = make(store);
+  const a = makeFor(store, A);
+  const b = makeFor(store, B);
+  general.writeDraft(identity(choices()));
+  a.writeDraft(identity(choices('warm-friendly')));
+  b.writeDraft(identity(choices('warm-friendly')));
+  a.save(identity(choices('warm-friendly', 'Kept')));
+  assert.equal(a.removeDraft(), true);
+  assert.equal(a.readDraft().status, 'none');
+  assert.equal(b.readDraft().status, 'ok');
+  assert.equal(general.readDraft().status, 'ok');
+  assert.deepEqual(
+    general.list().map((i) => i.name),
+    ['Kept']
+  );
+  assert.equal(general.removeDraft(), false);
+  assert.equal(general.readDraft().status, 'ok');
+  assert.equal(make(null).removeDraft(), false);
+});

@@ -15,6 +15,13 @@
  *                          every element chosen), 'auto' («fill the rest», guided mode: it sets the list itself) or
  *                          a list of elements picked on purpose (a gallery card, even the one already in place).
  *   state.forget()         every element back in the list (the guided mode starts over); returns change()'s result
+ *   state.useProject(id [, choices])  (projects.js, phase 6 batch 2) a promise: the page now keeps its draft as the
+ *                          project `id` (16 hex digits, or null for this browser's first project) and shows that
+ *                          project's draft, or `choices` (checked with state.accept first), kept as its draft at once.
+ *                          Fires 'hawiya:project' then 'hawiya:state'.
+ *   state.accept(choices)  a promise of the choices rebuilt and checked like a stored draft (only what an identity
+ *                          keeps, every value checked), or null when they cannot be built: for choices from outside
+ *                          the page (a share link)
  *
  * On load the draft is restored when it can be read and rebuilt; otherwise the page starts from the first ready
  * identity (and the unreadable draft is kept aside, never deleted). The panel «my saved identities» saves the
@@ -79,9 +86,9 @@
       });
   }
   // From the save server, a link without a valid project id gets a draft of its own ("unknown"): never the general
-  // draft of the page opened as a file.
+  // draft of the page opened as a file. Otherwise the project open in this browser (projects.js).
   function projectId() {
-    if (!fromSaveServer()) return null;
+    if (!fromSaveServer()) return H.projects ? H.projects.storageId() : null;
     var id = fragment('project');
     return id && /^[0-9a-f]{16}$/.test(id) ? id : 'unknown';
   }
@@ -192,6 +199,8 @@
       return copy(current.identity);
     },
     change: change,
+    useProject: useProject,
+    accept: accept,
     forget: function () {
       return change(function (c) {
         c.autoFilled = H.resolve.ELEMENTS.slice();
@@ -338,6 +347,85 @@
     }
   }
 
+  function makeStore(project) {
+    return H.storage.create(browserStore(), {
+      check: function (x) {
+        return H.validate.check('identity', x).valid;
+      },
+      resolve: build,
+      now: function () {
+        return Date.now();
+      },
+      project: project
+    });
+  }
+
+  // The elements' data files a set of choices needs, loaded first (task 2.9); a file that cannot load is reported by
+  // the build that follows.
+  function loaded(choices) {
+    var sel = {};
+    var given = choices && typeof choices === 'object' && choices.selections;
+    if (given && typeof given === 'object') {
+      Object.keys(given).forEach(function (e) {
+        if (given[e] && typeof given[e].template === 'string') sel[e] = { template: given[e].template };
+      });
+    }
+    if (H.library.missing(sel).length === 0) return Promise.resolve();
+    return H.library.ensure(sel).then(
+      function () {},
+      function () {}
+    );
+  }
+
+  function accept(choices) {
+    if (!choices || typeof choices !== 'object' || Array.isArray(choices)) return Promise.resolve(null);
+    return loaded(choices).then(function () {
+      var identity;
+      try {
+        identity = build(copy(choices));
+      } catch (e) {
+        return null;
+      }
+      if (!H.validate.check('identity', identity).valid) return null;
+      var out = H.storage.choicesOf(identity);
+      // The type stays only where it was chosen (storage.js, the project type).
+      if (!(choices.project && typeof choices.project.type === 'string')) delete out.project.type;
+      try {
+        build(copy(out));
+      } catch (e) {
+        return null;
+      }
+      return out;
+    });
+  }
+
+  function useProject(project, given) {
+    store = makeStore(project);
+    openedId = null;
+    openedAt = null;
+    note(null);
+    var draft = given ? null : store.readDraft();
+    return loaded(given || { selections: store.draftSelections() }).then(function () {
+      var choices = given || (draft.status === 'ok' ? draft.choices : starterChoices());
+      var identity;
+      try {
+        identity = build(choices);
+      } catch (e) {
+        choices = starterChoices();
+        identity = build(choices);
+      }
+      if (draft && draft.status === 'ok' && draft.openedId) {
+        openedId = draft.openedId;
+        openedAt = typeof draft.openedAt === 'number' ? draft.openedAt : null;
+      }
+      document.dispatchEvent(new CustomEvent('hawiya:project'));
+      apply(choices, identity, !!given);
+      if (draft && draft.status === 'unreadable') note('saved.draftUnreadable');
+      renderList();
+      return true;
+    });
+  }
+
   function init() {
     els.warning = document.getElementById('storage-warning');
     els.note = document.getElementById('saved-note');
@@ -346,17 +434,7 @@
     els.list = document.getElementById('saved-list');
     els.empty = document.getElementById('saved-empty');
 
-    var raw = browserStore();
-    store = H.storage.create(raw, {
-      check: function (x) {
-        return H.validate.check('identity', x).valid;
-      },
-      resolve: build,
-      now: function () {
-        return Date.now();
-      },
-      project: projectId()
-    });
+    store = makeStore(projectId());
     showWarning(!store.available());
     // On the fallback port the address differs from every earlier run: the identities saved then are not here.
     H.i18n.say(
