@@ -23,6 +23,7 @@ const TYPES = [
   'pos-kiosk',
   'desktop-app',
   'browser-extension',
+  'email',
   ''
 ];
 const NAME = {
@@ -35,6 +36,7 @@ const NAME = {
   'pos-kiosk': 'projectType.posKiosk',
   'desktop-app': 'projectType.desktopApp',
   'browser-extension': 'projectType.browserExtension',
+  email: 'projectType.email',
   '': 'projectType.any'
 };
 const ALL = [
@@ -47,7 +49,8 @@ const ALL = [
   'tablet-notes',
   'pos-cafe',
   'desktop',
-  'extension'
+  'extension',
+  'email-welcome'
 ];
 
 function watchErrors(page) {

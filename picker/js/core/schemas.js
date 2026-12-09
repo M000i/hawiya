@@ -84,7 +84,8 @@
               "tablet-app",
               "pos-kiosk",
               "desktop-app",
-              "browser-extension"
+              "browser-extension",
+              "email"
             ]
           },
           "contrast": {

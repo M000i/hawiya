@@ -68,12 +68,15 @@ test('four steps over the stage; each opens its panel, says its answer, and one 
   }
   // Step 1: the project types as cards, the same choice as the bar's list; the answer follows.
   await step(page, 'type').click();
-  await expect(page.locator('#type-cards [role="radio"]')).toHaveCount(10);
+  await expect(page.locator('#type-cards [role="radio"]')).toHaveCount(11);
   await page.locator('#type-cards [data-type="mobile-app"]').click();
   await expect(page.locator('#project-type')).toHaveValue('mobile-app');
   await expect(page.locator('#type-cards [data-type="mobile-app"]')).toHaveAttribute('aria-checked', 'true');
   await expect(page.locator('#step-answer-type')).toHaveText(ar['projectType.mobileApp']);
   await expect(page.locator('#step-answer-pack')).toContainText('10');
+  // An email project: the six files and the five ready emails.
+  await page.locator('#type-cards [data-type="email"]').click();
+  await expect(page.locator('#step-answer-pack')).toContainText('11');
   await expect(step(page, 'type')).not.toHaveAttribute('data-done');
   await step(page, 'look').click();
   await expect(step(page, 'type')).toHaveAttribute('data-done', '');

@@ -474,7 +474,8 @@
     'tablet-app',
     'pos-kiosk',
     'desktop-app',
-    'browser-extension'
+    'browser-extension',
+    'email'
   ];
   var CONTRAST = ['AA', 'AAA'];
   var MOTION = ['none', 'subtle', 'medium', 'strong'];

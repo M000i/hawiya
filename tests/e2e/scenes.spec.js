@@ -14,6 +14,7 @@ const KITS = [
   'app-kit.js',
   'tablet-kit.js',
   'pos-kit.js',
+  'email-kit.js',
   'web.js',
   'blocks.js',
   'shop.js',
@@ -103,7 +104,8 @@ async function show(page, scene, lang, mode) {
         'tablet-app',
         'pos-kiosk',
         'desktop-app',
-        'browser-extension'
+        'browser-extension',
+        'email'
       ];
       return types.find((t) => window.Hawiya.projectType.scenes(t).indexOf(s) !== -1) || null;
     }, scene);

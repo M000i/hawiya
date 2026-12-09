@@ -32,6 +32,7 @@
     pos: ['scenes/devices.js', 'scenes/pos-kit.js'],
     desk: ['scenes/devices.js', 'scenes/desktop-kit.js'],
     ext: ['scenes/devices.js', 'scenes/ext-kit.js'],
+    email: ['scenes/devices.js', 'scenes/email-kit.js'],
     webapp: ['scenes/webapp-kit.js'],
     // The website kit: header, footer and extras, the ready sections, the store and payment pieces (with the brands
     // of the payment and delivery companies).
@@ -39,6 +40,7 @@
     // What makes the pack and the description: the files for each platform, the pack, the zip, the text.
     pack: [
       'js/core/native.js',
+      'js/core/email.js',
       'js/core/bundle.js',
       'js/core/zip.js',
       'js/core/export-format.js',

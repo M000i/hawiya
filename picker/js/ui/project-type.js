@@ -24,7 +24,8 @@
     { value: 'tablet-app', key: 'projectType.tabletApp' },
     { value: 'pos-kiosk', key: 'projectType.posKiosk' },
     { value: 'desktop-app', key: 'projectType.desktopApp' },
-    { value: 'browser-extension', key: 'projectType.browserExtension' }
+    { value: 'browser-extension', key: 'projectType.browserExtension' },
+    { value: 'email', key: 'projectType.email' }
   ];
   // The preview examples of each type, five or more (owner, 2026-11-30: «every project type at least 5 examples»);
   // the first is shown when the type is chosen. The account screens (add-ons batch 3) come sixth: on the web for
@@ -44,7 +45,9 @@
     'tablet-app': ['tablet-notes', 'tablet-mail', 'tablet-lessons', 'tablet-clinic', 'tablet-sales'],
     'pos-kiosk': ['pos-cafe', 'pos-retail', 'pos-tables', 'kiosk-order', 'kiosk-checkin'],
     'desktop-app': ['desktop', 'calendar', 'music', 'files', 'photos'],
-    'browser-extension': ['extension', 'passwords', 'translate', 'blocker', 'tabs', 'pricewatch']
+    'browser-extension': ['extension', 'passwords', 'translate', 'blocker', 'tabs', 'pricewatch'],
+    // Emails (catalog plan, phase 7): five of their own, in a mail app on a computer or a phone.
+    email: ['email-welcome', 'email-order', 'email-invoice', 'email-reset', 'email-newsletter']
   };
   // Shown while no type is chosen: one example of each kind, as before.
   var LEAD = [
@@ -57,7 +60,8 @@
     'tablet-notes',
     'pos-cafe',
     'desktop',
-    'extension'
+    'extension',
+    'email-welcome'
   ];
   // The general names of the lead examples, and their own names among their type's examples.
   var NAMES = [
@@ -71,6 +75,7 @@
     { scene: 'pos-cafe', key: 'preview.scene.pos' },
     { scene: 'desktop', key: 'preview.scene.desktop' },
     { scene: 'extension', key: 'preview.scene.extension' },
+    { scene: 'email-welcome', key: 'preview.scene.email' },
     // The account screens, the operations centre, the core app screens and the workspace are never a lead example:
     // their name is the same wherever they show.
     { scene: 'account', key: 'preview.example.account' },
@@ -96,6 +101,11 @@
     { scene: 'pos-tables', key: 'preview.example.posTables' },
     { scene: 'kiosk-order', key: 'preview.example.kioskOrder' },
     { scene: 'kiosk-checkin', key: 'preview.example.kioskCheckin' },
+    { scene: 'email-welcome', key: 'preview.example.emailWelcome' },
+    { scene: 'email-order', key: 'preview.example.emailOrder' },
+    { scene: 'email-invoice', key: 'preview.example.emailInvoice' },
+    { scene: 'email-reset', key: 'preview.example.emailReset' },
+    { scene: 'email-newsletter', key: 'preview.example.emailNewsletter' },
     { scene: 'desktop', key: 'preview.example.desktop' },
     { scene: 'extension', key: 'preview.example.extension' },
     { scene: 'account', key: 'preview.example.account' },

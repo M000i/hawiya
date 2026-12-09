@@ -31,6 +31,7 @@
     { value: 'pos-kiosk', key: 'welcome.note.posKiosk' },
     { value: 'desktop-app', key: 'welcome.note.desktopApp' },
     { value: 'browser-extension', key: 'welcome.note.browserExtension' },
+    { value: 'email', key: 'welcome.note.email' },
     { value: '', key: 'welcome.note.any' }
   ];
 
@@ -226,6 +227,27 @@
       ['r', 'soft', 66, 53, 30, 2, 1],
       ['r', 'soft', 66, 58, 26, 2, 1],
       ['r', 'soft', 66, 63, 32, 2, 1]
+    ],
+    // A mail app: the inbox at the start, the open email with its brand, heading, box and key.
+    email: [
+      ['r', 'frame', 6, 6, 108, 68, 5],
+      ['r', 'side', 7, 7, 34, 66, 4],
+      ['c', 'accent', 14, 17, 3],
+      ['r', 'ink', 20, 15, 16, 2, 1],
+      ['r', 'soft', 20, 19, 13, 2, 1],
+      ['c', 'soft', 14, 30, 3],
+      ['r', 'soft', 20, 28, 16, 2, 1],
+      ['r', 'soft', 20, 32, 11, 2, 1],
+      ['c', 'soft', 14, 43, 3],
+      ['r', 'soft', 20, 41, 15, 2, 1],
+      ['r', 'soft', 20, 45, 12, 2, 1],
+      ['r', 'field', 48, 12, 58, 56, 3],
+      ['r', 'accent', 54, 17, 14, 2.5, 1.25],
+      ['r', 'ink', 54, 24, 34, 4, 2],
+      ['r', 'soft', 54, 32, 44, 2, 1],
+      ['r', 'soft', 54, 37, 38, 2, 1],
+      ['r', 'tint', 54, 43, 46, 10, 2],
+      ['r', 'accent', 54, 57, 24, 6, 3]
     ],
     // Not decided yet: a little of each.
     '': [

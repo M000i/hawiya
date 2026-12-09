@@ -126,6 +126,9 @@
  *   ctx.pos           the point of sale and kiosk kit (catalog plan, phase 7, scenes/pos-kit.js): product tiles, the
  *                     order, the number pad, payment, the receipt, offline sales, a kiosk's attract screen and idle
  *                     timer, on the counter's screen with its card reader or an upright kiosk (ctx.counter, ctx.kiosk)
+ *   ctx.email         the email kit (catalog plan, phase 7, scenes/email-kit.js): a mail app with its inbox, on a
+ *                     computer or in an iPhone, pictures shown or blocked, and the email's parts as the pack's ready
+ *                     emails (js/core/email.js) draw them
  *   ctx.tablet        the tablet kit (catalog plan, phase 7, scenes/tablet-kit.js): a tablet app's sidebar, columns,
  *                     popovers, form sheets, keyboard shortcuts and floating toolbar, in an iPad or an Android tablet
  *                     as the identity's app shell says (ctx.ipad, ctx.androidTablet)
@@ -934,7 +937,8 @@
           (H.tabletKit ? '\n' + H.tabletKit.css : '') +
           (H.posKit ? '\n' + H.posKit.css : '') +
           (H.deskKit ? '\n' + H.deskKit.css : '') +
-          (H.extKit ? '\n' + H.extKit.css : '')
+          (H.extKit ? '\n' + H.extKit.css : '') +
+          (H.emailKit ? '\n' + H.emailKit.css : '')
         : '';
     style.textContent = [
       BASE,
@@ -1201,6 +1205,9 @@
     // The point of sale and kiosk kit (catalog plan, phase 7): product tiles, the order, the number pad, the payment,
     // the receipt, offline sales and the kiosk's attract screen and idle timer, on the counter's screen or a kiosk.
     ctx.pos = H.posKit ? H.posKit.make(ctx) : null;
+    // The email kit (catalog plan, phase 7): a mail app on a computer or in a phone, and the email's parts as the
+    // pack's ready emails draw them.
+    ctx.email = H.emailKit ? H.emailKit.make(ctx) : null;
     // The web app kit (scenes/webapp-kit.js): the shell as the identity's web app shell says, and its data tables.
     ctx.shell = H.webApp ? H.webApp.make(ctx, web.shell) : null;
     ctx.table = function (o) {

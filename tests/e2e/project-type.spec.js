@@ -20,9 +20,10 @@ const ALL = [
   'tablet-notes',
   'pos-cafe',
   'desktop',
-  'extension'
+  'extension',
+  'email-welcome'
 ];
-const LEAD = (s) => ({ 'tablet-notes': 'tablet', 'pos-cafe': 'pos' })[s] || s;
+const LEAD = (s) => ({ 'tablet-notes': 'tablet', 'pos-cafe': 'pos', 'email-welcome': 'email' })[s] || s;
 // Five examples or more for each type (owner, 2026-11-30: «every project type at least 5 examples»); the account
 // screens (add-ons batch 3) are the sixth of websites, web apps and mobile apps, the operations centre (add-ons
 // batch 4) the sixth dashboard, the price tracker (add-ons batch 8) the sixth browser extension.
@@ -38,7 +39,9 @@ const SCENES = {
   // Batch 2: the points of sale and kiosks.
   'pos-kiosk': ['pos-cafe', 'pos-retail', 'pos-tables', 'kiosk-order', 'kiosk-checkin'],
   'desktop-app': ['desktop', 'calendar', 'music', 'files', 'photos'],
-  'browser-extension': ['extension', 'passwords', 'translate', 'blocker', 'tabs', 'pricewatch']
+  'browser-extension': ['extension', 'passwords', 'translate', 'blocker', 'tabs', 'pricewatch'],
+  // Batch 3: emails.
+  email: ['email-welcome', 'email-order', 'email-invoice', 'email-reset', 'email-newsletter']
 };
 
 function watchErrors(page) {

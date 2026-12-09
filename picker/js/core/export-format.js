@@ -24,14 +24,26 @@
     'HawiyaTheme.kt': 'Jetpack Compose',
     'hawiya-theme.ts': 'React Native'
   };
-  var ORDER = ['identity.json', 'DESIGN.md', 'tokens.json', 'tokens.css', 'theme.css', 'style-guide.html'].concat(APP);
-  // Too long to paste into a chat (the four theme files together are about 50 KB); delivered by download or the
-  // server.
-  var DOWNLOAD_ONLY = ['style-guide.html'].concat(APP);
+  // The ready emails of an email project (catalog plan, phase 7).
+  var EMAIL = [
+    'email-welcome.html',
+    'email-order.html',
+    'email-invoice.html',
+    'email-reset.html',
+    'email-newsletter.html'
+  ];
+  var ORDER = ['identity.json', 'DESIGN.md', 'tokens.json', 'tokens.css', 'theme.css', 'style-guide.html'].concat(
+    APP,
+    EMAIL
+  );
+  // Too long to paste into a chat (the four theme files together are about 50 KB, the five emails about 80 KB);
+  // delivered by download or the server.
+  var DOWNLOAD_ONLY = ['style-guide.html'].concat(APP, EMAIL);
   var BEGIN = '===== HAWIYA FILE: design/';
   var BEGIN_END = ' =====';
   var END = '===== HAWIYA END FILE =====';
-  var PIN_LINE = '- Follow design/DESIGN.md for all UI work (colors, fonts, corners, components). التزم بـ design/DESIGN.md.';
+  var PIN_LINE =
+    '- Follow design/DESIGN.md for all UI work (colors, fonts, corners, components). التزم بـ design/DESIGN.md.';
 
   function has(obj, k) {
     return Object.prototype.hasOwnProperty.call(obj, k);
@@ -77,7 +89,10 @@
       return DOWNLOAD_ONLY.indexOf(n) === -1;
     });
     var skipped = names.filter(function (n) {
-      return DOWNLOAD_ONLY.indexOf(n) !== -1 && APP.indexOf(n) === -1;
+      return DOWNLOAD_ONLY.indexOf(n) !== -1 && APP.indexOf(n) === -1 && EMAIL.indexOf(n) === -1;
+    });
+    var mails = names.filter(function (n) {
+      return EMAIL.indexOf(n) !== -1;
     });
     var app = names.filter(function (n) {
       return APP.indexOf(n) !== -1;
@@ -86,9 +101,17 @@
       'Hawiya export: the UI identity chosen by the user.',
       'Save each file below into the design/ folder at the project root, byte for byte, without editing it.',
       'Do not replace existing files in design/ without asking the user first.',
-      'Each file starts after its "' + BEGIN + '<name>' + BEGIN_END + '" line and ends right before the "' + END + '" line.',
+      'Each file starts after its "' +
+        BEGIN +
+        '<name>' +
+        BEGIN_END +
+        '" line and ends right before the "' +
+        END +
+        '" line.',
       // Task 9.3 (CHG-8, R-110, B-095): agents tended to drop that last line break.
-      'Every file ends with exactly one line break (the one right before its "' + END + '" line): keep it when you save the file, so the saved file matches the export byte for byte.',
+      'Every file ends with exactly one line break (the one right before its "' +
+        END +
+        '" line): keep it when you save the file, so the saved file matches the export byte for byte.',
       // Catalog plan, phase 4: DESIGN.md opens with the order to build in.
       'After saving, follow design/DESIGN.md for all UI work, and build in the order of its "Build order" section.',
       // Catalog plan, phase 1 (B-096): the same commit line as the skill (SKILL.md, step 6), so later chats keep it.
@@ -106,7 +129,14 @@
               return n + ' (' + APP_LABEL[n] + ')';
             })
             .join(', ') +
-          '. If the app is built with one of these, ask the user for that file and put it in the app\'s code as it is.'
+          ". If the app is built with one of these, ask the user for that file and put it in the app's code as it is."
+      );
+    }
+    if (mails.length) {
+      out.push(
+        'The download also has the ready emails: ' +
+          mails.join(', ') +
+          '. Ask the user for them and start every email from them: keep their tables and inline styles, and fill in the {{merge_tags}}.'
       );
     }
     out.push('');

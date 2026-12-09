@@ -63,7 +63,10 @@
     // phase 7).
     'pos-kiosk': ['chart', 'account', 'blueprint'],
     'desktop-app': ['desktopApp', 'chart', 'account'],
-    'browser-extension': ['browserExt']
+    'browser-extension': ['browserExt'],
+    // An email has no shell, no charts, no account screens and no domains: its pack keeps the look and adds the five
+    // ready emails (catalog plan, phase 7).
+    email: []
   };
 
   function uses(type, group) {

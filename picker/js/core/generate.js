@@ -910,7 +910,7 @@
   }
 
   var TYPE_LABEL = { landing: 'landing page', website: 'website', 'web-app': 'web application', dashboard: 'dashboard', 'html-page': 'single HTML page',
-    'mobile-app': 'mobile app', 'tablet-app': 'tablet app', 'pos-kiosk': 'point of sale or kiosk', 'desktop-app': 'desktop app', 'browser-extension': 'browser extension' };
+    'mobile-app': 'mobile app', 'tablet-app': 'tablet app', 'pos-kiosk': 'point of sale or kiosk', 'desktop-app': 'desktop app', 'browser-extension': 'browser extension', email: 'email' };
   // Built outside the browser page: the values below are written for the web (CSS px) and carried over by hand.
   var NATIVE = { 'mobile-app': true, 'tablet-app': true, 'desktop-app': true };
   var LANGUAGE_LABEL = { ar: 'Arabic', en: 'English', 'ar+en': 'Arabic and English' };
@@ -1475,6 +1475,11 @@
     if (id.project.type === 'pos-kiosk') posSection(id).forEach(function (l) {
       b.push(l);
     });
+    // Catalog plan, phase 7, batch 3: an email's own rules (tables, inline styles, Outlook, dark mode, the preview
+    // text, pictures blocked, the footer the law asks for) and the five ready emails of the pack.
+    if (id.project.type === 'email') emailSection(id).forEach(function (l) {
+      b.push(l);
+    });
 
     // Add-ons batch 7: the web app, only for an identity that chose its shell or its data tables (it carries
     // extensions.webApp or components.table); an identity made before the elements keeps its bytes.
@@ -1640,7 +1645,7 @@
         return l.slice(3);
       });
     // The project's own frame first (its shell, header or layout), then the rest in the file's order.
-    var FIRST = ['Interface layout', 'Mobile app', 'Website', 'Web app', 'Desktop app', 'Browser extension'];
+    var FIRST = ['Email', 'Interface layout', 'Mobile app', 'Website', 'Web app', 'Desktop app', 'Browser extension'];
     var parts = heads.filter(function (h) {
       return CORE_SECTIONS.indexOf(h) === -1 && h !== AR_SECTION;
     });
@@ -1659,6 +1664,7 @@
     var touch = id.project.type === 'mobile-app';
     var tablet = id.project.type === 'tablet-app'; // touch, and a keyboard and a pointer too
     var pos = id.project.type === 'pos-kiosk'; // touch at arm's length, on fixed screens
+    var mail = id.project.type === 'email'; // read in mail apps, not browsers
     var quote = function (h) {
       return '"' + h + '"';
     };
@@ -1671,10 +1677,16 @@
       '1. **The identity.** ' +
         (app
           ? 'Put the theme file of the app\'s framework in the app as it is (' + APP_FILES_TEXT + ', next to this file); with another framework, carry the values of "Colors", "Typography" and "Shapes" into its styling. Add the fonts of "Typography".'
-          : 'Link `tokens.css` (or, with Tailwind, import `theme.css` after Tailwind) and the fonts of "Typography".') +
+          : mail
+            ? 'Start from the ready emails (' + EMAIL_FILES_TEXT + ', next to this file): they already carry the values of "Colors", "Typography" and "Shapes", written on each element as an email needs (see "Email").'
+            : 'Link `tokens.css` (or, with Tailwind, import `theme.css` after Tailwind) and the fonts of "Typography".') +
         ' Set the language and direction ("' + AR_SECTION + '") and the light and dark rule ("Colors"). Check: the background, the body text and a primary button show the values of "Colors" ' + modes + '.'
     );
-    out.push(
+    if (mail)
+      out.push(
+        '2. **The parts.** Build once the parts every email shares, as the ready emails draw them: the brand at the top, the heading and the text, the key (with its Outlook drawing), the box, the label and value rows, the pictures and the footer. Emails are made of these parts. Check: every part reads ' + modes + ' and with pictures blocked.'
+      );
+    else out.push(
       '2. **The parts.** Build once the parts every screen shares: "Components" (buttons, card, input field, badge, link, focus, status' +
         (chosenParts(id.extensions) ? ', drawn with "The chosen parts in code"' : '') +
         ')' +
@@ -1700,28 +1712,40 @@
           ', with the ready texts. Check: each state can be reached, and every acceptance box of every screen is ticked.'
       );
     } else {
-      out.push('3. **The screens** the user asks for, made only of the parts of step 2' + (flow ? ', the flow of "Interface system" first' : '') + '. Check: every screen opens from the navigation.');
       out.push(
+        mail
+          ? '3. **The emails** the user asks for, each a copy of the ready email closest to it, made only of the parts of step 2. Check: each email has its subject, its preview text and its one main key.'
+          : '3. **The screens** the user asks for, made only of the parts of step 2' + (flow ? ', the flow of "Interface system" first' : '') + '. Check: every screen opens from the navigation.'
+      );
+      if (mail)
+        out.push(
+          '4. **The edge cases.** For every email: a merge tag left empty (a kind fallback instead, such as "Hello" without the name), a long name, one line and many lines in an order, and no picture at all. Check: each email still reads well.'
+        );
+      else out.push(
         '4. **The states.** For every screen, its empty, loading and error states (and offline when it needs the network)' +
           (flow ? ', and the states of "Interface system"' : '') +
           ', with the status part and plain messages. Check: each state can be reached.'
       );
     }
     out.push(
-      '5. **The final check.** Every screen ' + modes +
+      '5. **The final check.** Every ' + (mail ? 'email ' : 'screen ') + modes +
         (id.project.direction === 'both' ? ', in Arabic (right to left) and English (left to right)' : '') +
         (app
           ? ', on the smallest and the largest device the app runs on'
           : pos
             ? ', on the counter\'s screen (1366\u00d7768, on its side) and the kiosk\'s (1080\u00d71920, upright), and at 375px wide'
-            : ', at 375px and 1280px wide') +
+            : mail
+              ? ' (the email\'s own light and dark), in Gmail (web and app), Outlook for Windows, Outlook.com, Apple Mail and iOS Mail, at 600px and 375px wide'
+              : ', at 375px and 1280px wide') +
         (touch
           ? ', with the largest text size and with the screen reader (VoiceOver, TalkBack)'
           : tablet
             ? ', upright and on its side, in a narrow window (Split View, Slide Over), with the largest text size, with the screen reader (VoiceOver, TalkBack) and with a hardware keyboard alone'
             : pos
               ? ', by touch alone, with the keyboard alone, with the screen reader, with the connection off, and through a whole sale from the first tap to the receipt'
-              : ', with the keyboard alone') +
+              : mail
+                ? ', with pictures blocked, with the screen reader, and with every link and merge tag tried in a test send'
+                : ', with the keyboard alone') +
         ', and against "Do\'s and Don\'ts". Where the result differs from this file, change the result.'
     );
     out.push('');
@@ -2145,6 +2169,31 @@
     out.push('- **Reach and readability (kiosk):** one key, always visible, moves the content to the **lower part of the screen** so it can be reached from a wheelchair (and a short person), and makes the text larger; a second press undoes it. The language can be changed on any screen. Text is never smaller than 18px on the kiosk.');
     out.push('- **The order number and the ticket:** a kiosk order ends with the **order number** in very large type on the screen and on the printed ticket, what to do next ("Watch the screen", "Take a table number"), and the attract screen a few seconds later.');
     out.push('- **Privacy at the counter:** a phone number or a name typed for loyalty is shown grouped and partly hidden once found; nothing personal stays on the screen after the sale.');
+    out.push('');
+    return out;
+  }
+
+  var EMAIL_FILES_TEXT = '`email-welcome.html` (welcome), `email-order.html` (order confirmation), `email-invoice.html` (tax invoice), `email-reset.html` (password reset) and `email-newsletter.html` (newsletter)';
+
+  function emailSection(id) {
+    var ar = id.project.language !== 'en';
+    var out = ['## Email', ''];
+    out.push('HTML email, read in Gmail (web and app), Outlook (Windows, Mac, Outlook.com and the phone apps), Apple Mail and iOS Mail, and the phone makers\' mail apps. Every rule of the rest of this file holds (colors, fonts, corners, spaces), but an email is not a web page: each mail app keeps only part of HTML and CSS, so this section adds how to write it. The pack has five ready emails next to this file, made from this identity: ' + EMAIL_FILES_TEXT + '.');
+    out.push('');
+    out.push('- **Start from a ready email:** every new email starts as a copy of the ready file closest to it, keeping its tables, its inline styles, its Outlook parts (the `<!--[if mso]>` comments) and its `<style>` block, and changing only the words and the rows. The words the sender fills in are `{{merge_tags}}`: rename them to the sending service\'s own form (for example `*|FNAME|*` or `{{first_name}}`).');
+    out.push('- **Layout:** tables with `role="presentation"`, one column **600px** wide at most, in the middle; the widths in the `width` attribute and in the style; no flex, grid, `position` or `float`. Spaces are padding on the cells (never margins on blocks), in the spaces of "Shapes". Two columns at most, side by side on a computer; under 620px (one media query) they stack, the sides narrow to 16px, the main heading gets smaller and the key fills the width.');
+    out.push('- **Styles on each element:** every style is written on the element itself (`style="..."`); some mail apps drop the `<style>` block, others keep it. The block holds only what cannot be inline: the phone rules, the dark mode and the fixes for the links a mail app adds to dates and numbers.');
+    out.push('- **Fonts:** the identity\'s family first, then fonts every reader has (' + (ar ? '`Tahoma`, `Segoe UI`, `Arial` for Arabic' : '`-apple-system`, `Segoe UI`, `Helvetica`, `Arial`') + '). The family shows where the mail app loads web fonts (Apple Mail, iOS, some Android apps); Outlook for Windows and Gmail show the fallbacks, so the email must read well in them. Body text **16px**, small text never under **13px**, the main heading in the "Typography" sizes (smaller on a phone).');
+    out.push('- **The key:** a link styled as the identity\'s button (its colors, padding and corners), at least **44px** high and **260px** wide on a computer; for Outlook for Windows the same key is drawn in VML (`v:roundrect`), as in the ready files. Never a picture of a key. One main key per email, saying what it does ("Track your order", not "Click here").');
+    out.push('- **Dark mode:** the `color-scheme` meta and `:root { color-scheme }` say the email has both modes; `@media (prefers-color-scheme: dark)` gives each part (the `hw-*` classes of the ready files) the identity\'s dark colors, and the same rules under `[data-ogsc]` (text) and `[data-ogsb]` (backgrounds) catch the dark mode Outlook.com and the Outlook apps force. The Gmail app changes some colors itself: never a logo or a picture with dark text on a transparent background; give it its own background or use the brand\'s name in text, as the ready files do.');
+    out.push('- **The subject and the preview text:** a subject of about 50 characters at most, and **preview text** (40 to 100 characters, hidden in the body right after `<body>`) that adds to the subject instead of repeating it; the hidden spaces after it keep the mail app from filling the preview with the body\'s first words.');
+    out.push('- **Direction and language:** `lang` and `dir` on `<html>`, on the wrapper and on **every table**' + (ar ? ' (`dir="rtl"`, the text aligned to the right)' : '') + '; codes, email addresses, links and order numbers in a left-to-right island (`dir="ltr"`). Numbers in the identity\'s digits.');
+    out.push('- **Pictures:** each with its `width` and `height`, `display: block`, a background color in the surface color and **words in `alt`** that say what it shows; a picture at twice its size for sharp screens (a 600px wide picture is a 1200px file), and the whole email under about 1MB. The email must read with **pictures blocked**: no words only in a picture, no key that is a picture.');
+    out.push('- **Reading it with a screen reader:** the wrapper has `role="article"` and `aria-label` (the subject); one `h1`, headings in order; layout tables have `role="presentation"`; link words say where they go; the contrast of "Colors" holds in both modes.');
+    out.push('- **Size:** the HTML under **100KB** (Gmail cuts a longer email and hides the rest behind "View entire message"); the ready files are about 13 to 20KB. Send a plain-text part with every email (the sending service makes it from the HTML).');
+    out.push('- **Service and marketing emails:** a service email (order, invoice, password reset) says why it came and comes even after an unsubscribe. A marketing email (newsletter, offers) is sent only to people who agreed, has an **unsubscribe link that works in one step** and the one-click unsubscribe header (`List-Unsubscribe`, `List-Unsubscribe-Post`, set in the sending service), the preferences link, and the sender\'s address' + (ar ? ' and commercial registration number' : '') + '.');
+    out.push('- **Security emails:** a password reset has a code and a link that **expire** (30 minutes) and work once, says the device, the approximate place and the time of the request, and says plainly what to do if it was not you and that the code is never asked for by phone. Never the password itself, and nothing personal in a link but its token.');
+    out.push('- **The invoice:** ' + (ar ? 'in Saudi Arabia a **tax invoice** with the seller\'s name and VAT number, the invoice number and date, the lines, the total before VAT, the VAT (15%) and the total with it, and the **QR code** of ZATCA e-invoicing as a picture; the PDF is attached and linked.' : 'the seller, the invoice number and date, the lines, the tax and the total, as the law where the business is requires; the PDF is attached and linked.'));
     out.push('');
     return out;
   }

@@ -83,7 +83,8 @@
       'tablet-app': { key: 'projectType.tabletApp' },
       'pos-kiosk': { key: 'projectType.posKiosk' },
       'desktop-app': { key: 'projectType.desktopApp' },
-      'browser-extension': { key: 'projectType.browserExtension' }
+      'browser-extension': { key: 'projectType.browserExtension' },
+      email: { key: 'projectType.email' }
     }
   };
   var SHOW_WHY = 5; // cards that say why they fit

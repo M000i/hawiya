@@ -72,7 +72,8 @@
     'tablet-app': 'describe.type.tabletApp',
     'pos-kiosk': 'describe.type.posKiosk',
     'desktop-app': 'describe.type.desktopApp',
-    'browser-extension': 'describe.type.browserExtension'
+    'browser-extension': 'describe.type.browserExtension',
+    email: 'describe.type.email'
   };
   // Built outside the browser: the px values are carried into the app's own styling ('describe.native').
   var NATIVE = { 'mobile-app': true, 'tablet-app': true, 'desktop-app': true };

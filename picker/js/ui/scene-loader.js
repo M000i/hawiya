@@ -73,7 +73,12 @@
     'pos-retail',
     'pos-tables',
     'kiosk-order',
-    'kiosk-checkin'
+    'kiosk-checkin',
+    'email-welcome',
+    'email-order',
+    'email-invoice',
+    'email-reset',
+    'email-newsletter'
   ].forEach(function (name) {
     FILES[name] = name;
   });
@@ -113,6 +118,11 @@
     'pos-tables': ['pos'],
     'kiosk-order': ['pos'],
     'kiosk-checkin': ['pos'],
+    'email-welcome': ['email'],
+    'email-order': ['email'],
+    'email-invoice': ['email'],
+    'email-reset': ['email'],
+    'email-newsletter': ['email'],
     desktop: ['desk'],
     calendar: ['desk'],
     music: ['desk'],

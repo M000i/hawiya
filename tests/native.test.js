@@ -142,11 +142,11 @@ test("a device font needs no file: no font name, the platform's own font", () =>
 test('the export: a mobile or desktop app carries the four files after the six; other types do not', () => {
   for (const type of ['mobile-app', 'desktop-app']) {
     const b = bundle.build(app('identity-ar-web-app', { type }));
-    assert.deepEqual(Object.keys(b.files), bundle.ALL_NAMES, type);
+    assert.deepEqual(Object.keys(b.files), bundle.NAMES.concat(bundle.APP_NAMES), type);
     assert.deepEqual(bundle.verify(b), [], type);
     assert.deepEqual(
       zip.list(zip.designZip(b)).map((e) => e.name),
-      ['design/'].concat(bundle.ALL_NAMES.map((n) => 'design/' + n)),
+      ['design/'].concat(bundle.NAMES.concat(bundle.APP_NAMES).map((n) => 'design/' + n)),
       type
     );
     assert.ok(b.files['DESIGN.md'].includes('`hawiya_theme.dart` (Flutter)'), type);

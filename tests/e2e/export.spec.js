@@ -328,7 +328,7 @@ test('an app project exports the six files and the four app theme files, as Node
     await page.locator('#export-btn').click();
     await expect(page.locator('html')).toHaveAttribute('data-hawiya-export', 'ready');
     const files = (await exported(page)).files;
-    expect(Object.keys(files)).toEqual(bundleMod.ALL_NAMES);
+    expect(Object.keys(files)).toEqual(bundleMod.NAMES.concat(bundleMod.APP_NAMES));
     const id = JSON.parse(files['identity.json']);
     expect(id.project.type).toBe(type);
     expect(files).toEqual(bundleMod.build(id).files);
@@ -338,5 +338,22 @@ test('an app project exports the six files and the four app theme files, as Node
   await page.locator('#export-btn').click();
   await expect(page.locator('html')).toHaveAttribute('data-hawiya-export', 'ready');
   expect(Object.keys((await exported(page)).files)).toEqual(SIX);
+  expect(errors).toEqual([]);
+});
+
+// Catalog plan, phase 7, batch 3: an email project's export adds the five ready emails, the same bytes as Node builds.
+test('an email project exports the six files and the five ready emails, as Node builds them', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page, PAGE);
+  await page.locator('#project-type').selectOption('email');
+  await page.locator('#export-btn').click();
+  await expect(page.locator('html')).toHaveAttribute('data-hawiya-export', 'ready');
+  const files = (await exported(page)).files;
+  expect(Object.keys(files)).toEqual(bundleMod.NAMES.concat(bundleMod.EMAIL_NAMES));
+  const id = JSON.parse(files['identity.json']);
+  expect(id.project.type).toBe('email');
+  expect(files).toEqual(bundleMod.build(id).files);
+  expect(files['DESIGN.md']).toContain('## Email');
+  expect(files['email-welcome.html']).toContain('<v:roundrect');
   expect(errors).toEqual([]);
 });
