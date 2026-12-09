@@ -953,7 +953,7 @@ test('locale: each template gives its five parts, and each part can be adjusted 
     assert.deepEqual(
       Object.keys(id.extensions)
         .filter((k) => k !== 'modes')
-        .slice(-14),
+        .slice(-15),
       [
         'numerals',
         'calendar',
@@ -968,6 +968,7 @@ test('locale: each template gives its five parts, and each part can be adjusted 
         'desktopApp',
         'browserExt',
         'sizes',
+        'recipes',
         'rtl'
       ]
     );
@@ -1068,8 +1069,8 @@ test('account: each template gives its four parts, in extensions.account, after 
     assert.deepEqual(
       Object.keys(id.extensions)
         .filter((k) => k !== 'modes')
-        .slice(-9),
-      ['account', 'chart', 'site', 'app', 'webApp', 'desktopApp', 'browserExt', 'sizes', 'rtl'],
+        .slice(-10),
+      ['account', 'chart', 'site', 'app', 'webApp', 'desktopApp', 'browserExt', 'sizes', 'recipes', 'rtl'],
       tpl
     );
     assert.deepEqual(id.selections.account, { template: tpl });
@@ -1401,8 +1402,8 @@ test('header: each template gives its two behavior parts in extensions.site.head
     assert.deepEqual(
       Object.keys(id.extensions)
         .filter((k) => k !== 'modes')
-        .slice(-8),
-      ['chart', 'site', 'app', 'webApp', 'desktopApp', 'browserExt', 'sizes', 'rtl'],
+        .slice(-9),
+      ['chart', 'site', 'app', 'webApp', 'desktopApp', 'browserExt', 'sizes', 'recipes', 'rtl'],
       tpl
     );
     assert.deepEqual(Object.keys(id.extensions.site), ['header', 'extras', 'hero', 'sections', 'commerce'], tpl);
@@ -1780,8 +1781,8 @@ test('mobile apps: each app shell template gives its nine parts in extensions.ap
     assert.deepEqual(
       Object.keys(id.extensions)
         .filter((k) => k !== 'modes')
-        .slice(-7),
-      ['site', 'app', 'webApp', 'desktopApp', 'browserExt', 'sizes', 'rtl'],
+        .slice(-8),
+      ['site', 'app', 'webApp', 'desktopApp', 'browserExt', 'sizes', 'recipes', 'rtl'],
       tpl
     );
     assert.deepEqual(Object.keys(id.extensions.app), ['shell', 'icon', 'flows'], tpl);
@@ -1974,8 +1975,8 @@ test('web apps: each web app shell template gives its nine parts in extensions.w
     assert.deepEqual(
       Object.keys(id.extensions)
         .filter((k) => k !== 'modes')
-        .slice(-6),
-      ['app', 'webApp', 'desktopApp', 'browserExt', 'sizes', 'rtl'],
+        .slice(-7),
+      ['app', 'webApp', 'desktopApp', 'browserExt', 'sizes', 'recipes', 'rtl'],
       tpl
     );
     // The shell first, then the data tables' layout (fromIdentity chose both).
@@ -2139,8 +2140,8 @@ test('desktop apps: each desktop app shell template gives its ten parts in exten
     assert.deepEqual(
       Object.keys(id.extensions)
         .filter((k) => k !== 'modes')
-        .slice(-5),
-      ['webApp', 'desktopApp', 'browserExt', 'sizes', 'rtl'],
+        .slice(-6),
+      ['webApp', 'desktopApp', 'browserExt', 'sizes', 'recipes', 'rtl'],
       tpl
     );
   }
@@ -2255,8 +2256,8 @@ test('browser extensions: each look and pages template gives its eight parts in 
       assert.deepEqual(
         Object.keys(id.extensions)
           .filter((k) => k !== 'modes')
-          .slice(-4),
-        ['desktopApp', 'browserExt', 'sizes', 'rtl'],
+          .slice(-5),
+        ['desktopApp', 'browserExt', 'sizes', 'recipes', 'rtl'],
         tpl
       );
     }

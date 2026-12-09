@@ -1110,7 +1110,8 @@ test('[8.1] a device font as the Latin family: in the stacks, with no link, @imp
   assert.ok(!only['tokens.css'].includes('@font-face') && !/^@import /m.test(only['tokens.css']));
   assert.ok(only['theme.css'].includes(' * Every font of the identity is one the device already has: there is no font file to load.\n'));
   assert.ok(onlyMd.includes('Every font of the identity is one the device already has (a system font or a generic family): there is no font file to load and no link to add.'));
-  assert.ok(!onlyMd.includes('```html') && !onlyMd.includes('@import` lines, which'), 'no links and no @import story');
+  // (The chosen parts' code, phase 5, has html blocks of its own: only a font link block counts here.)
+  assert.ok(!onlyMd.includes('```html\n<link') && !onlyMd.includes('@import` lines, which'), 'no links and no @import story');
   assert.ok(!generate.styleGuide(id).includes('fonts.googleapis.com/css2?'), 'the style guide links no font');
 });
 

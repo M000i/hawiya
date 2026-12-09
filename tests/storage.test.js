@@ -48,13 +48,15 @@ function choices(id = 'calm-corporate', name) {
   return { name: name || ready.name.ar, selections };
 }
 const identity = (c) => resolve.resolve(c, DATA);
-// An identity rebuilt from old choices, without the two parts every identity gained in the catalog plan's phase 1
-// (extensions.sizes, and extensions.modes for a mode other than the default): the rest must be as it was, byte for
-// byte. Those two parts are tested in resolve.test.js and generate.test.js.
+// An identity rebuilt from old choices, without the parts every identity gained in the catalog plan: in phase 1
+// extensions.sizes, and extensions.modes for a mode other than the default; in phase 5 extensions.recipes (the
+// chosen parts' code). The rest must be as it was, byte for byte. Those parts are tested in resolve.test.js,
+// generate.test.js and tabiq.test.js.
 const asBefore = (id) => {
   const x = JSON.parse(JSON.stringify(id));
   delete x.extensions.sizes;
   delete x.extensions.modes;
+  delete x.extensions.recipes;
   return x;
 };
 const savedRaw = (store) => JSON.parse(store.map.get(KEYS.saved));
@@ -1595,7 +1597,7 @@ test('mobile apps: the app shell and the app icon chosen are kept with their par
   const chosen = identity(c);
   assert.deepEqual(
     Object.keys(chosen.extensions)
-      .filter((k) => k !== 'modes')
+      .filter((k) => k !== 'modes' && k !== 'recipes')
       .slice(-4),
     ['site', 'app', 'sizes', 'rtl']
   );
@@ -1706,7 +1708,7 @@ test('mobile apps part B: the app flows chosen are kept with their parts through
   const chosen = identity(c);
   assert.deepEqual(
     Object.keys(chosen.extensions)
-      .filter((k) => k !== 'modes')
+      .filter((k) => k !== 'modes' && k !== 'recipes')
       .slice(-4),
     ['site', 'app', 'sizes', 'rtl']
   );
@@ -1805,7 +1807,7 @@ test('web apps: the web app shell and data tables chosen are kept with their par
   const chosen = identity(c);
   assert.deepEqual(
     Object.keys(chosen.extensions)
-      .filter((k) => k !== 'modes')
+      .filter((k) => k !== 'modes' && k !== 'recipes')
       .slice(-4),
     ['app', 'webApp', 'sizes', 'rtl']
   );
@@ -1907,7 +1909,7 @@ test('desktop apps: the desktop app shell chosen is kept with its parts through 
   const chosen = identity(c);
   assert.deepEqual(
     Object.keys(chosen.extensions)
-      .filter((k) => k !== 'modes')
+      .filter((k) => k !== 'modes' && k !== 'recipes')
       .slice(-4),
     ['webApp', 'desktopApp', 'sizes', 'rtl']
   );
@@ -2008,7 +2010,7 @@ test('browser extensions: the look and pages chosen are kept with their parts th
   const chosen = identity(c);
   assert.deepEqual(
     Object.keys(chosen.extensions)
-      .filter((k) => k !== 'modes')
+      .filter((k) => k !== 'modes' && k !== 'recipes')
       .slice(-4),
     ['desktopApp', 'browserExt', 'sizes', 'rtl']
   );

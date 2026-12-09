@@ -32,13 +32,13 @@
         require('vm').runInNewContext(require('fs').readFileSync(require.resolve('../../data/font-faces.js'), 'utf8'), ctx);
         faces = JSON.parse(JSON.stringify(ctx.Hawiya.data.fontFaces));
       }
-      return { validate: require('./validate.js'), schemas: require('./schemas.js'), contrast: require('./contrast.js'), fontFaces: faces, locale: require('./locale.js') };
+      return { validate: require('./validate.js'), schemas: require('./schemas.js'), contrast: require('./contrast.js'), fontFaces: faces, locale: require('./locale.js'), recipe: require('./recipe.js') };
     });
     module.exports = api;
   } else {
     api = factory(function () {
       var H = root.Hawiya || {};
-      return { validate: H.validate, schemas: H.schemas, contrast: H.contrast, fontFaces: H.data && H.data.fontFaces, locale: H.locale };
+      return { validate: H.validate, schemas: H.schemas, contrast: H.contrast, fontFaces: H.data && H.data.fontFaces, locale: H.locale, recipe: H.recipe };
     });
     root.Hawiya = root.Hawiya || {};
     root.Hawiya.generate = api;
@@ -53,6 +53,33 @@
   /* Markdown-inert version of the name for prose (no headings, emphasis, links, code). */
   function proseName(name) {
     return name.replace(/[\\`*_#\[\]<>|]/g, '');
+  }
+
+  /*
+   * The chosen parts' code that may be written into the files (identity.extensions.recipes, catalog plan phase 5):
+   * each one the recipe checker passes (recipe.js, the rule the library is built with), else left out, since an
+   * identity can come from a file. null when none is left.
+   */
+  var PART_KEYS = ['button', 'card', 'input', 'alert'];
+  function chosenParts(ext) {
+    var r = ext && ext.recipes;
+    var check = deps().recipe;
+    if (!r || !check) return null;
+    var out = null;
+    PART_KEYS.forEach(function (k) {
+      var p = r[k];
+      if (!p || check.check({ html: p.html, css: p.css }).length) return;
+      if (p.reducedMotion && check.check({ html: '<div></div>', css: p.reducedMotion }).length) return;
+      (out = out || {})[k] = p;
+    });
+    return out;
+  }
+  // A recipe's one-line CSS as one rule a line (a closing brace ends a line), for reading.
+  function cssLines(css) {
+    return String(css)
+      .replace(/\}(?!\s*$)/g, '}\n')
+      .replace(/\n+/g, '\n')
+      .trim();
   }
 
   function q(s) {
@@ -1314,20 +1341,52 @@
     b.push('## Components', '');
     b.push('Every component has a `-dark` twin in the tokens above with the dark colors.');
     b.push('');
-    b.push('- **Primary button:** primary fill, on-primary text, label-md, rounded md. One per screen.');
-    b.push('- **Secondary button:** surface fill, accent-text text, 1px control-border outline, rounded md.');
-    b.push('- **Card:** surface fill, on-surface text, rounded lg, 1px border or the md shadow.');
-    b.push('- **Input field:** surface fill, on-surface text, 1px control-border outline, rounded md; muted-text for helper text and placeholders.');
+    // The chosen styles (phase 5): their code is below, so the lines name them instead of a generic look.
+    var parts = chosenParts(ext);
+    var named = function (k) {
+      return '`' + ext.components[k] + '` (' + proseName(parts[k].name.en) + ')';
+    };
+    var CODE = '"The chosen parts in code" below';
+    if (parts && parts.button) {
+      b.push('- **Primary button:** the chosen style ' + named('button') + ', drawn with its code in ' + CODE + ', as it is: its fill, border, corners, padding and states. One per screen.');
+      b.push('- **Secondary button:** the same shape as the primary (corners, padding, border width, underline), with surface fill, accent-text text and a 1px control-border outline.');
+    } else {
+      b.push('- **Primary button:** primary fill, on-primary text, label-md, rounded md. One per screen.');
+      b.push('- **Secondary button:** surface fill, accent-text text, 1px control-border outline, rounded md.');
+    }
+    if (parts && parts.card) b.push('- **Card:** the chosen style ' + named('card') + ', drawn with its code in ' + CODE + '.');
+    else b.push('- **Card:** surface fill, on-surface text, rounded lg, 1px border or the md shadow.');
+    if (parts && parts.input) b.push('- **Input field:** the chosen style ' + named('input') + ', drawn with its code in ' + CODE + ' (the text field, the list, the check box, the radio and the switch); muted-text for helper text and placeholders.');
+    else b.push('- **Input field:** surface fill, on-surface text, 1px control-border outline, rounded md; muted-text for helper text and placeholders.');
     b.push('- **Badge:** secondary fill, on-secondary text, rounded full.');
     b.push('- **Link:** accent-text, underlined.');
     b.push('- **Focus:** every interactive element shows a 2px focus-ring outline with a 2px offset on keyboard focus (`:focus-visible`).');
     b.push('- **Status:** a status color as an icon, border or 8px dot next to the message; the message text stays on-surface.');
+    if (parts && parts.alert) b.push('- **Alerts and toasts:** the chosen style ' + named('alert') + ', drawn with its code in ' + CODE + '.');
     // The sizes of the chosen templates (B-036): written so a builder does not guess them.
     if (ext.sizes)
       b.push(
         '- **Sizes:** buttons ' + ext.sizes.button.paddingBlock + 'px block and ' + ext.sizes.button.paddingInline + 'px inline padding (`--button-padding-block`, `--button-padding-inline`); cards ' + ext.sizes.card.padding + 'px padding (`--card-padding`). Use these, not a framework default.'
       );
     b.push('');
+    if (parts) {
+      b.push('### The chosen parts in code', '');
+      b.push(
+        'The code the preview drew these parts with, in the variables of `tokens.css`: this is the look the user chose. Use it as it is and keep every rule (the class names may become the project\'s own); ' +
+          (NATIVE[id.project.type] ? 'in the app, draw the same fill, border, corners, padding, underline and states with its own views. ' : '') +
+          'the words in `{\u2026}` are sample texts.',
+        ''
+      );
+      var PART_TITLE = { button: 'Button', card: 'Card', input: 'Form fields', alert: 'Alerts and toasts' };
+      PART_KEYS.forEach(function (k) {
+        if (!parts[k]) return;
+        b.push('#### ' + PART_TITLE[k] + ': ' + proseName(parts[k].name.en) + ' (`' + ext.components[k] + '`)', '');
+        b.push('```html', parts[k].html, '```', '');
+        var css = cssLines(parts[k].css);
+        if (parts[k].reducedMotion) css += '\n@media (prefers-reduced-motion: reduce) {\n' + cssLines(parts[k].reducedMotion) + '\n}';
+        b.push('```css', css, '```', '');
+      });
+    }
 
     b.push("## Do's and Don'ts", '');
     b.push('- Do use the primary color for the single main action on each screen.');
@@ -1602,7 +1661,9 @@
         ' Set the language and direction ("' + AR_SECTION + '") and the light and dark rule ("Colors"). Check: the background, the body text and a primary button show the values of "Colors" ' + modes + '.'
     );
     out.push(
-      '2. **The parts.** Build once the parts every screen shares: "Components" (buttons, card, input field, badge, link, focus, status)' +
+      '2. **The parts.** Build once the parts every screen shares: "Components" (buttons, card, input field, badge, link, focus, status' +
+        (chosenParts(id.extensions) ? ', drawn with "The chosen parts in code"' : '') +
+        ')' +
         (parts.length ? ', then ' + parts.map(quote).join(', ') : '') +
         ', each with its states (' + (touch ? 'pressed, disabled, error' : 'hover, pressed, keyboard focus, disabled, error') + '). Screens are made of these parts: no screen draws its own button, field or card. Check: every part shows every state ' + modes + '.'
     );
@@ -1614,7 +1675,10 @@
               return s.name + ' (`' + s.id + '`)';
             })
             .join(', ') +
-          '. Each one with its layout (under the screen, in code under "Reference layouts" when it has one), its sections, the ready texts and sample records of "' + plan.labels.data + '", linked as "' + plan.labels.nav + '" says. Build none of the screens not wanted. Check: every screen opens from the navigation.'
+          '. Each one with its layout (under the screen, in code under "Reference layouts" when it has one), its sections, the ready texts and sample records of "' + plan.labels.data + '", linked as "' + plan.labels.nav + '" says. Build none of the screens not wanted.' +
+          // Phase 5: views a button alone switched to could not be opened by a link, a reload or a check.
+          (app ? '' : ' Give every screen an address of its own, named by its id (a page such as `' + plan.screens[0].id + '.html` or a link such as `#' + plan.screens[0].id + '`), so a link or a reload opens it, with the sample records while no real sign-in guards it.') +
+          ' Check: every screen opens from the navigation' + (app ? '.' : ' and from its address.')
       );
       out.push(
         '4. **The states.** Every state listed under each screen (empty, loading, error, offline and the others named there)' +
@@ -2434,10 +2498,41 @@
     muted: ['\u0646\u0635 \u062b\u0627\u0646\u0648\u064a', 'Secondary text'],
     link: ['\u0631\u0627\u0628\u0637', 'Link'],
     none: ['\u0628\u0644\u0627 \u0638\u0644', 'No shadow'],
+    inputs: ['\u062d\u0642\u0648\u0644 \u0627\u0644\u0646\u0645\u0627\u0630\u062c', 'Form fields'],
+    alerts: ['\u0627\u0644\u062a\u0646\u0628\u064a\u0647\u0627\u062a', 'Alerts'],
     generated: ['\u0635\u0641\u062d\u0629 \u0645\u0648\u0644\u0651\u062f\u0629 \u0645\u0646 identity.json \u0628\u0648\u0627\u0633\u0637\u0629 \u0647\u0648\u064a\u0629. \u0644\u0627 \u062a\u0639\u062f\u0651\u0644\u0647\u0627 \u064a\u062f\u0648\u064a\u064b\u0627.', 'Generated by Hawiya from identity.json. Do not edit by hand.']
   };
   var SG_SAMPLE_AR = '\u0647\u0648\u064a\u0629 \u0648\u0627\u0636\u062d\u0629 \u062a\u0628\u062f\u0623 \u0628\u062e\u0637 \u0645\u0642\u0631\u0648\u0621 \u0648\u0644\u0648\u0646 \u0648\u0627\u062d\u062f';
   var SG_SAMPLE_EN = 'A clear identity starts with one readable font';
+  // The sample words of the chosen parts' {placeholders} in the style guide (phase 5); an unknown one is left empty.
+  var SG_PART_TEXT = {
+    label: '\u0627\u0644\u0627\u0633\u0645',
+    value: '\u0633\u0627\u0631\u0629',
+    choose: '\u0627\u0644\u0645\u062f\u064a\u0646\u0629',
+    option: '\u0627\u0644\u0631\u064a\u0627\u0636',
+    other: '\u062c\u062f\u0629',
+    check: '\u0623\u0648\u0627\u0641\u0642 \u0639\u0644\u0649 \u0627\u0644\u0634\u0631\u0648\u0637',
+    radio: '\u0634\u0647\u0631\u064a',
+    switch: '\u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062a',
+    successTitle: '\u062a\u0645 \u0627\u0644\u062d\u0641\u0638',
+    successBody: '\u062d\u064f\u0641\u0638\u062a \u0627\u0644\u062a\u063a\u064a\u064a\u0631\u0627\u062a.',
+    warningTitle: '\u062a\u0646\u0628\u064a\u0647',
+    warningBody: '\u062a\u0646\u062a\u0647\u064a \u0627\u0644\u0628\u0627\u0642\u0629 \u0628\u0639\u062f 3 \u0623\u064a\u0627\u0645.',
+    dangerTitle: '\u062a\u0639\u0630\u0651\u0631 \u0627\u0644\u062f\u0641\u0639',
+    dangerBody: '\u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u0628\u0637\u0627\u0642\u0629 \u0648\u062d\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649.',
+    infoTitle: '\u0645\u0639\u0644\u0648\u0645\u0629',
+    infoBody: '\u064a\u0635\u0644 \u0627\u0644\u0637\u0644\u0628 \u062e\u0644\u0627\u0644 \u064a\u0648\u0645\u064a\u0646.',
+    toast: '\u0623\u064f\u0636\u064a\u0641 \u0625\u0644\u0649 \u0627\u0644\u0633\u0644\u0629.',
+    action: '\u062a\u0631\u0627\u062c\u0639'
+  };
+  // A chosen part's markup with its sample words (escaped; the markup itself passed the recipe checker), for a panel.
+  function sgPart(html, words, mode) {
+    return String(html)
+      .replace(/\{([A-Za-z]+)\}/g, function (m, key) {
+        return escapeHtml(hasOwn(words, key) ? words[key] : hasOwn(SG_PART_TEXT, key) ? SG_PART_TEXT[key] : '');
+      })
+      .replace(/name="hw-sample"/g, 'name="hw-sample-' + mode + '"');
+  }
   var SG_DIGITS = '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669 \u00b7 0123456789';
   var SG_CSP = "default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; base-uri 'none'; form-action 'none'";
 
@@ -2562,6 +2657,16 @@
       '.card a { color: var(--color-accent-text); }',
       'footer.page { padding: 16px 24px 32px; color: var(--color-muted-text); }'
     ]);
+    // The chosen parts (phase 5): their own code, as the preview drew them.
+    var parts = chosenParts(id.extensions);
+    if (parts) {
+      lines.push('.parts { display: grid; gap: 12px; max-inline-size: 420px; }');
+      PART_KEYS.forEach(function (k) {
+        if (!parts[k]) return;
+        lines.push(cssLines(parts[k].css));
+        if (parts[k].reducedMotion) lines.push('@media (prefers-reduced-motion: reduce) {', cssLines(parts[k].reducedMotion), '}');
+      });
+    }
     return lines.join('\n');
   }
 
@@ -2612,15 +2717,26 @@
     });
     h.push('</div></div>');
 
+    var parts = chosenParts(id.extensions);
     h.push('<div data-section="buttons"><h3>' + label('buttons') + '</h3><div class="buttons">');
-    h.push('<button type="button" class="btn btn-primary">' + escapeHtml(SG_LABELS.primary[0]) + '</button>');
-    h.push('<button type="button" class="btn btn-secondary">' + escapeHtml(SG_LABELS.secondary[0]) + '</button>');
-    h.push('<button type="button" class="btn btn-primary btn-focus">' + escapeHtml(SG_LABELS.focused[0]) + '</button>');
+    if (parts && parts.button) {
+      // The chosen button (phase 5): its own markup and code, then the same focused.
+      h.push(sgPart(parts.button.html, { label: SG_LABELS.primary[0] }, mode));
+      h.push('<button type="button" class="btn btn-secondary">' + escapeHtml(SG_LABELS.secondary[0]) + '</button>');
+      h.push(sgPart(parts.button.html, { label: SG_LABELS.focused[0] }, mode).replace('class="hw-btn"', 'class="hw-btn btn-focus"'));
+    } else {
+      h.push('<button type="button" class="btn btn-primary">' + escapeHtml(SG_LABELS.primary[0]) + '</button>');
+      h.push('<button type="button" class="btn btn-secondary">' + escapeHtml(SG_LABELS.secondary[0]) + '</button>');
+      h.push('<button type="button" class="btn btn-primary btn-focus">' + escapeHtml(SG_LABELS.focused[0]) + '</button>');
+    }
     h.push('</div></div>');
 
     h.push('<div data-section="cards"><h3>' + label('cards') + '</h3>');
-    h.push('<div class="card"><h4>' + escapeHtml(SG_LABELS.cardTitle[0]) + '</h4><p>' + escapeHtml(SG_LABELS.cardBody[0]) + '</p><p class="muted">' + escapeHtml(SG_LABELS.muted[0]) + ' \u00b7 <a href="#">' + escapeHtml(SG_LABELS.link[0]) + '</a></p></div>');
+    if (parts && parts.card) h.push('<div class="parts">' + sgPart(parts.card.html, { title: SG_LABELS.cardTitle[0], body: SG_LABELS.cardBody[0] }, mode) + '</div>');
+    else h.push('<div class="card"><h4>' + escapeHtml(SG_LABELS.cardTitle[0]) + '</h4><p>' + escapeHtml(SG_LABELS.cardBody[0]) + '</p><p class="muted">' + escapeHtml(SG_LABELS.muted[0]) + ' \u00b7 <a href="#">' + escapeHtml(SG_LABELS.link[0]) + '</a></p></div>');
     h.push('</div>');
+    if (parts && parts.input) h.push('<div data-section="inputs"><h3>' + label('inputs') + '</h3><div class="parts">' + sgPart(parts.input.html, {}, mode) + '</div></div>');
+    if (parts && parts.alert) h.push('<div data-section="alerts"><h3>' + label('alerts') + '</h3><div class="parts">' + sgPart(parts.alert.html, {}, mode) + '</div></div>');
 
     h.push('</section>');
     return h.join('\n');

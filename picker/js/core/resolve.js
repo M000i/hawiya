@@ -1448,6 +1448,24 @@
       if (extShellParts) browserExt.shell = extShellParts;
       if (extPagesParts) browserExt.pages = extPagesParts;
     }
+    // The chosen parts' code (catalog plan, phase 5): builds from the pack drew a generic filled button, a boxed field
+    // and a plain card whatever the user chose, because only the styles' ids reached the files. Their recipes (the
+    // code the preview draws them with) now travel with the identity, for DESIGN.md and the style guide.
+    var recipes = null;
+    [
+      ['button', 'buttons'],
+      ['card', 'cards'],
+      ['input', 'inputs'],
+      ['alert', 'alerts']
+    ].forEach(function (pair) {
+      var t = T[pair[1]];
+      if (!t || !t.recipe || typeof t.recipe.html !== 'string' || typeof t.recipe.css !== 'string') return;
+      if (!t.recipe.html || !t.recipe.css) return;
+      var r = { name: { ar: t.name.ar, en: t.name.en }, html: t.recipe.html, css: t.recipe.css };
+      if (t.a11y && typeof t.a11y.reducedMotion === 'string' && t.a11y.reducedMotion)
+        r.reducedMotion = t.a11y.reducedMotion;
+      (recipes = recipes || {})[pair[0]] = r;
+    });
     if (
       loc ||
       account ||
@@ -1462,7 +1480,8 @@
       choices.layout !== undefined ||
       choices.details !== undefined ||
       choices.interfaceFlow !== undefined ||
-      choices.blueprint !== undefined
+      choices.blueprint !== undefined ||
+      recipes
     ) {
       var ext = identity.extensions;
       var rtl = ext.rtl;
@@ -1485,6 +1504,7 @@
       if (choices.interfaceFlow !== undefined) ext.interfaceFlow = choices.interfaceFlow;
       if (choices.details !== undefined) ext.details = JSON.parse(JSON.stringify(choices.details));
       if (choices.blueprint !== undefined) ext.blueprint = JSON.parse(JSON.stringify(choices.blueprint));
+      if (recipes) ext.recipes = recipes;
       ext.rtl = rtl;
     }
 

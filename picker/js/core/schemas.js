@@ -2561,6 +2561,26 @@
               }
             }
           },
+          "recipes": {
+            "description": "The code of the chosen button, card, form field and alert styles (the library templates' recipes), so the pack draws the parts the preview drew (catalog plan, phase 5). Optional: identities made before it have none.",
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "button": {
+                "$ref": "#/$defs/recipe"
+              },
+              "card": {
+                "$ref": "#/$defs/recipe"
+              },
+              "input": {
+                "$ref": "#/$defs/recipe"
+              },
+              "alert": {
+                "$ref": "#/$defs/recipe"
+              }
+            }
+          },
           "rtl": {
             "type": "object",
             "additionalProperties": false,
@@ -2634,6 +2654,35 @@
       }
     },
     "$defs": {
+      "recipe": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "html",
+          "css"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "#/$defs/layoutText"
+          },
+          "html": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          "css": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40000
+          },
+          "reducedMotion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          }
+        }
+      },
       "layoutText": {
         "type": "object",
         "additionalProperties": false,
