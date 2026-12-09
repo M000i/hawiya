@@ -52,7 +52,11 @@ const shownScenes = (page) =>
     .evaluateAll((l) => l.filter((b) => !b.hidden).map((b) => b.getAttribute('data-preview-scene')));
 const scene = (page) => page.evaluate(() => window.Hawiya.preview.scene());
 const type = (page) => page.evaluate(() => window.Hawiya.state.identity().project.type);
-const description = (page) => page.locator('#describe-text').inputValue();
+// The description is part of the pack's tools, which load when needed (loader.js): asked for here.
+const description = async (page) => {
+  await page.evaluate(() => window.Hawiya.load.group('pack'));
+  return page.locator('#describe-text').inputValue();
+};
 
 test('at the start nothing is decided: one example of each kind shows and the description names no type', async ({
   page

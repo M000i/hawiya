@@ -87,9 +87,10 @@ test('a phone app: each pattern screen shows its forms; a pick draws it and reac
   await page.keyboard.press('ArrowLeft');
   expect(await forms(page)).toEqual({ home: 'offers', restaurant: 'rows' });
   // The files: the layout in words under the screen, and the form in code.
-  const md = await page.evaluate(
-    () => window.Hawiya.bundle.build(window.Hawiya.state.identity()).files['DESIGN.md'] || ''
-  );
+  const md = await page.evaluate(async () => {
+    await window.Hawiya.load.group('pack'); // the pack's tools load when needed (loader.js)
+    return window.Hawiya.bundle.build(window.Hawiya.state.identity()).files['DESIGN.md'] || '';
+  });
   expect(md).toContain('`appHome.offers`');
   expect(md).toContain('### Reference layouts');
   expect(md).toContain('<main class="pt-rows">');

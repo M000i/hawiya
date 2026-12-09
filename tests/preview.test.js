@@ -926,8 +926,10 @@ test("the app kit: ctx.app draws iOS, Android or the unified look as the identit
   if (!c) return t.skip('Chrome not installed');
   try {
     await c.open(pathToFileURL(path.join(__dirname, '..', 'picker', 'index.html')).href + '?welcome');
-    for (let i = 0; i < 100 && !(await c.eval('!!(window.Hawiya && window.Hawiya.state && window.Hawiya.appKit)')); i++)
-      await new Promise((r) => setTimeout(r, 50));
+    // The app kit loads when an example needs it (loader.js): asked for here.
+    const ask =
+      "!!(window.Hawiya && window.Hawiya.state && window.Hawiya.load && (window.Hawiya.load.group('app'), window.Hawiya.appKit))";
+    for (let i = 0; i < 100 && !(await c.eval(ask)); i++) await new Promise((r) => setTimeout(r, 50));
     await c.eval(APP_PROBE);
     const own = (name, patch) => {
       const r = DATA.identities.find((i) => i.id === name);
@@ -1200,8 +1202,10 @@ test('the app kit part B: a live activity is the Dynamic Island on iPhone and an
   if (!c) return t.skip('Chrome not installed');
   try {
     await c.open(pathToFileURL(path.join(__dirname, '..', 'picker', 'index.html')).href + '?welcome');
-    for (let i = 0; i < 100 && !(await c.eval('!!(window.Hawiya && window.Hawiya.state && window.Hawiya.appKit)')); i++)
-      await new Promise((r) => setTimeout(r, 50));
+    // The app kit loads when an example needs it (loader.js): asked for here.
+    const ask =
+      "!!(window.Hawiya && window.Hawiya.state && window.Hawiya.load && (window.Hawiya.load.group('app'), window.Hawiya.appKit))";
+    for (let i = 0; i < 100 && !(await c.eval(ask)); i++) await new Promise((r) => setTimeout(r, 50));
     await c.eval(LIVE_PROBE);
     const own = (shell) => {
       const r = DATA.identities.find((i) => i.id === 'calm-corporate');
@@ -1298,8 +1302,10 @@ test('the app kit part C: classes by role, the round key, an empty list, a heade
   if (!c) return t.skip('Chrome not installed');
   try {
     await c.open(pathToFileURL(path.join(__dirname, '..', 'picker', 'index.html')).href + '?welcome');
-    for (let i = 0; i < 100 && !(await c.eval('!!(window.Hawiya && window.Hawiya.state && window.Hawiya.appKit)')); i++)
-      await new Promise((r) => setTimeout(r, 50));
+    // The app kit loads when an example needs it (loader.js): asked for here.
+    const ask =
+      "!!(window.Hawiya && window.Hawiya.state && window.Hawiya.load && (window.Hawiya.load.group('app'), window.Hawiya.appKit))";
+    for (let i = 0; i < 100 && !(await c.eval(ask)); i++) await new Promise((r) => setTimeout(r, 50));
     await c.eval(PARTC_PROBE);
     const own = (shell) => {
       const r = DATA.identities.find((i) => i.id === 'calm-corporate');

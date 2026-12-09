@@ -2,7 +2,8 @@
  * Advanced mode: the ready identities and the elements, with their galleries (task 2.9, R-023). Browser: window.Hawiya.gallery.
  * Load i18n, library.js, state.js, identities.js and the element parts (elements/*.js) first.
  *
- * Each element opens a panel. Its data file is loaded the first time the panel opens (library.load), never before.
+ * Each element opens a panel. Its data file is loaded the first time the panel opens (library.load), never before;
+ * so is a type's panel file with its kits (loader.js, H.load.part).
  * The panel shows one card per published template (its name in the interface language, and a picture when the
  * element has a part in H.galleryParts); a click chooses it (adjustments cleared). Under the cards, the element's
  * sliders adjust the chosen template through the identity's allowed adjustments; a value equal to the
@@ -261,7 +262,8 @@
     note.textContent = t('gallery.loading');
     panel.textContent = '';
     panel.appendChild(note);
-    return H.library.load(entry.id).then(
+    // The element's templates, and for a type's panel its own file and the kits its samples draw with (loader.js).
+    return Promise.all([H.library.load(entry.id), H.load ? H.load.part(entry.id) : null]).then(
       function () {
         fillPanel(panel, entry.id);
       },

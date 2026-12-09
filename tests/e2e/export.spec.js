@@ -180,6 +180,9 @@ test('the server stopped before «Export»: the alternatives are there and the c
   const server = await startServer(dir);
   try {
     await open(page, server.ready.url);
+    // Opened from the save server, the page loads the pack's tools at once (dock.js), so a server that stops later
+    // does not take «Export» away.
+    await page.waitForFunction(() => !!(window.Hawiya.bundle && window.Hawiya.zip && window.Hawiya.exportFormat));
     await page.locator('[data-identity="warm-friendly"]').click();
     const before = await identity(page);
     server.child.kill();

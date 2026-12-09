@@ -60,8 +60,53 @@
     });
   }
 
+  /* The pack's tools load the first time they are needed (loader.js): when the Pack step opens, or as soon as the
+     pointer or the keyboard is on the key that opens it, or once the page is quiet after its first example. Opened
+     from the save server, at once: if that server stops, «Export» still copies and downloads. The panel says it is
+     busy until they are in. */
+  function loadPack() {
+    if (!H.load) return;
+    var wait = H.load.group('pack');
+    if (H.load.loaded('js/ui/export.js')) return;
+    els.sheet.setAttribute('aria-busy', 'true');
+    wait.then(
+      function () {
+        els.sheet.removeAttribute('aria-busy');
+      },
+      function () {
+        els.sheet.removeAttribute('aria-busy'); // tried again the next time
+      }
+    );
+  }
+  // Same rule as state.js and export.js: a token of 20 to 256 URL-safe characters, wherever it sits in the link.
+  function fromSaveServer() {
+    if (location.protocol !== 'http:' || location.hostname !== '127.0.0.1') return false;
+    return location.hash
+      .replace(/^#/, '')
+      .split('&')
+      .some(function (p) {
+        return /^token=[A-Za-z0-9_-]{20,256}$/.test(p);
+      });
+  }
+  function packWhenQuiet() {
+    if (fromSaveServer()) return loadPack();
+    function later() {
+      var soon = window.requestIdleCallback || setTimeout;
+      soon(loadPack, window.requestIdleCallback ? { timeout: 4000 } : 1500);
+    }
+    if (document.readyState === 'complete') later();
+    else window.addEventListener('load', later, { once: true });
+  }
+  function packSoon(e) {
+    var key = e.target && e.target.closest ? e.target.closest('#step-pack, #step-next') : null;
+    if (!key) return;
+    if (key === els.next && STEPS[STEPS.indexOf(stepOf(open)) + 1] !== 'pack') return;
+    loadPack();
+  }
+
   function show(name, focus, view) {
     if (!panelOf(name)) return;
+    if (name === 'pack') loadPack();
     if (name === 'identities') setIdentityView(view || 'presets');
     if (name === 'advanced' && view) H.interfaceSystemView.show(view);
     if (els.panels.hidden) setToolsVisible(true);
@@ -282,6 +327,8 @@
       });
     });
     els.dock.addEventListener('keydown', onKey);
+    document.addEventListener('pointerover', packSoon, { passive: true });
+    document.addEventListener('focusin', packSoon);
     els.steps.forEach(function (b) {
       b.addEventListener('click', function () {
         showStep(b.getAttribute('data-step'));
@@ -316,6 +363,7 @@
     if (window.ResizeObserver) new window.ResizeObserver(syncPad).observe(els.wrap);
     show(open);
     sync();
+    packWhenQuiet();
   }
 
   H.dock = {

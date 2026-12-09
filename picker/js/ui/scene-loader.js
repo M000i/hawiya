@@ -1,14 +1,17 @@
 /*
  * The examples load when they are opened (catalog plan, phase 1, 2026-12-07). The page used to load all 38 example
  * files at the start (about 7 MB of the 10.5 MB of scripts) while it shows one at a time: on a slow phone network it
- * took 16 seconds to be ready. The shared kits (devices, app, web app, desktop and extension kits, the website
- * blocks, the store pieces) and the identity layouts still load with the page; each example's own file loads the
- * first time it is shown, or as soon as the pointer or the keyboard reaches its key.
- * Browser only: loads before preview.js and project-type.js.
+ * took 16 seconds to be ready. Each example's own file loads the first time it is shown, or as soon as the pointer or
+ * the keyboard reaches its key. Since phase 6, batch 3, the kits an example draws with (the device frames, the app,
+ * web app, desktop and extension kits, the website pieces: loader.js) load with it, before it; only the identity
+ * layouts still load with the page.
+ * Browser only: loads after loader.js, before preview.js and project-type.js.
  *
  *   H.sceneLoader.known(name)   -> true for an example that is loaded or can be loaded
  *   H.sceneLoader.ready(name)   -> true when its file is loaded (H.scenes[name] is there)
- *   H.sceneLoader.ensure(name)  -> a promise of H.scenes[name], loading its file once (a failed load can be tried again)
+ *   H.sceneLoader.ensure(name)  -> a promise of H.scenes[name], loading its kits and its file once (a failed load can
+ *                                 be tried again)
+ *   H.sceneLoader.needs(name)   -> the kits it draws with (H.load.GROUPS names)
  *   H.sceneLoader.names()       -> every example that loads this way
  *   H.sceneLoader.ensureAll()   -> a promise that every one of them is loaded (the tests that draw them all)
  */
@@ -68,7 +71,45 @@
   // A screen pattern's form, in a phone or as a page (the «Screens» panel, catalog plan phase 3).
   FILES['pattern-phone'] = 'pattern';
 
-  var loading = {};
+  // The kits each example's file draws with (loader.js groups). tests/scene-loader.test.js reads every file and
+  // checks this list against what it calls (ctx.app, ctx.phone, ctx.header…); an example not listed needs none.
+  var NEEDS = {
+    landing: ['web'],
+    site: ['web'],
+    store: ['web'],
+    blog: ['web'],
+    course: ['web'],
+    event: ['web'],
+    launch: ['web'],
+    promo: ['web', 'devices'],
+    app: ['webapp'],
+    chat: ['webapp'],
+    mail: ['webapp'],
+    workspace: ['webapp'],
+    account: ['app'],
+    'app-flows': ['app'],
+    mobile: ['app'],
+    delivery: ['app'],
+    fitness: ['app'],
+    travel: ['app'],
+    wallet: ['app'],
+    desktop: ['desk'],
+    calendar: ['desk'],
+    music: ['desk'],
+    files: ['desk'],
+    photos: ['desk'],
+    extension: ['ext'],
+    blocker: ['ext'],
+    tabs: ['ext'],
+    pricewatch: ['ext'],
+    passwords: ['ext'],
+    translate: ['ext'],
+    pattern: ['devices']
+  };
+  function needs(name) {
+    var file = FILES[name];
+    return hasOwn(NEEDS, file) ? NEEDS[file].slice() : [];
+  }
 
   function ready(name) {
     return hasOwn(H.scenes, name) && !!H.scenes[name];
@@ -81,21 +122,8 @@
     if (ready(name)) return Promise.resolve(H.scenes[name]);
     if (!hasOwn(FILES, name)) return Promise.reject(new Error('Hawiya.sceneLoader: no example ' + name));
     var src = 'scenes/' + FILES[name] + '.js';
-    if (!loading[src])
-      loading[src] = new Promise(function (resolve, reject) {
-        var s = document.createElement('script');
-        s.src = src;
-        s.onload = function () {
-          resolve();
-        };
-        s.onerror = function () {
-          delete loading[src];
-          s.remove();
-          reject(new Error('Hawiya.sceneLoader: could not load ' + src));
-        };
-        document.head.appendChild(s);
-      });
-    return loading[src].then(function () {
+    // Its kits and its file download together; the kits run first (loader.js).
+    return H.load.files(needs(name).concat([src])).then(function () {
       if (!ready(name)) throw new Error('Hawiya.sceneLoader: ' + src + ' has no example ' + name);
       return H.scenes[name];
     });
@@ -117,5 +145,5 @@
     return Promise.all(names().map(ensure));
   }
 
-  H.sceneLoader = { known: known, ready: ready, ensure: ensure, names: names, ensureAll: ensureAll };
+  H.sceneLoader = { known: known, ready: ready, ensure: ensure, needs: needs, names: names, ensureAll: ensureAll };
 })();
