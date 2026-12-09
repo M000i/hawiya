@@ -459,8 +459,8 @@ test('a draft from after the mobile apps reopens unchanged; the first choice wri
   expect(
     Object.keys(id.extensions)
       .filter((k) => k !== 'modes')
-      .slice(-4)
-  ).toEqual(['app', 'webApp', 'sizes', 'rtl']);
+      .slice(-5)
+  ).toEqual(['app', 'webApp', 'sizes', 'recipes', 'rtl']);
   expect(id.extensions.webApp.shell.density).toBe('compact');
   expect((await choices(page)).selections['web-shell']).toEqual({
     template: 'webshell-calm',

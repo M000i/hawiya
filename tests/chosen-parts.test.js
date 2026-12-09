@@ -67,6 +67,11 @@ test('DESIGN.md names the chosen styles and prints their code; the build order p
   assert.match(md, /- \*\*Input field:\*\* the chosen style `input-underline` /);
   assert.match(md, /- \*\*Alerts and toasts:\*\* the chosen style `alert-line` /);
   assert.ok(!md.includes('- **Primary button:** primary fill'), 'no generic look for a chosen style');
+  // The secondary keeps the chosen look (a filled secondary broke an outline style in a build); only colors change.
+  assert.match(
+    md,
+    /- \*\*Secondary button:\*\* the same code as the primary, so the same look: a fill only if the primary has one/
+  );
   const at = md.indexOf('\n### The chosen parts in code\n');
   assert.ok(at > md.indexOf('\n## Components\n') && at < md.indexOf("\n## Do's and Don'ts\n"));
   assert.ok(

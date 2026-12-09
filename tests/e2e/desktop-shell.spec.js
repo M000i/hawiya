@@ -404,8 +404,8 @@ test('a draft from after the web apps reopens unchanged; the first choice writes
   expect(
     Object.keys(id.extensions)
       .filter((k) => k !== 'modes')
-      .slice(-4)
-  ).toEqual(['webApp', 'desktopApp', 'sizes', 'rtl']);
+      .slice(-5)
+  ).toEqual(['webApp', 'desktopApp', 'sizes', 'recipes', 'rtl']);
   expect(id.extensions.desktopApp.shell.tabs).toBe('off');
   expect((await choices(page)).selections['desktop-shell']).toEqual({
     template: 'deskshell-mac',

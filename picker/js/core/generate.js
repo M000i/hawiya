@@ -1349,7 +1349,7 @@
     var CODE = '"The chosen parts in code" below';
     if (parts && parts.button) {
       b.push('- **Primary button:** the chosen style ' + named('button') + ', drawn with its code in ' + CODE + ', as it is: its fill, border, corners, padding and states. One per screen.');
-      b.push('- **Secondary button:** the same shape as the primary (corners, padding, border width, underline), with surface fill, accent-text text and a 1px control-border outline.');
+      b.push('- **Secondary button:** the same code as the primary, so the same look: a fill only if the primary has one, a border only where it has one, its corners, padding and underline. Only the colors step down: accent-text text, a surface fill where the primary is filled, control-border where it has a border. No other button look (no filled or ghost variant of your own).');
     } else {
       b.push('- **Primary button:** primary fill, on-primary text, label-md, rounded md. One per screen.');
       b.push('- **Secondary button:** surface fill, accent-text text, 1px control-border outline, rounded md.');

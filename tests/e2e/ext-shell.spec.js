@@ -308,8 +308,8 @@ test('a draft from before the extension elements reopens unchanged; the first ch
   expect(
     Object.keys(id.extensions)
       .filter((k) => k !== 'modes')
-      .slice(-4)
-  ).toEqual(['desktopApp', 'browserExt', 'sizes', 'rtl']);
+      .slice(-5)
+  ).toEqual(['desktopApp', 'browserExt', 'sizes', 'recipes', 'rtl']);
   expect(id.extensions.browserExt.shell.badge).toBe('dot');
   expect('pages' in id.extensions.browserExt).toBe(false);
   expect((await choices(page)).selections['ext-shell']).toEqual({

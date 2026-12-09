@@ -308,8 +308,8 @@ test('a draft from after the store and payment reopens unchanged; the first choi
   expect(
     Object.keys(id.extensions)
       .filter((k) => k !== 'modes')
-      .slice(-4)
-  ).toEqual(['site', 'app', 'sizes', 'rtl']);
+      .slice(-5)
+  ).toEqual(['site', 'app', 'sizes', 'recipes', 'rtl']);
   expect(Object.keys(id.extensions.app)).toEqual(['shell']);
   expect(id.extensions.app.shell.haptics).toBe('rich');
   expect((await choices(page)).selections['mobile-shell']).toEqual({
