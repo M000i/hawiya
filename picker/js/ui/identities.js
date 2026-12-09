@@ -229,6 +229,58 @@
   var lists = [];
   var onlyNew = false;
 
+  /* The strip under the stage (the step bar design, 2026-12-09): the first ready identities for the project, one chip each, and
+     the one in use first when it is not among them. Its chips carry data-strip-identity, so a card's data-identity
+     names one element only. */
+  var STRIP = 8;
+  var strip = null;
+
+  function chip(identity) {
+    var b = el('button', 'ready-chip');
+    b.type = 'button';
+    b.setAttribute('data-strip-identity', identity.id);
+    H.choice.option(b);
+    var colors = template('colors', identity.templates.colors);
+    var tok = colors && colors.tokens.color.primary;
+    var hex = tok && tok.$value && tok.$value.hex;
+    var dot = el('span', 'ready-chip-dot');
+    dot.setAttribute('aria-hidden', 'true');
+    if (typeof hex === 'string' && /^#[0-9a-fA-F]{6}$/.test(hex)) dot.style.backgroundColor = hex;
+    b.appendChild(dot);
+    b.appendChild(el('span', 'ready-chip-name', identity.name[H.i18n.lang()] || identity.name.ar));
+    b.addEventListener('click', function () {
+      use(identity.id);
+    });
+    return b;
+  }
+
+  function renderStrip(entries) {
+    if (!strip) return;
+    var c = H.state.choices();
+    var top = entries.slice(0, STRIP).map(function (r) {
+      return r.identity;
+    });
+    var inUse = entries.filter(function (r) {
+      return matches(r.identity, c);
+    })[0];
+    if (inUse && top.indexOf(inUse.identity) === -1) top = [inUse.identity].concat(top.slice(0, STRIP - 1));
+    strip.textContent = '';
+    top.forEach(function (identity) {
+      strip.appendChild(chip(identity));
+    });
+  }
+
+  function markStrip(c) {
+    if (!strip) return;
+    Array.prototype.forEach.call(strip.querySelectorAll('[data-strip-identity]'), function (b) {
+      var id = b.getAttribute('data-strip-identity');
+      var identity = ready().filter(function (i) {
+        return i.id === id;
+      })[0];
+      H.choice.mark(b, !!identity && matches(identity, c));
+    });
+  }
+
   function fill(list, entries) {
     list.textContent = '';
     entries.forEach(function (r, i) {
@@ -247,6 +299,7 @@
     lists.forEach(function (list) {
       fill(list, list === els.list ? visible : entries);
     });
+    renderStrip(entries);
     els.empty.hidden = visible.length > 0;
     els.ranked.hidden = !visible.some(function (r) {
       return r.score > 0;
@@ -280,6 +333,7 @@
       });
       H.choice.mark(b, !!identity && matches(identity, c));
     });
+    markStrip(c);
   }
 
   H.identities = { use: use, renderInto: renderInto };
@@ -289,6 +343,8 @@
     els.ranked = document.getElementById('identity-ranked');
     els.list = H.choice.group(document.getElementById('identity-list'), { manual: true });
     lists.push(els.list);
+    var stripList = document.getElementById('ready-strip-list');
+    if (stripList) strip = H.choice.group(stripList, { manual: true, labelledby: 'ready-strip-title' });
 
     var filter = H.choice.group(document.getElementById('identity-filter'));
     var options = filter.querySelectorAll('[data-identity-filter]');

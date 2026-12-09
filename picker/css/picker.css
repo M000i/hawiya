@@ -6,12 +6,9 @@
 
 @layer layout {
   /* A control that takes the focus or is scrolled to stops between the pinned stage and the dock, never under them. */
+  /* «الشريط» (2026-12-09): nothing floats at the bottom any more; the pinned stage holds the step bar too. */
   :root {
-    scroll-padding-block: var(--pk-size-stage-pad) var(--pk-size-dock-room);
-  }
-
-  :root:has(#editing-dock[hidden]) {
-    --pk-size-dock-room: 0px;
+    scroll-padding-block: var(--pk-size-stage-pad) var(--pk-space-4);
   }
 
   /* «المنصّة» (owner's choice, 2026-11-30). The bar scrolls away; the stage with the live example stays at the top
@@ -81,20 +78,11 @@
     gap: var(--pk-space-4);
   }
 
-  /* The dock floats over the page's end; the footer leaves room for it. */
+  /* Step 3's tabs, over its panel. */
   .dock {
-    position: fixed;
-    inset-block-end: var(--pk-space-4);
-    inset-inline: 0;
-    z-index: var(--pk-z-floating);
     display: flex;
     justify-content: center;
-    padding-inline: var(--pk-space-4);
-    pointer-events: none;
-  }
-
-  .dock-tabs {
-    pointer-events: auto;
+    margin-block-end: var(--pk-space-3);
   }
 
   .foot {
@@ -109,20 +97,9 @@
     inline-size: min(var(--pk-size-stage-max), 100%);
   }
 
-  /* The sheet with the description and the export: beside the stage on a wide screen, from the bottom on a
-     narrow one. */
-  .sheet {
-    position: fixed;
-    z-index: var(--pk-z-sheet);
-    inset-block: var(--pk-size-sheet-top) var(--pk-space-4);
-    inset-inline-end: var(--pk-space-4);
-    inline-size: min(var(--pk-size-sheet), calc(100% - 2 * var(--pk-space-4)));
-    overflow-y: auto;
-  }
-
   /* Narrow = under 760 px; 760 itself is wide (R-111). */
   @media (max-width: 759.98px) {
-    :root:has(#tab-advanced[aria-selected='true']) .preview-wrap:not(.is-full) {
+    :root:has(#panel-advanced:not([hidden])) .preview-wrap:not(.is-full) {
       position: static;
     }
 
@@ -143,24 +120,10 @@
     .type-select {
       flex: 1;
     }
-    .dock {
-      inset-block-end: var(--pk-space-2);
-      padding-inline: var(--pk-space-2);
-    }
-    .sheet {
-      inset-block: auto 0;
-      inset-inline: 0;
-      inline-size: auto;
-      max-block-size: 86dvh;
-    }
   }
 
   /* A screen too short for a pinned stage (a phone on its side): everything scrolls. */
   @media (max-height: 519.98px) {
-    :root {
-      --pk-size-dock-room: 104px;
-    }
-
     .preview-wrap {
       position: static;
     }
@@ -2414,21 +2377,7 @@
     border-radius: var(--pk-radius-sm);
   }
 
-  /* ---------- «المنصّة»: the stage, the panel, the dock and the sheet ---------- */
-
-  .sheet-open {
-    font: inherit;
-    font-weight: var(--pk-font-weight-semibold);
-    padding-block: 0;
-    padding-inline: var(--pk-space-4);
-    color: var(--pk-color-on-primary);
-    background: var(--pk-color-primary);
-    border: 0;
-    border-radius: var(--pk-radius-full);
-    cursor: pointer;
-    line-height: 1.4;
-    min-block-size: var(--pk-size-control-md);
-  }
+  /* ---------- «المنصّة»: the stage, the panel and Look's tabs ---------- */
 
   /* The floor light under the example takes the identity's own color (dock.js sets it). */
   .stage-glow {
@@ -2472,6 +2421,7 @@
   }
 
   /* Full screen (app.js) keeps the keys, the example and the key that comes back; the rest under it waits. */
+  .preview-wrap.is-full .steps,
   .preview-wrap.is-full .stage-caption > :not(.stage-full-key),
   .preview-wrap.is-full .stage-glow,
   .preview-wrap.is-full .rules {
@@ -2497,8 +2447,7 @@
     padding-block-start: var(--pk-space-2);
   }
 
-  .tray-panel .group,
-  .sheet .group {
+  .tray-panel .group {
     padding: 0;
     background: transparent;
     border: 0;
@@ -2518,13 +2467,13 @@
 
   .dock-tabs {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    inline-size: min(var(--pk-size-dock-max), 100%);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    inline-size: 100%;
     gap: var(--pk-space-1);
     padding: var(--pk-space-1);
-    background: var(--pk-color-primary);
-    border-radius: var(--pk-radius-full);
-    box-shadow: var(--pk-shadow-lg);
+    background: var(--pk-color-surface-sunken);
+    border: var(--pk-border-hairline) solid var(--pk-color-border);
+    border-radius: var(--pk-radius-lg);
   }
 
   .dock-tab {
@@ -2540,10 +2489,10 @@
     font-weight: var(--pk-font-weight-medium);
     line-height: 1.35;
     overflow-wrap: anywhere;
-    color: var(--pk-color-dock-text);
+    color: var(--pk-color-on-surface);
     background: transparent;
     border: 0;
-    border-radius: var(--pk-radius-full);
+    border-radius: var(--pk-radius-md);
     cursor: pointer;
     transition:
       background-color var(--pk-duration-fast),
@@ -2561,46 +2510,274 @@
   }
 
   .dock-tab[aria-selected='true'] {
-    color: var(--pk-color-on-surface);
-    background: var(--pk-color-surface);
+    color: var(--pk-color-on-primary);
+    background: var(--pk-color-primary);
     font-weight: var(--pk-font-weight-bold);
   }
 
-  /* On the ink dock the page's ring would vanish: the ring is the surface colour, inside the tab. */
+  /* On the ink tab the page's ring would vanish: there it is the colour on ink, inside the tab. */
   .dock-tab:focus-visible {
-    outline-color: var(--pk-color-on-primary);
     outline-offset: calc(-1 * var(--pk-focus-width));
   }
 
   .dock-tab[aria-selected='true']:focus-visible {
+    outline-color: var(--pk-color-on-primary);
+  }
+
+  /* ---------- «الشريط» (owner's choice, 2026-12-09): the step bar, the strip, the type cards, the step keys ---------- */
+
+  .steps-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--pk-space-1);
+    margin: 0;
+    padding: var(--pk-space-1);
+    list-style: none;
+    background: var(--pk-color-primary);
+    border-radius: var(--pk-radius-2xl);
+  }
+
+  .step {
+    display: flex;
+    align-items: center;
+    gap: var(--pk-space-2);
+    inline-size: 100%;
+    min-block-size: var(--pk-size-control-lg);
+    padding-block: var(--pk-space-1);
+    padding-inline: var(--pk-space-2) var(--pk-space-3);
+    font: inherit;
+    text-align: start;
+    color: var(--pk-color-dock-text);
+    background: transparent;
+    border: 0;
+    border-radius: var(--pk-radius-xl);
+    cursor: pointer;
+    transition:
+      background-color var(--pk-duration-fast),
+      color var(--pk-duration-fast);
+  }
+
+  .step[aria-current='step'] {
+    color: var(--pk-color-on-surface);
+    background: var(--pk-color-surface);
+  }
+
+  /* On the ink bar the page's ring would vanish: the ring is the surface colour, inside the key. */
+  .step:focus-visible {
+    outline-color: var(--pk-color-on-primary);
+    outline-offset: calc(-1 * var(--pk-focus-width));
+  }
+
+  .step[aria-current='step']:focus-visible {
     outline-color: var(--pk-color-focus-ring);
   }
 
-  .sheet {
+  .step-mark {
     display: grid;
-    align-content: start;
-    gap: var(--pk-space-5);
-    padding: var(--pk-space-5);
-    background: var(--pk-color-surface);
-    border: var(--pk-border-hairline) solid var(--pk-color-border);
-    border-radius: var(--pk-radius-2xl);
-    box-shadow: var(--pk-shadow-lg);
-    animation: pk-rise var(--pk-duration-enter) var(--pk-ease-out);
+    place-items: center;
+    flex: none;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    font-size: var(--pk-font-size-xs);
+    font-weight: var(--pk-font-weight-bold);
+    font-variant-numeric: tabular-nums;
+    border: var(--pk-border-hairline) solid currentColor;
+    border-radius: var(--pk-radius-full);
   }
 
-  .sheet-close {
-    justify-self: end;
+  .step[aria-current='step'] .step-mark {
+    color: var(--pk-color-on-primary);
+    background: var(--pk-color-primary);
+    border-color: var(--pk-color-primary);
+  }
+
+  /* A step with an answer, not open: a check in the disc (Lucide's check, not mirrored). */
+  .step[data-done] .step-mark {
+    font-size: 0;
+    color: var(--pk-color-primary);
+    background: var(--pk-color-dock-text);
+    border-color: var(--pk-color-dock-text);
+  }
+
+  .step[data-done] .step-mark::before {
+    content: '';
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+    background: var(--pk-color-primary);
+    mask: var(--pk-icon-check) center / contain no-repeat;
+  }
+
+  .step-text {
+    display: grid;
+    min-inline-size: 0;
+    line-height: 1.4;
+  }
+
+  .step-name {
+    font-size: var(--pk-font-size-sm);
+    font-weight: var(--pk-font-weight-semibold);
+  }
+
+  .step-answer {
+    overflow: hidden;
+    font-size: var(--pk-font-size-xs);
+    color: var(--pk-color-dock-value);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .step[aria-current='step'] .step-answer {
+    color: var(--pk-color-muted-text);
+  }
+
+  /* The title and «All identities» on one line, the chips under them in one row that scrolls sideways. */
+  .ready-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--pk-space-2) var(--pk-space-3);
+    min-inline-size: 0;
+    margin-block-end: var(--pk-space-3);
+  }
+
+  .ready-strip-title {
+    flex: none;
+    font-size: var(--pk-font-size-sm);
+    font-weight: var(--pk-font-weight-semibold);
+  }
+
+  .ready-strip-list {
+    order: 3;
+    display: flex;
+    flex: 1 1 100%;
+    gap: var(--pk-space-2);
+    min-inline-size: 0;
+    padding: var(--pk-focus-room);
+    margin: calc(-1 * var(--pk-focus-room));
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .ready-chip {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--pk-space-2);
+    min-block-size: var(--pk-size-control-sm);
+    padding-inline: var(--pk-space-3);
     font: inherit;
+    font-size: var(--pk-font-size-sm);
     font-weight: var(--pk-font-weight-medium);
-    padding-block: 0;
-    padding-inline: var(--pk-space-4);
+    line-height: 1.4;
     color: var(--pk-color-on-surface);
     background: var(--pk-color-surface);
     border: var(--pk-border-hairline) solid var(--pk-color-control-border);
     border-radius: var(--pk-radius-full);
     cursor: pointer;
-    line-height: 1.4;
-    min-block-size: var(--pk-size-control-md);
+  }
+
+  .ready-chip[aria-checked='true'] {
+    color: var(--pk-color-on-primary);
+    background: var(--pk-color-primary);
+    border-color: var(--pk-color-primary);
+  }
+
+  .ready-chip-dot {
+    flex: none;
+    inline-size: var(--pk-space-3);
+    block-size: var(--pk-space-3);
+    background: var(--pk-color-control-border);
+    border: var(--pk-border-hairline) solid var(--pk-color-surface);
+    border-radius: var(--pk-radius-full);
+  }
+
+  .ready-strip-more,
+  .link-btn {
+    flex: none;
+    min-block-size: var(--pk-size-control-sm);
+    padding-inline: var(--pk-space-2);
+    font: inherit;
+    font-size: var(--pk-font-size-sm);
+    font-weight: var(--pk-font-weight-semibold);
+    color: var(--pk-color-on-surface);
+    background: transparent;
+    border: 0;
+    border-radius: var(--pk-radius-md);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .type-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: var(--pk-space-2);
+  }
+
+  .type-card {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--pk-space-1);
+    padding: var(--pk-space-3);
+    padding-inline-end: var(--pk-space-6);
+    font: inherit;
+    text-align: start;
+    color: inherit;
+    background: var(--pk-color-surface);
+    border: var(--pk-border-hairline) solid var(--pk-color-border);
+    border-radius: var(--pk-radius-md);
+    cursor: pointer;
+  }
+
+  .type-card[aria-checked='true'] {
+    border-color: var(--pk-color-primary);
+    box-shadow: inset 0 0 0 var(--pk-border-hairline) var(--pk-color-primary);
+  }
+
+  .type-card[aria-checked='true']::before,
+  .type-card[aria-checked='true']::after {
+    content: '';
+    position: absolute;
+    inset-block-start: var(--pk-space-2);
+    inset-inline-end: var(--pk-space-2);
+    inline-size: var(--pk-size-check);
+    block-size: var(--pk-size-check);
+  }
+
+  .type-card[aria-checked='true']::before {
+    border-radius: var(--pk-radius-full);
+    background: var(--pk-color-primary);
+  }
+
+  .type-card[aria-checked='true']::after {
+    background: var(--pk-color-on-primary);
+    mask: var(--pk-icon-check) center / 70% no-repeat;
+  }
+
+  .type-card-name {
+    font-size: var(--pk-font-size-base);
+    font-weight: var(--pk-font-weight-semibold);
+    line-height: 1.5;
+  }
+
+  .type-card-note {
+    font-size: var(--pk-font-size-sm);
+    line-height: 1.5;
+    color: var(--pk-color-muted-text);
+  }
+
+  .step-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--pk-space-2);
+    margin-block-start: var(--pk-space-3);
+  }
+
+  .step-foot-gap {
+    flex: 1;
   }
 
   @media (max-width: 759.98px) {
@@ -2615,9 +2792,24 @@
     .stage-caption {
       column-gap: var(--pk-space-1);
     }
-    .sheet-open {
-      padding-inline: var(--pk-space-2);
-      font-size: var(--pk-font-size-sm);
+    /* The steps on a phone: the disc over the name; the answers stay with the panels. */
+    .step {
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      padding: var(--pk-space-1);
+      text-align: center;
+    }
+    .step-mark {
+      inline-size: 1.5rem;
+      block-size: 1.5rem;
+    }
+    .step-name {
+      font-size: var(--pk-font-size-xs);
+      white-space: nowrap;
+    }
+    .step-answer {
+      display: none;
     }
     /* One row of keys over the example; it scrolls sideways rather than taking a second row from the stage. */
     .preview-head {
@@ -2669,10 +2861,6 @@
     .tray-panel .identity-lead {
       display: none;
     }
-    .sheet {
-      border-end-start-radius: 0;
-      border-end-end-radius: 0;
-    }
   }
 
   /* On a wide screen the example and the tools each scroll inside the workspace. */
@@ -2703,7 +2891,7 @@
       grid-template-areas: 'tools preview';
     }
 
-    .workspace:has(#editing-dock[hidden]) {
+    .workspace:has(#editing-panels[hidden]) {
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas: 'preview';
     }
@@ -2746,8 +2934,7 @@
       grid-area: tools;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto minmax(0, 1fr);
-      gap: var(--pk-space-2);
+      grid-template-rows: minmax(0, 1fr);
       min-block-size: 0;
       min-inline-size: 0;
       padding: var(--pk-space-3);
@@ -2756,53 +2943,15 @@
       border-radius: var(--pk-radius-xl);
     }
 
-    .workspace-tools:has(> .dock[hidden]) {
+    .workspace-tools:has(> .layout[hidden]) {
       display: contents;
-    }
-
-    .workspace-tools .dock {
-      position: static;
-      display: block;
-      padding: 0;
-      pointer-events: auto;
-    }
-
-    .workspace-tools .dock-tabs {
-      inline-size: 100%;
-      background: var(--pk-color-surface-sunken);
-      border: var(--pk-border-hairline) solid var(--pk-color-border);
-      border-radius: var(--pk-radius-lg);
-      box-shadow: none;
-    }
-
-    .workspace-tools .dock-tab {
-      border-radius: var(--pk-radius-md);
-      color: var(--pk-color-on-surface);
-    }
-
-    .workspace-tools .dock-tab[aria-selected='true'] {
-      color: var(--pk-color-on-primary);
-      background: var(--pk-color-primary);
-    }
-
-    .workspace-tools .dock-tab:focus-visible {
-      outline-color: var(--pk-color-focus-ring);
-    }
-
-    .workspace-tools .dock-tab[aria-selected='true']:focus-visible {
-      outline-color: var(--pk-color-on-primary);
-    }
-
-    .workspace-tools .layout,
-    .workspace-tools .sheet {
-      grid-area: 2 / 1;
-      min-block-size: 0;
-      min-inline-size: 0;
     }
 
     .workspace-tools .layout {
       position: relative;
       display: block;
+      min-block-size: 0;
+      min-inline-size: 0;
       padding: var(--pk-focus-room);
       overflow: auto;
       scroll-padding-block: var(--pk-space-3);
@@ -2815,16 +2964,9 @@
       box-shadow: none;
     }
 
-    .workspace-tools:has(> .dock:not([hidden])) .sheet {
-      position: relative;
-      inset: auto;
-      inline-size: 100%;
-      padding: var(--pk-space-4);
-      box-shadow: none;
-    }
-
-    .workspace-tools:has(> .sheet:not([hidden])) .layout {
-      visibility: hidden;
+    /* The stage's column: the steps, the keys, the example (which takes the height left), the caption. */
+    .preview-wrap:not(.is-full) {
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
     }
 
     .foot {
@@ -2843,9 +2985,10 @@
      buttons are already 48px. */
   @media (pointer: coarse) {
     .secondary-btn,
+    .ready-chip,
+    .ready-strip-more,
+    .link-btn,
     .lang-toggle,
-    .sheet-open,
-    .sheet-close,
     .editing-toggle,
     .stage-system-key,
     .system-screens button,
@@ -2911,6 +3054,8 @@
     }
     .system-switch button[aria-pressed='true'],
     .system-screens button[aria-current='step'],
+    .step[aria-current='step'],
+    .ready-chip[aria-checked='true'],
     .dock .dock-tab[aria-selected='true'] {
       forced-color-adjust: none;
       color: HighlightText;
@@ -2920,6 +3065,7 @@
       outline-color: HighlightText;
     }
     .identity-card[aria-checked='true']::before,
+    .type-card[aria-checked='true']::before,
     .g-card[aria-checked='true']::before {
       forced-color-adjust: none;
       background: Highlight;

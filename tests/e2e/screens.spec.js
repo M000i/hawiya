@@ -36,15 +36,15 @@ const storePage = (page) =>
     return sh.querySelector('h1') ? sh.querySelector('h1').textContent : '';
   });
 async function openPanel(page) {
-  await page.locator('#tab-screens').click();
+  await page.locator('#step-screens').click();
   await expect(page.locator('#panel-screens')).toBeVisible();
 }
 
-test('the tab sits between the identity and the color, and offers the screens to a website only', async ({ page }) => {
+test('the screens are the second step, after «What you build», and offered to a website only', async ({ page }) => {
   const errors = watchErrors(page);
   await open(page);
-  const tabs = await page.locator('#dock [role="tab"]').evaluateAll((l) => l.map((t) => t.getAttribute('data-tab')));
-  expect(tabs.slice(0, 3)).toEqual(['identities', 'screens', 'color']);
+  const steps = await page.locator('#steps [data-step]').evaluateAll((l) => l.map((t) => t.getAttribute('data-step')));
+  expect(steps).toEqual(['type', 'screens', 'look', 'pack']);
   await openPanel(page);
   await expect(page.locator('#screens-title')).toHaveText(ar['screens.title']);
   // No type chosen: a note and a key that makes it a website.

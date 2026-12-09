@@ -64,14 +64,17 @@ test('the first thing shown is the ready identity cards, each with its Arabic an
     const ready = await library(page);
     const cards = page.locator('#identity-list [data-identity]');
     await expect(cards).toHaveCount(ready.length);
-    // The panel open at the start (the Stage design, 2026-11-30), with its first card in view without scrolling.
+    // The panel open at the start (the Stage design, 2026-11-30). The strip of ready identities is in view without
+    // scrolling (the step bar, 2026-12-09), and on a wide screen the panel's first card too.
     const first = await page.evaluate(() => {
       const open = document.querySelector('#controls > .tray-panel:not([hidden])');
       return open.id === 'panel-identities' && open.contains(document.getElementById('identity-list'));
     });
     expect(first).toBe(true);
+    const chip = await page.locator('#ready-strip-list [data-strip-identity]').first().boundingBox();
+    expect(chip.y + chip.height).toBeLessThan(viewport.height);
     const top = await cards.first().boundingBox();
-    expect(top.y + top.height).toBeLessThan(viewport.height);
+    if (viewport.width >= 1120) expect(top.y + top.height).toBeLessThan(viewport.height);
 
     for (const lang of ['ar', 'en']) {
       for (const r of ready) {

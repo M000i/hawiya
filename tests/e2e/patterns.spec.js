@@ -30,7 +30,7 @@ async function open(page) {
 }
 async function withDomain(page, type, domain) {
   await page.locator('#project-type').selectOption(type);
-  await page.locator('#tab-screens').click();
+  await page.locator('#step-screens').click();
   await page.locator('#screens-domain').selectOption(domain);
   await expect(page.locator('#screens-status')).toHaveText(ar['screens.added']);
 }
@@ -97,7 +97,7 @@ test('a phone app: each pattern screen shows its forms; a pick draws it and reac
   await page.reload();
   await page.evaluate(() => new Promise((done) => window.Hawiya.state.whenReady(done)));
   expect(await forms(page)).toEqual({ home: 'offers', restaurant: 'rows' });
-  await page.locator('#tab-screens').click();
+  await page.locator('#step-screens').click();
   await expect(strip(page, 'home').locator('[data-screen-form="offers"]')).toHaveAttribute('aria-checked', 'true');
   expect(errors).toEqual([]);
 });

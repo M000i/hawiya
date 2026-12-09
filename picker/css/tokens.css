@@ -35,8 +35,9 @@
     --pk-color-primary-hover: light-dark(#303030, #c6c6c6);
     --pk-color-on-primary: light-dark(#ffffff, #141414);
 
-    /* The dock (ink): a tab at rest; the open tab takes the surface */
+    /* The step bar (ink): a step at rest and its answer; the open step takes the surface */
     --pk-color-dock-text: light-dark(#c9cdd3, #3a3f47);
+    --pk-color-dock-value: light-dark(#9aa0a8, #5c626b);
 
     /* Under the pointer (only where there is one: @media (hover: hover)) */
     --pk-color-hover-fill: light-dark(#efefef, #262626);
@@ -130,22 +131,16 @@
     /* Stacking */
     --pk-z-raised: 1;
     --pk-z-sticky: 5;
-    --pk-z-floating: 20;
     --pk-z-sheet: 30;
 
     /* Sizes */
-    /* «المنصّة»: the widest the stage, the panel and the dock grow; the window's height leaves room for the bar,
-       the first rows of a panel and the dock on a laptop, and for the panel on a phone; the sheet's width */
+    /* «المنصّة» and «الشريط»: the widest the stage and the panel grow; the window's height leaves room for the bar,
+       the steps and the first rows of a panel on a laptop, and for the panel on a phone; the room under the page */
     --pk-size-stage-max: 60rem;
     --pk-size-workspace-tools: clamp(20rem, 25%, 30rem);
-    --pk-size-stage: clamp(220px, calc(100dvh - 30rem), 560px);
+    --pk-size-stage: clamp(200px, calc(100dvh - 34rem), 540px);
     --pk-size-stage-narrow: clamp(180px, 28dvh, 300px);
-    --pk-size-dock-room: calc(
-      var(--pk-size-control-lg) + 2 * var(--pk-space-1) + var(--pk-space-4) + var(--pk-focus-room)
-    );
-    --pk-size-dock-max: 28rem;
-    --pk-size-sheet: 26rem;
-    --pk-size-sheet-top: 4.5rem;
+    --pk-size-dock-room: var(--pk-space-5);
     /* The pinned stage's height, kept by dock.js: what scrolls into view stops under it, not behind it */
     --pk-size-stage-pad: 0px;
     --pk-size-glow-blur: 80px;

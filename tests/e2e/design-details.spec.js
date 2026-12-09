@@ -85,7 +85,7 @@ test('earlier and second-wave choices can be saved together and described after 
     'image-treatment': 'portrait',
     'interface-tone': 'friendly'
   });
-  await page.locator('#sheet-open').click();
+  await page.locator('#step-pack').click();
   expect(await page.locator('#describe-text').inputValue()).toContain(
     definitions.find(({ id }) => id === 'interface-tone').label.ar
   );
@@ -109,9 +109,9 @@ test('detail choices preserve the scene, change its visuals and survive reloadin
   await showGroup(page, 'image-treatment');
   await entry.locator(':scope > .detail-summary').click();
   await expect(portrait).toHaveAttribute('aria-checked', 'true');
-  await page.locator('#sheet-open').click();
+  await page.locator('#step-pack').click();
   await expect(page.locator('#describe-text')).toHaveValue(/معالجة الصور|طريقة عرض الصور/);
-  await page.locator('#sheet-close').click();
+  await page.locator('#step-look').click();
   await entry.locator('[data-detail-preset=""]').click();
   await expect(entry.locator('[data-detail-preset=""]')).toHaveAttribute('aria-checked', 'true');
   expect(await page.evaluate(() => window.Hawiya.state.identity().extensions.details)).toBeUndefined();

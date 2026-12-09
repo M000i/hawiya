@@ -78,10 +78,10 @@ test('keyboard only: choose a ready identity, export, and download, with a visib
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-identity="warm-friendly"]')).toHaveAttribute('aria-checked', 'true');
   expect(await page.evaluate(() => window.Hawiya.state.identity().selections.buttons.template)).toBe('button-soft');
-  // On to «Export»: it is in the sheet opened by «Describe & export» in the bar.
-  await tabTo(page, (f) => watch(f).id === 'sheet-open');
+  // On to «Export»: it is in the pack step, which «Next» under the Look panel opens.
+  await tabTo(page, (f) => watch(f).id === 'step-next');
   await page.keyboard.press('Enter');
-  await expect(page.locator('#sheet-close')).toBeFocused();
+  await expect(page.locator('#describe-title')).toBeFocused();
   await tabTo(page, (f) => watch(f).id === 'export-btn');
   await page.keyboard.press('Enter');
   await expect(page.locator('html')).toHaveAttribute('data-hawiya-export', 'ready');

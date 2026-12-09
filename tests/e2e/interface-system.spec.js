@@ -138,7 +138,7 @@ test('opting in exports the tested behavior and survives a reload and identity c
   await page.locator('#identity-list [data-identity="warm-friendly"]').click();
   expect(await savedFlow(page)).toBe('shipping-stay');
 
-  await page.locator('#sheet-open').click();
+  await page.locator('#step-pack').click();
   const ar = interfaceSystem.contract('shipping-stay', 'ar');
   const en = interfaceSystem.contract('shipping-stay', 'en');
   const description = page.locator('#describe-text');
@@ -164,7 +164,7 @@ test('opting in exports the tested behavior and survives a reload and identity c
   await expect(remove).toBeVisible();
   await remove.click();
   expect(await savedFlow(page)).toBeUndefined();
-  await page.locator('#sheet-open').click();
+  await page.locator('#step-pack').click();
   expect(await description.inputValue()).not.toContain(ar.title);
   expect(await description.inputValue()).not.toContain(en.title);
 });

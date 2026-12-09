@@ -26,19 +26,53 @@
         <!-- Named by its own text, the other language in that language (lang set by app.js), so voice control
              users can say what they see (WCAG 2.5.3). -->
         <button type="button" class="lang-toggle" id="lang-toggle" data-i18n="lang.switchTo"></button>
-        <button
-          type="button"
-          class="sheet-open"
-          id="sheet-open"
-          aria-controls="sheet"
-          aria-expanded="false"
-          data-i18n="sheet.open"
-        ></button>
       </div>
     </header>
 
     <main class="workspace">
       <section class="preview-wrap" id="preview-wrap" aria-labelledby="preview-title">
+        <!-- «الشريط» (owner's choice, 2026-12-09): the project in four steps over the stage; each opens its panel and
+             says its answer under its name; none has to be done (dock.js). -->
+        <nav class="steps" id="steps" data-i18n-attr="aria-label:steps.label">
+          <ol class="steps-list">
+            <li>
+              <button type="button" class="step" id="step-type" data-step="type">
+                <span class="step-mark" aria-hidden="true"></span
+                ><span class="step-text"
+                  ><span class="step-name" data-i18n="steps.type"></span
+                  ><span class="step-answer" id="step-answer-type"></span
+                ></span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="step" id="step-screens" data-step="screens">
+                <span class="step-mark" aria-hidden="true"></span
+                ><span class="step-text"
+                  ><span class="step-name" data-i18n="steps.screens"></span
+                  ><span class="step-answer" id="step-answer-screens"></span
+                ></span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="step" id="step-look" data-step="look">
+                <span class="step-mark" aria-hidden="true"></span
+                ><span class="step-text"
+                  ><span class="step-name" data-i18n="steps.look"></span
+                  ><span class="step-answer" id="step-answer-look"></span
+                ></span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="step" id="step-pack" data-step="pack">
+                <span class="step-mark" aria-hidden="true"></span
+                ><span class="step-text"
+                  ><span class="step-name" data-i18n="steps.pack"></span
+                  ><span class="step-answer" id="step-answer-pack"></span
+                ></span>
+              </button>
+            </li>
+          </ol>
+        </nav>
         <div class="preview-head">
           <h2 id="preview-title" data-i18n="preview.title"></h2>
           <div class="preview-scenes">
@@ -405,7 +439,7 @@
             type="button"
             class="editing-toggle"
             id="editing-toggle"
-            aria-controls="editing-dock editing-panels"
+            aria-controls="editing-panels"
             aria-expanded="true"
             data-i18n="dock.hide"
           ></button
@@ -423,76 +457,78 @@
       </section>
 
       <div class="workspace-tools">
-        <nav class="dock" id="editing-dock" data-i18n-attr="aria-label:dock.label">
-          <div class="dock-tabs" id="dock" role="tablist" data-i18n-attr="aria-label:dock.label">
-            <button
-              type="button"
-              role="tab"
-              class="dock-tab"
-              id="tab-identities"
-              aria-controls="panel-identities"
-              aria-selected="false"
-              tabindex="-1"
-              data-tab="identities"
-            >
-              <span data-i18n="dock.identities"></span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              class="dock-tab"
-              id="tab-screens"
-              aria-controls="panel-screens"
-              aria-selected="false"
-              tabindex="-1"
-              data-tab="screens"
-            >
-              <span data-i18n="dock.screens"></span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              class="dock-tab"
-              id="tab-color"
-              aria-controls="panel-color"
-              aria-selected="false"
-              tabindex="-1"
-              data-tab="color"
-            >
-              <span data-i18n="dock.color"></span><span class="dock-swatch" aria-hidden="true"></span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              class="dock-tab"
-              id="tab-font"
-              aria-controls="panel-font"
-              aria-selected="false"
-              tabindex="-1"
-              data-tab="font"
-            >
-              <span data-i18n="dock.font"></span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              class="dock-tab"
-              id="tab-advanced"
-              aria-controls="panel-advanced"
-              aria-selected="false"
-              tabindex="-1"
-              data-tab="advanced"
-            >
-              <span data-i18n="dock.advanced"></span>
-            </button>
-          </div>
-        </nav>
-
         <div class="layout" id="editing-panels">
           <p class="notice notice-warn" id="fonts-offline" role="status"></p>
           <p class="notice notice-warn" id="storage-warning" role="alert"></p>
           <p class="notice notice-warn" id="port-fallback" role="status"></p>
+          <!-- The ready identities, under the stage at every step: one press replaces every choice (dock.js). -->
+          <div class="ready-strip" id="ready-strip">
+            <span class="ready-strip-title" id="ready-strip-title" data-i18n="strip.title"></span>
+            <div class="ready-strip-list" id="ready-strip-list" aria-labelledby="ready-strip-title"></div>
+            <button type="button" class="ready-strip-more" id="ready-strip-more" data-i18n="strip.more"></button>
+          </div>
+          <!-- Step 3, «Look»: its parts in tabs (identity, color, font, system). -->
+          <nav class="dock" id="editing-dock" data-i18n-attr="aria-label:dock.label">
+            <div class="dock-tabs" id="dock" role="tablist" data-i18n-attr="aria-label:dock.label">
+              <button
+                type="button"
+                role="tab"
+                class="dock-tab"
+                id="tab-identities"
+                aria-controls="panel-identities"
+                aria-selected="false"
+                tabindex="-1"
+                data-tab="identities"
+              >
+                <span data-i18n="dock.identities"></span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                class="dock-tab"
+                id="tab-color"
+                aria-controls="panel-color"
+                aria-selected="false"
+                tabindex="-1"
+                data-tab="color"
+              >
+                <span data-i18n="dock.color"></span><span class="dock-swatch" aria-hidden="true"></span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                class="dock-tab"
+                id="tab-font"
+                aria-controls="panel-font"
+                aria-selected="false"
+                tabindex="-1"
+                data-tab="font"
+              >
+                <span data-i18n="dock.font"></span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                class="dock-tab"
+                id="tab-advanced"
+                aria-controls="panel-advanced"
+                aria-selected="false"
+                tabindex="-1"
+                data-tab="advanced"
+              >
+                <span data-i18n="dock.advanced"></span>
+              </button>
+            </div>
+          </nav>
           <form class="controls" id="controls" autocomplete="off">
+            <!-- Step 1, «What you build»: the project types as cards; the bar's list says the same. -->
+            <div class="tray-panel" id="panel-type" role="region" aria-labelledby="type-title" data-panel="type" hidden>
+              <section class="group" aria-labelledby="type-title">
+                <h2 id="type-title" data-i18n="steps.typeTitle" tabindex="-1"></h2>
+                <p class="note" data-i18n="steps.typeLead"></p>
+                <div class="type-cards" id="type-cards" aria-labelledby="type-title"></div>
+              </section>
+            </div>
             <div
               class="tray-panel"
               id="panel-identities"
@@ -634,8 +670,8 @@
             <div
               class="tray-panel"
               id="panel-screens"
-              role="tabpanel"
-              aria-labelledby="tab-screens"
+              role="region"
+              aria-labelledby="step-screens"
               data-panel="screens"
               hidden
             >
@@ -828,46 +864,57 @@
               </section>
             </div>
           </form>
-        </div>
-
-        <!-- «Describe & export» and the export: a sheet over the page, opened from the bar (dock.js). -->
-        <div class="sheet" id="sheet" role="dialog" data-i18n-attr="aria-label:sheet.label" hidden>
-          <button type="button" class="sheet-close" id="sheet-close" data-i18n="sheet.close"></button>
-          <!-- The text that describes the identity on screen, to copy into an AI builder (describe-ui.js). -->
-          <section class="group describe" aria-labelledby="describe-title">
-            <h2 id="describe-title" data-i18n="describe.title"></h2>
-            <p class="note" data-i18n="describe.lead"></p>
-            <textarea
-              id="describe-text"
-              class="describe-text"
-              readonly
-              rows="14"
-              data-i18n-attr="aria-label:describe.textLabel"
-            ></textarea>
-            <button type="button" id="describe-copy" class="export-btn" data-i18n="describe.copy"></button>
-            <p id="describe-status" class="note" role="status" aria-live="polite"></p>
-          </section>
-
-          <section class="group export" aria-labelledby="export-title">
-            <h2 id="export-title" data-i18n="export.title"></h2>
-            <button type="button" id="export-btn" class="export-btn" data-i18n="export.button"></button>
-            <p id="export-status" class="export-status" role="status" aria-live="polite"></p>
-            <div id="export-result" class="export-result" hidden>
-              <div class="export-actions" id="export-actions">
-                <button type="button" id="copy-btn" class="secondary-btn" data-i18n="export.copy"></button>
-                <button type="button" id="download-btn" class="secondary-btn" data-i18n="export.downloadZip"></button>
-              </div>
-              <p id="copy-status" class="note" role="status" aria-live="polite"></p>
+          <!-- Step 4, «Pack»: the export and the description (was a sheet over the page until 2026-12-09). -->
+          <div
+            class="tray-panel sheet"
+            id="sheet"
+            role="region"
+            data-i18n-attr="aria-label:sheet.label"
+            data-panel="pack"
+            hidden
+          >
+            <!-- The text that describes the identity on screen, to copy into an AI builder (describe-ui.js). -->
+            <section class="group describe" aria-labelledby="describe-title">
+              <h2 id="describe-title" data-i18n="describe.title"></h2>
+              <p class="note" data-i18n="describe.lead"></p>
               <textarea
-                id="copy-fallback"
-                class="copy-fallback"
+                id="describe-text"
+                class="describe-text"
                 readonly
-                hidden
-                data-i18n-attr="aria-label:export.copyFallbackLabel"
-                dir="ltr"
+                rows="14"
+                data-i18n-attr="aria-label:describe.textLabel"
               ></textarea>
-            </div>
-          </section>
+              <button type="button" id="describe-copy" class="export-btn" data-i18n="describe.copy"></button>
+              <p id="describe-status" class="note" role="status" aria-live="polite"></p>
+            </section>
+
+            <section class="group export" aria-labelledby="export-title">
+              <h2 id="export-title" data-i18n="export.title"></h2>
+              <button type="button" id="export-btn" class="export-btn" data-i18n="export.button"></button>
+              <p id="export-status" class="export-status" role="status" aria-live="polite"></p>
+              <div id="export-result" class="export-result" hidden>
+                <div class="export-actions" id="export-actions">
+                  <button type="button" id="copy-btn" class="secondary-btn" data-i18n="export.copy"></button>
+                  <button type="button" id="download-btn" class="secondary-btn" data-i18n="export.downloadZip"></button>
+                </div>
+                <p id="copy-status" class="note" role="status" aria-live="polite"></p>
+                <textarea
+                  id="copy-fallback"
+                  class="copy-fallback"
+                  readonly
+                  hidden
+                  data-i18n-attr="aria-label:export.copyFallbackLabel"
+                  dir="ltr"
+                ></textarea>
+              </div>
+            </section>
+          </div>
+          <div class="step-foot" id="step-foot">
+            <button type="button" class="secondary-btn" id="step-prev" data-i18n="steps.prev"></button>
+            <span class="step-foot-gap"></span>
+            <button type="button" class="link-btn" id="step-skip" data-i18n="steps.skip"></button>
+            <button type="button" class="export-btn" id="step-next"></button>
+          </div>
         </div>
       </div>
     </main>

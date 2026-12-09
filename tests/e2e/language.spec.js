@@ -27,10 +27,11 @@ function watchErrors(page) {
 // names in the other language are left out too.
 async function visibleText(page) {
   return page.evaluate(() => {
-    // The identity's own name is the user's content, shown under the stage as it was written.
+    // The identity's own name is the user's content, shown under the stage and under «Look» as it was written.
     const skip = [
       document.getElementById('lang-toggle'),
       document.getElementById('stage-name'),
+      document.getElementById('step-answer-look'),
       ...document.querySelectorAll('#current-identity, #current-primary-color, #current-font'),
       ...document.querySelectorAll('.identity-name, .identity-name-en')
     ];

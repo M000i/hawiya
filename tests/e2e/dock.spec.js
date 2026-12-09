@@ -1,4 +1,4 @@
-// The editor dock, the identity views and the description and export sheet.
+// The step bar (owner's choice, 2026-12-09), Look's tabs, the identity views and the pack step.
 // Use the plain runner so these tests open each view through its real controls.
 'use strict';
 const { test, expect } = require('@playwright/test');
@@ -8,11 +8,13 @@ const { pathToFileURL } = require('url');
 const PAGE = pathToFileURL(path.join(__dirname, '../../picker/index.html')).href;
 const ar = require('../../picker/i18n/ar.js');
 const en = require('../../picker/i18n/en.js');
-const PANELS = ['identities', 'screens', 'color', 'font', 'advanced'];
+const PANELS = ['identities', 'color', 'font', 'advanced'];
 const LABELS = {
-  ar: ['الهوية', 'الشاشات', 'اللون', 'الخط', 'النظام'],
-  en: ['Identity', 'Screens', 'Color', 'Font', 'System']
+  ar: ['الهوية', 'اللون', 'الخط', 'النظام'],
+  en: ['Identity', 'Color', 'Font', 'System']
 };
+const STEPS = ['type', 'screens', 'look', 'pack'];
+const STEP_PANELS = { type: '#panel-type', screens: '#panel-screens', look: '#panel-identities', pack: '#sheet' };
 
 function watchErrors(page) {
   const errors = [];
@@ -33,13 +35,93 @@ async function open(page) {
   await page.goto(PAGE);
 }
 const tab = (page, name) => page.locator(`#tab-${name}`);
+const step = (page, name) => page.locator(`#step-${name}`);
+// A value placed in a text comes isolated (i18n.js), so it reads in its own direction.
+const iso = (text) => '\u2068' + text + '\u2069';
 const panel = (page, name) => page.locator(`#panel-${name}`);
 const shown = (page) =>
   page
     .locator('#dock [role="tab"][aria-selected="true"]')
     .evaluateAll((tabs) => tabs.map((t) => t.getAttribute('data-tab')));
 
-test('one panel shows at a time, picked from the dock; the ready identities open first', async ({ page }) => {
+test('four steps over the stage; each opens its panel, says its answer, and one is current', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await expect(page.locator('#steps')).toHaveAccessibleName(ar['steps.label']);
+  await expect(page.locator('#steps [data-step]')).toHaveCount(4);
+  await expect(step(page, 'look')).toHaveAttribute('aria-current', 'step');
+  await expect(page.locator('#step-answer-type')).toHaveText(ar['steps.none']);
+  await expect(page.locator('#step-answer-screens')).toHaveText(ar['steps.notYet']);
+  const name = await page.evaluate(() => window.Hawiya.state.identity().name);
+  await expect(page.locator('#step-answer-look')).toHaveText(name);
+  await expect(page.locator('#step-answer-pack')).toContainText('6');
+  for (const [i, s] of STEPS.entries()) {
+    await step(page, s).click();
+    await expect(step(page, s)).toHaveAttribute('aria-current', 'step');
+    await expect(step(page, s)).toContainText(ar['steps.' + s]);
+    await expect(step(page, s).locator('.step-mark')).toHaveText(iso(String(i + 1)));
+    await expect(page.locator('#steps [aria-current]')).toHaveCount(1);
+    await expect(page.locator(STEP_PANELS[s])).toBeVisible();
+    for (const other of STEPS.filter((x) => x !== s)) await expect(page.locator(STEP_PANELS[other])).toBeHidden();
+    // Look's tabs show with Look only.
+    await expect(page.locator('#editing-dock')).toBeVisible({ visible: s === 'look' });
+  }
+  // Step 1: the project types as cards, the same choice as the bar's list; the answer follows.
+  await step(page, 'type').click();
+  await expect(page.locator('#type-cards [role="radio"]')).toHaveCount(8);
+  await page.locator('#type-cards [data-type="mobile-app"]').click();
+  await expect(page.locator('#project-type')).toHaveValue('mobile-app');
+  await expect(page.locator('#type-cards [data-type="mobile-app"]')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('#step-answer-type')).toHaveText(ar['projectType.mobileApp']);
+  await expect(page.locator('#step-answer-pack')).toContainText('10');
+  await expect(step(page, 'type')).not.toHaveAttribute('data-done');
+  await step(page, 'look').click();
+  await expect(step(page, 'type')).toHaveAttribute('data-done', '');
+  expect(errors).toEqual([]);
+});
+
+test('«Next», «Back» and «Skip» move one step; Skip says so; the last step has no Next', async ({ page }) => {
+  await open(page);
+  await step(page, 'type').click();
+  await expect(page.locator('#step-prev')).toBeHidden();
+  await expect(page.locator('#step-next')).toHaveText(ar['steps.next'].replace('{step}', iso(ar['steps.screens'])));
+  await page.locator('#step-skip').click();
+  await expect(step(page, 'screens')).toHaveAttribute('aria-current', 'step');
+  await expect(page.locator('#screens-title')).toBeFocused();
+  await expect(page.locator('#step-answer-type')).toHaveText(ar['steps.skipped']);
+  await page.locator('#step-next').click();
+  await expect(step(page, 'look')).toHaveAttribute('aria-current', 'step');
+  await page.locator('#step-next').click();
+  await expect(step(page, 'pack')).toHaveAttribute('aria-current', 'step');
+  await expect(page.locator('#step-next')).toBeHidden();
+  await expect(page.locator('#step-skip')).toBeHidden();
+  await expect(page.locator('#describe-title')).toBeFocused();
+  await page.locator('#step-prev').click();
+  await expect(step(page, 'look')).toHaveAttribute('aria-current', 'step');
+  await expect(page.locator('#dock [aria-selected="true"]')).toBeFocused();
+  await page.locator('#lang-toggle').click();
+  await expect(page.locator('#step-next')).toHaveText(en['steps.next'].replace('{step}', iso(en['steps.pack'])));
+});
+
+test('the ready identities strip: one press replaces every choice; the one in use is marked', async ({ page }) => {
+  await open(page);
+  const chips = page.locator('#ready-strip-list [data-strip-identity]');
+  await expect(page.locator('#ready-strip-list')).toHaveAttribute('role', 'radiogroup');
+  await expect(page.locator('#ready-strip-list')).toHaveAccessibleName(ar['strip.title']);
+  expect(await chips.count()).toBeGreaterThan(3);
+  const second = chips.nth(1);
+  const id = await second.getAttribute('data-strip-identity');
+  await second.click();
+  await expect(page.locator(`#ready-strip-list [data-strip-identity="${id}"]`)).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator(`#identity-list [data-identity="${id}"]`)).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('#ready-strip-list [aria-checked="true"]')).toHaveCount(1);
+  await step(page, 'pack').click();
+  await page.locator('#ready-strip-more').click();
+  await expect(step(page, 'look')).toHaveAttribute('aria-current', 'step');
+  await expect(panel(page, 'identities')).toBeVisible();
+});
+
+test('one Look panel shows at a time, picked from its tabs; the ready identities open first', async ({ page }) => {
   const errors = watchErrors(page);
   await open(page);
   await expect(page.locator('#dock')).toHaveAttribute('role', 'tablist');
@@ -53,6 +135,7 @@ test('one panel shows at a time, picked from the dock; the ready identities open
     expect(await shown(page), name).toEqual([name]);
     await expect(panel(page, name)).toBeVisible();
     await expect(panel(page, name)).toHaveAttribute('aria-labelledby', 'tab-' + name);
+    await expect(step(page, 'look')).toHaveAttribute('aria-current', 'step');
     for (const other of PANELS.filter((candidate) => candidate !== name)) {
       await expect(panel(page, other)).toBeHidden();
     }
@@ -72,8 +155,8 @@ test('the arrows move between tabs and open them, in the reading direction; Home
   await open(page);
   await tab(page, 'identities').focus();
   await page.keyboard.press('ArrowLeft'); // right to left: ArrowLeft is next
-  await expect(tab(page, 'screens')).toBeFocused();
-  expect(await shown(page)).toEqual(['screens']);
+  await expect(tab(page, 'color')).toBeFocused();
+  expect(await shown(page)).toEqual(['color']);
   await page.keyboard.press('ArrowRight');
   await expect(tab(page, 'identities')).toBeFocused();
   await page.keyboard.press('ArrowRight'); // wraps to the last
@@ -87,8 +170,8 @@ test('the arrows move between tabs and open them, in the reading direction; Home
   await tab(page, 'advanced').focus();
   await page.keyboard.press('Home');
   await page.keyboard.press('ArrowRight');
-  await expect(tab(page, 'screens')).toBeFocused();
-  await expect(tab(page, 'screens')).toHaveAccessibleName(en['dock.screens']);
+  await expect(tab(page, 'color')).toBeFocused();
+  await expect(tab(page, 'color')).toHaveAccessibleName(en['dock.color']);
 });
 
 test('panels show full choices, and the dock swatch follows the preview mode', async ({ page }) => {
@@ -120,36 +203,21 @@ test('panels show full choices, and the dock swatch follows the preview mode', a
   await expect(swatch).toHaveCSS('background-color', rgb(id.tokens.color.dark.primary));
 });
 
-test('«Describe & export» opens the sheet with the description and the export; the close key and Esc close it', async ({
-  page
-}) => {
+test("the pack step holds the description and the export; leaving it returns to Look's last tab", async ({ page }) => {
   await open(page);
-  const key = page.locator('#sheet-open');
   const sheet = page.locator('#sheet');
-  await expect(key).toHaveText('وصف وتصدير');
+  await tab(page, 'font').click();
   await expect(sheet).toBeHidden();
-  await expect(key).toHaveAttribute('aria-expanded', 'false');
-  await key.click();
+  await step(page, 'pack').click();
   await expect(sheet).toBeVisible();
   await expect(sheet).toHaveAccessibleName(ar['sheet.label']);
-  await expect(key).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.locator('#sheet-close')).toBeFocused();
   await expect(page.locator('#describe-text')).toBeVisible();
   await expect(page.locator('#export-btn')).toBeVisible();
-  // The sheet does not cover the stage's window or the dock on a wide screen: the choices stay reachable.
-  await tab(page, 'font').click();
+  await page.evaluate(() => window.Hawiya.dock.sheet(false));
+  await expect(sheet).toBeHidden();
   expect(await shown(page)).toEqual(['font']);
-  await expect(sheet).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(sheet).toBeHidden();
-  await expect(key).toBeFocused();
-  await key.click();
-  await page.locator('#sheet-close').click();
-  await expect(sheet).toBeHidden();
-  await expect(key).toBeFocused();
-  await expect(key).toHaveAttribute('aria-expanded', 'false');
-  await page.locator('#lang-toggle').click();
-  await expect(key).toHaveText('Describe & export');
+  await expect(panel(page, 'font')).toBeVisible();
+  await expect(step(page, 'look')).toBeFocused();
 });
 
 test('«to the detailed choices» in the guided questions opens the panel of all parts', async ({ page }) => {
@@ -209,7 +277,7 @@ for (const [width, height] of [
   test.describe(`editor dock at ${width}×${height}`, () => {
     test.use({ viewport: { width, height }, hasTouch: width < 760, isMobile: width < 760 });
 
-    test('all five labels fit in a single row without horizontal scroll in Arabic and English', async ({ page }) => {
+    test("the steps and Look's four tabs each fit in a single row without horizontal scroll", async ({ page }) => {
       await open(page);
       for (const lang of ['ar', 'en']) {
         if (lang === 'en') await page.locator('#lang-toggle').click();
@@ -235,7 +303,18 @@ for (const [width, height] of [
         expect(layout.pageScrollWidth, lang).toBe(layout.pageClientWidth);
         expect(layout.bounds.left).toBeGreaterThanOrEqual(0);
         expect(layout.bounds.right).toBeLessThanOrEqual(width + 1);
-        expect(layout.bounds.bottom).toBeLessThanOrEqual(height + 1);
+        // The step bar: one row, inside the screen, every name whole.
+        const steps = await page.locator('#steps .steps-list').evaluate((row) => ({
+          scrollWidth: row.scrollWidth,
+          clientWidth: row.clientWidth,
+          right: row.getBoundingClientRect().right,
+          tops: [...row.querySelectorAll('.step')].map((b) => Math.round(b.getBoundingClientRect().top)),
+          names: [...row.querySelectorAll('.step-name')].map((n) => n.scrollWidth <= n.clientWidth + 1)
+        }));
+        expect(steps.scrollWidth, lang).toBe(steps.clientWidth);
+        expect(steps.right).toBeLessThanOrEqual(width + 1);
+        expect(new Set(steps.tops).size, lang).toBe(1);
+        expect(steps.names, lang).toEqual([true, true, true, true]);
         for (const [index, { bounds, text }] of layout.tabs.entries()) {
           expect(bounds.top).toBeCloseTo(layout.tabs[0].bounds.top, 0);
           expect(bounds.left).toBeGreaterThanOrEqual(layout.bounds.left - 1);
@@ -275,7 +354,7 @@ test('the desktop editing tools can be hidden and restored without losing the ac
 
   await expect(toggle).toHaveAccessibleName(ar['dock.hide']);
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  await expect(toggle).toHaveAttribute('aria-controls', 'editing-dock editing-panels');
+  await expect(toggle).toHaveAttribute('aria-controls', 'editing-panels');
   await toggle.focus();
   await page.keyboard.press('Enter');
   await expect(toggle).toBeFocused();
@@ -290,15 +369,6 @@ test('the desktop editing tools can be hidden and restored without losing the ac
   await page.locator('#lang-toggle').click();
   await expect(toggle).toHaveAccessibleName(en['dock.show']);
   await expect(dock).toBeHidden();
-
-  await page.locator('#sheet-open').click();
-  await expect(page.locator('#sheet')).toBeVisible();
-  await expect(page.locator('#describe-text')).toBeVisible();
-  await expect(page.locator('#export-btn')).toBeVisible();
-  await expect(dock).toBeHidden();
-  await page.keyboard.press('Escape');
-  await expect(page.locator('#sheet')).toBeHidden();
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 
   await toggle.press('Space');
   await expect(toggle).toHaveAccessibleName(en['dock.hide']);

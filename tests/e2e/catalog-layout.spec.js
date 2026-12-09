@@ -5,6 +5,9 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
 const PAGE = pathToFileURL(path.join(__dirname, '../../picker/index.html')).href;
+// Read settled panels: since the step bar (2026-12-09) Look's tabs are in the page's flow, so a press can land while
+// the panel it opened still rises into place.
+test.use({ reducedMotion: 'reduce' });
 const detail = (page, id) => page.locator('[data-design-detail="' + id + '"]');
 const summary = (page, id) => detail(page, id).locator('.detail-summary');
 const visibleDetails = (page) => page.locator('[data-design-detail]:visible');

@@ -1,5 +1,6 @@
 // The desktop workspace puts the live example beside a scrollable catalog. Smaller screens keep the stacked
-// stage and bottom dock. Check independent scrolling, keyboard visibility and the first mobile cards.
+// stage, its step bar pinned with it (2026-12-09; nothing floats at the bottom any more). Check independent
+// scrolling, keyboard visibility and the first ready identities on a phone.
 'use strict';
 const { test, expect } = require('./stage-test.js');
 const path = require('path');
@@ -50,7 +51,7 @@ async function openFoundationGalleries(page) {
   }
 }
 
-// Where the stage, its window and the dock are on screen right now.
+// Where the stage and its window are on screen right now, and the screen's floor (nothing covers it).
 const frame = (page) =>
   page.evaluate(() => {
     const box = (id) => {
@@ -69,7 +70,8 @@ const frame = (page) =>
       stage: box('preview-wrap'),
       stagePosition: getComputedStyle(document.getElementById('preview-wrap')).position,
       window: box('stage-window'),
-      dock: box('dock'),
+      steps: box('steps'),
+      floor: window.innerHeight,
       pad: getComputedStyle(document.documentElement).scrollPaddingTop
     };
   });
@@ -98,12 +100,12 @@ for (const viewport of STACKED) {
           expect(m.stagePosition).toBe('static');
           expect(m.stage.bottom, `${lang} ${id}: the preview scrolls away`).toBeLessThanOrEqual(0);
           expect(top).toBeGreaterThanOrEqual(-1);
-          expect(top).toBeLessThan(m.dock.top);
+          expect(top).toBeLessThan(m.floor);
         } else {
           expect(m.stagePosition).toBe('sticky');
           expect(m.stage.top).toBe(0);
           expect(m.window.top).toBeGreaterThanOrEqual(0);
-          expect(m.window.bottom).toBeLessThanOrEqual(m.dock.top);
+          expect(m.window.bottom).toBeLessThanOrEqual(m.floor);
           // The requested control starts below the preview when the stage stays pinned.
           expect(top).toBeGreaterThanOrEqual(m.stage.bottom - 1);
         }
@@ -114,6 +116,9 @@ for (const viewport of STACKED) {
     }
     if (mobile) {
       await page.locator('#tab-color').click();
+      await expect(page.locator('#preview-wrap')).toHaveCSS('position', 'sticky');
+      await page.locator('#tab-advanced').click();
+      await page.locator('#step-pack').click();
       await expect(page.locator('#preview-wrap')).toHaveCSS('position', 'sticky');
     }
     expect(errors).toEqual([]);
@@ -134,8 +139,10 @@ test('on desktop, the catalog scrolls beside the stage in both languages', async
     });
     const [desktop, toolBox] = await Promise.all([frame(page), pane.boundingBox()]);
     expect(desktop.stage.right, lang).toBeLessThanOrEqual(toolBox.x + 1);
-    expect(desktop.dock.bottom, lang).toBeLessThanOrEqual(toolBox.y + 1);
-    expect(desktop.window.bottom - desktop.window.top, lang).toBeGreaterThan(DESKTOP.height * 0.75);
+    // The steps sit over the stage, in its column; the window keeps most of the height.
+    expect(desktop.steps.bottom, lang).toBeLessThanOrEqual(desktop.window.top);
+    expect(desktop.steps.right, lang).toBeLessThanOrEqual(toolBox.x + 1);
+    expect(desktop.window.bottom - desktop.window.top, lang).toBeGreaterThan(DESKTOP.height * 0.65);
     expect(desktop.window.top, lang).toBeGreaterThanOrEqual(0);
     expect(desktop.window.bottom, lang).toBeLessThanOrEqual(DESKTOP.height);
     await stage.evaluate((el) => {
@@ -154,7 +161,7 @@ test('on desktop, the catalog scrolls beside the stage in both languages', async
       expect(target.y, `${lang} ${id}`).toBeLessThan(toolBox.y + toolBox.height);
       expect(after.scrolled, lang).toBe(0);
       expect(after.window, lang).toEqual(desktop.window);
-      expect(after.dock, lang).toEqual(desktop.dock);
+      expect(after.steps, lang).toEqual(desktop.steps);
       expect(await stage.evaluate((el) => el.scrollTop)).toBe(0);
     }
     const toolScroll = await pane.evaluate((el) => el.scrollTop);
@@ -215,7 +222,7 @@ test('focused controls stay within the visible catalog on desktop and mobile', a
             ? document.querySelector(selector).getBoundingClientRect()
             : {
                 top: Math.max(0, document.getElementById('preview-wrap').getBoundingClientRect().bottom),
-                bottom: document.getElementById('dock').getBoundingClientRect().top,
+                bottom: window.innerHeight,
                 left: 0,
                 right: window.innerWidth
               };
@@ -307,7 +314,7 @@ test('the rule messages stay with the stage while the desktop catalog scrolls', 
   expect([m.inStage, m.shows, m.stageFits]).toEqual([true, true, true]);
 });
 
-test('phones: the first card shows on the first screen above the dock, and every card in view can be tapped', async ({
+test('phones: the ready identities show on the first screen, and every card in view can be tapped', async ({
   page
 }) => {
   for (const viewport of [
@@ -322,27 +329,25 @@ test('phones: the first card shows on the first screen above the dock, and every
       await expect(page.locator('html')).toHaveAttribute('lang', lang);
       await page.evaluate(() => window.scrollTo(0, 0));
       const m = await frame(page);
-      const card = await page.locator('#identity-list [data-identity]').first().boundingBox();
-      // The stage is whole on the first screen, and the first card starts above the dock.
-      expect([viewport.height, lang, m.window.bottom < m.dock.top, card.y < m.dock.top]).toEqual([
+      const chip = await page.locator('#ready-strip-list [data-strip-identity]').first().boundingBox();
+      // The stage is whole on the first screen, and the strip's first ready identity can be tapped there.
+      expect([viewport.height, lang, m.window.bottom < m.floor, chip.y + chip.height <= m.floor]).toEqual([
         viewport.height,
         lang,
         true,
         true
       ]);
-      if (viewport.height === 800) {
-        // Leave a full touch target visible even when localized text needs extra lines.
-        expect(Math.min(card.height, m.dock.top - card.y), lang).toBeGreaterThanOrEqual(44);
-      }
-      // Every card that shows between the stage and the dock can be tapped at the middle of what shows.
+      expect(chip.height, lang).toBeGreaterThanOrEqual(32); // 44 on a touch screen (picker.css)
+      // Every card that shows under the stage can be tapped at the middle of what shows, once scrolled to.
+      await page.locator('#identity-list').evaluate((l) => l.scrollIntoView({ block: 'start' }));
       const blocked = await page.evaluate(() => {
         const stage = document.getElementById('preview-wrap').getBoundingClientRect();
-        const dock = document.getElementById('dock').getBoundingClientRect();
+        const floor = window.innerHeight;
         return [...document.querySelectorAll('#identity-list [data-identity]')]
           .map((c) => ({ id: c.getAttribute('data-identity'), r: c.getBoundingClientRect() }))
-          .filter((c) => c.r.bottom > stage.bottom + 8 && c.r.top < dock.top - 8)
+          .filter((c) => c.r.bottom > stage.bottom + 8 && c.r.top < floor - 8)
           .filter((c) => {
-            const y = (Math.max(c.r.top, stage.bottom) + Math.min(c.r.bottom, dock.top)) / 2;
+            const y = (Math.max(c.r.top, stage.bottom) + Math.min(c.r.bottom, floor)) / 2;
             const at = document.elementFromPoint(c.r.left + c.r.width / 2, y);
             return !at || !at.closest('[data-identity]');
           })
@@ -373,29 +378,14 @@ test('a screen too short for a pinned stage (a phone on its side) lets everythin
   expect(m.top).toBeLessThanOrEqual(8); // the target reaches the top without any space reserved for the preview
 });
 
-test('the line is at 760 px: at 760 the sheet stands beside the stage, at 759 it rises from the bottom', async ({
+test('the line is at 760 px: at 760 each step shows its answer, at 759 the steps keep their names only', async ({
   page
 }) => {
   await page.setViewportSize({ width: 760, height: 900 });
   await start(page);
-  await page.evaluate(() => window.Hawiya.dock.sheet(true));
-  const sheet = () =>
-    page.evaluate(() => {
-      const r = document.getElementById('sheet').getBoundingClientRect();
-      return {
-        left: Math.round(r.left),
-        right: Math.round(r.right),
-        bottom: Math.round(r.bottom),
-        w: window.innerWidth,
-        h: window.innerHeight
-      };
-    });
-  // (Read once the sheet has settled: it rises into place.)
-  await expect.poll(async () => (await sheet()).bottom).toBeLessThan(900);
-  let s = await sheet();
-  expect(s.right - s.left).toBeLessThan(s.w - 100); // a side sheet
+  const answer = page.locator('#step-answer-look');
+  await expect(answer).toBeVisible();
   await page.setViewportSize({ width: 759, height: 900 });
-  await expect.poll(async () => (await sheet()).bottom).toBe(900);
-  s = await sheet();
-  expect([s.left, s.right, s.bottom]).toEqual([0, s.w, s.h]); // edge to edge, from the bottom
+  await expect(answer).toBeHidden();
+  await expect(page.locator('#step-look .step-name')).toBeVisible();
 });

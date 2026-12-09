@@ -21,7 +21,8 @@ const NARROW = '(max-width: 759.98px)';
 const WORKSPACE = '(min-width: 70rem) and (min-height: 36rem)';
 
 const LAYERS = '@layer tokens, reset, base, layout, components, utilities;';
-const COLOR_LITERAL = /#[0-9a-fA-F]{3,8}\b|\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(|\b(white|black)\b/;
+// (white-space is a property, not a colour.)
+const COLOR_LITERAL = /#[0-9a-fA-F]{3,8}\b|\b(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(|\b(white|black)\b(?!-)/;
 const declaredIn = (c) => [...c.matchAll(/(--[A-Za-z0-9_-]+)\s*:/g)].map((m) => m[1]);
 const usedIn = (c) => [...c.matchAll(/var\(\s*(--[A-Za-z0-9_-]+)/g)].map((m) => m[1]);
 

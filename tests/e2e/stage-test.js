@@ -3,12 +3,11 @@
 // a returning visitor's: the welcome is marked as answered before the page's scripts start (see answered()). A page whose address asks
 // for it (…/index.html?welcome) is left alone: welcome.spec.js tests the question itself that way.
 //
-// The Stage design (2026-11-30) shows one panel of choices at a time, picked from the dock, and keeps the
-// description and the export in a sheet (picker/js/ui/dock.js). Guided and saved views open from Identity.
-// These tests are about the controls themselves, so every locator action and assertion made through this module
-// first opens the panel (or the sheet) that holds its element, the way that press would; an element outside an
-// open sheet closes it, as it would cover the page. The dock and the sheet themselves are tested in dock.spec.js,
-// which uses the plain test runner.
+// The Stage design (2026-11-30) shows one panel of choices at a time; since the step bar (2026-12-09) they are picked
+// from the steps and Look's tabs, and the description and the export are the last step's panel (picker/js/ui/dock.js).
+// Guided and saved views open from Identity. These tests are about the controls themselves, so every locator action
+// and assertion made through this module first opens the panel that holds its element, the way that press would.
+// The steps themselves are tested in dock.spec.js, which uses the plain test runner.
 'use strict';
 const base = require('@playwright/test');
 
@@ -75,10 +74,6 @@ function patch(proto) {
       await evaluate.call(first.call(locator), (el) => {
         const H = window.Hawiya;
         if (!H || !H.dock) return;
-        const sheet = document.getElementById('sheet');
-        const inSheet = !!(sheet && sheet.contains(el));
-        // (The page itself, or anything else that holds the sheet, leaves it as it is.)
-        if (sheet && !el.contains(sheet) && inSheet === sheet.hidden) H.dock.sheet(inSheet, true);
         const panel = el.closest('.tray-panel');
         const identityView = el.closest('[data-identity-view]');
         const catalogView = el.closest('#system-catalog-view');
