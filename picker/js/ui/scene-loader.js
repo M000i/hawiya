@@ -63,7 +63,12 @@
     'operations',
     'app-flows',
     'workspace',
-    'pattern'
+    'pattern',
+    'tablet-notes',
+    'tablet-mail',
+    'tablet-lessons',
+    'tablet-clinic',
+    'tablet-sales'
   ].forEach(function (name) {
     FILES[name] = name;
   });
@@ -93,6 +98,11 @@
     fitness: ['app'],
     travel: ['app'],
     wallet: ['app'],
+    'tablet-notes': ['tablet'],
+    'tablet-mail': ['tablet'],
+    'tablet-lessons': ['tablet'],
+    'tablet-clinic': ['tablet'],
+    'tablet-sales': ['tablet'],
     desktop: ['desk'],
     calendar: ['desk'],
     music: ['desk'],

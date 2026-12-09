@@ -910,9 +910,9 @@
   }
 
   var TYPE_LABEL = { landing: 'landing page', website: 'website', 'web-app': 'web application', dashboard: 'dashboard', 'html-page': 'single HTML page',
-    'mobile-app': 'mobile app', 'desktop-app': 'desktop app', 'browser-extension': 'browser extension' };
+    'mobile-app': 'mobile app', 'tablet-app': 'tablet app', 'desktop-app': 'desktop app', 'browser-extension': 'browser extension' };
   // Built outside the browser page: the values below are written for the web (CSS px) and carried over by hand.
-  var NATIVE = { 'mobile-app': true, 'desktop-app': true };
+  var NATIVE = { 'mobile-app': true, 'tablet-app': true, 'desktop-app': true };
   var LANGUAGE_LABEL = { ar: 'Arabic', en: 'English', 'ar+en': 'Arabic and English' };
   var DIRECTION_LABEL = { rtl: 'right-to-left', ltr: 'left-to-right', both: 'both directions (Arabic pages right-to-left, English pages left-to-right)' };
   var ROLE_USE = {
@@ -1414,7 +1414,9 @@
     if (ext.numerals === 'arab') {
       b.push('Digits: **Eastern Arabic** (' + EASTERN_DIGITS + ') in Arabic text, Western digits (0123456789) in English text. Format numbers with `new Intl.NumberFormat("ar-u-nu-arab")` in Arabic text and `new Intl.NumberFormat("en-u-nu-latn")` in English text.');
     } else {
-      b.push('Digits: **Western** (0123456789), also in Arabic text. Format numbers with `new Intl.NumberFormat("ar-u-nu-latn")` in Arabic text and `new Intl.NumberFormat("en-u-nu-latn")` in English text.');
+      b.push('Digits: **Western** (0123456789), also in Arabic text. Format numbers with `new Intl.NumberFormat("ar-u-nu-latn")` in Arabic text and `new Intl.NumberFormat("en-u-nu-latn")` in English text.' +
+        // Builders read the font's flag as a request for Eastern digits four times (catalog plan, phases 4, 5 and 7).
+        (t.font.numerals.easternArabicDigits === true ? ' (`easternArabicDigits: true` in identity.json only says the numbers font can draw Eastern Arabic digits; it is not this choice.)' : ''));
     }
     var digits = t.font.numerals.easternArabicDigits;
     b.push('');
@@ -1461,6 +1463,11 @@
     // Add-ons batch 6: the mobile app, only for an identity that chose its shell, its icon or its core screens (it
     // carries extensions.app); an identity made before the elements keeps its bytes.
     if (ext.app) mobileSection(id).forEach(function (l) {
+      b.push(l);
+    });
+    // Catalog plan, phase 7: a tablet app's own rules (the big screen, its columns, the keyboard, the pointer, the
+    // pencil), for every tablet project.
+    if (id.project.type === 'tablet-app') tabletSection(id).forEach(function (l) {
       b.push(l);
     });
 
@@ -1645,6 +1652,7 @@
         })
       );
     var touch = id.project.type === 'mobile-app';
+    var tablet = id.project.type === 'tablet-app'; // touch, and a keyboard and a pointer too
     var quote = function (h) {
       return '"' + h + '"';
     };
@@ -1665,7 +1673,7 @@
         (chosenParts(id.extensions) ? ', drawn with "The chosen parts in code"' : '') +
         ')' +
         (parts.length ? ', then ' + parts.map(quote).join(', ') : '') +
-        ', each with its states (' + (touch ? 'pressed, disabled, error' : 'hover, pressed, keyboard focus, disabled, error') + '). Screens are made of these parts: no screen draws its own button, field or card. Check: every part shows every state ' + modes + '.'
+        ', each with its states (' + (touch ? 'pressed, disabled, error' : tablet ? 'pressed, pointer hover, keyboard focus, disabled, error' : 'hover, pressed, keyboard focus, disabled, error') + '). Screens are made of these parts: no screen draws its own button, field or card. Check: every part shows every state ' + modes + '.'
     );
     if (plan) {
       out.push(
@@ -1697,7 +1705,11 @@
       '5. **The final check.** Every screen ' + modes +
         (id.project.direction === 'both' ? ', in Arabic (right to left) and English (left to right)' : '') +
         (app ? ', on the smallest and the largest device the app runs on' : ', at 375px and 1280px wide') +
-        (touch ? ', with the largest text size and with the screen reader (VoiceOver, TalkBack)' : ', with the keyboard alone') +
+        (touch
+          ? ', with the largest text size and with the screen reader (VoiceOver, TalkBack)'
+          : tablet
+            ? ', upright and on its side, in a narrow window (Split View, Slide Over), with the largest text size, with the screen reader (VoiceOver, TalkBack) and with a hardware keyboard alone'
+            : ', with the keyboard alone') +
         ', and against "Do\'s and Don\'ts". Where the result differs from this file, change the result.'
     );
     out.push('');
@@ -2075,6 +2087,28 @@
       out.push('- **Update:** ' + UPDATE_TEXT[f.update] + '. The key opens the store (Android in-app updates, flexible or immediate; iOS the App Store page).');
       out.push('');
     }
+    return out;
+  }
+
+  /* ---------- Tablet apps (catalog plan, phase 7) ---------- */
+
+  function tabletSection(id) {
+    var shell = id.extensions.app && id.extensions.app.shell;
+    var droid = shell && shell.platform === 'android';
+    var mod = droid ? 'Ctrl' : '\u2318';
+    var out = ['## Tablet app', ''];
+    out.push('The same app on a big screen: not a phone screen stretched, but columns side by side. It runs upright and on its side, full screen or in a part of the screen beside another app, with fingers, a keyboard, a mouse or trackpad, and a pencil. Everything in "Mobile app" (when present) still holds; this section adds what a tablet needs.');
+    out.push('');
+    out.push('- **Layout by width, not by device:** lay the screen out by the width the app has now (iOS size classes: regular or compact width; Android window size classes: compact under 600dp, medium 600\u2013840dp, expanded over 840dp), never by "is it an iPad". The same app gets a compact width in a narrow Split View or Slide Over window, and must then look like the phone app.');
+    out.push('- **Navigation:** ' + (droid ? 'a **navigation rail** at the start side on medium width, the **navigation drawer** kept open on expanded width (Material 3), the bottom navigation bar only on compact width' : 'a **sidebar** at the start side (iPadOS `UISplitViewController`, SwiftUI `NavigationSplitView` with a sidebar) that the person can hide with its key; the tab bar only on compact width') + '. The current destination is marked and carries `aria-current` (or the platform\'s selected trait).');
+    out.push('- **List and details side by side (split view):** a collection (messages, notes, patients, deals) shows its list in one column and the open item beside it; choosing a row opens it in the next column without leaving the list, and the selection stays visible. On compact width the columns fold back into a list that pushes the item, with a back key.');
+    out.push('- **Popovers, not bottom sheets:** a menu or a small choice opens in a **popover** next to the key that opened it (iOS `popover`, Material menus); a form opens as a **form sheet** in the middle of the screen (UIKit `.formSheet`, SwiftUI `.presentationSizing(.form)` on the sheet, a Material dialog), not a sheet across the whole width. On compact width they become the phone\'s sheets. They are modal: the focus moves in and stays, Esc and a tap outside close them, and the focus returns to the key that opened them.');
+    out.push('- **Keyboard:** every main action has a shortcut with ' + mod + ' (new, search, delete, undo with ' + mod + ' Z, redo, the next and previous item), declared to the system so it lists them (iOS `UIKeyCommand` or SwiftUI `.keyboardShortcut`, listed when \u2318 is held; Android `KeyboardShortcutGroup`, listed with Meta /). Tab and the arrows move through the screen, Return opens, Esc closes; the focus is always visible.');
+    out.push('- **Pointer:** rows and keys answer the mouse or trackpad (iPadOS pointer effects: a hover highlight and lift; Material hover state layers), a secondary click opens the same actions as a long press (a context menu), and drag and drop works between the app\'s columns and with other apps where it makes sense.');
+    out.push('- **Pencil (where the app draws or writes):** draw with the pencil and scroll with a finger; pressure and tilt shape the line; the tools (pen, marker, eraser, lasso, colors, undo and redo) sit in a floating toolbar; Scribble (iPadOS) or handwriting input (Android) writes into text fields. Nothing needs the pencil that a finger cannot do.');
+    out.push('- **Multitasking and orientation:** the app supports every orientation and resizing (iPadOS: all four orientations and multitasking; Android: resizable, no fixed orientation), keeps its state through a resize or a rotation, and never letterboxes. A line of text is never wider than about 70 characters: on a wide column the text gets a measure and the space goes to the margins.');
+    out.push('- **Touch targets:** the same as the phone (at least 44 points or 48dp); denser rows only for the pointer.');
+    out.push('');
     return out;
   }
 

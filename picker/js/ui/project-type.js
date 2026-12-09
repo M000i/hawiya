@@ -21,6 +21,7 @@
     { value: 'web-app', key: 'projectType.webApp' },
     { value: 'dashboard', key: 'projectType.dashboard' },
     { value: 'mobile-app', key: 'projectType.mobileApp' },
+    { value: 'tablet-app', key: 'projectType.tabletApp' },
     { value: 'desktop-app', key: 'projectType.desktopApp' },
     { value: 'browser-extension', key: 'projectType.browserExtension' }
   ];
@@ -29,7 +30,8 @@
   // websites and web apps, in the iPhone for mobile apps; the operations centre (add-ons batch 4) is the sixth
   // dashboard; the core app screens (add-ons batch 6) are the seventh mobile app; the team's workspace (add-ons batch 7)
   // is the seventh web app; the price tracker (add-ons batch 8) is the sixth browser extension. A type's own examples
-  // are named by what they are (Tasks, Wallet); a shared one keeps its general name (Landing page, Form).
+  // are named by what they are (Tasks, Wallet); a shared one keeps its general name (Landing page, Form). The tablet
+  // apps (catalog plan, phase 7) are five of their own, in an iPad or an Android tablet.
   var SCENES = {
     website: ['site', 'store', 'blog', 'landing', 'form', 'account'],
     landing: ['landing', 'promo', 'course', 'event', 'launch'],
@@ -37,11 +39,12 @@
     dashboard: ['dashboard', 'analytics', 'finance', 'sales', 'servers', 'operations'],
     'html-page': ['landing', 'promo', 'course', 'event', 'launch'],
     'mobile-app': ['mobile', 'wallet', 'delivery', 'fitness', 'travel', 'account-mobile', 'app-flows'],
+    'tablet-app': ['tablet-notes', 'tablet-mail', 'tablet-lessons', 'tablet-clinic', 'tablet-sales'],
     'desktop-app': ['desktop', 'calendar', 'music', 'files', 'photos'],
     'browser-extension': ['extension', 'passwords', 'translate', 'blocker', 'tabs', 'pricewatch']
   };
   // Shown while no type is chosen: one example of each kind, as before.
-  var LEAD = ['site', 'landing', 'app', 'dashboard', 'form', 'mobile', 'desktop', 'extension'];
+  var LEAD = ['site', 'landing', 'app', 'dashboard', 'form', 'mobile', 'tablet-notes', 'desktop', 'extension'];
   // The general names of the lead examples, and their own names among their type's examples.
   var NAMES = [
     { scene: 'site', key: 'preview.scene.site' },
@@ -50,6 +53,7 @@
     { scene: 'dashboard', key: 'preview.scene.dashboard' },
     { scene: 'form', key: 'preview.scene.form' },
     { scene: 'mobile', key: 'preview.scene.mobile' },
+    { scene: 'tablet-notes', key: 'preview.scene.tablet' },
     { scene: 'desktop', key: 'preview.scene.desktop' },
     { scene: 'extension', key: 'preview.scene.extension' },
     // The account screens, the operations centre, the core app screens and the workspace are never a lead example:
@@ -67,6 +71,11 @@
     { scene: 'app', key: 'preview.example.app' },
     { scene: 'dashboard', key: 'preview.example.dashboard' },
     { scene: 'mobile', key: 'preview.example.mobile' },
+    { scene: 'tablet-notes', key: 'preview.example.tabletNotes' },
+    { scene: 'tablet-mail', key: 'preview.example.tabletMail' },
+    { scene: 'tablet-lessons', key: 'preview.example.tabletLessons' },
+    { scene: 'tablet-clinic', key: 'preview.example.tabletClinic' },
+    { scene: 'tablet-sales', key: 'preview.example.tabletSales' },
     { scene: 'desktop', key: 'preview.example.desktop' },
     { scene: 'extension', key: 'preview.example.extension' },
     { scene: 'account', key: 'preview.example.account' },

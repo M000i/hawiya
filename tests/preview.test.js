@@ -44,6 +44,7 @@ test('cssVariables gives, for each mode, exactly the declarations tokens.css mak
 const KITS = [
   'devices.js',
   'app-kit.js',
+  'tablet-kit.js',
   'web.js',
   'blocks.js',
   'shop.js',
@@ -208,9 +209,14 @@ for (const name of SCENES.filter((name) => name !== 'identity-layout')) {
         .concat([1, 2, 3, 4, 5].map((i) => '--color-chart-seq-' + i))
         .concat(['low', 'mid', 'high'].map((k) => '--color-chart-div-' + k))
     );
-    // The phone examples on the app kit (add-ons batch 6, part C) also read the kit's tonal colors (--md-*).
+    // The phone examples on the app kit (add-ons batch 6, part C) also read the kit's tonal colors (--md-*). A scene
+    // may name one of these for itself (the clinic's doctor color, --tc-c, set to a chart color; a size its code sets);
+    // its value is checked like the rest.
+    const own = new Set(
+      [...scene.css.matchAll(/(--[a-z0-9-]+)\s*:/g), ...src.matchAll(/setProperty\('(--[a-z0-9-]+)'/g)].map((m) => m[1])
+    );
     for (const m of scene.css.matchAll(/var\((--[a-z0-9-]+)\)/g))
-      assert.ok(known.has(m[1]) || KIT_TONES.has(m[1]), `${name}: ${m[1]}`);
+      assert.ok(known.has(m[1]) || KIT_TONES.has(m[1]) || own.has(m[1]), `${name}: ${m[1]}`);
   });
 }
 

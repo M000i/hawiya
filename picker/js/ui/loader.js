@@ -28,6 +28,7 @@
     // them.
     devices: ['scenes/devices.js'],
     app: ['scenes/devices.js', 'scenes/app-kit.js'],
+    tablet: ['scenes/devices.js', 'scenes/app-kit.js', 'scenes/tablet-kit.js'],
     desk: ['scenes/devices.js', 'scenes/desktop-kit.js'],
     ext: ['scenes/devices.js', 'scenes/ext-kit.js'],
     webapp: ['scenes/webapp-kit.js'],

@@ -25,6 +25,15 @@
  *       scrim, Esc or the handle close it. Its screen is usually an .md-screen: the Material Design 3 blocks below (.md-*), drawn in CSS only
  *       with the identity's colors (no Google asset), whose tonal colors the app kit sets (scenes/app-kit.js).
  *
+ *   ctx.ipad({ screen, bar, label, date }), ctx.androidTablet({ screen, bar, label })
+ *       A tablet on its side (catalog plan, phase 7): an iPad (even slim bezels, the camera on the long top edge, the
+ *       status bar with the time and the date at the start and Wi-Fi and the battery at the end, the home indicator)
+ *       or an Android tablet (the same shape, its own status bar and gesture handle). The screen is drawn 1180 × 820
+ *       (iPad) or 1280 × 800 (Android) and scaled to fit the window's width and height (never under 0.3). Below a
+ *       48rem window the frame goes and the screen fills it, as the app would in a narrow window of its own; the
+ *       app's own layout then folds its columns (scenes/tablet-kit.js). Inside, var(--dv-top) and var(--dv-bottom)
+ *       are the status bar and the home indicator. date: the date beside the time (a text; none by default).
+ *
  *   ctx.mac({ app, glyph, menus, window, dock, settings })
  *       A computer desktop: a wallpaper from the identity's colors, the menu bar (system menu, the app's name and
  *       menu, the scene's menus with their items, Wi-Fi, battery, search, the clock), the window, and the dock when
@@ -493,6 +502,86 @@
       'dvSeenPhone'
     );
     return stage;
+  }
+
+  /* ---------------------------------------------------------------- the tablets (catalog plan, phase 7) */
+
+  var TABLET = { ipad: { w: 1180, h: 820, edge: 18 }, droid: { w: 1280, h: 800, edge: 14 } };
+
+  function tablet(ctx, o, kind) {
+    o = o || {};
+    var size = TABLET[kind];
+    var stage = el('div', 'dv-tab-stage');
+    var dev = el('div', 'dv-tablet dv-tablet--' + kind);
+    dev.setAttribute('role', 'group');
+    if (o.label) dev.setAttribute('aria-label', o.label);
+    ['dv-tkey dv-tkey--top', 'dv-tkey dv-tkey--vol'].forEach(function (c) {
+      var k = el('span', c);
+      k.setAttribute('aria-hidden', 'true');
+      dev.appendChild(k);
+    });
+    var cam = el('span', 'dv-tcam');
+    cam.setAttribute('aria-hidden', 'true');
+    dev.appendChild(cam);
+    var glass = el('div', 'dv-glass dv-tglass');
+    glass.setAttribute('data-bar', o.bar === 'light' ? 'light' : 'dark');
+    if (o.screen) glass.appendChild(o.screen);
+
+    var bar = el('div', 'dv-status dv-tstatus');
+    bar.setAttribute('aria-hidden', 'true');
+    var start = el('span', 'dv-tstatus-start');
+    start.appendChild(el('span', 'dv-time', clock(ctx)));
+    if (o.date) start.appendChild(el('span', 'dv-tdate', o.date));
+    bar.appendChild(start);
+    var icons = el('span', 'dv-status-icons');
+    if (kind === 'droid') icons.appendChild(glyph('signal'));
+    icons.appendChild(glyph('wifi'));
+    if (kind === 'ipad') icons.appendChild(el('span', 'dv-tpct', ctx.num(82) + '%'));
+    icons.appendChild(battery());
+    bar.appendChild(icons);
+    glass.appendChild(bar);
+    var home = el('span', 'dv-home dv-thome');
+    home.setAttribute('aria-hidden', 'true');
+    glass.appendChild(home);
+
+    dev.appendChild(glass);
+    stage.appendChild(dev);
+    // The scale: the whole tablet in the window, by its width and its height (a window wider than tall fits the
+    // height; a narrow one, the width). Measured once on screen and again when the window changes.
+    var full = { w: size.w + 2 * size.edge, h: size.h + 2 * size.edge };
+    function fit() {
+      var w = stage.clientWidth - 24;
+      var h = (ctx.view || 760) - 32;
+      if (w <= 0) return;
+      var z = Math.max(0.3, Math.min(1, w / full.w, h / full.h));
+      dev.style.setProperty('--dv-tzoom', String(Math.round(z * 1000) / 1000));
+    }
+    var Watch = root.ResizeObserver;
+    if (ctx.live && typeof Watch === 'function') {
+      var ro = new Watch(function () {
+        if (!stage.isConnected) return ro.disconnect();
+        fit();
+      });
+      Promise.resolve().then(function () {
+        if (stage.isConnected) {
+          fit();
+          ro.observe(stage);
+        }
+      });
+    }
+    settle(
+      ctx,
+      glass,
+      '.ios-dim, .ios-sheet, .ios-alert, .ios-banner, .md-scrim, .md-sheet, .md-dialog, .md-snackbar, .md-drawer, .tb-pop, .tb-keys, .tb-scrim',
+      'dvSeenTablet'
+    );
+    return stage;
+  }
+  function ipad(ctx, o) {
+    return tablet(ctx, o, 'ipad');
+  }
+  function androidTablet(ctx, o) {
+    return tablet(ctx, o, 'droid');
   }
 
   // Android's notification shade: a key over the status bar (and a drag down from it) opens it over the screen.
@@ -1519,6 +1608,29 @@
     '@keyframes dv-island-in { from { opacity: 0; transform: scale(0.6, 0.3); } }',
     '@container scene (max-width: 34rem) { .dv-island.dv-island--live { display: flex; inset-block-start: 5px; block-size: 30px; inline-size: min(56%, 210px); } .dv-island.dv-island--open { display: block; inset-block-start: 6px; block-size: auto; inline-size: calc(100% - 12px); } .dv-glass:has(> .dv-island--live) .dv-status { grid-template-columns: minmax(0, 1fr) min(56%, 210px) minmax(0, 1fr); } }',
 
+    // --- the tablets (catalog plan, phase 7): drawn at their size and scaled (--dv-tzoom, set once on screen; until
+    // then by the window's height)
+    '.dv-tab-stage { display: grid; place-items: center; min-block-size: var(--sc-view); padding: 16px 12px; background: radial-gradient(60% 55% at 50% 45%, color-mix(in srgb, var(--color-primary) 12%, transparent), transparent 70%), var(--color-surface); }',
+    '.dv-tablet { zoom: 0.5; zoom: var(--dv-tzoom, clamp(0.3, (var(--sc-view-n) - 40) / 880, 0.7)); position: relative; flex: none; padding: 18px; border-radius: 42px; background: linear-gradient(150deg, #48494e, #1c1c1f 40%, #2c2c30 75%, #48494e); box-shadow: inset 0 0 0 1.5px #66676c, inset 0 0 0 4px #0b0b0d, 0 0 0 1px #111114, 0 50px 90px -36px rgb(0 0 0 / 0.55), 0 20px 34px -20px rgb(0 0 0 / 0.4); }',
+    '.dv-tablet--ipad { inline-size: 1216px; block-size: 856px; }',
+    '.dv-tablet--droid { inline-size: 1308px; block-size: 828px; padding: 14px; border-radius: 34px; background: linear-gradient(150deg, #3a3b3f, #17181a 40%, #26272a 75%, #3a3b3f); }',
+    '.dv-tkey { position: absolute; block-size: 4px; border-radius: 2px; background: linear-gradient(180deg, #2a2a2e, #55555b); }',
+    '.dv-tkey--top { inset-block-start: -3px; inset-inline-end: 90px; inline-size: 70px; }',
+    '.dv-tkey--vol { inset-block-start: -3px; inset-inline-start: 120px; inline-size: 110px; }',
+    '.dv-tcam { position: absolute; inset-block-start: 6px; inset-inline: 0; margin-inline: auto; inline-size: 7px; block-size: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #3a4a6a, #07080c 60%); }',
+    '.dv-tablet--droid .dv-tcam { inset-block-start: 4px; }',
+    '.dv-tglass { border-radius: 24px; --dv-top: 28px; --dv-bottom: 22px; font-size: 16px; }',
+    '.dv-tablet--droid .dv-tglass { border-radius: 20px; --dv-top: 30px; --dv-bottom: 20px; }',
+    '.dv-tstatus { display: flex; justify-content: space-between; padding: 4px 22px 0; font-size: 14px; }',
+    '.dv-tstatus-start { display: inline-flex; gap: 8px; align-items: center; }',
+    '.dv-tdate { font-weight: 600; }',
+    '.dv-tpct { font-size: 13px; }',
+    '.dv-tstatus .dv-status-icons { gap: 7px; }',
+    '.dv-tstatus .dv-status-icons .dv-glyph { inline-size: 16px; block-size: 16px; }',
+    '.dv-thome { inline-size: 320px; inset-block-end: 7px; }',
+    '.dv-tablet--droid .dv-thome { inline-size: 120px; block-size: 4px; }',
+    '@container scene (max-width: 48rem) { .dv-tab-stage { padding: 0; min-block-size: 0; background: none; } .dv-tablet, .dv-tablet--droid { zoom: 1; inline-size: 100%; block-size: var(--sc-view); min-block-size: 420px; padding: 0; border-radius: 0; background: none; box-shadow: none; } .dv-tkey, .dv-tcam, .dv-thome { display: none; } .dv-tglass, .dv-tablet--droid .dv-tglass { border-radius: 0; --dv-top: 0px; --dv-bottom: 0px; } .dv-tstatus { display: none; } }',
+
     // --- iOS building blocks (the app's screen is an .ios-screen)
     '.ios-screen { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--color-background); color: var(--color-on-surface); font-family: var(--font-body); }',
     '.ios-screen :where(button, input, select, textarea) { font: inherit; color: inherit; }',
@@ -2007,6 +2119,8 @@
   H.devices = {
     phone: phone,
     android: android,
+    ipad: ipad,
+    androidTablet: androidTablet,
     mac: mac,
     macWindow: macWindow,
     windows: windows,

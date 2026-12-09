@@ -7,7 +7,7 @@
  *                      ending with one newline), from generate.nativeSpec: the same values as tokens.css and
  *                      DESIGN.md (1px there = 1 pt / dp here). Throws on an invalid identity.
  *   NAMES           -> the four file names, in that order.
- *   forType(type)   -> true for the project types built outside the browser (mobile and desktop apps): only their
+ *   forType(type)   -> true for the project types built outside the browser (mobile, tablet and desktop apps): only their
  *                      export carries these files.
  *
  * No clock and no randomness: the same identity always gives the same bytes.

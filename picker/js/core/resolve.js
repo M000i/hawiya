@@ -15,7 +15,8 @@
  *                                                      web-shell, data-table, desktop-shell, ext-shell, ext-pages)
  *                                                      may be left out
  *     project?: { type?: 'web-app' | ..., contrast?: 'AA' | 'AAA' },            defaults web-app, AA
- *                                                      (mobile-app, desktop-app, browser-extension: owner's request, 2026-11-30)
+ *                                                      (mobile-app, desktop-app, browser-extension: owner's request, 2026-11-30;
+ *                                                      tablet-app: catalog plan, phase 7)
  *     motion?: 'none' | 'subtle' | 'medium' | 'strong',                        the level, as written before the
  *                                                      motion element existed (see Motion below)
  *     autoFilled?: [element], leaveToAI?: [id]
@@ -470,6 +471,7 @@
     'dashboard',
     'html-page',
     'mobile-app',
+    'tablet-app',
     'desktop-app',
     'browser-extension'
   ];

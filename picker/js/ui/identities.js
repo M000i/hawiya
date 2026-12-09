@@ -80,6 +80,7 @@
       dashboard: { key: 'fit.type.dashboard' },
       'html-page': { key: 'fit.type.htmlPage' },
       'mobile-app': { key: 'projectType.mobileApp' },
+      'tablet-app': { key: 'projectType.tabletApp' },
       'desktop-app': { key: 'projectType.desktopApp' },
       'browser-extension': { key: 'projectType.browserExtension' }
     }

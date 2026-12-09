@@ -13,18 +13,29 @@ const ar = require('../../picker/i18n/ar.js');
 const en = require('../../picker/i18n/en.js');
 const AXE = require.resolve('axe-core/axe.min.js');
 
-const TYPES = ['website', 'landing', 'web-app', 'dashboard', 'mobile-app', 'desktop-app', 'browser-extension', ''];
+const TYPES = [
+  'website',
+  'landing',
+  'web-app',
+  'dashboard',
+  'mobile-app',
+  'tablet-app',
+  'desktop-app',
+  'browser-extension',
+  ''
+];
 const NAME = {
   website: 'projectType.website',
   landing: 'projectType.landing',
   'web-app': 'projectType.webApp',
   dashboard: 'projectType.dashboard',
   'mobile-app': 'projectType.mobileApp',
+  'tablet-app': 'projectType.tabletApp',
   'desktop-app': 'projectType.desktopApp',
   'browser-extension': 'projectType.browserExtension',
   '': 'projectType.any'
 };
-const ALL = ['site', 'landing', 'app', 'dashboard', 'form', 'mobile', 'desktop', 'extension'];
+const ALL = ['site', 'landing', 'app', 'dashboard', 'form', 'mobile', 'tablet-notes', 'desktop', 'extension'];
 
 function watchErrors(page) {
   const errors = [];

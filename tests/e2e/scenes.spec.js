@@ -12,6 +12,7 @@ const fs = require('fs');
 const KITS = [
   'devices.js',
   'app-kit.js',
+  'tablet-kit.js',
   'web.js',
   'blocks.js',
   'shop.js',
@@ -92,7 +93,16 @@ async function show(page, scene, lang, mode) {
   if (scene === 'identity-layout') await page.locator('[data-identity="weighted-bento"]').first().click();
   if (!(await key.isVisible())) {
     const type = await page.evaluate((s) => {
-      const types = ['website', 'landing', 'web-app', 'dashboard', 'mobile-app', 'desktop-app', 'browser-extension'];
+      const types = [
+        'website',
+        'landing',
+        'web-app',
+        'dashboard',
+        'mobile-app',
+        'tablet-app',
+        'desktop-app',
+        'browser-extension'
+      ];
       return types.find((t) => window.Hawiya.projectType.scenes(t).indexOf(s) !== -1) || null;
     }, scene);
     if (type) await page.locator('#project-type').selectOption(type);

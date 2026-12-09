@@ -69,11 +69,12 @@
     dashboard: 'describe.type.dashboard',
     'html-page': 'describe.type.htmlPage',
     'mobile-app': 'describe.type.mobileApp',
+    'tablet-app': 'describe.type.tabletApp',
     'desktop-app': 'describe.type.desktopApp',
     'browser-extension': 'describe.type.browserExtension'
   };
   // Built outside the browser: the px values are carried into the app's own styling ('describe.native').
-  var NATIVE = { 'mobile-app': true, 'desktop-app': true };
+  var NATIVE = { 'mobile-app': true, 'tablet-app': true, 'desktop-app': true };
   var LANGUAGE = { ar: 'describe.language.ar', en: 'describe.language.en', 'ar+en': 'describe.language.both' };
   var DIRECTION = { rtl: 'describe.direction.rtl', ltr: 'describe.direction.ltr', both: 'describe.direction.both' };
   var ROLE = {

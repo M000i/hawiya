@@ -345,7 +345,7 @@ Always honor `prefers-reduced-motion: reduce`: then nothing moves (instant chang
 
 ## Numbers & Calendar
 
-Digits: **Western** (0123456789), also in Arabic text. Format numbers with `new Intl.NumberFormat("ar-u-nu-latn")` in Arabic text and `new Intl.NumberFormat("en-u-nu-latn")` in English text.
+Digits: **Western** (0123456789), also in Arabic text. Format numbers with `new Intl.NumberFormat("ar-u-nu-latn")` in Arabic text and `new Intl.NumberFormat("en-u-nu-latn")` in English text. (`easternArabicDigits: true` in identity.json only says the numbers font can draw Eastern Arabic digits; it is not this choice.)
 
 Numbers font: IBM Plex Sans Arabic draws the digits (`--font-numerals`). In tables and figures that must line up, use `font-variant-numeric: tabular-nums` (the numeric-md token).
 

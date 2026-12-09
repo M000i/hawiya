@@ -57,6 +57,8 @@
     'web-app': ['webApp', 'chart', 'account', 'blueprint'],
     dashboard: ['webApp', 'chart', 'account', 'blueprint'],
     'mobile-app': ['app', 'chart', 'account', 'blueprint'],
+    // A tablet app is drawn with the phone app's kit, wide (catalog plan, phase 7).
+    'tablet-app': ['app', 'chart', 'account', 'blueprint'],
     'desktop-app': ['desktopApp', 'chart', 'account'],
     'browser-extension': ['browserExt']
   };

@@ -169,7 +169,7 @@
   function packAnswer() {
     var type = (H.state.identity().project || {}).type;
     // The six files, and four theme files more for an app (generate.js, native.js).
-    var count = type === 'mobile-app' || type === 'desktop-app' ? 10 : 6;
+    var count = type === 'mobile-app' || type === 'tablet-app' || type === 'desktop-app' ? 10 : 6;
     return H.i18n.plural('steps.fileCount', count);
   }
 

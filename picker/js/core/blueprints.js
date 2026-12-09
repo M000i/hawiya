@@ -87,27 +87,44 @@
     };
   }
 
-  // The domains (owner's list, 2026-12-07; phase 2 batch 1 adds the nine after the store). A domain's file is
+  // The domains (owner's list, 2026-12-07; phase 2 batch 1 adds the nine after the store). Phase 7 offers eight of them
+  // to a tablet app (lessons, bookings, customers, projects, the assistant, stock and the till, a restaurant, homes). A domain's file is
   // picker/blueprints/<id>.js. Within a project type they are offered in this order.
   var INDEX = [
     { id: 'store', types: ['website'], name: both('متجر إلكتروني', 'Online store') },
     { id: 'company', types: ['website'], name: both('موقع شركة وخدماتها', 'Company and services website') },
     { id: 'news', types: ['website'], name: both('أخبار ومدونة', 'News and blog') },
-    { id: 'courses', types: ['website', 'web-app'], name: both('تعليم ودورات', 'Courses and learning') },
+    { id: 'courses', types: ['website', 'web-app', 'tablet-app'], name: both('تعليم ودورات', 'Courses and learning') },
     { id: 'events', types: ['website'], name: both('فعاليات وتذاكر', 'Events and tickets') },
-    { id: 'booking', types: ['website', 'mobile-app'], name: both('حجز مواعيد', 'Appointment booking') },
+    { id: 'booking', types: ['website', 'mobile-app', 'tablet-app'], name: both('حجز مواعيد', 'Appointment booking') },
     { id: 'delivery', types: ['mobile-app'], name: both('توصيل طلبات', 'Order delivery') },
     { id: 'travel', types: ['mobile-app'], name: both('سفر وحجوزات', 'Travel and bookings') },
     { id: 'fitness', types: ['mobile-app'], name: both('لياقة وصحة', 'Fitness and health') },
     { id: 'wallet', types: ['mobile-app'], name: both('مالية شخصية ومحفظة', 'Personal finance and wallet') },
-    { id: 'crm', types: ['web-app', 'dashboard'], name: both('إدارة عملاء (CRM)', 'Customer relationships (CRM)') },
-    { id: 'projects', types: ['web-app'], name: both('إدارة مشاريع ومهام', 'Projects and tasks') },
-    { id: 'assistant', types: ['web-app', 'mobile-app'], name: both('محادثة ذكاء اصطناعي', 'AI chat assistant') },
+    {
+      id: 'crm',
+      types: ['web-app', 'dashboard', 'tablet-app'],
+      name: both('إدارة عملاء (CRM)', 'Customer relationships (CRM)')
+    },
+    { id: 'projects', types: ['web-app', 'tablet-app'], name: both('إدارة مشاريع ومهام', 'Projects and tasks') },
+    {
+      id: 'assistant',
+      types: ['web-app', 'mobile-app', 'tablet-app'],
+      name: both('محادثة ذكاء اصطناعي', 'AI chat assistant')
+    },
     { id: 'saas', types: ['website', 'web-app'], name: both('برنامج اشتراكات (SaaS)', 'Subscription software (SaaS)') },
     { id: 'hr', types: ['web-app', 'dashboard'], name: both('موارد بشرية', 'Human resources') },
-    { id: 'inventory', types: ['dashboard', 'web-app'], name: both('مخزون ونقاط بيع', 'Inventory and point of sale') },
-    { id: 'restaurant', types: ['website', 'mobile-app'], name: both('مطعم وقائمة طعام', 'Restaurant and menu') },
-    { id: 'realestate', types: ['website', 'mobile-app'], name: both('عقار', 'Real estate') },
+    {
+      id: 'inventory',
+      types: ['dashboard', 'web-app', 'tablet-app'],
+      name: both('مخزون ونقاط بيع', 'Inventory and point of sale')
+    },
+    {
+      id: 'restaurant',
+      types: ['website', 'mobile-app', 'tablet-app'],
+      name: both('مطعم وقائمة طعام', 'Restaurant and menu')
+    },
+    { id: 'realestate', types: ['website', 'mobile-app', 'tablet-app'], name: both('عقار', 'Real estate') },
     { id: 'government', types: ['website', 'mobile-app'], name: both('خدمات حكومية', 'Government services') },
     { id: 'charity', types: ['website', 'mobile-app'], name: both('جمعية خيرية', 'Charity and donations') },
     {

@@ -81,6 +81,7 @@
               "dashboard",
               "html-page",
               "mobile-app",
+              "tablet-app",
               "desktop-app",
               "browser-extension"
             ]

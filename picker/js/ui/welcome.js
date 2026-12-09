@@ -27,6 +27,7 @@
     { value: 'web-app', key: 'welcome.note.webApp' },
     { value: 'dashboard', key: 'welcome.note.dashboard' },
     { value: 'mobile-app', key: 'welcome.note.mobileApp' },
+    { value: 'tablet-app', key: 'welcome.note.tabletApp' },
     { value: 'desktop-app', key: 'welcome.note.desktopApp' },
     { value: 'browser-extension', key: 'welcome.note.browserExtension' },
     { value: '', key: 'welcome.note.any' }
@@ -127,6 +128,29 @@
       ['c', 'accent', 50, 69.5, 2],
       ['c', 'soft', 60, 69.5, 2],
       ['c', 'soft', 70, 69.5, 2]
+    ],
+    // A tablet on its side: the sidebar, the list and the open item (split view).
+    'tablet-app': [
+      ['r', 'phone', 7, 9, 106, 62, 6],
+      ['r', 'side', 11, 13, 25, 54, 3],
+      ['r', 'ink', 14, 17, 13, 2.5, 1.25],
+      ['r', 'accent', 14, 24, 18, 3.5, 1.75],
+      ['r', 'soft', 14, 31, 15, 2, 1],
+      ['r', 'soft', 14, 36, 13, 2, 1],
+      ['r', 'soft', 14, 41, 16, 2, 1],
+      ['r', 'field', 39, 13, 30, 54, 3],
+      ['r', 'ink', 42, 17, 15, 2.5, 1.25],
+      ['c', 'accent', 44, 26, 2],
+      ['r', 'soft', 48, 25, 17, 2, 1],
+      ['c', 'soft', 44, 33, 2],
+      ['r', 'soft', 48, 32, 15, 2, 1],
+      ['c', 'soft', 44, 40, 2],
+      ['r', 'soft', 48, 39, 16, 2, 1],
+      ['r', 'ink', 73, 17, 22, 3, 1.5],
+      ['r', 'soft', 73, 24, 34, 2, 1],
+      ['r', 'soft', 73, 29, 30, 2, 1],
+      ['r', 'tint', 73, 36, 34, 20, 3],
+      ['r', 'accent', 95, 60, 12, 4, 2]
     ],
     'desktop-app': [
       ['r', 'frame', 6, 8, 108, 64, 4],

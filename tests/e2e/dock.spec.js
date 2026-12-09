@@ -68,7 +68,7 @@ test('four steps over the stage; each opens its panel, says its answer, and one 
   }
   // Step 1: the project types as cards, the same choice as the bar's list; the answer follows.
   await step(page, 'type').click();
-  await expect(page.locator('#type-cards [role="radio"]')).toHaveCount(8);
+  await expect(page.locator('#type-cards [role="radio"]')).toHaveCount(9);
   await page.locator('#type-cards [data-type="mobile-app"]').click();
   await expect(page.locator('#project-type')).toHaveValue('mobile-app');
   await expect(page.locator('#type-cards [data-type="mobile-app"]')).toHaveAttribute('aria-checked', 'true');
