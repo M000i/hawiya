@@ -155,3 +155,33 @@ Bucket notes: LATENT also holds dev/test-only and harmless doc slips that no use
 18. **B-037**: two open tabs overwrite each other's draft.
 19. **B-103**: the colors summary hides a custom primary.
 20. **B-102**: palette «داكن» is easy to confuse with the dark-mode key.
+
+## Fixed since the triage
+
+Fixed during the catalog plan (phases 4 and 5): B-032 and B-072 (the light/dark choice reaches DESIGN.md, tokens.css
+and theme.css), B-036 (button and card padding, icon size and stroke reach the pack), B-096 (the copy text asks the
+agent to pin DESIGN.md in CLAUDE.md and AGENTS.md).
+
+Fixed on 2026-12-11:
+- **B-026:** theme.css's `dark:` variant fires only under `<html data-theme="dark">`, where the dark values are.
+- **B-120, B-035:** a numerals family of its own (IBM Plex Mono beside Readex Pro and IBM Plex Sans) takes the Latin
+  place, first in its stack, so it draws the digits; identity.json records it as the Latin numerals family.
+- **B-071:** each font role takes the generic fallbacks its template lists (ui-monospace for a fixed-width numerals
+  font, serif for a serif heading).
+- **B-119:** the preview and the style guide load weight 600 where the family has it.
+- **B-067:** a CC BY 4.0 icon set (Solar, Streamline, IconaMoon, Basil) gives DESIGN.md the credit line to put in the
+  app.
+- **B-019:** a bilingual project's English pages (`<html lang="en">`) take the Latin line height in tokens.css and
+  theme.css (every Tailwind text size follows), and DESIGN.md says so.
+- **B-017:** a hard offset shadow mirrors under `<html dir="rtl">` (`--shadow-x: -1`).
+- **B-112 (1):** a size adjustment of 1 asks for nothing.
+- **B-094:** README and references/export-format.md describe theme.css as the Tailwind v4 theme it is.
+- **B-092:** Export on the published site says the files are ready (copy or download), not «the page is open as a
+  file».
+- **B-093:** an English preview shows a ready identity's English name.
+- **B-045:** with a refused name in the field, the Export status says the files keep the previous name.
+- **B-103:** a choice with the user's own changes says so in its line («…، بتعديلك»).
+
+Still open, each waiting on a decision or on data: B-037 (two tabs writing the same draft: warn, or merge?), B-085
+(the «يناسب اختياراتك» badge: a better matching rule), B-042 (the font templates need weight and display data before
+two warnings can fire), B-102 (the palette «داكن»: a new name), B-112 (2) (500 and italic faces).

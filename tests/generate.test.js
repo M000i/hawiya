@@ -393,7 +393,8 @@ test('[1.8] theme.css is a Tailwind v4 theme: @theme with the documented namespa
     assert.deepEqual(variant, [
       '&:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *)',
       '@media (prefers-color-scheme: dark)',
-      '&:where([data-theme="dark"], [data-theme="dark"] *)'
+      // on <html> only, where the dark values are (B-026): not on an inner section marked dark
+      '&:where(:root[data-theme="dark"], :root[data-theme="dark"] *)'
     ], `${f}: @custom-variant dark`);
   }
 });
@@ -1165,6 +1166,8 @@ test('[6.8, 7.2] DESIGN.md says tokens.css and theme.css load the fonts and give
     '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&amp;display=swap">',
     '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&amp;display=swap">',
     '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond&amp;display=swap">',
+    // the semibold where the family has it (EB Garamond does, Amiri does not), as tokens.css has it (B-119)
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@600&amp;display=swap">',
     '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@700&amp;display=swap">'
   ]);
   const guide = generate.styleGuide(id);
@@ -2414,4 +2417,66 @@ test('browser extensions: the DESIGN.md with every part passes the official chec
       f
     );
   }
+});
+
+/* ---------- old backlog items fixed on 2026-12-11 ---------- */
+
+const files = (id) => require('../picker/js/core/bundle.js').build(id).files;
+function readyIdentity(name, change) {
+  const resolve = require('../picker/js/core/resolve.js');
+  const build = require('../tools/build.js');
+  const data = build.select(build.load(path.join(__dirname, '..', 'library'))).data;
+  const r = data.identities.find((i) => i.id === name);
+  const selections = {};
+  for (const [element, template] of Object.entries(r.templates)) selections[element] = { template };
+  if (change) change(selections);
+  return resolve.resolve({ name: 'T', selections }, data);
+}
+
+test('B-120, B-071: a fixed-width numerals font comes first in its stack, with a monospace fallback', () => {
+  const id = readyIdentity('sober-finance');
+  assert.deepEqual(id.tokens.font.numerals, {
+    arabic: 'Readex Pro',
+    latin: 'IBM Plex Mono',
+    fallback: ['ui-monospace', 'monospace'],
+    easternArabicDigits: false
+  });
+  assert.match(files(id)['tokens.css'], /--font-numerals: "IBM Plex Mono", "Readex Pro", ui-monospace, monospace;/);
+  // a serif heading falls back to serif
+  const serif = libraryIdentity('pair-en-fraunces-eb-garamond');
+  assert.deepEqual(serif.tokens.font.heading.fallback, ['ui-serif', 'serif']);
+});
+
+test('B-067: a CC BY 4.0 icon set gives the credit line to put in the app; an MIT set gives none', () => {
+  const cc = readyIdentity('calm-corporate', (s) => (s.icons = { template: 'icons-solar-regular' }));
+  assert.ok(generate.designMd(cc).includes('"Solar Icons Set by 480 Design, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"'));
+  assert.ok(!generate.designMd(readyIdentity('calm-corporate')).includes('CC BY 4.0'));
+});
+
+test('B-019: a bilingual project gives English pages the Latin line height in tokens.css and theme.css', () => {
+  const id = readyIdentity('calm-corporate');
+  id.project.language = 'ar+en';
+  const en = String(id.tokens.font.lineHeight.en);
+  assert.ok(files(id)['tokens.css'].includes(':root:lang(en) {\n  --line-height: ' + en + ';\n}'));
+  const theme = files(id)['theme.css'];
+  assert.match(theme, /--text-base--line-height: var\(--line-height\);/);
+  assert.ok(theme.includes(':root:lang(en) {\n    --line-height: ' + en + ';'));
+  // one language: the numbers as before
+  id.project.language = 'ar';
+  assert.ok(!files(id)['tokens.css'].includes(':lang(en)'));
+});
+
+test('B-017: a hard offset shadow mirrors under <html dir="rtl">; a centered shadow is written as before', () => {
+  const files = require('../picker/js/core/bundle.js').build(readyIdentity('brutalist')).files;
+  assert.match(files['tokens.css'], /--shadow-md: calc\(4px \* var\(--shadow-x, 1\)\) 4px/);
+  assert.ok(files['tokens.css'].includes(':root[dir="rtl"] {\n  --shadow-x: -1;\n}'));
+  assert.ok(files['theme.css'].includes(':root[dir="rtl"] {\n    --shadow-x: -1;\n  }'));
+  assert.ok(files['DESIGN.md'].includes('`--shadow-x`'));
+  const calm = require('../picker/js/core/bundle.js').build(readyIdentity('calm-corporate')).files;
+  assert.ok(!calm['tokens.css'].includes('--shadow-x'));
+});
+
+test('B-112: a size adjustment of 1 asks for nothing', () => {
+  const id = libraryIdentity('pair-readex-pro-ibm-plex-sans', { 'latin-size-adjust': 1 });
+  assert.ok(!generate.designMd(id).includes('size-adjust: 100%'));
 });

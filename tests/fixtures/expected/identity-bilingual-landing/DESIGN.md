@@ -285,8 +285,10 @@ Fonts load from the Google Fonts files. tokens.css and theme.css load every font
 
 ```html
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@600&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@700&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@600&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@700&amp;display=swap">
 ```
 
@@ -358,6 +360,7 @@ Calendar: **Hijri (Umm al-Qura)**. Format dates with `new Intl.DateTimeFormat("a
 ## Arabic & Direction (العربي والاتجاه)
 
 - Arabic pages: `<html lang="ar" dir="rtl">`; English pages: `<html lang="en" dir="ltr">`. A passage in the other language gets its own `lang` and `dir`.
+- English pages take the Latin family and the Latin line height: the font stacks already list the Latin family first, and tokens.css and theme.css set `--line-height` (and every Tailwind text size) to 1.5 under `<html lang="en">`. The front matter's `typography` gives the Arabic pages' family and line height.
 - Use logical properties only: `margin-inline-start` / `margin-inline-end`, `padding-inline-*`, `inset-inline-start` / `inset-inline-end`, `border-inline-*`, `text-align: start` / `end`. Never physical left / right values.
 - Mirror in right-to-left: `arrow`, `chevron`, `undo`, `redo` (for example `.icon-arrow:dir(rtl) { scale: -1 1; }`: `:dir()` follows the nearest `dir`, so icons inside a left-to-right passage stay as they are, and the `scale` property keeps any other transform).
 - Never mirror: `clock`, `play`, `check`, `media`.

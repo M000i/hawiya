@@ -55,7 +55,19 @@
       requested[name] = true;
       var link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = 'https://fonts.googleapis.com/css2?family=' + name.replace(/ /g, '+') + ':wght@400;700&display=swap';
+      // The weights the family has (400 and 700, and 600 where it exists: labels use it, B-119). One request asks for
+      // all of them, so it names only weights that exist: a missing one would fail the whole request.
+      var rec = H.data && H.data.fontFaces && H.data.fontFaces[name];
+      var weights = [400, 600, 700].filter(function (w) {
+        return rec && Array.isArray(rec.weights) ? rec.weights.indexOf(w) !== -1 : w !== 600;
+      });
+      if (weights.indexOf(400) === -1) weights.unshift(400);
+      link.href =
+        'https://fonts.googleapis.com/css2?family=' +
+        name.replace(/ /g, '+') +
+        ':wght@' +
+        weights.join(';') +
+        '&display=swap';
       link.setAttribute('data-font', name);
       link.addEventListener('error', function () {
         failed = true;

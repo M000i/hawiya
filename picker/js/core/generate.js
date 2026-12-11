@@ -107,6 +107,13 @@
   var DARK_MEDIA = '@media (prefers-color-scheme: dark)';
   var DARK_AUTO = ':root:not([data-theme="light"])';
   var DARK_FORCED = ':root[data-theme="dark"]';
+  // The icon sets whose license (CC BY 4.0) asks for credit, with the credit line of THIRD_PARTY_NOTICES.md (B-067).
+  var ICON_CREDIT = {
+    solar: 'Solar Icons Set by 480 Design, licensed under CC BY 4.0',
+    streamline: 'Free vector icons by Streamline (https://streamlinehq.com), licensed under CC BY 4.0',
+    iconamoon: 'IconaMoon by Dariush Habibpour, licensed under CC BY 4.0',
+    basil: 'Basil Icons by Craftwork, licensed under CC BY 4.0'
+  };
   // DESIGN.md: the identity's light and dark rule when it is not the default (follow the system, switch offered).
   var MODE_TEXT = {
     'light-offered': '**Modes:** the app opens in **light**, whatever the device prefers, and offers a light/dark switch (in the settings or the header) that sets `<html data-theme="dark">` and remembers the choice.',
@@ -563,14 +570,35 @@
       .join(', ');
   }
 
-  function cssShadow(layers) {
+  // A shadow with a side offset (a hard offset shadow) mirrors in right-to-left (B-017): in the CSS files its x is
+  // written times --shadow-x, which is -1 under <html dir="rtl"> (sideShadowRule).
+  function sideShadow(t) {
+    return ['light', 'dark'].some(function (mode) {
+      return SIZES.some(function (sz) {
+        return (t.shadow[mode][sz] || []).some(function (l) {
+          return l.x !== 0;
+        });
+      });
+    });
+  }
+  function sideShadowRule(indent) {
+    return [
+      indent + '/* right to left: shadows with a side offset fall to the other side */',
+      indent + ':root[dir="rtl"] {',
+      indent + '  --shadow-x: -1;',
+      indent + '}'
+    ];
+  }
+
+  function cssShadow(layers, mirrored) {
     // Not 'none': Tailwind and authors combine shadows in one box-shadow list (rings, focus outlines), and a list
     // containing 'none' is invalid, which would drop the whole box-shadow. This transparent zero shadow draws nothing.
     if (layers.length === 0) return '0 0 #0000';
     return layers
       .map(function (l) {
         var c = rgb(l.color);
-        return (l.inset === true ? 'inset ' : '') + l.x + 'px ' + l.y + 'px ' + l.blur + 'px ' + l.spread + 'px rgb(' + c.join(' ') + ' / ' + l.alpha + ')';
+        var x = mirrored && l.x !== 0 ? 'calc(' + l.x + 'px * var(--shadow-x, 1))' : l.x + 'px';
+        return (l.inset === true ? 'inset ' : '') + x + ' ' + l.y + 'px ' + l.blur + 'px ' + l.spread + 'px rgb(' + c.join(' ') + ' / ' + l.alpha + ')';
       })
       .join(', ');
   }
@@ -595,7 +623,7 @@
   function shadowPairs(t, mode, prefix) {
     var out = [{ comment: 'shadows (' + mode + ')' }];
     SIZES.forEach(function (sz) {
-      out.push([prefix + sz, cssShadow(t.shadow[mode][sz])]);
+      out.push([prefix + sz, cssShadow(t.shadow[mode][sz], true)]);
     });
     return out;
   }
@@ -780,6 +808,10 @@
     if (faces.length) lines = lines.concat(faces, ['']);
     lines.push(':root {');
     lines = lines.concat(decls(root, '  '), ['}']);
+    if (sideShadow(t)) lines = lines.concat([''], sideShadowRule(''));
+    // A bilingual project's English pages (<html lang="en">) take the Latin line height (B-019).
+    if (id.project.language === 'ar+en')
+      lines = lines.concat(['', '/* English pages (<html lang="en">): the line height for Latin text */', ':root:lang(en) {', '  --line-height: ' + t.font.lineHeight.en + ';', '}']);
     // Motion values turn to 0 under reduced motion (only with extensions.motionSpec), before the dark blocks.
     var still = motionStillPairs(id);
     if (still.length) lines = lines.concat(['', REDUCED_MEDIA + ' {', '  :root {'], decls(still, '    '), ['  }', '}']);
@@ -805,7 +837,10 @@
     });
     theme.push({ comment: 'type scale, each size with the project line height' });
     var names = sizeNames(t.typeScale);
-    var lh = String(mainLineHeight(id));
+    // A bilingual project: each size takes the page's line height (--line-height below: Arabic, or Latin on
+    // <html lang="en"> pages), not the Arabic one everywhere (B-019).
+    var bilingual = id.project.language === 'ar+en';
+    var lh = bilingual ? 'var(--line-height)' : String(mainLineHeight(id));
     t.typeScale.steps.forEach(function (px, i) {
       theme.push(['--text-' + names[i], rem(px) + 'rem']);
       theme.push(['--text-' + names[i] + '--line-height', lh]);
@@ -861,7 +896,9 @@
         darkBlocks = darkBlocks.concat(['', '  ' + DARK_MEDIA + ' {', '    ' + (m.forced ? DARK_AUTO : ':root') + ' {'], decls(dark, '      '), ['    }', '  }']);
       }
       if (m.forced) {
-        variant = variant.concat(['  &:where([data-theme="dark"], [data-theme="dark"] *) {', '    @slot;', '  }']);
+        // Only <html data-theme="dark">, where the dark values are set (B-026): an inner section marked dark would
+        // otherwise get dark: utilities over the light values, and text the color of its background.
+        variant = variant.concat(['  &:where(' + DARK_FORCED + ', ' + DARK_FORCED + ' *) {', '    @slot;', '  }']);
         darkBlocks = darkBlocks.concat(['', '  ' + DARK_FORCED + ' {'], decls(dark, '    '), ['  }']);
       }
     }
@@ -876,7 +913,9 @@
       variant,
       ['}', '', '@layer theme {', '  :root {'],
       decls(light, '    '),
+      bilingual ? ['    --line-height: ' + mainLineHeight(id) + ';', '  }', '', '  /* English pages (<html lang="en">): the line height for Latin text */', '  :root:lang(en) {', '    --line-height: ' + t.font.lineHeight.en + ';'] : [],
       ['  }'],
+      sideShadow(t) ? [''].concat(sideShadowRule('  ')) : [],
       darkBlocks,
       still.length ? ['', '  ' + REDUCED_MEDIA + ' {', '    :root {'].concat(decls(still, '      '), ['    }', '  }', '}']) : ['}']
     );
@@ -1254,12 +1293,11 @@
     }
     // The old instruction: every adjusted role when no rule is written (as before 6.2), otherwise only a role whose
     // family the record lacks (a hand-edited identity.json), so no role's value is ever left without a word.
-    var manual = ready.length
-      ? adjusted.filter(function (role) {
-          var ref = t.font[role];
-          return !adjustedFamily(ref) && pct(ref.latinSizeAdjust) !== '100%';
-        })
-      : adjusted;
+    // A value of 1 (100%) changes nothing, so it asks for nothing (B-112).
+    var manual = adjusted.filter(function (role) {
+      var ref = t.font[role];
+      return (!ready.length || !adjustedFamily(ref)) && pct(ref.latinSizeAdjust) !== '100%';
+    });
     if (manual.length) {
       b.push('');
       b.push('Apply a Latin size adjustment to the font itself, not to elements: add the `size-adjust` descriptor to the `@font-face` rules of the Latin family (for example `size-adjust: ' + pct(t.font[manual[0]].latinSizeAdjust) + ';` when self-hosting the font or copying the Google Fonts `@font-face` rules). It scales only that family\'s letters wherever they appear, so it needs no extra markup and never compounds. If two roles use the same Latin family with different values, give each its own `@font-face` family name.');
@@ -1332,6 +1370,8 @@
     });
     b.push('');
     b.push('Use sm for controls, md for cards and menus, lg for dialogs. Where a mode has no shadow, separate layers with surface color and borders instead.');
+    if (sideShadow(t))
+      b.push('These shadows fall to one side; on right-to-left pages they mirror to the other side. tokens.css and theme.css do it already: each side offset is multiplied by `--shadow-x`, which is -1 under `<html dir="rtl">`. Writing a shadow by hand, mirror its first value the same way.');
     b.push('');
 
     b.push('## Shapes', '');
@@ -1399,6 +1439,10 @@
 
     b.push('## Iconography', '');
     b.push('Use the **' + ext.icons.library + '** icon set only, weight **' + ext.icons.weight + '**, **' + ext.icons.fill + '** style, with **' + ext.icons.container + '** container (' + CONTAINER_TEXT[ext.icons.container] + '). ' + (ext.sizes ? 'Draw icons at **' + ext.sizes.icon.size + 'px** (`--icon-size`)' + (hasOwn(ext.sizes.icon, 'strokeWidth') ? ' with a **' + ext.sizes.icon.strokeWidth + '** stroke width (`--icon-stroke-width`)' : '') + ' and color them with `currentColor`.' : 'Size icons with the text (1em to 1.25em) and color them with `currentColor`.') + ' Mirroring rules are in the Arabic & Direction section.');
+    // A set under CC BY 4.0 must credit its authors in the app that uses it (B-067), in the words of
+    // THIRD_PARTY_NOTICES.md.
+    if (hasOwn(ICON_CREDIT, ext.icons.library))
+      b.push('This icon set is licensed under **CC BY 4.0**, which requires credit: put this line where the app lists its credits or licenses (an About or Licenses screen, a footer link, or a `LICENSES` file shipped with the app): "' + ICON_CREDIT[ext.icons.library] + ' (https://creativecommons.org/licenses/by/4.0/)".');
     b.push('');
 
     b.push('## Motion', '');
@@ -1606,7 +1650,10 @@
     b.push('## ' + AR_SECTION, '');
     if (id.project.language === 'ar') b.push('- Pages: `<html lang="ar" dir="rtl">`.');
     else if (id.project.language === 'en') b.push('- Pages: `<html lang="en" dir="ltr">`; Arabic passages inside get `lang="ar" dir="rtl"`.');
-    else b.push('- Arabic pages: `<html lang="ar" dir="rtl">`; English pages: `<html lang="en" dir="ltr">`. A passage in the other language gets its own `lang` and `dir`.');
+    else {
+      b.push('- Arabic pages: `<html lang="ar" dir="rtl">`; English pages: `<html lang="en" dir="ltr">`. A passage in the other language gets its own `lang` and `dir`.');
+      b.push('- English pages take the Latin family and the Latin line height: the font stacks already list the Latin family first, and tokens.css and theme.css set `--line-height` (and every Tailwind text size) to ' + t.font.lineHeight.en + ' under `<html lang="en">`. The front matter\'s `typography` gives the Arabic pages\' family and line height.');
+    }
     b.push('- Use logical properties only: `margin-inline-start` / `margin-inline-end`, `padding-inline-*`, `inset-inline-start` / `inset-inline-end`, `border-inline-*`, `text-align: start` / `end`. Never physical left / right values.');
     b.push('- Mirror in right-to-left: ' + list(ext.rtl.mirror) + ' (for example `.icon-' + ext.rtl.mirror[0] + ':dir(rtl) { scale: -1 1; }`: `:dir()` follows the nearest `dir`, so icons inside a left-to-right passage stay as they are, and the `scale` property keeps any other transform).');
     b.push('- Never mirror: ' + list(ext.rtl.neverMirror) + '.');
@@ -2677,13 +2724,18 @@
     return out;
   }
 
-  // Two Google Fonts stylesheets per family: the regular weight always exists; the bold one may not, and its failure
-  // is harmless. One request for both weights would fail whole when a family lacks the bold one.
+  // Google Fonts stylesheets per family, one weight each: the regular weight always exists; the semibold and the bold
+  // may not, and the failure of one is harmless. One request for both weights would fail whole when a family lacks the bold one.
   function fontUrls(t, families) {
     var urls = [];
     (families || fontFamilies(t)).forEach(function (fam) {
       var qf = fam.replace(/ /g, '+'); // familyName in the schema allows only letters, digits, spaces and hyphens
       urls.push('https://fonts.googleapis.com/css2?family=' + qf + '&display=swap');
+      // The semibold (600: labels, small headings) when the family has it, as tokens.css does (B-119); without it the
+      // page drew 600 with the bold face.
+      var rec = recordedFaces(fam);
+      if (rec && rec.some(function (f) { return f.weight === 600; }))
+        urls.push('https://fonts.googleapis.com/css2?family=' + qf + ':wght@600&display=swap');
       urls.push('https://fonts.googleapis.com/css2?family=' + qf + ':wght@700&display=swap');
     });
     return urls;

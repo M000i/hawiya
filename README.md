@@ -20,7 +20,7 @@
 | `DESIGN.md` | القواعد التي يتبعها وكيل البرمجة |
 | `tokens.json` | القيم بصيغة W3C Design Tokens |
 | `tokens.css` | القيم كمتغيرات CSS للوضعين الفاتح والداكن |
-| `theme.css` | تنسيقات جاهزة للأزرار والكروت والنصوص |
+| `theme.css` | القيم نفسها بصيغة Tailwind CSS v4 (الألوان والخطوط والأحجام والزوايا والظلال والمسافات)، مع الوضع الداكن |
 | `style-guide.html` | صفحة تعرض الهوية كاملة |
 
 وإذا كان مشروعك تطبيق جوال أو حاسوب، تزيد أربعة ملفات فيها القيم نفسها جاهزة لكود التطبيق: `hawiya_theme.dart` لـFlutter،
@@ -135,7 +135,7 @@ The result is six files in your project's `design/` folder that any coding agent
 | `DESIGN.md` | The rules your coding agent follows |
 | `tokens.json` | The values as W3C Design Tokens |
 | `tokens.css` | The values as CSS variables, light and dark |
-| `theme.css` | Ready-made styles for buttons, cards and text |
+| `theme.css` | The same values as a Tailwind CSS v4 theme (colors, fonts, sizes, corners, shadows, spacing), with dark mode |
 | `style-guide.html` | A page that shows the whole identity |
 
 For a mobile or desktop app, four more files carry the same values ready for the app's code: `hawiya_theme.dart`

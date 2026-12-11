@@ -258,6 +258,15 @@
     ]
   };
 
+  // The brand on the examples, in the preview's language (B-093): a ready identity's Arabic name shows as its English
+  // name in an English preview; a name the user typed shows as typed.
+  function brandName(name, lang) {
+    if (lang !== 'en') return name;
+    var ready = (H.data && H.data.identities) || [];
+    for (var i = 0; i < ready.length; i++) if (ready[i].name && ready[i].name.ar === name) return ready[i].name.en;
+    return name;
+  }
+
   function detailCss(settings) {
     return Object.keys(DETAIL_STYLES)
       .filter(function (id) {
@@ -997,7 +1006,7 @@
       lang: L,
       mode: M,
       el: el,
-      brand: identity.name,
+      brand: brandName(identity.name, L),
       layout: identity.extensions.layout,
       state: state,
       live: !!live,

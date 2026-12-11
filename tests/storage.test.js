@@ -52,6 +52,33 @@ const identity = (c) => resolve.resolve(c, DATA);
 // extensions.sizes, and extensions.modes for a mode other than the default; in phase 5 extensions.recipes (the
 // chosen parts' code). The rest must be as it was, byte for byte. Those parts are tested in resolve.test.js,
 // generate.test.js and tabiq.test.js.
+// The deliberate changes to an old identity's fonts since these copies were saved (2026-12-11): a numerals family of
+// its own (not the body's Arabic or Latin family) moved from the Arabic place to the Latin place, first in the stack,
+// so it draws the digits (B-120); and each role takes the generic fallbacks its fonts template lists for it, such as
+// ui-monospace for a fixed-width numerals font (B-071). The old copy gets the same changes, so every other value is
+// still compared byte for byte.
+const GENERIC_FONTS = ['system-ui', 'sans-serif', 'serif', 'monospace', 'ui-sans-serif', 'ui-serif', 'ui-monospace'];
+const b120 = (id) => {
+  const f = id.tokens && id.tokens.font;
+  if (!f) return id;
+  const out = JSON.parse(JSON.stringify(id));
+  const n = f.numerals;
+  if (n.arabic && n.arabic !== f.body.arabic && n.arabic !== f.body.latin && n.latin === f.body.latin) {
+    const moved = { arabic: f.body.arabic, latin: n.arabic, fallback: n.fallback };
+    if ('easternArabicDigits' in n) moved.easternArabicDigits = n.easternArabicDigits;
+    out.tokens.font.numerals = moved;
+  }
+  const name = id.selections && id.selections.fonts && id.selections.fonts.template;
+  const tpl = DATA.templates.fonts.find((t) => t.id === name);
+  if (tpl)
+    for (const role of ['heading', 'numerals']) {
+      const list = ((tpl.tokens.font[role] || {}).$value || []).filter(
+        (x, i, all) => GENERIC_FONTS.includes(x) && all.indexOf(x) === i
+      );
+      if (list.length) out.tokens.font[role].fallback = list.slice(0, 3);
+    }
+  return out;
+};
 const asBefore = (id) => {
   const x = JSON.parse(JSON.stringify(id));
   delete x.extensions.sizes;
@@ -713,11 +740,11 @@ test('inputs and alerts: an old draft and old saved identities open with the def
   const s = make(store);
   const d = s.readDraft();
   assert.equal(d.status, 'ok');
-  const entries = [[d.choices, inputsDraft()]];
+  const entries = [[d.choices, b120(inputsDraft())]];
   for (const item of inputsItems()) {
     const r = s.open(item.id);
     assert.equal(r.ok, true, item.id);
-    entries.push([r.choices, item.identity]);
+    entries.push([r.choices, b120(item.identity)]);
   }
   for (const [choices, old] of entries) {
     assert.deepEqual(choices.selections.inputs, { template: resolve.DEFAULTS.inputs }, old.name);
@@ -813,11 +840,11 @@ test('locale: an old draft and old saved identities reopen with the same numeral
   const s = make(store);
   const d = s.readDraft();
   assert.equal(d.status, 'ok');
-  const entries = [[d.choices, localeDraft()]];
+  const entries = [[d.choices, b120(localeDraft())]];
   for (const item of localeItems()) {
     const r = s.open(item.id);
     assert.equal(r.ok, true, item.id);
-    entries.push([r.choices, item.identity]);
+    entries.push([r.choices, b120(item.identity)]);
   }
   for (const [choices, old] of entries) {
     // The locale stays out of the choices; the direction keeps its adjustments.
@@ -945,11 +972,11 @@ test('account: an old draft and old saved identities reopen unchanged, with no a
   const s = make(store);
   const d = s.readDraft();
   assert.equal(d.status, 'ok');
-  const entries = [[d.choices, accountDraft()]];
+  const entries = [[d.choices, b120(accountDraft())]];
   for (const item of accountItems()) {
     const r = s.open(item.id);
     assert.equal(r.ok, true, item.id);
-    entries.push([r.choices, item.identity]);
+    entries.push([r.choices, b120(item.identity)]);
   }
   for (const [choices, old] of entries) {
     // The account screens stay out of the choices: the rebuild takes the default, filled automatically.
@@ -1077,11 +1104,11 @@ test('charts: an old draft and old saved identities reopen unchanged, with no ch
   const s = make(store);
   const d = s.readDraft();
   assert.equal(d.status, 'ok');
-  const entries = [[d.choices, chartDraft()]];
+  const entries = [[d.choices, b120(chartDraft())]];
   for (const item of chartItems()) {
     const r = s.open(item.id);
     assert.equal(r.ok, true, item.id);
-    entries.push([r.choices, item.identity]);
+    entries.push([r.choices, b120(item.identity)]);
   }
   for (const [choices, old] of entries) {
     // The three stay out of the choices: the rebuild takes the defaults, filled automatically.
@@ -1214,11 +1241,11 @@ test('websites: an old draft and old saved identities reopen unchanged, with not
   const s = make(store);
   const d = s.readDraft();
   assert.equal(d.status, 'ok');
-  const entries = [[d.choices, siteDraft()]];
+  const entries = [[d.choices, b120(siteDraft())]];
   for (const item of siteItems()) {
     const r = s.open(item.id);
     assert.equal(r.ok, true, item.id);
-    entries.push([r.choices, item.identity]);
+    entries.push([r.choices, b120(item.identity)]);
   }
   for (const [choices, old] of entries) {
     // The three stay out of the choices: the rebuild takes the defaults, filled automatically.
@@ -1352,11 +1379,11 @@ test('websites part B: an old draft and old saved identities reopen unchanged, w
   const s = make(store);
   const d = s.readDraft();
   assert.equal(d.status, 'ok');
-  const entries = [[d.choices, heroDraft()]];
+  const entries = [[d.choices, b120(heroDraft())]];
   for (const item of heroItems()) {
     const r = s.open(item.id);
     assert.equal(r.ok, true, item.id);
-    entries.push([r.choices, item.identity]);
+    entries.push([r.choices, b120(item.identity)]);
   }
   for (const [choices, old] of entries) {
     for (const e of PART_B) assert.equal(e in choices.selections, false, `${old.name} ${e}`);
@@ -1462,11 +1489,11 @@ test('websites part C: an old draft and old saved identities reopen unchanged, w
   const s = make(store);
   const d = s.readDraft();
   assert.equal(d.status, 'ok');
-  const entries = [[d.choices, commerceDraft()]];
+  const entries = [[d.choices, b120(commerceDraft())]];
   for (const item of commerceItems()) {
     const r = s.open(item.id);
     assert.equal(r.ok, true, item.id);
-    entries.push([r.choices, item.identity]);
+    entries.push([r.choices, b120(item.identity)]);
   }
   for (const [choices, old] of entries) {
     assert.equal('commerce' in choices.selections, false, old.name);
@@ -1551,11 +1578,11 @@ test('mobile apps: an old draft and old saved identities reopen unchanged, with 
   const s = make(store);
   const d = s.readDraft();
   assert.equal(d.status, 'ok');
-  const entries = [[d.choices, appDraft()]];
+  const entries = [[d.choices, b120(appDraft())]];
   for (const item of appItems()) {
     const r = s.open(item.id);
     assert.equal(r.ok, true, item.id);
-    entries.push([r.choices, item.identity]);
+    entries.push([r.choices, b120(item.identity)]);
   }
   for (const [choices, old] of entries) {
     for (const e of APP) assert.equal(e in choices.selections, false, `${old.name} ${e}`);
@@ -1656,11 +1683,11 @@ test('mobile apps part B: an old draft and old saved identities reopen unchanged
   const s = make(store);
   const d = s.readDraft();
   assert.equal(d.status, 'ok');
-  const entries = [[d.choices, flowDraft()]];
+  const entries = [[d.choices, b120(flowDraft())]];
   for (const item of flowItems()) {
     const r = s.open(item.id);
     assert.equal(r.ok, true, item.id);
-    entries.push([r.choices, item.identity]);
+    entries.push([r.choices, b120(item.identity)]);
   }
   for (const [choices, old] of entries) {
     assert.equal('app-flows' in choices.selections, false, old.name);
@@ -1759,11 +1786,11 @@ test('web apps: an old draft and old saved identities reopen unchanged, with no 
   const s = make(store);
   const d = s.readDraft();
   assert.equal(d.status, 'ok');
-  const entries = [[d.choices, webDraft()]];
+  const entries = [[d.choices, b120(webDraft())]];
   for (const item of webItems()) {
     const r = s.open(item.id);
     assert.equal(r.ok, true, item.id);
-    entries.push([r.choices, item.identity]);
+    entries.push([r.choices, b120(item.identity)]);
   }
   for (const [choices, old] of entries) {
     for (const e of WEB) assert.equal(e in choices.selections, false, `${old.name} ${e}`);
@@ -1866,11 +1893,11 @@ test('desktop apps: an old draft and old saved identities reopen unchanged, with
   const s = make(store);
   const d = s.readDraft();
   assert.equal(d.status, 'ok');
-  const entries = [[d.choices, deskDraft()]];
+  const entries = [[d.choices, b120(deskDraft())]];
   for (const item of deskItems()) {
     const r = s.open(item.id);
     assert.equal(r.ok, true, item.id);
-    entries.push([r.choices, item.identity]);
+    entries.push([r.choices, b120(item.identity)]);
   }
   for (const [choices, old] of entries) {
     assert.equal('desktop-shell' in choices.selections, false, old.name);
@@ -1964,11 +1991,11 @@ test('browser extensions: an old draft and old saved identities reopen unchanged
   const s = make(store);
   const d = s.readDraft();
   assert.equal(d.status, 'ok');
-  const entries = [[d.choices, extDraft()]];
+  const entries = [[d.choices, b120(extDraft())]];
   for (const item of extItems()) {
     const r = s.open(item.id);
     assert.equal(r.ok, true, item.id);
-    entries.push([r.choices, item.identity]);
+    entries.push([r.choices, b120(item.identity)]);
   }
   for (const [choices, old] of entries) {
     for (const e of EXT) assert.equal(e in choices.selections, false, `${old.name} ${e}`);

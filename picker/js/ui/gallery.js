@@ -277,7 +277,11 @@
   function summary(entry) {
     if (entry.id === 'identities') return '';
     var tpl = H.library.find(entry.id, chosen(entry.id));
-    return tpl ? nameOf(tpl) : '';
+    if (!tpl) return '';
+    // A template with the user's own adjustments (a custom primary color, a size) says so (B-103).
+    var s = H.state.choices().selections[entry.id];
+    var adjusted = s && s.overrides && Object.keys(s.overrides).length;
+    return adjusted ? t('gallery.adjusted', { name: nameOf(tpl) }) : nameOf(tpl);
   }
 
   function render() {

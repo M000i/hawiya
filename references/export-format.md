@@ -9,7 +9,7 @@ All go into `<project>/design/`, with exactly these names. No other name is ever
 | `DESIGN.md` | The rules coding agents follow (Google design.md format) |
 | `tokens.json` | The values as W3C Design Tokens |
 | `tokens.css` | The values as CSS variables, light and dark |
-| `theme.css` | Ready-made styles for buttons, cards and text |
+| `theme.css` | The same values as a Tailwind CSS v4 theme (colors, fonts, sizes, corners, shadows, spacing), with dark mode |
 | `style-guide.html` | A page that shows the identity (not in pasted text: too long; it comes from the server or the download) |
 
 A mobile or desktop app's export adds four app theme files, the same values ready for the app's code. They are not in

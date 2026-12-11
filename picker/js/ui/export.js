@@ -63,6 +63,12 @@
   }
 
   function setStatus(parts, tone) {
+    // A name the field refuses is not applied: the files keep the last accepted one, so the status says which
+    // (B-045).
+    var field = document.getElementById('identity-name');
+    var id = H.state && H.state.identity && H.state.identity();
+    if (field && field.getAttribute('aria-invalid') === 'true' && id && id.name)
+      parts = [['refusedName', { name: id.name }]].concat(parts);
     shown.status = parts;
     shown.tone = tone || 'info';
     els.status.textContent = text(parts);
@@ -288,8 +294,14 @@
     els.result.hidden = false;
 
     var token = serverToken();
+    // No save server: the page opened as a file, or from the web (the published site), where it never saves into a
+    // folder (B-092: the site used to say «the page is open as a file»).
     if (!token)
-      return setStatus(fromServerHost() ? [['missingToken']] : [['fileMode']], fromServerHost() ? 'warn' : 'info');
+      return fromServerHost()
+        ? setStatus([['missingToken']], 'warn')
+        : location.protocol === 'file:'
+          ? setStatus([['fileMode']], 'info')
+          : setStatus([['webMode']], 'info');
     if (savedByServer) return setStatus([['alreadySaved']], 'warn');
     // A tab left from an earlier run (same fixed address, old token): saving would only use up the new run's
     // attempts, so it is never tried (CHG-1).

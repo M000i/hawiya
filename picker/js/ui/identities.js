@@ -172,7 +172,9 @@
       if (identity.layout) c.layout = { id: identity.id, name: identity.name, description: identity.description };
       else delete c.layout;
       // A name the user typed is theirs; a ready identity's name follows the identity picked.
-      if (isReadyName(c.name)) c.name = identity.name.ar;
+      // In the project's language (B-093): an English project (left to right) takes the English name.
+      if (isReadyName(c.name))
+        c.name = /ltr/.test(identity.templates.direction || '') ? identity.name.en : identity.name.ar;
     }, 'all'); // a ready identity is a choice for every element (nothing left to fill)
   }
 

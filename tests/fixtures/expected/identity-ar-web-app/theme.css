@@ -175,7 +175,7 @@
       @slot;
     }
   }
-  &:where([data-theme="dark"], [data-theme="dark"] *) {
+  &:where(:root[data-theme="dark"], :root[data-theme="dark"] *) {
     @slot;
   }
 }

@@ -217,7 +217,9 @@ test('font names reach the identity trimmed, so the identity passes the checker'
   assert.equal(id.tokens.font.body.arabic, 'Tajawal');
   assert.equal(id.tokens.font.body.latin, 'Manrope');
   assert.equal(id.tokens.font.heading.latin, 'Inter');
-  assert.equal(id.tokens.font.numerals.arabic, 'system-ui');
+  // a numerals family of its own takes the Latin place, first in the stack (B-120)
+  assert.equal(id.tokens.font.numerals.latin, 'system-ui');
+  assert.equal(id.tokens.font.numerals.arabic, 'Tajawal');
   // The pair is still one of two different families, so its size adjustment is kept.
   assert.equal(id.tokens.font.body.latinSizeAdjust, 0.85);
   assert.equal(validate.check('identity', id).valid, true);
@@ -608,7 +610,9 @@ test('the size adjustment stays off a numerals font that is not the body Arabic 
   const id = resolve.resolve(fromIdentity('calm-corporate'), deepFreeze(data));
   assert.equal(id.tokens.font.body.latinSizeAdjust, 0.9);
   assert.equal('latinSizeAdjust' in id.tokens.font.numerals, false);
-  assert.equal(id.tokens.font.numerals.arabic, 'Noto Sans Arabic');
+  // a numerals family of its own takes the Latin place, first in the stack, so it draws the digits (B-120)
+  assert.equal(id.tokens.font.numerals.latin, 'Noto Sans Arabic');
+  assert.equal(id.tokens.font.numerals.arabic, 'IBM Plex Sans Arabic');
 });
 
 /* ---------- add-on elements: status colors (defaults for choices made before they existed) ---------- */

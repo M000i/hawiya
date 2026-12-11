@@ -758,14 +758,24 @@
       var v = t.extras[k];
       ex[k] = FONT_KEYS.indexOf(k) !== -1 && typeof v === 'string' ? v.trim() : v;
     });
-    var fam = t.tokens && t.tokens.font && t.tokens.font.body && t.tokens.font.body.$value;
     if (typeof ex.arabic !== 'string' && typeof ex.latin !== 'string')
       problems.push('fonts: the template names no font family');
-    var fallback = (Array.isArray(fam) ? fam : []).filter(function (f, i, all) {
-      return GENERIC.indexOf(f) !== -1 && all.indexOf(f) === i;
-    });
+    // The generic families after the named ones, for each role from its own list in the template (B-071): a fixed-width
+    // numerals font falls back to ui-monospace, a serif heading to serif; a role the template does not list takes the
+    // body's.
+    function genericOf(roleName) {
+      var fam = t.tokens && t.tokens.font && t.tokens.font[roleName] && t.tokens.font[roleName].$value;
+      return (Array.isArray(fam) ? fam : [])
+        .filter(function (f, i, all) {
+          return GENERIC.indexOf(f) !== -1 && all.indexOf(f) === i;
+        })
+        .slice(0, 3);
+    }
+    var fallback = genericOf('body');
     if (fallback.length === 0) fallback = ['system-ui', 'sans-serif'];
-    fallback = fallback.slice(0, 3);
+    var fallbacks = { body: fallback, heading: genericOf('heading'), numerals: genericOf('numerals') };
+    if (!fallbacks.heading.length) fallbacks.heading = fallback;
+    if (!fallbacks.numerals.length) fallbacks.numerals = fallback;
     var adjust = hasOwn(ov, 'latin-size-adjust') ? ov['latin-size-adjust'] : ex.latinSizeAdjust;
     // A size adjustment only means something between two different families (R-090): refused, not ignored.
     var twoFamilies = typeof ex.arabic === 'string' && typeof ex.latin === 'string' && ex.arabic !== ex.latin;
@@ -773,11 +783,11 @@
       problems.push('fonts: latin-size-adjust has no effect, the template does not pair two different families');
 
     // withAdjust: the size adjustment was measured for the body pair, so it goes only with those two families.
-    function role(arabic, latin, withAdjust) {
+    function role(arabic, latin, withAdjust, roleName) {
       var r = {};
       if (typeof arabic === 'string') r.arabic = arabic;
       if (typeof latin === 'string') r.latin = latin;
-      r.fallback = fallback.slice();
+      r.fallback = fallbacks[roleName || 'body'].slice();
       // A size adjustment only means something between two different families (R-090).
       if (withAdjust && r.arabic && r.latin && r.arabic !== r.latin && isNum(adjust)) r.latinSizeAdjust = adjust;
       return r;
@@ -786,15 +796,25 @@
     var hArabic = typeof ex.headingArabic === 'string' ? ex.headingArabic : ex.arabic;
     var hLatin = typeof ex.headingLatin === 'string' ? ex.headingLatin : ex.latin;
     var sameAsBody = hArabic === ex.arabic && hLatin === ex.latin;
-    // The numerals font: in a template with an Arabic family it takes the Arabic place (the Latin body stays for
-    // Latin text); in a Latin-only template (an English pair, e.g. Geist with Geist Mono) it is the Latin family.
+    // The numerals font. The same as the body's Arabic or Latin family (or none): the body's pair. A family of its own
+    // (IBM Plex Mono beside Readex Pro and IBM Plex Sans) takes the Latin place, which comes first in every font stack,
+    // so it draws the digits; Arabic letters, which it lacks, fall through to the body's Arabic family. (It used to take
+    // the Arabic place, after the Latin body, which drew every digit first: the numerals font never showed, B-120,
+    // B-035.) In a Latin-only template (an English pair, e.g. Geist with Geist Mono) it is the Latin family.
     var hasNumerals = typeof ex.numeralsFont === 'string';
+    var ownNumerals = hasNumerals && ex.numeralsFont !== ex.arabic && ex.numeralsFont !== ex.latin;
     var numerals =
-      typeof ex.arabic === 'string' || !hasNumerals
-        ? role(hasNumerals ? ex.numeralsFont : ex.arabic, ex.latin, !hasNumerals || ex.numeralsFont === ex.arabic)
-        : role(undefined, ex.numeralsFont, false);
+      typeof ex.arabic !== 'string' && hasNumerals
+        ? role(undefined, ex.numeralsFont, false, 'numerals')
+        : ownNumerals
+          ? role(ex.arabic, ex.numeralsFont, false, 'numerals')
+          : role(ex.arabic, ex.latin, true, 'numerals');
     if (typeof ex.easternArabicDigits === 'boolean') numerals.easternArabicDigits = ex.easternArabicDigits;
-    return { heading: role(hArabic, hLatin, sameAsBody), body: role(ex.arabic, ex.latin, true), numerals: numerals };
+    return {
+      heading: role(hArabic, hLatin, sameAsBody, 'heading'),
+      body: role(ex.arabic, ex.latin, true, 'body'),
+      numerals: numerals
+    };
   }
 
   function typeScale(t, ov, problems) {

@@ -279,6 +279,11 @@
   --space-8: 64px;
 }
 
+/* English pages (<html lang="en">): the line height for Latin text */
+:root:lang(en) {
+  --line-height: 1.5;
+}
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;

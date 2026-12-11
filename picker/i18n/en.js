@@ -44,7 +44,8 @@
   'welcome.note.mobileApp': 'Phone screens with lists and a bottom bar.',
   'welcome.note.tabletApp': 'A wide screen with a sidebar and the list beside the details.',
   'welcome.note.posKiosk': "A cashier's screen and a self-order kiosk: big touch targets, payment and a receipt.",
-  'welcome.note.email': 'Emails: welcome, order, invoice, password reset and newsletter, working in Gmail, Outlook and dark mode.',
+  'welcome.note.email':
+    'Emails: welcome, order, invoice, password reset and newsletter, working in Gmail, Outlook and dark mode.',
   'welcome.note.desktopApp': 'A window with menus, columns and tools.',
   'welcome.note.browserExtension': 'A small popup over the page, and tools inside it.',
   'welcome.note.any': 'Show every example, and decide later.',
@@ -377,6 +378,7 @@
   'element.desktopShell': 'Desktop app shell',
   'element.extShell': 'Extension look',
   'element.extPages': 'Extension pages',
+  'gallery.adjusted': '{name}, with your changes',
   'gallery.loading': 'Loading the cards…',
   'gallery.loadFailed': "Could not load this element's data. Reopen the page and try again.",
   'gallery.refused': 'This value would put font sizes outside the allowed range (6 to 200 px), so it was not applied.',
@@ -1436,6 +1438,9 @@
     'The automatic save failed (code {status}), so nothing was saved. Use “Copy for the agent” or the downloads.',
   'export.fileMode':
     'The page is open as a file, so there is no automatic save. The result is ready for the agent inside this page, or use “Copy for the agent” or the downloads.',
+  'export.refusedName': 'The name in the field is not accepted, so the files keep your previous name, “{name}”.',
+  'export.webMode':
+    'Your files are ready: use “Copy for the agent” or the downloads. Saving straight into your project folder works only when the page is opened from the save server on your computer.',
   'export.missingToken':
     'The page was opened from the save server, but its link is incomplete (no save token), so nothing was saved in your project. Open the full link the server printed and press “Export” again, or use “Copy for the agent” or the download.',
   'export.generateFailed': 'Could not prepare the files from your choices. Change any choice and try again.',
