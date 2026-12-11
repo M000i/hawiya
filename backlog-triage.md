@@ -182,6 +182,9 @@ Fixed on 2026-12-11:
 - **B-045:** with a refused name in the field, the Export status says the files keep the previous name.
 - **B-103:** a choice with the user's own changes says so in its line («…، بتعديلك»).
 
-Still open, each waiting on a decision or on data: B-037 (two tabs writing the same draft: warn, or merge?), B-085
+- **B-037 (owner's choice: warn, not merge):** when another window changes this project's draft, a warning says
+  the window edited last is the one kept and that a reload shows the other window's version.
+
+Still open, each waiting on a decision or on data: B-085
 (the «يناسب اختياراتك» badge: a better matching rule), B-042 (the font templates need weight and display data before
 two warnings can fire), B-102 (the palette «داكن»: a new name), B-112 (2) (500 and italic faces).

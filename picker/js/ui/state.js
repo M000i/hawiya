@@ -462,6 +462,9 @@
     // Another tab saved or changed something: show the current list.
     window.addEventListener('storage', function (e) {
       if (e.key === null || e.key === H.storage.KEYS.saved) renderList();
+      // Another tab (window) changed this project's draft (B-037). Nothing is merged: the tab the user edits last is
+      // the one kept, so this tab says so, and a reload shows the other tab's version.
+      if (store && e.key === store.draftKey) H.i18n.say(document.getElementById('other-tab'), 'storage.otherTab');
     });
     document.addEventListener('hawiya:lang', function () {
       if (noteParts) els.note.textContent = t(noteParts[0], noteParts[1]);

@@ -64,7 +64,9 @@ test('B-045: with a refused name in the field, Export says the files keep the pr
   await field.blur();
   await expect(field).toHaveAttribute('aria-invalid', 'true');
   await page.locator('#export-btn').click();
-  await expect(page.locator('#export-status')).toContainText(ar['export.refusedName'].replace('{name}', '\u2068' + before + '\u2069'));
+  await expect(page.locator('#export-status')).toContainText(
+    ar['export.refusedName'].replace('{name}', '\u2068' + before + '\u2069')
+  );
   // a valid name again: no such line
   await field.fill('متجر الورد');
   await field.blur();
@@ -102,4 +104,26 @@ test('B-103: a choice with the user’s own changes says so in its line', async 
     }, 'colors')
   );
   await expect(line).toHaveText(ar['gallery.adjusted'].replace('{name}', '\u2068' + plain + '\u2069'));
+});
+
+test('B-037: a change in another window of the same project shows a warning; nothing is merged', async ({
+  context
+}) => {
+  const a = await context.newPage();
+  const b = await context.newPage();
+  for (const p of [a, b]) {
+    await fonts(p);
+    await p.goto(PAGE);
+  }
+  const note = a.locator('#other-tab');
+  await expect(note).toBeHidden();
+  const before = await a.evaluate(() => window.Hawiya.state.identity().name);
+  const name = b.locator('#identity-name');
+  await name.fill('متجر الورد');
+  await name.blur();
+  await expect(note).toHaveText(ar['storage.otherTab']);
+  // this window keeps what it shows
+  expect(await a.evaluate(() => window.Hawiya.state.identity().name)).toBe(before);
+  // the window that made the change says nothing
+  await expect(b.locator('#other-tab')).toBeHidden();
 });

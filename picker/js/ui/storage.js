@@ -494,6 +494,7 @@
     }
 
     return {
+      draftKey: DRAFT_KEY, // the key this page's draft lives under (state.js watches it for other tabs, B-037)
       available: available,
       readDraft: readDraft,
       writeDraft: writeDraft,

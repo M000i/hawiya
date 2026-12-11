@@ -168,6 +168,8 @@
   'font.legend': 'Font',
   'font.sample': 'Clear identity',
 
+  'storage.otherTab':
+    'This project is open in another window and was changed there. The window you edit last is the one kept, so editing here writes over the other window’s changes. To see its version, reload this page.',
   'storage.unavailable':
     'This browser does not allow saving right now, so your choices will not stay after the page is closed. Choosing, previewing and exporting work as usual.',
   'saved.portFallback':
