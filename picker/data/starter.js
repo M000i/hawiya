@@ -3852,8 +3852,8 @@
       "element": "colors",
       "kind": "curated",
       "name": {
-        "ar": "\u062f\u0627\u0643\u0646",
-        "en": "Dark"
+        "ar": "\u0646\u064a\u0648\u0646",
+        "en": "Neon"
       },
       "tags": [
         "luxury",

@@ -184,7 +184,8 @@ Fixed on 2026-12-11:
 
 - **B-037 (owner's choice: warn, not merge):** when another window changes this project's draft, a warning says
   the window edited last is the one kept and that a reload shows the other window's version.
+- **B-102:** the DaisyUI palette «داكن» (Dark) is now «نيون» (Neon), so it no longer reads like the dark-mode key.
 
 Still open, each waiting on a decision or on data: B-085
 (the «يناسب اختياراتك» badge: a better matching rule), B-042 (the font templates need weight and display data before
-two warnings can fire), B-102 (the palette «داكن»: a new name), B-112 (2) (500 and italic faces).
+two warnings can fire), B-112 (2) (500 and italic faces).

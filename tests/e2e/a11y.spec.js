@@ -156,6 +156,9 @@ test('with «reduce motion» nothing moves, in the page or in the previews', asy
 });
 
 test('the tool’s own text reaches WCAG AA in both languages', async ({ page }) => {
+  // Colors at rest: with motion on, text still fading in (the step bar's name and file count) was measured half
+  // transparent now and then. The page honors «reduce motion» fully (the test below).
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await start(page);
   await openEverything(page);
   for (const lang of ['ar', 'en']) {
