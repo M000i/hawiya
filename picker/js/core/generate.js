@@ -1044,7 +1044,7 @@
       '',
       '| Moment | Motion |',
       '| --- | --- |',
-      '| A control is pressed | It shrinks to `--motion-press-scale` (' + m.press + ') at once, and springs back when released. Never delay the action for it. |',
+      '| A control is pressed | It shrinks to `--motion-press-scale` (' + m.press + ') at once, and springs back when released. A chosen part with its own pressed look (a 1px drop) keeps that look instead; never both. Never delay the action for it. |',
       '| A sheet, menu or dialog opens | The spring (`--motion-spring`, settles in `--motion-spring-duration`): ' + bounce + '. It closes with `--motion-duration-base` and `--motion-ease-exit`, faster than it opened. |',
       '| Something follows a finger (a sheet dragged down, a row swiped) | It moves with the finger without delay; on release the same spring takes it to its place from where it is, at the speed it was thrown. |',
       '| A new screen comes in | `--motion-duration-slow` with `--motion-ease-enter`, moving at most `--motion-distance`; the way back takes `--motion-duration-base`. |',
@@ -1058,20 +1058,30 @@
     ];
     return out;
   }
-  // The vibration map (phase 8, mobile apps): the same three moments on each platform, never on every tap.
-  function hapticsLines() {
-    return [
-      'Vibration (haptics), for touch screens only, and only for these moments:',
-      '',
-      '| Moment | iOS (SwiftUI) | Android (Compose 1.8+) | Flutter | React Native (expo-haptics) |',
-      '| --- | --- | --- | --- | --- |',
+  // The vibration map (phase 8, mobile apps): each moment's call on each platform, never on every tap. The app
+  // shell's own haptics setting decides the moments (light: a selection and success; rich: an error too; none: no
+  // map); an identity without a shell takes all three.
+  function hapticsLines(id) {
+    var shell = id.extensions.app && id.extensions.app.shell;
+    var level = shell && shell.haptics ? shell.haptics : 'rich';
+    if (level === 'none') return [];
+    var rows = [
       '| A switch or a picker value changes | `.sensoryFeedback(.selection, trigger:)` | `HapticFeedbackType.SegmentTick` | `HapticFeedback.selectionClick()` | `Haptics.selectionAsync()` |',
       '| Success | `.sensoryFeedback(.success, trigger:)` | `HapticFeedbackType.Confirm` | `HapticFeedback.mediumImpact()` | `Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)` |',
-      '| A warning or an error | `.sensoryFeedback(.error, trigger:)` | `HapticFeedbackType.Reject` | `HapticFeedback.heavyImpact()` | `Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)` |',
-      '',
-      'No vibration on ordinary taps, scrolling or page changes, and none at all when the system setting turns it off.',
-      ''
+      '| A warning or an error | `.sensoryFeedback(.error, trigger:)` | `HapticFeedbackType.Reject` | `HapticFeedback.heavyImpact()` | `Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)` |'
     ];
+    return [
+      'Vibration (haptics), for touch screens only, and only for these moments' + (shell ? ' (the mobile shell\'s haptics: **' + level + '**)' : '') + ':',
+      '',
+      '| Moment | iOS (SwiftUI) | Android (Compose 1.8+) | Flutter | React Native (expo-haptics) |',
+      '| --- | --- | --- | --- | --- |'
+    ]
+      .concat(level === 'light' ? rows.slice(0, 2) : rows)
+      .concat([
+        '',
+        'No vibration on ordinary taps, scrolling or page changes, and none at all when the system setting turns it off.',
+        ''
+      ]);
   }
   var CONTAINER_TEXT = {
     none: 'no container (the icon alone)',
@@ -1537,7 +1547,7 @@
     b.push('');
     if (ext.motionSpec) b.push(motionProse(ext.motionSpec), '');
     if (ext.motionSpec && ext.motionSpec.spring) b.push.apply(b, motionMoments(ext.motionSpec, id.project));
-    if (id.project.type === 'mobile-app' && ext.motionSpec && ext.motionSpec.spring) b.push.apply(b, hapticsLines());
+    if (id.project.type === 'mobile-app' && ext.motionSpec && ext.motionSpec.spring) b.push.apply(b, hapticsLines(id));
     b.push('Always honor `prefers-reduced-motion: reduce`: then nothing moves (instant changes or plain fades under 100ms).');
     b.push('');
 

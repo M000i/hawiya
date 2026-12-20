@@ -2480,3 +2480,43 @@ test('B-112: a size adjustment of 1 asks for nothing', () => {
   const id = libraryIdentity('pair-readex-pro-ibm-plex-sans', { 'latin-size-adjust': 1 });
   assert.ok(!generate.designMd(id).includes('size-adjust: 100%'));
 });
+
+/* ---------- phase 8: the motion personality in DESIGN.md ---------- */
+
+test('phase 8: the motion-by-moment table, and a vibration map that follows the mobile shell', () => {
+  const resolve = require('../picker/js/core/resolve.js');
+  const build = require('../tools/build.js');
+  const DATA = build.select(build.load(path.join(__dirname, '..', 'library'))).data;
+  const ready = DATA.identities.find((i) => i.id === 'calm-corporate');
+  const make = (type, motion, shell) => {
+    const selections = {};
+    for (const e of resolve.ELEMENTS) if (ready.templates[e]) selections[e] = { template: ready.templates[e] };
+    selections.motion = { template: motion };
+    if (shell) selections['mobile-shell'] = { template: shell };
+    return generate.designMd(resolve.resolve({ name: 'x', project: { type }, selections }, DATA));
+  };
+  const playful = make('mobile-app', 'motion-strong');
+  assert.match(playful, /Motion personality: \*\*Playful\*\* \(`strong`\)/);
+  assert.match(playful, /\| A control is pressed \| It shrinks to `--motion-press-scale` \(0\.94\)/);
+  assert.match(playful, /a light bounce \(damping 0\.68\)/);
+  assert.match(playful, /`--motion-stagger` \(45ms\)/);
+  assert.match(playful, /HawiyaMotion\.spring/);
+  // The vibration map follows the mobile shell's haptics (the default shell's is light): light, selection and
+  // success only; rich, an error too; none, no map.
+  const errorRow = /\| A warning or an error \| `\.sensoryFeedback\(\.error/;
+  assert.match(playful, /the mobile shell's haptics: \*\*light\*\*/);
+  assert.doesNotMatch(playful, errorRow);
+  const light = make('mobile-app', 'motion-strong', 'shell-ios');
+  assert.match(light, /the mobile shell's haptics: \*\*light\*\*/);
+  assert.match(light, /\| Success \| `\.sensoryFeedback\(\.success/);
+  assert.doesNotMatch(light, errorRow);
+  assert.match(make('mobile-app', 'motion-strong', 'shell-android'), errorRow);
+  assert.doesNotMatch(make('mobile-app', 'motion-strong', 'shell-simple'), /^Vibration \(haptics\)/m);
+  // Only phones get the map; a website gets the moments without the app file names.
+  const site = make('website', 'motion-medium');
+  assert.doesNotMatch(site, /^Vibration \(haptics\)/m);
+  assert.doesNotMatch(site, /HawiyaMotion/);
+  assert.match(site, /no bounce/);
+  // No motion: one line, and nothing moves.
+  assert.match(make('mobile-app', 'motion-none'), /^Motion by moment: none\./m);
+});
