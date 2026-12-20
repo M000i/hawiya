@@ -29,7 +29,7 @@ const SIZES = {
   icon: { size: 20, strokeWidth: 1.5 }
 };
 
-function app(f, { type = 'mobile-app', modes, rich = true } = {}) {
+function app(f, { type = 'mobile-app', modes, rich = true, spring } = {}) {
   const id = base(f);
   id.project.type = type;
   if (modes) id.extensions.modes = modes;
@@ -37,6 +37,8 @@ function app(f, { type = 'mobile-app', modes, rich = true } = {}) {
     id.extensions.motionSpec = structuredClone(MOTION);
     id.extensions.sizes = structuredClone(SIZES);
   }
+  // Phase 8: a motion personality (spring, press, stagger).
+  if (spring) Object.assign(id.extensions.motionSpec, structuredClone(spring));
   return id;
 }
 
@@ -45,7 +47,9 @@ const SAMPLES = {
   'light only': app('identity-en-dashboard', { modes: { default: 'light', switch: 'none' } }),
   'opens dark, switch': app('identity-bilingual-landing', { modes: { default: 'dark', switch: 'offered' } }),
   'dark only': app('identity-ar-web-app', { modes: { default: 'dark', switch: 'none' }, type: 'desktop-app' }),
-  'plain (no motion, no sizes)': app('identity-en-dashboard', { rich: false })
+  'plain (no motion, no sizes)': app('identity-en-dashboard', { rich: false }),
+  'playful spring': app('identity-ar-web-app', { spring: { spring: { response: 450, damping: 0.68 }, press: 0.94, stagger: 45 } }),
+  'no spring (none)': app('identity-en-dashboard', { spring: { spring: { response: 0, damping: 1 }, press: 1, stagger: 0 } })
 };
 const hex6 = (h) => h.slice(1).toUpperCase();
 

@@ -152,7 +152,7 @@ test('eight questions in order build a complete identity with motion, numerals a
   expect(s.id.autoFilled).toEqual(ELEMENTS.filter((e) => !(e in answered)));
   // The generated description says how much motion to use.
   const md = await page.evaluate(() => window.Hawiya.generate.designMd(window.Hawiya.state.identity()));
-  expect(md).toContain('Motion level: **strong**');
+  expect(md).toContain('Motion personality: **Playful** (`strong`)');
   const files = await page.evaluate(() => window.Hawiya.generate.valueFiles(window.Hawiya.state.identity()));
   expect(JSON.parse(files['identity.json']).extensions).toMatchObject({
     motion: 'strong',

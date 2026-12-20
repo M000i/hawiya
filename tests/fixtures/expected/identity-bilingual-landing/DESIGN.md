@@ -345,7 +345,7 @@ Use the **lucide** icon set only, weight **regular**, **outline** style, with **
 
 ## Motion
 
-Motion level: **none**. No animation. State changes (hover, open, close, page changes) are instant; never animate movement.
+Motion personality: **None** (`none`). No animation. State changes (hover, open, close, page changes) are instant; never animate movement.
 
 Always honor `prefers-reduced-motion: reduce`: then nothing moves (instant changes or plain fades under 100ms).
 

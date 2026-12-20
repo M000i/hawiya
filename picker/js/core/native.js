@@ -76,6 +76,14 @@
 
   /* ---------- shared helpers ---------- */
 
+  // A spring (phase 8) as mass 1, stiffness and damping: response is the period in ms of the undamped spring,
+  // damping the damping fraction (1 = no bounce). Null when it has no response (no motion: everything is instant).
+  function springOf(mo) {
+    if (!mo.spring || !(mo.spring.response > 0)) return null;
+    var k = Math.pow((2 * Math.PI) / (mo.spring.response / 1000), 2);
+    return { response: mo.spring.response / 1000, ratio: mo.spring.damping, stiffness: k, damping: 2 * mo.spring.damping * Math.sqrt(k) };
+  }
+
   // A number as code: at most 2 decimals, no float noise (39.06, 66.4, 16).
   function n(x) {
     return String(Math.round(x * 100) / 100);
@@ -429,6 +437,17 @@
       });
       o.push('  /// The largest movement.');
       o.push('  static const double distance = ' + n(mo.distance) + ';');
+      if (mo.spring) {
+        var fsp = springOf(mo);
+        if (fsp) {
+          o.push('  /// The spring for what opens, closes and follows a finger (SpringSimulation, AnimationController.animateWith).');
+          o.push('  static const SpringDescription spring = SpringDescription(mass: 1, stiffness: ' + n(fsp.stiffness) + ', damping: ' + n(fsp.damping) + ');');
+        } else o.push('  /// No spring: sheets, screens and dragged things move to their place at once.');
+        o.push('  /// The scale of a pressed control (1 = it does not shrink).');
+        o.push('  static const double press = ' + n(mo.press) + ';');
+        o.push('  /// The step between the items of a list that comes in.');
+        o.push('  static const Duration stagger = Duration(milliseconds: ' + mo.stagger + ');');
+      }
       o.push(
         '  static Duration of(BuildContext context, Duration d) => MediaQuery.disableAnimationsOf(context) ? Duration.zero : d;'
       );
@@ -835,6 +854,17 @@
       });
       o.push('    /// The largest movement.');
       o.push('    public static let distance: CGFloat = ' + n(mo.distance));
+      if (mo.spring) {
+        var ssp = springOf(mo);
+        if (ssp) {
+          o.push('    /// The spring for what opens, closes and follows a finger.');
+          o.push('    public static let spring: Animation = .spring(response: ' + n(ssp.response) + ', dampingFraction: ' + n(ssp.ratio) + ')');
+        } else o.push('    /// No spring: sheets, screens and dragged things move to their place at once.');
+        o.push('    /// The scale of a pressed control (1 = it does not shrink).');
+        o.push('    public static let press: CGFloat = ' + n(mo.press));
+        o.push('    /// The step between the items of a list that comes in, in seconds.');
+        o.push('    public static let stagger: Double = ' + String(mo.stagger / 1000));
+      }
       o.push('}');
     }
     // Shadows
@@ -1022,6 +1052,8 @@
       );
     else imports.push('androidx.compose.material3.' + s.modes[0] + 'ColorScheme');
     if (s.motion) imports.push('androidx.compose.animation.core.CubicBezierEasing');
+    if (s.motion && springOf(s.motion))
+      imports.push('androidx.compose.animation.core.FiniteAnimationSpec', 'androidx.compose.animation.core.spring');
     if (s.direction !== 'both') imports.push('androidx.compose.ui.unit.LayoutDirection');
     imports.sort().forEach(function (i) {
       o.push('import ' + i);
@@ -1177,6 +1209,17 @@
       });
       o.push('    /** The largest movement. */');
       o.push('    val distance: Dp = ' + n(mo.distance) + '.dp');
+      if (mo.spring) {
+        var ksp = springOf(mo);
+        if (ksp) {
+          o.push('    /** The spring for what opens, closes and follows a finger. */');
+          o.push('    fun <T> springSpec(): FiniteAnimationSpec<T> = spring(dampingRatio = ' + n(ksp.ratio) + 'f, stiffness = ' + n(ksp.stiffness) + 'f)');
+        } else o.push('    /** No spring: sheets, screens and dragged things move to their place at once. */');
+        o.push('    /** The scale of a pressed control (1 = it does not shrink). */');
+        o.push('    const val press: Float = ' + n(mo.press) + 'f');
+        o.push('    /** The step in milliseconds between the items of a list that comes in. */');
+        o.push('    const val stagger: Int = ' + mo.stagger);
+      }
       o.push('}');
     }
     o.push('');
@@ -1523,6 +1566,17 @@
           ' },'
       );
       o.push('  distance: ' + n(mo.distance) + ',');
+      if (mo.spring) {
+        var rsp = springOf(mo);
+        if (rsp) {
+          o.push('  /** The spring for what opens, closes and follows a finger: withSpring(value, hawiyaMotion.spring) (Reanimated). */');
+          o.push('  spring: { mass: 1, stiffness: ' + n(rsp.stiffness) + ', damping: ' + n(rsp.damping) + ' },');
+        } else o.push('  /** No spring: sheets, screens and dragged things move to their place at once. */');
+        o.push('  /** The scale of a pressed control (1 = it does not shrink). */');
+        o.push('  press: ' + n(mo.press) + ',');
+        o.push('  /** The step in ms between the items of a list that comes in. */');
+        o.push('  stagger: ' + mo.stagger + ',');
+      }
       o.push('} as const;');
     }
     o.push('');

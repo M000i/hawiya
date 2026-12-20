@@ -7,6 +7,11 @@
  *   The demo moves along the reading direction (a logical margin), and the page's reduce-motion rule stops it.
  * - Result: the durations and the largest movement the identity uses, read from the built identity (what is
  *   exported as the --motion-* variables).
+ * - Motion lab (phase 8): three small scenes, a button pressed, a sheet that rises and a list that comes in, played
+ *   with a personality's own values (its spring, pressed scale, stagger, durations and movement). Hovering or
+ *   focusing a card plays that card's personality; «try the motion» and every change of the choice play the
+ *   identity's. The spring is the curve the exported CSS gets (generate.springCurve). Nothing plays under reduced
+ *   motion: the scenes simply show their end.
  * Values come only from checked numbers and are set as style properties; nothing is written as HTML.
  */
 (function () {
@@ -27,6 +32,126 @@
     if (!d || !num(d.value) || (d.unit !== 'ms' && d.unit !== 's')) return null;
     if (!Array.isArray(e) || e.length !== 4 || !e.every(num)) return null;
     return { ms: d.unit === 's' ? d.value * 1000 : d.value, ease: 'cubic-bezier(' + e.join(', ') + ')' };
+  }
+
+  function still() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  var LINEAR_OK = !!(window.CSS && CSS.supports && CSS.supports('transition-timing-function', 'linear(0, 1)'));
+
+  // A personality's values from its template, through the same reading as the identity's (resolve.motionSpec).
+  function specOf(tpl) {
+    var r = H.resolve && H.resolve.motionSpec ? H.resolve.motionSpec(tpl) : null;
+    return r && !r.problems.length ? r.spec : null;
+  }
+
+  // Plays the three scenes with one personality's values. Any run still going is cancelled first, so a quick move
+  // from card to card always shows the last one, from its start.
+  function playLab(lab, m) {
+    if (!lab || !m || typeof lab.animate !== 'function') return;
+    var parts = lab.querySelectorAll('[data-lab]');
+    Array.prototype.forEach.call(parts, function (p) {
+      (p.getAnimations ? p.getAnimations() : []).forEach(function (a) {
+        a.cancel();
+      });
+    });
+    if (still()) return;
+    var sp = m.spring && H.generate && H.generate.springCurve ? H.generate.springCurve(m.spring.response, m.spring.damping) : null;
+    var enter = 'cubic-bezier(' + m.easing.enter.join(', ') + ')';
+    var springMs = sp ? sp.ms : m.duration.slow;
+    var springEase = sp && LINEAR_OK ? sp.easing : enter;
+    var press = typeof m.press === 'number' ? m.press : 1;
+    var stagger = typeof m.stagger === 'number' ? m.stagger : 0;
+    var btn = lab.querySelector('[data-lab="press"]');
+    // Pressed in 100ms, held 160ms, then released with the spring.
+    if (btn && press < 1 && springMs) {
+      var total = 260 + springMs;
+      btn.animate(
+        [
+          { transform: 'scale(1)', easing: 'ease-out' },
+          { transform: 'scale(' + press + ')', offset: 100 / total, easing: 'linear' },
+          { transform: 'scale(' + press + ')', offset: 260 / total, easing: springEase },
+          { transform: 'scale(1)' }
+        ],
+        { duration: total }
+      );
+    }
+    var sheet = lab.querySelector('[data-lab="sheet"]');
+    if (sheet && springMs)
+      sheet.animate([{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }], {
+        duration: springMs,
+        easing: springEase,
+        fill: 'backwards'
+      });
+    Array.prototype.forEach.call(lab.querySelectorAll('[data-lab="row"]'), function (row, i) {
+      if (!m.duration.slow) return;
+      row.animate(
+        [
+          { opacity: 0, transform: 'translateY(' + Math.max(m.distance, 4) + 'px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ],
+        { duration: m.duration.slow, easing: enter, delay: 120 + i * stagger, fill: 'backwards' }
+      );
+    });
+  }
+
+  function lab(ctx) {
+    var box = ctx.el('div', 'mo-lab');
+    box.setAttribute('data-motion-lab', '');
+    var title = ctx.el('p', 'c-title');
+    title.setAttribute('data-i18n', 'gallery.motion.lab');
+    title.textContent = ctx.t('gallery.motion.lab');
+    box.appendChild(title);
+    var stages = ctx.el('div', 'mo-stages');
+    function stage(key, fill) {
+      var fig = ctx.el('figure', 'mo-stage');
+      var screen = ctx.el('div', 'mo-screen');
+      screen.setAttribute('aria-hidden', 'true');
+      fill(screen);
+      fig.appendChild(screen);
+      var cap = ctx.el('figcaption', 'mo-caption');
+      cap.setAttribute('data-i18n', key);
+      cap.textContent = ctx.t(key);
+      fig.appendChild(cap);
+      stages.appendChild(fig);
+    }
+    [
+      {
+        key: 'gallery.motion.lab.press',
+        fill: function (s) {
+          var b = ctx.el('span', 'mo-btn');
+          b.setAttribute('data-lab', 'press');
+          s.appendChild(b);
+        }
+      },
+      {
+        key: 'gallery.motion.lab.sheet',
+        fill: function (s) {
+          var sh = ctx.el('span', 'mo-sheet');
+          sh.setAttribute('data-lab', 'sheet');
+          sh.appendChild(ctx.el('span', 'mo-grip'));
+          sh.appendChild(ctx.el('span', 'mo-line'));
+          sh.appendChild(ctx.el('span', 'mo-line mo-line-short'));
+          s.appendChild(sh);
+        }
+      },
+      {
+        key: 'gallery.motion.lab.list',
+        fill: function (s) {
+          for (var i = 0; i < 4; i++) {
+            var row = ctx.el('span', 'mo-row');
+            row.setAttribute('data-lab', 'row');
+            row.appendChild(ctx.el('span', 'mo-avatar'));
+            row.appendChild(ctx.el('span', 'mo-line'));
+            s.appendChild(row);
+          }
+        }
+      }
+    ].forEach(function (one) {
+      stage(one.key, one.fill);
+    });
+    box.appendChild(stages);
+    return box;
   }
 
   H.galleryParts.motion = {
@@ -54,6 +179,8 @@
 
     after: function (ctx) {
       var box = ctx.el('div', 'c-custom');
+      var theLab = lab(ctx);
+      box.appendChild(theLab);
       var play = ctx.el('button', 'secondary-btn mo-play');
       play.type = 'button';
       play.setAttribute('data-motion-play', '');
@@ -64,7 +191,27 @@
         var cards = panel && panel.querySelector('.g-cards');
         if (!cards) return;
         cards.setAttribute('data-mo-play', cards.getAttribute('data-mo-play') === 'end' ? 'start' : 'end');
+        playLab(theLab, H.state.identity().extensions.motionSpec);
       });
+      // A card hovered or focused plays its own personality in the lab.
+      var shown = null;
+      function preview(e) {
+        var card = e.target && e.target.closest ? e.target.closest('.g-card[data-template]') : null;
+        var id = card && card.getAttribute('data-template');
+        if (!id || id === shown) return;
+        shown = id;
+        var list = (H.library && H.library.view().templates.motion) || [];
+        for (var i = 0; i < list.length; i++) if (list[i].id === id) return playLab(theLab, specOf(list[i]));
+      }
+      setTimeout(function () {
+        var panel = box.closest('.g-panel');
+        if (!panel) return;
+        panel.addEventListener('pointerover', preview);
+        panel.addEventListener('focusin', preview);
+        panel.addEventListener('pointerleave', function () {
+          shown = null;
+        });
+      }, 0);
       box.appendChild(play);
       var result = ctx.el('div', 'c-result');
       var title = ctx.el('p', 'c-title');
@@ -87,6 +234,12 @@
       var out = panel.querySelector('[data-motion-values]');
       if (!out) return;
       var m = ctx.identity.extensions.motionSpec;
+      // A new personality chosen: the lab plays it once.
+      var key = m ? JSON.stringify(m) : '';
+      if (panel.getAttribute('data-mo-shown') !== key) {
+        if (panel.hasAttribute('data-mo-shown')) playLab(panel.querySelector('[data-motion-lab]'), m);
+        panel.setAttribute('data-mo-shown', key);
+      }
       out.hidden = !m;
       if (!m) return;
       out.textContent = ctx.t('gallery.motion.values', {

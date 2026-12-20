@@ -340,7 +340,7 @@ Use the **lucide** icon set only, weight **regular**, **outline** style, with **
 
 ## Motion
 
-Motion level: **subtle**. Short fades and color changes only: 120-180ms, ease-out. Movement at most 4px. Nothing loops.
+Motion personality: **Calm** (`subtle`). Short fades and color changes only: 120-180ms, ease-out. Movement at most 4px. Nothing loops.
 
 Always honor `prefers-reduced-motion: reduce`: then nothing moves (instant changes or plain fades under 100ms).
 

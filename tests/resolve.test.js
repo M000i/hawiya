@@ -787,7 +787,7 @@ test('add-ons: another status template changes only the four status colors, from
 
 /* ---------- add-on elements: motion (a setting that replaces the old choices.motion level) ---------- */
 
-const LEVELS = ['none', 'subtle', 'medium', 'strong'];
+const LEVELS = ['none', 'subtle', 'medium', 'soft', 'strong'];
 const withoutMotion = (id) => {
   const c = fromIdentity(id);
   delete c.selections.motion;
@@ -815,14 +815,19 @@ test('motion: each level has its template; the identity takes its level and valu
         slow: m.duration.slow.$value.value
       },
       easing: { standard: m.easing.standard.$value, enter: m.easing.enter.$value, exit: m.easing.exit.$value },
-      distance: m.distance.$value.value
+      distance: m.distance.$value.value,
+      // Phase 8: the personality.
+      spring: { response: m.spring.response.$value.value, damping: m.spring.damping.$value },
+      press: m.press.$value,
+      stagger: m.stagger.$value.value
     });
     assert.deepEqual(id.selections.motion, { template: t.id });
   }
   // No motion at all: every duration and the movement are 0.
   const none = resolve.resolve({ ...fromIdentity('brutalist') }, FROZEN).extensions.motionSpec;
   assert.deepEqual([none.duration, none.distance], [{ fast: 0, base: 0, slow: 0 }, 0]);
-  // Faster levels are shorter, and move less.
+  // From none to playful, each personality takes longer and moves further (soft is slower than crisp, playful the
+  // furthest); playful alone bounces, and presses the most.
   const spec = (l) =>
     resolve.resolve(
       {
@@ -835,6 +840,9 @@ test('motion: each level has its template; the identity takes its level and valu
     assert.ok(spec(LEVELS[i]).duration.base > spec(LEVELS[i - 1]).duration.base, LEVELS[i]);
     assert.ok(spec(LEVELS[i]).distance > spec(LEVELS[i - 1]).distance, LEVELS[i]);
   }
+  for (const l of LEVELS) assert.equal(spec(l).spring.damping < 1, l === 'strong', l);
+  assert.ok(spec('strong').press < spec('medium').press && spec('none').press === 1);
+  assert.deepEqual([none.spring.response, none.press, none.stagger], [0, 1, 0]);
 });
 
 test('motion: older choices with only a level (or none) take motion-<level>, filled automatically', () => {

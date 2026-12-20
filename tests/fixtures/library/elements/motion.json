@@ -323,6 +323,114 @@
     }
   },
   {
+    "id": "motion-soft",
+    "element": "motion",
+    "kind": "setting",
+    "name": {
+      "ar": "ناعمة",
+      "en": "Soft"
+    },
+    "tags": [
+      "soft",
+      "minimal"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0,
+      "density": 0,
+      "intensity": 0.4
+    },
+    "tokens": {
+      "motion": {
+        "duration": {
+          "fast": {
+            "$type": "duration",
+            "$value": {
+              "value": 200,
+              "unit": "ms"
+            }
+          },
+          "base": {
+            "$type": "duration",
+            "$value": {
+              "value": 300,
+              "unit": "ms"
+            }
+          },
+          "slow": {
+            "$type": "duration",
+            "$value": {
+              "value": 420,
+              "unit": "ms"
+            }
+          }
+        },
+        "easing": {
+          "standard": {
+            "$type": "cubicBezier",
+            "$value": [
+              0.4,
+              0,
+              0.2,
+              1
+            ]
+          },
+          "enter": {
+            "$type": "cubicBezier",
+            "$value": [
+              0.05,
+              0.7,
+              0.1,
+              1
+            ]
+          },
+          "exit": {
+            "$type": "cubicBezier",
+            "$value": [
+              0.3,
+              0,
+              0.8,
+              0.15
+            ]
+          }
+        },
+        "distance": {
+          "$type": "dimension",
+          "$value": {
+            "value": 12,
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "extras": {
+      "level": "soft",
+      "easing": "Material emphasized (standard), emphasized decelerate (enter), emphasized accelerate (exit)"
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": "*,*::before,*::after{transition:none!important;animation:none!important}"
+    },
+    "rtl": {
+      "supported": true,
+      "notes": "Movement follows the reading direction: use logical properties and translate along the inline axis."
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-20"
+    }
+  },
+  {
     "id": "motion-strong",
     "element": "motion",
     "kind": "setting",

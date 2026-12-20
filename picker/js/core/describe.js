@@ -114,6 +114,7 @@
     none: 'describe.motion.none',
     subtle: 'describe.motion.subtle',
     medium: 'describe.motion.medium',
+    soft: 'describe.motion.soft',
     strong: 'describe.motion.strong'
   };
   var ICON = {

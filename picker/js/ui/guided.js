@@ -26,6 +26,7 @@
     { id: 'none', key: 'guided.motion.none' },
     { id: 'subtle', key: 'guided.motion.subtle' },
     { id: 'medium', key: 'guided.motion.medium' },
+    { id: 'soft', key: 'guided.motion.soft' },
     { id: 'strong', key: 'guided.motion.strong' }
   ];
   var NUMERALS = [

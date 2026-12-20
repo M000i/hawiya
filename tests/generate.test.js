@@ -623,7 +623,7 @@ test('[1.9] icons, motion, numbers, calendar, Arabic rules, mirroring and the La
     const icons = sectionText(md, 'Iconography');
     for (const v of [ext.icons.library, ext.icons.weight, ext.icons.fill, ext.icons.container]) assert.ok(icons.includes(v), `${f}: icons ${v}`);
     const motion = sectionText(md, 'Motion');
-    assert.ok(motion.includes(`**${ext.motion}**`), `${f}: motion level`);
+    assert.ok(motion.includes('(`' + ext.motion + '`)'), `${f}: motion level`);
     assert.ok(motion.includes('prefers-reduced-motion'), `${f}: reduced motion`);
     const nums = sectionText(md, 'Numbers & Calendar');
     assert.ok(nums.includes(ext.numerals === 'arab' ? 'nu-arab' : 'nu-latn'), `${f}: numbering system`);

@@ -669,13 +669,54 @@
       out.push(['--motion-ease-' + k, bezier(m.easing[k])]);
     });
     out.push(['--motion-distance', m.distance + 'px']);
+    // The personality (phase 8): the spring as a CSS easing with the time it takes to settle, the pressed scale and
+    // the step between list items.
+    if (m.spring) {
+      var sp = springCurve(m.spring.response, m.spring.damping);
+      out.push(['--motion-spring', sp.easing]);
+      out.push(['--motion-spring-duration', sp.ms + 'ms']);
+    }
+    if (m.press !== undefined) out.push(['--motion-press-scale', String(m.press)]);
+    if (m.stagger !== undefined) out.push(['--motion-stagger', m.stagger + 'ms']);
     return out;
   }
   function motionStillPairs(id) {
-    if (!id.extensions.motionSpec) return [];
+    var m = id.extensions.motionSpec;
+    if (!m) return [];
     return MOTION_DURATIONS.map(function (k) {
       return ['--motion-duration-' + k, '0ms'];
-    }).concat([['--motion-distance', '0px']]);
+    })
+      .concat([['--motion-distance', '0px']])
+      .concat(m.spring ? [['--motion-spring-duration', '0ms']] : [])
+      .concat(m.press !== undefined ? [['--motion-press-scale', '1']] : [])
+      .concat(m.stagger !== undefined ? [['--motion-stagger', '0ms']] : []);
+  }
+
+  /* A spring (phase 8) as the platforms define it: response = the period in seconds of the undamped spring, damping
+     = the damping fraction (1 = critically damped, no bounce). Simulated from rest at 0 to its target 1 (mass 1,
+     stiffness (2 pi / response) squared, 1 ms steps) until it stays within 0.1% of the target: ms is that settling time, easing
+     the curve as a CSS linear() easing of 25 even steps (it can overshoot past 1, so a bounce shows). response 0 is
+     at once. The page's motion lab and the exported CSS read the same curve. */
+  function springCurve(response, damping) {
+    if (!(response > 0)) return { ms: 0, easing: 'linear', points: [0, 1] };
+    var T = response / 1000;
+    var k = Math.pow((2 * Math.PI) / T, 2);
+    var c = 2 * damping * Math.sqrt(k);
+    var x = 0, v = 0, dt = 0.001, t = 0, xs = [0], still = 0;
+    while (t < 3) {
+      var a = -k * (x - 1) - c * v;
+      v += a * dt;
+      x += v * dt;
+      t += dt;
+      xs.push(x);
+      still = Math.abs(x - 1) < 0.001 && Math.abs(v) < 0.05 ? still + 1 : 0;
+      if (still >= 20) break;
+    }
+    var n = xs.length - 1;
+    var points = [];
+    for (var i = 0; i <= 24; i++) points.push(Math.round(xs[Math.round((i / 24) * n)] * 1000) / 1000);
+    points[24] = 1;
+    return { ms: n, easing: 'linear(' + points.join(', ') + ')', points: points };
   }
   var REDUCED_MEDIA = '@media (prefers-reduced-motion: reduce)';
 
@@ -970,11 +1011,14 @@
     danger: 'Error and destructive state: icons, borders, fills.',
     info: 'Information state: icons, borders, fills.'
   };
+  // The personalities (phase 8; the levels keep their old keys, so a saved identity opens as it was).
+  var MOTION_NAME = { none: 'None', subtle: 'Calm', medium: 'Crisp', soft: 'Soft', strong: 'Playful' };
   var MOTION_TEXT = {
     none: 'No animation. State changes (hover, open, close, page changes) are instant; never animate movement.',
     subtle: 'Short fades and color changes only: 120-180ms, ease-out. Movement at most 4px. Nothing loops.',
-    medium: 'Fades plus small movement: 180-250ms, ease-out for entering, ease-in for leaving. Movement at most 8px.',
-    strong: 'Expressive entrances and transitions: 250-400ms with ease-in-out. Larger movement and scale are allowed for key moments, never for every element.'
+    medium: 'Quick and decisive, with no bounce: fades plus small movement, 180-250ms, ease-out for entering, ease-in for leaving. Movement at most 8px.',
+    soft: 'Unhurried and smooth: 200-420ms with long, gentle decelerations, a spring that settles without a bounce. Movement at most 12px.',
+    strong: 'Playful: expressive entrances and transitions, 250-400ms with ease-in-out, and a spring with a light bounce for what opens and what is pressed. Larger movement and scale are allowed for key moments, never for every element.'
   };
   // The motion values in words (DESIGN.md prose, not front matter): only for an identity with extensions.motionSpec.
   function motionProse(m) {
@@ -985,6 +1029,49 @@
       'Motion variables (tokens.css): durations `--motion-duration-fast` (' + d.fast + 'ms) for small changes such as hover and focus, `--motion-duration-base` (' + d.base + 'ms) for most transitions and `--motion-duration-slow` (' + d.slow + 'ms) for panels and dialogs; easings `--motion-ease-standard` (' + bezier(m.easing.standard) + '), `--motion-ease-enter` (' + bezier(m.easing.enter) + ') for what appears and `--motion-ease-exit` (' + bezier(m.easing.exit) + ') for what leaves; movement at most `--motion-distance` (' + m.distance + 'px). ' +
       'Write transitions with them, for example `transition: opacity var(--motion-duration-base) var(--motion-ease-standard)`; under `prefers-reduced-motion: reduce` the durations and the distance become 0.'
     );
+  }
+  // Which motion for which moment (phase 8): only for an identity whose motion template has a spring. Native apps
+  // read the same values from HawiyaMotion in their theme file.
+  function motionMoments(m, project) {
+    var still = !m.spring.response && !m.duration.slow;
+    if (still)
+      return ['Motion by moment: none. Pressed controls do not shrink, sheets and screens appear at once, lists show all their items together, and nothing shakes or counts up.', ''];
+    var app = NATIVE[project.type];
+    var where = app ? ' (`HawiyaMotion.spring`, `HawiyaMotion.press`, `HawiyaMotion.stagger` in the app theme file)' : '';
+    var bounce = m.spring.damping < 1 ? 'a light bounce (damping ' + m.spring.damping + ')' : 'no bounce';
+    var out = [
+      'Motion by moment' + where + ':',
+      '',
+      '| Moment | Motion |',
+      '| --- | --- |',
+      '| A control is pressed | It shrinks to `--motion-press-scale` (' + m.press + ') at once, and springs back when released. Never delay the action for it. |',
+      '| A sheet, menu or dialog opens | The spring (`--motion-spring`, settles in `--motion-spring-duration`): ' + bounce + '. It closes with `--motion-duration-base` and `--motion-ease-exit`, faster than it opened. |',
+      '| Something follows a finger (a sheet dragged down, a row swiped) | It moves with the finger without delay; on release the same spring takes it to its place from where it is, at the speed it was thrown. |',
+      '| A new screen comes in | `--motion-duration-slow` with `--motion-ease-enter`, moving at most `--motion-distance`; the way back takes `--motion-duration-base`. |',
+      '| A list or grid first appears | Its items come in one after another, `--motion-stagger` (' + m.stagger + 'ms) apart, for the first 8 at most; the rest are there at once. Never again on scroll or refresh. |',
+      '| Success (a payment, a sent form) | A check mark that draws itself with `--motion-duration-slow`, once. |',
+      '| An error in a field | The field shakes sideways twice by at most `--motion-distance`, within `--motion-duration-slow`, and its message appears. |',
+      '| A number changes (a balance, a count) | It counts to the new value within `--motion-duration-slow`; screen readers hear only the final value. |',
+      '',
+      'Every motion can be interrupted: a new touch stops it where it is and goes on from there, never from its start. Under reduced motion each of these is instant, or a plain fade under 100ms.',
+      ''
+    ];
+    return out;
+  }
+  // The vibration map (phase 8, mobile apps): the same three moments on each platform, never on every tap.
+  function hapticsLines() {
+    return [
+      'Vibration (haptics), for touch screens only, and only for these moments:',
+      '',
+      '| Moment | iOS (SwiftUI) | Android (Compose 1.8+) | Flutter | React Native (expo-haptics) |',
+      '| --- | --- | --- | --- | --- |',
+      '| A switch or a picker value changes | `.sensoryFeedback(.selection, trigger:)` | `HapticFeedbackType.SegmentTick` | `HapticFeedback.selectionClick()` | `Haptics.selectionAsync()` |',
+      '| Success | `.sensoryFeedback(.success, trigger:)` | `HapticFeedbackType.Confirm` | `HapticFeedback.mediumImpact()` | `Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)` |',
+      '| A warning or an error | `.sensoryFeedback(.error, trigger:)` | `HapticFeedbackType.Reject` | `HapticFeedback.heavyImpact()` | `Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)` |',
+      '',
+      'No vibration on ordinary taps, scrolling or page changes, and none at all when the system setting turns it off.',
+      ''
+    ];
   }
   var CONTAINER_TEXT = {
     none: 'no container (the icon alone)',
@@ -1446,9 +1533,11 @@
     b.push('');
 
     b.push('## Motion', '');
-    b.push('Motion level: **' + ext.motion + '**. ' + MOTION_TEXT[ext.motion]);
+    b.push('Motion personality: **' + MOTION_NAME[ext.motion] + '** (`' + ext.motion + '`). ' + MOTION_TEXT[ext.motion]);
     b.push('');
     if (ext.motionSpec) b.push(motionProse(ext.motionSpec), '');
+    if (ext.motionSpec && ext.motionSpec.spring) b.push.apply(b, motionMoments(ext.motionSpec, id.project));
+    if (id.project.type === 'mobile-app' && ext.motionSpec && ext.motionSpec.spring) b.push.apply(b, hapticsLines());
     b.push('Always honor `prefers-reduced-motion: reduce`: then nothing moves (instant changes or plain fades under 100ms).');
     b.push('');
 
@@ -3065,6 +3154,7 @@
     };
   };
   generate.NATIVE_TYPES = Object.keys(NATIVE);
+  generate.springCurve = springCurve;
 
   generate.styleGuide = styleGuide;
   generate.escapeHtml = escapeHtml;

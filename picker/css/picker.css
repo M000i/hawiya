@@ -1372,6 +1372,106 @@
     margin-inline-start: calc(100% - var(--pk-size-dot-sm));
   }
 
+  /* Motion lab (phase 8): three small scenes played by elements/motion.js with a personality's values. */
+  .mo-lab {
+    display: grid;
+    gap: var(--pk-space-2);
+  }
+
+  .mo-stages {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--pk-space-2);
+    margin: 0;
+  }
+
+  .mo-stage {
+    display: grid;
+    gap: var(--pk-space-1);
+    margin: 0;
+  }
+
+  .mo-screen {
+    position: relative;
+    display: grid;
+    place-content: center;
+    gap: var(--pk-space-1);
+    block-size: calc(var(--pk-space-6) * 3);
+    padding-inline: var(--pk-space-3);
+    overflow: hidden;
+    border: var(--pk-border-hairline) solid var(--pk-color-border);
+    border-radius: var(--pk-radius-lg);
+    background: var(--pk-color-surface-sunken);
+  }
+
+  .mo-caption {
+    color: var(--pk-color-muted-text);
+    font-size: var(--pk-font-size-sm);
+    text-align: center;
+  }
+
+  .mo-btn {
+    display: block;
+    inline-size: calc(var(--pk-space-6) * 2.5);
+    block-size: var(--pk-size-control-sm);
+    border-radius: var(--pk-radius-full);
+    background: var(--pk-color-primary);
+  }
+
+  .mo-sheet {
+    position: absolute;
+    inset-inline: var(--pk-space-2);
+    inset-block-end: 0;
+    display: grid;
+    gap: var(--pk-space-2);
+    justify-items: start;
+    block-size: 62%;
+    padding: var(--pk-space-2) var(--pk-space-3);
+    border-start-start-radius: var(--pk-radius-lg);
+    border-start-end-radius: var(--pk-radius-lg);
+    background: var(--pk-color-surface);
+    box-shadow: 0 0 0 var(--pk-border-hairline) var(--pk-color-border);
+    align-content: start;
+  }
+
+  .mo-grip {
+    justify-self: center;
+    inline-size: var(--pk-space-6);
+    block-size: var(--pk-space-1);
+    border-radius: var(--pk-radius-full);
+    background: var(--pk-color-control-border);
+  }
+
+  .mo-line {
+    display: block;
+    inline-size: 100%;
+    block-size: var(--pk-space-2);
+    border-radius: var(--pk-radius-full);
+    background: var(--pk-color-control-border);
+  }
+
+  .mo-line-short {
+    inline-size: 60%;
+  }
+
+  .mo-screen:has(.mo-row) {
+    place-content: center stretch;
+  }
+
+  .mo-row {
+    display: flex;
+    align-items: center;
+    gap: var(--pk-space-2);
+  }
+
+  .mo-avatar {
+    flex: none;
+    inline-size: var(--pk-space-4);
+    block-size: var(--pk-space-4);
+    border-radius: var(--pk-radius-full);
+    background: var(--pk-color-primary);
+  }
+
   .c-brand,
   .c-custom {
     display: grid;

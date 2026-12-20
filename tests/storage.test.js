@@ -84,6 +84,8 @@ const asBefore = (id) => {
   delete x.extensions.sizes;
   delete x.extensions.modes;
   delete x.extensions.recipes;
+  // Phase 8: the motion personality's spring, press and stagger, added to every motion template.
+  if (x.extensions.motionSpec) for (const k of ['spring', 'press', 'stagger']) delete x.extensions.motionSpec[k];
   return x;
 };
 const savedRaw = (store) => JSON.parse(store.map.get(KEYS.saved));
@@ -1419,7 +1421,7 @@ test('websites part B: an old draft and old saved identities reopen unchanged, w
     const lines = (t) => t.split('\n');
     const added = lines(now['DESIGN.md']).filter((l) => !lines(before['DESIGN.md']).includes(l));
     assert.deepEqual(
-      added.filter((l) => !l.startsWith('- Filled in automatically')),
+      added.filter((l) => !l.startsWith('- Filled in automatically') && !l.startsWith('Motion personality:')),
       [],
       old.name
     );
@@ -1515,7 +1517,7 @@ test('websites part C: an old draft and old saved identities reopen unchanged, w
     const lines = (t) => t.split('\n');
     const added = lines(now['DESIGN.md']).filter((l) => !lines(before['DESIGN.md']).includes(l));
     assert.deepEqual(
-      added.filter((l) => !l.startsWith('- Filled in automatically')),
+      added.filter((l) => !l.startsWith('- Filled in automatically') && !l.startsWith('Motion personality:')),
       [],
       old.name
     );
@@ -1603,7 +1605,7 @@ test('mobile apps: an old draft and old saved identities reopen unchanged, with 
     const lines = (t) => t.split('\n');
     const added = lines(now['DESIGN.md']).filter((l) => !lines(before['DESIGN.md']).includes(l));
     assert.deepEqual(
-      added.filter((l) => !l.startsWith('- Filled in automatically')),
+      added.filter((l) => !l.startsWith('- Filled in automatically') && !l.startsWith('Motion personality:')),
       [],
       old.name
     );
@@ -1715,7 +1717,7 @@ test('mobile apps part B: an old draft and old saved identities reopen unchanged
     const lines = (t) => t.split('\n');
     const added = lines(now['DESIGN.md']).filter((l) => !lines(before['DESIGN.md']).includes(l));
     assert.deepEqual(
-      added.filter((l) => !l.startsWith('- Filled in automatically')),
+      added.filter((l) => !l.startsWith('- Filled in automatically') && !l.startsWith('Motion personality:')),
       [],
       old.name
     );
@@ -1812,7 +1814,7 @@ test('web apps: an old draft and old saved identities reopen unchanged, with no 
     const lines = (t) => t.split('\n');
     const added = lines(now['DESIGN.md']).filter((l) => !lines(before['DESIGN.md']).includes(l));
     assert.deepEqual(
-      added.filter((l) => !l.startsWith('- Filled in automatically')),
+      added.filter((l) => !l.startsWith('- Filled in automatically') && !l.startsWith('Motion personality:')),
       [],
       old.name
     );
@@ -1915,7 +1917,7 @@ test('desktop apps: an old draft and old saved identities reopen unchanged, with
     const lines = (t) => t.split('\n');
     const added = lines(now['DESIGN.md']).filter((l) => !lines(before['DESIGN.md']).includes(l));
     assert.deepEqual(
-      added.filter((l) => !l.startsWith('- Filled in automatically')),
+      added.filter((l) => !l.startsWith('- Filled in automatically') && !l.startsWith('Motion personality:')),
       [],
       old.name
     );
@@ -2013,7 +2015,7 @@ test('browser extensions: an old draft and old saved identities reopen unchanged
     const lines = (t) => t.split('\n');
     const added = lines(now['DESIGN.md']).filter((l) => !lines(before['DESIGN.md']).includes(l));
     assert.deepEqual(
-      added.filter((l) => !l.startsWith('- Filled in automatically')),
+      added.filter((l) => !l.startsWith('- Filled in automatically') && !l.startsWith('Motion personality:')),
       [],
       old.name
     );

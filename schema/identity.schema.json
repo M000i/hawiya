@@ -359,6 +359,7 @@
             "none",
             "subtle",
             "medium",
+            "soft",
             "strong"
           ]
         },
@@ -417,6 +418,39 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 64
+            },
+            "spring": {
+              "description": "Optional (phase 8): the spring for what opens, closes and follows a finger. response in ms (0 = at once); damping 1 = no bounce, lower bounces.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "response",
+                "damping"
+              ],
+              "properties": {
+                "response": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2000
+                },
+                "damping": {
+                  "type": "number",
+                  "minimum": 0.3,
+                  "maximum": 1
+                }
+              }
+            },
+            "press": {
+              "description": "Optional (phase 8): the scale of a pressed control (1 = it does not shrink).",
+              "type": "number",
+              "minimum": 0.8,
+              "maximum": 1
+            },
+            "stagger": {
+              "description": "Optional (phase 8): the step in ms between the items of a list that comes in.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 200
             }
           }
         },

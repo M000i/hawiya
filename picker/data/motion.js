@@ -94,6 +94,28 @@
             "value": 0,
             "unit": "px"
           }
+        },
+        "spring": {
+          "response": {
+            "$type": "duration",
+            "$value": {
+              "value": 0,
+              "unit": "ms"
+            }
+          },
+          "damping": {
+            "$value": 1
+          }
+        },
+        "press": {
+          "$value": 1
+        },
+        "stagger": {
+          "$type": "duration",
+          "$value": {
+            "value": 0,
+            "unit": "ms"
+          }
         }
       }
     },
@@ -202,6 +224,28 @@
             "value": 4,
             "unit": "px"
           }
+        },
+        "spring": {
+          "response": {
+            "$type": "duration",
+            "$value": {
+              "value": 400,
+              "unit": "ms"
+            }
+          },
+          "damping": {
+            "$value": 1
+          }
+        },
+        "press": {
+          "$value": 0.98
+        },
+        "stagger": {
+          "$type": "duration",
+          "$value": {
+            "value": 30,
+            "unit": "ms"
+          }
         }
       }
     },
@@ -232,8 +276,8 @@
     "element": "motion",
     "kind": "setting",
     "name": {
-      "ar": "\u0633\u0631\u064a\u0639\u0629",
-      "en": "Quick"
+      "ar": "\u062d\u0627\u0633\u0645\u0629",
+      "en": "Crisp"
     },
     "tags": [
       "material",
@@ -310,6 +354,28 @@
             "value": 8,
             "unit": "px"
           }
+        },
+        "spring": {
+          "response": {
+            "$type": "duration",
+            "$value": {
+              "value": 280,
+              "unit": "ms"
+            }
+          },
+          "damping": {
+            "$value": 1
+          }
+        },
+        "press": {
+          "$value": 0.97
+        },
+        "stagger": {
+          "$type": "duration",
+          "$value": {
+            "value": 35,
+            "unit": "ms"
+          }
         }
       }
     },
@@ -336,12 +402,142 @@
     }
   },
   {
+    "id": "motion-soft",
+    "element": "motion",
+    "kind": "setting",
+    "name": {
+      "ar": "\u0646\u0627\u0639\u0645\u0629",
+      "en": "Soft"
+    },
+    "tags": [
+      "soft",
+      "minimal"
+    ],
+    "platforms": [
+      "web",
+      "desktop",
+      "extension",
+      "mobile"
+    ],
+    "metrics": {
+      "roundness": 0,
+      "density": 0,
+      "intensity": 0.4
+    },
+    "tokens": {
+      "motion": {
+        "duration": {
+          "fast": {
+            "$type": "duration",
+            "$value": {
+              "value": 200,
+              "unit": "ms"
+            }
+          },
+          "base": {
+            "$type": "duration",
+            "$value": {
+              "value": 300,
+              "unit": "ms"
+            }
+          },
+          "slow": {
+            "$type": "duration",
+            "$value": {
+              "value": 420,
+              "unit": "ms"
+            }
+          }
+        },
+        "easing": {
+          "standard": {
+            "$type": "cubicBezier",
+            "$value": [
+              0.4,
+              0,
+              0.2,
+              1
+            ]
+          },
+          "enter": {
+            "$type": "cubicBezier",
+            "$value": [
+              0.05,
+              0.7,
+              0.1,
+              1
+            ]
+          },
+          "exit": {
+            "$type": "cubicBezier",
+            "$value": [
+              0.3,
+              0,
+              0.8,
+              0.15
+            ]
+          }
+        },
+        "distance": {
+          "$type": "dimension",
+          "$value": {
+            "value": 12,
+            "unit": "px"
+          }
+        },
+        "spring": {
+          "response": {
+            "$type": "duration",
+            "$value": {
+              "value": 550,
+              "unit": "ms"
+            }
+          },
+          "damping": {
+            "$value": 1
+          }
+        },
+        "press": {
+          "$value": 0.98
+        },
+        "stagger": {
+          "$type": "duration",
+          "$value": {
+            "value": 50,
+            "unit": "ms"
+          }
+        }
+      }
+    },
+    "extras": {
+      "level": "soft",
+      "easing": "Material emphasized (standard), emphasized decelerate (enter), emphasized accelerate (exit)"
+    },
+    "a11y": {
+      "contrast": "n/a",
+      "reducedMotion": "*,*::before,*::after{transition:none!important;animation:none!important}"
+    },
+    "rtl": {
+      "supported": true,
+      "notes": "Movement follows the reading direction: use logical properties and translate along the inline axis."
+    },
+    "source": {
+      "name": "Hawiya",
+      "url": "https://github.com/hawiya/hawiya",
+      "license": "MIT"
+    },
+    "status": {
+      "state": "reviewed",
+      "reviewedAt": "2026-12-20"
+    }
+  },
+  {
     "id": "motion-strong",
     "element": "motion",
     "kind": "setting",
     "name": {
-      "ar": "\u0646\u0627\u0628\u0636\u0629",
-      "en": "Lively"
+      "ar": "\u0645\u0631\u062d\u0629",
+      "en": "Playful"
     },
     "tags": [
       "playful",
@@ -417,6 +613,28 @@
           "$value": {
             "value": 16,
             "unit": "px"
+          }
+        },
+        "spring": {
+          "response": {
+            "$type": "duration",
+            "$value": {
+              "value": 450,
+              "unit": "ms"
+            }
+          },
+          "damping": {
+            "$value": 0.68
+          }
+        },
+        "press": {
+          "$value": 0.94
+        },
+        "stagger": {
+          "$type": "duration",
+          "$value": {
+            "value": 45,
+            "unit": "ms"
           }
         }
       }

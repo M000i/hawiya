@@ -478,7 +478,7 @@
     'email'
   ];
   var CONTRAST = ['AA', 'AAA'];
-  var MOTION = ['none', 'subtle', 'medium', 'strong'];
+  var MOTION = ['none', 'subtle', 'medium', 'soft', 'strong'];
   var DURATIONS = ['fast', 'base', 'slow'];
   var EASINGS = ['standard', 'enter', 'exit'];
   var LANGUAGE = { rtl: 'ar', ltr: 'en', both: 'ar+en' };
@@ -902,6 +902,30 @@
     if (d && d.unit === 'px' && isInt(d.value) && d.value >= 0 && d.value <= 64)
       out.distance = d.value === 0 ? 0 : d.value;
     else problems.push('motion: distance must be a whole number of px from 0 to 64');
+    // The personality (phase 8): a spring for what opens, closes and follows a finger (response in ms, 0 = at once;
+    // damping 1 = no bounce, lower bounces), how far a pressed control shrinks, and the step between the items of a
+    // list that comes in. Each is optional: a template without them (an older library) gives none.
+    var ms = function (x) {
+      var v = x && x.$value;
+      return v && isNum(v.value) ? (v.unit === 's' ? v.value * 1000 : v.unit === 'ms' ? v.value : NaN) : NaN;
+    };
+    if (m.spring !== undefined) {
+      var resp = ms(m.spring && m.spring.response);
+      var damp = m.spring && m.spring.damping && m.spring.damping.$value;
+      if (isInt(resp) && resp >= 0 && resp <= 2000 && isNum(damp) && damp >= 0.3 && damp <= 1)
+        out.spring = { response: resp, damping: damp };
+      else problems.push('motion: spring needs response (whole ms, 0 to 2000) and damping (0.3 to 1)');
+    }
+    if (m.press !== undefined) {
+      var press = m.press && m.press.$value;
+      if (isNum(press) && press >= 0.8 && press <= 1) out.press = press;
+      else problems.push('motion: press must be a scale from 0.8 to 1');
+    }
+    if (m.stagger !== undefined) {
+      var st = ms(m.stagger);
+      if (isInt(st) && st >= 0 && st <= 200) out.stagger = st;
+      else problems.push('motion: stagger must be a whole number of ms from 0 to 200');
+    }
     return out;
   }
 

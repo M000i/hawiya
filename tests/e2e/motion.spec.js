@@ -2,6 +2,7 @@
 // own speed; choosing one sets the identity's motion level and values, and the preview reads them; a ready identity
 // brings its own motion and the guided question still works after it; a draft and saved identities from before the
 // element (a level only) reopen with that level, never the default; with «reduce motion» the demo does not move.
+// Phase 8: five personalities, and the motion lab plays the one hovered or chosen with its own spring and press.
 'use strict';
 const { test, expect } = require('./stage-test.js');
 const fs = require('fs');
@@ -15,7 +16,7 @@ const build = require('../../tools/build.js');
 
 const DATA = build.select(build.load(path.join(ROOT, 'library'))).data;
 const MOTION = DATA.templates.motion;
-const LEVELS = ['none', 'subtle', 'medium', 'strong'];
+const LEVELS = ['none', 'subtle', 'medium', 'soft', 'strong'];
 const BEFORE = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/fixtures/storage/before-motion.json'), 'utf8'));
 
 function watchErrors(page) {
@@ -56,7 +57,7 @@ async function openMotion(page) {
   await expect(panel(page).locator('[data-template]')).toHaveCount(MOTION.length);
 }
 
-test('the gallery shows the four levels, each with a demo at its own speed, and the values the identity uses', async ({
+test('the gallery shows the five personalities, each with a demo at its own speed, and the values the identity uses', async ({
   page
 }) => {
   const errors = watchErrors(page);
@@ -176,6 +177,63 @@ test('a draft and saved identities with only a level reopen with that level, nev
   expect(errors).toEqual([]);
 });
 
+// The lab's sheet: its lowest offset (a bounce goes past its place, below 0) and the button's smallest scale.
+async function watchLab(page) {
+  return page.evaluate(async () => {
+    const sheet = document.querySelector('[data-lab="sheet"]');
+    const btn = document.querySelector('[data-lab="press"]');
+    let lowest = Infinity;
+    let smallest = Infinity;
+    const end = performance.now() + 1200;
+    while (performance.now() < end) {
+      await new Promise((r) => requestAnimationFrame(r));
+      lowest = Math.min(lowest, new DOMMatrix(getComputedStyle(sheet).transform).m42);
+      smallest = Math.min(smallest, new DOMMatrix(getComputedStyle(btn).transform).a);
+    }
+    return { lowest, smallest };
+  });
+}
+
+test('the motion lab plays the personality hovered, and the chosen one when it changes', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto(PAGE);
+  await openMotion(page);
+  const lab = panel(page).locator('[data-motion-lab]');
+  await expect(lab.locator('.c-title')).toHaveText(ar['gallery.motion.lab']);
+  await expect(lab.locator('.mo-caption')).toHaveText([
+    ar['gallery.motion.lab.press'],
+    ar['gallery.motion.lab.sheet'],
+    ar['gallery.motion.lab.list']
+  ]);
+  await expect(lab.locator('[data-lab="row"]')).toHaveCount(4);
+  // Playful: the sheet bounces past its place and the button shrinks to its pressed scale.
+  await card(page, 'motion-strong').hover();
+  const playful = await watchLab(page);
+  expect(playful.lowest).toBeLessThan(-0.5);
+  expect(playful.smallest).toBeCloseTo(0.94, 2);
+  // Crisp: no bounce.
+  await card(page, 'motion-medium').hover();
+  const crisp = await watchLab(page);
+  expect(crisp.lowest).toBeGreaterThanOrEqual(-0.01);
+  expect(crisp.smallest).toBeCloseTo(0.97, 2);
+  // No motion: nothing moves at all.
+  await card(page, 'motion-none').hover();
+  await page.waitForTimeout(50);
+  expect(await page.evaluate(() => document.querySelectorAll('[data-lab]').length)).toBe(6);
+  expect(
+    await page.evaluate(() =>
+      [...document.querySelectorAll('[data-lab]')].reduce((n, e) => n + e.getAnimations().length, 0)
+    )
+  ).toBe(0);
+  // Choosing a card plays it once; so does «try the motion».
+  await page.mouse.move(0, 0);
+  await card(page, 'motion-strong').click();
+  expect((await watchLab(page)).smallest).toBeCloseTo(0.94, 2);
+  await panel(page).locator('[data-motion-play]').click();
+  expect((await watchLab(page)).lowest).toBeLessThan(-0.5);
+  expect(errors).toEqual([]);
+});
+
 test('with «reduce motion» the demo does not move', async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   const page = await context.newPage();
@@ -187,5 +245,13 @@ test('with «reduce motion» the demo does not move', async ({ browser }) => {
       .evaluate((n) => getComputedStyle(n).transitionDuration);
     expect([t.id, d]).toEqual([t.id, '0s']);
   }
+  // Nor does the lab, hovered or played.
+  await card(page, 'motion-strong').hover();
+  await panel(page).locator('[data-motion-play]').click();
+  expect(
+    await page.evaluate(() =>
+      [...document.querySelectorAll('[data-lab]')].reduce((n, e) => n + e.getAnimations().length, 0)
+    )
+  ).toBe(0);
   await context.close();
 });
