@@ -115,6 +115,8 @@
  *                     device frames (scenes/devices.js: an iPhone, an Android phone, a computer's desktop and window, a
  *                     browser) for a scene that says scene.device ('phone', 'mac' or 'browser'): it then gets their
  *                     styles, and is drawn again when the window's height changes (the full-screen key)
+ *   ctx.motion        the identity's motion (extensions.motionSpec: durations, easings, distance, and since phase 8 the
+ *                     spring, press and stagger), or null; the scene also has them as --motion-* CSS variables
  *   ctx.app           the app kit (add-ons batch 6, scenes/app-kit.js): a phone app's screens written once and drawn as
  *                     iOS, Android (Material Design 3) or the identity's own look, as the identity's app shell says;
  *                     ctx.app.shell, ctx.app.icon and ctx.app.flows are the identity's app shell, app icon and core app
@@ -1008,6 +1010,7 @@
       el: el,
       brand: brandName(identity.name, L),
       layout: identity.extensions.layout,
+      motion: identity.extensions.motionSpec || null,
       state: state,
       live: !!live,
       layer: layer,

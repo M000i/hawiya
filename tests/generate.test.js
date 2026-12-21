@@ -2520,3 +2520,60 @@ test('phase 8: the motion-by-moment table, and a vibration map that follows the 
   // No motion: one line, and nothing moves.
   assert.match(make('mobile-app', 'motion-none'), /^Motion by moment: none\./m);
 });
+
+test('phase 8, batch 2: moving between screens follows the mobile shell and the motion personality', () => {
+  const resolve = require('../picker/js/core/resolve.js');
+  const build = require('../tools/build.js');
+  const DATA = build.select(build.load(path.join(__dirname, '..', 'library'))).data;
+  const ready = DATA.identities.find((i) => i.id === 'calm-corporate');
+  const identity = (type, motion, shell) => {
+    const selections = {};
+    for (const e of resolve.ELEMENTS) if (ready.templates[e]) selections[e] = { template: ready.templates[e] };
+    selections.motion = { template: motion };
+    if (shell) selections['mobile-shell'] = { template: shell };
+    return resolve.resolve({ name: 'x', project: { type }, selections }, DATA);
+  };
+  const make = (type, motion, shell) => generate.designMd(identity(type, motion, shell));
+  const ios = make('mobile-app', 'motion-medium', 'shell-ios');
+  assert.match(ios, /^Moving between screens \(the mobile shell: \*\*ios\*\*\), in the app theme file as `HawiyaScreens`:/m);
+  // The direction rule: from the left in Arabic, leading and trailing in code.
+  assert.match(ios, /a new screen comes in from the \*\*left\*\*, the back swipe starts at the \*\*right\*\* edge/);
+  assert.match(ios, /the system's own push \(`NavigationStack`\)/);
+  assert.match(ios, /it opens at \*\*half the screen\*\*/);
+  assert.match(ios, /the large title at the top of a tab's page shrinks into the bar/);
+  assert.match(ios, /\| A card opens into its screen \| `\.matchedTransitionSource/);
+  assert.match(ios, /\| The large title \| `\.navigationTitle/);
+  assert.match(ios, /`HawiyaScreens\.tabFade` \(180ms\)/);
+  // Android: Material's shared axis and predictive back; the shell's inline title and full sheet.
+  const droid = make('mobile-app', 'motion-soft', 'shell-android');
+  assert.match(droid, /the mobile shell: \*\*android\*\*/);
+  assert.match(droid, /\*\*predictive back\*\*/);
+  assert.match(droid, /\| The title in the bar \|/);
+  assert.match(make('mobile-app', 'motion-soft', 'shell-simple'), /it opens at the \*\*full height\*\*/);
+  // The identity's own look takes the spring where the framework lets it.
+  assert.match(make('mobile-app', 'motion-strong', 'shell-unified'), /the identity's own: the new screen slides in from the trailing edge with the spring/);
+  // No motion: the system's push stays, the identity adds nothing.
+  const none = make('mobile-app', 'motion-none', 'shell-ios');
+  assert.match(none, /\*\*Motion none:\*\* the system's own push and sheet stay/);
+  assert.doesNotMatch(none, /\| A card opens into its screen \|/);
+  // A tablet app gets it too; a website and a desktop app do not.
+  assert.match(make('tablet-app', 'motion-medium', 'shell-ios'), /^Moving between screens/m);
+  assert.doesNotMatch(make('website', 'motion-medium'), /^Moving between screens/m);
+  assert.doesNotMatch(make('desktop-app', 'motion-medium'), /^Moving between screens/m);
+  // The app theme files carry the same values (HawiyaScreens).
+  const native = require('../picker/js/core/native.js');
+  const f = native.files(identity('mobile-app', 'motion-medium', 'shell-ios'));
+  assert.match(f['HawiyaTheme.swift'], /public static let sheetDetents: Set<PresentationDetent> = \[\.medium, \.large\]/);
+  assert.match(f['HawiyaTheme.swift'], /public static let tabFade: Double = 0\.18/);
+  assert.match(f['hawiya_theme.dart'], /static const List<double> sheetStops = <double>\[0\.5, 1\.0\];/);
+  assert.match(f['hawiya_theme.dart'], /pageTransitionsTheme: HawiyaScreens\.pageTransitions,/);
+  assert.match(f['hawiya_theme.dart'], /TargetPlatform\.android: CupertinoPageTransitionsBuilder\(\)/);
+  assert.match(f['HawiyaTheme.kt'], /const val sheetFullOnly: Boolean = false/);
+  assert.match(f['hawiya-theme.ts'], /sheetStops: \[0\.5, 1\],/);
+  const g = native.files(identity('mobile-app', 'motion-soft', 'shell-android'));
+  assert.match(g['hawiya_theme.dart'], /TargetPlatform\.android: PredictiveBackPageTransitionsBuilder\(\)/);
+  const still = native.files(identity('mobile-app', 'motion-none', 'shell-ios'));
+  assert.match(still['HawiyaTheme.swift'], /public static let zoom: Bool = false/);
+  assert.match(still['hawiya-theme.ts'], /parallax: 0,/);
+  assert.doesNotMatch(native.files(identity('desktop-app', 'motion-medium'))['HawiyaTheme.swift'], /HawiyaScreens/);
+});

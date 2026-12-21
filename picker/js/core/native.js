@@ -81,7 +81,21 @@
   function springOf(mo) {
     if (!mo.spring || !(mo.spring.response > 0)) return null;
     var k = Math.pow((2 * Math.PI) / (mo.spring.response / 1000), 2);
-    return { response: mo.spring.response / 1000, ratio: mo.spring.damping, stiffness: k, damping: 2 * mo.spring.damping * Math.sqrt(k) };
+    return {
+      response: mo.spring.response / 1000,
+      ratio: mo.spring.damping,
+      stiffness: k,
+      damping: 2 * mo.spring.damping * Math.sqrt(k)
+    };
+  }
+
+  // Moving between screens (phase 8, batch 2): the one-line head of the HawiyaScreens block.
+  function screensHead(sc) {
+    return (
+      'Moving between screens' +
+      (sc.platform === 'system' ? '' : ' (the mobile shell: ' + sc.platform + ')') +
+      ', as DESIGN.md says under Motion.'
+    );
   }
 
   // A number as code: at most 2 decimals, no float noise (39.06, 66.4, 16).
@@ -276,6 +290,8 @@
       'the roles Material has no slot for come from HawiyaColors.of(context), the shadows from HawiyaShadows.of(context).'
     );
     o.push('');
+    // The iOS push (CupertinoPageTransitionsBuilder) lives in the Cupertino library.
+    if (s.screens) o.push("import 'package:flutter/cupertino.dart';");
     o.push("import 'package:flutter/material.dart';");
     o.push('');
 
@@ -440,8 +456,16 @@
       if (mo.spring) {
         var fsp = springOf(mo);
         if (fsp) {
-          o.push('  /// The spring for what opens, closes and follows a finger (SpringSimulation, AnimationController.animateWith).');
-          o.push('  static const SpringDescription spring = SpringDescription(mass: 1, stiffness: ' + n(fsp.stiffness) + ', damping: ' + n(fsp.damping) + ');');
+          o.push(
+            '  /// The spring for what opens, closes and follows a finger (SpringSimulation, AnimationController.animateWith).'
+          );
+          o.push(
+            '  static const SpringDescription spring = SpringDescription(mass: 1, stiffness: ' +
+              n(fsp.stiffness) +
+              ', damping: ' +
+              n(fsp.damping) +
+              ');'
+          );
         } else o.push('  /// No spring: sheets, screens and dragged things move to their place at once.');
         o.push('  /// The scale of a pressed control (1 = it does not shrink).');
         o.push('  static const double press = ' + n(mo.press) + ';');
@@ -451,6 +475,41 @@
       o.push(
         '  static Duration of(BuildContext context, Duration d) => MediaQuery.disableAnimationsOf(context) ? Duration.zero : d;'
       );
+      o.push('}');
+      o.push('');
+    }
+    if (s.screens) {
+      var fs = s.screens;
+      var droid = fs.platform === 'ios' ? 'CupertinoPageTransitionsBuilder' : 'PredictiveBackPageTransitionsBuilder';
+      o.push('/// ' + screensHead(fs));
+      o.push('class HawiyaScreens {');
+      o.push('  /// The push and the back swipe, set in hawiyaTheme (ThemeData.pageTransitionsTheme).');
+      o.push(
+        '  static const PageTransitionsTheme pageTransitions = PageTransitionsTheme(builders: <TargetPlatform, PageTransitionsBuilder>{'
+      );
+      o.push('    TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),');
+      o.push('    TargetPlatform.android: ' + droid + '(),');
+      o.push('  });');
+      o.push("  /// Where a sheet stops, as parts of the screen's height (DraggableScrollableSheet).");
+      o.push(
+        '  static const List<double> sheetStops = <double>[' +
+          fs.sheetStops
+            .map(function (x) {
+              return x.toFixed(1);
+            })
+            .join(', ') +
+          '];'
+      );
+      o.push('  /// A card grows into its screen (Hero).');
+      o.push('  static const bool zoom = ' + fs.zoom + ';');
+      o.push(
+        '  /// How much slower than the content a picture at the head of a screen scrolls (0: with it, 0.5: at half its speed).'
+      );
+      o.push('  static const double parallax = ' + n(fs.parallax) + ';');
+      o.push('  /// The picture stretches when the page is pulled down past its top.');
+      o.push('  static const bool stretch = ' + fs.stretch + ';');
+      o.push('  /// The fade between tabs.');
+      o.push('  static const Duration tabFade = Duration(milliseconds: ' + fs.tabFade + ');');
       o.push('}');
       o.push('');
     }
@@ -557,6 +616,7 @@
     o.push('    scaffoldBackgroundColor: c.background,');
     o.push('    fontFamily: HawiyaFonts.body,');
     o.push('    textTheme: _hawiyaTextTheme().apply(bodyColor: c.onSurface, displayColor: c.onSurface),');
+    if (s.screens) o.push('    pageTransitionsTheme: HawiyaScreens.pageTransitions,');
     o.push('    dividerTheme: DividerThemeData(color: c.border, thickness: 1, space: 1),');
     o.push('    cardTheme: CardThemeData(');
     o.push('      color: c.surface,');
@@ -858,13 +918,41 @@
         var ssp = springOf(mo);
         if (ssp) {
           o.push('    /// The spring for what opens, closes and follows a finger.');
-          o.push('    public static let spring: Animation = .spring(response: ' + n(ssp.response) + ', dampingFraction: ' + n(ssp.ratio) + ')');
+          o.push(
+            '    public static let spring: Animation = .spring(response: ' +
+              n(ssp.response) +
+              ', dampingFraction: ' +
+              n(ssp.ratio) +
+              ')'
+          );
         } else o.push('    /// No spring: sheets, screens and dragged things move to their place at once.');
         o.push('    /// The scale of a pressed control (1 = it does not shrink).');
         o.push('    public static let press: CGFloat = ' + n(mo.press));
         o.push('    /// The step between the items of a list that comes in, in seconds.');
         o.push('    public static let stagger: Double = ' + String(mo.stagger / 1000));
       }
+      o.push('}');
+    }
+    if (s.screens) {
+      var ss = s.screens;
+      var detents = ss.sheetStops.map(function (x) {
+        return x === 1 ? '.large' : '.medium';
+      });
+      o.push('');
+      o.push('/// ' + screensHead(ss) + " The push and the back swipe are NavigationStack's own.");
+      o.push('public enum HawiyaScreens {');
+      o.push('    /// Where a sheet stops (.presentationDetents).');
+      o.push('    public static let sheetDetents: Set<PresentationDetent> = [' + detents.join(', ') + ']');
+      o.push('    /// A card grows into its screen (.navigationTransition(.zoom), iOS 18).');
+      o.push('    public static let zoom: Bool = ' + ss.zoom);
+      o.push(
+        '    /// How much slower than the content a picture at the head of a screen scrolls (0: with it, 0.5: at half its speed).'
+      );
+      o.push('    public static let parallax: CGFloat = ' + n(ss.parallax));
+      o.push('    /// The picture stretches when the page is pulled down past its top.');
+      o.push('    public static let stretch: Bool = ' + ss.stretch);
+      o.push('    /// The fade between tabs, in seconds.');
+      o.push('    public static let tabFade: Double = ' + String(ss.tabFade / 1000));
       o.push('}');
     }
     // Shadows
@@ -1213,13 +1301,38 @@
         var ksp = springOf(mo);
         if (ksp) {
           o.push('    /** The spring for what opens, closes and follows a finger. */');
-          o.push('    fun <T> springSpec(): FiniteAnimationSpec<T> = spring(dampingRatio = ' + n(ksp.ratio) + 'f, stiffness = ' + n(ksp.stiffness) + 'f)');
+          o.push(
+            '    fun <T> springSpec(): FiniteAnimationSpec<T> = spring(dampingRatio = ' +
+              n(ksp.ratio) +
+              'f, stiffness = ' +
+              n(ksp.stiffness) +
+              'f)'
+          );
         } else o.push('    /** No spring: sheets, screens and dragged things move to their place at once. */');
         o.push('    /** The scale of a pressed control (1 = it does not shrink). */');
         o.push('    const val press: Float = ' + n(mo.press) + 'f');
         o.push('    /** The step in milliseconds between the items of a list that comes in. */');
         o.push('    const val stagger: Int = ' + mo.stagger);
       }
+      o.push('}');
+    }
+    if (s.screens) {
+      var ks = s.screens;
+      o.push('');
+      o.push('/** ' + screensHead(ks) + ' */');
+      o.push('object HawiyaScreens {');
+      o.push('    /** The sheet opens straight at the full height (ModalBottomSheet skipPartiallyExpanded). */');
+      o.push('    const val sheetFullOnly: Boolean = ' + (ks.sheetStops.length === 1 && ks.sheetStops[0] === 1));
+      o.push('    /** A card grows into its screen (SharedTransitionLayout, Modifier.sharedBounds). */');
+      o.push('    const val zoom: Boolean = ' + ks.zoom);
+      o.push(
+        '    /** How much slower than the content a picture at the head of a screen scrolls (0: with it, 0.5: at half its speed). */'
+      );
+      o.push('    const val parallax: Float = ' + n(ks.parallax) + 'f');
+      o.push('    /** The picture stretches when the page is pulled down past its top. */');
+      o.push('    const val stretch: Boolean = ' + ks.stretch);
+      o.push('    /** The fade between tabs, in milliseconds. */');
+      o.push('    const val tabFade: Int = ' + ks.tabFade);
       o.push('}');
     }
     o.push('');
@@ -1569,7 +1682,9 @@
       if (mo.spring) {
         var rsp = springOf(mo);
         if (rsp) {
-          o.push('  /** The spring for what opens, closes and follows a finger: withSpring(value, hawiyaMotion.spring) (Reanimated). */');
+          o.push(
+            '  /** The spring for what opens, closes and follows a finger: withSpring(value, hawiyaMotion.spring) (Reanimated). */'
+          );
           o.push('  spring: { mass: 1, stiffness: ' + n(rsp.stiffness) + ', damping: ' + n(rsp.damping) + ' },');
         } else o.push('  /** No spring: sheets, screens and dragged things move to their place at once. */');
         o.push('  /** The scale of a pressed control (1 = it does not shrink). */');
@@ -1577,6 +1692,25 @@
         o.push('  /** The step in ms between the items of a list that comes in. */');
         o.push('  stagger: ' + mo.stagger + ',');
       }
+      o.push('} as const;');
+    }
+    if (s.screens) {
+      var ts = s.screens;
+      o.push('');
+      o.push('/** ' + screensHead(ts) + ' For the native stack, the sheets and the bottom tabs. */');
+      o.push('export const hawiyaScreens = {');
+      o.push('  /** Where a sheet stops (sheetAllowedDetents). */');
+      o.push('  sheetStops: [' + ts.sheetStops.map(n).join(', ') + '],');
+      o.push('  /** A card grows into its screen. */');
+      o.push('  zoom: ' + ts.zoom + ',');
+      o.push(
+        '  /** How much slower than the content a picture at the head of a screen scrolls (0: with it, 0.5: at half its speed). */'
+      );
+      o.push('  parallax: ' + n(ts.parallax) + ',');
+      o.push('  /** The picture stretches when the page is pulled down past its top. */');
+      o.push('  stretch: ' + ts.stretch + ',');
+      o.push('  /** The fade between tabs, in ms. */');
+      o.push('  tabFade: ' + ts.tabFade + ',');
       o.push('} as const;');
     }
     o.push('');
@@ -1662,6 +1796,7 @@
     );
     if (s.sizes) parts.push('sizes: hawiyaSizes');
     if (s.motion) parts.push('motion: hawiyaMotion');
+    if (s.screens) parts.push('screens: hawiyaScreens');
     o.push('  return { ' + parts.join(', ') + ' };');
     o.push('}');
     return o.join('\n') + '\n';

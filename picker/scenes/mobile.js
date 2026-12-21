@@ -447,7 +447,26 @@
     '.scene[dir="rtl"] .mb-leave[data-leave="push"] { animation-name: mb-under-out-rtl; }',
     '.scene[dir="rtl"] .mb-page[data-enter="pop"] { animation-name: mb-under-in-rtl; }',
     '.scene[dir="rtl"] .mb-leave[data-leave="pop"] { animation-name: mb-out-rtl; }',
-    '.mb-page[data-enter="tab"], .mb-page[data-enter="fade"] { animation: mb-fade 0.25s ease-out; }',
+    // Tabs (phase 8, batch 2): never a slide, a short fade in the identity's own time.
+    '.mb-page[data-enter="tab"], .mb-page[data-enter="fade"] { animation: mb-fade var(--motion-duration-fast, 0.25s) var(--motion-ease-enter, ease-out); }',
+    // Phase 8, batch 2: each app shape moves as its platform does (DESIGN.md, «Moving between screens»). iOS: the
+    // push above, the system's own. Android (Material 3): the shared axis on X, the pages sliding 30px and fading
+    // through. The identity's own look (unified): the iOS slide in the identity's spring, back in its base time.
+    // --mb-dir mirrors them in Arabic. A card that opens grows into the page (data-enter="zoom", drawn by script).
+    '.mb-screen { --mb-dir: 1; }',
+    '.scene[dir="rtl"] .mb-screen { --mb-dir: -1; }',
+    '.mb-screen[data-platform="android"] :is(.mb-page[data-enter="push"], .mb-leave[data-leave="pop"]) { box-shadow: none; }',
+    '.mb-screen[data-platform="android"] .mb-page[data-enter="push"] { animation: mb-axis-in 0.3s cubic-bezier(0.2, 0, 0, 1); }',
+    '.mb-screen[data-platform="android"] .mb-leave[data-leave="push"] { animation: mb-axis-out 0.3s cubic-bezier(0.2, 0, 0, 1) forwards; }',
+    '.mb-screen[data-platform="android"] .mb-page[data-enter="pop"] { animation: mb-axis-back-in 0.3s cubic-bezier(0.2, 0, 0, 1); }',
+    '.mb-screen[data-platform="android"] .mb-leave[data-leave="pop"] { animation: mb-axis-back-out 0.3s cubic-bezier(0.2, 0, 0, 1) forwards; }',
+    '.mb-screen[data-platform="unified"] :is(.mb-page[data-enter="push"], .mb-leave[data-leave="push"]) { animation-duration: var(--motion-spring-duration, 0.45s); animation-timing-function: var(--motion-spring, cubic-bezier(0.32, 0.72, 0, 1)); }',
+    '.mb-screen[data-platform="unified"] :is(.mb-page[data-enter="pop"], .mb-leave[data-leave="pop"]) { animation-duration: var(--motion-duration-base, 0.4s); animation-timing-function: var(--motion-ease-exit, ease-in); }',
+    '@keyframes mb-axis-in { 0% { transform: translateX(calc(30px * var(--mb-dir))); opacity: 0; } 35% { opacity: 0; } }',
+    '@keyframes mb-axis-out { 35% { opacity: 0; } 100% { transform: translateX(calc(-30px * var(--mb-dir))); opacity: 0; } }',
+    '@keyframes mb-axis-back-in { 0% { transform: translateX(calc(-30px * var(--mb-dir))); opacity: 0; } 35% { opacity: 0; } }',
+    '@keyframes mb-axis-back-out { 35% { opacity: 0; } 100% { transform: translateX(calc(30px * var(--mb-dir))); opacity: 0; } }',
+    '.mb-page[data-enter="zoom"] { z-index: 1; }',
     '.mb-leave { pointer-events: none; }',
     '@media (prefers-reduced-motion: reduce) { .mb-leave { display: none; } }',
     '@keyframes mb-in { from { transform: translateX(100%); } }',
@@ -660,6 +679,15 @@
     var md = kit.md;
     var shell = kit.shell;
     var fab = shell.nav === 'tabbar-fab'; // the floating key adds a task: the bars keep no «+» of their own
+    // The identity's motion (phase 8, batch 2): none keeps the platform's own push and adds nothing; the spring, as
+    // CSS's linear() curve, times the unified look's moves and the cards that grow.
+    var motion = ctx.motion;
+    var still = !!motion && !(motion.spring ? motion.spring.response > 0 : motion.duration && motion.duration.slow > 0);
+    var spring =
+      motion && motion.spring && H.generate && H.generate.springCurve
+        ? H.generate.springCurve(motion.spring.response, motion.spring.damping)
+        : null;
+    var screen = null; // the phone's screen of this drawing (below)
 
     /* ---------- helpers ---------- */
 
@@ -878,15 +906,18 @@
         }
       });
     }
-    function push(route, from) {
+    // card: the card the screen opens from (phase 8, batch 2): the new page grows out of it, and shrinks back into it.
+    function push(route, from, card) {
       route.from = from;
+      var zoom = cardRect(card);
+      if (zoom) route.zoom = zoom;
       go(
         function (s) {
           s.stack.push(route);
           s.swipe = 0;
           s.sheet = null;
         },
-        { page: 'push', focus: 'back' }
+        { page: 'push', focus: 'back', zoom: zoom }
       );
     }
     function pop() {
@@ -895,8 +926,25 @@
         function (s) {
           s.stack.pop();
         },
-        { page: 'pop', focus: top && top.from }
+        { page: 'pop', focus: top && top.from, zoom: top && top.zoom }
       );
+    }
+    // Where a card is in the phone's screen, in the screen's own pixels (the phone may be drawn smaller), and its
+    // corners; null when nothing should grow (no card, no motion, reduced motion).
+    function cardRect(card) {
+      if (!card || !card.getBoundingClientRect || still || reduce || !screen || !screen.isConnected) return null;
+      var r = card.getBoundingClientRect();
+      var b = screen.getBoundingClientRect();
+      if (!r.width || !b.width || !screen.offsetWidth) return null;
+      var k = b.width / screen.offsetWidth;
+      var cs = root.getComputedStyle ? root.getComputedStyle(card) : null;
+      return {
+        top: Math.max(0, (r.top - b.top) / k),
+        right: Math.max(0, (b.right - r.right) / k),
+        bottom: Math.max(0, (b.bottom - r.bottom) / k),
+        left: Math.max(0, (r.left - b.left) / k),
+        radius: (cs && parseFloat(cs.borderTopLeftRadius)) || 0
+      };
     }
     function switchTab(i, focus) {
       if (i === S.tab) {
@@ -1101,7 +1149,8 @@
       if (!actions) chev(open);
       open.addEventListener('click', function () {
         if (Date.now() - dragAt < 400) return;
-        push({ to: 'task', id: t.id }, 'open-' + t.id);
+        // A row of a list of cards grows into its screen; a plain row pushes.
+        push({ to: 'task', id: t.id }, 'open-' + t.id, shell.list === 'cards' ? li : null);
       });
       row.appendChild(open);
       li.appendChild(row);
@@ -1268,7 +1317,7 @@
       var nextKey = recipe(next ? T.card[3] : T.card[4], 'card-next');
       if (next)
         nextKey.addEventListener('click', function () {
-          push({ to: 'task', id: next.id }, 'card-next');
+          push({ to: 'task', id: next.id }, 'card-next', card);
         });
       else {
         nextKey.setAttribute('aria-haspopup', 'dialog');
@@ -2253,6 +2302,48 @@
 
     /* ---------- the screen ---------- */
 
+    // How long a move takes and its curve, as the app shape says: iOS's own push and zoom, Material's shared axis and
+    // container transform, or the identity's spring (pop: its base time and exit curve).
+    function moveOf(page, zooming) {
+      var P = shell.platform;
+      if (P === 'android') return { ms: 300, easing: 'cubic-bezier(0.2, 0, 0, 1)' };
+      if (P === 'unified' && motion && !still) {
+        if (page === 'pop')
+          return { ms: motion.duration.base, easing: 'cubic-bezier(' + motion.easing.exit.join(', ') + ')' };
+        if (spring && spring.ms) return { ms: spring.ms, easing: spring.easing };
+      }
+      return { ms: zooming ? 500 : page === 'pop' ? 400 : 450, easing: 'cubic-bezier(0.32, 0.72, 0, 1)' };
+    }
+    // The card's rectangle grows to the whole screen (open), or the page shrinks back into it (back); the page under
+    // dims a little while it is covered.
+    function grow(z, page, under, open, m) {
+      if (!page || !page.animate) return;
+      var card =
+        'inset(' + z.top + 'px ' + z.right + 'px ' + z.bottom + 'px ' + z.left + 'px round ' + z.radius + 'px)';
+      var full = 'inset(0px 0px 0px 0px round 0px)';
+      // The page and the card cross-fade at the card's end of the move (its first or last third).
+      var frames = open
+        ? [
+            { clipPath: card, opacity: 0 },
+            { opacity: 1, offset: 0.3 },
+            { clipPath: full, opacity: 1 }
+          ]
+        : [
+            { clipPath: full, opacity: 1 },
+            { opacity: 1, offset: 0.7 },
+            { clipPath: card, opacity: 0 }
+          ];
+      page.animate(frames, { duration: m.ms, easing: m.easing, fill: open ? 'none' : 'forwards' });
+      if (under && under.animate) {
+        var dim = [{ filter: 'brightness(1)' }, { filter: 'brightness(0.9)' }];
+        under.animate(open ? dim : dim.slice().reverse(), {
+          duration: m.ms,
+          easing: m.easing,
+          fill: open ? 'forwards' : 'none'
+        });
+      }
+    }
+
     function build(d) {
       if (d.flow !== undefined && d.flow !== null) return runPage(d.flow);
       if (d.to === 'task') {
@@ -2274,13 +2365,16 @@
       });
     }
 
-    var screen = kit.screen({ grouped: S.flow === null, className: 'mb-screen' });
+    screen = kit.screen({ grouped: S.flow === null, className: 'mb-screen' });
     var cur = build(here());
     if (!cur) {
       S.stack = [];
       cur = build(here());
     }
-    if (fx.page) cur.setAttribute('data-enter', fx.page);
+    // A card that opens grows into its page, and the page shrinks back into it (script below, not the slide).
+    var zoom = ctx.live && !reduce && !still && fx.zoom && (fx.page === 'push' || fx.page === 'pop') ? fx.zoom : null;
+    var move = moveOf(fx.page, !!zoom);
+    if (fx.page) cur.setAttribute('data-enter', zoom ? (fx.page === 'push' ? 'zoom' : 'zoom-under') : fx.page);
     var curScroll = cur.querySelector('[data-scroll]');
     var curName = curScroll && curScroll.getAttribute('data-scroll');
     if (fx.page === 'push' && curName) scrolls[curName] = 0;
@@ -2295,10 +2389,11 @@
         if (ls) leaveScroll = [ls, ls.getAttribute('data-scroll')];
         silence(leave);
         leave.classList.add('mb-leave');
-        leave.setAttribute('data-leave', fx.page);
+        leave.setAttribute('data-leave', zoom ? 'zoom' : fx.page);
         leave.setAttribute('aria-hidden', 'true');
         leave.setAttribute('inert', '');
-        ctx.later(480, function () {});
+        // The page that leaves goes once the move is over (a slow spring takes longer than the system's push).
+        ctx.later(Math.max(480, move.ms + 60), function () {});
       }
     }
     if (leave && fx.page === 'push') screen.appendChild(leave);
@@ -2338,6 +2433,8 @@
         if ((fx.page === 'pop' || fx.page === 'tab') && curScroll && scrolls[curName])
           curScroll.scrollTop = scrolls[curName];
         if (leaveScroll) leaveScroll[0].scrollTop = scrolls[leaveScroll[1]] || 0;
+        if (zoom)
+          grow(zoom, fx.page === 'push' ? cur : leave, fx.page === 'push' ? leave : cur, fx.page === 'push', move);
         if (fx.focus) {
           var n = out.getRootNode().querySelector('[data-k="' + fx.focus + '"]');
           if (n) n.focus({ preventScroll: true });

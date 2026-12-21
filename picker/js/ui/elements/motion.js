@@ -56,7 +56,10 @@
       });
     });
     if (still()) return;
-    var sp = m.spring && H.generate && H.generate.springCurve ? H.generate.springCurve(m.spring.response, m.spring.damping) : null;
+    var sp =
+      m.spring && H.generate && H.generate.springCurve
+        ? H.generate.springCurve(m.spring.response, m.spring.damping)
+        : null;
     var enter = 'cubic-bezier(' + m.easing.enter.join(', ') + ')';
     var springMs = sp ? sp.ms : m.duration.slow;
     var springEase = sp && LINEAR_OK ? sp.easing : enter;

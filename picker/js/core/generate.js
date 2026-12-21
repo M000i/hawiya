@@ -1083,6 +1083,78 @@
         ''
       ]);
   }
+  // Moving between screens (phase 8, batch 2): the push, a card that opens into its screen, the sheet's stops, the
+  // title, a picture at the head of a screen and the tabs, as the mobile shell and the motion personality say. Phone
+  // and tablet apps only; null otherwise. platform: ios | android | unified, or system when the identity has no shell
+  // (each system's own).
+  function screensSpec(id) {
+    var ext = id.extensions;
+    var m = ext.motionSpec;
+    var type = id.project.type;
+    if (!m || !m.spring || (type !== 'mobile-app' && type !== 'tablet-app')) return null;
+    var shell = (ext.app && ext.app.shell) || null;
+    var still = !(m.spring.response > 0);
+    var sheet = (shell && shell.sheet) || 'half';
+    return {
+      platform: shell ? shell.platform : 'system',
+      still: still,
+      header: (shell && shell.header) || 'large',
+      sheet: sheet,
+      sheetStops: sheet === 'half' ? [0.5, 1] : sheet === 'card' ? [0.5] : [1],
+      zoom: !still,
+      parallax: still ? 0 : 0.5,
+      stretch: !still,
+      tabFade: still ? 0 : m.duration.fast
+    };
+  }
+  var PUSH_TEXT = {
+    ios: 'the system\'s own push (`NavigationStack`): the new screen comes in from the trailing edge and the one under it moves a third of the way and dims; back is the back key or a swipe from the leading edge that follows the finger and can be let go back. Keep it as the system draws it: no slide or fade of your own in its place',
+    android: 'Material\'s: the new screen slides in a little from the trailing side and fades in while the old one slides toward the leading side and fades out (shared axis X, about 300ms); back is the back key or the **predictive back** swipe from either edge: the screen shrinks and follows the finger, a release takes it away, and letting go early brings it back',
+    unified: 'the identity\'s own: the new screen slides in from the trailing edge with the spring and the one under it moves a third of the way and dims; back is the back key, the Android back key or a swipe from the leading edge that follows the finger. Where the framework takes a spring for it (Compose `slideIntoContainer(..., animationSpec = HawiyaMotion.springSpec())`, the JS stack of React Navigation with a spring `transitionSpec`), give it the spring; where it does not (SwiftUI `NavigationStack`, Flutter\'s page routes), keep the system\'s push',
+    system: 'each system\'s own: iOS\'s push on an iPhone (the new screen from the trailing edge, back by a swipe from the leading edge) and Material\'s on Android (shared axis X, predictive back)'
+  };
+  var SHEET_STOP_TEXT = {
+    half: 'it opens at **half the screen** and stops there or at the full height; it follows the finger when dragged by its handle, a quick flick down or a drag past half its height closes it, and a release anywhere else takes it with the spring to the nearest stop',
+    full: 'it opens at the **full height** (no half stop); it follows the finger when dragged by its handle, and a quick flick down or a drag past a third of its height closes it, else it springs back',
+    card: 'it opens as a **floating card** of about half the screen (one stop); it follows the finger when dragged by its handle, and a quick flick down or a drag past half its height closes it, else it springs back'
+  };
+  function screenLines(sc) {
+    var out = ['Moving between screens' + (sc.platform === 'system' ? '' : ' (the mobile shell: **' + sc.platform + '**)') + ', in the app theme file as `HawiyaScreens`:', ''];
+    out.push('- **Direction:** in Arabic (any right-to-left language) every move mirrors: a new screen comes in from the **left**, the back swipe starts at the **right** edge and the back arrow points right. Never write left or right in this code: use leading and trailing (start and end), which mirror by themselves (`SlideDirection.Start` and `End` in Compose, `Directionality` in Flutter, the system\'s push in SwiftUI and in React Native\'s native stack with `I18nManager`).');
+    out.push('- **A screen opens over another (push):** ' + PUSH_TEXT[sc.platform] + '.');
+    if (sc.still) {
+      out.push('- **Motion none:** the system\'s own push and sheet stay as the platform draws them, and the identity adds nothing: a card does not grow into its screen, a picture at the head of a screen scrolls with the page and does not stretch, and tabs change at once.');
+      out.push('- **Sheets:** ' + SHEET_STOP_TEXT[sc.sheet] + '.');
+      out.push('');
+      return out;
+    }
+    out.push('- **A card opens into its screen** (a product, a dish, a photo, a place): the card itself grows into the screen and its picture becomes the head of the screen; back shrinks it into its place in the list. The other cards stay where they are. A plain row of a list pushes instead.');
+    out.push('- **Sheets:** ' + SHEET_STOP_TEXT[sc.sheet] + '. The system\'s sheet keeps its own spring; a sheet the app draws itself uses `HawiyaMotion.spring`.');
+    out.push(
+      '- **The title:** ' +
+        (sc.header === 'large'
+          ? 'the large title at the top of a tab\'s page shrinks into the bar as the page scrolls up, and the bar takes its background and line only once content scrolls under it; pulled down past the top, the large title stays where it is'
+          : 'it stays in the bar; the bar takes its background and line only once content scrolls under it') +
+        '.'
+    );
+    out.push('- **A picture at the head of a screen:** as the page scrolls, it moves slower than the content (`HawiyaScreens.parallax`, ' + sc.parallax + ': at half its speed), so it slips behind it; when the page is pulled down past its top it stretches from its bottom edge (no gap above it) and springs back on release.');
+    out.push('- **Tabs:** never a slide (tabs are places side by side, not steps): the new tab\'s page fades in within `HawiyaScreens.tabFade` (' + sc.tabFade + 'ms). Each tab keeps its own scroll position and its own pushed screens; tapping the current tab takes it back to its first screen, then to its top.');
+    out.push('- **Under reduced motion:** screens change by a plain fade (iOS does this by itself), nothing slides, zooms, moves behind the content or stretches, and sheets appear at their stop at once.');
+    out.push('');
+    out.push('| Moment | SwiftUI | Compose | Flutter | React Native |');
+    out.push('| --- | --- | --- | --- | --- |');
+    out.push('| A screen opens over another | `NavigationStack` and `NavigationLink` | `NavHost` with `enterTransition = { slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Start) }` and `popExitTransition = { slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End) }`; predictive back on (`android:enableOnBackInvokedCallback="true"`) | `ThemeData(pageTransitionsTheme: HawiyaScreens.pageTransitions)` (set in `hawiyaTheme`) | `@react-navigation/native-stack` |');
+    out.push('| A card opens into its screen | `.matchedTransitionSource(id: item.id, in: namespace)` on the card and `.navigationTransition(.zoom(sourceID: item.id, in: namespace))` on the screen (iOS 18) | `SharedTransitionLayout` and `Modifier.sharedBounds(rememberSharedContentState(key = item.id), animatedVisibilityScope)` (Compose 1.7) | `Hero(tag: item.id)` around the picture on both screens | Reanimated\'s `sharedTransitionTag` (experimental), else a plain push |');
+    out.push('| A sheet | `.presentationDetents(HawiyaScreens.sheetDetents)` and `.presentationDragIndicator(.visible)` | `ModalBottomSheet(sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = HawiyaScreens.sheetFullOnly))` | `showModalBottomSheet(isScrollControlled: true, showDragHandle: true, ...)` holding `DraggableScrollableSheet(expand: false, snap: true, initialChildSize: HawiyaScreens.sheetStops.first, minChildSize: HawiyaScreens.sheetStops.first, maxChildSize: HawiyaScreens.sheetStops.last)` | `presentation: \'formSheet\'`, `sheetAllowedDetents: hawiyaScreens.sheetStops`, `sheetGrabberVisible: true` |');
+    if (sc.header === 'large')
+      out.push('| The large title | `.navigationTitle(...)` and `.navigationBarTitleDisplayMode(.large)` | `LargeTopAppBar(scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior())` and `Modifier.nestedScroll(scrollBehavior.nestedScrollConnection)` | `CupertinoSliverNavigationBar` (iOS look) or `SliverAppBar.large` (Material) in a `CustomScrollView` | `headerLargeTitle: true` (iOS) |');
+    else
+      out.push('| The title in the bar | `.navigationBarTitleDisplayMode(.inline)` | `TopAppBar` or `CenterAlignedTopAppBar` with `TopAppBarDefaults.pinnedScrollBehavior()` | `SliverAppBar(pinned: true)` | the native stack\'s header |');
+    out.push('| A picture at the head of a screen | in the header, read the scroll offset (`onScrollGeometryChange`, iOS 18) and move the picture down by `offset * HawiyaScreens.parallax`; above the top, grow its height by the pull | `Modifier.graphicsLayer { translationY = scrollState.value * HawiyaScreens.parallax }` | `SliverAppBar(stretch: true, flexibleSpace: FlexibleSpaceBar(collapseMode: CollapseMode.parallax, stretchModes: [StretchMode.zoomBackground]))` | `Animated.ScrollView` and `scrollY.interpolate(...)` (Reanimated `useScrollViewOffset`) |');
+    out.push('| Tabs | `TabView`; with a tab bar of your own, `.transition(.opacity)` and `withAnimation(.easeOut(duration: HawiyaScreens.tabFade))` | `AnimatedContent(targetState = tab, transitionSpec = { fadeIn(tween(HawiyaScreens.tabFade)) togetherWith fadeOut(tween(HawiyaScreens.tabFade)) })` | each tab kept in an `IndexedStack`, the one shown faded in with a `FadeTransition` of `HawiyaScreens.tabFade` | `@react-navigation/bottom-tabs` with `animation: \'fade\'` |');
+    out.push('');
+    return out;
+  }
   var CONTAINER_TEXT = {
     none: 'no container (the icon alone)',
     circle: 'a circular container',
@@ -1547,6 +1619,8 @@
     b.push('');
     if (ext.motionSpec) b.push(motionProse(ext.motionSpec), '');
     if (ext.motionSpec && ext.motionSpec.spring) b.push.apply(b, motionMoments(ext.motionSpec, id.project));
+    var screens = screensSpec(id);
+    if (screens) b.push.apply(b, screenLines(screens));
     if (id.project.type === 'mobile-app' && ext.motionSpec && ext.motionSpec.spring) b.push.apply(b, hapticsLines(id));
     b.push('Always honor `prefers-reduced-motion: reduce`: then nothing moves (instant changes or plain fades under 100ms).');
     b.push('');
@@ -3160,7 +3234,8 @@
       spacing: { unit: t.spacing.unit, scale: t.spacing.scale.slice() },
       shadows: shadows,
       sizes: ext.sizes ? JSON.parse(JSON.stringify(ext.sizes)) : null,
-      motion: ext.motionSpec ? JSON.parse(JSON.stringify(ext.motionSpec)) : null
+      motion: ext.motionSpec ? JSON.parse(JSON.stringify(ext.motionSpec)) : null,
+      screens: screensSpec(id)
     };
   };
   generate.NATIVE_TYPES = Object.keys(NATIVE);

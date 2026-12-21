@@ -1867,7 +1867,10 @@ test('motion: a setting with an old level and values the identity can hold; ever
       has(p, 'reduced-motion', 'motion-none', /the tokens hold motion but a11y\.reducedMotion is null/),
       show(p)
     );
-    assert.ok(has(p, 'schema', 'motion-twin', /extras\.level must be one of none, subtle, medium, soft, strong/), show(p));
+    assert.ok(
+      has(p, 'schema', 'motion-twin', /extras\.level must be one of none, subtle, medium, soft, strong/),
+      show(p)
+    );
     assert.ok(has(p, 'axes', 'motion-twin', /differs from "motion-medium" .* only in Distance/), show(p));
   } finally {
     clean(c);

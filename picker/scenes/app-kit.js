@@ -1070,8 +1070,32 @@
       [].concat(nodes || []).forEach(function (n) {
         if (n) b.appendChild(n);
       });
+      if (shell.header === 'large' && !o.bare)
+        b.addEventListener(
+          'scroll',
+          function () {
+            titleFollows(b);
+          },
+          { passive: true }
+        );
       return b;
     };
+
+    // A large title (phase 8, batch 2): once the page's large title has scrolled under the bar, the bar shows it
+    // (iOS's inline title, Material's small top app bar); back at the top the bar is empty again. The bar's copy is
+    // hidden from screen readers (the page's own heading stays the one they read).
+    function titleFollows(b) {
+      var bar = b.previousElementSibling;
+      if (!bar || !bar.classList.contains('app-header') || bar.getAttribute('data-header') !== 'large') return;
+      var big = b.querySelector('.ios-large, .md-large-title');
+      var t = bar.querySelector('h1');
+      if (!big || !t) return;
+      var under = big.getBoundingClientRect().bottom <= bar.getBoundingClientRect().bottom + 2;
+      if (under === bar.hasAttribute('data-collapsed')) return;
+      if (under) bar.setAttribute('data-collapsed', '');
+      else bar.removeAttribute('data-collapsed');
+      t.textContent = under ? big.textContent : '';
+    }
 
     function pullToRefresh(b, k, o) {
       var busy = st.appRefreshing === k;

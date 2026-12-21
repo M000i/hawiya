@@ -29,7 +29,19 @@ const SIZES = {
   icon: { size: 20, strokeWidth: 1.5 }
 };
 
-function app(f, { type = 'mobile-app', modes, rich = true, spring } = {}) {
+const SHELL_IOS = {
+  platform: 'ios',
+  nav: 'tabbar',
+  header: 'large',
+  sheet: 'half',
+  list: 'inset',
+  swipe: 'on',
+  refresh: 'on',
+  haptics: 'light',
+  touch: '44'
+};
+
+function app(f, { type = 'mobile-app', modes, rich = true, spring, shell } = {}) {
   const id = base(f);
   id.project.type = type;
   if (modes) id.extensions.modes = modes;
@@ -39,6 +51,8 @@ function app(f, { type = 'mobile-app', modes, rich = true, spring } = {}) {
   }
   // Phase 8: a motion personality (spring, press, stagger).
   if (spring) Object.assign(id.extensions.motionSpec, structuredClone(spring));
+  // Phase 8, batch 2: a mobile shell, for moving between screens (HawiyaScreens).
+  if (shell) id.extensions.app = Object.assign({}, id.extensions.app, { shell: structuredClone(shell) });
   return id;
 }
 
@@ -48,8 +62,21 @@ const SAMPLES = {
   'opens dark, switch': app('identity-bilingual-landing', { modes: { default: 'dark', switch: 'offered' } }),
   'dark only': app('identity-ar-web-app', { modes: { default: 'dark', switch: 'none' }, type: 'desktop-app' }),
   'plain (no motion, no sizes)': app('identity-en-dashboard', { rich: false }),
-  'playful spring': app('identity-ar-web-app', { spring: { spring: { response: 450, damping: 0.68 }, press: 0.94, stagger: 45 } }),
-  'no spring (none)': app('identity-en-dashboard', { spring: { spring: { response: 0, damping: 1 }, press: 1, stagger: 0 } })
+  'playful spring': app('identity-ar-web-app', {
+    spring: { spring: { response: 450, damping: 0.68 }, press: 0.94, stagger: 45 }
+  }),
+  'no spring (none)': app('identity-en-dashboard', {
+    spring: { spring: { response: 0, damping: 1 }, press: 1, stagger: 0 }
+  }),
+  'screens, iPhone shell': app('identity-ar-web-app', {
+    spring: { spring: { response: 280, damping: 1 }, press: 0.97, stagger: 35 },
+    shell: SHELL_IOS
+  }),
+  'screens, Android shell, full sheet': app('identity-en-dashboard', {
+    type: 'tablet-app',
+    spring: { spring: { response: 550, damping: 1 }, press: 0.98, stagger: 50 },
+    shell: Object.assign({}, SHELL_IOS, { platform: 'android', header: 'inline', sheet: 'full' })
+  })
 };
 const hex6 = (h) => h.slice(1).toUpperCase();
 

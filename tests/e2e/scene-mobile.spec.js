@@ -630,3 +630,102 @@ test('swipe and refresh follow the app shell: «⋯» opens the actions at once 
   await expect(scene(page, '.mb-tasks')).toHaveClass(/app-list--plain/);
   expect(errors).toEqual([]);
 });
+
+// Phase 8, batch 2: moving between screens follows the app shape and the motion personality (DESIGN.md, «Moving
+// between screens»): a card grows into its screen and shrinks back; Android slides on Material's shared axis; the
+// identity's own look slides in its spring, from the left in Arabic; no motion keeps nothing of its own; a large
+// title moves into the bar once it scrolls under it; with «reduce motion» a card pushes plainly.
+test('moving between screens follows the app shape and the motion personality', async ({ page }) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  // The example reads «reduce motion» when it draws: one tab there and back draws it again.
+  await k(page, 'tab-1').click();
+  await k(page, 'tab-0').click();
+  const motion = (m) =>
+    page.evaluate(async (t) => {
+      await window.Hawiya.library.load('motion');
+      return window.Hawiya.state.change((c) => (c.selections.motion = { template: t }), ['motion']);
+    }, m);
+  const style = (sel, prop) =>
+    page.evaluate(
+      ([s, p]) => {
+        const n = document.getElementById('preview').shadowRoot.querySelector(s);
+        return n ? getComputedStyle(n)[p] : null;
+      },
+      [sel, prop]
+    );
+  const growing = () =>
+    page.evaluate(() => {
+      const n = document.getElementById('preview').shadowRoot.querySelector('.mb-page[data-enter="zoom"]');
+      return n
+        ? n.getAnimations().some((a) => a.effect.getKeyframes().some((f) => /inset/.test(f.clipPath || '')))
+        : false;
+    });
+
+  // The ready identity's iPhone: the progress card grows into the task's screen, and the screen shrinks back into it.
+  await k(page, 'card-next').click();
+  await expect(scene(page, '.mb-page[data-enter="zoom"]')).toHaveCount(1);
+  expect(await growing()).toBe(true);
+  await k(page, 'back').click();
+  await expect(scene(page, '.mb-leave[data-leave="zoom"]')).toHaveCount(1);
+  await expect(scene(page, '.mb-leave')).toHaveCount(0);
+
+  // A large title moves into the bar once it scrolls under it, and leaves it at the top.
+  await k(page, 'tab-1').click();
+  const bar = cur(page, '.app-header[data-header="large"]');
+  await page.evaluate(() => {
+    const sc = document.getElementById('preview').shadowRoot.querySelector('.mb-page:not(.mb-leave) [data-scroll]');
+    const pad = document.createElement('div');
+    pad.style.blockSize = '1200px';
+    sc.appendChild(pad);
+    sc.scrollTop = 400;
+  });
+  await expect(bar).toHaveAttribute('data-collapsed', '');
+  await expect(bar.locator('h1')).toHaveText(AR.tasksTitle);
+  await expect(bar.locator('h1')).toHaveAttribute('aria-hidden', 'true');
+  await page.evaluate(() => {
+    document.getElementById('preview').shadowRoot.querySelector('.mb-page:not(.mb-leave) [data-scroll]').scrollTop = 0;
+  });
+  await expect(bar).not.toHaveAttribute('data-collapsed', '');
+  await expect(bar.locator('h1')).toHaveText('');
+
+  // Android: a plain row pushes on Material's shared axis.
+  await useShell(page, 'shell-android');
+  await k(page, 'tab-3').click();
+  await k(page, 'profile').click();
+  expect(await style('.mb-page[data-enter="push"]', 'animationName')).toBe('mb-axis-in');
+  await expect(scene(page, '.mb-leave')).toHaveCount(0);
+  await k(page, 'back').click();
+
+  // The identity's own look, «مرحة»: the slide takes the spring (CSS linear()), from the left in Arabic.
+  await useShell(page, 'shell-unified');
+  expect(await motion('motion-strong')).toBe(true);
+  await k(page, 'tab-3').click();
+  await k(page, 'profile').click();
+  expect(await style('.mb-page[data-enter="push"]', 'animationTimingFunction')).toMatch(/^linear\(/);
+  expect(await style('.mb-page[data-enter="push"]', 'animationName')).toBe('mb-in-rtl');
+  await expect(scene(page, '.mb-leave')).toHaveCount(0);
+  await k(page, 'back').click();
+  await expect(scene(page, '.mb-leave')).toHaveCount(0);
+
+  // No motion: the identity's own look changes screens at once, and a card does not grow.
+  expect(await motion('motion-none')).toBe(true);
+  await k(page, 'profile').click();
+  expect(await style('.mb-page[data-enter="push"]', 'animationDuration')).toBe('0s');
+  await k(page, 'back').click();
+  await k(page, 'tab-0').click();
+  await k(page, 'card-next').click();
+  await expect(scene(page, '.mb-page[data-enter="push"]')).toHaveCount(1);
+  await expect(scene(page, '.mb-page[data-enter="zoom"]')).toHaveCount(0);
+  await k(page, 'back').click();
+
+  // Under «reduce motion» a card pushes plainly (the preview stills every animation).
+  expect(await motion('motion-subtle')).toBe(true);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.evaluate(() => window.Hawiya.state.change(() => {}, 'auto'));
+  await expect(scene(page, '.mb-leave')).toHaveCount(0);
+  await k(page, 'card-next').click();
+  await expect(scene(page, '.mb-page[data-enter="zoom"]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
