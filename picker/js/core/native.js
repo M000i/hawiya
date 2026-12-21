@@ -85,8 +85,14 @@
       response: mo.spring.response / 1000,
       ratio: mo.spring.damping,
       stiffness: k,
-      damping: 2 * mo.spring.damping * Math.sqrt(k)
+      damping: 2 * mo.spring.damping * Math.sqrt(k),
+      // How long it takes to settle, in ms (tokens.css --motion-spring-duration), for APIs that want a duration.
+      ms: getGenerate().springCurve(mo.spring.response, mo.spring.damping).ms
     };
+  }
+  // The plain fade under reduced motion (phase 8, batch 2): under 100ms; none when nothing moves at all.
+  function reducedFadeOf(mo) {
+    return springOf(mo) ? 90 : 0;
   }
 
   // Moving between screens (phase 8, batch 2): the one-line head of the HawiyaScreens block.
@@ -471,6 +477,14 @@
         o.push('  static const double press = ' + n(mo.press) + ';');
         o.push('  /// The step between the items of a list that comes in.');
         o.push('  static const Duration stagger = Duration(milliseconds: ' + mo.stagger + ');');
+        if (springOf(mo)) {
+          o.push(
+            "  /// How long the spring takes to settle, for APIs that want a duration (a sheet's AnimationStyle)."
+          );
+          o.push('  static const Duration springDuration = Duration(milliseconds: ' + springOf(mo).ms + ');');
+        }
+        o.push('  /// Under reduced motion: a plain fade this long in place of a move (zero: change at once).');
+        o.push('  static const Duration reducedFade = Duration(milliseconds: ' + reducedFadeOf(mo) + ');');
       }
       o.push(
         '  static Duration of(BuildContext context, Duration d) => MediaQuery.disableAnimationsOf(context) ? Duration.zero : d;'
@@ -930,6 +944,14 @@
         o.push('    public static let press: CGFloat = ' + n(mo.press));
         o.push('    /// The step between the items of a list that comes in, in seconds.');
         o.push('    public static let stagger: Double = ' + String(mo.stagger / 1000));
+        if (springOf(mo)) {
+          o.push('    /// How long the spring takes to settle, in seconds.');
+          o.push('    public static let springDuration: Double = ' + String(springOf(mo).ms / 1000));
+        }
+        o.push(
+          '    /// Under reduced motion: a plain fade this long in place of a move, in seconds (0: change at once).'
+        );
+        o.push('    public static let reducedFade: Double = ' + String(reducedFadeOf(mo) / 1000));
       }
       o.push('}');
     }
@@ -1313,6 +1335,14 @@
         o.push('    const val press: Float = ' + n(mo.press) + 'f');
         o.push('    /** The step in milliseconds between the items of a list that comes in. */');
         o.push('    const val stagger: Int = ' + mo.stagger);
+        if (springOf(mo)) {
+          o.push('    /** How long the spring takes to settle, in milliseconds. */');
+          o.push('    const val springDuration: Int = ' + springOf(mo).ms);
+        }
+        o.push(
+          '    /** Under reduced motion: a plain fade this long in place of a move, in milliseconds (0: change at once). */'
+        );
+        o.push('    const val reducedFade: Int = ' + reducedFadeOf(mo));
       }
       o.push('}');
     }
@@ -1691,6 +1721,12 @@
         o.push('  press: ' + n(mo.press) + ',');
         o.push('  /** The step in ms between the items of a list that comes in. */');
         o.push('  stagger: ' + mo.stagger + ',');
+        if (springOf(mo)) {
+          o.push('  /** How long the spring takes to settle, in ms. */');
+          o.push('  springDuration: ' + springOf(mo).ms + ',');
+        }
+        o.push('  /** Under reduced motion: a plain fade this long in place of a move, in ms (0: change at once). */');
+        o.push('  reducedFade: ' + reducedFadeOf(mo) + ',');
       }
       o.push('} as const;');
     }

@@ -2544,6 +2544,10 @@ test('phase 8, batch 2: moving between screens follows the mobile shell and the 
   assert.match(ios, /\| A card opens into its screen \| `\.matchedTransitionSource/);
   assert.match(ios, /\| The large title \| `\.navigationTitle/);
   assert.match(ios, /`HawiyaScreens\.tabFade` \(180ms\)/);
+  // In an app the moments table leaves the push to the platform; reduced motion keeps the back swipe.
+  assert.match(ios, /\| A new screen comes in \| The platform's own push/);
+  assert.match(ios, /The back swipe and the back key still work\./);
+  assert.match(make('website', 'motion-medium'), /\| A new screen comes in \| `--motion-duration-slow`/);
   // Android: Material's shared axis and predictive back; the shell's inline title and full sheet.
   const droid = make('mobile-app', 'motion-soft', 'shell-android');
   assert.match(droid, /the mobile shell: \*\*android\*\*/);
@@ -2570,10 +2574,18 @@ test('phase 8, batch 2: moving between screens follows the mobile shell and the 
   assert.match(f['hawiya_theme.dart'], /TargetPlatform\.android: CupertinoPageTransitionsBuilder\(\)/);
   assert.match(f['HawiyaTheme.kt'], /const val sheetFullOnly: Boolean = false/);
   assert.match(f['hawiya-theme.ts'], /sheetStops: \[0\.5, 1\],/);
+  // The spring's settle time and the reduced-motion fade, for APIs that want a duration.
+  const ms = generate.springCurve(280, 1).ms;
+  assert.match(f['hawiya_theme.dart'], new RegExp('static const Duration springDuration = Duration\\(milliseconds: ' + ms + '\\);'));
+  assert.match(f['hawiya_theme.dart'], /static const Duration reducedFade = Duration\(milliseconds: 90\);/);
+  assert.match(f['HawiyaTheme.kt'], new RegExp('const val springDuration: Int = ' + ms));
+  assert.match(f['hawiya-theme.ts'], /reducedFade: 90,/);
   const g = native.files(identity('mobile-app', 'motion-soft', 'shell-android'));
   assert.match(g['hawiya_theme.dart'], /TargetPlatform\.android: PredictiveBackPageTransitionsBuilder\(\)/);
   const still = native.files(identity('mobile-app', 'motion-none', 'shell-ios'));
   assert.match(still['HawiyaTheme.swift'], /public static let zoom: Bool = false/);
   assert.match(still['hawiya-theme.ts'], /parallax: 0,/);
+  assert.match(still['hawiya-theme.ts'], /reducedFade: 0,/);
+  assert.doesNotMatch(still['hawiya-theme.ts'], /springDuration/);
   assert.doesNotMatch(native.files(identity('desktop-app', 'motion-medium'))['HawiyaTheme.swift'], /HawiyaScreens/);
 });
