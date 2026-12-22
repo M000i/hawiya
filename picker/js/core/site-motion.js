@@ -9,7 +9,7 @@
  *   lines(ext)         -> the part under "Motion", for an identity whose motion template has a spring; else []
  *   revealText(ext)    -> how the ready sections come into view, in one sentence (the "Ready sections" part)
  *   headerLines(ext)   -> the header while scrolling: [line, …] with its code, for shrink and for a transparent bar
- *   sectionText(ext, block, variant) -> what replaces a ready section's text when the identity has no motion, or null
+ *   sectionText(ext, block, variant) -> what replaces the text of a ready section that moves by itself, or null
  * ext is the identity's extensions. The words are English only: they go into DESIGN.md, which is written in English.
  */
 (function (root, factory) {
@@ -48,10 +48,13 @@
     );
   }
 
-  // The ready sections that move by themselves, for an identity without motion.
+  // The ready sections that move by themselves: the strip of names, and both of them for an identity without motion.
   function sectionText(ext, block, variant) {
     var n = numbers(ext);
-    if (!n || !n.still) return null;
+    if (!n) return null;
+    if (block === 'logos' && variant === 'marquee' && !n.still)
+      return 'a strip that passes its names slowly in a loop, about 30px a second at an even speed, the next name coming in from the side the text ends on (the left in Arabic), with a pause key; it stops under the pointer and the focus. The names are one list in the HTML and the script adds the second copy (hidden from a screen reader) and the movement, so without a script and under reduced motion they stand still and wrap. It is the one thing on the page that moves by itself';
+    if (!n.still) return null;
     if (block === 'stats' && variant === 'counters')
       return 'big numbers, at their value from the start (the identity has no motion: they do not count up)';
     if (block === 'logos' && variant === 'marquee')
@@ -89,7 +92,7 @@
       );
     if (hd.sticky !== 'none')
       out.push(
-        "- **Nothing hides under it:** `html { scroll-padding-block-start: … }` with the bar's height plus `--space-4`, so a link to a section and a key that takes the focus never end up behind the bar."
+        "- **Nothing hides under it:** `html { scroll-padding-block-start: … }` with the bar's height plus `--space-4`, so a link to a section and a key that takes the focus never end up behind the bar. The bar lies over the page (`z-index: 5`), and a dialog over the bar."
       );
     if (!clear && !shrink) return out;
     out.push('- **The code** (one mark at the top of the page, no scroll handler):', '');
@@ -100,7 +103,7 @@
         '/* The whole bar gets smaller by a transform: its place in the page stays as it is. The open phone menu is a <dialog>',
         '   (showModal), or sits outside the bar: inside it, it would be cut to the bar. */',
         '.hw-header {',
-        '  position: sticky; inset-block-start: var(--space-2); transform-origin: 50% 0;',
+        '  position: sticky; inset-block-start: var(--space-2); z-index: 5; transform-origin: 50% 0;',
         '  transition: scale var(--motion-duration-base) var(--motion-ease-standard);',
         '}',
         '.hw-header[data-scrolled] { scale: 0.94; }'
@@ -116,7 +119,7 @@
           (line ? ' (the links stay on the line under them). */' : '. */'),
         '.hw-header {',
         '  --shrink: ' + by + "; /* at most the bar's own block padding */",
-        '  position: sticky; inset-block-start: calc(var(--shrink) * -1);',
+        '  position: sticky; inset-block-start: calc(var(--shrink) * -1); z-index: 5;',
         '}'
       ]);
       css.push(
@@ -135,9 +138,11 @@
     }
     if (clear)
       css = css.concat([
-        (shrink ? '.hw-header { ' : '.hw-header { position: sticky; inset-block-start: 0; ') +
+        (shrink ? '.hw-header { ' : '.hw-header { position: sticky; inset-block-start: 0; z-index: 5; ') +
           'background: transparent; border-block-end: 1px solid transparent; transition: background-color var(--motion-duration-base) var(--motion-ease-standard), border-color var(--motion-duration-base) var(--motion-ease-standard), box-shadow var(--motion-duration-base) var(--motion-ease-standard); }',
-        '.hw-header[data-scrolled] { background: var(--color-background); border-color: var(--color-border); box-shadow: var(--shadow-md); }'
+        '.hw-header[data-scrolled] { background: var(--color-background); border-color: var(--color-border); box-shadow: var(--shadow-md); }',
+        '/* Without a script nothing tells the bar that the page has moved: it is solid from the start. */',
+        '@media (scripting: none) { .hw-header { background: var(--color-background); border-color: var(--color-border); } }'
       ]);
     return out.concat(code('css', css), code('js', MARK_JS));
   }
@@ -153,7 +158,7 @@
       'Plain CSS and a few lines of JavaScript: no animation library, and no script that changes how the page scrolls. ' +
         (n.still
           ? 'This identity has no motion: nothing moves, and what changes (a color under the pointer, a menu that opens) changes at once.'
-          : 'Only `transform`, `translate`, `scale` and `opacity` move, with colors and shadows under the pointer; never a width, a height, a margin or a `top`. All the numbers are in `tokens.css`, and are 0 under reduced motion.'),
+          : 'Only `transform`, `translate`, `scale` and `opacity` move, with colors and shadows under the pointer; never a width, a height, a margin or a `top` (an answer that opens is simply there and fades in; the knob of a switch is the one exception, it moves alone). All the numbers are in `tokens.css`, and are 0 under reduced motion.'),
       ''
     );
     out.push(
@@ -174,7 +179,7 @@
           'ms), as one piece: its cards do not follow one by one. Never again on the way back up. The script hides it, never the HTML or the CSS alone, so without a script, or with one that failed, the whole page can be read. The focus, a search in the page and a link to it show it at once.'
       );
     out.push(
-      '- **The pointer** answers only where there is one, `@media (hover: hover) and (pointer: fine)`: a finger must not leave a card raised behind it, so a `:hover` rule of the chosen parts goes inside it too. What the pointer shows, the keyboard focus shows. Nothing is said by the pointer alone: a price, a name or a key that only appears under it is always there on touch.',
+      '- **The pointer** answers only where there is one, `@media (hover: hover) and (pointer: fine)`: a finger must not leave a card raised behind it, so a `:hover` rule of the chosen parts goes inside it too. What the pointer shows, the keyboard focus shows: every `:hover` rule has its `:focus-visible` twin, the small ones too (a question, a link in the footer, a round key). Nothing is said by the pointer alone: a price, a name or a key that only appears under it is always there on touch.',
       '',
       '| Under the pointer, or in focus | What changes |',
       '| --- | --- |'
@@ -203,7 +208,7 @@
     out.push('');
     out.push(
       '- **Sideways** things (a menu, the cart, the next picture) come from the side they live on, by logical properties, so Arabic and English mirror each other.',
-      '- **Not here:** no loop behind text that is read, no pointer of your own, no page that scrolls by itself or holds the visitor in a section.',
+      '- **Not here:** no picture, light or color that loops behind text that is read, no pointer of your own, no page that scrolls by itself or holds the visitor in a section.',
       ''
     );
     if (n.still) return out;
@@ -219,10 +224,14 @@
         '[data-wait] { opacity: 0;' + (mode === 'rise' ? ' translate: 0 var(--motion-section-distance);' : '') + ' }',
         '[data-reveal]:not([data-wait]) { transition: opacity var(--motion-section-duration) var(--motion-ease-enter)' +
           (mode === 'rise' ? ', translate var(--motion-section-duration) var(--motion-ease-enter)' : '') +
-          '; }',
-        '@media print { [data-wait] { opacity: 1; translate: none; } }',
-        ''
+          '; }'
       ]);
+    // A link lands on where the section will be: the browser counts the distance it still waits at.
+    if (mode === 'rise')
+      css.push(
+        '[data-wait], [data-wait] [id] { scroll-margin-block-start: var(--motion-section-distance); } /* a link to it lands where it will be, not where it waits */'
+      );
+    if (mode !== 'none') css.push('@media print { [data-wait] { opacity: 1; translate: none; } }', '');
     css = css.concat([
       '/* The pointer and the focus. --way: the way the text reads. */',
       ':root { --way: 1; }',
@@ -250,6 +259,8 @@
     ]);
     out = out.concat(code('css', css));
 
+    // The digits of the identity in Arabic text ("Numbers & Calendar").
+    var digits = ext.numerals === 'arab' ? 'arab' : 'latn';
     var js = [
       '// A time from tokens.css, in milliseconds (a build tool may write 400ms as .4s).',
       'const time = (name) => {',
@@ -278,7 +289,9 @@
     js = js.concat([
       '// A number that counts, the first time it is seen. The page holds its real value, twice:',
       '// <span class="sr-only">1,250</span><span aria-hidden="true" data-count="1250">1,250</span>',
-      '// format(n) writes a number as "Numbers & Calendar" says.',
+      "const format = new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-u-nu-latn' : 'ar-u-nu-" +
+        digits +
+        "').format;",
       'const count = (el, from = 0) => {',
       "  const last = el.textContent, to = Number(el.dataset.count), ms = time('--motion-count'), t0 = performance.now();",
       '  const step = (t) => {',
@@ -288,6 +301,14 @@
       '  };',
       '  if (ms) requestAnimationFrame(step);',
       '};',
+      '// Only the numbers still below the window: one that is already read never jumps back to 0.',
+      "if ('IntersectionObserver' in window) {",
+      '  const first = new IntersectionObserver((list) => {',
+      '    for (const e of list) if (e.isIntersecting) { first.unobserve(e.target); count(e.target); }',
+      '  });',
+      "  for (const el of document.querySelectorAll('[data-count]'))",
+      '    if (el.getBoundingClientRect().top >= innerHeight) first.observe(el);',
+      '}',
       '',
       '// A refused field, on sending or on leaving it. Its message and its danger border come with it.',
       "const back = 'calc(var(--motion-shake) * -1)', forth = 'var(--motion-shake)';",

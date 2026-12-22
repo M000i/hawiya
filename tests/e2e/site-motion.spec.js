@@ -171,6 +171,16 @@ test('the header that shrinks: once, back at the top, and the page under it stay
   for (const template of ['header-classic', 'header-search', 'header-floating']) {
     await open(page, 'site', 'motion-medium', { header: { template, overrides: { sticky: 'shrink' } } });
     await scrollTo(page, 0);
+    // A font that arrives late changes the page's length by itself: measured once it has settled.
+    await page.evaluate(() => document.fonts.ready);
+    let length = -1;
+    await expect
+      .poll(async () => {
+        const was = length;
+        length = (await measure()).all;
+        return length - was;
+      })
+      .toBe(0);
     const before = await measure();
     await scrollTo(page, 240);
     await expect.poll(async () => (await measure()).brand).toBeLessThan(before.brand * 0.96);
@@ -184,5 +194,93 @@ test('the header that shrinks: once, back at the top, and the page under it stay
     await scrollTo(page, 0);
     await expect.poll(async () => (await measure()).brand).toBeCloseTo(before.brand, 1);
   }
+  expect(errors).toEqual([]);
+});
+
+test('the strips of names fill their line from edge to edge all the way round, in Arabic', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(PAGE);
+  const bold = { sections: { template: 'sections-bold' } };
+  for (const [name, css] of [
+    ['site', '.hw-marquee-line'],
+    ['event', '.ev-track'],
+    ['promo', '.pm-strip']
+  ]) {
+    await open(page, name, 'motion-medium', bold);
+    const line = page.locator('#preview ' + css).first();
+    await line.scrollIntoViewIfNeeded();
+    await expect.poll(() => line.evaluate((n) => n.getAnimations().length)).toBe(1);
+    for (const at of [0, 0.5, 0.99]) {
+      const gaps = await line.evaluate((n, f) => {
+        const a = n.getAnimations()[0];
+        a.pause();
+        a.currentTime = a.effect.getTiming().duration * f;
+        const range = document.createRange();
+        range.selectNodeContents(n);
+        const text = range.getBoundingClientRect();
+        const box = n.getBoundingClientRect();
+        return [Math.round(text.left - box.left), Math.round(box.right - text.right)];
+      }, at);
+      expect(Math.max(...gaps), `${name} at ${at}: ${gaps}`).toBeLessThanOrEqual(1);
+    }
+  }
+});
+
+// A page made of nothing but the code DESIGN.md gives, as it is written there.
+test("the pack's own code runs as written: links land on their section, numbers count once, the bar stays on top", async ({
+  page
+}) => {
+  const build = require('../../tools/build.js');
+  const resolve = require('../../picker/js/core/resolve.js');
+  const generate = require('../../picker/js/core/generate.js');
+  const data = build.select(build.load(path.join(__dirname, '../../library'))).data;
+  const ready = data.identities.find((i) => i.id === 'calm-corporate');
+  const selections = {};
+  for (const e of resolve.ELEMENTS) if (ready.templates[e]) selections[e] = { template: ready.templates[e] };
+  selections.motion = { template: 'motion-strong' };
+  selections.header = { template: 'header-transparent', overrides: { sticky: 'sticky' } };
+  selections.sections = { template: ready.templates.sections, overrides: { reveal: 'rise' } };
+  const id = resolve.resolve({ name: 'x', project: { type: 'website' }, selections }, data);
+  const md = generate.designMd(id);
+  const blocks = (lang) => {
+    const own = md.slice(md.indexOf("### The website's own motion"), md.indexOf('## Numbers & Calendar'));
+    const head = md.slice(md.indexOf('- **Nothing hides under it:**'));
+    return [own, head].map((t) => t.match(new RegExp('```' + lang + '\\n([\\s\\S]*?)```'))[1]).join('\n');
+  };
+  const html = `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>x</title>
+<style>${generate.valueFiles(id)['tokens.css'].replace(/@import[^;]*;/g, '')}</style>
+<style>${blocks('css')} html { scroll-padding-block-start: 80px; } body { margin: 0; } .hw-header { block-size: 64px; }
+section { min-block-size: 700px; position: relative; } [id^="in-"] { position: absolute; inset-block-start: 200px; }</style>
+<body><div class="hw-top" aria-hidden="true"></div><header class="hw-header"><a href="#s4">4</a> <a href="#in-6">6</a></header>
+<section><b data-count="42">42</b></section>${[2, 3, 4, 5, 6, 7, 8]
+    .map((n) => `<section id="s${n}" data-reveal><p id="in-${n}">نص</p><b data-count="1250">1,250</b></section>`)
+    .join('')}
+<script>${blocks('js')}</script>`;
+  const errors = watchErrors(page);
+  await page.setViewportSize({ width: 1000, height: 700 });
+  await page.route('http://pack.test/', (route) => route.fulfill({ contentType: 'text/html', body: html }));
+  await page.goto('http://pack.test/');
+  const top = (css) => page.evaluate((c) => Math.round(document.querySelector(c).getBoundingClientRect().top), css);
+  const still = () => page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+  await expect(page.locator('#s4')).toHaveAttribute('data-wait', '');
+  // The number in the first screen is never touched; the ones below count to the value the page holds.
+  await expect(page.locator('b').first()).toHaveText('42');
+  await page.locator('a[href="#s4"]').click();
+  await expect(page.locator('#s4')).not.toHaveAttribute('data-wait', '');
+  await still();
+  expect(await top('#s4')).toBe(80);
+  await expect(page.locator('#s4 b')).toHaveText('1,250');
+  await page.locator('a[href="#in-6"]').click();
+  await expect(page.locator('#s6')).not.toHaveAttribute('data-wait', '');
+  await still();
+  expect(await top('#in-6')).toBe(80);
+  // The bar is over what scrolls under it, though the sections make layers of their own.
+  expect(await page.evaluate(() => !!document.elementFromPoint(500, 30).closest('.hw-header'))).toBe(true);
+  // Opened by a link from another page: the same place.
+  await page.goto('about:blank');
+  await page.goto('http://pack.test/#s5');
+  await expect(page.locator('#s5')).not.toHaveAttribute('data-wait', '');
+  await still();
+  expect(await top('#s5')).toBe(80);
   expect(errors).toEqual([]);
 });

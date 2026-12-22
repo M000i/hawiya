@@ -1832,7 +1832,8 @@
       track.setAttribute('aria-hidden', 'true');
       // The names are text inside boxless spans (display: contents): only the line itself has a box, and it moves its
       // text by its indent, so nothing ever stands outside it.
-      [0, 1].forEach(function (c) {
+      // Three copies: two fill a wide window while the first one leaves it.
+      [0, 1, 2].forEach(function (c) {
         var copy = el('span', 'ev-copy');
         T.sponsors.names.forEach(function (nm, i) {
           var sp = el('span', 'ev-sp');

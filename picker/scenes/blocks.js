@@ -534,6 +534,7 @@
     '.hw-logos { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-3) var(--space-7); color: var(--color-muted-text); font-family: var(--font-heading); font-size: var(--sc-h3, 1.2rem); font-weight: 800; }',
     '.hw-marquee { display: flex; align-items: center; gap: var(--space-3); min-inline-size: 0; }',
     '.hw-marquee-line { flex: 1 1 auto; min-inline-size: 0; overflow: hidden; white-space: nowrap; color: var(--color-muted-text); font-family: var(--font-heading); font-size: var(--sc-h3, 1.2rem); font-weight: 800; -webkit-mask-image: linear-gradient(90deg, transparent, currentColor 8%, currentColor 92%, transparent); mask-image: linear-gradient(90deg, transparent, currentColor 8%, currentColor 92%, transparent); }',
+    '.hw-marquee > .hw-round { flex: none; }',
     '.hw-marquee-line > span, .hw-marquee-line > span > span { display: contents; }',
     '.hw-marquee-line[data-still] { white-space: normal; text-align: center; -webkit-mask-image: none; mask-image: none; }',
     // Call to action.
@@ -1471,8 +1472,11 @@
         range.selectNodeContents(line.firstChild);
         var w = range.getBoundingClientRect().width;
         if (!(w > 0)) return;
-        var dir = getComputedStyle(line).direction === 'rtl' ? 1 : -1;
-        var anim = line.animate([{ textIndent: '0px' }, { textIndent: dir * w + 'px' }], {
+        // Enough copies to fill the line while the first one leaves it.
+        var need = Math.min(24, Math.ceil(line.clientWidth / w) + 1);
+        while (line.children.length < need) line.appendChild(line.children[1].cloneNode(true));
+        // A negative indent goes past the side the text starts on: to the left in English, to the right in Arabic.
+        var anim = line.animate([{ textIndent: '0px' }, { textIndent: -w + 'px' }], {
           duration: Math.round(w * 30),
           iterations: Infinity,
           easing: 'linear'

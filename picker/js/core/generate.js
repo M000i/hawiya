@@ -2821,7 +2821,7 @@
       if (hd.sticky) out.push('- **While scrolling:** ' + STICKY_TEXT[hd.sticky] + '.');
       if (own) out = out.concat(own.headerLines(ext));
       if (hd.mobileMenu)
-        out.push('- **On a phone:** below about 44rem the links fold into the menu key, which opens ' + MENU_TEXT[hd.mobileMenu] + '. The menu is a modal dialog (`role="dialog"`, `aria-modal="true"`): the key says `aria-expanded`, the focus moves to the first link and stays inside, Esc and a tap outside close it and give the focus back to the key.');
+        out.push('- **On a phone:** below about 44rem the links fold into the menu key, which opens ' + MENU_TEXT[hd.mobileMenu] + '. The menu is a modal dialog (`role="dialog"`, `aria-modal="true"`): the key says `aria-expanded`, the focus moves to the first link and stays inside, Esc and a tap outside close it and give the focus back to the key; a link to a part of the same page closes it and leaves the focus at that part, not at the key.');
       out.push('- **Accessibility:** the header is a `<header>` with a `<nav aria-label>`; every key is a real button or link with a name; the menu key\'s icon is decorative; focus stays visible on every key.');
       out.push('');
     }
@@ -2842,7 +2842,7 @@
       out.push('- **Cookie notice:** ' + (x.cookies === 'none' ? 'none.' : COOKIES_TEXT[x.cookies] + ', shown once the visitor scrolls a little (never covering the page when it opens), a region (`role="region"` with a name) with "Accept" and "Necessary only" keys of equal weight; the answer is kept and the notice does not come back.'));
       out.push('- **Language key:** ' + (x.language === 'short' ? 'short: `EN` on an Arabic page, `AR` on an English page' : 'the language\'s own name: `English` on an Arabic page, `\u0627\u0644\u0639\u0631\u0628\u064a\u0629` on an English page') + ', with `lang` on the word and a visually hidden description; its accessible name keeps the visible words.');
       out.push('- **Back to top:** ' + (x.toTop === 'button' ? 'a round floating key above the WhatsApp key, shown after the visitor scrolls about one screen, that scrolls back to the top.' : 'none (the footer may still have a "back to top" link).'));
-      out.push('- **Action bar on phones:** ' + (x.stickyCta === 'mobile' ? 'below about 40rem, a bar fixed at the bottom with the page\'s main action (the identity\'s button), above the safe area; it never covers a form field being typed into.' : 'none.'));
+      out.push('- **Action bar on phones:** ' + (x.stickyCta === 'mobile' ? 'below about 40rem, a bar fixed at the bottom with the page\'s main action (the identity\'s button), above the safe area; it never covers a form field being typed into, nor what the Tab key brings to the bottom (`scroll-padding-block-end` with its height).' : 'none.'));
       out.push('- Floating keys sit in the page\'s layer above the content and below dialogs; while the cookie notice asks, the floating keys wait behind it.');
       out.push('');
     }
