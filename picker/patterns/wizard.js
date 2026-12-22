@@ -443,6 +443,7 @@
             "The grid is two photos a row on a phone and four from 768px; the screen's other parts (the shop, the commercial registration, the IBAN and the commission for a seller) take their place in the list with the same states."
           ]
         ),
+        icons: ['pt-wzside-dropicon'],
         tree: h(
           'main.' + D,
           h(

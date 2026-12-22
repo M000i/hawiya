@@ -82,6 +82,13 @@ test('every buttons, cards and icons template gives its sizes to the identity, t
     ['cards', 'card'],
     ['icons', 'icon']
   ];
+  // The files give what the part's own code draws with the identity's spacing (2026-12-22); the identity keeps the
+  // template's number.
+  const drawn = (id, part, sel, prop) => {
+    const rule = new RegExp('\\' + sel + '\\{(?:[^}]*;)?' + prop + ':([^;}]+)');
+    const v = rule.exec(id.extensions.recipes[part].css)[1];
+    return v === '0' ? 0 : id.tokens.spacing.scale[/^var\(--space-(\d+)\)$/.exec(v)[1]];
+  };
   for (const [element, key] of pairs) {
     for (const tpl of DATA.templates[element]) {
       const id = make((s) => (s[element] = { template: tpl.id }));
@@ -92,15 +99,16 @@ test('every buttons, cards and icons template gives its sizes to the identity, t
       if (key === 'button') {
         assert.equal(z.button.paddingBlock, tok.paddingBlock.$value.value, tpl.id);
         assert.equal(z.button.paddingInline, tok.paddingInline.$value.value, tpl.id);
-        assert.ok(files['tokens.css'].includes('--button-padding-block: ' + z.button.paddingBlock + 'px;'), tpl.id);
-        assert.ok(
-          md.includes('buttons ' + z.button.paddingBlock + 'px block and ' + z.button.paddingInline + 'px inline'),
-          tpl.id
-        );
+        const block = drawn(id, 'button', '.hw-btn', 'padding-block');
+        const inline = drawn(id, 'button', '.hw-btn', 'padding-inline');
+        assert.ok(files['tokens.css'].includes('--button-padding-block: ' + block + 'px;'), tpl.id);
+        assert.ok(files['tokens.css'].includes('--button-padding-inline: ' + inline + 'px;'), tpl.id);
+        assert.ok(md.includes('buttons ' + block + 'px block and ' + inline + 'px inline'), tpl.id);
       } else if (key === 'card') {
         assert.equal(z.card.padding, tok.padding.$value.value, tpl.id);
-        assert.ok(files['tokens.css'].includes('--card-padding: ' + z.card.padding + 'px;'), tpl.id);
-        assert.ok(files['theme.css'].includes('--card-padding: ' + z.card.padding + 'px;'), tpl.id);
+        const pad = drawn(id, 'card', '.hw-card', 'padding') || drawn(id, 'card', '.hw-card-body', 'padding');
+        assert.ok(files['tokens.css'].includes('--card-padding: ' + pad + 'px;'), tpl.id);
+        assert.ok(files['theme.css'].includes('--card-padding: ' + pad + 'px;'), tpl.id);
       } else {
         assert.equal(z.icon.size, tok.size.$value.value, tpl.id);
         assert.equal(z.icon.strokeWidth, tok.strokeWidth ? tok.strokeWidth.$value : undefined, tpl.id);

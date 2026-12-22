@@ -114,6 +114,21 @@
             'On a phone the cards stack; from 768px: a larger «404» and the cards four to a line (or three for projects) in a column at most 960px wide.'
           ]
         ),
+        // Beside the website parts the user chose (js/core/patterns.js, fitted).
+        site: [
+          {
+            part: 'header',
+            name: 'The site’s usual header at the top',
+            at: 'pt-bknf-bar',
+            holds: 'No side menu and no ads.'
+          },
+          { line: 1 },
+          { line: 2 },
+          { line: 3 },
+          { line: 4 },
+          { part: 'footer', name: 'The site’s usual footer at the bottom', at: 'pt-bknf-foot' },
+          { line: 5 }
+        ],
         tree: h(
           'div.pt-bknf',
           h(
@@ -223,6 +238,11 @@
             'From 768px: a wider box with more space, the three cards on one line, all in a column at most 960px wide.'
           ]
         ),
+        boxed: {
+          ar: ['رمز على لون فاتح', 'رمز في حاويته'],
+          en: ['a symbol on a light tint', 'a symbol in its container (Iconography)']
+        },
+        icons: ['pt-bkempty-icon'],
         tree: h(
           'main.pt-bkempty',
           h(

@@ -331,6 +331,22 @@
             'The page is at most 1200px wide, centred.'
           ]
         ),
+        // Beside the ready section «Last call» the user chose (js/core/patterns.js, fitted).
+        site: [
+          { line: 0 },
+          { line: 1 },
+          { line: 2 },
+          { line: 3 },
+          {
+            part: 'cta',
+            name: 'At the end the last call',
+            at: 'pt-glgrid-call',
+            like: ['card'],
+            text: 'At the end the last call, a centred box: «Didn’t find work like your project?», a line, and a primary «Tell me about your project» key.',
+            holds: '«Didn’t find work like your project?», a line, and a «Tell me about your project» key.'
+          },
+          { line: 5 }
+        ],
         tree: h(
           'main.pt-glgrid',
           h(
@@ -437,6 +453,21 @@
             'The page is at most 1200px wide, centred.'
           ]
         ),
+        site: [
+          { line: 0 },
+          { line: 1 },
+          { line: 2 },
+          { line: 3 },
+          { text: 'At the end a «Showing 9 of 36» line and a «Show more» key.' },
+          {
+            part: 'cta',
+            name: 'Then the last call',
+            at: 'pt-glmosaic-band',
+            holds:
+              '«Have a project?», a line, and an «Ask for a similar project» key that opens the form to get in touch.'
+          },
+          { line: 5 }
+        ],
         tree: h(
           'main.pt-glmosaic',
           h(

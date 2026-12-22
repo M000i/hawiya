@@ -383,6 +383,11 @@
             'From 768px: one centred column at most 720px wide, with the settings link on the title line.'
           ]
         ),
+        boxed: {
+          ar: ['مربع بأيقونة', 'أيقونة في حاويتها'],
+          en: ['a square with an icon', 'an icon in its container (Iconography)']
+        },
+        icons: ['pt-nlist-tile'],
         tree: h(
           'main.pt-nlist',
           h(
@@ -461,6 +466,11 @@
             'From 768px: the list takes the main column, and at the end a 260px summary column stays in view: the count of each kind (requests needing action, fees due and their total, appointments coming, documents ending) and the settings link; on a phone the summary does not show.'
           ]
         ),
+        boxed: {
+          ar: ['مربع مدوّر برمز النوع', 'رمز النوع في حاويته'],
+          en: ['a rounded square with the kind’s symbol', 'the kind’s symbol in its container (Iconography)']
+        },
+        icons: ['pt-ntabs-tile'],
         tree: h(
           'main.pt-ntabs',
           h(
@@ -573,6 +583,11 @@
             'From 768px: the list takes the main column, and the settings are a 320px side column at the end that stays in view while scrolling.'
           ]
         ),
+        boxed: {
+          ar: ['مربع بأيقونة الساعة', 'أيقونة الساعة في حاويتها'],
+          en: ['square with a clock icon', 'clock icon in its container, Iconography,']
+        },
+        icons: ['pt-nset-tile'],
         tree: h(
           'main.pt-nset',
           h(

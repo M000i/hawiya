@@ -328,6 +328,11 @@
             'The foot of the panel: an outlined «Copy link» at the start and the primary «Done» at the end.'
           ]
         ),
+        boxed: {
+          ar: ['رمز في دائرة', 'رمز في حاويته'],
+          en: ['a symbol in a circle (', 'a symbol in its container (Iconography; ']
+        },
+        icons: ['pt-sxinvite-gicon'],
         tree: h(
           'main.pt-sxinvite',
           h(

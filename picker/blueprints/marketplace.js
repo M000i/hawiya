@@ -880,6 +880,32 @@
         'commission',
         both('ستستلم {amount} بعد العمولة وضريبتها.', 'You receive {amount} after the commission and its VAT.')
       ]
-    ]
+    ],
+    // What the files say when a screen is not wanted (js/core/blueprints.js, fitTo).
+    fit: {
+      left: {
+        'messages+dispute': [['nav 2'], ['orders s3']],
+        messages: [
+          ['nav 0', ', messages', ''],
+          ['home s0', ', messages', ''],
+          [
+            'nav 2',
+            'Messages from «Ask the seller» on a listing and «Message seller» on an order; a dispute',
+            'A dispute opens'
+          ],
+          ['product s3', ', «Buy now» and «Ask the seller»', ' and «Buy now»'],
+          ['orders s3', '«Message seller» and ', ''],
+          ['copy emptyMessages'],
+          ['copy outsidePay']
+        ],
+        dispute: [
+          ['nav 2', '; a dispute from «Report a problem» on an order', ''],
+          ['orders s3', ' and «Report a problem» (opens a dispute)', ''],
+          ['orders a1'],
+          ['copy disputeOpened']
+        ],
+        sellerOnboarding: [['nav 3', '; before verification it opens the onboarding steps', ''], ['home s7']]
+      }
+    }
   };
 });

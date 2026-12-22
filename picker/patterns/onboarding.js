@@ -240,6 +240,7 @@
             'From 768px: a card in the middle of the page about 520px wide with a light shadow, and the key at its end rather than fixed to the foot of the page.'
           ]
         ),
+        icons: ['pt-obsteps-picon'],
         tree: h(
           'main.pt-obsteps',
           h(

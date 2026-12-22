@@ -773,6 +773,39 @@
         null,
         both('انقطع الاتصال. ما كتبته محفوظ، أعد المحاولة.', 'You are offline. What you typed is kept; try again.')
       ]
-    ]
+    ],
+    // What the files say when a screen is not wanted (js/core/blueprints.js, fitTo).
+    fit: {
+      left: {
+        'schedule+admin': [['nav 3']],
+        provider: [['nav 1', ' → staff member', '']],
+        signin: [['nav 2'], ['details s2', ', and a code when the customer is not signed in', '']],
+        'signin+myAppointments': [
+          ['nav 0', ', account', ''],
+          ['home s0', ', account', '']
+        ],
+        myAppointments: [
+          ['nav 0', ', «My appointments»', ''],
+          ['home s0', ', «My appointments»', ''],
+          ['nav 2', 'at «My appointments», or when booking unless', 'when booking, unless'],
+          ['confirmation s6', ' and «My appointments»', ''],
+          ['copy emptyAppointments']
+        ],
+        schedule: [
+          [
+            'nav 3',
+            'The staff schedule and the admin dashboard are apart from the customer pages, each shown only to its role',
+            'The admin dashboard is apart from the customer pages, shown only to its role'
+          ]
+        ],
+        admin: [
+          [
+            'nav 3',
+            'The staff schedule and the admin dashboard are apart from the customer pages, each shown only to its role',
+            'The staff schedule is apart from the customer pages, shown only to its role'
+          ]
+        ]
+      }
+    }
   };
 });

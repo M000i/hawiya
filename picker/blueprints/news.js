@@ -749,6 +749,50 @@
         null,
         both('انقطع الاتصال. ما كتبته محفوظ، أعد المحاولة.', 'You are offline. What you typed is kept; try again.')
       ]
-    ]
+    ],
+    // What the files say when a screen is not wanted (js/core/blueprints.js, fitTo).
+    fit: {
+      left: {
+        'tag+author': [['nav 2', ', section, tag and writer has', ' and section has']],
+        tag: [
+          ['nav 1', 'section or tag', 'section'],
+          ['nav 2', ', section, tag and writer', ', section and writer'],
+          ['home s5', ', with popular tags', ''],
+          ['section s5'],
+          ['article s5', 'Tags, claps', 'Claps']
+        ],
+        search: [
+          ['nav 0', ', search', ''],
+          ['home s0', ', search', ''],
+          ['article t0', 'a search field and suggested articles', 'suggested articles']
+        ],
+        author: [
+          ['nav 1', ' or the writer’s page', ''],
+          ['nav 2', ', section, tag and writer', ', section and tag'],
+          ['article s5', ' with «Follow»', '']
+        ],
+        saved: [
+          ['nav 0', ', reading list', ''],
+          ['home s0', ', reading list', ''],
+          ['section s3', ', save', ''],
+          ['article s2', 'save, ', ''],
+          ['signin a1'],
+          ['copy saved'],
+          ['copy unsaved'],
+          ['copy emptySaved']
+        ],
+        newsletter: [
+          ['nav 0', ', subscribe', ''],
+          ['home s0', ', subscribe', ''],
+          ['home s6'],
+          ['home a1', 'the sections and subscribe sit', 'the sections sit'],
+          ['copy subscribed'],
+          ['copy pickLetter']
+        ],
+        contact: [['home s7', ', about, contact', '']],
+        signin: [['saved a0', ', and moves to the account on sign-in', '']],
+        admin: [['nav 3']]
+      }
+    }
   };
 });

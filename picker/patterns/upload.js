@@ -169,6 +169,11 @@
             'From 768px: one centered column at most 640px wide, a taller drop area, the camera key hidden, and each row’s keys always at its end.'
           ]
         ),
+        boxed: {
+          ar: ['دائرة فيها سهم رفع', 'سهم رفع في حاويته'],
+          en: ['a circle holding an upload arrow', 'an upload arrow in its container (Iconography)']
+        },
+        icons: ['pt-updrop-icon'],
         tree: h(
           'main.pt-updrop',
           h(

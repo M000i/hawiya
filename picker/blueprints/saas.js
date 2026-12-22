@@ -861,6 +861,29 @@
           'You are offline. Your edits are kept and go out when it is back.'
         )
       ]
-    ]
+    ],
+    // What the files say when a screen is not wanted (js/core/blueprints.js, fitTo).
+    fit: {
+      left: {
+        onboarding: [['nav 1', ' → first run', '']],
+        appShell: [['nav 2']],
+        settings: [
+          [
+            'nav 2',
+            ', with settings at its end and its parts: profile, security, workspace, team, billing, activity log',
+            ''
+          ],
+          ['appShell s0', ', then settings', ''],
+          ['appShell s4', ', settings', '']
+        ],
+        team: [
+          ['nav 2', ', team', ''],
+          ['nav 3', ', and changing the team only to owners and admins', ''],
+          ['copy inviteSent'],
+          ['copy noSeats'],
+          ['copy memberRemoved']
+        ]
+      }
+    }
   };
 });

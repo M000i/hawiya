@@ -241,6 +241,27 @@
             'From 768px: two columns at most 1120px wide, centred; the form in the main column and the contact details in a 340px column at the end, with the common questions under them at the start, at most 760px wide.'
           ]
         ),
+        // Beside the ready section «Questions» the user chose (js/core/patterns.js, fitted).
+        site: [
+          { line: 0 },
+          { line: 1 },
+          { line: 2 },
+          { line: 3 },
+          { text: 'The foot of the form holds the «Send the message» key and the privacy line.' },
+          {
+            part: 'faq',
+            name: 'Then «Common questions before you write»',
+            at: 'pt-ctsplit-faq',
+            like: ['accordion'],
+            text: 'Then «Common questions before you write» as questions that open on a tap.'
+          },
+          { line: 5 }
+        ],
+        boxed: {
+          ar: ['رمز في مربع', 'رمز في حاويته'],
+          en: ['a symbol in a square', 'a symbol in its container (Iconography)']
+        },
+        icons: ['pt-ctsplit-icon'],
         tree: h(
           'main.' + S,
           h(
@@ -513,6 +534,7 @@
             'From 768px: two columns at most 1120px wide, centred; the groups in the main column and the summary in a 320px column at the end that stays in view (sticky) while scrolling; short fields side by side in two columns.'
           ]
         ),
+        icons: ['pt-ctrequest-dropicon'],
         tree: h(
           'main.' + R,
           h(

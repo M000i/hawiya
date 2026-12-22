@@ -651,6 +651,21 @@
             'On a phone one column. From 768px: the featured quote the width of the page with the text beside its author, and the grid in three columns.'
           ]
         ),
+        // Beside the ready section «Logos» the user chose (js/core/patterns.js, fitted).
+        site: [
+          { line: 0 },
+          { line: 1 },
+          { line: 2 },
+          {
+            part: 'logos',
+            name: 'Then «They worked with us», the clients’ logos',
+            at: 'pt-rwall-logos',
+            like: ['strip'],
+            text: 'Then «They worked with us»: the clients’ logos as text marks in the heading font, muted, wrapping onto more lines.'
+          },
+          { line: 4 },
+          { line: 5 }
+        ],
         tree: h(
           'main.pt-rwall',
           h(

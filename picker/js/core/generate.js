@@ -268,6 +268,19 @@
     return s.charAt(0).toUpperCase() + s.slice(1) + '.';
   }
 
+  /* A form field on a block of its own color (2026-12-22): a field filled with `surface` sits, in most identities, in a
+   * card, a panel or a dialog filled with `surface` too, where only its line is left. There it takes the other of the
+   * two. null when the field has no fill of its own, or one that no container takes. */
+  function fieldSwap(looks) {
+    var own = looks && looks.input && looks.input.fill;
+    if (own !== 'surface' && own !== 'background') return null;
+    var card = looks.card && looks.card.fill === own;
+    // Panels, dialogs and menus are `surface`; the page itself is `background`, where a field drawn with it has its line.
+    if (own === 'background' && !card) return null;
+    if (own === 'background' && looks.input.border) return null;
+    return { own: own, to: own === 'surface' ? 'background' : 'surface', card: card };
+  }
+
   /*
    * What sits on a colored card. Focus rings and control borders are picked against background and surface (uiColors),
    * so on a card filled with primary or secondary they can vanish (1.35:1 and 1.53:1 in one ready identity, and in all
@@ -279,7 +292,12 @@
     var plain = [undefined, 'transparent', 'background', 'surface'];
     var part = looks && looks.card && plain.indexOf(looks.card.fill) === -1 ? 'card' : looks && looks.head && plain.indexOf(looks.head.fill) === -1 ? 'head' : null;
     if (!part) return null;
-    var fill = looks[part].fill;
+    var k = onFill(id, looks[part].fill);
+    k.part = part;
+    return k;
+  }
+  // The same for any block with a fill of its own (a primary band, a footer).
+  function onFill(id, fill) {
     var ct = c();
     var sets = {};
     ['light', 'dark'].forEach(function (mode) {
@@ -302,7 +320,6 @@
       if (on === null || (least(on) < NON_TEXT_MIN && least(role) > least(on))) on = role;
     });
     return {
-      part: part,
       fill: fill,
       on: on,
       weak: least(on) < NON_TEXT_MIN,
@@ -547,17 +564,46 @@
       ? require('./blueprints.js')
       : (typeof self !== 'undefined' ? self.Hawiya : window.Hawiya).blueprints;
     if (!bp) fail('load blueprints.js before generating an identity with screens');
-    return bp.contract(id.extensions, lang);
+    // An identity made before the parts' code keeps the texts whole.
+    if (!partLooks(id)) return bp.contract(id.extensions, lang);
+    var hero = hasOwn(SITE_TYPES, id.project.type) && id.extensions.site && id.extensions.site.hero;
+    return bp.contract(id.extensions, lang, { oneKey: !!hero && hero.cta === 'one' });
   }
 
   // The layouts of the kept screens that take a pattern (patterns.js: its form, in words and in code), or null.
+  /* What the layouts of the screens leave to the parts the user chose (patterns.js, fitted; 2026-12-22). An identity made
+   * before the parts' code keeps the layouts whole; the website's parts only when the identity has them all. */
+  function layoutParts(id) {
+    var ext = id.extensions;
+    if (!partLooks(id)) return null;
+    var out = { heading: 'var(--line-height-heading)', container: ext.icons.container, parts: null };
+    var comp = ext.components;
+    var site = ext.site || {};
+    if (!hasOwn(SITE_TYPES, id.project.type) || !comp.header || !comp.footer || !site.hero || !site.sections) return out;
+    var h = site.hero;
+    out.parts = {
+      header: { id: comp.header, form: comp.header, where: '"Header and menu"' },
+      footer: { id: comp.footer, form: comp.footer, where: '"Footer"' },
+      hero: {
+        id: id.selections.hero && id.selections.hero.template,
+        form: [h.layout, h.align, h.media, h.cta, h.trust].join(' '),
+        where: '"First screen"'
+      }
+    };
+    ['stats', 'logos', 'features', 'testimonials', 'gallery', 'faq', 'cta'].forEach(function (k) {
+      out.parts[k] = { id: site.sections[k], form: site.sections[k], where: '"Ready sections"' };
+    });
+    if (site.commerce) out.parts.product = { id: site.commerce.productCard, form: site.commerce.productCard, where: '"Store and payment"' };
+    return out;
+  }
+
   function patternContract(id, lang) {
     if (!id.extensions.blueprint) return null;
     var pt = typeof module === 'object' && module.exports
       ? require('./patterns.js')
       : (typeof self !== 'undefined' ? self.Hawiya : window.Hawiya).patterns;
     if (!pt) return null;
-    return pt.contract(id.extensions, id.project.type, lang, id.project.language === 'en' ? 'en' : 'ar');
+    return pt.contract(id.extensions, id.project.type, lang, id.project.language === 'en' ? 'en' : 'ar', layoutParts(id));
   }
 
   // The moments and states (moments.js, phase 8 batch 4): for an identity whose motion template has a spring, or null.
@@ -659,6 +705,7 @@
       ar: { $value: t.font.lineHeight.ar },
       en: { $value: t.font.lineHeight.en }
     };
+    if (headingLineHeight(id)) lineHeight.heading = { $value: headingLineHeight(id), $description: 'Every heading, in Arabic and in Latin.' };
 
     var radius = { $type: 'dimension' };
     RADII.forEach(function (r) {
@@ -1097,6 +1144,7 @@
     out.push(['--line-height-ar', String(t.font.lineHeight.ar)]);
     out.push(['--line-height-en', String(t.font.lineHeight.en)]);
     out.push(['--line-height', String(mainLineHeight(id))]);
+    if (headingLineHeight(id)) out.push(['--line-height-heading', String(headingLineHeight(id))]);
     out.push({ comment: 'type scale (base = body text)' });
     var names = sizeNames(t.typeScale);
     t.typeScale.steps.forEach(function (px, i) {
@@ -1132,7 +1180,7 @@
   }
   // The sizes the chosen buttons, cards and icons templates draw with (B-036), as CSS variables.
   function sizePairs(id) {
-    var z = id.extensions.sizes;
+    var z = partSizes(id);
     if (!z) return [];
     var out = [{ comment: 'component sizes from the chosen templates: button and card inner padding, icon size and stroke' }];
     out.push(['--button-padding-block', z.button.paddingBlock + 'px']);
@@ -1223,9 +1271,10 @@
       theme.push(['--text-' + names[i], rem(px) + 'rem']);
       theme.push(['--text-' + names[i] + '--line-height', lh]);
     });
-    theme.push({ comment: 'line height for Arabic (leading-ar) and Latin (leading-en) text' });
+    theme.push({ comment: 'line height for Arabic (leading-ar) and Latin (leading-en) text' + (headingLineHeight(id) ? ', and for every heading (leading-heading)' : '') });
     theme.push(['--leading-ar', String(t.font.lineHeight.ar)]);
     theme.push(['--leading-en', String(t.font.lineHeight.en)]);
+    if (headingLineHeight(id)) theme.push(['--leading-heading', String(headingLineHeight(id))]);
     theme = theme.concat(radiusPairs(t));
     theme.push({ comment: 'spacing unit: p-4 = 4 \u00d7 --spacing' });
     theme.push(['--spacing', t.spacing.unit + 'px']);
@@ -1647,6 +1696,47 @@
     return { name: 'button-label', role: 'body', size: at === -1 ? id.tokens.typeScale.base : id.tokens.typeScale.steps[at], weight: b.weight, lineHeight: b.lineHeight || mainLineHeight(id) };
   }
 
+  /* The sizes the chosen parts are drawn with (2026-12-22): what their own code says, at this identity's spacing.
+   * extensions.sizes holds the templates' plain numbers (a 24px button beside spacing whose `space-6` is 32px), and
+   * DESIGN.md told builders one while the code drew the other in 71 of the 85 ready identities. An identity without the
+   * parts' code keeps the plain numbers; null for one made before the sizes. */
+  function cssSpace(id, v) {
+    if (v === '0') return 0;
+    var m = /^(\d*\.?\d+)px$/.exec(v || '');
+    if (m) return +m[1];
+    m = /^var\(--space-(\d+)\)$/.exec(v || '');
+    return m ? id.tokens.spacing.scale[+m[1]] : undefined;
+  }
+  function partSizes(id) {
+    var z = id.extensions.sizes;
+    if (!z) return null;
+    z = JSON.parse(JSON.stringify(z));
+    var parts = chosenParts(id.extensions);
+    var take = function (to, key, v) {
+      var px = cssSpace(id, v);
+      if (px !== undefined) to[key] = px;
+    };
+    if (parts && parts.button) {
+      var btn = cssRule(parts.button.css, '.hw-btn');
+      take(z.button, 'paddingBlock', btn['padding-block'] || btn.padding);
+      take(z.button, 'paddingInline', btn['padding-inline'] || btn.padding);
+    }
+    if (parts && parts.card) {
+      var pad = cssRule(parts.card.css, '.hw-card').padding;
+      // A card with a colored head has its padding on the head and on the body, not on itself.
+      take(z.card, 'padding', pad === '0' ? cssRule(parts.card.css, '.hw-card-body').padding || pad : pad);
+    }
+    return z;
+  }
+
+  /* The line height of every heading, in Arabic and in Latin (2026-12-22): the tokens gave the headings the body's (1.7),
+   * the ready layouts and the preview draw them at 1.2 to 1.4. One number, which the layouts' code takes too
+   * (patterns.js). An identity made before the parts' code has only the body's: null. */
+  var HEADING_LINE_HEIGHT = 1.3;
+  function headingLineHeight(id) {
+    return chosenParts(id.extensions) ? HEADING_LINE_HEIGHT : null;
+  }
+
   // Elevation & Depth: the shadow each chosen part has.
   function shadowWords(looks) {
     return [['card', looks.card], ['main button', looks.button], ['form field', looks.input]]
@@ -1802,6 +1892,7 @@
     var looks = partLooks(id); // null for an identity made before the chosen parts: its lines stay as they were
     var uses = looks && roleUses(looks, 'page background');
     var colored = looks && onCard(id, looks);
+    var onSite = !!looks && hasOwn(SITE_TYPES, id.project.type); // a website or a landing page: its bands and footer may be primary
 
     /* ----- front matter ----- */
     var y = ['---', 'version: alpha', 'name: ' + q(id.name)];
@@ -1833,7 +1924,7 @@
       } else if (nm === 'sm' || /xs$/.test(nm)) {
         typo('body-' + nm, 'body', px, 400);
       } else {
-        typo('headline-' + nm, 'heading', px, 700);
+        typo('headline-' + nm, 'heading', px, 700, null, headingLineHeight(id));
       }
     }
     // The words on the chosen button: its own size, weight and line height.
@@ -2095,7 +2186,10 @@
     }
     b.push('Font stacks for code: `--font-heading`, `--font-body` and `--font-numerals` in tokens.css (Latin family first, so Latin text uses it and Arabic letters fall through to the Arabic family).');
     b.push('');
-    b.push('Line height: ' + t.font.lineHeight.ar + ' for Arabic text and ' + t.font.lineHeight.en + ' for Latin text (`--line-height-ar`, `--line-height-en`). Arabic needs the extra height for its marks and descenders.');
+    b.push('Line height: ' + t.font.lineHeight.ar + ' for Arabic text and ' + t.font.lineHeight.en + ' for Latin text (`--line-height-ar`, `--line-height-en`). Arabic needs the extra height for its marks and descenders.' +
+      (headingLineHeight(id)
+        ? ' **Every heading** (`h1` to `h6`, the `headline-*` styles, the title of a card or a dialog) takes **' + headingLineHeight(id) + '** in both languages (`--line-height-heading`; in Tailwind add `leading-heading`, since a text size there carries the line height of the text).'
+        : ''));
     b.push('');
     b.push('Type scale (base ' + t.typeScale.base + 'px, ratio ' + t.typeScale.ratio + '): ' + t.typeScale.steps.map(function (sp, k) {
       return names[k] + ' ' + sp + 'px';
@@ -2151,16 +2245,30 @@
     else b.push('- **Card:** surface fill, on-surface text, rounded lg, 1px border or the md shadow.');
     if (parts && parts.input) b.push('- **Input field:** the chosen style ' + named('input') + ', drawn with its code in ' + CODE + ' (the text field, the list, the check box, the radio and the switch): ' + mdWords(looks.input) + '; muted-text for helper text and placeholders.');
     else b.push('- **Input field:** surface fill, on-surface text, 1px control-border outline, rounded md; muted-text for helper text and placeholders.');
+    var swap = fieldSwap(looks);
+    if (swap)
+      b.push(
+        '- **A field on its own color:** the field\'s fill is `' + swap.own + '`, so inside ' +
+          (swap.card ? 'the card' + (swap.own === 'surface' ? ', a panel or a dialog' : '') : 'a panel or a dialog') + ', which ' + (swap.card && swap.own !== 'surface' ? 'is' : 'are') + ' `' + swap.own + '` too, it would vanish. There, and in any other block filled with `' + swap.own + '`, a text field and a list take a `' + swap.to + '` fill; everything else about them stays.' +
+          (NATIVE[id.project.type] ? '' : ' In CSS, with the class of the block: `' + (swap.card ? '.hw-card' : '.panel') + ' :is(.hw-input,.hw-select){background:var(--color-' + swap.to + ')}`.')
+      );
     b.push('- **Badge:** secondary fill, on-secondary text, rounded full.');
     b.push('- **Link:** accent-text, underlined.');
-    b.push('- **Focus:** every interactive element shows a 2px focus-ring outline with a 2px offset on keyboard focus (`:focus-visible`)' + (colored ? '; on the chosen card in another color ("On a colored card" below)' : '') + '.');
+    b.push('- **Focus:** every interactive element shows a 2px focus-ring outline with a 2px offset on keyboard focus (`:focus-visible`)' + (colored ? '; on the chosen card in another color ("On a colored card" below)' : '') + (onSite ? '; on a primary background in another color ("On a primary background" below)' : '') + '.');
     b.push('- **Status:** a status color as an icon, border or 8px dot next to the message; the message text stays on-surface.');
     if (parts && parts.alert) b.push('- **Alerts and toasts:** the chosen style ' + named('alert') + ', drawn with its code in ' + CODE + '.');
     // The sizes of the chosen templates (B-036): written so a builder does not guess them.
-    if (ext.sizes)
+    var sizes = partSizes(id);
+    if (sizes) {
+      var plainSizes = ['button', 'card'].every(function (k) {
+        return JSON.stringify(sizes[k]) === JSON.stringify(ext.sizes[k]);
+      });
       b.push(
-        '- **Sizes:** buttons ' + ext.sizes.button.paddingBlock + 'px block and ' + ext.sizes.button.paddingInline + 'px inline padding (`--button-padding-block`, `--button-padding-inline`); cards ' + ext.sizes.card.padding + 'px padding (`--card-padding`). Use these, not a framework default.'
+        '- **Sizes:** buttons ' + sizes.button.paddingBlock + 'px block and ' + sizes.button.paddingInline + 'px inline padding (`--button-padding-block`, `--button-padding-inline`); cards ' + sizes.card.padding + 'px padding (`--card-padding`). Use these, not a framework default.' +
+          // As with easternArabicDigits: say what the other number in the pack is, so nobody weighs one against the other.
+          (plainSizes ? '' : ' (They are what the code of the chosen parts draws with this identity\'s spacing. `extensions.sizes` in identity.json only keeps the templates\' numbers from before that spacing; do not take them from there.)')
       );
+    }
     b.push('');
     if (parts) {
       b.push('### The chosen parts in code', '');
@@ -2181,6 +2289,7 @@
       });
     }
     if (colored) b.push.apply(b, onCardLines(id, looks, colored));
+    if (onSite) b.push.apply(b, onFillLines(id, looks));
 
     b.push("## Do's and Don'ts", '');
     b.push(looks && looks.button && looks.button.fill !== 'primary' ? '- Do use the main button, in its chosen style, for the single main action on each screen.' : '- Do use the primary color for the single main action on each screen.');
@@ -2193,6 +2302,12 @@
 
     b.push('## Iconography', '');
     b.push('Use the **' + ext.icons.library + '** icon set only, weight **' + ext.icons.weight + '**, **' + ext.icons.fill + '** style, with **' + ext.icons.container + '** container (' + CONTAINER_TEXT[ext.icons.container] + '). ' + (ext.sizes ? 'Draw icons at **' + ext.sizes.icon.size + 'px** (`--icon-size`)' + (hasOwn(ext.sizes.icon, 'strokeWidth') ? ' with a **' + ext.sizes.icon.strokeWidth + '** stroke width (`--icon-stroke-width`)' : '') + ' and color them with `currentColor`.' : 'Size icons with the text (1em to 1.25em) and color them with `currentColor`.') + ' Mirroring rules are in the Arabic & Direction section.');
+    if (looks)
+      b.push(
+        ext.icons.container === 'none'
+          ? 'So an icon beside a title (a service, a feature, a way to get in touch) has no box, no circle and no tint behind it, in the layouts below too.'
+          : 'That container goes around an icon that stands beside or above a title (a service, a feature, a way to get in touch, an upload area), in the layouts below too; an icon inside a button, a field or a line of text has none.'
+      );
     // A set under CC BY 4.0 must credit its authors in the app that uses it (B-067), in the words of
     // THIRD_PARTY_NOTICES.md.
     if (hasOwn(ICON_CREDIT, ext.icons.library))
@@ -2385,7 +2500,7 @@
         });
         b.push('');
       });
-      if (plan.left.length) b.push('**' + plan.labels.left + ':** ' + plan.left.join(', ') + '.', '');
+      if (plan.left.length) b.push('**' + plan.labels.left + ':** ' + plan.left.join(', ') + '.' + (looks ? ' Nothing leads to them: a link, a key, a check or a ready text that still names one is left out with it.' : ''), '');
       if (plan.features.length) {
         b.push('**' + plan.labels.features + '**', '');
         plan.features.forEach(function (f) {
@@ -2409,7 +2524,7 @@
       b.push('');
       if (shapes) {
         b.push('### Reference layouts', '');
-        b.push('The layout each screen above takes, as markup and CSS in the variables of `tokens.css`. Build the screen to this shape: the same order of parts, the same columns on a phone and from 768px, the same parts that stay in view. The content, the names and the data are the screen\'s own: every section the screen lists above has its place in this shape, and where the two seem to differ, keep the section and put it where this shape has room for it. Draw the keys, fields and cards with the button, field and card styles above (their corners, borders and states); the reference CSS gives the layout, not their look. Repeated items are written twice, then a comment.', '');
+        b.push('The layout each screen above takes, as markup and CSS in the variables of `tokens.css`. Build the screen to this shape: the same order of parts, the same columns on a phone and from 768px, the same parts that stay in view. The content, the names and the data are the screen\'s own: every section the screen lists above has its place in this shape, and where the two seem to differ, keep the section and put it where this shape has room for it. Draw the keys, fields and cards with the button, field and card styles above (their corners, ' + (looks ? 'padding, ' : '') + 'borders and states); the reference CSS gives the layout, not their look. Repeated items are written twice, then a comment.' + (layoutParts(id) && layoutParts(id).parts ? ' A comment such as `<!-- The first screen: see "First screen" (\u2026) -->` stands where one of the website\'s chosen parts goes: build that part there, as its section under "Website" says.' : ''), '');
         shapes.forms.forEach(function (f) {
           b.push('#### ' + f.pattern + ': ' + f.name + ' (`' + f.id + '`)', '', '```html', f.html, '```', '', '```css', f.css, '```', '');
         });
@@ -2426,7 +2541,7 @@
     b.push('- Use logical properties only: `margin-inline-start` / `margin-inline-end`, `padding-inline-*`, `inset-inline-start` / `inset-inline-end`, `border-inline-*`, `text-align: start` / `end`. Never physical left / right values.');
     b.push('- Mirror in right-to-left: ' + list(ext.rtl.mirror) + ' (for example `.icon-' + ext.rtl.mirror[0] + ':dir(rtl) { scale: -1 1; }`: `:dir()` follows the nearest `dir`, so icons inside a left-to-right passage stay as they are, and the `scale` property keeps any other transform).');
     b.push('- Never mirror: ' + list(ext.rtl.neverMirror) + '.');
-    b.push('- Arabic text: line height ' + t.font.lineHeight.ar + '; no letter-spacing, uppercase or italic; never break or justify words letter by letter.');
+    b.push('- Arabic text: line height ' + t.font.lineHeight.ar + (headingLineHeight(id) ? ' (headings ' + headingLineHeight(id) + ')' : '') + '; no letter-spacing, uppercase or italic; never break or justify words letter by letter.');
     b.push('- Latin snippets inside Arabic text (emails, URLs, code, product names) go in `<bdi>` or an element with `dir="ltr"` (add `lang="en"` for English words), so their order stays correct.');
     b.push('');
 
@@ -2692,6 +2807,178 @@
     card: 'a **small card** in the bottom corner on the start side'
   };
 
+  /* How each header and footer template looks, in words (2026-12-22): the templates were named and never described, so
+   * every builder drew one of their own. Read from the templates' own code in library/elements/header.json and
+   * footer.json (tests/one-description.test.js holds the two together). bar: the bar itself, links: its links, menu: the
+   * phone menu, always: its links are in the menu at every width; fill: a footer's own fill. */
+  var HEADER_LOOK = {
+    'header-classic': {
+      bar: 'one row on the `background` color with a 1px `border` line under it: the logo at the start, the links and then the keys at the end',
+      links: 'small text in `muted-text` with `full` corners around it; under the pointer a `surface` fill; the current page a `primary` fill with `on-primary` text, bold',
+      menu: 'the `background` color, its links one under the other with `md` corners'
+    },
+    'header-centered': {
+      bar: 'one row on the `background` color with a 1px `border` line under it: the links at the start, the logo a size larger in the middle, the keys at the end',
+      links: 'small text in `muted-text`, no fill; `on-surface` under the pointer; the current page `on-surface` and bold',
+      menu: 'the `background` color, its links centered and large in the heading font, the current one in `accent-text`'
+    },
+    'header-pill': {
+      bar: 'one row on the `background` color with no line under it: the logo at the start, the links in one capsule in the middle (`surface` fill, a 1px `border` line, `full` corners), the keys at the end',
+      links: 'small text in `muted-text`; `on-surface` under the pointer; the current page a `primary` capsule inside the big one with `on-primary` text',
+      menu: 'the `background` color with `lg` corners at the top, its links centered capsules'
+    },
+    'header-transparent': {
+      bar: 'one row with no fill and no line: the logo at the start, the links and then the keys at the end. It has its own height above the first screen, so what shows through it is the page\'s `background`, never the picture or the color of the first screen, and its text stays `on-surface`',
+      links: 'small semi-bold text in `on-surface`, no fill; under the pointer, and for the current page, `accent-text`',
+      menu: 'the `background` color, its links very large in the heading font'
+    },
+    'header-underline': {
+      bar: 'one row on the `background` color with a 2px `border` line under it: the logo at the start, the links and then the keys at the end',
+      links: 'small semi-bold text in `muted-text`, no fill, as tall as the bar; the current page `on-surface` with a 2px `primary` line that lies on the bar\'s own line',
+      menu: 'the `background` color, a 1px `border` line between its links, the current one with a 3px `primary` line at its start'
+    },
+    'header-floating': {
+      bar: 'a card that floats over the page, with `space-2` above it and `space-3` at its sides: `surface` fill, a 1px `border` line, `lg` corners, the `md` shadow; the logo at the start, the links and then the keys at the end',
+      links: 'small semi-bold text in `muted-text` with `md` corners around it; under the pointer, and for the current page, a `background` fill, the current one\'s text in `accent-text`',
+      menu: 'a card too: the `background` color, a 1px `border` line, `lg` corners, the `lg` shadow'
+    },
+    'header-minimal': {
+      bar: 'one row on the `background` color with no line under it: the logo at the start and the menu key at the end (44px, no fill, no line)',
+      links: 'none in the bar',
+      menu: 'the `background` color, its links very large in the heading font, the current one in `accent-text`',
+      always: true
+    },
+    'header-search': {
+      bar: 'one low row on the `background` color with a 1px `border` line under it and the `sm` shadow: the logo at the start, a wide search field beside it (`surface` fill, a 1px `border` line, `full` corners; on a phone in a row of its own under the logo), the links and then the keys at the end',
+      links: 'small semi-bold text in `muted-text` with `md` corners around it; under the pointer, and for the current page, a `surface` fill, the current one\'s text in `accent-text`',
+      menu: 'the `background` color, its links with `md` corners, the current one on `surface` in `accent-text`'
+    }
+  };
+  var FOOTER_LOOK = {
+    'footer-columns': {
+      fill: 'background',
+      text: 'the `background` color with a 1px `border` line above it. Side by side: the brand and a line about it, then a column per group of links, its title in `on-surface` and its links in `muted-text` (`accent-text` under the pointer); under them, after a 1px `border` line, the rights at the start and the legal links at the end, in `muted-text`'
+    },
+    'footer-line': {
+      fill: 'background',
+      text: 'one low row on the `background` color with a 1px `border` line above it: the brand in `on-surface`, a few links, the rights and the legal links, all in `muted-text`; no columns, no titles, no line about the brand'
+    },
+    'footer-brand': {
+      fill: 'primary',
+      text: 'a `primary` fill with everything on it in `on-primary`. The brand\'s name comes first, on a row of its own, very large (36px on a phone to 80px, weight 800, line height 1), with a line about it; then a column per group of links (underlined under the pointer); then, after a 1px `on-primary` line, the rights at the start and the legal links at the end'
+    },
+    'footer-newsletter': {
+      fill: 'surface',
+      text: 'a `surface` fill with a 1px `border` line above it. The newsletter comes first, in a box of its own (`background` fill, a 1px `border` line, `lg` corners); then the brand and a column per group of links, titles in `on-surface` and links in `muted-text`; then, after a 1px `border` line, the rights and the legal links'
+    },
+    'footer-contact': {
+      fill: 'background',
+      text: 'the `background` color with a thick 4px `primary` line above it. The brand in `accent-text` with a line about it, then how to reach the business and its hours in a box (`surface` fill, `md` corners), then a column per group of links, titles in `on-surface` and links in `muted-text`; then, after a 1px `border` line, the rights and the legal links'
+    },
+    'footer-trust': {
+      fill: 'background',
+      text: 'the `background` color with a 1px `control-border` line above it. The brand and a column per group of links, titles in `on-surface` and links in `muted-text`; under them the trust row in a box (`surface` fill, a 1px `border` line, `md` corners); then, after a 1px `border` line, the rights and the legal links'
+    },
+    'footer-dark': {
+      fill: 'on-surface',
+      text: 'the page\'s colors turned over: an `on-surface` fill with everything on it in `background` (so it is dark in the light mode and light in the dark one). The brand, then a column per group of links (underlined under the pointer); then, after a 1px `muted-text` line, the rights and the legal links'
+    }
+  };
+
+  /* What sits on a `primary` fill, in a website or a landing page (2026-12-22): `focus-ring` and the main button are
+   * picked for the page, and both are often the primary color itself, so on a primary band they vanish. The same
+   * measured colors as on a colored card (onCard). Class names: .on-primary, and .on-footer for the turned-over
+   * footer. */
+  function filledParts(id) {
+    var ext = id.extensions;
+    var site = ext.site || {};
+    var out = [];
+    if (site.extras && site.extras.announce !== 'none') out.push('the announcement bar');
+    if (site.hero && site.hero.layout === 'overlay') out.push('the first screen');
+    if (site.sections && site.sections.cta === 'band') out.push('the last call');
+    if (FOOTER_LOOK[ext.components.footer] && FOOTER_LOOK[ext.components.footer].fill === 'primary') out.push('the footer');
+    return out;
+  }
+  function onFillLines(id, looks) {
+    var out = [];
+    var filled = filledParts(id);
+    var k = onFill(id, 'primary');
+    out = out.concat(
+      onFillPart(id, looks, k, {
+        title: 'On a primary background',
+        cls: 'on-primary',
+        where:
+          (filled.length ? 'Here ' + andList(filled) + (filled.length > 1 ? ' have' : ' has') + ' a `primary` fill, and so may a band of your own.' : 'No part chosen here has a `primary` fill, but a band of your own may.') +
+          ' Give every such block the class `on-primary`.'
+      })
+    );
+    if (FOOTER_LOOK[id.extensions.components.footer] && FOOTER_LOOK[id.extensions.components.footer].fill === 'on-surface')
+      out = out.concat(
+        onFillPart(id, looks, onFill(id, 'on-surface'), { title: 'On the footer', cls: 'hw-footer', where: 'The chosen footer has an `on-surface` fill.' })
+      );
+    return out;
+  }
+  function onFillPart(id, looks, k, o) {
+    var ct = c();
+    var fill = '`' + k.fill + '`';
+    var on = '`' + k.on + '`';
+    var v = function (role) {
+      return 'var(--color-' + role + ')';
+    };
+    var low = function (role) {
+      var r = k.against(role);
+      return ct.display(Math.min(r.light, r.dark)) + ':1';
+    };
+    var out = ['### ' + o.title, ''];
+    out.push(
+      o.where + ' `focus-ring` and the main button are picked for `background` and `surface`: on ' + fill + ' `focus-ring` has ' + low('focus-ring') +
+        (looks.button && looks.button.fill && looks.button.fill !== 'transparent' ? ' and the fill of the main button ' + (looks.button.fill === k.fill ? 'is the same color' : low(looks.button.fill)) : '') +
+        ' in the weaker mode (a control needs ' + NON_TEXT_MIN + ':1); ' + on + ' has ' + low(k.on) + '. So there:',
+      ''
+    );
+    if (k.weak) out.push('**Warning:** no color of this identity reaches ' + NON_TEXT_MIN + ':1 on ' + fill + ' in both modes. Adjust the colors before building.', '');
+    var css = [];
+    var sel = '.' + o.cls;
+    out.push('- **Text, icons, links, lines:** ' + on + ' (a link underlined), never `accent-text`, `muted-text` or `border`.');
+    css.push(sel + '{color:' + v(k.on) + ';background:' + v(k.fill) + '}');
+    out.push('- **Keyboard focus:** the 2px outline in ' + on + ' instead of `focus-ring`.');
+    css.push(sel + ' :is(a,button,input,select,textarea,summary):focus-visible{outline:2px solid ' + v(k.on) + ';outline-offset:2px}');
+    var b = looks.button;
+    if (b) {
+      var how = k.stands(b.fill);
+      var filled = how !== 'none';
+      out.push(
+        '- **Main button:** ' +
+          (how === 'none'
+            ? 'it has no fill, so its text' + (b.border ? ' and its line are' : ' is') + ' in ' + on
+            : how === 'same'
+              ? 'the two colors swap: ' + on + ' fill, ' + fill + ' text'
+              : how === 'weak'
+                ? 'as it is, inside a 2px ring in ' + on
+                : 'as it is; its own fill stands out here') +
+          '. Its corners, padding and words stay as its code draws them.'
+      );
+      if (how === 'none') css.push(sel + ' .hw-btn,' + sel + ' .hw-btn:hover{color:' + v(k.on) + ';border-color:' + v(k.on) + ';background:transparent}');
+      else if (how === 'same') css.push(sel + ' .hw-btn,' + sel + ' .hw-btn:hover{color:' + v(k.fill) + ';border-color:' + v(k.on) + ';background:' + v(k.on) + '}');
+      else if (how === 'weak') css.push(sel + ' .hw-btn{box-shadow:0 0 0 2px ' + v(k.on) + '}');
+      out.push(
+        '- **Secondary button** (when there is one; the class `is-secondary`): no fill, ' + on + ' text' + (filled ? ' and a 1px ' + on + ' line, so the main one stays the only filled button' : ', underlined, with no line, so the main one stays the stronger') + '.'
+      );
+      css.push(
+        sel + ' .hw-btn.is-secondary,' + sel + ' .hw-btn.is-secondary:hover{color:' + v(k.on) + ';background:transparent;' +
+          (filled ? 'border:1px solid ' + v(k.on) : 'border-color:transparent;text-decoration:underline;text-underline-offset:3px') + ';box-shadow:none}'
+      );
+    }
+    if (looks.input) {
+      var bare = looks.input.fill === 'transparent';
+      out.push('- **Form field:** its line, its label and the words under it in ' + on + (bare ? ', and since it has no fill, the typed text and the placeholder too.' : '; its fill and the text in it stay as they are.'));
+      css.push(sel + ' :is(.hw-input,.hw-select){' + (bare ? 'color:' + v(k.on) + ';' : '') + 'border-color:' + v(k.on) + '}');
+      if (bare) css.push(sel + ' .hw-input::placeholder{color:' + v(k.on) + '}');
+    }
+    out.push('', 'The same as CSS, after the code of the parts:', '', '```css', css.join('\n'), '```', '');
+    return out;
+  }
+
   // The first screen (part B) in words.
   var HERO_LAYOUT_TEXT = {
     split: '**text and picture side by side** (the text first in the reading direction, the picture at the end side; stacked on a phone)',
@@ -2791,7 +3078,13 @@
     var own = siteMotionOf(id);
     var tpl = id.selections.sections && id.selections.sections.template;
     var out = ['### Ready sections (`' + tpl + '`)', ''];
-    out.push('Blocks a page uses where it has the content for them; each is a `<section class="hw-sec hw-sec--<block>">` with an `<h2>` that names it.');
+    out.push(
+      'Blocks a page uses where it has the content for them; each is a `<section class="hw-sec hw-sec--<block>">` with an `<h2>` that names it.' +
+        // 2026-12-22: a page that is the block (a Contact us page) had two descriptions, this one and its own layout's.
+        (layoutParts(id) && id.extensions.blueprint
+          ? ' They are for a page that shows the block among others (the home page). A screen under "Screens" that is itself the block (Contact us, Pricing, the work, the testimonials) takes the layout written under that screen instead.'
+          : '')
+    );
     out.push('');
     Object.keys(SECTION_TEXT).forEach(function (k) {
       out.push('- **' + k.charAt(0).toUpperCase() + k.slice(1) + ' (`' + x[k] + '`):** ' + ((own && own.sectionText(id.extensions, k, x[k])) || SECTION_TEXT[k][x[k]]) + '.');
@@ -2810,6 +3103,7 @@
     var comp = ext.components;
     var site = ext.site || {};
     var own = siteMotionOf(id); // the website's own motion (phase 9)
+    var looks = partLooks(id); // null for an identity made before the parts' code: its lines stay as they were
     var out = ['## Website', ''];
     out.push('The header, the footer and the extras of a website or a landing page. Build them with the classes below; the look comes from the identity\'s tokens, and every part uses logical properties.');
     out.push('');
@@ -2818,10 +3112,12 @@
       out.push('### Header and menu (`' + comp.header + '`)');
       out.push('');
       out.push('- **Classes:** `.hw-header` (the bar), `.hw-brand` (the logo, a link home), `.hw-nav` with `.hw-nav-link` (the current page carries `aria-current="page"`; a section of a one-page site `aria-current="true"`), `.hw-header-actions` (search, language, account, cart, the main action), `.hw-menu-btn` (the menu key) and `.hw-drawer` (the menu on a phone).');
+      var hl = looks && HEADER_LOOK[comp.header];
+      if (hl) out.push('- **Look:** ' + hl.bar + '. **Links:** ' + hl.links + '. **The open menu:** ' + hl.menu + '.');
       if (hd.sticky) out.push('- **While scrolling:** ' + STICKY_TEXT[hd.sticky] + '.');
       if (own) out = out.concat(own.headerLines(ext));
       if (hd.mobileMenu)
-        out.push('- **On a phone:** below about 44rem the links fold into the menu key, which opens ' + MENU_TEXT[hd.mobileMenu] + '. The menu is a modal dialog (`role="dialog"`, `aria-modal="true"`): the key says `aria-expanded`, the focus moves to the first link and stays inside, Esc and a tap outside close it and give the focus back to the key; a link to a part of the same page closes it and leaves the focus at that part, not at the key.');
+        out.push('- **' + (hl && hl.always ? 'The menu:** at every width the links are in the menu key, which opens ' : 'On a phone:** below about 44rem the links fold into the menu key, which opens ') + MENU_TEXT[hd.mobileMenu] + '. The menu is a modal dialog (`role="dialog"`, `aria-modal="true"`): the key says `aria-expanded`, the focus moves to the first link and stays inside, Esc and a tap outside close it and give the focus back to the key; a link to a part of the same page closes it and leaves the focus at that part, not at the key.');
       out.push('- **Accessibility:** the header is a `<header>` with a `<nav aria-label>`; every key is a real button or link with a name; the menu key\'s icon is decorative; focus stays visible on every key.');
       out.push('');
     }
@@ -2829,6 +3125,7 @@
       out.push('### Footer (`' + comp.footer + '`)');
       out.push('');
       out.push('- **Classes:** `.hw-footer`, `.hw-footer-cols` with one `.hw-footer-col` per column (a title and a `.hw-footer-links` list), and `.hw-footer-bottom` (the rights line, the legal links and back to top).');
+      if (looks && FOOTER_LOOK[comp.footer]) out.push('- **Look:** ' + FOOTER_LOOK[comp.footer].text + '.');
       out.push('- **Content:** keep the site\'s own columns and links; add a newsletter, contact and opening hours, or a trust row only where the template draws them. A trust row shows the commercial registration number and the VAT number as plain text lines, and the accepted payment methods: mada, Apple Pay and STC Pay as their names in neutral badges, Visa and Mastercard as the marks of the icon set; in the real product use each provider\'s official assets and guidelines, never a redrawn look-alike or an invented brand color.');
       out.push('- **Accessibility:** the footer is a `<footer>`; each list has a heading; link text says where it goes; columns stack into one on a phone.');
       out.push('');
@@ -3817,7 +4114,9 @@
       } else if (nm === 'sm' || /xs$/.test(nm)) {
         text.push({ name: 'body-' + nm, role: 'body', size: px, weight: 400 });
       } else {
-        text.push({ name: 'headline-' + nm, role: 'heading', size: px, weight: 700 });
+        var head = { name: 'headline-' + nm, role: 'heading', size: px, weight: 700 };
+        if (headingLineHeight(id)) head.lineHeight = headingLineHeight(id);
+        text.push(head);
       }
     }
     var looks = partLooks(id);
@@ -3846,7 +4145,7 @@
       radius: { sm: t.radius.sm, md: t.radius.md, lg: t.radius.lg, full: t.radius.full },
       spacing: { unit: t.spacing.unit, scale: t.spacing.scale.slice() },
       shadows: shadows,
-      sizes: ext.sizes ? JSON.parse(JSON.stringify(ext.sizes)) : null,
+      sizes: partSizes(id),
       motion: ext.motionSpec ? JSON.parse(JSON.stringify(ext.motionSpec)) : null,
       screens: screensSpec(id),
       gestures: gesturesSpec(id),

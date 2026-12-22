@@ -293,7 +293,75 @@
     return group && hasOwn(group, v.part) ? group[v.part] : null;
   }
 
-  function contract(ext, lang) {
+  /* The contract for DESIGN.md (2026-12-22): «Request a quote» was asked for in the header of a company site whose quote
+     screen the user had left out. A blueprint's `fit` says, in English as DESIGN.md is, what changes when a screen is
+     left out (left: its id, or ids joined with + when all of them are), when the chosen first screen has one key
+     (oneKey), and where the plan and the ready layout said two things (always). An entry is [line, words, new words], or [line] alone for a line that goes. A line is 'summary', 'nav 0', 'user 0',
+     'copy sent', or a screen's id with s (section), t (state) or a (acceptance) and its number: 'home s1'. The page's
+     own text (describe.js) is the whole blueprint, as it was. */
+  function fitTo(b, out, choice, lang, oneKey) {
+    var gone = function (id) {
+      return choice.screens.indexOf(id) === -1;
+    };
+    var fit = b.fit || {};
+    var rows = (fit.always || []).concat(oneKey ? fit.oneKey || [] : []);
+    var left = fit.left || {};
+    Object.keys(left)
+      .sort(function (x, y) {
+        return y.split('+').length - x.split('+').length; // the pairs first: they take the whole phrase
+      })
+      .forEach(function (key) {
+        if (key.split('+').every(gone)) rows = rows.concat(left[key]);
+      });
+    var drop = [];
+    rows.forEach(function (row) {
+      var at = row[0].split(' ');
+      var list, i;
+      if (at[0] === 'summary') {
+        if (lang === 'en') out.summary = out.summary.split(row[1]).join(row[2]);
+        return;
+      }
+      if (at[0] === 'copy') {
+        list = out.copy;
+        i = list
+          .map(function (c) {
+            return c.key;
+          })
+          .indexOf(at[1]);
+      } else if (at[0] === 'nav' || at[0] === 'user') {
+        list = at[0] === 'nav' ? out.nav : out.users;
+        i = +at[1];
+      } else {
+        var scr = out.screens.filter(function (x) {
+          return x.id === at[0];
+        })[0];
+        if (!scr) return;
+        list = { s: scr.sections, t: scr.states, a: scr.acceptance }[at[1].charAt(0)];
+        i = +at[1].slice(1);
+      }
+      if (i < 0) return;
+      if (row.length === 1) drop.push([list, i]);
+      else if (lang === 'en') {
+        if (list[i].rule) list[i].rule = list[i].rule.split(row[1]).join(row[2]);
+        else list[i] = list[i].split(row[1]).join(row[2]);
+      }
+    });
+    // Last and from the end, so that the numbers stay the blueprint's own.
+    drop
+      .sort(function (x, y) {
+        return y[1] - x[1];
+      })
+      .forEach(function (d, k) {
+        var same = drop.slice(0, k).some(function (e) {
+          return e[0] === d[0] && e[1] === d[1];
+        });
+        if (!same) d[0].splice(d[1], 1);
+      });
+    return out;
+  }
+
+  // o (DESIGN.md only): { oneKey } fits the texts to the kept screens and to the chosen first screen (fitTo).
+  function contract(ext, lang, o) {
     var choice = ext && ext.blueprint;
     var b = choice ? get(choice.domain) : null;
     if (!b) return null;
@@ -302,7 +370,7 @@
     var on = function (need) {
       return !need || feats.indexOf(need) !== -1;
     };
-    return {
+    var out = {
       title: b.name[L],
       summary: b.summary[L],
       labels: LABELS[L],
@@ -362,6 +430,7 @@
           return { key: c[0], text: c[2][L] };
         })
     };
+    return o ? fitTo(b, out, choice, L, o.oneKey) : out;
   }
 
   // Every domain's ids, once each, in the order of the list (Node: the identity schema lists them).

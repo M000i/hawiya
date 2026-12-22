@@ -814,6 +814,35 @@
           'We use cookies the site needs to work, and others to count visits if you agree.'
         )
       ]
-    ]
+    ],
+    // What the files say when a screen is not wanted (js/core/blueprints.js, fitTo).
+    fit: {
+      oneKey: [['home s1', 'with two keys: «See the work» and «Book a call»', 'with one key: «See the work»']],
+      left: {
+        about: [
+          ['nav 0', ', about', ''],
+          ['home s0', ', about', '']
+        ],
+        services: [
+          ['nav 0', ', services', ''],
+          ['home s0', ', services', ''],
+          ['home s3', ', each opening the services page', '']
+        ],
+        testimonials: [['caseStudy s5', ', with a link to the testimonials page', '']],
+        bookCall: [
+          ['nav 1', ' or book a call', ''],
+          ['home s1', 'and «Book a call»', 'and «Contact»'],
+          ['home a1', '«Book a call» or «Contact»', '«Contact»'],
+          ['contact s3'],
+          ['contact t2', ', with «Book a call» to move faster', ''],
+          ['copy booked'],
+          ['copy slotTaken'],
+          ['copy noSlots']
+        ],
+        blog: [['nav 0', ', journal', ''], ['home s0', ', journal', ''], ['copy noPosts']],
+        notFound: [['copy notFound']],
+        admin: [['nav 4']]
+      }
+    }
   };
 });

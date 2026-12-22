@@ -742,6 +742,25 @@
             'At the end: the previous and the next project as two links at the start and the end, and under them a «Have a similar project?» box with a primary «Start a similar project» key; the page is at most 1040px wide, centred.'
           ]
         ),
+        // Beside the ready section «Last call» the user chose (js/core/patterns.js, fitted).
+        site: [
+          { line: 0 },
+          { line: 1 },
+          { line: 2 },
+          { line: 3 },
+          { line: 4 },
+          {
+            text: 'At the end: the previous and the next project as two links at the start and the end; the page is at most 1040px wide, centred.'
+          },
+          {
+            part: 'cta',
+            name: 'Under them the last call',
+            at: 'pt-arcase-cta',
+            like: ['card'],
+            text: 'Under them the last call, a centred box: «Have a similar project?», a line, and a primary «Start a similar project» key.',
+            holds: '«Have a similar project?», a line, and a «Start a similar project» key.'
+          }
+        ],
         tree: h(
           'main.pt-arcase',
           h(
