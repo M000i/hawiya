@@ -84,8 +84,9 @@ test('the plain browser generator exports the same approved flow as Node', () =>
     'js/core/locale.js',
     'js/core/recipe.js',
     'js/core/interface-system.js',
-    'js/core/moments.js',
     'js/core/generate.js',
+    'js/core/moments.js',
+    'js/core/site-motion.js',
     'js/core/bundle.js'
   ];
   for (const script of scripts) {

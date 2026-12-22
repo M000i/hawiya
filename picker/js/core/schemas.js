@@ -663,7 +663,7 @@
             }
           },
           "site": {
-            "description": "Optional (add-ons batch 5, websites and landing pages; written by the picker only for what was chosen). header = how the header behaves (header and menu template, adjustable): sticky (none: scrolls away; sticky: stays at the top; hide-on-scroll: hides while scrolling down and comes back on the way up) and mobileMenu (how the menu opens on a narrow screen: drawer from the start side, fullscreen, or a sheet from the bottom). extras = the site extras template, adjustable: the WhatsApp key, the announcement bar, the cookie notice, the language key, the back-to-top key and the action bar on phones. hero = the first screen template (part B), adjustable: layout, align, media, cta, trust. sections = the ready sections template (part B), adjustable: a variant for each of twelve blocks, reveal on scroll and the exit offer. commerce = the store and payment template (part C), adjustable: the product card, the rating, the cart, the checkout, the payment methods, the pay-later line and the invoice.",
+            "description": "Optional (add-ons batch 5, websites and landing pages; written by the picker only for what was chosen). header = how the header behaves (header and menu template, adjustable): sticky (none: scrolls away; sticky: stays at the top; shrink: stays at the top and gets smaller once the page has moved; hide-on-scroll: hides while scrolling down and comes back on the way up) and mobileMenu (how the menu opens on a narrow screen: drawer from the start side, fullscreen, or a sheet from the bottom). extras = the site extras template, adjustable: the WhatsApp key, the announcement bar, the cookie notice, the language key, the back-to-top key and the action bar on phones. hero = the first screen template (part B), adjustable: layout, align, media, cta, trust. sections = the ready sections template (part B), adjustable: a variant for each of twelve blocks, reveal on scroll and the exit offer. commerce = the store and payment template (part C), adjustable: the product card, the rating, the cart, the checkout, the payment methods, the pay-later line and the invoice.",
             "type": "object",
             "additionalProperties": false,
             "minProperties": 1,
@@ -677,10 +677,11 @@
                 ],
                 "properties": {
                   "sticky": {
-                    "description": "none, sticky or hide-on-scroll",
+                    "description": "none, sticky, shrink or hide-on-scroll",
                     "enum": [
                       "none",
                       "sticky",
+                      "shrink",
                       "hide-on-scroll"
                     ]
                   },

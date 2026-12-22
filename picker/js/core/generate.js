@@ -570,6 +570,21 @@
     return mo;
   }
 
+  // A website's or a landing page's own motion (site-motion.js, phase 9), with a motion template that has a spring; or null.
+  function siteMotionOf(id) {
+    if (!hasOwn(SITE_TYPES, id.project.type) || !id.extensions.motionSpec || !id.extensions.motionSpec.spring) return null;
+    var sm = typeof module === 'object' && module.exports
+      ? require('./site-motion.js')
+      : (typeof self !== 'undefined' ? self.Hawiya : window.Hawiya).siteMotion;
+    if (!sm) fail('load site-motion.js before generating a website with a motion spring');
+    return sm;
+  }
+  // The project has a vibration map (hapticsLines): a phone app whose shell does not turn haptics off.
+  function hasHaptics(id) {
+    var shell = id.extensions.app && id.extensions.app.shell;
+    return id.project.type === 'mobile-app' && !(shell && shell.haptics === 'none');
+  }
+
   function detailPairs(id) {
     return id.extensions.details ? designDetails().variables(id.extensions.details) : [];
   }
@@ -903,6 +918,68 @@
   function bezier(v) {
     return 'cubic-bezier(' + v.join(', ') + ')';
   }
+  /* The numbers of a personality beyond its template (phase 8, batch 4; phase 9, batch 1), one place for the pack and
+     the preview. momentNumbers: the moments and states (moments.js says what each is for). siteNumbers: a website's own
+     motion: how far and how long a section takes to come in, and what the pointer does to a card, a picture and an
+     arrow. null without a spring (identities made before phase 8). */
+  function between(low, x, high) {
+    return Math.max(low, Math.min(high, Math.round(x)));
+  }
+  function momentNumbers(m) {
+    if (!m || !m.spring) return null;
+    var still = !(m.spring.response > 0);
+    var count = still ? 0 : between(400, m.duration.slow * 2, 800);
+    return {
+      still: still,
+      count: count, // ms: a number on its way to its new value
+      draw: still ? 0 : count + 200, // ms: a chart, a ring or a route drawing itself
+      bump: still ? 1 : m.spring.damping < 1 ? 1.3 : 1.18, // what a badge or a heart grows to
+      shake: still ? 0 : between(4, m.distance, 8), // points to each side
+      shakeTime: still ? 0 : between(300, m.duration.slow * 1.5, 400), // ms, both swings
+      skeletonAfter: 300, // ms: an answer that comes sooner shows no skeleton
+      skeletonStay: 500, // ms: a skeleton that has appeared stays at least this long
+      skeletonPulse: still ? 0 : 1200, // ms: one breath
+      emptyDrift: still ? 0 : 4, // points: how far an empty state's picture floats
+      emptyCycle: still ? 0 : 2400 // ms: one float; two of them, then it rests (under 5 seconds in all)
+    };
+  }
+  function siteNumbers(m) {
+    if (!m || !m.spring) return null;
+    var still = !(m.spring.response > 0);
+    return {
+      still: still,
+      sectionDistance: still ? 0 : between(12, m.distance * 3, 40), // px a section rises as it comes in
+      sectionDuration: still ? 0 : between(28, m.duration.slow * 0.16, 64) * 10, // ms
+      lift: still ? 0 : between(2, m.distance / 2, 6), // px a card rises under the pointer
+      zoom: still ? 1 : (100 + between(2, m.distance * 0.4, 6)) / 100, // a picture inside its frame
+      nudge: still ? 0 : between(3, m.distance / 2, 6) // px an arrow moves the way the text reads
+    };
+  }
+  var SITE_TYPES = { website: true, landing: true };
+  // The variables of a website's own motion and of its moments: [name, value, value under reduced motion].
+  function siteMotionPairs(id) {
+    var m = id.extensions.motionSpec;
+    var w = hasOwn(SITE_TYPES, id.project.type) ? siteNumbers(m) : null;
+    if (!w) return [];
+    var n = momentNumbers(m);
+    return [
+      ['--motion-section-distance', w.sectionDistance + 'px', '0px'],
+      ['--motion-section-duration', w.sectionDuration + 'ms', '0ms'],
+      ['--motion-lift', w.lift + 'px', '0px'],
+      ['--motion-zoom', String(w.zoom), '1'],
+      ['--motion-nudge', w.nudge + 'px', '0px'],
+      ['--motion-count', n.count + 'ms', '0ms'],
+      ['--motion-draw', n.draw + 'ms', '0ms'],
+      ['--motion-bump', String(n.bump), '1'],
+      ['--motion-shake', n.shake + 'px', '0px'],
+      ['--motion-shake-duration', n.shakeTime + 'ms', '0ms'],
+      ['--motion-skeleton-after', n.skeletonAfter + 'ms', null],
+      ['--motion-skeleton-stay', n.skeletonStay + 'ms', null],
+      ['--motion-skeleton-pulse', n.skeletonPulse + 'ms', '0ms'],
+      ['--motion-empty-drift', n.emptyDrift + 'px', '0px'],
+      ['--motion-empty-cycle', n.emptyCycle + 'ms', '0ms']
+    ];
+  }
   function motionPairs(id) {
     var m = id.extensions.motionSpec;
     if (!m) return [];
@@ -923,7 +1000,13 @@
     }
     if (m.press !== undefined) out.push(['--motion-press-scale', String(m.press)]);
     if (m.stagger !== undefined) out.push(['--motion-stagger', m.stagger + 'ms']);
-    return out;
+    var site = siteMotionPairs(id);
+    if (site.length) out.push({ comment: "the website's own motion: sections, the pointer, numbers, refused fields, loading, empty states" });
+    return out.concat(
+      site.map(function (p) {
+        return [p[0], p[1]];
+      })
+    );
   }
   function motionStillPairs(id) {
     var m = id.extensions.motionSpec;
@@ -934,7 +1017,16 @@
       .concat([['--motion-distance', '0px']])
       .concat(m.spring ? [['--motion-spring-duration', '0ms']] : [])
       .concat(m.press !== undefined ? [['--motion-press-scale', '1']] : [])
-      .concat(m.stagger !== undefined ? [['--motion-stagger', '0ms']] : []);
+      .concat(m.stagger !== undefined ? [['--motion-stagger', '0ms']] : [])
+      .concat(
+        siteMotionPairs(id)
+          .filter(function (p) {
+            return p[2] !== null;
+          })
+          .map(function (p) {
+            return [p[0], p[2]];
+          })
+      );
   }
 
   /* A spring (phase 8) as the platforms define it: response = the period in seconds of the undamped spring, damping
@@ -1282,6 +1374,7 @@
     if (still)
       return ['Motion by moment: none. Pressed controls do not shrink, sheets and screens appear at once, lists show all their items together, and nothing shakes or counts up.', ''];
     var app = NATIVE[project.type];
+    var site = hasOwn(SITE_TYPES, project.type);
     var where = app ? ' (`HawiyaMotion.spring`, `HawiyaMotion.press`, `HawiyaMotion.stagger` in the app theme file)' : '';
     var bounce = m.spring.damping < 1 ? 'a light bounce (damping ' + m.spring.damping + ')' : 'no bounce';
     var out = [
@@ -1294,8 +1387,12 @@
       '| Something follows a finger (a sheet dragged down, a row swiped) | It moves with the finger without delay; on release the same spring takes it to its place from where it is, at the speed it was thrown. |',
       (screens
         ? '| A new screen comes in | The platform\'s own push, as "Moving between screens" below says; never a fade or slide of your own in its place. |'
-        : '| A new screen comes in | `--motion-duration-slow` with `--motion-ease-enter`, moving at most `--motion-distance`; the way back takes `--motion-duration-base`. |'),
-      '| A list or grid first appears | Its items come in one after another, `--motion-stagger` (' + m.stagger + 'ms) apart, for the first 8 at most; the rest are there at once. Never again on scroll or refresh. |',
+        : site
+          ? '| Another page opens | As the browser opens it: the new page is simply there. No slide, no fade and no loading screen of your own over it. |'
+          : '| A new screen comes in | `--motion-duration-slow` with `--motion-ease-enter`, moving at most `--motion-distance`; the way back takes `--motion-duration-base`. |'),
+      (site
+        ? '| Items are added to a list (more products, a filter) | They come in one after another, `--motion-stagger` (' + m.stagger + 'ms) apart, for the first 8 at most. A grid that is in the page from the start comes in with its section, as one piece. |'
+        : '| A list or grid first appears | Its items come in one after another, `--motion-stagger` (' + m.stagger + 'ms) apart, for the first 8 at most; the rest are there at once. Never again on scroll or refresh. |'),
       '| Success (a payment, a sent form) | A check mark that draws itself with `--motion-duration-slow`, once. |',
       '| An error in a field | The field shakes sideways twice and its message appears, by the numbers under "Moments and states" below. |',
       '| A number changes (a balance, a count) | It counts from the old value to the new one within ' + numbers.count + 'ms; screen readers hear only the final value. |',
@@ -2113,7 +2210,9 @@
     var gestures = gesturesSpec(id);
     if (gestures) b.push.apply(b, gestureLines(gestures));
     if (id.project.type === 'mobile-app' && ext.motionSpec && ext.motionSpec.spring) b.push.apply(b, hapticsLines(id));
-    if (moments) b.push.apply(b, moments.lines(ext, !!NATIVE[id.project.type]));
+    if (moments) b.push.apply(b, moments.lines(ext, { native: !!NATIVE[id.project.type], site: hasOwn(SITE_TYPES, id.project.type), haptics: hasHaptics(id) }));
+    var siteMotion = siteMotionOf(id);
+    if (siteMotion) b.push.apply(b, siteMotion.lines(ext));
     b.push('Always honor `prefers-reduced-motion: reduce`: then nothing moves (instant changes or plain fades under 100ms).');
     b.push('');
 
@@ -2275,7 +2374,7 @@
         scr.states.forEach(function (x) {
           b.push('  - **' + x.name + '** \u2014 ' + x.rule);
         });
-        var own = moments ? moments.forScreen(ext, scr.id) : [];
+        var own = moments ? moments.forScreen(ext, scr.id, hasHaptics(id)) : [];
         if (own.length) b.push('- Moments:');
         own.forEach(function (x) {
           b.push('  - **' + x.name + '** \u2014 ' + x.text);
@@ -2569,6 +2668,8 @@
   var STICKY_TEXT = {
     none: 'it **scrolls away** with the page',
     sticky: 'it **stays at the top** of the window (`position: sticky; top: 0`)',
+    shrink:
+      'it **stays at the top and gets smaller once**: at the top of the page it has its full height; after the first scroll it is a slimmer bar with a slightly smaller logo, and back at the top it is full again. Its place in the page never changes, so nothing under it moves',
     'hide-on-scroll':
       'it **hides while the visitor scrolls down and comes back on the way up** (sticky, moved out with `transform: translateY(-100%)`; it also comes back when a key in it takes the focus, and never hides while its menu is open)'
   };
@@ -2687,14 +2788,17 @@
 
   function sectionsSection(id) {
     var x = id.extensions.site.sections;
+    var own = siteMotionOf(id);
     var tpl = id.selections.sections && id.selections.sections.template;
     var out = ['### Ready sections (`' + tpl + '`)', ''];
     out.push('Blocks a page uses where it has the content for them; each is a `<section class="hw-sec hw-sec--<block>">` with an `<h2>` that names it.');
     out.push('');
     Object.keys(SECTION_TEXT).forEach(function (k) {
-      out.push('- **' + k.charAt(0).toUpperCase() + k.slice(1) + ' (`' + x[k] + '`):** ' + SECTION_TEXT[k][x[k]] + '.');
+      out.push('- **' + k.charAt(0).toUpperCase() + k.slice(1) + ' (`' + x[k] + '`):** ' + ((own && own.sectionText(id.extensions, k, x[k])) || SECTION_TEXT[k][x[k]]) + '.');
     });
-    out.push('- **Coming into view:** ' + (x.reveal === 'none' ? 'sections are simply there (no reveal).' : 'each section ' + (x.reveal === 'rise' ? 'fades in and rises by a few `--motion-distance`' : 'fades in') + ' once, the first time it comes into view, with `--motion-duration-slow` and `--motion-ease-enter`; never under reduced motion, and never hiding content from a screen reader.'));
+    // With the website's own motion (phase 9) the numbers have names, and an identity without motion reveals nothing.
+    if (own) out.push('- **Coming into view:** ' + own.revealText(id.extensions));
+    else out.push('- **Coming into view:** ' + (x.reveal === 'none' ? 'sections are simply there (no reveal).' : 'each section ' + (x.reveal === 'rise' ? 'fades in and rises by a few `--motion-distance`' : 'fades in') + ' once, the first time it comes into view, with `--motion-duration-slow` and `--motion-ease-enter`; never under reduced motion, and never hiding content from a screen reader.'));
     out.push('- **Exit offer:** ' + (x.exitOffer === 'once' ? 'a dialog (`role="dialog"`, `aria-modal="true"`, a title, a discount code, a main key and a quiet "No, thanks") shown **once** per visit when the pointer leaves the page through its top edge; Esc and a click outside close it, the focus goes to its main key and stays inside. Never on a phone page load, never over another dialog.' : 'none.'));
     out.push('- A long page may add a sticky in-page nav under the header (`.hw-secnav`, a `<nav aria-label>` of buttons) that scrolls to each section and marks the one being read with `aria-current="true"`.');
     out.push('');
@@ -2705,6 +2809,7 @@
     var ext = id.extensions;
     var comp = ext.components;
     var site = ext.site || {};
+    var own = siteMotionOf(id); // the website's own motion (phase 9)
     var out = ['## Website', ''];
     out.push('The header, the footer and the extras of a website or a landing page. Build them with the classes below; the look comes from the identity\'s tokens, and every part uses logical properties.');
     out.push('');
@@ -2714,6 +2819,7 @@
       out.push('');
       out.push('- **Classes:** `.hw-header` (the bar), `.hw-brand` (the logo, a link home), `.hw-nav` with `.hw-nav-link` (the current page carries `aria-current="page"`; a section of a one-page site `aria-current="true"`), `.hw-header-actions` (search, language, account, cart, the main action), `.hw-menu-btn` (the menu key) and `.hw-drawer` (the menu on a phone).');
       if (hd.sticky) out.push('- **While scrolling:** ' + STICKY_TEXT[hd.sticky] + '.');
+      if (own) out = out.concat(own.headerLines(ext));
       if (hd.mobileMenu)
         out.push('- **On a phone:** below about 44rem the links fold into the menu key, which opens ' + MENU_TEXT[hd.mobileMenu] + '. The menu is a modal dialog (`role="dialog"`, `aria-modal="true"`): the key says `aria-expanded`, the focus moves to the first link and stays inside, Esc and a tap outside close it and give the focus back to the key.');
       out.push('- **Accessibility:** the header is a `<header>` with a `<nav aria-label>`; every key is a real button or link with a name; the menu key\'s icon is decorative; focus stays visible on every key.');
@@ -3753,6 +3859,9 @@
   generate.lookWords = lookWords;
   generate.camelRole = camelRole;
   generate.gestureNumbers = gestureNumbers;
+  generate.momentNumbers = momentNumbers;
+  generate.siteNumbers = siteNumbers;
+  generate.chosenParts = chosenParts;
 
   generate.styleGuide = styleGuide;
   generate.escapeHtml = escapeHtml;

@@ -123,6 +123,14 @@ test('the rows: while scrolling and the phone menu; a choice is an adjustment; a
   await openHeader(page);
   await expect(panel(page).locator('[data-header-sticky="sticky"]')).toHaveAttribute('aria-checked', 'true');
   await expect(panel(page).locator('[data-header-mobileMenu="drawer"]')).toHaveAttribute('aria-checked', 'true');
+  await expect(panel(page).locator('[data-header-sticky]')).toHaveText([
+    ar['gallery.header.sticky.none'],
+    ar['gallery.header.sticky.sticky'],
+    ar['gallery.header.sticky.shrink'],
+    ar['gallery.header.sticky.hide']
+  ]);
+  await panel(page).locator('[data-header-sticky="shrink"]').click();
+  expect((await identity(page)).extensions.site.header.sticky).toBe('shrink');
   await panel(page).locator('[data-header-sticky="hide-on-scroll"]').click();
   await panel(page).locator('[data-header-mobileMenu="sheet"]').click();
   expect((await identity(page)).extensions.site.header).toEqual({ sticky: 'hide-on-scroll', mobileMenu: 'sheet' });

@@ -453,7 +453,7 @@ test('with motion: parts come in as they scroll, the numbers count up, the side 
   await expect(battery).toHaveAttribute('data-in', 'false');
   await expect(battery.locator('.lc-big')).toHaveText('0');
   expect(await scene(page, '.lc-prod[data-size="hero"]').evaluate((n) => getComputedStyle(n).transitionDuration)).toBe(
-    '0.45s'
+    '0.18s'
   );
   // The side progress's key scrolls to its feature, which comes in and counts up to its number.
   await k(page, 'rail-1').click();

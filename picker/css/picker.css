@@ -1464,6 +1464,54 @@
     gap: var(--pk-space-2);
   }
 
+  .mo-stage[hidden] {
+    display: none;
+  }
+
+  /* A website's two scenes: a card under the pointer, and a section that comes in. */
+  .mo-card,
+  .mo-section {
+    display: grid;
+    gap: var(--pk-space-1);
+  }
+
+  .mo-card {
+    position: relative;
+    inline-size: calc(var(--pk-space-6) * 2.5);
+    padding: var(--pk-space-2);
+    border-radius: var(--pk-radius-md);
+    background: var(--pk-color-surface);
+    box-shadow: 0 0 0 var(--pk-border-hairline) var(--pk-color-border);
+  }
+
+  .mo-shade {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--pk-shadow-md);
+    opacity: 0;
+  }
+
+  .mo-pic {
+    display: block;
+    block-size: var(--pk-space-5);
+    border-radius: var(--pk-radius-sm);
+    background: var(--pk-color-primary);
+  }
+
+  .mo-screen:has(.mo-section) {
+    place-content: center stretch;
+    gap: var(--pk-space-2);
+  }
+
+  .mo-head {
+    inline-size: 45%;
+  }
+
+  .mo-section {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .mo-avatar {
     flex: none;
     inline-size: var(--pk-space-4);

@@ -2184,7 +2184,7 @@ test('header: a composite whose behavior parts the identity can hold, its recipe
     });
     const p = c.run().problems;
     assert.ok(
-      has(p, 'schema', 'header-centered', /no sticky \(tokens\.header\.sticky: none, sticky, hide-on-scroll\)/),
+      has(p, 'schema', 'header-centered', /no sticky \(tokens\.header\.sticky: none, sticky, shrink, hide-on-scroll\)/),
       show(p)
     );
     assert.ok(has(p, 'schema', 'header-pill', /no mobileMenu/), show(p));

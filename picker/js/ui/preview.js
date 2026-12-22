@@ -992,6 +992,12 @@
       ['heading', 'body', 'numerals'].forEach(function (role) {
         H.fonts.declare(identity.tokens.font[role]);
       });
+    // A website example's own motion (phase 9): how its parts come in while scrolling (they rise by the section distance,
+    // or only fade), and an identity without motion stops what loops behind its pages.
+    var comeIn = site.sections.present ? site.sections.reveal : null;
+    if (comeIn) wrap.style.setProperty('--hw-rise', comeIn === 'rise' ? 'var(--motion-section-distance)' : '0px');
+    var own = identity.extensions.motionSpec;
+    if (own && own.spring && !(own.spring.response > 0)) wrap.style.setProperty('--hw-loops', '0');
     // The scene's language decides the line height (Arabic needs more), like the exported pages do.
     wrap.style.setProperty('--line-height', String(identity.tokens.font.lineHeight[L]));
     var sz = sizes(identity);

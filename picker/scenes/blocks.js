@@ -439,9 +439,9 @@
     '.hw-avatar { display: inline-grid; place-items: center; flex: none; inline-size: 2.75rem; block-size: 2.75rem; color: var(--color-on-primary); background: var(--color-primary); border-radius: 50%; font-weight: 700; }',
     // Reveal on scroll (only with motion allowed; the page marks a section data-in once it is seen).
     '@media (prefers-reduced-motion: no-preference) {',
-    '  .hw-sec[data-reveal] { transition: opacity var(--motion-duration-slow, 0.4s) var(--motion-ease-enter, ease-out), transform var(--motion-duration-slow, 0.4s) var(--motion-ease-enter, ease-out); }',
+    '  .hw-sec[data-reveal] { transition: opacity var(--motion-section-duration, 0.4s) var(--motion-ease-enter, ease-out), transform var(--motion-section-duration, 0.4s) var(--motion-ease-enter, ease-out); }',
     '  .hw-sec[data-reveal]:not([data-in]) { opacity: 0; }',
-    '  .hw-sec[data-reveal="rise"]:not([data-in]) { transform: translateY(calc(var(--motion-distance, 8px) * 4)); }',
+    '  .hw-sec[data-reveal="rise"]:not([data-in]) { transform: translateY(var(--motion-section-distance, 32px)); }',
     '}',
     // Features.
     '.hw-feature-icon { display: inline-grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; color: var(--color-accent-text); background: color-mix(in srgb, var(--color-primary) 12%, var(--color-background)); border-radius: var(--radius-md); }',
@@ -610,7 +610,7 @@
     '.hw-secnav button[aria-current="true"] { color: var(--color-on-primary); background: var(--color-primary); }',
     // The exit offer.
     '.hw-exit { display: grid; place-items: center; padding: var(--space-4); pointer-events: auto; }',
-    '.hw-exit-scrim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.5); animation: hw-fade 0.2s ease-out; }',
+    '.hw-exit-scrim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.5); animation: hw-fade var(--motion-duration-base, 0.2s) var(--motion-ease-enter, ease-out); }',
     '.hw-exit-box { position: relative; display: grid; gap: var(--space-3); inline-size: min(26rem, 100%); max-block-size: 90%; overflow-y: auto; padding: var(--space-6); text-align: center; background: var(--color-background); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); animation: hw-from-bottom var(--motion-duration-slow, 0.25s) var(--motion-ease-enter, ease-out); }',
     '.hw-exit-box h2 { font-family: var(--font-heading); font-size: var(--sc-h2, 1.6rem); }',
     '.hw-exit-box > p { color: var(--color-muted-text); }',
@@ -693,13 +693,6 @@
     key(b, k);
     if (onClick) b.addEventListener('click', onClick);
     return b;
-  }
-  function stillMotion() {
-    try {
-      return !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    } catch (e) {
-      return false;
-    }
   }
   function heroParts(ctx, over) {
     var own = (ctx.site && ctx.site.hero) || {};
@@ -1356,7 +1349,7 @@
         n.node.textContent = n.show(n.value);
       });
     }
-    if (!ctx.live || seen || stillMotion() || !root.requestAnimationFrame) return final();
+    if (!ctx.live || seen || W0.still(ctx) || !root.requestAnimationFrame) return final();
     nodes.forEach(function (n) {
       n.node.textContent = n.show(0);
     });
@@ -1370,7 +1363,7 @@
         ctx.keep(p);
       }
       var t0 = null;
-      var dur = 1200;
+      var dur = W0.countTime(ctx, 1200);
       root.requestAnimationFrame(function frame(t) {
         if (t0 === null) t0 = t;
         var p = Math.min(1, (t - t0) / dur);
@@ -1446,7 +1439,7 @@
     // The names pass slowly: the line moves its text (no box inside it moves), so nothing stands outside the page.
     var sk = 'hwLogosPaused_' + (c.id || 'logos');
     var paused = !!state(ctx)[sk];
-    var moving = ctx.live && !stillMotion();
+    var moving = ctx.live && !W0.still(ctx);
     var row = ctx.el('div', 'hw-marquee');
     var line = ctx.el('div', 'hw-marquee-line');
     for (var r = 0; r < (moving ? 3 : 1); r++) {
@@ -1784,7 +1777,7 @@
 
   // A section comes into view softly once (reveal fade or rise); a drawing again shows the ones already seen.
   function reveal(ctx, sec, mode, id) {
-    if (mode === 'none' || !ctx.live || stillMotion()) return;
+    if (mode === 'none' || !ctx.live || W0.still(ctx)) return;
     var seen = state(ctx).hwSeen || {};
     if (seen[id]) return;
     sec.setAttribute('data-reveal', mode);
@@ -1857,7 +1850,8 @@
       var head = r && r.querySelector ? r.querySelector('.hw-header') : null;
       var h = 0;
       if (head && head.getAttribute('data-sticky') !== 'none' && !head.hasAttribute('data-hidden'))
-        h = head.offsetHeight;
+        // Its place while it is stuck: a header that shrinks sticks above the top edge (web.js, --hw-shrink).
+        h = Math.max(0, head.offsetHeight + (parseFloat(root.getComputedStyle(head).insetBlockStart) || 0));
       nav.style.insetBlockStart = h + 'px';
     }
     // The section being read: the last whose top passed under the nav.

@@ -127,7 +127,8 @@ test('DESIGN.md: the states, the numbers of the personality, and the moments und
   assert.match(md, /and the moments listed under each screen, by the numbers in "Motion"/);
   // Only the kinds in use are explained.
   const site = generate.designMd(identity('website', 'motion-medium', 'company'));
-  assert.match(site, /^Moments and states:$/m);
+  assert.match(site, /^Moments and states, with their numbers in `tokens\.css`:$/m);
+  assert.match(site, /within `--motion-count` \(500ms\)/);
   assert.doesNotMatch(site, /HawiyaMoments/);
   assert.doesNotMatch(site, /^- \*\*Next stage:\*\*/m);
   // The same bytes every time.

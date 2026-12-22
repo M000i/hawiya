@@ -2,6 +2,7 @@
 // own speed; choosing one sets the identity's motion level and values, and the preview reads them; a ready identity
 // brings its own motion and the guided question still works after it; a draft and saved identities from before the
 // element (a level only) reopen with that level, never the default; with «reduce motion» the demo does not move.
+// Phase 9: a website and a landing page have two more scenes in the lab.
 // Phase 8: five personalities, and the motion lab plays the one hovered or chosen with its own spring and press.
 'use strict';
 const { test, expect } = require('./stage-test.js');
@@ -200,11 +201,8 @@ test('the motion lab plays the personality hovered, and the chosen one when it c
   await openMotion(page);
   const lab = panel(page).locator('[data-motion-lab]');
   await expect(lab.locator('.c-title')).toHaveText(ar['gallery.motion.lab']);
-  await expect(lab.locator('.mo-caption')).toHaveText([
-    ar['gallery.motion.lab.press'],
-    ar['gallery.motion.lab.sheet'],
-    ar['gallery.motion.lab.list']
-  ]);
+  const APP = ['press', 'sheet', 'list'].map((k) => ar['gallery.motion.lab.' + k]);
+  await expect(lab.locator('.mo-caption').filter({ visible: true })).toHaveText(APP);
   await expect(lab.locator('[data-lab="row"]')).toHaveCount(4);
   // Playful: the sheet bounces past its place and the button shrinks to its pressed scale.
   await card(page, 'motion-strong').hover();
@@ -219,7 +217,7 @@ test('the motion lab plays the personality hovered, and the chosen one when it c
   // No motion: nothing moves at all.
   await card(page, 'motion-none').hover();
   await page.waitForTimeout(50);
-  expect(await page.evaluate(() => document.querySelectorAll('[data-lab]').length)).toBe(6);
+  expect(await page.evaluate(() => document.querySelectorAll('[data-lab]').length)).toBe(9);
   expect(
     await page.evaluate(() =>
       [...document.querySelectorAll('[data-lab]')].reduce((n, e) => n + e.getAnimations().length, 0)
@@ -231,6 +229,64 @@ test('the motion lab plays the personality hovered, and the chosen one when it c
   expect((await watchLab(page)).smallest).toBeCloseTo(0.94, 2);
   await panel(page).locator('[data-motion-play]').click();
   expect((await watchLab(page)).lowest).toBeLessThan(-0.5);
+  expect(errors).toEqual([]);
+});
+
+test('a website and a landing page have two more scenes in the lab: the pointer on a card, a section coming in', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await page.goto(PAGE);
+  await openMotion(page);
+  const lab = panel(page).locator('[data-motion-lab]');
+  const site = lab.locator('[data-lab-site]');
+  await expect(site).toHaveCount(2);
+  await expect(site.first()).toBeHidden();
+  const type = (t) =>
+    page.evaluate(
+      (v) =>
+        window.Hawiya.state.change((c) => {
+          c.project = Object.assign({}, c.project, { type: v });
+        }),
+      t
+    );
+  const moved = () =>
+    page.evaluate(async () => {
+      const of = (k) => document.querySelector('[data-lab="' + k + '"]');
+      let up = 0;
+      let down = 0;
+      let faint = 1;
+      const end = performance.now() + 700;
+      while (performance.now() < end) {
+        await new Promise((r) => window.requestAnimationFrame(r));
+        up = Math.min(up, new window.DOMMatrix(getComputedStyle(of('card')).transform).m42);
+        down = Math.max(down, new window.DOMMatrix(getComputedStyle(of('section')).transform).m42);
+        faint = Math.min(faint, Number(getComputedStyle(of('section')).opacity));
+      }
+      return { up, down, faint };
+    });
+  for (const t of ['website', 'landing']) {
+    await type(t);
+    await expect(site.first()).toBeVisible();
+    await expect(site.locator('.mo-caption')).toHaveText([
+      ar['gallery.motion.lab.pointer'],
+      ar['gallery.motion.lab.section']
+    ]);
+  }
+  // Playful: the card rises and the section comes from below, by the numbers the files get.
+  await card(page, 'motion-strong').hover();
+  const n = await page.evaluate(() => {
+    const t = window.Hawiya.library.view().templates.motion.find((x) => x.id === 'motion-strong');
+    return window.Hawiya.generate.siteNumbers(window.Hawiya.resolve.motionSpec(t).spec);
+  });
+  const playful = await moved();
+  expect(playful.up).toBeCloseTo(-n.lift, 0);
+  expect(playful.down).toBeGreaterThan(n.sectionDistance * 0.7);
+  expect(playful.faint).toBeLessThan(0.3);
+  await card(page, 'motion-none').hover();
+  expect(await moved()).toEqual({ up: 0, down: 0, faint: 1 });
+  await type('mobile-app');
+  await expect(site.first()).toBeHidden();
   expect(errors).toEqual([]);
 });
 

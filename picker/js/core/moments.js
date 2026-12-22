@@ -10,45 +10,29 @@
  *                           without a spring (identities made before phase 8)
  *   KINDS                -> the kinds of moment, in order: { id, name, rule }
  *   of(domain)           -> a domain's moments: [{ screen, kind, text, need }], need: the feature it takes, or null
- *   forScreen(ext, id)   -> the moments of a kept screen, with the kept features only: [{ kind, name, text }]
- *   lines(ext, native)   -> DESIGN.md's «Moments and states» part; native: the project is an app with a theme file
+ *   forScreen(ext, id, haptics) -> the moments of a kept screen, with the kept features only: [{ kind, name, text }]
+ *   lines(ext, o)        -> DESIGN.md's «Moments and states» part. o.native: the project is an app with a theme file
+ *                           (HawiyaMoments); o.site: a website, whose tokens.css holds the numbers (--motion-*);
+ *                           o.haptics: it has a vibration map. What stands between braces in the texts below is said
+ *                           only with haptics
  *   values(numbers)      -> [name, kind, value, words] for the HawiyaMoments block of the theme files (native.js);
  *                           kind: ratio | length (points) | time (ms) | times (a count)
  * The words are English only: they go into DESIGN.md, which is written in English.
  */
 (function (root, factory) {
-  if (typeof module === 'object' && module && module.exports) module.exports = factory();
+  if (typeof module === 'object' && module && module.exports) module.exports = factory(require('./generate.js'));
   else {
     root.Hawiya = root.Hawiya || {};
-    root.Hawiya.moments = factory();
+    root.Hawiya.moments = factory(root.Hawiya.generate);
   }
-})(typeof self !== 'undefined' ? self : this, function () {
+})(typeof self !== 'undefined' ? self : this, function (generate) {
   'use strict';
 
   var hasOwn = Function.prototype.call.bind(Object.prototype.hasOwnProperty);
 
-  function clamp(low, x, high) {
-    return Math.max(low, Math.min(high, Math.round(x)));
-  }
-
-  function numbers(m) {
-    if (!m || !m.spring) return null;
-    var still = !(m.spring.response > 0);
-    var count = still ? 0 : clamp(400, m.duration.slow * 2, 800);
-    return {
-      still: still,
-      count: count, // ms: a number on its way to its new value
-      draw: still ? 0 : count + 200, // ms: a chart, a ring or a route drawing itself
-      bump: still ? 1 : m.spring.damping < 1 ? 1.3 : 1.18, // what a badge or a heart grows to
-      shake: still ? 0 : clamp(4, m.distance, 8), // points to each side
-      shakeTime: still ? 0 : clamp(300, m.duration.slow * 1.5, 400), // ms, both swings
-      skeletonAfter: 300, // ms: an answer that comes sooner shows no skeleton
-      skeletonStay: 500, // ms: a skeleton that has appeared stays at least this long
-      skeletonPulse: still ? 0 : 1200, // ms: one breath
-      emptyDrift: still ? 0 : 4, // points: how far an empty state's picture floats
-      emptyCycle: still ? 0 : 2400 // ms: one float; two of them, then it rests (under 5 seconds in all)
-    };
-  }
+  // The numbers of a personality live with the generator (generate.momentNumbers): tokens.css and the preview take them
+  // too.
+  var numbers = generate.momentNumbers;
 
   function values(n) {
     return [
@@ -68,7 +52,7 @@
   var KINDS = [
     ['count', 'counts', 'A number goes from its old value to the new one; never from zero when it was already known.'],
     ['bump', 'pops', 'A badge or a small mark grows and springs back, once, when its value changes.'],
-    ['done', 'check draws', 'A check mark draws itself, once, with the success haptic.'],
+    ['done', 'check draws', 'A check mark draws itself, once{, with the success haptic}.'],
     ['draw', 'draws itself', 'A chart, a ring or a route is drawn, once, the first time it is seen.'],
     [
       'fill',
@@ -171,7 +155,7 @@
       [
         'checkIn',
         'shake',
-        'Used or unknown: the danger color, a shake and the error haptic, so the gate feels it without reading.'
+        'Used or unknown: the danger color and a shake{, with the error haptic}, so the gate sees it without reading.'
       ]
     ],
     booking: [
@@ -211,7 +195,12 @@
         'The courier glides along the road from the last point to the new one; it never jumps.',
         'liveTracking'
       ],
-      ['rating', 'bump', 'The stars fill up to the one tapped, one after another, with a selection haptic.', 'ratings'],
+      [
+        'rating',
+        'bump',
+        'The stars fill up to the one tapped, one after another{, with a selection haptic}.',
+        'ratings'
+      ],
       ['home', 'now', 'The heart on a restaurant fills on the tap.', 'favourites']
     ],
     travel: [
@@ -241,7 +230,7 @@
       [
         'today',
         'done',
-        'A ring closes: a pulse goes round it once, with the success haptic. Once a day for each ring.',
+        'A ring closes: a pulse goes round it once{, with the success haptic}. Once a day for each ring.',
         'rings'
       ],
       ['today', 'bump', 'A glass of water fills on the tap, and the day’s amount counts.', 'water'],
@@ -273,7 +262,7 @@
       [
         'transfer',
         'done',
-        'Sent: the check draws itself over the amount, with the success haptic. Never before the bank’s answer.'
+        'Sent: the check draws itself over the amount{, with the success haptic}. Never before the bank’s answer.'
       ],
       ['unlock', 'shake', 'A wrong passcode shakes the dots and clears them.'],
       [
@@ -397,13 +386,13 @@
       [
         'sell',
         'bump',
-        'A scanned product lights its line and pops its quantity, with a short haptic; it must keep up with fast scanning.',
+        'A scanned product lights its line and pops its quantity{, with a short haptic}; it must keep up with fast scanning.',
         'barcode'
       ],
       [
         'sell',
         'shake',
-        'An unknown code shakes the scan field with the error haptic, so the cashier knows without looking.',
+        'An unknown code shakes the scan field{ with the error haptic}, so the cashier knows at once.',
         'barcode'
       ],
       ['sell', 'count', 'The total counts with every product, within a quarter of a second at the register.'],
@@ -548,8 +537,13 @@
     });
   }
 
+  // What stands between braces is said only to a project with a vibration map (a phone app).
+  function said(text, haptics) {
+    return text.replace(/\{([^}]*)\}/g, haptics ? '$1' : '');
+  }
+
   // Only what the user kept: the screen is in the choice, and so is the feature the moment takes. None without motion.
-  function forScreen(ext, screen) {
+  function forScreen(ext, screen, haptics) {
     var choice = ext && ext.blueprint;
     var n = numbers(ext && ext.motionSpec);
     if (!choice || !n || n.still || (choice.screens || []).indexOf(screen) < 0) return [];
@@ -559,26 +553,49 @@
         return m.screen === screen && (!m.need || features.indexOf(m.need) >= 0);
       })
       .map(function (m) {
-        return { kind: m.kind, name: KIND[m.kind].name, text: m.text };
+        return { kind: m.kind, name: KIND[m.kind].name, text: said(m.text, haptics) };
       });
   }
 
-  // DESIGN.md's part. The numbers are written out, since only the native theme files carry them by name.
-  function lines(ext, native) {
+  // The numbers' names in a website's tokens.css.
+  var CSS_NAME = {
+    count: 'count',
+    draw: 'draw',
+    bump: 'bump',
+    shake: 'shake',
+    shakeTime: 'shake-duration',
+    skeletonAfter: 'skeleton-after',
+    skeletonStay: 'skeleton-stay',
+    skeletonPulse: 'skeleton-pulse',
+    emptyDrift: 'empty-drift',
+    emptyCycle: 'empty-cycle'
+  };
+
+  // DESIGN.md's part. The numbers are written out, by their names where the project's files carry them.
+  function lines(ext, o) {
     var n = numbers(ext && ext.motionSpec);
     if (!n) return [];
+    var native = !!(o && o.native);
+    var site = !!(o && o.site);
+    var haptics = !!(o && o.haptics);
     var H = function (name, text) {
+      if (site) return '`--motion-' + CSS_NAME[name] + '` (' + text + ')';
       return native ? '`HawiyaMoments.' + name + '` (' + text + ')' : text;
     };
     var used = {};
     var choice = ext.blueprint;
     ((choice && choice.screens) || []).forEach(function (s) {
-      forScreen(ext, s).forEach(function (m) {
+      forScreen(ext, s, haptics).forEach(function (m) {
         used[m.kind] = true;
       });
     });
     var some = Object.keys(used).length > 0;
-    var out = ['Moments and states' + (native ? ', in the app theme file as `HawiyaMoments`' : '') + ':', ''];
+    var out = [
+      'Moments and states' +
+        (native ? ', in the app theme file as `HawiyaMoments`' : site ? ', with their numbers in `tokens.css`' : '') +
+        ':',
+      ''
+    ];
 
     out.push(
       "- **Loading, the first time:** a skeleton in the shape of what is coming: the same rows, the same heights, a round where the picture will be, bars of different lengths where the text will be, in the muted text color at 18% (on a filled card, in the card's own text color at 18%). " +
@@ -636,7 +653,8 @@
       out.push('- **Numbers and marks:** a number, a badge and a chart are at their new value at once (motion none).');
     if (!n.still)
       out.push(
-        '- **Under reduced motion:** skeletons are still, numbers and charts are at their value at once, nothing pops, shakes or floats; the message, the color and the haptic say the same.'
+        '- **Under reduced motion:** skeletons are still, numbers and charts are at their value at once, nothing pops, shakes or floats; ' +
+          (haptics ? 'the message, the color and the haptic say the same.' : 'the message and the color say the same.')
       );
     out.push('');
 
@@ -646,7 +664,8 @@
         ''
       );
       KINDS.forEach(function (k) {
-        if (used[k.id]) out.push('- **' + k.name.charAt(0).toUpperCase() + k.name.slice(1) + ':** ' + k.rule);
+        if (used[k.id])
+          out.push('- **' + k.name.charAt(0).toUpperCase() + k.name.slice(1) + ':** ' + said(k.rule, haptics));
       });
       out.push('');
     }

@@ -40,6 +40,7 @@
     // What makes the pack and the description: the files for each platform, the pack, the zip, the text.
     pack: [
       'js/core/moments.js',
+      'js/core/site-motion.js',
       'js/core/native.js',
       'js/core/email.js',
       'js/core/bundle.js',

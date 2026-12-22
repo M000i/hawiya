@@ -12,6 +12,8 @@
  *   focusing a card plays that card's personality; «try the motion» and every change of the choice play the
  *   identity's. The spring is the curve the exported CSS gets (generate.springCurve). Nothing plays under reduced
  *   motion: the scenes simply show their end.
+ * - A website or a landing page has two more (phase 9): the pointer comes onto a card, and a section comes in while
+ *   scrolling, with the same personality's site numbers (generate.siteNumbers). Shown for those two types only.
  * Values come only from checked numbers and are set as style properties; nothing is written as HTML.
  */
 (function () {
@@ -96,6 +98,48 @@
         { duration: m.duration.slow, easing: enter, delay: 120 + i * stagger, fill: 'backwards' }
       );
     });
+    if (!lab.querySelector('[data-lab-site]:not([hidden])')) return;
+    playSite(lab, m);
+  }
+
+  // The two scenes of a website: what the exported CSS does with --motion-lift, --motion-section-distance and
+  // --motion-section-duration.
+  function playSite(lab, m) {
+    var n = H.generate && H.generate.siteNumbers ? H.generate.siteNumbers(m) : null;
+    if (!n || n.still) return;
+    var std = 'cubic-bezier(' + m.easing.standard.join(', ') + ')';
+    var enter = 'cubic-bezier(' + m.easing.enter.join(', ') + ')';
+    // The pointer comes onto the card, stays a moment and leaves.
+    var up = 'translateY(' + -n.lift + 'px)';
+    var total = m.duration.fast * 2 + 900;
+    var card = lab.querySelector('[data-lab="card"]');
+    var shade = lab.querySelector('[data-lab="shade"]');
+    [
+      [card, { transform: 'translateY(0)' }, { transform: up }],
+      [shade, { opacity: 0 }, { opacity: 1 }]
+    ].forEach(function (one) {
+      if (!one[0]) return;
+      var from = one[1];
+      var to = one[2];
+      one[0].animate(
+        [
+          Object.assign({ easing: std }, from),
+          Object.assign({ offset: m.duration.fast / total, easing: 'linear' }, to),
+          Object.assign({ offset: 1 - m.duration.fast / total, easing: std }, to),
+          Object.assign({}, from)
+        ],
+        { duration: total, delay: 200 }
+      );
+    });
+    var sec = lab.querySelector('[data-lab="section"]');
+    if (sec)
+      sec.animate(
+        [
+          { opacity: 0, transform: 'translateY(' + n.sectionDistance + 'px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ],
+        { duration: n.sectionDuration, easing: enter, delay: 200, fill: 'backwards' }
+      );
   }
 
   function lab(ctx) {
@@ -106,8 +150,12 @@
     title.textContent = ctx.t('gallery.motion.lab');
     box.appendChild(title);
     var stages = ctx.el('div', 'mo-stages');
-    function stage(key, fill) {
+    function stage(key, fill, site) {
       var fig = ctx.el('figure', 'mo-stage');
+      if (site) {
+        fig.setAttribute('data-lab-site', '');
+        fig.hidden = true; // update() shows it for a website or a landing page
+      }
       var screen = ctx.el('div', 'mo-screen');
       screen.setAttribute('aria-hidden', 'true');
       fill(screen);
@@ -149,9 +197,35 @@
             s.appendChild(row);
           }
         }
+      },
+      {
+        key: 'gallery.motion.lab.pointer',
+        site: true,
+        fill: function (s) {
+          var card = ctx.el('span', 'mo-card');
+          card.setAttribute('data-lab', 'card');
+          var shade = ctx.el('span', 'mo-shade');
+          shade.setAttribute('data-lab', 'shade');
+          card.appendChild(shade);
+          card.appendChild(ctx.el('span', 'mo-pic'));
+          card.appendChild(ctx.el('span', 'mo-line'));
+          card.appendChild(ctx.el('span', 'mo-line mo-line-short'));
+          s.appendChild(card);
+        }
+      },
+      {
+        key: 'gallery.motion.lab.section',
+        site: true,
+        fill: function (s) {
+          s.appendChild(ctx.el('span', 'mo-line mo-head'));
+          var sec = ctx.el('span', 'mo-section');
+          sec.setAttribute('data-lab', 'section');
+          for (var i = 0; i < 3; i++) sec.appendChild(ctx.el('span', 'mo-pic'));
+          s.appendChild(sec);
+        }
       }
     ].forEach(function (one) {
-      stage(one.key, one.fill);
+      stage(one.key, one.fill, one.site);
     });
     box.appendChild(stages);
     return box;
@@ -237,6 +311,10 @@
       var out = panel.querySelector('[data-motion-values]');
       if (!out) return;
       var m = ctx.identity.extensions.motionSpec;
+      var type = ctx.identity.project && ctx.identity.project.type;
+      Array.prototype.forEach.call(panel.querySelectorAll('[data-lab-site]'), function (fig) {
+        fig.hidden = type !== 'website' && type !== 'landing';
+      });
       // A new personality chosen: the lab plays it once.
       var key = m ? JSON.stringify(m) : '';
       if (panel.getAttribute('data-mo-shown') !== key) {

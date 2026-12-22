@@ -178,6 +178,7 @@
   var STICKY = {
     none: 'describe.header.sticky.none',
     sticky: 'describe.header.sticky.sticky',
+    shrink: 'describe.header.sticky.shrink',
     'hide-on-scroll': 'describe.header.sticky.hide'
   };
   var MOBILE_MENU = {
@@ -846,8 +847,12 @@
     }
     if (site.sections) {
       var sw = { name: chosenName('sections') };
+      // An identity without motion: its sections are simply there, whatever their part says.
+      var m = ext.motionSpec;
+      var noMotion = !!(m && m.spring && !(m.spring.response > 0));
       Object.keys(site.sections).forEach(function (k) {
-        sw[k] = k === 'exitOffer' ? word(EXIT_WORDS, site.sections[k]) : word(VALUE_WORDS, site.sections[k]);
+        var v = k === 'reveal' && noMotion ? 'none' : site.sections[k];
+        sw[k] = k === 'exitOffer' ? word(EXIT_WORDS, v) : word(VALUE_WORDS, v);
       });
       line(t('describe.sections', sw));
     }

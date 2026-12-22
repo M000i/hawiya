@@ -6,7 +6,7 @@
  * chosen header and footer recipes in every scene. The panels draw their samples with the same functions.
  *
  * What the identity says comes in ctx.site (preview.js, siteOf):
- *   header  { template, sticky: none | sticky | hide-on-scroll, mobileMenu: drawer | fullscreen | sheet,
+ *   header  { template, sticky: none | sticky | shrink | hide-on-scroll, mobileMenu: drawer | fullscreen | sheet,
  *             collapse: narrow | always (where the links fold into the menu key), search: true | false }
  *   footer  { template, layout: columns | line, blocks: [{ name, optional }] }   (a block marked optional is drawn
  *             only when the page gives its content; the others are drawn with sample content when it does not)
@@ -25,7 +25,8 @@
  *                     drawer-x, drawer-<id>. The open menu goes in ctx.layer (a side drawer from the start side, the
  *                     whole window, or a sheet from the bottom); Esc and the backdrop call o.menu.onClose, and Tab
  *                     stays inside it. On scroll the header gets data-scrolled (a transparent header turns solid) and,
- *                     for hide-on-scroll, data-hidden while the visitor scrolls down.
+ *                     for hide-on-scroll, data-hidden while the visitor scrolls down. A header that shrinks keeps its
+ *                     full height in the page and slides its top edge out by --hw-shrink, so nothing under it moves.
  *   footer(ctx, o)    <footer class="hw-footer"> (contract: .hw-footer-cols, .hw-footer-col, .hw-footer-bottom,
  *                     .hw-footer-links). o: { brand, about, columns: [{ title, links: [{ id, label, onClick }] }],
  *                     social: [{ label, onClick, k }], socialTitle, newsletter: { title, text, form (node) }, contact: { title,
@@ -47,6 +48,12 @@
  *   toTop(ctx, o)     a floating back-to-top key that appears after scrolling. null for none
  *   stickyCta(ctx, label, o)  a bottom action bar on narrow screens, with the identity's button; o.onClick, o.note.
  *                     null for none
+ *   still(ctx), reveals(ctx), step(ctx, ms), countTime(ctx, ms)
+ *                     the motion of a website example (phase 9): nothing moves (reduced motion, or an identity without
+ *                     motion); its parts come in while scrolling (the identity's sections say so); the time between
+ *                     the parts of a list, and a counting number's, from the personality (ms for an identity made
+ *                     before the personalities). A hero's parts settle with the keyframes hw-settle: there from the
+ *                     first paint, they only move the last few pixels.
  *
  * Sample words of the page in both preview languages (TEXT), not the tool's interface text (picker/i18n). Text-only
  * DOM, logical properties, only the identity's CSS variables.
@@ -169,7 +176,23 @@
     // The header's behavior (the identity's header parts); its look is the recipe's.
     '.hw-header { position: relative; z-index: 20; min-inline-size: 0; }',
     '.hw-header[data-sticky="sticky"], .hw-header[data-sticky="hide-on-scroll"] { position: sticky; inset-block-start: var(--hw-header-top, 0px); }',
-    '.hw-header[data-sticky="hide-on-scroll"] { transition: transform var(--motion-duration-base, 0.2s) var(--motion-ease-standard, ease); }',
+    // It shrinks (phase 9): the bar's own height never changes, its top edge slides out of the window by --hw-shrink
+    // and what is in it goes back to the middle of what still shows. The floating bar gets smaller as a whole.
+    '.hw-header[data-sticky="shrink"] { --hw-shrink: var(--space-3); position: sticky; inset-block-start: calc(var(--hw-header-top, 0px) - var(--hw-shrink)); }',
+    '.hw-header[data-sticky="shrink"][data-header-template="header-search"] { --hw-shrink: var(--space-2); }',
+    // Its links carry the line under the bar: they stay on it, so the bar slides out by half as much.
+    '.hw-header[data-sticky="shrink"][data-header-template="header-underline"] { --hw-shrink: calc(var(--space-3) / 2); }',
+    '.hw-header[data-sticky="shrink"] > * { transition: translate var(--motion-duration-base, 0.2s) var(--motion-ease-standard, ease); }',
+    '.hw-header[data-sticky="shrink"][data-scrolled]:not([data-header-template="header-floating"]) > * { translate: 0 calc(var(--hw-shrink) / 2); }',
+    '.hw-header[data-sticky="shrink"][data-header-template="header-underline"] > .hw-nav { translate: none; }',
+    '.hw-header[data-sticky="shrink"] > .hw-brand { transform-origin: 0 50%; transition: translate var(--motion-duration-base, 0.2s) var(--motion-ease-standard, ease), scale var(--motion-duration-base, 0.2s) var(--motion-ease-standard, ease); }',
+    '[dir="rtl"] .hw-header[data-sticky="shrink"] > .hw-brand { transform-origin: 100% 50%; }',
+    '.hw-header[data-sticky="shrink"][data-header-template="header-centered"] > .hw-brand { transform-origin: 50% 50%; }',
+    '.hw-header[data-sticky="shrink"][data-scrolled]:not([data-header-template="header-floating"]) > .hw-brand { scale: 0.9; }',
+    '.hw-header[data-sticky="shrink"][data-header-template="header-floating"] { --hw-shrink: 0px; transform-origin: 50% 0; transition: scale var(--motion-duration-base, 0.2s) var(--motion-ease-standard, ease); }',
+    '.hw-header[data-sticky="shrink"][data-header-template="header-floating"][data-scrolled] { scale: 0.94; }',
+    '.hw-header[data-header-template="header-transparent"] { transition: background-color var(--motion-duration-base, 0.2s) var(--motion-ease-standard, ease), border-color var(--motion-duration-base, 0.2s) var(--motion-ease-standard, ease), box-shadow var(--motion-duration-base, 0.2s) var(--motion-ease-standard, ease); }',
+    '.hw-header.hw-header[data-sticky="hide-on-scroll"] { transition: transform var(--motion-duration-base, 0.2s) var(--motion-ease-standard, ease); }',
     '.hw-header[data-hidden] { transform: translateY(calc(-100% - var(--hw-header-top, 0px) - 4px)); }',
     '.hw-header > .hw-drawer { display: none; }',
     '.hw-header-search > span { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
@@ -179,7 +202,7 @@
     '.hw-header[data-collapse="always"] .hw-nav { display: none; }',
     // The open menu: a side drawer from the start side, the whole window, or a sheet from the bottom.
     '.hw-menu-layer { display: grid; pointer-events: auto; }',
-    '.hw-menu-scrim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.45); cursor: default; animation: hw-fade 0.2s ease-out; }',
+    '.hw-menu-scrim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.45); cursor: default; animation: hw-fade var(--motion-duration-base, 0.2s) var(--motion-ease-enter, ease-out); }',
     '.hw-menu-layer > .hw-drawer { position: relative; z-index: 1; display: grid; grid-auto-rows: max-content; overflow-y: auto; box-shadow: var(--shadow-lg); }',
     '.hw-menu-layer[data-menu="drawer"] > .hw-drawer { justify-self: start; inline-size: min(20rem, 86%); block-size: var(--sc-view, 100%); animation: hw-from-start var(--motion-duration-slow, 0.25s) var(--motion-ease-enter, ease-out); }',
     '.scene[dir="rtl"] .hw-menu-layer[data-menu="drawer"] > .hw-drawer, [dir="rtl"] > .hw-menu-layer[data-menu="drawer"] > .hw-drawer { animation-name: hw-from-start-rtl; }',
@@ -189,6 +212,7 @@
     '.hw-drawer-x { flex: none; inline-size: 2.5rem; block-size: 2.5rem; border-radius: var(--radius-full); }',
     '.hw-drawer-x:hover { background: var(--color-surface); }',
     '.hw-drawer-extra { display: grid; gap: var(--space-2); margin-block-start: var(--space-3); }',
+    '@keyframes hw-settle { from { transform: translateY(var(--motion-distance, 0.75rem)); } }',
     '@keyframes hw-fade { from { opacity: 0; } }',
     '@keyframes hw-from-start { from { transform: translateX(-100%); } }',
     '@keyframes hw-from-start-rtl { from { transform: translateX(100%); } }',
@@ -791,15 +815,9 @@
     bar.appendChild(x);
     show(at);
     // Messages in turn, every few seconds, while the bar is on screen: paused on hover and focus, and not at all
-    // under reduced motion (the keys still go back and on).
+    // where nothing moves (the keys still go back and on).
     if (many && ctx.live) {
-      var still = (function () {
-        try {
-          return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        } catch (e) {
-          return false;
-        }
-      })();
+      var calm = still(ctx);
       var paused = false;
       ['mouseenter', 'focusin'].forEach(function (ev) {
         bar.addEventListener(ev, function () {
@@ -811,7 +829,7 @@
           paused = false;
         });
       });
-      if (!still) {
+      if (!calm) {
         var timer = window.setInterval(function () {
           if (!bar.isConnected) return window.clearInterval(timer);
           if (!paused) show(at + 1);
@@ -935,9 +953,42 @@
     return o.into ? (o.into.appendChild(bar), bar) : inDock(ctx, 'bar', bar);
   }
 
+  /* ---------- the motion of a website example (phase 9) ---------- */
+
+  function spring(ctx) {
+    var m = (ctx && ctx.motion) || null;
+    return m && m.spring ? m : null;
+  }
+  function still(ctx) {
+    var m = spring(ctx);
+    if (m && !(m.spring.response > 0)) return true;
+    try {
+      return !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (e) {
+      return false;
+    }
+  }
+  // An identity made before the ready sections says nothing about it: its examples come in as they always did.
+  function reveals(ctx) {
+    var s = part(ctx, 'sections');
+    return !still(ctx) && !(s.present && s.reveal === 'none');
+  }
+  function step(ctx, ms) {
+    var m = spring(ctx);
+    return m && typeof m.stagger === 'number' ? m.stagger : ms;
+  }
+  function countTime(ctx, ms) {
+    var n = spring(ctx) && H.generate && H.generate.momentNumbers ? H.generate.momentNumbers(ctx.motion) : null;
+    return n ? Math.max(1, n.count) : ms;
+  }
+
   H.web = {
     text: TEXT,
     css: CSS,
+    still: still,
+    reveals: reveals,
+    step: step,
+    countTime: countTime,
     PAYMENTS: PAYMENTS.slice(),
     // One payment badge (<li class="hw-pay" data-pay>): Visa and Mastercard with their pack glyphs, the others in
     // words (the store and payment kit, scenes/shop.js, lists them where a page takes payment).

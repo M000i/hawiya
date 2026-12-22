@@ -41,7 +41,7 @@
  *   charts      bars (square|rounded), lines (straight|smooth), weight (thin|bold), area (none|soft),
  *               grid (none|light|full), labels (axis|direct), numbers (full|compact), delta (arrow-color|color|text),
  *               live (dot|pulse|badge)
- *   header      sticky (none|sticky|hide-on-scroll), mobile-menu (drawer|fullscreen|sheet)
+ *   header      sticky (none|sticky|shrink|hide-on-scroll), mobile-menu (drawer|fullscreen|sheet)
  *   site-extras whatsapp (none|circle|pill), announce (none|static|rotating), cookies (bar|card|none),
  *               language (text|short), to-top (none|button), sticky-cta (none|mobile)
  *   hero        layout (split|centered|overlay|product|form|type|video), align (start|center),
@@ -262,7 +262,7 @@
   var CHART_PARTS = ['bars', 'lines', 'weight', 'area', 'grid', 'labels', 'numbers', 'delta', 'live'];
   // The header's behavior parts and the site extras' parts (add-ons batch 5) and their values.
   var HEADER = {
-    sticky: ['none', 'sticky', 'hide-on-scroll'],
+    sticky: ['none', 'sticky', 'shrink', 'hide-on-scroll'],
     mobileMenu: ['drawer', 'fullscreen', 'sheet']
   };
   var HEADER_PARTS = ['sticky', 'mobileMenu'];

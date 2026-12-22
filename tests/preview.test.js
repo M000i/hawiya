@@ -13,11 +13,12 @@ const contrast = require('../picker/js/core/contrast.js');
 
 const DATA = build.select(build.load(path.join(__dirname, '..', 'library'))).data;
 
-function ready(id) {
+function ready(id, type) {
   const r = DATA.identities.find((i) => i.id === id);
   const selections = {};
   for (const e of resolve.ELEMENTS) selections[e] = { template: r.templates[e] };
-  return resolve.resolve({ name: r.name.ar, selections }, DATA);
+  const project = type ? { project: { type } } : {};
+  return resolve.resolve({ name: r.name.ar, ...project, selections }, DATA);
 }
 
 test('cssVariables gives, for each mode, exactly the declarations tokens.css makes for that mode', () => {
@@ -427,12 +428,13 @@ test('the website kit: sample words in both languages with the same shape, text-
     W.css,
     /(margin|padding|border|inset)-(left|right)|text-align:\s*(left|right)|(^|[\s;{])(left|right):|float:\s*(left|right)/
   );
-  // Only the identity's variables, the scene sizes and the kit's own --hw-header-top (set by a floating header).
+  // Only the identity's variables, the scene sizes and the kit's own --hw-header-top (set by a floating header) and
+  // --hw-shrink (how far a header that shrinks slides out).
   const known = new Set(
     generate
-      .cssVariables(ready('calm-corporate'), 'light')
+      .cssVariables(ready('calm-corporate', 'website'), 'light')
       .map((p) => p[0])
-      .concat(['--sc-small', '--sc-view', '--hw-header-top'])
+      .concat(['--sc-small', '--sc-view', '--hw-header-top', '--hw-shrink'])
   );
   for (const m of W.css.matchAll(/var\((--[a-z0-9-]+)/g)) assert.ok(known.has(m[1]), m[1]);
   // The five payment names the footer's trust row shows by default; none is drawn as a logo but Visa and Mastercard.
@@ -638,7 +640,7 @@ test('the website kit part B: sample words in both languages with the same shape
   // Only the identity's variables, the scene sizes and the kit's own --hw-veil (the strength of the overlay's veil).
   const known = new Set(
     generate
-      .cssVariables(ready('calm-corporate'), 'light')
+      .cssVariables(ready('calm-corporate', 'website'), 'light')
       .map((p) => p[0])
       .concat(['--sc-small', '--sc-h1', '--sc-h2', '--sc-h3', '--hw-veil'])
   );

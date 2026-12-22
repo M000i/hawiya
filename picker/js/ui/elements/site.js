@@ -41,6 +41,7 @@
       items: [
         { id: 'none', key: 'gallery.header.sticky.none' },
         { id: 'sticky', key: 'gallery.header.sticky.sticky' },
+        { id: 'shrink', key: 'gallery.header.sticky.shrink' },
         { id: 'hide-on-scroll', key: 'gallery.header.sticky.hide' }
       ]
     },
