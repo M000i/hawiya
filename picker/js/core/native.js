@@ -479,7 +479,7 @@
     }
     if (s.motion) {
       var mo = s.motion;
-      o.push('/// Motion. When MediaQuery.disableAnimationsOf(context) is true, use HawiyaMotion.of(context, ...)');
+      o.push('/// Motion. When HawiyaMotion.reduced(context) is true, use HawiyaMotion.of(context, ...)');
       o.push('/// (Duration.zero) and no movement.');
       o.push('class HawiyaMotion {');
       ['fast', 'base', 'slow'].forEach(function (k) {
@@ -517,9 +517,15 @@
         o.push('  /// Under reduced motion: a plain fade this long in place of a move (zero: change at once).');
         o.push('  static const Duration reducedFade = Duration(milliseconds: ' + reducedFadeOf(mo) + ');');
       }
+      // MediaQuery.disableAnimations is Android's setting only: iOS's Reduce Motion has its own flag, which MediaQuery
+      // leaves out (its documentation says so).
       o.push(
-        '  static Duration of(BuildContext context, Duration d) => MediaQuery.disableAnimationsOf(context) ? Duration.zero : d;'
+        "  /// Whether the user asks for less motion: Android's Remove animations, or iOS's Reduce Motion (which MediaQuery.disableAnimations leaves out)."
       );
+      o.push('  static bool reduced(BuildContext context) =>');
+      o.push('      MediaQuery.disableAnimationsOf(context) ||');
+      o.push('      View.of(context).platformDispatcher.accessibilityFeatures.reduceMotion;');
+      o.push('  static Duration of(BuildContext context, Duration d) => reduced(context) ? Duration.zero : d;');
       o.push('}');
       o.push('');
     }
@@ -991,6 +997,20 @@
               n(ssp.ratio) +
               ')'
           );
+          // .spring() takes no starting speed; an interpolating spring takes it as a part of the way left to go.
+          o.push(
+            '    /// The same spring for something a finger lets go of, at the speed it had: `velocity` in points a second (DragGesture.Value.velocity), `distance` from where it is now to where it goes.'
+          );
+          o.push('    public static func release(_ velocity: CGFloat, over distance: CGFloat) -> Animation {');
+          o.push('        guard abs(distance) > 0.5 else { return spring }');
+          o.push(
+            '        return .interpolatingSpring(Spring(response: ' +
+              n(ssp.response) +
+              ', dampingRatio: ' +
+              n(ssp.ratio) +
+              '), initialVelocity: velocity / distance)'
+          );
+          o.push('    }');
         } else o.push('    /// No spring: sheets, screens and dragged things move to their place at once.');
         o.push('    /// The scale of a pressed control (1 = it does not shrink).');
         o.push('    public static let press: CGFloat = ' + n(mo.press));

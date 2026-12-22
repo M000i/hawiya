@@ -2633,10 +2633,20 @@ test('phase 8, batch 3: gestures and small feedback follow the mobile shell and 
   // The app theme files carry the same numbers and the rubber (HawiyaGestures).
   const f = native.files(identity('mobile-app', 'motion-medium', 'shell-ios'));
   assert.match(f['HawiyaTheme.swift'], /public static let swipeOpen: CGFloat = 0\.4/);
+  // SwiftUI's .spring() takes no starting speed (2026-12-22, found by building with the pack): a spring that does.
+  assert.match(f['HawiyaTheme.swift'], /public static func release\(_ velocity: CGFloat, over distance: CGFloat\) -> Animation/);
+  assert.match(ios, /`withAnimation\(HawiyaMotion\.release\(value\.velocity\.height, over: target - now\)\)`/);
+  assert.match(ios, /\| A switch, a check box or a picker value changes \|/);
+  assert.match(ios, /Success is for what the user came to do, once it is done/);
   assert.match(f['HawiyaTheme.swift'], /public static func rubberBand\(_ past: CGFloat, size: CGFloat\) -> CGFloat/);
   assert.match(f['hawiya_theme.dart'], /static const Duration hold = Duration\(milliseconds: 450\);/);
   assert.match(f['hawiya_theme.dart'], /static double rubberBand\(double past, double size\)/);
   assert.match(f['HawiyaTheme.kt'], /const val lift: Float = 1\.03f/);
+  // Found by building with the pack (2026-12-22): Flutter's MediaQuery does not hear the iPhone's Reduce Motion, and
+  // showMenu pushes a route, which ends the touch that would lift the row.
+  assert.match(f['hawiya_theme.dart'], /static bool reduced\(BuildContext context\) =>\s+MediaQuery\.disableAnimationsOf\(context\) \|\|\s+View\.of\(context\)\.platformDispatcher\.accessibilityFeatures\.reduceMotion;/);
+  assert.match(f['hawiya_theme.dart'], /static Duration of\(BuildContext context, Duration d\) => reduced\(context\) \? Duration\.zero : d;/);
+  assert.match(ios, /`showMenu` pushes a route, which ends the finger's touch/);
   assert.match(f['hawiya-theme.ts'], /tabPulse: 1\.1,/);
   assert.match(f['hawiya-theme.ts'], /export function hawiyaRubberBand\(past: number, size: number\): number/);
   const off = native.files(identity('mobile-app', 'motion-medium', 'shell-simple'));
@@ -2653,4 +2663,5 @@ test('phase 8, batch 3: gestures and small feedback follow the mobile shell and 
   assert.equal(numbers('motion-medium', 'shell-ios').tabPulse, 1.1);
   const still = numbers('motion-none', 'shell-ios');
   assert.deepEqual([still.still, still.lift, still.tabPulse, still.tick], [true, 1, 1, 0]);
+  assert.doesNotMatch(native.files(identity('mobile-app', 'motion-none', 'shell-ios'))['HawiyaTheme.swift'], /func release/);
 });
