@@ -1195,6 +1195,13 @@
       return [' * The app opens in light, whatever the system prefers. Dark applies only with <html data-theme="dark">,', ' * set by the app\'s light/dark switch (remember the choice).'];
     return [' * The app opens in dark: put <html data-theme="dark"> by default, whatever the system prefers; the app\'s', ' * light/dark switch removes it for light (remember the choice).'];
   }
+  // DESIGN.md, the shadows: the same rule, in the words of tokens.css.
+  function shadowModes(m) {
+    if (m.only) return 'The app is ' + m.only + ' only: the ' + (m.only === 'dark' ? 'light' : 'dark') + ' values are for reference.';
+    if (!m.auto) return 'Dark values apply only with `<html data-theme="dark">`.';
+    if (!m.forced) return 'Dark values apply when the system prefers dark.';
+    return 'Dark values apply when the system prefers dark unless the page sets `<html data-theme="light">`, and always with `<html data-theme="dark">`.';
+  }
   // The sizes the chosen buttons, cards and icons templates draw with (B-036), as CSS variables.
   function sizePairs(id) {
     var z = partSizes(id);
@@ -2225,7 +2232,7 @@
     b.push('');
 
     b.push('## Elevation & Depth', '');
-    b.push('Shadows per mode (CSS `box-shadow` values; `--shadow-sm|md|lg` in tokens.css). Dark values apply when the system prefers dark unless the page sets `<html data-theme="light">`, and always with `<html data-theme="dark">`.');
+    b.push('Shadows per mode (CSS `box-shadow` values; `--shadow-sm|md|lg` in tokens.css). ' + shadowModes(modeOf(id)));
     b.push('');
     ['light', 'dark'].forEach(function (mode) {
       b.push('- **' + (mode === 'light' ? 'Light' : 'Dark') + ':** ' + SIZES.map(function (sz) {

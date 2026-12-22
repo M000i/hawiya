@@ -585,7 +585,7 @@
     out.push('Then **one** of the two, as the site is built:', '');
     out = out.concat(code('js', PAGE_HTML_JS), code('js', PAGE_APP_JS), code('jsx', PAGE_REACT));
     out.push(
-      "(React's own `<ViewTransition>` does it too, with the same names and the same CSS; never both on one page. Try Back with it: a change that comes from the browser's own key may not move there.)",
+      "(React's own `<ViewTransition>` does it too, with the same names and the same CSS; never both on one page. Try Back with it: a change that comes from the browser's own key may not move there. And on a page in Arabic the whole move is a blank window with it, without this line: `::view-transition { inset-inline: auto; left: 0; inline-size: 100%; }`.)",
       '',
       'And for both, inside a page:',
       ''

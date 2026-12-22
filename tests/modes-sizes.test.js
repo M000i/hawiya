@@ -76,6 +76,18 @@ test('light first and dark first: no rule follows the device; the switch (data-t
   }
 });
 
+// Four blind builds (phase 9, batch 3) met «opens in light, whatever the device prefers» beside «dark when the system
+// prefers dark» under the shadows.
+test('DESIGN.md: the words about the shadows follow the light and dark choice', () => {
+  const dark = (template) =>
+    /Shadows per mode[^\n]*tokens\.css\)\. ([^\n]*)/.exec(generate.designMd(withModes(template)))[1];
+  assert.match(dark('modes-system'), /^Dark values apply when the system prefers dark unless/);
+  assert.equal(dark('modes-light-first'), 'Dark values apply only with `<html data-theme="dark">`.');
+  assert.equal(dark('modes-dark-first'), 'Dark values apply only with `<html data-theme="dark">`.');
+  assert.equal(dark('modes-light-only'), 'The app is light only: the dark values are for reference.');
+  assert.equal(dark('modes-dark-only'), 'The app is dark only: the light values are for reference.');
+});
+
 test('every buttons, cards and icons template gives its sizes to the identity, the CSS, DESIGN.md and the text', () => {
   const pairs = [
     ['buttons', 'button'],
