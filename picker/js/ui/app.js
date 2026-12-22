@@ -276,7 +276,41 @@
     render();
   }
 
+  /* Safari does not give the focus to a key, a link or a box that is pressed with the pointer; the other browsers do.
+     Without it, Esc and the arrows after a press never reach a menu or a dialog of an example, and a dialog has no key
+     to give the focus back to. So what was pressed and got no focus of its own gets it here: once the press has begun,
+     and at the latest before what it does. A press whose mousedown was prevented keeps the focus where it is. */
+  function wirePress() {
+    var KEYS = 'a[href], button, input, select, textarea, summary, [tabindex]';
+    var down = null;
+    function first(e) {
+      return (e.composedPath && e.composedPath()[0]) || e.target;
+    }
+    function give() {
+      var n = down;
+      down = null;
+      if (n && n.isConnected && n.getRootNode().activeElement !== n)
+        n.focus({ preventScroll: true, focusVisible: false });
+    }
+    window.addEventListener('mousedown', function (e) {
+      var n = first(e);
+      down = !e.defaultPrevented && e.button === 0 && n.closest ? n.closest(KEYS) : null;
+      if (down && down.disabled) down = null;
+      if (down) setTimeout(give, 0); // after the browser's own part of the mousedown
+    });
+    window.addEventListener(
+      'focusin',
+      function (e) {
+        if (first(e) === down) down = null;
+      },
+      true
+    );
+    window.addEventListener('pointerup', give, true);
+    window.addEventListener('click', give, true);
+  }
+
   function boot() {
+    wirePress();
     H.state.whenReady(init);
   }
   if (document.readyState === 'loading') {

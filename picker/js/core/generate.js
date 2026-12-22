@@ -1423,6 +1423,8 @@
     'mobile-app': 'mobile app', 'tablet-app': 'tablet app', 'pos-kiosk': 'point of sale or kiosk', 'desktop-app': 'desktop app', 'browser-extension': 'browser extension', email: 'email' };
   // Built outside the browser page: the values below are written for the web (CSS px) and carried over by hand.
   var NATIVE = { 'mobile-app': true, 'tablet-app': true, 'desktop-app': true };
+  // What people open in a browser, so on an iPhone too.
+  var IN_BROWSER = { website: true, landing: true, 'web-app': true, dashboard: true, 'html-page': true, 'pos-kiosk': true };
   var LANGUAGE_LABEL = { ar: 'Arabic', en: 'English', 'ar+en': 'Arabic and English' };
   var DIRECTION_LABEL = { rtl: 'right-to-left', ltr: 'left-to-right', both: 'both directions (Arabic pages right-to-left, English pages left-to-right)' };
   var ROLE_USE = {
@@ -2291,6 +2293,8 @@
     else b.push('- **Card:** surface fill, on-surface text, rounded lg, 1px border or the md shadow.');
     if (parts && parts.input) b.push('- **Input field:** the chosen style ' + named('input') + ', drawn with its code in ' + CODE + ' (the text field, the list, the check box, the radio and the switch): ' + mdWords(looks.input) + '; muted-text for helper text and placeholders.');
     else b.push('- **Input field:** surface fill, on-surface text, 1px control-border outline, rounded md; muted-text for helper text and placeholders.');
+    if (parts && parts.input && hasOwn(IN_BROWSER, id.project.type))
+      b.push('- **Fields under a finger:** on an iPhone Safari zooms the whole page into a field whose text is under 16px, and leaves it zoomed. So on a touch screen no field is smaller, the one exception to the type scale: `@media (pointer: coarse){.hw-input,.hw-select{font-size:max(16px,1em)}}`. A field with a size of its own takes the same: `max(16px, var(--font-size-sm))`.');
     var swap = fieldSwap(looks);
     if (swap)
       b.push(

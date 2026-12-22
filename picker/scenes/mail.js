@@ -2074,10 +2074,6 @@
       a.parentNode.replaceChild(s, a);
     });
   }
-  function selectionOf(n) {
-    var rn = n.getRootNode();
-    return rn.getSelection ? rn.getSelection() : document.getSelection();
-  }
   function offsetIn(box, node, off) {
     var r = document.createRange();
     r.selectNodeContents(box);
@@ -2089,10 +2085,8 @@
     return r.toString().length;
   }
   function caretOf(box) {
-    var sel = selectionOf(box);
-    if (!sel || !sel.rangeCount) return null;
-    var r = sel.getRangeAt(0);
-    if (!box.contains(r.startContainer) || !box.contains(r.endContainer)) return null;
+    var r = H.selection(box);
+    if (!r || !box.contains(r.startContainer) || !box.contains(r.endContainer)) return null;
     return [offsetIn(box, r.startContainer, r.startOffset), offsetIn(box, r.endContainer, r.endOffset)];
   }
   function pointAt(box, n) {
@@ -2108,8 +2102,6 @@
     return last ? [last, last.nodeValue.length] : [box, box.childNodes.length];
   }
   function selectIn(box, a, z) {
-    var sel = selectionOf(box);
-    if (!sel) return;
     var p = pointAt(box, a);
     var q = pointAt(box, z);
     var r = document.createRange();
@@ -2119,8 +2111,7 @@
     } catch (e) {
       return;
     }
-    sel.removeAllRanges();
-    sel.addRange(r);
+    H.select(r);
   }
   function norm(s) {
     return String(s).toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
@@ -5652,7 +5643,10 @@
         e.preventDefault();
       });
       after.push(function (rn) {
-        if (rn.activeElement === ed && m.caret) selectIn(ed, m.caret[0], m.caret[1]);
+        if (rn.activeElement !== ed) return;
+        // Without a place of its own the caret is at the end: Safari gives an editor that a script focuses none at all.
+        var c = m.caret || [-1, -1];
+        selectIn(ed, c[0], c[1]);
       });
       cbody.appendChild(ed);
       if (isReply && m.mode === 2 && m.fwd != null) {
@@ -5756,8 +5750,7 @@
       });
       function openLink() {
         var c = caretOf(ed) || m.caret || [-1, -1];
-        var sel = selectionOf(ed);
-        var text = sel && sel.rangeCount && caretOf(ed) ? sel.toString() : '';
+        var text = caretOf(ed) ? H.selection(ed).toString() : '';
         cset(
           pre,
           function (x) {
@@ -5908,8 +5901,7 @@
               ed.focus();
               var c = m.caret || [-1, -1];
               selectIn(ed, c[0], c[1]);
-              var sel = selectionOf(ed);
-              if (!sel.toString() || sel.toString() !== text) {
+              if (String(H.selection(ed) || '') !== text) {
                 document.execCommand('insertText', false, text);
                 var endAt = caretOf(ed);
                 if (endAt) selectIn(ed, endAt[1] - text.length, endAt[1]);

@@ -667,3 +667,14 @@ test('the marks of Visa and Mastercard: named as the preview draws them, and in 
     }
   }
 });
+
+test('fields under a finger: every pack for a browser says how to keep an iPhone from zooming, and no other pack', () => {
+  const says = (type) =>
+    /- \*\*Fields under a finger:\*\* .*`@media \(pointer: coarse\)\{\.hw-input,\.hw-select\{font-size:max\(16px,1em\)\}\}`/.test(
+      generate.designMd(made('fintech-modern', type))
+    );
+  for (const type of ['website', 'landing', 'web-app', 'dashboard', 'html-page', 'pos-kiosk'])
+    assert.ok(says(type), type);
+  for (const type of ['mobile-app', 'tablet-app', 'desktop-app', 'browser-extension', 'email'])
+    assert.ok(!says(type), type);
+});

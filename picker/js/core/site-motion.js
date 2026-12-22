@@ -169,7 +169,7 @@
       '  @media screen and (prefers-reduced-motion: no-preference) {',
       '    .story { --grow: calc(var(--motion-story-length) * 100svh); view-timeline: --story block; }',
       '    section.story { padding-inline: 0; } /* edge to edge, also in a page that pads its sections */',
-      '    .story-pin { position: sticky; inset-block-start: 0; block-size: 100svh; overflow: clip; }',
+      '    .story-pin { position: sticky; inset-block-start: 0; block-size: 100lvh; overflow: clip; } /* lvh: to the end of the window, also once a phone folds its address bar */',
       '    .story-picture { /* a little larger than the window, so its round corners end outside it */',
       '      position: absolute; inset: calc(var(--radius-lg) * -1); max-inline-size: none; object-fit: cover;',
       '      inline-size: calc(100% + 2 * var(--radius-lg)); block-size: calc(100% + 2 * var(--radius-lg));',
@@ -350,7 +350,8 @@
       '- **Arabic:** the texts are on the start side (the right in Arabic), the picture on the other, from the grid itself. The picture is never mirrored' +
         (kind === 'turn' ? ', and it turns the same way in both languages' : '') +
         '.',
-      '- **What breaks it:** an ancestor with `overflow: hidden` or `auto` ends the staying in place (use `overflow: clip`, also for a page that must not scroll sideways); so does a parent that is only as tall as the picture. Do not give the section `data-reveal`: it has its own movement. Heights are in `svh`, never `vh`: the address bar of a phone must not make the picture jump.',
+      '- **What breaks it:** an ancestor with `overflow: hidden` or `auto` ends the staying in place (use `overflow: clip`, also for a page that must not scroll sideways); so does a parent that is only as tall as the picture. Do not give the section `data-reveal`: it has its own movement. Heights are in `svh`, never `vh` or `dvh`: the address bar of a phone must not make the picture jump.' +
+        (kind === 'grow' ? ' Only the picture that fills the window is in `lvh`, which does not change either.' : ''),
       '- **Without movement** (reduced motion, an older browser, print' +
         (kind === 'turn' ? ', no script' : '') +
         ') the section has its natural height, the picture in its final form and the texts with it: no empty screens to scroll through.',
@@ -495,6 +496,9 @@
     'let swiped = false, newest = 0;',
     "history.scrollRestoration = 'manual';",
     "addEventListener('popstate', (e) => { swiped = e.hasUAVisualTransition; }, true); // the phone's own swipe has already moved the page",
+    'let pointed = false; // by a finger or the mouse, not by a key: Safari would draw the outline of the focus around the title',
+    "addEventListener('pointerdown', () => { pointed = true; }, true);",
+    "addEventListener('keydown', () => { pointed = false; }, true);",
     'const path = (address) => new URL(address).pathname;',
     '// A lazy picture that is drawn again comes a moment late: no empty frame goes back into its card.',
     'const loaded = (picture) => {',
@@ -521,7 +525,7 @@
     '    goingBy(was);',
     '    // The focus: the title of the new page (<h1 tabindex="-1">), or on Back the card that was opened.',
     "    const start = (back && cardLinks(from)[0]) || document.querySelector('h1');",
-    '    start?.focus({ preventScroll: true });',
+    '    start?.focus({ preventScroll: true, ...(pointed && { focusVisible: false }) });',
     '  };',
     "  if (inside || !document.startViewTransition || !time('--motion-page-duration') || swipe) {",
     '    await null;',

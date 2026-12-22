@@ -1584,20 +1584,18 @@
     /* ---------------------------------------------------------------- selection */
 
     function selection(siteNode, e) {
-      var rootN = siteNode.getRootNode ? siteNode.getRootNode() : null;
-      var sel;
-      try {
-        sel = rootN && rootN.getSelection ? rootN.getSelection() : window.getSelection();
-      } catch (err) {
-        sel = window.getSelection();
-      }
-      if (!sel || !sel.rangeCount || sel.isCollapsed) return null;
-      var text = String(sel.toString() || '')
-        .replace(/\s+/g, ' ')
-        .trim();
+      var range = H.selection(siteNode);
+      if (!range || range.collapsed) return null;
+      var text = String(range).replace(/\s+/g, ' ').trim();
       if (!text) return null;
-      var range = sel.getRangeAt(0);
-      var a = refOf(range.startContainer, siteNode);
+      var from = range.startContainer;
+      // Safari starts a drag from the edge between two sentences at the end of the first, where nothing is selected.
+      if (from.nodeType === 3 && range.startOffset === from.length) {
+        var walk = document.createTreeWalker(siteNode, 4);
+        walk.currentNode = from;
+        from = walk.nextNode() || from;
+      }
+      var a = refOf(from, siteNode);
       var z = refOf(range.endContainer, siteNode);
       if (!a) a = refOf(e && e.target, siteNode);
       if (!a) return null;

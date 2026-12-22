@@ -314,6 +314,26 @@ for (const without of [false, true])
     expect(errors).toEqual([]);
   });
 
+// Safari gives a pressed link no focus, and then draws the outline around whatever a script puts the focus on.
+test('in an app: after a press the title takes the focus without an outline, after a key with one', async ({
+  page
+}) => {
+  await shop(page, 'app');
+  const outlined = (selector) =>
+    page.locator(selector).evaluate((n) => [n === document.activeElement, n.matches(':focus-visible')]);
+  await page.locator('a[href="/p/1"] h3').click();
+  await expect(page.locator('h1')).toHaveText('منتج 1');
+  await expect(page.locator('h1')).toBeFocused();
+  expect(await outlined('h1')).toEqual([true, false]);
+  await page.goBack();
+  await expect(page.locator('a[href="/p/1"]')).toBeFocused();
+  expect(await outlined('a[href="/p/1"]')).toEqual([true, false]);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('h1')).toHaveText('منتج 1');
+  await expect(page.locator('h1')).toBeFocused();
+  expect(await outlined('h1')).toEqual([true, true]);
+});
+
 test('inside a page: what stays goes from its old place to its new one, also in the middle of a move', async ({
   page
 }) => {

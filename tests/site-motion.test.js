@@ -229,7 +229,9 @@ test('the scroll story in DESIGN.md: one shape, the visitor keeps the scroll, an
     assert.match(md, /- \*\*Scroll story:\*\* /);
     // The code never takes the scroll: no listener for the wheel or the finger, nothing prevented, nothing scrolled.
     const code = [...text.matchAll(/```(?:html|css|js)\n([\s\S]*?)```/g)].map((m) => m[1]).join('\n');
-    assert.doesNotMatch(code, /wheel|touchmove|preventDefault|scrollTo|scroll-snap|scroll-behavior|\d+vh\b/, kind);
+    assert.doesNotMatch(code, /wheel|touchmove|preventDefault|scrollTo|scroll-snap|scroll-behavior|\d+d?vh\b/, kind);
+    // The picture that fills the window reaches its end on a phone too, where the address bar folds while one scrolls.
+    assert.equal(/\.story-pin \{[^}]*block-size: 100lvh;/.test(code), kind === 'grow', kind);
     // Only the turn needs a script, and it only listens passively.
     assert.equal(/```js/.test(text), kind === 'turn', kind);
     if (kind === 'turn') assert.match(code, /'scroll', follow, \{ passive: true \}/);

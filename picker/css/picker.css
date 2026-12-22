@@ -3316,6 +3316,7 @@
     .ready-strip-more,
     .link-btn,
     .lang-toggle,
+    .stage-full-key,
     .editing-toggle,
     .stage-system-key,
     .system-screens button,
@@ -3984,5 +3985,16 @@
   .screen-row[data-dropped] .screen-strip,
   .screen-row[data-dropped] .screen-fit {
     display: none;
+  }
+}
+
+/* On an iPhone Safari zooms the page into a field whose text is under 16px, and leaves it so. */
+@layer utilities {
+  @media (pointer: coarse) {
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='color']),
+    select,
+    textarea {
+      font-size: var(--pk-font-size-base);
+    }
   }
 }

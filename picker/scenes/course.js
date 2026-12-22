@@ -1153,7 +1153,7 @@
     '.cr-alt .hw-icon { inline-size: 1.1em; block-size: 1.1em; padding: 0; background: none; border: 0; border-radius: 0; }',
     // Numbers that count up.
     '.cr-stats { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); padding: var(--space-5); background: var(--color-surface); border-radius: var(--radius-lg); text-align: center; }',
-    '.cr-stats > div { display: grid; gap: var(--space-1); }',
+    '.cr-stats > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); min-inline-size: 0; }',
     '.cr-stats strong { font-family: var(--font-numerals); font-size: var(--sc-h1); line-height: 1.2; color: var(--color-accent-text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }',
     '.cr-stats span { color: var(--color-muted-text); font-size: var(--sc-small); }',
     // What you will learn, and who it is for.

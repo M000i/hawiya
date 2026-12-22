@@ -1319,6 +1319,59 @@
     return null;
   }
 
+  /* On an iPhone Safari zooms the whole page into a field whose text is under 16px, and leaves it so. The pack asks for
+     16px there too (generate.js, «Fields under a finger»). */
+  var NO_TEXT = /^(checkbox|radio|range|color|hidden|button|submit|file)$/;
+  function growFields() {
+    if (!window.matchMedia || !window.matchMedia('(pointer: coarse)').matches) return;
+    Array.prototype.forEach.call(shadow.querySelectorAll('input, select, textarea'), function (n) {
+      if (NO_TEXT.test(n.type)) return;
+      if (parseFloat(window.getComputedStyle(n).fontSize) < 16) n.style.fontSize = '16px';
+    });
+  }
+
+  /* A press that is under way when the example is drawn again (a field is checked as the press leaves it, a toast
+     fades) ends on another node than it began on, and the browser gives no click: the key had to be pressed twice. The
+     press counts all the same when it is let go on the same key (its data-k). Not for a press that is a drag, that a
+     scene answered itself on the way down, or that has been held for something else (a long press). */
+  var press = null;
+  function keyOf(e) {
+    var n = e.composedPath()[0];
+    return n.closest ? n.closest('[data-k]') : null;
+  }
+  function wirePress() {
+    window.addEventListener('mousedown', function (e) {
+      var n = !e.defaultPrevented && e.button === 0 ? keyOf(e) : null;
+      press = n && n.getRootNode() === shadow ? { node: n, at: e.timeStamp, x: e.clientX, y: e.clientY } : null;
+    });
+    window.addEventListener(
+      'pointerup',
+      function () {
+        if (press && !press.lost) press = null; // what is drawn from here on is the answer to it
+      },
+      true
+    );
+    window.addEventListener('mouseup', function (e) {
+      var p = press;
+      press = null;
+      if (!p || !p.lost || Math.abs(e.clientX - p.x) + Math.abs(e.clientY - p.y) > 8) return;
+      var n = keyOf(e);
+      if (!n || n === p.node || n.getAttribute('data-k') !== p.node.getAttribute('data-k')) return;
+      n.focus({ preventScroll: true, focusVisible: false });
+      n.dispatchEvent(
+        new window.MouseEvent('click', {
+          bubbles: true,
+          cancelable: true,
+          composed: true,
+          view: window,
+          detail: 1,
+          clientX: e.clientX,
+          clientY: e.clientY
+        })
+      );
+    });
+  }
+
   /* quiet: a redraw after something the user did inside the example; the rest of the tool is not told. */
   function draw(quiet) {
     if (!shadow || !identity) return;
@@ -1346,9 +1399,16 @@
     var nodes = sceneNodes(identity, L, M, sceneName, true);
     if (!nodes) return;
     drawing = true;
+    if (press && press.node.isConnected && window.performance.now() - press.at < 300) press.lost = true;
+    // The example keeps its height until the new one is laid out: without it Safari finds nothing to scroll in between,
+    // and the stage's window starts again from the top (or a scroll that is on its way stops).
+    host.style.minBlockSize = host.offsetHeight + 'px';
     shadow.textContent = '';
     shadow.appendChild(nodes[0]);
     shadow.appendChild(nodes[1]);
+    growFields();
+    void host.offsetHeight;
+    host.style.minBlockSize = '';
     host.setAttribute('data-lang', L);
     host.setAttribute('data-mode', M);
     syncTabOrder();
@@ -1358,14 +1418,45 @@
     document.dispatchEvent(new CustomEvent('hawiya:preview', { detail: { lang: L, mode: M, scene: sceneName } }));
   }
 
+  /* What is selected around a node of an example, as a Range, or null. The selection of a shadow tree has its own way
+     in each browser: Chrome asks the tree for it, Safari hands out its ranges when the tree is named. */
+  H.selection = function (node) {
+    var root = node.getRootNode();
+    var sel = root.getSelection ? root.getSelection() : document.getSelection();
+    if (!sel) return null;
+    if (root.getSelection || root === document || !sel.getComposedRanges)
+      return sel.rangeCount ? sel.getRangeAt(0) : null;
+    var c = sel.getComposedRanges({ shadowRoots: [root] })[0];
+    if (!c) return null;
+    var range = document.createRange();
+    range.setStart(c.startContainer, c.startOffset);
+    range.setEnd(c.endContainer, c.endOffset);
+    return range;
+  };
+  H.select = function (range) {
+    var root = range.startContainer.getRootNode();
+    var sel = root.getSelection ? root.getSelection() : document.getSelection();
+    // addRange leaves out a range of a shadow tree in Safari.
+    if (sel) sel.setBaseAndExtent(range.startContainer, range.startOffset, range.endContainer, range.endOffset);
+  };
+
   H.preview = {
     mount: function (elm) {
       host = elm;
       shadow = elm.attachShadow({ mode: 'open' });
+      wirePress();
       // A click inside lets the keyboard in too (Tab then goes on inside the example); leaving puts it out.
       shadow.addEventListener('pointerdown', function () {
         setInside(true);
       });
+      // In Safari the pressed key gets the focus only now (app.js, wirePress), after it left for the stage's window.
+      shadow.addEventListener(
+        'click',
+        function () {
+          if (shadow.activeElement) setInside(true);
+        },
+        true
+      );
       // Focus that moves to another node of the example stays inside; anything else leaves (not a redraw's own).
       shadow.addEventListener('focusout', function (e) {
         if (!drawing && (!e.relatedTarget || !shadow.contains(e.relatedTarget))) setInside(false);
