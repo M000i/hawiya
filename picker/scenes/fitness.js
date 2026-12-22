@@ -1431,9 +1431,10 @@
       b.setAttribute('aria-pressed', String(!!on));
       return b;
     }
-    function empty(words) {
+    function empty(words, icon) {
       var e = el('div', 'ft-empty');
       e.setAttribute('role', 'status');
+      if (icon) e.appendChild(kit.emptyIcon(icon, words[0]));
       e.appendChild(el('strong', null, words[0]));
       e.appendChild(el('span', null, words[1]));
       return e;
@@ -1811,7 +1812,8 @@
     /* ---------- drawings ---------- */
 
     var RADII = [43, 29, 15];
-    function rings(fracs, cls, enter) {
+    // name: the rings of today, which go from where they were to where they are.
+    function rings(fracs, cls, enter, name) {
       var s = svg('svg', { viewBox: '0 0 100 100', class: 'ft-rings' + (cls ? ' ' + cls : ''), 'aria-hidden': 'true' });
       s.setAttribute('focusable', 'false');
       if (enter) s.setAttribute('data-enter', 'true');
@@ -1819,19 +1821,22 @@
       fracs.forEach(function (f, i) {
         g.appendChild(svg('circle', { cx: 50, cy: 50, r: RADII[i], class: 'ft-track ft-ring-' + i }));
         var v = Math.max(0, Math.min(1, f));
-        if (v > 0)
-          g.appendChild(
-            svg('circle', {
-              cx: 50,
-              cy: 50,
-              r: RADII[i],
-              class: 'ft-arc ft-ring-' + i,
-              pathLength: 100,
-              'stroke-dasharray': '100 100',
-              'stroke-dashoffset': (100 - v * 100).toFixed(2),
-              'data-value': Math.round(f * 100)
-            })
-          );
+        if (v <= 0) return;
+        var arc = svg('circle', {
+          cx: 50,
+          cy: 50,
+          r: RADII[i],
+          class: 'ft-arc ft-ring-' + i,
+          pathLength: 100,
+          'stroke-dasharray': '100 100',
+          'stroke-dashoffset': (100 - v * 100).toFixed(2),
+          'data-value': Math.round(f * 100)
+        });
+        if (name && !enter)
+          kit.fill(arc, name + '-' + i, v * 100, function (x) {
+            arc.setAttribute('stroke-dashoffset', (100 - x).toFixed(2));
+          });
+        g.appendChild(arc);
       });
       s.appendChild(g);
       return s;
@@ -1969,7 +1974,7 @@
       var v = dayData(S.day);
       sc.appendChild(section(S.day === 6 ? T.today.activity[0] : fill(T.today.activity[1], { day: dateOf(S.day) })));
       var panel = el('div', 'ft-panel ft-rings-card');
-      panel.appendChild(rings(fracsOf(v), 'ft-rings-big', fill0));
+      panel.appendChild(rings(fracsOf(v), 'ft-rings-big', fill0, quiet ? null : 'rings-' + S.day));
       var legend = el('ul', 'ft-legend');
       ringVals(v).forEach(function (x, i) {
         var li = el('li');
@@ -2291,7 +2296,7 @@
           rl.appendChild(kit.swipeRow(c, { k: 'rec-' + r.id, title: T.workouts.list[r.w][0], actions: recActions(r) }));
         });
         sc.appendChild(rl);
-      } else sc.appendChild(empty(T.workouts.none));
+      } else sc.appendChild(empty(T.workouts.none, 'search'));
       return p.node;
     }
 

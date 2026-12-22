@@ -44,6 +44,17 @@
  *   app.switch(on, { label, labelledby, k, onChange(on) }), app.segmented(items, active, onPick, { label, k }),
  *   app.chips(items, active, onPick, { label, k }), app.search(value, onInput, { label, placeholder, k }),
  *   app.button(label, { kind: filled | tonal | text, wide, run, k, icon })
+ *   Moments and states (phase 8, batch 4; their numbers are core/moments.js's):
+ *   app.count(node, name, value, write, kept)   a number that counts to its new value (write(v): its text or node)
+ *   app.fill(bar, name, part, show)   a bar or a ring that goes from its old part to its new one
+ *   app.draw(node, name, frame)       a chart or a ring that draws itself the first time it is seen (frame(0..1))
+ *   app.bump(node, name, value)       a badge pops when its number goes up; app.pop(node): a heart, a seat just chosen
+ *   app.check(node, name)             the check of something finished draws itself, once
+ *   app.flow(list, name)              the rows that stay move to their new places
+ *   app.shake(node)                   what was refused swings; app.changed(name, value): a value is new in this drawing
+ *   app.loading(name)                 true while a screen loads for the first time: app.skeleton({ rows, media, at,
+ *                                     lines, tall, label }) stands in, then app.loaded(node, name) fades the content in
+ *   app.emptyIcon(icon, name)         an empty state's picture, which floats twice, then rests
  *   app.toast(text, { title, action: { label, run, k }, k })   the banner at the top (iOS) or the snackbar (Android,
  *                     unified); role status
  *   app.alert(title, body, actions, { onClose, k })   actions [{ label, run, tone: cancel | danger | default, k }]: iOS's
@@ -122,6 +133,7 @@
       more: 'إجراءات «{name}»',
       refresh: 'تحديث',
       refreshing: 'جارٍ التحديث…',
+      loading: 'جارٍ التحميل',
       refreshed: 'تم التحديث',
       grow: 'كبّر الورقة',
       shrink: 'صغّر الورقة',
@@ -236,6 +248,7 @@
       more: 'Actions for “{name}”',
       refresh: 'Refresh',
       refreshing: 'Refreshing…',
+      loading: 'Loading',
       refreshed: 'Updated',
       grow: 'Expand the sheet',
       shrink: 'Shrink the sheet',
@@ -597,14 +610,15 @@
     browser: 'info',
     settings: 'neutral'
   };
-  // What the last drawing of a scene showed (its state → { was, now }): the switch that has just changed slides, the
-  // mark just ticked draws itself, the row or the pull that was moving goes on from where it was (app.make: before()).
+  // What the last drawing of a scene showed (its state → { was, now, all: the last value each name ever had }): the
+  // switch that has just changed slides, the mark just ticked draws itself, the row or the pull that was moving goes on
+  // from where it was (app.make: before()).
   var DRAWS = typeof WeakMap === 'function' ? new WeakMap() : null;
   function drawingOf(st) {
-    if (!DRAWS) return { was: {}, now: {} };
+    if (!DRAWS) return { was: {}, all: {}, now: {} };
     var d = DRAWS.get(st);
     if (d && !d.closed) return d;
-    d = { was: d ? d.now : {}, now: {}, closed: false };
+    d = { was: d ? d.now : {}, all: d ? Object.assign({}, d.all, d.now) : {}, now: {}, closed: false };
     DRAWS.set(st, d);
     // Two phones drawn together (the shell's page) share one drawing.
     Promise.resolve().then(function () {
@@ -612,6 +626,9 @@
     });
     return d;
   }
+  // What a state has loaded and what has drawn itself in it: each happens once (app.loading, app.draw).
+  var LOADS = typeof WeakMap === 'function' ? new WeakMap() : null;
+  var droppedAt = 0; // when a row was let go in its new place
   var vibrations = 0; // how many times the kit called navigator.vibrate (tests: never under automation)
 
   /* ---------- colors ---------- */
@@ -890,7 +907,16 @@
     // No motion in the identity, or reduced motion: what is let go is in its place at once, and nothing pulses.
     var calm =
       G.still || !ctx.live || !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    var drawn = ctx.live ? drawingOf(st) : { was: {}, now: {} };
+    // The moments' numbers (phase 8, batch 4: moments.js); without a spring in the identity, the crisp ones.
+    var Q =
+      (H.moments &&
+        H.moments.numbers(
+          motion && motion.spring
+            ? motion
+            : { duration: { slow: 250 }, distance: 8, spring: { response: 280, damping: 1 } }
+        )) ||
+      null;
+    var drawn = ctx.live ? drawingOf(st) : { was: {}, all: {}, now: {} };
     var openRows = {}; // the swipe rows of this drawing, by key: { show(open, speed), more }
 
     // The value the last drawing had under this name (undefined when it did not draw it); keeps this one's.
@@ -1380,7 +1406,10 @@
           var ic = el('span', md ? 'md-nav-pill' : 'app-tab-icon');
           var g = iconOf(it.icon);
           if (g) ic.appendChild(g);
-          if (it.badge) ic.appendChild(el('b', md ? 'md-badge' : 'app-badge', ctx.num ? ctx.num(it.badge) : it.badge));
+          var badge = it.badge
+            ? ic.appendChild(el('b', md ? 'md-badge' : 'app-badge', ctx.num ? ctx.num(it.badge) : it.badge))
+            : null;
+          app.bump(badge, 'badge:' + label + i, Number(it.badge) || 0);
           b.appendChild(ic);
           b.appendChild(el('span', null, it.label));
           if (i === active) b.setAttribute('aria-current', 'page');
@@ -2315,6 +2344,7 @@
             });
             li.removeAttribute('data-lifted');
             onDone();
+            droppedAt = Date.now(); // its rows are in their places already (app.flow)
             if (to !== from) move.to(from, to);
           });
         },
@@ -2344,6 +2374,292 @@
         });
       });
       return box;
+    };
+
+    /* ---- moments and states (phase 8, batch 4; DESIGN.md, «Moments and states») ----
+       Each answers a change the user has just seen or caused: the first drawing of a screen shows its values as they
+       are. Nothing moves in an identity without motion or under reduced motion (calm). */
+
+    // A value on its way from what was on screen to what it is now: show(v) draws it. was: undefined when there was
+    // nothing to go from. A new change goes on from the value on screen; places: the decimals it passes through.
+    function run(node, name, was, value, show, places) {
+      show(value);
+      var now = drawn.now;
+      now[name] = value;
+      if (was === undefined || was === value || calm || !Q) return;
+      now[name] = was;
+      mounted(node, function () {
+        var t0 = root.performance.now();
+        show(was);
+        (function step() {
+          var k = Math.min(1, (root.performance.now() - t0) / Q.count);
+          var v = k === 1 ? value : was + (value - was) * (1 - Math.pow(1 - k, 3));
+          now[name] = places === undefined || k === 1 ? v : Number(v.toFixed(places));
+          if (!node.isConnected) return;
+          show(now[name]);
+          if (k < 1) root.requestAnimationFrame(step);
+        })();
+        // A page in the background draws no frames: the value is right all the same.
+        setTimeout(function () {
+          if (now[name] === value) return;
+          now[name] = value;
+          if (node.isConnected) show(value);
+        }, Q.count + 400);
+      });
+    }
+    // A number that counts: write(v) gives its text or its node. kept: it also counts when its screen comes back with
+    // another value than it left with (a balance after a payment).
+    app.count = function (node, name, value, write, kept) {
+      name = 'count:' + name;
+      node.classList.add('app-count');
+      run(
+        node,
+        name,
+        (kept ? drawn.all : drawn.was)[name],
+        value,
+        function (v) {
+          var x = write(v);
+          node.textContent = '';
+          node.appendChild(typeof x === 'object' ? x : document.createTextNode(String(x)));
+        },
+        Math.max(decimals(drawn.all[name] || 0), decimals(value))
+      );
+      return node;
+    };
+    // A bar or a ring goes from where it was, the last time it was on screen, to where it is: show(part) draws it (the
+    // bar's own width in % when there is none).
+    app.fill = function (node, name, part, show) {
+      name = 'fill:' + name;
+      run(
+        node,
+        name,
+        drawn.all[name],
+        part,
+        show ||
+          function (v) {
+            node.style.inlineSize = v + '%';
+          }
+      );
+      return node;
+    };
+    function decimals(v) {
+      var part = String(v).split('.')[1];
+      return part ? Math.min(2, part.length) : 0;
+    }
+    // A badge or a mark whose number has gone up pops once; pop(node) at once, for a heart or a seat just chosen.
+    app.pop = function (node) {
+      if (node && Q)
+        mounted(node, function () {
+          throb(node, Q.bump);
+        });
+      return node;
+    };
+    app.bump = function (node, name, value) {
+      var was = before('bump:' + name, value);
+      return node && was !== undefined && value > was ? app.pop(node) : node;
+    };
+    // The check of something finished (an order sent, a stage passed) draws itself, once for this state and name, from its
+    // short leg on: the same in both directions, for a check is not mirrored in Arabic.
+    app.check = function (node, name) {
+      if (!node || !ctx.live || calm || !motion || !LOADS) return node;
+      var seen = LOADS.get(st);
+      if (!seen) LOADS.set(st, (seen = {}));
+      var id = 'check:' + name;
+      if (seen[id] === undefined) seen[id] = Date.now();
+      var time = motion.duration.slow;
+      mounted(node, function () {
+        var gone = Date.now() - seen[id];
+        if (!node.animate || gone >= time + 120) return;
+        var a = node.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], {
+          duration: time,
+          delay: 120,
+          fill: 'backwards',
+          easing: 'ease-out'
+        });
+        a.currentTime = gone;
+      });
+      return node;
+    };
+    // Whether a value is not the one the last drawing had (a count of refusals, for a scene without its own effects).
+    app.changed = function (name, value) {
+      var was = before('value:' + name, value);
+      return was !== undefined && was !== value;
+    };
+    // What was refused swings sideways twice (a field, a code, an amount). Called by the drawing that follows it.
+    app.shake = function (node) {
+      if (node && !calm && Q)
+        mounted(node, function () {
+          if (!node.animate) return;
+          var x = Q.shake + 'px 0';
+          node.animate(
+            [
+              { translate: '0 0' },
+              { translate: '-' + x },
+              { translate: x },
+              { translate: '-' + x },
+              { translate: x },
+              { translate: '0 0' }
+            ],
+            { duration: Q.shakeTime, easing: 'ease-out' }
+          );
+        });
+      return node;
+    };
+    // A list whose rows moved (one left, one came, a new order or filter): the rows that stay go from their old places to
+    // their new ones with the spring, and a new one fades into the place that opened. Rows are known by their data-k.
+    // Returns true when the list was not in the last drawing (its rows are new: an entrance of its own may play).
+    app.flow = function (list, name) {
+      var was = drawn.was['flow:' + name];
+      var places = {};
+      drawn.now['flow:' + name] = places;
+      if (!ctx.live) return true;
+      mounted(list, function () {
+        var rows = Array.prototype.map.call(list.children, function (n) {
+          var k = n.getAttribute('data-k') || (n.querySelector('[data-k]') || n).getAttribute('data-k');
+          if (k) places[k] = n.offsetTop;
+          return [n, k];
+        });
+        var stays = rows.some(function (r) {
+          return r[1] && was && was[r[1]] !== undefined;
+        });
+        if (!stays || calm || Date.now() - droppedAt < 200) return;
+        var curve =
+          H.generate && H.generate.springCurve ? H.generate.springCurve(spring.response, spring.damping) : null;
+        var how = { duration: curve ? curve.ms : 280, easing: curve ? curve.easing : 'ease-out' };
+        rows.forEach(function (r) {
+          if (!r[1] || !r[0].animate) return;
+          var from = was[r[1]];
+          if (from === undefined) r[0].animate([{ opacity: 0 }, {}], { duration: motion ? motion.duration.base : 220 });
+          else if (Math.abs(from - places[r[1]]) > 1)
+            r[0].animate([{ translate: '0 ' + (from - places[r[1]]) + 'px' }, { translate: '0 0' }], how);
+        });
+      });
+      return !was;
+    };
+    // True while a screen that comes from a server is loading: the first time this state shows it, for as long as a
+    // skeleton that has appeared must stay. Pictures and tests that draw without a page never load.
+    app.loading = function (name) {
+      if (!ctx.live || !Q || typeof ctx.later !== 'function' || !LOADS) return false;
+      var seen = LOADS.get(st);
+      if (!seen) LOADS.set(st, (seen = {}));
+      if (seen[name] === undefined) seen[name] = Date.now();
+      // Asked again by every drawing in the meantime: a timer that was dropped with a scene leaves nothing waiting.
+      var left = seen[name] ? seen[name] + app.loadTime - Date.now() : 0;
+      if (left > 0) ctx.later(left, function () {});
+      else seen[name] = 0;
+      drawn.now['load:' + name] = left > 0;
+      return left > 0;
+    };
+    app.loadTime = Q ? Q.skeletonAfter + Q.skeletonStay + 100 : 900;
+    // Rows in the shape of what is coming. o: { rows, media: 'round' | 'square' | null, at: 'start' | 'end', lines: [the
+    // widths in %], tall (the picture's side in px), label, className }
+    app.skeleton = function (o) {
+      o = o || {};
+      var box = el('div', 'app-skel' + (o.className ? ' ' + o.className : ''));
+      box.setAttribute('role', 'status');
+      box.setAttribute('aria-busy', 'true');
+      box.appendChild(el('span', 'hw-sr', o.label || T.loading));
+      for (var i = 0; i < (o.rows || 5); i++) {
+        var row = el('div', 'app-skel-row');
+        row.setAttribute('aria-hidden', 'true');
+        var words = el('span', 'app-skel-words');
+        (o.lines || [62, 38]).forEach(function (w, j) {
+          var bar = el('span', 'app-skel-bar');
+          // The lengths differ from row to row, as real words do.
+          bar.style.inlineSize = Math.max(18, w - ((i * 13 + j * 7) % 24)) + '%';
+          words.appendChild(bar);
+        });
+        var pic = o.media ? el('span', 'app-skel-pic') : null;
+        if (pic) {
+          pic.setAttribute('data-shape', o.media);
+          if (o.tall) pic.style.inlineSize = pic.style.blockSize = o.tall + 'px';
+        }
+        if (pic && o.at !== 'end') row.appendChild(pic);
+        row.appendChild(words);
+        if (pic && o.at === 'end') row.appendChild(pic);
+        box.appendChild(row);
+      }
+      if (Q) {
+        // A drawing in the middle of the wait goes on with it: the delay does not start again.
+        var since = 'skel:' + (o.label || o.className || 'rows');
+        var t0 = drawn.was[since] || Date.now();
+        drawn.now[since] = t0;
+        box.style.setProperty('--app-skel-after', Q.skeletonAfter - (Date.now() - t0) + 'ms');
+        if (!calm) box.style.setProperty('--app-skel-pulse', Q.skeletonPulse + 'ms');
+      }
+      return box;
+    };
+    // What a skeleton gave its place to: it fades in once.
+    app.loaded = function (node, name) {
+      if (drawn.was['load:' + name] === true && !calm)
+        mounted(node, function () {
+          if (node.animate) node.animate([{ opacity: 0 }, {}], { duration: motion ? motion.duration.base : 220 });
+        });
+      return node;
+    };
+    // An empty state's picture: the section's icon, large. It floats twice when it appears, then rests; a drawing in
+    // the middle of it goes on from where it was.
+    app.emptyIcon = function (ic, name) {
+      var pic = el('span', 'app-empty-icon');
+      pic.setAttribute('aria-hidden', 'true');
+      var g = iconOf(ic);
+      if (g) pic.appendChild(g);
+      var t0 = drawn.was['float:' + name];
+      if (t0 === undefined) t0 = Date.now();
+      drawn.now['float:' + name] = t0;
+      if (!calm && Q)
+        mounted(pic, function () {
+          var gone = Date.now() - t0;
+          if (!pic.animate || gone >= Q.emptyCycle * 2) return;
+          var a = pic.animate(
+            [{ translate: '0 0' }, { translate: '0 -' + Q.emptyDrift + 'px' }, { translate: '0 0' }],
+            {
+              duration: Q.emptyCycle,
+              iterations: 2,
+              easing: 'ease-in-out'
+            }
+          );
+          a.currentTime = gone;
+        });
+      return pic;
+    };
+    // A chart or a ring that draws itself the first time it is seen (scrolled into view), once for this state:
+    // frame(part) puts it at a part of itself, 0 to 1. It is whole until then, for a drawing without motion.
+    app.draw = function (node, name, frame) {
+      frame(1);
+      if (!ctx.live || calm || !Q || !LOADS || typeof root.IntersectionObserver !== 'function') return node;
+      var seen = LOADS.get(st);
+      if (!seen) LOADS.set(st, (seen = {}));
+      var id = 'draw:' + name;
+      if (seen[id]) return node;
+      mounted(node, function () {
+        frame(0);
+        var eye = new root.IntersectionObserver(
+          function (hits) {
+            if (!node.isConnected) return eye.disconnect();
+            if (
+              !hits.some(function (h) {
+                return h.isIntersecting;
+              })
+            )
+              return;
+            eye.disconnect();
+            seen[id] = true;
+            var t0 = root.performance.now();
+            (function step() {
+              var k = Math.min(1, (root.performance.now() - t0) / Q.draw);
+              frame(1 - Math.pow(1 - k, 3));
+              if (k < 1 && node.isConnected) root.requestAnimationFrame(step);
+            })();
+            setTimeout(function () {
+              frame(1);
+            }, Q.draw + 400);
+          },
+          { threshold: 0.6 }
+        );
+        eye.observe(node);
+      });
+      return node;
     };
 
     /* ---- controls ---- */
@@ -3699,13 +4015,27 @@
 
     // Pull to refresh: the indicator follows the pull, then turns while the page refreshes
     '.app-body { position: relative; }',
-    '.app-body > .hw-sr { inset-block-start: 1px; inset-inline-start: 1px; }',
+    ':is(.app-body, .app-skel) > .hw-sr { inset-block-start: 1px; inset-inline-start: 1px; }',
     '.app-pull { position: absolute; z-index: 2; inset-inline: 0; inset-block-start: calc(var(--app-head) - 8px); display: grid; place-items: center; block-size: 40px; pointer-events: none; opacity: 0; }',
     '.app-spin { inline-size: 26px; block-size: 26px; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--color-on-surface) 14%, transparent); border-block-start-color: var(--color-muted-text); }',
     '.md-scroll .app-spin { inline-size: 40px; block-size: 40px; border-width: 9px; border-color: var(--md-s3); border-block-start-color: var(--color-primary); box-shadow: 0 2px 6px rgb(0 0 0 / 0.2); }',
     '.app-body[data-pull="ready"] .app-spin, .app-body[data-pull="busy"] .app-spin { border-block-start-color: var(--color-primary); }',
     '.app-body[data-pull="busy"] .app-spin { animation: app-spin 0.8s linear infinite; }',
     '@keyframes app-spin { to { transform: rotate(1turn); } }',
+    // The moments and states (phase 8, batch 4).
+    '.app-count { font-variant-numeric: tabular-nums; }',
+    '.app-skel { position: relative; display: grid; animation: app-appear 1ms linear var(--app-skel-after, 300ms) backwards; }',
+    '.app-skel-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; animation: app-breath var(--app-skel-pulse, 0s) ease-in-out var(--app-skel-after, 0s) infinite; }',
+    '.app-skel-words { display: grid; flex: 1; gap: 8px; min-inline-size: 0; }',
+    '.app-skel-bar, .app-skel-pic { display: block; background: color-mix(in srgb, var(--color-muted-text) 18%, transparent); }',
+    '.app-skel-bar { block-size: 12px; border-radius: 6px; }',
+    '.app-skel-bar:first-child { block-size: 15px; }',
+    '.app-skel-pic { flex: none; inline-size: 42px; block-size: 42px; border-radius: 12px; }',
+    '.app-skel-pic[data-shape="round"] { border-radius: 50%; }',
+    '@keyframes app-appear { from { visibility: hidden; } }',
+    '@keyframes app-breath { 50% { opacity: 0.5; } }',
+    '.app-empty-icon { display: grid; place-items: center; margin-block-end: 6px; color: var(--color-muted-text); }',
+    '.app-empty-icon :is(.hw-icon, .dv-glyph, svg) { inline-size: 40px; block-size: 40px; }',
     '.app-refresh-key { position: absolute; z-index: 3; inset-block-start: var(--app-head); inset-inline-start: 50%; translate: -50% 0; min-block-size: 36px; padding-inline: 14px; border: 0; border-radius: 999px; background: var(--color-primary); color: var(--color-on-primary) !important; font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none; }',
     '.scene[dir="rtl"] .app-refresh-key { translate: 50% 0; }',
     '.app-refresh-key:focus-visible { opacity: 1; pointer-events: auto; }',

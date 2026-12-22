@@ -463,6 +463,7 @@
       section: 0, // in the account: 0 profile, 1 plan and invoices, 2 delete
       step: 0, // the steps layout: the question on screen
       busy: false,
+      refusals: 0, // how many times «Send» was refused: the fields in error shake then
       si: { id: '', pass: '', show: false, remember: true, tried: false },
       su: { name: '', id: '', pass: '', pass2: '', show: false, terms: false, tried: false },
       fp: { id: '', tried: false, sent: false },
@@ -808,6 +809,8 @@
         if (n) n.focus();
       }
     }
+    // «Send» was just refused: the fields in error shake, in the phone.
+    var refused = !!(kit && kit.changed('refusals', S.refusals));
     function errorLine(id, text) {
       var e = el('p', 'ac-error');
       e.id = id;
@@ -857,6 +860,7 @@
         box.appendChild(errorLine('ac-' + o.k + '-err', o.error));
         ids.push('ac-' + o.k + '-err');
         input.setAttribute('aria-invalid', 'true');
+        if (refused) kit.shake(box);
       }
       if (ids.length) input.setAttribute('aria-describedby', ids.join(' '));
       return box;
@@ -1075,6 +1079,7 @@
           if (bad) {
             go(from, function (s) {
               s.si.tried = true;
+              s.refusals++;
             });
             return focusKey(from, 'f-si-id');
           }
@@ -1090,6 +1095,7 @@
         if (bad || (askPassword && L.pass.length < 8)) {
           var r = rootOf(from);
           ctx.set(function (s) {
+            s.refusals++;
             s.si.tried = true;
           });
           var n = r && r.querySelector('[data-k="' + (bad ? 'f-si-id' : 'f-si-pass') + '"]');
@@ -1312,6 +1318,7 @@
         if (wrong) {
           var r = rootOf(from);
           ctx.set(function (s) {
+            s.refusals++;
             s.su.tried = true;
           });
           var n =
@@ -1520,6 +1527,7 @@
           if (idProblem(F.id, 'email') && idProblem(F.id, 'phone')) {
             var r = rootOf(from);
             ctx.set(function (s) {
+              s.refusals++;
               s.fp.tried = true;
             });
             var n = r && r.querySelector('[data-k="f-fp-id"]');
@@ -1593,6 +1601,7 @@
       var form = el('div', 'ac-stack');
       if (S.otp.wrong) form.appendChild(ctx.alert('danger', O.wrong[0], O.wrong[1]));
       var box = el('div', 'ac-code');
+      if (refused && (S.otp.wrong || S.otp.incomplete)) kit.shake(box);
       box.setAttribute('role', 'group');
       box.setAttribute('aria-label', O.group);
       box.setAttribute('dir', 'ltr'); // a code reads left to right in Arabic too
@@ -1604,6 +1613,7 @@
           return go(
             from,
             function (s) {
+              s.refusals++;
               s.otp.incomplete = true;
               s.otp.wrong = false;
             },
@@ -1620,6 +1630,7 @@
               s.toastGen++;
             }
           } else {
+            s.refusals++;
             s.otp.wrong = true;
             s.otp.incomplete = false;
             s.otp.digits = ['', '', '', '', '', ''];

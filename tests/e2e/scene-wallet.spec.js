@@ -695,6 +695,9 @@ for (const shell of [null, 'shell-android', 'shell-unified'])
       await at(lang, 'credit card');
       await k(page, 'tab-2').click();
       await at(lang, 'activity');
+      // The first load stands in for the moves for a moment; then the moves themselves are measured.
+      await expect(scene(page, '.app-skel')).toHaveCount(0);
+      await at(lang, 'activity, loaded');
       await k(page, 'tx-7').click();
       await at(lang, 'details');
       await k(page, 'split').click();

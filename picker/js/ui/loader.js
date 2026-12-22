@@ -27,8 +27,8 @@
     // The device frames (an iPhone, an Android phone, a computer and its windows, a browser), and the kits drawn in
     // them.
     devices: ['scenes/devices.js'],
-    app: ['scenes/devices.js', 'scenes/app-kit.js'],
-    tablet: ['scenes/devices.js', 'scenes/app-kit.js', 'scenes/tablet-kit.js'],
+    app: ['js/core/moments.js', 'scenes/devices.js', 'scenes/app-kit.js'],
+    tablet: ['js/core/moments.js', 'scenes/devices.js', 'scenes/app-kit.js', 'scenes/tablet-kit.js'],
     pos: ['scenes/devices.js', 'scenes/pos-kit.js'],
     desk: ['scenes/devices.js', 'scenes/desktop-kit.js'],
     ext: ['scenes/devices.js', 'scenes/ext-kit.js'],
@@ -39,6 +39,7 @@
     web: ['js/core/brands.js', 'scenes/web.js', 'scenes/blocks.js', 'scenes/shop.js'],
     // What makes the pack and the description: the files for each platform, the pack, the zip, the text.
     pack: [
+      'js/core/moments.js',
       'js/core/native.js',
       'js/core/email.js',
       'js/core/bundle.js',

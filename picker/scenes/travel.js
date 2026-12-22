@@ -1255,7 +1255,6 @@
     '@keyframes tv-from-above { from { transform: translateY(-70%); opacity: 0; } }',
     '@keyframes tv-next { from { transform: translateX(calc(100% + 10px)); opacity: 0.4; } }',
     '@keyframes tv-prev { from { transform: translateX(calc(-100% - 10px)); opacity: 0.4; } }',
-    '@keyframes tv-shine { from { background-position: 100% 0; } to { background-position: -100% 0; } }',
     '@keyframes tv-ring { from { transform: scale(0.6); opacity: 0.7; } to { transform: scale(1.8); opacity: 0; } }',
     // The kit's overlays play their entrance whenever they are drawn: here only when they open.
     '.tv-screen > .ios-dim:not([data-enter]), .tv-screen > .ios-sheet:not([data-enter]), .tv-screen > .ios-alert:not([data-enter]), .tv-screen > .ios-banner:not([data-enter]) { animation: none; }',
@@ -1268,8 +1267,8 @@
     // On Android and in the unified look (Material's blocks): the glyphs' sizes, the cards as tonal surfaces (the
     // identity's own in the unified look), the sheets' fields
     '.tv-screen :is(.md-nav-pill, .md-icon-btn, .md-fab) :is(.tv-glyph, .hw-icon) { inline-size: 24px; block-size: 24px; }',
-    '.scene .tv-screen.md-screen :is(.tv-search, .tv-deal, .tv-flight, .tv-skel, .tv-empty, .tv-hcard, .tv-about, .tv-amen, .tv-trip, .tv-clock, .tv-signin, .tv-trips .app-row-main) { border-radius: 16px; background: var(--md-s1); box-shadow: none; }',
-    '.scene .tv-screen.un-screen :is(.tv-search, .tv-deal, .tv-flight, .tv-skel, .tv-empty, .tv-hcard, .tv-about, .tv-amen, .tv-trip, .tv-clock, .tv-signin, .tv-trips .app-row-main) { border-radius: var(--radius-lg); background: var(--color-background); box-shadow: inset 0 0 0 1px var(--color-border); }',
+    '.scene .tv-screen.md-screen :is(.tv-search, .tv-deal, .tv-flight, .tv-skels > .app-skel-row, .tv-empty, .tv-hcard, .tv-about, .tv-amen, .tv-trip, .tv-clock, .tv-signin, .tv-trips .app-row-main) { border-radius: 16px; background: var(--md-s1); box-shadow: none; }',
+    '.scene .tv-screen.un-screen :is(.tv-search, .tv-deal, .tv-flight, .tv-skels > .app-skel-row, .tv-empty, .tv-hcard, .tv-about, .tv-amen, .tv-trip, .tv-clock, .tv-signin, .tv-trips .app-row-main) { border-radius: var(--radius-lg); background: var(--color-background); box-shadow: inset 0 0 0 1px var(--color-border); }',
     '.scene .tv-screen.md-screen .tv-trips > .app-row { border-radius: 16px; box-shadow: none; }',
     '.scene .tv-screen.un-screen .tv-trips > .app-row { border-radius: var(--radius-lg); box-shadow: none; }',
     '.scene .tv-screen:is(.md-screen, .un-screen) .tv-trips .app-row .tv-trip { background: none; box-shadow: none; }',
@@ -1402,10 +1401,10 @@
     '.tv-chip-count { display: inline-grid; place-items: center; min-inline-size: 20px; block-size: 20px; padding-inline: 5px; border-radius: 999px; background: var(--color-primary); color: var(--color-on-primary); font-family: var(--font-numerals); font-size: 12px; font-weight: 700; }',
     '.tv-count { margin: 0 20px 10px; font-size: 13px; color: var(--color-muted-text); }',
     '.tv-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0 16px 20px; }',
-    '.tv-cards > * { animation: tv-rise 0.35s ease-out backwards; }',
+    '.tv-cards:not([data-kept]) > * { animation: tv-rise 0.35s ease-out backwards; }',
     '.tv-cards > :nth-child(2) { animation-delay: 0.04s; } .tv-cards > :nth-child(3) { animation-delay: 0.08s; } .tv-cards > :nth-child(4) { animation-delay: 0.12s; } .tv-cards > :nth-child(n + 5) { animation-delay: 0.16s; }',
     '.tv-screen .tv-flight { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-inline-size: 0; padding: 14px 16px; border: 0; border-radius: 24px; background: var(--color-background); text-align: start; box-shadow: var(--shadow-sm); transition: transform 0.2s, box-shadow 0.2s; }',
-    '.scene[data-mode="dark"] .tv-flight, .scene[data-mode="dark"] .tv-hcard, .scene[data-mode="dark"] .tv-trip, .scene[data-mode="dark"] .tv-skel { background: var(--color-surface); }',
+    '.scene[data-mode="dark"] .tv-flight, .scene[data-mode="dark"] .tv-hcard, .scene[data-mode="dark"] .tv-trip, .scene[data-mode="dark"] .tv-skels > .app-skel-row { background: var(--color-surface); }',
     '.tv-flight:active { transform: scale(0.98); }',
     '.tv-fl-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 14px; color: var(--color-muted-text); }',
     '.tv-logo { display: inline-grid; place-items: center; flex: none; inline-size: 28px; block-size: 28px; border-radius: 9px; background: var(--color-primary); color: var(--color-on-primary); font-family: var(--font-numerals); font-size: 11px; font-weight: 700; letter-spacing: 0.02em; }',
@@ -1436,10 +1435,8 @@
     '.tv-fl-foot > span[data-tone="warning"] { color: var(--color-warning); font-weight: 600; }',
     '.tv-price { font-family: var(--font-numerals); font-size: 19px; font-weight: 700; color: var(--color-accent-text); }',
     '.tv-price small { font-family: var(--font-body); font-size: 12px; font-weight: 500; color: var(--color-muted-text); margin-inline-start: 4px; }',
-    '.tv-skel { display: grid; gap: 12px; padding: 16px; border-radius: 24px; background: var(--color-background); }',
-    '.tv-bone { display: block; block-size: 14px; border-radius: 7px; background: linear-gradient(90deg, color-mix(in srgb, var(--color-on-surface) 7%, transparent) 30%, color-mix(in srgb, var(--color-on-surface) 14%, transparent) 50%, color-mix(in srgb, var(--color-on-surface) 7%, transparent) 70%); background-size: 200% 100%; animation: tv-shine 1.2s linear infinite; }',
-    '.tv-bone--big { block-size: 26px; inline-size: 70%; }',
-    '.tv-bone--short { inline-size: 40%; }',
+    '.tv-skels { gap: 12px; margin: 0 16px 20px; }',
+    '.tv-skels > .app-skel-row { padding: 18px 16px; border-radius: 24px; background: var(--color-background); }',
     '.tv-empty { display: grid; justify-items: center; gap: 6px; margin: 0 16px 22px; padding: 28px 16px; border-radius: 24px; background: var(--color-background); text-align: center; font-size: 15px; color: var(--color-muted-text); animation: tv-fade 0.3s ease-out; }',
     '.scene[data-mode="dark"] .tv-empty { background: var(--color-surface); }',
     '.tv-empty strong { font-size: 17px; color: var(--color-on-surface); }',
@@ -1494,7 +1491,6 @@
     '.tv-screen .tv-seat[data-extra] { border-color: color-mix(in srgb, var(--color-success) 60%, transparent); background: color-mix(in srgb, var(--color-success) 14%, var(--color-background)); color: var(--color-success); }',
     '.tv-screen .tv-seat:disabled { border-color: transparent; background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--color-on-surface) 9%, transparent) 0 4px, color-mix(in srgb, var(--color-on-surface) 16%, transparent) 4px 8px); color: transparent; cursor: not-allowed; }',
     '.tv-screen .tv-seat[aria-pressed="true"] { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); }',
-    '.tv-seat[data-pop] { animation: tv-beat 0.3s cubic-bezier(0.3, 0.8, 0.4, 1.4); }',
     '.tv-legend i[data-swatch="free"] { border: 1.5px solid color-mix(in srgb, var(--color-primary) 45%, transparent); background: color-mix(in srgb, var(--color-primary) 10%, var(--color-background)); }',
     '.tv-legend i[data-swatch="taken"] { background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--color-on-surface) 9%, transparent) 0 3px, color-mix(in srgb, var(--color-on-surface) 18%, transparent) 3px 6px); }',
     '.tv-legend i[data-swatch="mine"] { background: var(--color-primary); }',
@@ -1567,7 +1563,6 @@
     '.tv-screen .tv-heart { position: absolute; z-index: 2; inset-block-start: 10px; inset-inline-end: 10px; inline-size: 40px; block-size: 40px; color: var(--color-on-surface); }',
     '.tv-screen .tv-heart[aria-pressed="true"] { color: var(--color-danger); }',
     '.tv-heart .tv-glyph { inline-size: 22px; block-size: 22px; }',
-    '.tv-heart[data-pop] .tv-glyph { animation: tv-beat 0.35s cubic-bezier(0.3, 0.8, 0.4, 1.4); }',
     '.tv-screen .ios-nav .tv-heart { position: relative; inset: auto; inline-size: 44px; block-size: 44px; }',
     '.tv-pager { position: relative; margin: 0 16px 16px; block-size: 236px; overflow: hidden; border-radius: 28px; touch-action: pan-y; user-select: none; }',
     '.tv-pager > .tv-art { position: absolute; inset: 0; }',
@@ -1918,9 +1913,10 @@
       for (var i = 0; i < 4; i++) a.appendChild(el('i'));
       return a;
     }
-    function empty(words, action) {
+    function empty(words, action, icon) {
       var e = el('div', 'tv-empty');
       e.setAttribute('role', 'status');
+      if (icon) e.appendChild(kit.emptyIcon(icon, words[0]));
       e.appendChild(el('strong', null, words[0]));
       e.appendChild(el('span', null, words[1]));
       if (action) e.appendChild(action);
@@ -2209,7 +2205,7 @@
       s.loadSeq = (s.loadSeq || 0) + 1;
       var id = s.loadSeq;
       s.loading = id;
-      ctx.later(650, function (st) {
+      ctx.later(kit.loadTime, function (st) {
         if (st.loading === id) st.loading = 0;
       });
     }
@@ -2633,19 +2629,7 @@
     }
 
     function skeleton() {
-      var box = el('div', 'tv-cards');
-      box.setAttribute('role', 'status');
-      box.setAttribute('aria-busy', 'true');
-      box.setAttribute('aria-label', T.results.loading);
-      for (var i = 0; i < 3; i++) {
-        var s = el('div', 'tv-skel');
-        s.setAttribute('aria-hidden', 'true');
-        s.appendChild(el('span', 'tv-bone tv-bone--short'));
-        s.appendChild(el('span', 'tv-bone tv-bone--big'));
-        s.appendChild(el('span', 'tv-bone'));
-        box.appendChild(s);
-      }
-      return box;
+      return kit.skeleton({ rows: 3, lines: [40, 88, 64], label: T.results.loading, className: 'tv-skels' });
     }
 
     function flightsPage() {
@@ -2705,7 +2689,7 @@
         clear.addEventListener('click', function () {
           go({ filters: start().filters }, { focus: 'filters' });
         });
-        sc.appendChild(empty(R.empty, clear));
+        sc.appendChild(empty(R.empty, clear, 'search'));
         return p.node;
       }
       var minP = lowest(all);
@@ -2717,6 +2701,8 @@
       list.forEach(function (f) {
         box.appendChild(flightCard(f, f.price === minP, f.dur === minD, f.id === best.id));
       });
+      // Another order or filter: the flights that stay move to their new places (the first time they rise in).
+      if (!quiet && !kit.flow(box, 'flights')) box.setAttribute('data-kept', 'true');
       sc.appendChild(box);
       return p.node;
     }
@@ -2916,7 +2902,7 @@
       p.node.appendChild(
         bottomBar(
           fill(D.total, { who: count(T.forms.travOf, travellers()) }),
-          money((f.price + FARE_ADD[S.fare]) * travellers()),
+          kit.count(el('span'), 'fare-' + f.id, (f.price + FARE_ADD[S.fare]) * travellers(), money),
           D.cta,
           'to-seats',
           function () {
@@ -2992,7 +2978,11 @@
       p.node.appendChild(
         bottomBar(
           X.cost,
-          S.seats.length ? (cost ? money(cost) : X.gratis) : X.none,
+          S.seats.length
+            ? kit.count(el('span'), 'seats', cost, function (v) {
+                return v ? money(v) : X.gratis;
+              })
+            : X.none,
           X.cta[S.seats.length ? 0 : 1],
           'to-pax',
           function () {
@@ -3021,7 +3011,7 @@
       if (seat.extra) b.setAttribute('data-extra', 'true');
       if (seat.taken) b.disabled = true;
       else b.setAttribute('aria-pressed', String(mine));
-      if (fx.seat === seat.id) b.setAttribute('data-pop', 'true');
+      if (fx.seat === seat.id) kit.pop(b);
       b.addEventListener('click', function () {
         go(
           function (s) {
@@ -3061,6 +3051,7 @@
         input.setAttribute('aria-invalid', 'true');
         if (!quiet) input.setAttribute('aria-describedby', 'tv-err-' + k);
         cell.setAttribute('data-bad', 'true');
+        if (fx.refused) kit.shake(cell);
       }
       input.addEventListener('input', function () {
         var v = input.value;
@@ -3107,7 +3098,7 @@
       sc.appendChild(fillRow);
       function next() {
         var list0 = problems();
-        if (list0.length) go({ tried: true }, { focus: list0[0] });
+        if (list0.length) go({ tried: true }, { focus: list0[0], refused: true });
         else openPay('flight', 'pax-next');
       }
       S.pax.forEach(function (px, i) {
@@ -3384,7 +3375,7 @@
       var head = el('div', 'tv-done');
       var mark = el('span', 'tv-mark');
       mark.setAttribute('aria-hidden', 'true');
-      mark.appendChild(ctx.icon('check'));
+      mark.appendChild(kit.check(ctx.icon('check'), 'booked-' + t.id));
       head.appendChild(mark);
       head.appendChild(el('h2', null, O.title));
       var sent = el('span', null, O.sent + ' ');
@@ -3479,7 +3470,7 @@
       );
       b.classList.add('tv-heart');
       b.setAttribute('aria-pressed', String(on));
-      if (fx.heart === h.id) b.setAttribute('data-pop', 'true');
+      if (fx.heart === h.id) kit.pop(b.querySelector('.dv-glyph, .hw-icon, svg'));
       return b;
     }
     function hotelCard(h) {
@@ -3659,7 +3650,7 @@
       p.node.appendChild(
         bottomBar(
           chosen ? fill(X.totalFor, { nights: count(T.forms.nightsOf, nights()) }) : X.pick,
-          chosen ? money(hotelTotal(h, S.room)) : '',
+          chosen ? kit.count(el('span'), 'hotel-' + h.id, hotelTotal(h, S.room), money) : '',
           X.reserve,
           'reserve',
           function () {
@@ -3746,7 +3737,7 @@
       if (S.out) {
         var inKey = button(CL.btn, T.account.signIn[2], 'trips-signin');
         inKey.addEventListener('click', signIn);
-        sc.appendChild(empty(X.out, inKey));
+        sc.appendChild(empty(X.out, inKey, 'user'));
         return p.node;
       }
       var seg = segmented(X.segs, S.tseg, 'tseg', X.title, function (i) {
@@ -3768,7 +3759,7 @@
             switchTab(0, 'tab-0');
           });
         }
-        sc.appendChild(empty(X.empty[S.tseg], exploreKey));
+        sc.appendChild(empty(X.empty[S.tseg], exploreKey, 'calendar'));
         return p.node;
       }
       var box = el('ul', 'tv-cards tv-trips');
@@ -3926,7 +3917,7 @@
           return S.fav[h.id];
         });
         if (!favs.length) {
-          sc.appendChild(empty(X.empty[0]));
+          sc.appendChild(empty(X.empty[0], null, glyph('heart')));
           return p.node;
         }
         var ul = list();
@@ -3963,7 +3954,7 @@
         return p.node;
       }
       if (!S.watch.length) {
-        sc.appendChild(empty(X.empty[1]));
+        sc.appendChild(empty(X.empty[1], null, 'bell'));
         return p.node;
       }
       var wl = list();
@@ -4202,7 +4193,7 @@
           return !term || (c[0] + ' ' + c[1] + ' ' + c[2] + ' ' + c[3]).toLowerCase().indexOf(term) !== -1;
         });
       if (!found.length) {
-        sh.body.appendChild(empty(X.none));
+        sh.body.appendChild(empty(X.none, null, 'search'));
         return sh.box;
       }
       var ul = list('ios-list--plain');

@@ -55,7 +55,6 @@
   var NS = 'http://www.w3.org/2000/svg';
   var scrolls = {}; // data-scroll → where the user left it, for a screen that comes back
   var dragAt = 0; // when a swipe ended: the click that follows it is not a tap
-  var counting = 0; // the balance counter's frame
 
   var TEXT = {
     ar: {
@@ -844,7 +843,6 @@
       }),
       seq: TX.length + 1,
       fresh: 0,
-      countFrom: null,
       send: blankSend(),
       req: { who: -1, raw: '', tried: false },
       top: { amt: 1, src: 0 },
@@ -1051,7 +1049,6 @@
     '.wl-ring > span { position: relative; display: grid; justify-items: center; line-height: 1.15; text-align: center; }',
     '.wl-ring strong { font-family: var(--font-numerals); font-size: 17px; }',
     '.wl-ring small { font-size: 12px; color: var(--color-muted-text); }',
-    '.wl-ring[data-enter] { animation: wl-pop 0.55s cubic-bezier(0.3, 0.8, 0.4, 1.15); }',
     '.wl-legend { display: grid; flex: 1; gap: 7px; min-inline-size: 0; margin: 0; padding: 0; list-style: none; font-size: 14px; }',
     '.wl-legend > li { display: flex; align-items: center; gap: 8px; min-inline-size: 0; }',
     '.wl-legend > li > span:nth-child(2) { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
@@ -1096,8 +1093,6 @@
     '.wl-amount small { font-family: var(--font-body); font-size: 20px; font-weight: 600; letter-spacing: 0; color: var(--color-muted-text); }',
     '.wl-amount[data-empty="true"] > span { color: var(--color-muted-text); }',
     '.wl-amount[data-bad="true"] > span { color: var(--color-danger); }',
-    '.wl-amount[data-shake] { animation: wl-shake 0.36s ease-out; }',
-    '@keyframes wl-shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }',
     '.wl-avail { margin: 0 16px; text-align: center; font-size: 15px; color: var(--color-muted-text); }',
     '.wl-err { margin: 6px 16px 0; min-block-size: 20px; text-align: center; font-size: 14px; color: var(--color-danger); }',
     '.wl-quick { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 16px 0; }',
@@ -1403,9 +1398,10 @@
       c.appendChild(v);
       return c;
     }
-    function empty(words) {
+    function empty(words, icon) {
       var e = el('div', 'wl-empty');
       e.setAttribute('role', 'status');
+      if (icon) e.appendChild(kit.emptyIcon(icon, words[0]));
       e.appendChild(el('strong', null, words[0]));
       e.appendChild(el('span', null, words[1]));
       return e;
@@ -1722,7 +1718,6 @@
     function completeSend(s) {
       var d = s.send;
       var amt = Number(d.raw);
-      s.countFrom = s.balance;
       s.balance = round2(s.balance - amt);
       var id = addTx(s, {
         cat: 5,
@@ -1740,7 +1735,6 @@
     }
     function completeTopup(s) {
       var amt = TOPUP[s.top.amt];
-      s.countFrom = s.balance;
       s.balance = round2(s.balance + amt);
       addTx(s, { cat: 7, amount: amt, kind: 'topup', method: 3 });
       s.sheet = null;
@@ -1756,7 +1750,6 @@
         s.bills.paid[i] = true;
         s.bills.pick[i] = false;
       });
-      s.countFrom = s.balance;
       s.balance = round2(s.balance - total);
       s.sheet = null;
       s.fx = { focus: s.ret };
@@ -2170,24 +2163,25 @@
         total += p[1];
       });
       var scaleTo = Math.max(BUDGET, total);
-      var at = 0;
-      var stops = parts.map(function (p) {
-        var a = at;
-        at += (p[1] / scaleTo) * 100;
-        return 'var(--color-' + CAT[p[0]][1] + ') ' + a.toFixed(2) + '% ' + at.toFixed(2) + '%';
-      });
       var r = el('span', 'wl-ring');
       r.setAttribute('aria-hidden', 'true');
-      r.style.background =
-        'conic-gradient(' +
-        stops
-          .concat(['color-mix(in srgb, var(--color-on-surface) 10%, transparent) ' + at.toFixed(2) + '% 100%'])
-          .join(', ') +
-        ')';
-      if (moving && !S.ringShown) {
-        r.setAttribute('data-enter', 'true');
-        S.ringShown = true;
+      // The ring at a part of itself (0 to 1): it draws itself the first time it is seen.
+      function ringAt(part) {
+        var at = 0;
+        var stops = parts.map(function (p) {
+          var a = at;
+          at += (p[1] / scaleTo) * 100 * part;
+          return 'var(--color-' + CAT[p[0]][1] + ') ' + a.toFixed(2) + '% ' + at.toFixed(2) + '%';
+        });
+        r.style.background =
+          'conic-gradient(' +
+          stops
+            .concat(['color-mix(in srgb, var(--color-on-surface) 10%, transparent) ' + at.toFixed(2) + '% 100%'])
+            .join(', ') +
+          ')';
       }
+      if (quiet) ringAt(1);
+      else kit.draw(r, 'spending', ringAt);
       var mid = el('span');
       mid.appendChild(el('strong', null, num(Math.round(total))));
       mid.appendChild(mix('small', null, [unit()]));
@@ -2288,23 +2282,8 @@
       bal.appendChild(big);
       bal.appendChild(el('span', 'wl-bal-sub', fill(T.balance[1], { n: digits(ACCOUNT, 4) })));
       sc.appendChild(bal);
-      // The balance counts to its new value once, when Home shows after a payment.
-      if (!quiet && S.countFrom !== null && S.countFrom !== undefined) {
-        var from = S.countFrom;
-        var to = S.balance;
-        S.countFrom = null;
-        if (moving && !S.hideBal && root.requestAnimationFrame)
-          after.push(function () {
-            var t0 = Date.now();
-            if (counting && root.cancelAnimationFrame) root.cancelAnimationFrame(counting);
-            (function step() {
-              var k = Math.min(1, (Date.now() - t0) / 700);
-              var e = 1 - Math.pow(1 - k, 3);
-              if (figure.isConnected) figure.textContent = money(round2(from + (to - from) * e));
-              if (k < 1 && figure.isConnected) counting = root.requestAnimationFrame(step);
-            })();
-          });
-      }
+      // The balance counts to its new value when Home shows after a payment (hidden, it does not move).
+      if (!quiet && !S.hideBal) kit.count(figure, 'balance', S.balance, money, true);
 
       sc.appendChild(deck());
 
@@ -2649,9 +2628,12 @@
       });
       var results = el('div', 'wl-results');
       results.setAttribute('aria-live', 'polite');
-      if (shown.length) txGroups(results, shown, true);
-      else results.appendChild(empty(A.empty));
+      // The first time, the moves come from the bank: rows in their shape stand in for them.
+      if (!quiet && kit.loading('activity')) results.appendChild(kit.skeleton({ rows: 6, media: 'square' }));
+      else if (shown.length) txGroups(results, shown, true);
+      else results.appendChild(empty(A.empty, 'search'));
       sc.appendChild(results);
+      if (!quiet) kit.loaded(results, 'activity');
       if (!quiet) S.fresh = 0;
       return p.node;
     }
@@ -2837,7 +2819,7 @@
           item(ul, b);
         });
         results.appendChild(ul);
-      } else results.appendChild(empty(D.none));
+      } else results.appendChild(empty(D.none, 'search'));
       sc.appendChild(results);
       return p.node;
     }
@@ -2870,7 +2852,7 @@
       box.setAttribute('data-len', shown.length > 9 ? 'l' : shown.length > 6 ? 'm' : 's');
       if (!raw) box.setAttribute('data-empty', 'true');
       if (err !== -1) box.setAttribute('data-bad', 'true');
-      if (fx.shake) box.setAttribute('data-shake', 'true');
+      if (fx.shake) kit.shake(box);
       var unitPad = mix('small', null, [unit()]);
       if (!rtl) box.appendChild(unitPad);
       box.appendChild(el('span', null, shown));
@@ -3695,7 +3677,7 @@
         return !S.bills.paid[i];
       });
       if (!due.length) {
-        body.appendChild(empty(B.allPaid));
+        body.appendChild(empty(B.allPaid, 'check'));
         return sh.box;
       }
       body.appendChild(caption(B.pick));

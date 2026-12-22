@@ -560,6 +560,16 @@
     return pt.contract(id.extensions, id.project.type, lang, id.project.language === 'en' ? 'en' : 'ar');
   }
 
+  // The moments and states (moments.js, phase 8 batch 4): for an identity whose motion template has a spring, or null.
+  function momentsOf(id) {
+    if (!id.extensions.motionSpec || !id.extensions.motionSpec.spring) return null;
+    var mo = typeof module === 'object' && module.exports
+      ? require('./moments.js')
+      : (typeof self !== 'undefined' ? self.Hawiya : window.Hawiya).moments;
+    if (!mo) fail('load moments.js before generating an identity with a motion spring');
+    return mo;
+  }
+
   function detailPairs(id) {
     return id.extensions.details ? designDetails().variables(id.extensions.details) : [];
   }
@@ -1267,7 +1277,7 @@
   }
   // Which motion for which moment (phase 8): only for an identity whose motion template has a spring. Native apps
   // read the same values from HawiyaMotion in their theme file.
-  function motionMoments(m, project, screens) {
+  function motionMoments(m, project, screens, numbers) {
     var still = !m.spring.response && !m.duration.slow;
     if (still)
       return ['Motion by moment: none. Pressed controls do not shrink, sheets and screens appear at once, lists show all their items together, and nothing shakes or counts up.', ''];
@@ -1287,8 +1297,8 @@
         : '| A new screen comes in | `--motion-duration-slow` with `--motion-ease-enter`, moving at most `--motion-distance`; the way back takes `--motion-duration-base`. |'),
       '| A list or grid first appears | Its items come in one after another, `--motion-stagger` (' + m.stagger + 'ms) apart, for the first 8 at most; the rest are there at once. Never again on scroll or refresh. |',
       '| Success (a payment, a sent form) | A check mark that draws itself with `--motion-duration-slow`, once. |',
-      '| An error in a field | The field shakes sideways twice by at most `--motion-distance`, within `--motion-duration-slow`, and its message appears. |',
-      '| A number changes (a balance, a count) | It counts to the new value within `--motion-duration-slow`; screen readers hear only the final value. |',
+      '| An error in a field | The field shakes sideways twice and its message appears, by the numbers under "Moments and states" below. |',
+      '| A number changes (a balance, a count) | It counts from the old value to the new one within ' + numbers.count + 'ms; screen readers hear only the final value. |',
       '',
       'Every motion can be interrupted: a new touch stops it where it is and goes on from there, never from its start. Under reduced motion each of these is instant, or a plain fade under 100ms' + (app ? ' (`HawiyaMotion.reducedFade`; in Flutter ask `HawiyaMotion.reduced(context)`, which also hears the iPhone\'s Reduce Motion)' : '') + '.',
       ''
@@ -1377,19 +1387,19 @@
     );
     out.push('- **A picture at the head of a screen:** as the page scrolls, it moves slower than the content (`HawiyaScreens.parallax`, ' + sc.parallax + ': at half its speed), so it slips behind it; when the page is pulled down past its top it stretches from its bottom edge (no gap above it) and springs back on release.');
     out.push('- **Tabs:** never a slide (tabs are places side by side, not steps): the new tab\'s page fades in within `HawiyaScreens.tabFade` (' + sc.tabFade + 'ms). Each tab keeps its own scroll position and its own pushed screens; tapping the current tab takes it back to its first screen, then to its top.');
-    out.push('- **Under reduced motion:** screens change by a plain fade (iOS does this by itself; elsewhere `HawiyaMotion.reducedFade`), nothing slides, zooms, moves behind the content or stretches, and sheets appear at their stop at once. The back swipe and the back key still work.');
+    out.push('- **Under reduced motion:** screens change by a plain fade (SwiftUI does this by itself; elsewhere `HawiyaMotion.reducedFade`; in Flutter the push still slides on an iPhone, so give the app a `MaterialPageRoute` of its own whose `buildTransitions`, when `HawiyaMotion.reduced(context)` and not `popGestureInProgress`, calls `super.buildTransitions(context, kAlwaysCompleteAnimation, kAlwaysDismissedAnimation, FadeTransition(opacity: animation, child: child))`, which keeps the back swipe), nothing slides, zooms, moves behind the content or stretches, and sheets appear at their stop at once. The back swipe and the back key still work.');
     out.push('');
     out.push('| Moment | SwiftUI | Compose | Flutter | React Native |');
     out.push('| --- | --- | --- | --- | --- |');
     out.push('| A screen opens over another | `NavigationStack` and `NavigationLink` | `NavHost` with `enterTransition = { slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Start) }` and `popExitTransition = { slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End) }`; predictive back on (`android:enableOnBackInvokedCallback="true"`) | `ThemeData(pageTransitionsTheme: HawiyaScreens.pageTransitions)` (set in `hawiyaTheme`) | `@react-navigation/native-stack` |');
     out.push('| A card opens into its screen | `.matchedTransitionSource(id: item.id, in: namespace)` on the card and `.navigationTransition(.zoom(sourceID: item.id, in: namespace))` on the screen (iOS 18) | `SharedTransitionLayout` and `Modifier.sharedBounds(rememberSharedContentState(key = item.id), animatedVisibilityScope)` (Compose 1.7) | `Hero(tag: item.id)` around the picture on both screens | Reanimated\'s `sharedTransitionTag` (experimental), else a plain push |');
-    out.push('| A sheet | `.presentationDetents(HawiyaScreens.sheetDetents)` and `.presentationDragIndicator(.visible)` | `ModalBottomSheet(sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = HawiyaScreens.sheetFullOnly))` | `showModalBottomSheet(isScrollControlled: true, showDragHandle: true, sheetAnimationStyle: AnimationStyle(duration: HawiyaMotion.springDuration, reverseDuration: HawiyaMotion.base))` holding `DraggableScrollableSheet(expand: false, snap: true, initialChildSize: HawiyaScreens.sheetStops.first, minChildSize: HawiyaScreens.sheetStops.first, maxChildSize: HawiyaScreens.sheetStops.last)` | `presentation: \'formSheet\'`, `sheetAllowedDetents: hawiyaScreens.sheetStops`, `sheetGrabberVisible: true` |');
+    out.push('| A sheet | `.presentationDetents(HawiyaScreens.sheetDetents)` and `.presentationDragIndicator(.visible)` | `ModalBottomSheet(sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = HawiyaScreens.sheetFullOnly))` | `showModalBottomSheet(isScrollControlled: true, showDragHandle: true, sheetAnimationStyle: AnimationStyle(duration: HawiyaMotion.springDuration, reverseDuration: HawiyaMotion.base))` holding `DraggableScrollableSheet(expand: false, snap: true, snapSizes: HawiyaScreens.sheetStops, initialChildSize: HawiyaScreens.sheetStops.first, minChildSize: 0, maxChildSize: HawiyaScreens.sheetStops.last)` (`minChildSize` at 0, never at the first stop: a sheet closes when it comes to its smallest size, so it would close on its way back to that stop) | `presentation: \'formSheet\'`, `sheetAllowedDetents: hawiyaScreens.sheetStops`, `sheetGrabberVisible: true` |');
     if (sc.header === 'large')
-      out.push('| The large title | `.navigationTitle(...)` and `.navigationBarTitleDisplayMode(.large)` | `LargeTopAppBar(scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior())` and `Modifier.nestedScroll(scrollBehavior.nestedScrollConnection)` | `CupertinoSliverNavigationBar` (iOS look) or `SliverAppBar.large` (Material) in a `CustomScrollView` | `headerLargeTitle: true` (iOS) |');
+      out.push('| The large title | `.navigationTitle(...)` and `.navigationBarTitleDisplayMode(.large)` | `LargeTopAppBar(scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior())` and `Modifier.nestedScroll(scrollBehavior.nestedScrollConnection)` | `CupertinoSliverNavigationBar` (iOS look; inside a `CupertinoPageScaffold`, or its line shows before anything is under it) or `SliverAppBar.large` (Material) in a `CustomScrollView` | `headerLargeTitle: true` (iOS) |');
     else
       out.push('| The title in the bar | `.navigationBarTitleDisplayMode(.inline)` | `TopAppBar` or `CenterAlignedTopAppBar` with `TopAppBarDefaults.pinnedScrollBehavior()` | `SliverAppBar(pinned: true)` | the native stack\'s header |');
     out.push('| A picture at the head of a screen | in the header, read the scroll offset (`onScrollGeometryChange`, iOS 18) and move the picture down by `offset * HawiyaScreens.parallax`; above the top, grow its height by the pull and move it up by the same pull, so what is under it does not move | `Modifier.graphicsLayer { translationY = scrollState.value * HawiyaScreens.parallax }` | `SliverAppBar(stretch: true, flexibleSpace: FlexibleSpaceBar(collapseMode: CollapseMode.parallax, stretchModes: [StretchMode.zoomBackground]))` | `Animated.ScrollView` and `scrollY.interpolate(...)` (Reanimated `useScrollViewOffset`) |');
-    out.push('| Tabs | `TabView`; with a tab bar of your own, `.transition(.opacity)` and `withAnimation(.easeOut(duration: HawiyaScreens.tabFade))` | `AnimatedContent(targetState = tab, transitionSpec = { fadeIn(tween(HawiyaScreens.tabFade)) togetherWith fadeOut(tween(HawiyaScreens.tabFade)) })` | each tab kept in an `IndexedStack`, the one shown faded in with a `FadeTransition` of `HawiyaScreens.tabFade` | `@react-navigation/bottom-tabs` with `animation: \'fade\'` |');
+    out.push('| Tabs | `TabView`; with a tab bar of your own, `.transition(.opacity)` and `withAnimation(.easeOut(duration: HawiyaScreens.tabFade))` | `AnimatedContent(targetState = tab, transitionSpec = { fadeIn(tween(HawiyaScreens.tabFade)) togetherWith fadeOut(tween(HawiyaScreens.tabFade)) })` | each tab kept in an `IndexedStack` under a `TickerMode(enabled: isChosen)` (without it a hidden tab goes on moving), the one shown faded in with a `FadeTransition` of `HawiyaScreens.tabFade` | `@react-navigation/bottom-tabs` with `animation: \'fade\'` |');
     out.push('');
     return out;
   }
@@ -1451,7 +1461,7 @@
       out.push('| Pull to refresh | `.refreshable { await ... }` | `PullToRefreshBox(isRefreshing, onRefresh)` (Material 3 1.3) | `RefreshIndicator.adaptive(onRefresh:)` | `refreshControl={<RefreshControl refreshing onRefresh />}` |');
     if (!g.still) {
       out.push('| Something of your own that follows a finger | `DragGesture(minimumDistance: 0)`: `onChanged` sets the offset with no animation; `onEnded` moves inside `withAnimation(HawiyaMotion.release(value.velocity.height, over: target - now))`, since `HawiyaMotion.spring` alone drops the finger\'s speed and a `@GestureState` alone jumps back. To catch it on its way, take `now` from an `Animatable` modifier\'s `animatableData` (the state already holds the target) | `Animatable`: `snapTo` while it is dragged; on release `animateTo(target, HawiyaMotion.springSpec(), initialVelocity = velocity)` | `AnimationController.unbounded`: set `value` while it is dragged; on release `animateWith(SpringSimulation(HawiyaMotion.spring, controller.value, target, velocity))` (points a second); `stop()` on touch | `Gesture.Pan()` and a shared value; on release `withSpring(target, { ...hawiyaMotion.spring, velocity })`; `cancelAnimation` on touch |');
-      out.push('| A check mark of your own | a `Path` with `.trim(from: 0, to: isOn ? 1 : 0)` | `Checkbox` draws itself | `Checkbox` draws itself | an SVG path\'s `strokeDashoffset` with `withTiming` |');
+      out.push('| A check mark of your own | a `Shape` with `.trim(from: 0, to: isOn ? 1 : 0)` and `.environment(\\.layoutDirection, .leftToRight)` on it (in Arabic SwiftUI mirrors every `Shape` by itself, this mark and a ring too) | `Checkbox` draws itself | `Checkbox` draws itself | an SVG path\'s `strokeDashoffset` with `withTiming` |');
       out.push('| The chosen tab\'s icon, in a tab bar of your own | `.symbolEffect(.bounce, value: isChosen)` or a `scaleEffect` with `HawiyaMotion.spring` | `Animatable`: `animateTo(HawiyaGestures.tabPulse, tween(HawiyaMotion.fast))`, then `animateTo(1f, HawiyaMotion.springSpec())` | a `ScaleTransition` whose controller goes to `HawiyaGestures.tabPulse`, then back with `animateWith(SpringSimulation(...))` | `withSequence(withTiming(hawiyaGestures.tabPulse, { duration: hawiyaMotion.duration.fast }), withSpring(1, hawiyaMotion.spring))` |');
     }
     out.push('');
@@ -2097,11 +2107,13 @@
     b.push('');
     if (ext.motionSpec) b.push(motionProse(ext.motionSpec), '');
     var screens = screensSpec(id);
-    if (ext.motionSpec && ext.motionSpec.spring) b.push.apply(b, motionMoments(ext.motionSpec, id.project, screens));
+    var moments = momentsOf(id);
+    if (ext.motionSpec && ext.motionSpec.spring) b.push.apply(b, motionMoments(ext.motionSpec, id.project, screens, moments.numbers(ext.motionSpec)));
     if (screens) b.push.apply(b, screenLines(screens));
     var gestures = gesturesSpec(id);
     if (gestures) b.push.apply(b, gestureLines(gestures));
     if (id.project.type === 'mobile-app' && ext.motionSpec && ext.motionSpec.spring) b.push.apply(b, hapticsLines(id));
+    if (moments) b.push.apply(b, moments.lines(ext, !!NATIVE[id.project.type]));
     b.push('Always honor `prefers-reduced-motion: reduce`: then nothing moves (instant changes or plain fades under 100ms).');
     b.push('');
 
@@ -2263,6 +2275,11 @@
         scr.states.forEach(function (x) {
           b.push('  - **' + x.name + '** \u2014 ' + x.rule);
         });
+        var own = moments ? moments.forScreen(ext, scr.id) : [];
+        if (own.length) b.push('- Moments:');
+        own.forEach(function (x) {
+          b.push('  - **' + x.name + '** \u2014 ' + x.text);
+        });
         b.push('- ' + plan.labels.acceptance + ':');
         scr.acceptance.forEach(function (x) {
           b.push('  - [ ] ' + x);
@@ -2337,6 +2354,8 @@
     'Do\'s and Don\'ts', 'Iconography', 'Motion', 'Numbers & Calendar', 'Locale', 'Screens', 'Interface system'];
   var APP_FILES_TEXT = '`hawiya_theme.dart` (Flutter), `HawiyaTheme.swift` (SwiftUI), `HawiyaTheme.kt` (Jetpack Compose) or `hawiya-theme.ts` (React Native)';
   function buildOrder(id, body, plan, flow) {
+    var moments = momentsOf(id);
+    var moving = !!moments && !moments.numbers(id.extensions.motionSpec).still;
     var heads = body
       .filter(function (l) {
         return /^## /.test(l);
@@ -2409,7 +2428,7 @@
       out.push(
         '4. **The states.** Every state listed under each screen (empty, loading, error, offline and the others named there)' +
           (flow ? ', and the flow of "Interface system"' : '') +
-          ', with the ready texts. Check: each state can be reached, and every acceptance box of every screen is ticked.'
+          ', with the ready texts' + (moving ? ', and the moments listed under each screen, by the numbers in "Motion"' : '') + '. Check: each state can be reached' + (moving ? ', each moment plays when its cause does' : '') + ', and every acceptance box of every screen is ticked.'
       );
     } else {
       out.push(
@@ -3725,6 +3744,7 @@
       motion: ext.motionSpec ? JSON.parse(JSON.stringify(ext.motionSpec)) : null,
       screens: screensSpec(id),
       gestures: gesturesSpec(id),
+      moments: momentsOf(id) && momentsOf(id).values(momentsOf(id).numbers(ext.motionSpec)),
       parts: looks && { looks: looks, uses: roleUses(looks, 'screen background'), onCard: onCard(id, looks) }
     };
   };

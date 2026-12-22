@@ -140,6 +140,8 @@
     return list;
   }
   var GESTURES_HEAD = 'Gestures and small feedback, as DESIGN.md says under Motion.';
+  // Moments and states (phase 8, batch 4): the HawiyaMoments block; its values and their words come from moments.js.
+  var MOMENTS_HEAD = 'Moments and states (counts, pops, skeletons, a refused field), as DESIGN.md says under Motion.';
   var RUBBER_HEAD =
     'How far something moves when the finger is `past` its edge: less and less, like rubber. `size`: the height or width of the thing dragged.';
 
@@ -579,6 +581,10 @@
       o.push('  static bool reduced(BuildContext context) =>');
       o.push('      MediaQuery.disableAnimationsOf(context) ||');
       o.push('      View.of(context).platformDispatcher.accessibilityFeatures.reduceMotion;');
+      if (mo.spring)
+        o.push(
+          '  /// [d], or no time at all under reduced motion. AnimatedSize takes no zero duration: leave it out then.'
+        );
       o.push('  static Duration of(BuildContext context, Duration d) => reduced(context) ? Duration.zero : d;');
       o.push('}');
       o.push('');
@@ -636,6 +642,20 @@
       o.push('    final double moved = (1 - 1 / (pull * ' + n(s.gestures.rubber) + ' / size + 1)) * size;');
       o.push('    return past < 0 ? -moved : moved;');
       o.push('  }');
+      o.push('}');
+      o.push('');
+    }
+    if (s.moments) {
+      o.push('/// ' + MOMENTS_HEAD);
+      o.push('class HawiyaMoments {');
+      s.moments.forEach(function (v) {
+        o.push('  /// ' + v[3] + '.');
+        o.push(
+          v[1] === 'time'
+            ? '  static const Duration ' + v[0] + ' = Duration(milliseconds: ' + v[2] + ');'
+            : '  static const double ' + v[0] + ' = ' + n(v[2]) + ';'
+        );
+      });
       o.push('}');
       o.push('');
     }
@@ -1200,6 +1220,20 @@
       o.push('    }');
       o.push('}');
     }
+    if (s.moments) {
+      o.push('');
+      o.push('/// ' + MOMENTS_HEAD);
+      o.push('public enum HawiyaMoments {');
+      s.moments.forEach(function (v) {
+        o.push('    /// ' + v[3] + (v[1] === 'time' ? ', in seconds.' : '.'));
+        o.push(
+          v[1] === 'time'
+            ? '    public static let ' + v[0] + ': Double = ' + String(v[2] / 1000)
+            : '    public static let ' + v[0] + ': CGFloat = ' + n(v[2])
+        );
+      });
+      o.push('}');
+    }
     // Shadows
     var most = 0;
     s.modes.forEach(function (mode) {
@@ -1617,6 +1651,22 @@
       o.push('    }');
       o.push('}');
     }
+    if (s.moments) {
+      o.push('');
+      o.push('/** ' + MOMENTS_HEAD + ' */');
+      o.push('object HawiyaMoments {');
+      s.moments.forEach(function (v) {
+        o.push('    /** ' + v[3] + (v[1] === 'time' ? ', in milliseconds' : '') + '. */');
+        o.push(
+          v[1] === 'time'
+            ? '    const val ' + v[0] + ': Int = ' + v[2]
+            : v[1] === 'ratio'
+              ? '    const val ' + v[0] + ': Float = ' + n(v[2]) + 'f'
+              : '    val ' + v[0] + ': Dp = ' + n(v[2]) + '.dp'
+        );
+      });
+      o.push('}');
+    }
     o.push('');
     o.push(
       '/** One shadow layer, as in CSS (draw it with Modifier.dropShadow, Compose UI 1.9 or later)' +
@@ -2020,6 +2070,16 @@
       o.push('  return past < 0 ? -moved : moved;');
       o.push('}');
     }
+    if (s.moments) {
+      o.push('');
+      o.push('/** ' + MOMENTS_HEAD + ' */');
+      o.push('export const hawiyaMoments = {');
+      s.moments.forEach(function (v) {
+        o.push('  /** ' + v[3] + (v[1] === 'time' ? ', in ms' : '') + '. */');
+        o.push('  ' + v[0] + ': ' + n(v[2]) + ',');
+      });
+      o.push('} as const;');
+    }
     o.push('');
     o.push(
       '/** Shadows sm, md and lg of each mode, as boxShadow values' +
@@ -2105,6 +2165,7 @@
     if (s.motion) parts.push('motion: hawiyaMotion');
     if (s.screens) parts.push('screens: hawiyaScreens');
     if (s.gestures) parts.push('gestures: hawiyaGestures');
+    if (s.moments) parts.push('moments: hawiyaMoments');
     o.push('  return { ' + parts.join(', ') + ' };');
     o.push('}');
     return o.join('\n') + '\n';

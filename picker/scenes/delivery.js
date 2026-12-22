@@ -1851,9 +1851,6 @@
     '@keyframes dl-fade { from { opacity: 0; } }',
     '@keyframes dl-rise { from { transform: translateY(100%); } }',
     '@keyframes dl-up { from { transform: translateY(110%); } }',
-    '@keyframes dl-pop { 40% { transform: scale(1.3); } }',
-    '@keyframes dl-bump { 40% { transform: scale(1.25); } }',
-    '@keyframes dl-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }',
     '@keyframes dl-pulse { from { transform: scale(0.7); opacity: 0.9; } to { transform: scale(2.4); opacity: 0; } }',
     '@keyframes dl-flow { from { transform: translateX(-100%); } to { transform: translateX(100%); } }',
     '@keyframes dl-blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }',
@@ -1994,7 +1991,6 @@
     '.dl-screen .dl-heart:active { transform: scale(0.9); }',
     '.dl-screen .dl-heart[aria-pressed="true"] { color: var(--color-danger); }',
     '.dl-heart .dl-glyph { inline-size: 22px; block-size: 22px; }',
-    '.dl-heart[data-pop] .dl-glyph { animation: dl-pop 0.35s cubic-bezier(0.3, 0.8, 0.4, 1.4); }',
     '.dl-empty { display: grid; justify-items: center; gap: 6px; margin: 8px 16px 22px; padding: 28px 18px; border-radius: 22px; text-align: center; font-size: 15px; color: var(--color-muted-text); background: color-mix(in srgb, var(--color-on-surface) 4%, var(--color-background)); animation: dl-fade 0.3s ease-out; }',
     '.ios-grouped .dl-empty { background: var(--color-background); }',
     '.scene[data-mode="dark"] .dl-empty { background: var(--color-surface); }',
@@ -2009,7 +2005,6 @@
     '.dl-screen .dl-cartbar:active { transform: scale(0.98); }',
     '.dl-cartbar[data-enter] { animation: dl-up 0.42s cubic-bezier(0.3, 0.8, 0.4, 1.1); }',
     '.dl-cartbar-count { display: grid; place-items: center; flex: none; min-inline-size: 38px; block-size: 38px; padding-inline: 8px; border-radius: 999px; background: color-mix(in srgb, var(--color-on-primary) 22%, transparent); font-family: var(--font-numerals); }',
-    '.dl-cartbar[data-bump] .dl-cartbar-count { animation: dl-bump 0.35s cubic-bezier(0.3, 0.8, 0.4, 1.4); }',
     '.dl-cartbar > span:nth-child(2) { flex: 1; min-inline-size: 0; text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
     '.dl-cartbar > span:last-child { flex: none; font-family: var(--font-numerals); }',
     '.dl-screen .dl-live { display: flex; align-items: center; gap: 10px; inline-size: 100%; min-block-size: 54px; padding: 7px 14px 7px 8px; border: 0.5px solid color-mix(in srgb, var(--color-on-surface) 12%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--color-background) 80%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8); box-shadow: 0 10px 30px -12px color-mix(in srgb, var(--color-on-surface) 40%, transparent); text-align: start; }',
@@ -2058,11 +2053,7 @@
     '.dl-screen .dl-add { position: absolute; z-index: 1; inset-block-end: 8px; inset-inline-end: -6px; display: grid; place-items: center; min-inline-size: 36px; block-size: 36px; padding-inline: 8px; border: 0; border-radius: 999px; background: var(--color-background); color: var(--color-accent-text); font-family: var(--font-numerals); font-size: 15px; font-weight: 700; box-shadow: var(--shadow-md); transition: transform 0.15s; }',
     '.dl-screen .dl-add:active { transform: scale(0.9); }',
     '.dl-screen .dl-add[data-count] { background: var(--color-primary); color: var(--color-on-primary); }',
-    '.dl-add[data-pop] { animation: dl-bump 0.35s cubic-bezier(0.3, 0.8, 0.4, 1.4); }',
     '.dl-add .hw-icon { inline-size: 18px; block-size: 18px; }',
-    '.dl-skel { display: block; border-radius: 10px; background: linear-gradient(90deg, color-mix(in srgb, var(--color-on-surface) 6%, transparent) 30%, color-mix(in srgb, var(--color-on-surface) 13%, transparent) 50%, color-mix(in srgb, var(--color-on-surface) 6%, transparent) 70%); background-size: 200% 100%; animation: dl-shimmer 1.2s linear infinite; }',
-    '.dl-skel-row { display: flex; align-items: center; gap: 12px; margin-inline: 16px; padding-block: 14px; border-block-end: 0.5px solid var(--color-border); }',
-    '.dl-skel-row > div { display: grid; flex: 1; gap: 8px; }',
 
     // Sheets: the dish, the address, payment, chat, rating
     '.dl-screen .ios-sheet-head .ios-round { inline-size: 40px; block-size: 40px; }',
@@ -2523,9 +2514,10 @@
       c.appendChild(kit.switch(on, { labelledby: 'dl-l-' + k, k: k, onChange: onFlip }));
       return c;
     }
-    function empty(words, action) {
+    function empty(words, action, icon) {
       var e = el('div', 'dl-empty');
       e.setAttribute('role', 'status');
+      if (icon) e.appendChild(kit.emptyIcon(icon, words[0]));
       e.appendChild(el('strong', null, words[0]));
       e.appendChild(el('span', null, words[1]));
       if (action) e.appendChild(action);
@@ -2823,7 +2815,7 @@
       );
       scrolls['rest-' + ri] = 0;
       if (!seen)
-        ctx.later(650, function (s) {
+        ctx.later(kit.loadTime, function (s) {
           if (s.seen.indexOf(ri) < 0) s.seen.push(ri);
         });
     }
@@ -2954,7 +2946,7 @@
           s.promoOn = v === CODE;
           s.promoBad = v !== CODE;
         },
-        { focus: v === CODE ? 'promo-remove' : 'promo' }
+        { focus: v === CODE ? 'promo-remove' : 'promo', refused: v !== CODE }
       );
     }
     // The order's steps move on by themselves; the last one asks for a rating. `gone` (ms) is how much of the order's
@@ -3218,7 +3210,7 @@
       b.setAttribute('aria-pressed', String(isFav(ri)));
       b.setAttribute('aria-label', fill(T.favKey, { name: T.rests[ri][0] }));
       b.appendChild(glyph(isFav(ri) ? 'heartFill' : 'heart'));
-      if (fx.heart === k) b.setAttribute('data-pop', 'true');
+      if (fx.heart === k) kit.pop(b.firstChild);
       b.addEventListener('click', function () {
         toggleFav(ri, k);
       });
@@ -3521,7 +3513,7 @@
       var shown = sorted(allIds(), S.sort).filter(function (ri) {
         return S.cat < 0 || RESTS[ri].cats.indexOf(S.cat) >= 0;
       });
-      if (!shown.length) sc.appendChild(empty(T.home.none));
+      if (!shown.length) sc.appendChild(empty(T.home.none, null, 'search'));
       else {
         var ul = el('ul', 'dl-rcards');
         shown.forEach(function (ri) {
@@ -3554,7 +3546,7 @@
       dishes = dishes.slice(0, 8);
       box.setAttribute('aria-live', 'polite');
       if (!rests.length && !dishes.length) {
-        box.appendChild(empty([fill(T.results[2], { q: S.q.trim() }), T.results[3]]));
+        box.appendChild(empty([fill(T.results[2], { q: S.q.trim() }), T.results[3]], null, 'search'));
         return box;
       }
       if (rests.length) {
@@ -3613,7 +3605,7 @@
         }
       );
       fav.setAttribute('aria-pressed', String(isFav(ri)));
-      if (fx.heart === 'rest-fav') fav.setAttribute('data-pop', 'true');
+      if (fx.heart === 'rest-fav') kit.pop(fav.querySelector('.dv-glyph, .hw-icon, svg'));
       var p = page('rest-' + ri, {
         lead: [backKey(pop)],
         trail: [fav],
@@ -3679,27 +3671,17 @@
       var heads = [];
       var loaded = S.seen.indexOf(ri) >= 0;
       if (!loaded) {
-        var sk = el('div');
-        sk.setAttribute('role', 'status');
-        sk.appendChild(el('span', 'dl-hide', T.rest.loading));
-        for (var n = 0; n < 4; n++) {
-          var row = el('div', 'dl-skel-row');
-          var lines = el('div');
-          [70, 92, 40].forEach(function (w, j) {
-            var bar = el('span', 'dl-skel');
-            bar.style.inlineSize = w + '%';
-            bar.style.blockSize = j === 0 ? '16px' : '12px';
-            lines.appendChild(bar);
-          });
-          row.appendChild(lines);
-          var pic = el('span', 'dl-skel');
-          pic.style.inlineSize = '92px';
-          pic.style.blockSize = '92px';
-          pic.style.borderRadius = '18px';
-          row.appendChild(pic);
-          sk.appendChild(row);
-        }
-        sc.appendChild(sk);
+        sc.appendChild(
+          kit.skeleton({
+            rows: 4,
+            media: 'square',
+            at: 'end',
+            tall: 92,
+            lines: [70, 92, 40],
+            label: T.rest.loading,
+            className: 'dl-skel'
+          })
+        );
       } else {
         M.sections.forEach(function (label, si) {
           var hd = el('h2', 'dl-sec', label);
@@ -3789,7 +3771,7 @@
         add.setAttribute('data-count', String(n));
         add.appendChild(el('span', null, num(n)));
       } else add.appendChild(ctx.icon('plus'));
-      if (fx.bump && S.ret === k) add.setAttribute('data-pop', 'true');
+      if (fx.bump && S.ret === k) kit.pop(add);
       add.addEventListener('click', function (e) {
         quickAdd(ri, di, e);
       });
@@ -3839,7 +3821,7 @@
         browse.addEventListener('click', function () {
           home('tab-0');
         });
-        sc.appendChild(empty(T.cart.empty, browse));
+        sc.appendChild(empty(T.cart.empty, browse, glyph('bowl')));
         return p.node;
       }
       var ri = C2.rest;
@@ -3873,6 +3855,7 @@
         c.appendChild(side);
         item(ul, c);
       });
+      kit.flow(ul, 'cart');
       sc.appendChild(ul);
 
       // Where it goes
@@ -3911,6 +3894,7 @@
         sc.appendChild(el('div', 'dl-promo-gap'));
       } else {
         if (S.promoBad) pr.setAttribute('data-bad', 'true');
+        if (S.promoBad && fx.refused) kit.shake(pr);
         var input = el('input', 'dl-input');
         key(input, 'promo');
         input.value = S.promo;
@@ -4010,7 +3994,7 @@
         [T.cart.summary[2], price(b.service)],
         b.off ? [T.cart.summary[3], price(-b.off), 'off'] : null,
         b.tip ? [T.cart.summary[4], price(b.tip)] : null,
-        [T.cart.summary[5], price(b.total), 'total']
+        [T.cart.summary[5], kit.count(el('span'), 'cart-total', b.total, price), 'total']
       ].forEach(function (row) {
         if (!row) return;
         var li = el('li');
@@ -4029,7 +4013,7 @@
       if (S.placing) busy(go2, T.cart.placing);
       else {
         go2.appendChild(el('span', null, T.cart.place));
-        go2.appendChild(holds('span', null, price(b.total)));
+        go2.appendChild(kit.count(el('span'), 'cart-pay', b.total, price));
         if (short > 0) go2.disabled = true;
       }
       go2.addEventListener('click', place);
@@ -4153,7 +4137,7 @@
       } else {
         e.setAttribute('data-done', 'true');
         var ok = el('strong');
-        ok.appendChild(ctx.icon('check'));
+        ok.appendChild(kit.check(ctx.icon('check'), 'here-' + o.id));
         e.appendChild(ok);
       }
       st.appendChild(e);
@@ -4181,7 +4165,9 @@
         if (state === 'now') li.setAttribute('aria-current', 'step');
         var ic = el('span', 'dl-step-icon');
         ic.setAttribute('aria-hidden', 'true');
-        ic.appendChild(state === 'done' ? ctx.icon('check') : icons[i]);
+        // The order's own check, and the check of the stage just passed, draw themselves.
+        var mark = ic.appendChild(state === 'done' ? ctx.icon('check') : icons[i]);
+        if (i >= o.step - 1 && (state === 'done' || i === 0)) kit.check(mark, 'step-' + o.id + '-' + i);
         li.appendChild(ic);
         li.appendChild(el('span', null, sp[0]));
         steps.appendChild(li);
@@ -4353,7 +4339,7 @@
         sc.appendChild(card);
       }
       sc.appendChild(caption(T.orders.past));
-      if (!S.orders.length) sc.appendChild(empty(T.orders.empty));
+      if (!S.orders.length) sc.appendChild(empty(T.orders.empty, null, glyph('bag')));
       var past = el('ul', 'dl-orders');
       past.setAttribute('aria-label', T.orders.past);
       S.orders.forEach(function (x) {
@@ -4403,7 +4389,7 @@
         b.addEventListener('click', function () {
           switchTab(0);
         });
-        sc.appendChild(empty(T.favs.empty, b));
+        sc.appendChild(empty(T.favs.empty, b, glyph('heart')));
         return p.node;
       }
       var ul = el('ul', 'dl-rcards');
@@ -4717,7 +4703,7 @@
       foot.appendChild(st);
       var add = button(CL.btn + ' dl-cta', null, 'dish-add');
       add.appendChild(el('span', null, T.dish.add));
-      var total = holds('span', null, price(unitPrice(ri, line) * sh.qty));
+      var total = kit.count(el('span'), 'dish-' + ri + '-' + sh.dish, unitPrice(ri, line) * sh.qty, price);
       total.setAttribute('data-total', '');
       add.appendChild(total);
       add.addEventListener('click', function () {
@@ -5315,12 +5301,12 @@
         var b = bill(S.cart.rest, S.cart.lines, S.tip, S.promoOn);
         var cb = button('dl-cartbar', null, 'cartbar');
         if (fx.cartbar) cb.setAttribute('data-enter', 'true');
-        if (fx.bump) cb.setAttribute('data-bump', 'true');
         var c = el('span', 'dl-cartbar-count', num(n));
         c.setAttribute('aria-hidden', 'true');
+        kit.bump(c, 'cart', n);
         cb.appendChild(c);
         cb.appendChild(el('span', null, T.cartbar[0]));
-        cb.appendChild(holds('span', null, price(b.sub)));
+        cb.appendChild(kit.count(el('span'), 'cart-bar', b.sub, price));
         cb.setAttribute(
           'aria-label',
           T.cartbar[0] + ', ' + fill(T.cartbar[1], { n: num(n) }) + ', ' + priceText(b.sub)

@@ -47,7 +47,6 @@
   var H = (root.Hawiya = root.Hawiya || {});
   H.scenes = H.scenes || {};
   var scrolls = {}; // data-scroll → where the user left it, for a screen that comes back
-  var lastPct = null; // the progress drawn last (its bar grows from there)
 
   var TEXT = {
     ar: {
@@ -70,6 +69,7 @@
       today: 'مهام اليوم',
       all: 'عرض الكل',
       empty: ['لا توجد مهام هنا', 'غيّر البحث أو الفلتر، أو أضف مهمة جديدة.'],
+      allDone: ['خلّصت مهام اليوم', 'استمتع ببقية يومك، أو أضف مهمة جديدة.'],
       tasks: [
         ['مراجعة التصميم', 'قبل الظهر'],
         ['اجتماع الفريق', 'الساعة {n} ظهرًا'],
@@ -209,6 +209,7 @@
       today: "Today's tasks",
       all: 'See all',
       empty: ['No tasks here', 'Change the search or the filter, or add a new task.'],
+      allDone: ['Today is done', 'Enjoy the rest of your day, or add a new task.'],
       tasks: [
         ['Review the design', 'Before noon'],
         ['Team meeting', 'At {n} pm'],
@@ -573,6 +574,7 @@
     '.mb-screen .mb-input { flex: 1; min-inline-size: 0; padding: 0; border: 0; background: none; outline: none; font-size: 17px; }',
     '.mb-input::placeholder { color: var(--color-muted-text); opacity: 0.8; }',
     '.mb-field:focus-within { box-shadow: inset 0 0 0 2px var(--color-focus-ring); }',
+    '.mb-one > *, .mb-one .mb-field { border-radius: inherit; }',
     '.mb-field[data-bad="true"] { box-shadow: inset 0 0 0 2px var(--color-danger); }',
     '.mb-error { color: var(--color-danger); }',
     '.mb-foot-gap { margin-block-start: 8px; }',
@@ -787,9 +789,10 @@
       c.appendChild(kit.switch(on, { labelledby: 'mb-l-' + k, k: k, onChange: onFlip }));
       return c;
     }
-    function empty(words) {
+    function empty(words, icon) {
       var e = el('div', 'mb-empty');
       e.setAttribute('role', 'status');
+      if (icon) e.appendChild(kit.emptyIcon(icon, words[0]));
       e.appendChild(el('strong', null, words[0]));
       e.appendChild(el('span', null, words[1]));
       return e;
@@ -1363,20 +1366,9 @@
       progress.setAttribute('aria-valuenow', String(done));
       progress.setAttribute('aria-label', T.today);
       var bar = el('span');
-      bar.style.inlineSize = pct + '%';
-      progress.appendChild(bar);
+      progress.appendChild(quiet ? bar : kit.fill(bar, 'today', pct));
+      if (quiet) bar.style.inlineSize = pct + '%';
       card.appendChild(progress);
-      if (!quiet) {
-        var was = lastPct;
-        if (ctx.live && !reduce && was !== null && was !== pct && bar.animate)
-          after.push(function () {
-            bar.animate([{ inlineSize: was + '%' }, { inlineSize: pct + '%' }], {
-              duration: 450,
-              easing: 'cubic-bezier(0.3, 0.7, 0.2, 1)'
-            });
-          });
-        lastPct = pct;
-      }
       var next = today.filter(function (t) {
         return !t.done;
       })[0];
@@ -1419,8 +1411,9 @@
         shown.forEach(function (t) {
           ul.appendChild(taskRow(t));
         });
+        if (!quiet) kit.flow(ul, 'today');
         sc.appendChild(ul);
-      } else sc.appendChild(empty(T.empty));
+      } else sc.appendChild(empty(T.empty, 'search'));
       return p.node;
     }
 
@@ -1469,9 +1462,10 @@
         shown.forEach(function (t) {
           ul.appendChild(taskRow(t, reorder));
         });
+        if (!quiet) kit.flow(ul, 'tasks-' + S.seg);
         sc.appendChild(ul);
         sc.appendChild(el('p', C.foot, shell.swipe === 'on' ? T.hint : T.hintOff));
-      } else sc.appendChild(empty(T.empty));
+      } else sc.appendChild(S.seg === 0 ? empty(T.allDone, 'check') : empty(T.empty, 'calendar'));
       return p.node;
     }
 
@@ -1596,7 +1590,7 @@
         if (S.read[i]) li.setAttribute('data-read', 'true');
       });
       if (ul.childNodes.length) sc.appendChild(ul);
-      else sc.appendChild(empty(T.noUnread));
+      else sc.appendChild(empty(T.noUnread, 'bell'));
       return p.node;
     }
 
@@ -2111,7 +2105,7 @@
       var lab = el('label', C.caption, F.name);
       lab.setAttribute('for', 'mb-draft-title');
       body.appendChild(lab);
-      var nl = list();
+      var nl = list('mb-one');
       var field = cell('div', null, 'mb-field');
       var input = key(el('input', 'mb-input'), 'draft-title');
       input.id = 'mb-draft-title';
@@ -2125,6 +2119,7 @@
         input.setAttribute('aria-invalid', 'true');
         input.setAttribute('aria-describedby', 'mb-draft-err');
         field.setAttribute('data-bad', 'true');
+        if (fx.refused) kit.shake(nl);
       }
       input.addEventListener('input', function () {
         var v = input.value;
@@ -2215,7 +2210,7 @@
             function (s) {
               s.draft.tried = true;
             },
-            { focus: 'draft-title' }
+            { focus: 'draft-title', refused: true }
           );
           return;
         }
