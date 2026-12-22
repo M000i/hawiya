@@ -10,7 +10,8 @@
  *   Home     the greeting, a search that filters as it is typed, filter chips, the progress card (its key opens
  *            the next task), today's tasks: a tick marks one done and the progress follows; a tap pushes its details.
  *   Tasks    today / upcoming / done; «⋯» on a task (or a swipe across it) shows its row actions: More (the action
- *            sheet: edit, move, delete), Move, Delete (after an alert). «+» opens the new-task sheet. Adding, moving,
+ *            sheet: edit, move, up, down, delete), Move, Delete (after an alert). Holding a task opens the same in a
+ *            menu; holding it and moving the finger lifts it to another place in the list (the kit: app.swipeRow). «+» opens the new-task sheet. Adding, moving,
  *            deleting and saving say so in a banner, with «Undo» where it applies.
  *   Alerts   all / unread, unread dots, a tap reads one, «Mark all as read», the count on the tab.
  *   Account  the profile (pushed; the name typed there greets you on Home), switches that switch (one hides the
@@ -32,7 +33,7 @@
  *   stack  screens pushed over the tab, the last on top: { to: 'task', id } | { to: 'lang' } | { to: 'profile' },
  *          each with `from`, the data-k of the key that pushed it (the focus goes back there)
  *   sheet  null | { kind: 'add' } | { kind: 'actions', id };  alert  null | { kind: 'delete', id } | { kind: 'signout' }
- *   swipe  the id of the task whose row actions show, or 0
+ *   appSwipe  the task whose row actions show ('task-<id>'), or null (the kit's)
  *   flow   null while the app shows; the first run's step: 0 slides, 1 phone number, 2 code, 3 welcome
  *   the rest is what the user did (q, chip, seg, aseg, tasks, sub, draft, read, prefs, name, the banner, the first
  *   run's fields), and fx: what the next drawing animates once (a push, a sheet rising…), so a redraw for a key
@@ -47,7 +48,6 @@
   H.scenes = H.scenes || {};
   var scrolls = {}; // data-scroll → where the user left it, for a screen that comes back
   var lastPct = null; // the progress drawn last (its bar grows from there)
-  var dragAt = 0; // when a swipe ended: the click that follows it is not a tap
 
   var TEXT = {
     ar: {
@@ -82,8 +82,9 @@
       tabs: ['الرئيسية', 'المهام', 'التنبيهات', 'الحساب'],
       more: 'خيارات المهمة',
       swipe: ['المزيد', 'نقل', 'حذف'],
-      hint: 'اسحب المهمة إلى الجانب أو اضغط ⋯ لترى ما يمكنك فعله بها.',
-      hintOff: 'اضغط ⋯ على المهمة لترى ما يمكنك فعله بها.',
+      hint: 'اسحب المهمة إلى الجانب أو اضغط ⋯ لترى ما يمكنك فعله بها، واضغطها مطوّلًا ثم حرّكها لتغيّر ترتيبها.',
+      hintOff: 'اضغط ⋯ على المهمة لترى ما يمكنك فعله بها، واضغطها مطوّلًا ثم حرّكها لتغيّر ترتيبها.',
+      order: ['انقلها إلى أعلى', 'انقلها إلى أسفل'],
       detail: {
         title: 'تفاصيل المهمة',
         back: 'رجوع',
@@ -220,8 +221,9 @@
       tabs: ['Home', 'Tasks', 'Alerts', 'Account'],
       more: 'Task options',
       swipe: ['More', 'Move', 'Delete'],
-      hint: 'Swipe a task sideways, or press ⋯, to see what you can do with it.',
-      hintOff: 'Press ⋯ on a task to see what you can do with it.',
+      hint: 'Swipe a task sideways, or press ⋯, to see what you can do with it. Hold it and move it to change its place.',
+      hintOff: 'Press ⋯ on a task to see what you can do with it. Hold it and move it to change its place.',
+      order: ['Move up', 'Move down'],
       detail: {
         title: 'Task details',
         back: 'Back',
@@ -375,7 +377,7 @@
       stack: [],
       sheet: null,
       alert: null,
-      swipe: 0,
+      appSwipe: null,
       flow: null,
       q: '',
       chip: 0,
@@ -516,21 +518,18 @@
     '.scene[data-mode="dark"] .mb-empty { background: var(--color-surface); }',
     '.mb-empty strong { font-size: 17px; color: var(--color-on-surface); }',
 
-    // Task rows: the tick, the task, and the row actions a swipe reveals at the end of the row
+    // Task rows: the tick and the task (the kit's swipe rows, scenes/app-kit.js, hold the row's actions)
     '.mb-tasks > li { display: flex; align-items: stretch; overflow: hidden; user-select: none; touch-action: pan-y; }',
     '.mb-row { display: flex; flex: 1; align-items: center; min-inline-size: 0; padding-inline: 8px 4px; }',
     '.mb-screen .mb-tick { display: grid; place-items: center; flex: none; inline-size: 42px; block-size: 42px; padding: 0; border: 0; border-radius: 50%; background: none; }',
     '.mb-box { display: inline-grid; place-items: center; flex: none; inline-size: 24px; block-size: 24px; border: 1.5px solid var(--color-control-border); border-radius: 50%; transition: background-color 0.2s, border-color 0.2s; }',
     '[aria-checked="true"] > .mb-box { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); }',
     '.mb-box .hw-icon { inline-size: 0.85em; block-size: 0.85em; padding: 0; background: none; border: 0; border-radius: 0; }',
-    '.mb-box[data-pop] { animation: mb-tick 0.35s cubic-bezier(0.3, 0.8, 0.4, 1.4); }',
-    '@keyframes mb-tick { 45% { transform: scale(1.25); } }',
     '.mb-screen .mb-open { display: flex; flex: 1; align-items: center; gap: 8px; min-inline-size: 0; min-block-size: 60px; padding: 8px 6px; border: 0; background: none; text-align: start; }',
     '.mb-open-text { display: grid; flex: 1; gap: 2px; min-inline-size: 0; }',
     '.mb-title { font-size: 17px; line-height: 1.3; overflow-wrap: anywhere; }',
     '.mb-tasks > li[data-done="true"] .mb-title { color: var(--color-muted-text); text-decoration: line-through; }',
     '.mb-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 14px; line-height: 1.35; color: var(--color-muted-text); }',
-    '.mb-tasks > li[data-swiped="true"] .mb-title, .mb-tasks > li[data-swiped="true"] .mb-meta { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }',
     '.mb-tag { padding-inline: 8px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.6; }',
     '.mb-tag[data-tone="danger"] { color: var(--color-danger); background: color-mix(in srgb, var(--color-danger) 13%, transparent); }',
     '.mb-tag[data-tone="info"] { color: var(--color-info); background: color-mix(in srgb, var(--color-info) 13%, transparent); }',
@@ -538,14 +537,6 @@
     '.mb-tag[data-tone="warning"] { color: var(--color-warning); background: color-mix(in srgb, var(--color-warning) 13%, transparent); }',
     '.mb-screen .mb-more { display: grid; place-items: center; flex: none; inline-size: 40px; block-size: 40px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--color-muted-text); }',
     '.mb-screen .mb-more[aria-expanded="true"] { background: color-mix(in srgb, var(--color-on-surface) 10%, transparent); color: var(--color-on-surface); }',
-    '.mb-swipe { display: flex; flex: none; max-inline-size: 240px; overflow: hidden; }',
-    '.mb-swipe[data-enter] { animation: mb-reveal 0.32s cubic-bezier(0.3, 0.7, 0.2, 1); }',
-    '@keyframes mb-reveal { from { max-inline-size: 0; } }',
-    '.mb-screen .mb-swipe-key { display: grid; align-content: center; justify-items: center; gap: 3px; flex: none; inline-size: 70px; padding: 6px 2px; border: 0; color: var(--color-background); font-size: 13px; font-weight: 600; white-space: nowrap; }',
-    '.mb-swipe-key[data-tone="neutral"] { background: var(--color-neutral-500); }',
-    '.mb-swipe-key[data-tone="info"] { background: var(--color-info); }',
-    '.mb-swipe-key[data-tone="danger"] { background: var(--color-danger); }',
-    '.mb-swipe-key .hw-icon, .mb-swipe-key .dv-glyph { inline-size: 20px; block-size: 20px; padding: 0; background: none; border: 0; border-radius: 0; }',
 
     // Details, cells, the account
     '.mb-detail-head { display: grid; justify-items: start; gap: 8px; margin: 0 20px 18px; }',
@@ -869,8 +860,8 @@
       if (S.stack.length) return S.stack[S.stack.length - 1];
       return { tab: S.tab };
     }
-    // One change and its effects in one drawing: { page: 'push' | 'pop' | 'tab' | 'fade', sheet, alert, swipe,
-    // slide, tick, focus: the data-k that gets the focus }.
+    // One change and its effects in one drawing: { page: 'push' | 'pop' | 'tab' | 'fade', sheet, alert,
+    // slide, focus: the data-k that gets the focus }.
     function go(change, effects) {
       var before = here();
       ctx.set(function (s) {
@@ -914,7 +905,7 @@
       go(
         function (s) {
           s.stack.push(route);
-          s.swipe = 0;
+          s.appSwipe = null;
           s.sheet = null;
         },
         { page: 'push', focus: 'back', zoom: zoom }
@@ -961,7 +952,7 @@
         function (s) {
           s.tab = i;
           s.stack = [];
-          s.swipe = 0;
+          s.appSwipe = null;
           s.sheet = null;
         },
         { page: 'tab', focus: focus }
@@ -972,7 +963,7 @@
         function (s) {
           s.sheet = sheet;
           s.alert = null;
-          s.swipe = 0;
+          s.appSwipe = null;
           s.ret = from;
         },
         { sheet: true, focus: focus }
@@ -986,7 +977,7 @@
         function (s) {
           s.alert = alert;
           s.sheet = null;
-          s.swipe = 0;
+          s.appSwipe = null;
           if (from) s.ret = from;
         },
         { alert: true, focus: focus }
@@ -1002,8 +993,67 @@
           s.draft = blankDraft();
           s.sheet = { kind: 'add' };
           s.alert = null;
-          s.swipe = 0;
+          s.appSwipe = null;
           s.ret = from;
+        },
+        { sheet: true, focus: 'draft-title' }
+      );
+    }
+    // The tasks of the segment on screen, in the user's own order.
+    function segment() {
+      return S.tasks.filter(function (t) {
+        if (S.seg === 2) return t.done;
+        return listOf(t) === S.seg && !t.done;
+      });
+    }
+    // A task of the segment goes to another place in it; the tasks of the other segments keep theirs.
+    function reorder(from, to, focus) {
+      go(
+        function (s) {
+          var shown = segment();
+          var at = shown.map(function (t) {
+            return s.tasks.indexOf(t);
+          });
+          shown.splice(to, 0, shown.splice(from, 1)[0]);
+          at.forEach(function (n, i) {
+            s.tasks[n] = shown[i];
+          });
+          s.sheet = null;
+          s.appSwipe = null;
+        },
+        focus ? { focus: focus } : {}
+      );
+    }
+    // The steps a task can take in its segment (-1 up, 1 down), for those who do not drag; none on its own screen.
+    function steps(t) {
+      var shown = S.tab === 1 && !S.stack.length ? segment() : [];
+      var at = shown.indexOf(t);
+      return at < 0
+        ? []
+        : [-1, 1].filter(function (by) {
+            return shown[at + by];
+          });
+    }
+    function step(t, by) {
+      return function () {
+        var at = segment().indexOf(t);
+        reorder(at, at + by, 'more-' + t.id);
+      };
+    }
+    function editTask(t) {
+      go(
+        function (s) {
+          s.draft = {
+            title: titleOf(t),
+            pri: priOf(t),
+            date: t.date !== undefined ? t.date : listOf(t) === 0 ? 0 : 1,
+            remind: true,
+            tried: false,
+            edit: t.id
+          };
+          s.alert = null;
+          s.appSwipe = null;
+          s.sheet = { kind: 'add' };
         },
         { sheet: true, focus: 'draft-title' }
       );
@@ -1016,7 +1066,7 @@
         function (s) {
           t.list = was === 0 ? 1 : 0;
           s.sheet = null;
-          s.swipe = 0;
+          s.appSwipe = null;
           banner(s, 'moved', { kind: 'list', id: t.id, list: was });
         },
         { focus: focus }
@@ -1031,7 +1081,7 @@
         function (s) {
           s.alert = null;
           s.sheet = null;
-          s.swipe = 0;
+          s.appSwipe = null;
           var at = -1;
           for (var i = 0; i < s.tasks.length; i++) if (s.tasks[i].id === id) at = i;
           if (at < 0) return;
@@ -1063,7 +1113,7 @@
         function (s) {
           s.alert = null;
           s.sheet = null;
-          s.swipe = 0;
+          s.appSwipe = null;
           s.stack = [];
           s.tab = 0;
           resetRun(s);
@@ -1115,7 +1165,8 @@
       if (node) sc.appendChild(node);
     }
 
-    function taskRow(t, actions) {
+    // place(from, to): the row's list is the user's to order (the Tasks tab); without it the row is a plain one.
+    function taskRow(t, place) {
       var li = el('li');
       if (t.done) li.setAttribute('data-done', 'true');
       var row = el('div', 'mb-row');
@@ -1125,17 +1176,12 @@
       tk.setAttribute('aria-label', titleOf(t));
       var box = el('span', 'mb-box');
       if (t.done) box.appendChild(ctx.icon('check'));
-      if (fx.tick === t.id) box.setAttribute('data-pop', 'true');
-      tk.appendChild(box);
+      tk.appendChild(kit.tick(box, t.done, 'task-' + t.id));
       tk.addEventListener('click', function () {
-        if (Date.now() - dragAt < 400) return;
         kit.haptic(t.done ? 'selection' : 'success', 'tick-' + t.id);
-        go(
-          function () {
-            t.done = !t.done;
-          },
-          { tick: t.id }
-        );
+        go(function () {
+          t.done = !t.done;
+        });
       });
       row.appendChild(tk);
       var open = button('mb-open', null, 'open-' + t.id);
@@ -1146,76 +1192,96 @@
       meta.appendChild(tag(t));
       words.appendChild(meta);
       open.appendChild(words);
-      if (!actions) chev(open);
+      if (!place) chev(open);
       open.addEventListener('click', function () {
-        if (Date.now() - dragAt < 400) return;
         // A row of a list of cards grows into its screen; a plain row pushes.
         push({ to: 'task', id: t.id }, 'open-' + t.id, shell.list === 'cards' ? li : null);
       });
       row.appendChild(open);
-      li.appendChild(row);
-      if (!actions) return li;
-
-      // With swipe off in the app shell, «⋯» opens the action sheet at once and a swipe does nothing.
-      var swipes = shell.swipe === 'on';
-      var shown = swipes && S.swipe === t.id;
-      var more = button('mb-more', null, 'more-' + t.id);
-      more.setAttribute('aria-label', T.more + ': ' + titleOf(t));
-      if (swipes) more.setAttribute('aria-expanded', String(shown));
-      else more.setAttribute('aria-haspopup', 'dialog');
-      more.appendChild(ellipsis());
-      more.addEventListener('click', function () {
-        if (!swipes) {
-          openSheet({ kind: 'actions', id: t.id }, 'more-' + t.id, 'act-0');
-          return;
-        }
-        if (!shown) kit.haptic('impact', 'more-' + t.id);
-        go({ swipe: shown ? 0 : t.id }, shown ? {} : { swipe: true });
-      });
-      row.appendChild(more);
-      if (!swipes) return li;
-      if (shown) {
-        li.setAttribute('data-swiped', 'true');
-        var keys = el('div', 'mb-swipe');
-        if (fx.swipe) keys.setAttribute('data-enter', 'true');
-        var later = listOf(t) === 0;
-        [
-          ['more', T.swipe[0], 'neutral', ellipsis(), T.more],
-          ['move', T.swipe[1], 'info', ctx.icon('arrow'), T.actions[later ? 1 : 2]],
-          ['delete', T.swipe[2], 'danger', glyph('trash', 'close'), T.actions[3]]
-        ].forEach(function (a) {
-          var b = button('mb-swipe-key', null, 'swipe-' + a[0] + '-' + t.id);
-          b.setAttribute('data-tone', a[2]);
-          b.setAttribute('aria-label', a[4] + ': ' + titleOf(t));
-          if (a[0] !== 'move') b.setAttribute('aria-haspopup', 'dialog');
-          a[3].setAttribute('aria-hidden', 'true');
-          b.appendChild(a[3]);
-          b.appendChild(el('span', null, a[1]));
-          b.addEventListener('click', function () {
-            if (a[0] === 'more') openSheet({ kind: 'actions', id: t.id }, 'more-' + t.id, 'act-0');
-            else if (a[0] === 'move') moveTask(t);
-            else openAlert({ kind: 'delete', id: t.id }, 'more-' + t.id, 'confirm-cancel');
-          });
-          keys.appendChild(b);
-        });
-        li.appendChild(keys);
+      if (!place) {
+        li.appendChild(row);
+        return li;
       }
-      // A swipe across the row toward its start shows the actions, back toward its end hides them.
-      var from = null;
-      li.addEventListener('pointerdown', function (e) {
-        from = { x: e.clientX, y: e.clientY };
+
+      // «⋯», a swipe and a long press (the kit's row). With swipe off in the app shell «⋯» opens the action sheet at
+      // once, and the long press stays.
+      var swipes = shell.swipe === 'on';
+      var more = button('app-row-more mb-more', null, 'more-' + t.id);
+      more.setAttribute('aria-label', T.more + ': ' + titleOf(t));
+      more.appendChild(ellipsis());
+      if (!swipes) {
+        more.setAttribute('aria-haspopup', 'dialog');
+        more.addEventListener('click', function () {
+          openSheet({ kind: 'actions', id: t.id }, 'more-' + t.id, 'act-0');
+        });
+        row.appendChild(more);
+      }
+      var later = listOf(t) === 0;
+      var said = ': ' + titleOf(t);
+      function ask() {
+        openAlert({ kind: 'delete', id: t.id }, 'more-' + t.id, 'confirm-cancel');
+      }
+      var menu = [
+        {
+          label: T.actions[0],
+          icon: glyph('notes', 'settings'),
+          run: function () {
+            S.ret = 'more-' + t.id;
+            editTask(t);
+          }
+        },
+        {
+          label: T.actions[later ? 1 : 2],
+          icon: ctx.icon('arrow'),
+          run: function () {
+            moveTask(t);
+          }
+        }
+      ].concat(
+        steps(t).map(function (st) {
+          return { label: T.order[st > 0 ? 1 : 0], icon: glyph(st > 0 ? 'down' : 'up', 'chevron'), run: step(t, st) };
+        }),
+        [{ label: T.actions[3], icon: glyph('trash', 'close'), tone: 'danger', run: ask }]
+      );
+      return kit.swipeRow(row, {
+        li: li,
+        k: 'task-' + t.id,
+        title: titleOf(t),
+        more: more,
+        menu: menu,
+        move: { to: place },
+        actions: [
+          {
+            label: T.swipe[0],
+            icon: ellipsis(),
+            k: 'swipe-more-' + t.id,
+            says: T.more + said,
+            popup: true,
+            run: function () {
+              openSheet({ kind: 'actions', id: t.id }, 'more-' + t.id, 'act-0');
+            }
+          },
+          {
+            label: T.swipe[1],
+            icon: ctx.icon('arrow'),
+            tone: 'info',
+            k: 'swipe-move-' + t.id,
+            says: T.actions[later ? 1 : 2] + said,
+            run: function () {
+              moveTask(t);
+            }
+          },
+          {
+            label: T.swipe[2],
+            icon: glyph('trash', 'close'),
+            tone: 'danger',
+            k: 'swipe-delete-' + t.id,
+            says: T.actions[3] + said,
+            popup: true,
+            run: ask
+          }
+        ]
       });
-      li.addEventListener('pointerup', function (e) {
-        if (!from) return;
-        var dx = e.clientX - from.x;
-        var dy = e.clientY - from.y;
-        from = null;
-        if (Math.abs(dx) < 30 || Math.abs(dx) < 2 * Math.abs(dy)) return;
-        dragAt = Date.now();
-        var show = rtl ? dx > 0 : dx < 0;
-        go({ swipe: show ? t.id : 0 }, show ? { swipe: true } : {});
-      });
-      return li;
     }
 
     function homePage() {
@@ -1351,7 +1417,7 @@
       if (shown.length) {
         var ul = list('mb-tasks');
         shown.forEach(function (t) {
-          ul.appendChild(taskRow(t, false));
+          ul.appendChild(taskRow(t));
         });
         sc.appendChild(ul);
       } else sc.appendChild(empty(T.empty));
@@ -1394,17 +1460,14 @@
       put(sc, large(T.tasksTitle));
       sc.appendChild(
         segs(T.segs, S.seg, 'seg', T.tasksTitle, function (i) {
-          ctx.set({ seg: i, swipe: 0 });
+          ctx.set({ seg: i, appSwipe: null });
         })
       );
-      var shown = S.tasks.filter(function (t) {
-        if (S.seg === 2) return t.done;
-        return listOf(t) === S.seg && !t.done;
-      });
+      var shown = segment();
       if (shown.length) {
         var ul = list('mb-tasks');
         shown.forEach(function (t) {
-          ul.appendChild(taskRow(t, true));
+          ul.appendChild(taskRow(t, reorder));
         });
         sc.appendChild(ul);
         sc.appendChild(el('p', C.foot, shell.swipe === 'on' ? T.hint : T.hintOff));
@@ -1446,7 +1509,7 @@
         c.setAttribute('aria-checked', String(subs[i]));
         var box = el('span', 'mb-box');
         if (subs[i]) box.appendChild(ctx.icon('check'));
-        c.appendChild(box);
+        c.appendChild(kit.tick(box, subs[i], 'sub-' + t.id + '-' + i));
         c.appendChild(cellMain(label));
         c.addEventListener('click', function () {
           kit.haptic('selection', 'sub-' + i);
@@ -1966,21 +2029,7 @@
       var later = listOf(t) === 0;
       var labels = [T.actions[0], T.actions[later ? 1 : 2], T.actions[3]];
       function act(i) {
-        if (i === 0)
-          go(
-            function (s) {
-              s.draft = {
-                title: titleOf(t),
-                pri: priOf(t),
-                date: t.date !== undefined ? t.date : listOf(t) === 0 ? 0 : 1,
-                remind: true,
-                tried: false,
-                edit: t.id
-              };
-              s.sheet = { kind: 'add' };
-            },
-            { sheet: true, focus: 'draft-title' }
-          );
+        if (i === 0) editTask(t);
         else if (i === 1) moveTask(t);
         else
           go(
@@ -1991,20 +2040,28 @@
             { alert: true, focus: 'confirm-cancel' }
           );
       }
+      // In the list it is opened from, the task can also go one place up or down (what dragging it does).
+      var moves = steps(t).map(function (by) {
+        return {
+          title: T.order[by > 0 ? 1 : 0],
+          icon: glyph(by > 0 ? 'down' : 'up', 'chevron'),
+          k: by > 0 ? 'act-down' : 'act-up',
+          run: step(t, by)
+        };
+      });
+      var rowsOf = labels.map(function (label, i) {
+        return {
+          title: label,
+          icon: [glyph('notes', 'settings'), ctx.icon('arrow'), glyph('trash', 'close')][i],
+          k: 'act-' + i,
+          run: function () {
+            act(i);
+          }
+        };
+      });
+      rowsOf.splice.apply(rowsOf, [2, 0].concat(moves));
       if (md) {
-        var rows = kit.list(
-          labels.map(function (label, i) {
-            return {
-              title: label,
-              icon: [glyph('notes', 'settings'), ctx.icon('arrow'), glyph('trash', 'close')][i],
-              k: 'act-' + i,
-              run: function () {
-                act(i);
-              }
-            };
-          }),
-          { style: 'plain', k: 'act' }
-        );
+        var rows = kit.list(rowsOf, { style: 'plain', k: 'act' });
         rows.querySelector('[data-k="act-2"]').setAttribute('data-danger', 'true');
         return [
           kit.sheet(rows, {
@@ -2030,12 +2087,10 @@
       var head = el('p', 'mb-actions-title', titleOf(t));
       head.id = 'mb-sheet-title';
       g.appendChild(head);
-      labels.forEach(function (label, i) {
-        var b = button('mb-action', label, 'act-' + i);
-        if (i === 2) b.setAttribute('data-danger', 'true');
-        b.addEventListener('click', function () {
-          act(i);
-        });
+      rowsOf.forEach(function (a) {
+        var b = button('mb-action', a.title, a.k);
+        if (a.k === 'act-2') b.setAttribute('data-danger', 'true');
+        b.addEventListener('click', a.run);
         g.appendChild(b);
       });
       box.appendChild(g);
@@ -2412,13 +2467,12 @@
     // Material's snackbar waits while a sheet or a dialog covers the screen (iOS's banner shows over them).
     if (S.banner && !(md && (S.sheet || S.alert))) screen.appendChild(bannerNode());
 
-    // Esc closes the top overlay (the alert, the sheet, a row's actions); the engine keeps it otherwise. The kit's
-    // sheets and dialogs close themselves.
+    // Esc closes the top overlay (the alert, the sheet); the engine keeps it otherwise. The kit's sheets, dialogs and
+    // row actions close themselves.
     screen.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape' || e.defaultPrevented) return;
       if (S.alert) closeAlert();
       else if (S.sheet) closeSheet();
-      else if (S.swipe) go({ swipe: 0 }, { focus: 'more-' + S.swipe });
       else return;
       e.preventDefault();
     });

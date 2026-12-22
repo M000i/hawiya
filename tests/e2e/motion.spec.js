@@ -186,9 +186,9 @@ async function watchLab(page) {
     let smallest = Infinity;
     const end = performance.now() + 1200;
     while (performance.now() < end) {
-      await new Promise((r) => requestAnimationFrame(r));
-      lowest = Math.min(lowest, new DOMMatrix(getComputedStyle(sheet).transform).m42);
-      smallest = Math.min(smallest, new DOMMatrix(getComputedStyle(btn).transform).a);
+      await new Promise((r) => window.requestAnimationFrame(r));
+      lowest = Math.min(lowest, new window.DOMMatrix(getComputedStyle(sheet).transform).m42);
+      smallest = Math.min(smallest, new window.DOMMatrix(getComputedStyle(btn).transform).a);
     }
     return { lowest, smallest };
   });

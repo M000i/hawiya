@@ -73,7 +73,8 @@ const fits = (page) =>
     let worst = 0;
     wrap.querySelectorAll('*').forEach((n) => {
       const r = n.getBoundingClientRect();
-      if (r.width === 0) return;
+      // A row slid aside to show its actions is cut at its own edges.
+      if (r.width === 0 || n.closest('.app-row-main')) return;
       worst = Math.max(worst, box.left - r.left, r.right - box.right);
     });
     const d = document.documentElement;
@@ -94,7 +95,7 @@ const box = (page, css) =>
 test('the first state: the app on Home in one iPhone, with what other tests read', async ({ page }) => {
   // The start state's contract (the scene's header comment).
   const s = mobile.start();
-  expect([s.tab, s.stack.length, s.sheet, s.alert, s.swipe, s.flow]).toEqual([0, 0, null, null, 0, null]);
+  expect([s.tab, s.stack.length, s.sheet, s.alert, s.appSwipe, s.flow]).toEqual([0, 0, null, null, null, null]);
   await open(page);
   await expect(scene(page, '.dv-phone')).toHaveCount(1);
   await expect(scene(page, '.dv-phone .ios-screen')).toHaveCount(1);
@@ -213,7 +214,7 @@ test('Tasks: the segments; «⋯» or a swipe shows the row actions; the action 
   await expect(k(page, 'more-4')).toHaveAttribute('aria-expanded', 'true');
   await expect(k(page, 'swipe-delete-4')).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(k(page, 'swipe-delete-4')).toHaveCount(0);
+  await expect(k(page, 'swipe-delete-4')).toBeHidden();
   expect(await focused(page)).toBe('more-4');
   // A swipe toward the row's start (rightward in Arabic) reveals them too, and back hides them.
   const row = await k(page, 'open-5').boundingBox();
@@ -622,7 +623,7 @@ test('swipe and refresh follow the app shell: «⋯» opens the actions at once 
   await expect(scene(page, '.ios-foot')).toHaveText(AR.hintOff);
   await k(page, 'more-2').click();
   await expect(scene(page, '.mb-actions')).toBeVisible();
-  await expect(scene(page, '.mb-swipe')).toHaveCount(0);
+  await expect(scene(page, '.app-row-actions')).toHaveCount(0);
   expect(await focused(page)).toBe('act-0');
   // The simple shell's inline header carries the title; its lists are plain.
   await k(page, 'act-cancel').click();
@@ -728,4 +729,254 @@ test('moving between screens follows the app shape and the motion personality', 
   await k(page, 'card-next').click();
   await expect(scene(page, '.mb-page[data-enter="zoom"]')).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+// Phase 8, batch 3: gestures and small answers (DESIGN.md, «Gestures and small feedback»). What a finger holds is
+// under it point for point; let go, the identity's spring takes it on, and a finger can catch it on its way; a long
+// press opens a row's menu, and moving after it takes the row to another place.
+test.describe('gestures', () => {
+  // The phone is drawn smaller than its own pixels: how much, and how far a node is moved in the phone's pixels.
+  const look = (page, sel) =>
+    page.evaluate((s) => {
+      const root = document.getElementById('preview').shadowRoot;
+      const n = root.querySelector(s);
+      if (!n) return null;
+      const phone = n.closest('.app-screen');
+      const moved = getComputedStyle(n).translate.split(' ').map(parseFloat);
+      const r = n.getBoundingClientRect();
+      return {
+        k: phone.getBoundingClientRect().width / phone.offsetWidth,
+        x: moved[0] || 0,
+        y: moved[1] || 0,
+        top: r.top,
+        mid: [r.left + r.width / 2, r.top + r.height / 2]
+      };
+    }, sel);
+  const row = (n) => `.mb-page:not(.mb-leave) .mb-tasks > li:nth-child(${n})`;
+  const titles = (page) => cur(page, '.mb-tasks .mb-title').allTextContents();
+  const running = (page, sel) =>
+    page.evaluate((s) => {
+      const n = document.getElementById('preview').shadowRoot.querySelector(s);
+      return n ? n.getAnimations({ subtree: true }).filter((a) => !(a instanceof window.CSSTransition)).length : -1;
+    }, sel);
+  async function tasks(page, reducedMotion) {
+    await open(page);
+    await page.emulateMedia({ reducedMotion });
+    await k(page, 'tab-1').click();
+    await expect(scene(page, '.mb-leave')).toHaveCount(0);
+  }
+
+  test('a row follows the finger, opens in its place and can be caught; one row is open at a time', async ({
+    page
+  }) => {
+    const errors = watchErrors(page);
+    await tasks(page, 'no-preference');
+    const front = row(1) + ' .app-row-main';
+    const at = await look(page, front);
+    const [x, y] = at.mid;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 20, y);
+    const a = await look(page, front);
+    await page.mouse.move(x + 60, y);
+    const b = await look(page, front);
+    // 40 pixels of the finger are 40 on the page, whatever the phone's size.
+    expect(Math.abs((b.x - a.x) * at.k - 40)).toBeLessThan(1);
+    // Past its actions (228 wide) it gives like rubber.
+    await page.mouse.move(x + 20 + 328 * at.k, y);
+    const far = await look(page, front);
+    expect(far.x).toBeGreaterThan(228);
+    expect(far.x).toBeLessThan(300);
+    await page.mouse.move(x + 20 + 200 * at.k, y, { steps: 3 });
+    await page.mouse.up();
+    await expect(scene(page, row(1))).toHaveAttribute('data-open', 'true');
+    await expect(scene(page, front)).toHaveCSS('translate', '228px');
+    // The second row's «⋯» opens it and closes the first.
+    await k(page, 'more-3').click();
+    await expect(scene(page, '.app-row[data-open="true"]')).toHaveCount(1);
+    await expect(scene(page, row(1))).toHaveAttribute('data-open', 'false');
+    // Caught on its way: it stays where the finger caught it.
+    const second = row(2) + ' .app-row-main';
+    await expect(scene(page, second)).toHaveCSS('translate', '228px');
+    const where = (await look(page, row(2))).mid[1];
+    await page.evaluate(
+      ([s, cx, cy]) => {
+        const root = document.getElementById('preview').shadowRoot;
+        const n = root.querySelector(s);
+        const send = (type, dx) =>
+          n.dispatchEvent(
+            new window.PointerEvent(type, {
+              bubbles: true,
+              composed: true,
+              pointerId: 1,
+              pointerType: 'touch',
+              clientX: cx + dx,
+              clientY: cy
+            })
+          );
+        root.querySelector('[data-k="more-3"]').click(); // closes it, with the spring
+        return new Promise((done) =>
+          setTimeout(() => {
+            n.setPointerCapture = () => {};
+            send('pointerdown', 0);
+            window.__caught = getComputedStyle(n).translate;
+            setTimeout(() => {
+              window.__still = getComputedStyle(n).translate;
+              send('pointerup', 0);
+              done();
+            }, 120);
+          }, 50)
+        );
+      },
+      [second, x, where]
+    );
+    const [caught, still] = await page.evaluate(() => [window.__caught, window.__still]);
+    expect(still).toBe(caught);
+    expect(parseFloat(caught)).toBeGreaterThan(0);
+    expect(parseFloat(caught)).toBeLessThan(228);
+    expect(errors).toEqual([]);
+  });
+
+  test('a long press opens the row’s menu; moving after it changes its place, and so do «Move up» and «Move down»', async ({
+    page
+  }) => {
+    const errors = watchErrors(page);
+    await tasks(page, 'no-preference');
+    const first = await titles(page);
+    expect(first.length).toBeGreaterThan(1);
+    const [x, y] = (await look(page, row(2))).mid;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    const menu = scene(page, '.app-menu');
+    await expect(menu).toBeVisible();
+    await expect(menu).toHaveAttribute('role', 'menu');
+    await expect(menu.locator('[role="menuitem"]')).toHaveText([
+      AR.actions[0],
+      AR.actions[1],
+      AR.order[0],
+      AR.actions[3]
+    ]);
+    await page.mouse.up();
+    // It stays when the finger is lifted, and is not a tap on the row; arrows move in it, Esc closes it.
+    await expect(menu).toBeVisible();
+    expect(await focused(page)).toBe('task-3-menu-0');
+    await page.keyboard.press('ArrowUp');
+    expect(await focused(page)).toBe('task-3-menu-3');
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveCount(0);
+    // Held, then moved: the menu goes, the row is under the finger, and it takes the first place.
+    const to = (await look(page, row(1))).mid[1];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await expect(menu).toBeVisible();
+    await page.mouse.move(x, y - 10);
+    await page.mouse.move(x, to, { steps: 6 });
+    await expect(menu).toHaveCount(0);
+    await expect(scene(page, '[data-lifted="true"]')).toHaveCount(1);
+    await page.mouse.up();
+    await expect.poll(() => titles(page)).toEqual([first[1], first[0]]);
+    await expect(scene(page, '[data-lifting]')).toHaveCount(0);
+    // The same without dragging: the menu (a secondary click opens it too) and the action sheet.
+    await k(page, 'open-3').click({ button: 'right' });
+    await k(page, 'task-3-menu-2').click();
+    await expect.poll(() => titles(page)).toEqual(first);
+    expect(await focused(page)).toBe('more-3');
+    await k(page, 'more-3').click();
+    await k(page, 'swipe-more-3').click();
+    await expect(k(page, 'act-up')).toHaveText(AR.order[0]);
+    await expect(k(page, 'act-down')).toHaveCount(0);
+    await k(page, 'act-up').click();
+    await expect.poll(() => titles(page)).toEqual([first[1], first[0]]);
+    expect(errors).toEqual([]);
+  });
+
+  test('a sheet follows the finger: it comes back, grows, and a flick closes it', async ({ page }) => {
+    const errors = watchErrors(page);
+    await tasks(page, 'no-preference');
+    await k(page, 'add').click();
+    const sheet = scene(page, '.ios-sheet');
+    await expect.poll(() => running(page, '.ios-sheet')).toBe(0);
+    const rest = (await look(page, '.ios-sheet')).top;
+    const [x, y] = (await look(page, '[data-k="draft-handle"]')).mid;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y + 60, { steps: 4 });
+    expect(Math.abs((await look(page, '.ios-sheet')).top - rest - 60)).toBeLessThan(1.5);
+    await page.waitForTimeout(100); // the finger rests: no speed when it is lifted
+    await page.mouse.up();
+    await expect.poll(async () => Math.round((await look(page, '.ios-sheet')).top - rest)).toBe(0);
+    // Up: it grows to its full height.
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y - 160, { steps: 5 });
+    await page.mouse.up();
+    await expect(sheet).toHaveClass(/ios-sheet--full/);
+    await expect(k(page, 'draft-handle')).toHaveAttribute('aria-expanded', 'true');
+    // A flick down closes it, however short: 100 pixels in 32ms (sent from the page, so a busy machine keeps the speed).
+    await expect.poll(async () => (await look(page, '.ios-sheet')).top < rest - 100).toBe(true);
+    await page.evaluate(() => {
+      const n = document.getElementById('preview').shadowRoot.querySelector('[data-k="draft-handle"]');
+      const r = n.getBoundingClientRect();
+      n.setPointerCapture = () => {};
+      const send = (type, dy) => {
+        const until = performance.now() + 8;
+        while (performance.now() < until);
+        n.dispatchEvent(
+          new window.PointerEvent(type, {
+            bubbles: true,
+            composed: true,
+            pointerId: 1,
+            pointerType: 'touch',
+            clientX: r.left + r.width / 2,
+            clientY: r.top + r.height / 2 + dy
+          })
+        );
+      };
+      send('pointerdown', 0);
+      [25, 50, 75, 100].forEach((dy) => send('pointermove', dy));
+      send('pointerup', 100);
+    });
+    await expect(sheet).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('small answers: a ticked box draws its mark and the chosen tab answers; reduced motion shows both at once', async ({
+    page
+  }) => {
+    const errors = watchErrors(page);
+    // Task 1 starts done: opened again, then ticked.
+    const box = '.mb-page:not(.mb-leave) [data-k="tick-1"] .mb-box';
+    const tick = () =>
+      page.evaluate((s) => {
+        const root = document.getElementById('preview').shadowRoot;
+        root.querySelector('[data-k="tick-1"]').click();
+        return new Promise((done) =>
+          window.requestAnimationFrame(() => done(root.querySelector(s).getAnimations({ subtree: true }).length))
+        );
+      }, box);
+    await open(page);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    expect(await tick()).toBe(0);
+    expect(await tick()).toBeGreaterThan(0);
+    await k(page, 'tab-3').click();
+    await expect(scene(page, '.mb-leave')).toHaveCount(0);
+    await k(page, 'tab-0').click();
+    await expect(scene(page, '.mb-leave')).toHaveCount(0);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await tick()).toBe(0);
+    expect(await tick()).toBe(0);
+    // Under reduced motion a row still follows the finger, and is in its place as soon as it is let go.
+    await k(page, 'tab-1').click();
+    const front = row(1) + ' .app-row-main';
+    const at = await look(page, front);
+    const [x, y] = at.mid;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 20, y);
+    await page.mouse.move(x + 20 + 150 * at.k, y);
+    expect(Math.abs((await look(page, front)).x - 150)).toBeLessThan(30);
+    await page.mouse.up();
+    expect((await look(page, front)).x).toBe(228);
+    expect(errors).toEqual([]);
+  });
 });

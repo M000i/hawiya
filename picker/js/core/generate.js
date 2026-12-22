@@ -1061,8 +1061,8 @@
     return out;
   }
   // The vibration map (phase 8, mobile apps): each moment's call on each platform, never on every tap. The app
-  // shell's own haptics setting decides the moments (light: a selection and success; rich: an error too; none: no
-  // map); an identity without a shell takes all three.
+  // shell's own haptics setting decides the moments (light: a selection and success; rich: an error and a gesture's light impact
+  // too; none: no map); an identity without a shell takes all three.
   function hapticsLines(id) {
     var shell = id.extensions.app && id.extensions.app.shell;
     var level = shell && shell.haptics ? shell.haptics : 'rich';
@@ -1070,7 +1070,8 @@
     var rows = [
       '| A switch or a picker value changes | `.sensoryFeedback(.selection, trigger:)` | `HapticFeedbackType.SegmentTick` | `HapticFeedback.selectionClick()` | `Haptics.selectionAsync()` |',
       '| Success | `.sensoryFeedback(.success, trigger:)` | `HapticFeedbackType.Confirm` | `HapticFeedback.mediumImpact()` | `Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)` |',
-      '| A warning or an error | `.sensoryFeedback(.error, trigger:)` | `HapticFeedbackType.Reject` | `HapticFeedback.heavyImpact()` | `Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)` |'
+      '| A warning or an error | `.sensoryFeedback(.error, trigger:)` | `HapticFeedbackType.Reject` | `HapticFeedback.heavyImpact()` | `Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)` |',
+      '| A row\'s actions open, a row lifts for reordering, a pull starts a refresh | `.sensoryFeedback(.impact(weight: .light), trigger:)` | `HapticFeedbackType.GestureThresholdActivate` | `HapticFeedback.lightImpact()` | `Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)` |'
     ];
     return [
       'Vibration (haptics), for touch screens only, and only for these moments' + (shell ? ' (the mobile shell\'s haptics: **' + level + '**)' : '') + ':',
@@ -1154,6 +1155,70 @@
       out.push('| The title in the bar | `.navigationBarTitleDisplayMode(.inline)` | `TopAppBar` or `CenterAlignedTopAppBar` with `TopAppBarDefaults.pinnedScrollBehavior()` | `SliverAppBar(pinned: true)` | the native stack\'s header |');
     out.push('| A picture at the head of a screen | in the header, read the scroll offset (`onScrollGeometryChange`, iOS 18) and move the picture down by `offset * HawiyaScreens.parallax`; above the top, grow its height by the pull and move it up by the same pull, so what is under it does not move | `Modifier.graphicsLayer { translationY = scrollState.value * HawiyaScreens.parallax }` | `SliverAppBar(stretch: true, flexibleSpace: FlexibleSpaceBar(collapseMode: CollapseMode.parallax, stretchModes: [StretchMode.zoomBackground]))` | `Animated.ScrollView` and `scrollY.interpolate(...)` (Reanimated `useScrollViewOffset`) |');
     out.push('| Tabs | `TabView`; with a tab bar of your own, `.transition(.opacity)` and `withAnimation(.easeOut(duration: HawiyaScreens.tabFade))` | `AnimatedContent(targetState = tab, transitionSpec = { fadeIn(tween(HawiyaScreens.tabFade)) togetherWith fadeOut(tween(HawiyaScreens.tabFade)) })` | each tab kept in an `IndexedStack`, the one shown faded in with a `FadeTransition` of `HawiyaScreens.tabFade` | `@react-navigation/bottom-tabs` with `animation: \'fade\'` |');
+    out.push('');
+    return out;
+  }
+  // Gestures and small feedback (phase 8, batch 3): what follows a finger, where it settles and how a control answers,
+  // as the mobile shell and the motion personality say. Phone and tablet apps only; null otherwise.
+  function gesturesSpec(id) {
+    return screensSpec(id) ? gestureNumbers(id.extensions.motionSpec, id.extensions.app && id.extensions.app.shell) : null;
+  }
+  // The numbers alone, from a motion template and a mobile shell (the phone preview's kit moves by them too).
+  function gestureNumbers(m, shell) {
+    var still = !(m.spring.response > 0);
+    var sheet = (shell && shell.sheet) || 'half';
+    return {
+      still: still,
+      swipe: !shell || shell.swipe !== 'off',
+      refresh: !shell || shell.refresh !== 'off',
+      sheet: sheet,
+      rubber: 0.55,
+      fling: 500,
+      swipeOpen: 0.4,
+      sheetDismiss: sheet === 'full' ? 0.33 : 0.5,
+      refreshAt: 64,
+      hold: 450,
+      lift: still ? 1 : 1.03,
+      tabPulse: still ? 1 : m.spring.damping < 1 ? 1.18 : 1.1,
+      tick: still ? 0 : m.duration.base
+    };
+  }
+  function gestureLines(g) {
+    var out = ['Gestures and small feedback, in the app theme file as `HawiyaGestures`:', ''];
+    out.push('- **The rule for every gesture:** while the finger is down, the thing is under it, point for point: no easing, no delay. ' +
+      (g.still
+        ? 'On release it goes to its place at once (motion none). '
+        : 'On release the spring (`HawiyaMotion.spring`) takes it on **from where it is, at the speed it had**: never a jump, never a fixed-time ease. A finger that comes down while it still moves catches it there. ') +
+      'Speed counts as much as distance: a flick faster than `HawiyaGestures.fling` (' + g.fling + ' points a second) goes where it was thrown, however short.');
+    out.push('- **Past an edge** (a row past its actions, a sheet above its top stop): it gives like rubber, less and less: `HawiyaGestures.rubberBand(past, size)` (`hawiyaRubberBand` in React Native), with how far the finger is past the edge and the size of the thing dragged; never a dead stop, never free.');
+    out.push(g.swipe
+      ? '- **A row\'s actions (swipe):** the row slides toward its start and its actions show at its end, delete last. Let go past `HawiyaGestures.swipeOpen` (' + g.swipeOpen + ') of their width, or with a flick, and it stays open; else it closes. One row is open at a time, and scrolling the list or a tap elsewhere closes it. A long swipe never runs an action by itself.'
+      : '- **A row\'s actions:** no swipe (the mobile shell turns it off): the row\'s menu key and the long press below show them.');
+    out.push('- **A long press** on a row or a card (`HawiyaGestures.hold`, ' + g.hold + 'ms, the finger still) opens a menu of its actions beside it, the same ones its menu key shows, delete last in the danger color.');
+    out.push('- **Reordering**, only in a list whose order is the user\'s own (tasks, favorites, a playlist), never one sorted by time or price: after the long press, moving the finger lifts the row (' + (g.still ? 'a shadow, no growth' : 'it grows to `HawiyaGestures.lift`, ' + g.lift + ', with a shadow') + ') and it follows the finger; the others make room ' + (g.still ? 'at once' : 'with the spring') + ', and it settles where it is let go. The menu closes when the finger moves, and carries **Move up** and **Move down** for those who do not drag.');
+    if (g.refresh)
+      out.push('- **Pull to refresh:** the system\'s own control; one the app draws itself follows the pull with the rubber above, refreshes when let go past `HawiyaGestures.refreshAt` (' + g.refreshAt + ' points), and the list keeps its content while it loads.');
+    out.push('- **A sheet** the app draws itself: it follows the finger down and the dimming behind it lightens with it; past `HawiyaGestures.sheetDismiss` (' + g.sheetDismiss + ') of its height, or with a flick down, it closes from where it is; above its top stop it gives like rubber. The system\'s sheet does all this already: keep it.');
+    if (g.still) out.push('- **Small answers:** a switch, a check box and a tab change at once, with no movement of their own.');
+    else
+      out.push('- **Small answers, once each, only when the user changes them** (never when a screen first appears): a **switch**\'s thumb slides across (the system\'s own switch does it); a **check box** fills and its mark draws itself from its short stroke to its long one within `HawiyaGestures.tick` (' + g.tick + 'ms), never mirrored in Arabic, and unchecks at once; the **icon of the tab just chosen** grows to `HawiyaGestures.tabPulse` (' + g.tabPulse + ') and springs back (leave the system\'s own tab bar as it is).');
+    out.push('- **Nothing by gesture alone:** every gesture has a key that does the same (the row\'s menu key, a refresh key or menu item, the sheet\'s close key) and is offered to screen readers as an action.');
+    if (!g.still)
+      out.push('- **Under reduced motion:** things still follow the finger (the user moves them), but on release they go to their place at once: no spring, no growth on lifting, no pulse, and the check mark appears whole.');
+    out.push('');
+    out.push('| Gesture | SwiftUI | Compose | Flutter | React Native |');
+    out.push('| --- | --- | --- | --- | --- |');
+    if (g.swipe)
+      out.push('| A row\'s actions | `.swipeActions(edge: .trailing, allowsFullSwipe: false)` on a `List` row | `AnchoredDraggableState` with two anchors (0 and the actions\' width) and `Modifier.anchoredDraggable(state, Orientation.Horizontal)`, which mirrors by itself | a row of your own: `GestureDetector(onHorizontalDragUpdate:, onHorizontalDragEnd:)` over an `AnimationController.unbounded` (Flutter\'s `Dismissible` only removes a row, it shows no actions) | `ReanimatedSwipeable` (react-native-gesture-handler); it names physical sides, so `renderLeftActions` when `I18nManager.isRTL`, else `renderRightActions` |');
+    out.push('| A long-press menu | `.contextMenu { ... }` | `Modifier.combinedClickable(onLongClick = ...)` and `DropdownMenu` | `GestureDetector(onLongPressStart:)` and `showMenu` at the touch (`CupertinoContextMenu` for the iOS look) | `Pressable` with `delayLongPress={hawiyaGestures.hold}` and a menu |');
+    out.push('| Reordering | `ForEach(...).onMove { ... }` in a `List` | `Modifier.pointerInput(Unit) { detectDragGesturesAfterLongPress(...) }`' + (g.still ? '' : ', the others with `Modifier.animateItem(placementSpec = HawiyaMotion.springSpec())`') + ' | `ReorderableListView.builder` with a `proxyDecorator` that scales by `HawiyaGestures.lift` | `Gesture.Pan().activateAfterLongPress(hawiyaGestures.hold)`' + (g.still ? '' : ', the others with Reanimated\'s `LinearTransition`') + ' |');
+    if (g.refresh)
+      out.push('| Pull to refresh | `.refreshable { await ... }` | `PullToRefreshBox(isRefreshing, onRefresh)` (Material 3 1.3) | `RefreshIndicator.adaptive(onRefresh:)` | `refreshControl={<RefreshControl refreshing onRefresh />}` |');
+    if (!g.still) {
+      out.push('| Something of your own that follows a finger | `DragGesture`: `onChanged` sets the offset with no animation; `onEnded` reads `value.velocity` and moves inside `withAnimation(HawiyaMotion.spring)` (a `@GestureState` alone jumps back) | `Animatable`: `snapTo` while it is dragged; on release `animateTo(target, HawiyaMotion.springSpec(), initialVelocity = velocity)` | `AnimationController.unbounded`: set `value` while it is dragged; on release `animateWith(SpringSimulation(HawiyaMotion.spring, controller.value, target, velocity))` (points a second); `stop()` on touch | `Gesture.Pan()` and a shared value; on release `withSpring(target, { ...hawiyaMotion.spring, velocity })`; `cancelAnimation` on touch |');
+      out.push('| A check mark of your own | a `Path` with `.trim(from: 0, to: isOn ? 1 : 0)` | `Checkbox` draws itself | `Checkbox` draws itself | an SVG path\'s `strokeDashoffset` with `withTiming` |');
+      out.push('| The chosen tab\'s icon, in a tab bar of your own | `.symbolEffect(.bounce, value: isChosen)` or a `scaleEffect` with `HawiyaMotion.spring` | `Animatable`: `animateTo(HawiyaGestures.tabPulse, tween(HawiyaMotion.fast))`, then `animateTo(1f, HawiyaMotion.springSpec())` | a `ScaleTransition` whose controller goes to `HawiyaGestures.tabPulse`, then back with `animateWith(SpringSimulation(...))` | `withSequence(withTiming(hawiyaGestures.tabPulse, { duration: hawiyaMotion.duration.fast }), withSpring(1, hawiyaMotion.spring))` |');
+    }
     out.push('');
     return out;
   }
@@ -1623,6 +1688,8 @@
     var screens = screensSpec(id);
     if (ext.motionSpec && ext.motionSpec.spring) b.push.apply(b, motionMoments(ext.motionSpec, id.project, screens));
     if (screens) b.push.apply(b, screenLines(screens));
+    var gestures = gesturesSpec(id);
+    if (gestures) b.push.apply(b, gestureLines(gestures));
     if (id.project.type === 'mobile-app' && ext.motionSpec && ext.motionSpec.spring) b.push.apply(b, hapticsLines(id));
     b.push('Always honor `prefers-reduced-motion: reduce`: then nothing moves (instant changes or plain fades under 100ms).');
     b.push('');
@@ -3237,11 +3304,13 @@
       shadows: shadows,
       sizes: ext.sizes ? JSON.parse(JSON.stringify(ext.sizes)) : null,
       motion: ext.motionSpec ? JSON.parse(JSON.stringify(ext.motionSpec)) : null,
-      screens: screensSpec(id)
+      screens: screensSpec(id),
+      gestures: gesturesSpec(id)
     };
   };
   generate.NATIVE_TYPES = Object.keys(NATIVE);
   generate.springCurve = springCurve;
+  generate.gestureNumbers = gestureNumbers;
 
   generate.styleGuide = styleGuide;
   generate.escapeHtml = escapeHtml;

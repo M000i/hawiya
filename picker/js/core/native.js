@@ -104,6 +104,37 @@
     );
   }
 
+  // Gestures and small feedback (phase 8, batch 3): each value of the HawiyaGestures block with its words, the same in
+  // the four files. kind: ratio | speed (points a second) | length (points) | time (ms).
+  function gestureValues(g) {
+    var list = [
+      ['fling', 'speed', g.fling, 'A release faster than this goes where it was thrown, however short the drag'],
+      ['sheetDismiss', 'ratio', g.sheetDismiss, 'A sheet let go past this part of its height closes'],
+      ['hold', 'time', g.hold, 'How long a press is held, the finger still, before it opens a menu or lifts a row'],
+      ['lift', 'ratio', g.lift, 'The scale of a row lifted for reordering (1: it does not grow)'],
+      [
+        'tabPulse',
+        'ratio',
+        g.tabPulse,
+        "The scale the chosen tab's icon grows to before it springs back (1: no pulse)"
+      ],
+      ['tick', 'time', g.tick, 'How long a check mark takes to draw itself (0: at once)']
+    ];
+    if (g.refresh)
+      list.splice(2, 0, ['refreshAt', 'length', g.refreshAt, 'A list pulled down past this refreshes when let go']);
+    if (g.swipe)
+      list.splice(1, 0, [
+        'swipeOpen',
+        'ratio',
+        g.swipeOpen,
+        "A row let go past this part of its actions' width stays open"
+      ]);
+    return list;
+  }
+  var GESTURES_HEAD = 'Gestures and small feedback, as DESIGN.md says under Motion.';
+  var RUBBER_HEAD =
+    'How far something moves when the finger is `past` its edge: less and less, like rubber. `size`: the height or width of the thing dragged.';
+
   // A number as code: at most 2 decimals, no float noise (39.06, 66.4, 16).
   function n(x) {
     return String(Math.round(x * 100) / 100);
@@ -524,6 +555,27 @@
       o.push('  static const bool stretch = ' + fs.stretch + ';');
       o.push('  /// The fade between tabs.');
       o.push('  static const Duration tabFade = Duration(milliseconds: ' + fs.tabFade + ');');
+      o.push('}');
+      o.push('');
+    }
+    if (s.gestures) {
+      o.push('/// ' + GESTURES_HEAD);
+      o.push('class HawiyaGestures {');
+      gestureValues(s.gestures).forEach(function (v) {
+        o.push('  /// ' + v[3] + (v[1] === 'speed' ? ' (points a second).' : '.'));
+        o.push(
+          v[1] === 'time'
+            ? '  static const Duration ' + v[0] + ' = Duration(milliseconds: ' + v[2] + ');'
+            : '  static const double ' + v[0] + ' = ' + n(v[2]) + ';'
+        );
+      });
+      o.push('  /// ' + RUBBER_HEAD);
+      o.push('  static double rubberBand(double past, double size) {');
+      o.push('    if (size <= 0) return 0;');
+      o.push('    final double pull = past.abs();');
+      o.push('    final double moved = (1 - 1 / (pull * ' + n(s.gestures.rubber) + ' / size + 1)) * size;');
+      o.push('    return past < 0 ? -moved : moved;');
+      o.push('  }');
       o.push('}');
       o.push('');
     }
@@ -977,6 +1029,28 @@
       o.push('    public static let tabFade: Double = ' + String(ss.tabFade / 1000));
       o.push('}');
     }
+    if (s.gestures) {
+      o.push('');
+      o.push('/// ' + GESTURES_HEAD);
+      o.push('public enum HawiyaGestures {');
+      gestureValues(s.gestures).forEach(function (v) {
+        o.push(
+          '    /// ' + v[3] + (v[1] === 'speed' ? ' (points a second).' : v[1] === 'time' ? ', in seconds.' : '.')
+        );
+        o.push(
+          v[1] === 'time'
+            ? '    public static let ' + v[0] + ': Double = ' + String(v[2] / 1000)
+            : '    public static let ' + v[0] + ': CGFloat = ' + n(v[2])
+        );
+      });
+      o.push('    /// ' + RUBBER_HEAD);
+      o.push('    public static func rubberBand(_ past: CGFloat, size: CGFloat) -> CGFloat {');
+      o.push('        guard size > 0 else { return 0 }');
+      o.push('        let moved = (1 - 1 / (abs(past) * ' + n(s.gestures.rubber) + ' / size + 1)) * size');
+      o.push('        return past < 0 ? -moved : moved');
+      o.push('    }');
+      o.push('}');
+    }
     // Shadows
     var most = 0;
     s.modes.forEach(function (mode) {
@@ -1365,6 +1439,34 @@
       o.push('    const val tabFade: Int = ' + ks.tabFade);
       o.push('}');
     }
+    if (s.gestures) {
+      o.push('');
+      o.push('/** ' + GESTURES_HEAD + ' */');
+      o.push('object HawiyaGestures {');
+      gestureValues(s.gestures).forEach(function (v) {
+        o.push(
+          '    /** ' +
+            v[3] +
+            (v[1] === 'speed' ? ' (dp a second)' : v[1] === 'time' ? ', in milliseconds' : '') +
+            '. */'
+        );
+        o.push(
+          v[1] === 'time'
+            ? '    const val ' + v[0] + ': Int = ' + v[2]
+            : v[1] === 'ratio'
+              ? '    const val ' + v[0] + ': Float = ' + n(v[2]) + 'f'
+              : '    val ' + v[0] + ': Dp = ' + n(v[2]) + '.dp'
+        );
+      });
+      o.push('    /** ' + RUBBER_HEAD + ' */');
+      o.push('    fun rubberBand(past: Float, size: Float): Float {');
+      o.push('        if (size <= 0f) return 0f');
+      o.push('        val pull = if (past < 0f) -past else past');
+      o.push('        val moved = (1f - 1f / (pull * ' + n(s.gestures.rubber) + 'f / size + 1f)) * size');
+      o.push('        return if (past < 0f) -moved else moved');
+      o.push('    }');
+      o.push('}');
+    }
     o.push('');
     o.push(
       '/** One shadow layer, as in CSS (draw it with Modifier.dropShadow, Compose UI 1.9 or later)' +
@@ -1749,6 +1851,24 @@
       o.push('  tabFade: ' + ts.tabFade + ',');
       o.push('} as const;');
     }
+    if (s.gestures) {
+      o.push('');
+      o.push('/** ' + GESTURES_HEAD + ' */');
+      o.push('export const hawiyaGestures = {');
+      gestureValues(s.gestures).forEach(function (v) {
+        o.push('  /** ' + v[3] + (v[1] === 'speed' ? ' (points a second)' : v[1] === 'time' ? ', in ms' : '') + '. */');
+        o.push('  ' + v[0] + ': ' + n(v[2]) + ',');
+      });
+      o.push('} as const;');
+      o.push('');
+      o.push('/** ' + RUBBER_HEAD + ' */');
+      o.push('export function hawiyaRubberBand(past: number, size: number): number {');
+      o.push("  'worklet';");
+      o.push('  if (size <= 0) return 0;');
+      o.push('  const moved = (1 - 1 / ((Math.abs(past) * ' + n(s.gestures.rubber) + ') / size + 1)) * size;');
+      o.push('  return past < 0 ? -moved : moved;');
+      o.push('}');
+    }
     o.push('');
     o.push(
       '/** Shadows sm, md and lg of each mode, as boxShadow values' +
@@ -1833,6 +1953,7 @@
     if (s.sizes) parts.push('sizes: hawiyaSizes');
     if (s.motion) parts.push('motion: hawiyaMotion');
     if (s.screens) parts.push('screens: hawiyaScreens');
+    if (s.gestures) parts.push('gestures: hawiyaGestures');
     o.push('  return { ' + parts.join(', ') + ' };');
     o.push('}');
     return o.join('\n') + '\n';

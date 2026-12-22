@@ -597,6 +597,21 @@
     browser: 'info',
     settings: 'neutral'
   };
+  // What the last drawing of a scene showed (its state → { was, now }): the switch that has just changed slides, the
+  // mark just ticked draws itself, the row or the pull that was moving goes on from where it was (app.make: before()).
+  var DRAWS = typeof WeakMap === 'function' ? new WeakMap() : null;
+  function drawingOf(st) {
+    if (!DRAWS) return { was: {}, now: {} };
+    var d = DRAWS.get(st);
+    if (d && !d.closed) return d;
+    d = { was: d ? d.now : {}, now: {}, closed: false };
+    DRAWS.set(st, d);
+    // Two phones drawn together (the shell's page) share one drawing.
+    Promise.resolve().then(function () {
+      d.closed = true;
+    });
+    return d;
+  }
   var vibrations = 0; // how many times the kit called navigator.vibrate (tests: never under automation)
 
   /* ---------- colors ---------- */
@@ -851,6 +866,137 @@
       });
     }
 
+    /* ---- what follows a finger (phase 8, batch 3; DESIGN.md, «Gestures and small feedback») ----
+       While the finger is down the thing is under it, point for point; on release the identity's spring takes it on
+       from where it is, at the speed it had; a finger that comes down while it still moves catches it. */
+
+    var motion = ctx.motion || null;
+    var G =
+      motion && motion.spring && H.generate && H.generate.gestureNumbers
+        ? H.generate.gestureNumbers(motion, shell)
+        : {
+            still: false,
+            rubber: 0.55,
+            fling: 500,
+            swipeOpen: 0.4,
+            refreshAt: 64,
+            hold: 450,
+            lift: 1.03,
+            tabPulse: 1.1,
+            tick: 220
+          };
+    if (G.sheetDismiss === undefined) G.sheetDismiss = shell.sheet === 'full' ? 0.33 : 0.5;
+    var spring = motion && motion.spring && motion.spring.response > 0 ? motion.spring : { response: 280, damping: 1 };
+    // No motion in the identity, or reduced motion: what is let go is in its place at once, and nothing pulses.
+    var calm =
+      G.still || !ctx.live || !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var drawn = ctx.live ? drawingOf(st) : { was: {}, now: {} };
+    var openRows = {}; // the swipe rows of this drawing, by key: { show(open, speed), more }
+
+    // The value the last drawing had under this name (undefined when it did not draw it); keeps this one's.
+    function before(name, value) {
+      drawn.now[name] = value;
+      return drawn.was[name];
+    }
+    function mounted(node, fn) {
+      if (!ctx.live) return;
+      Promise.resolve().then(function () {
+        if (node.isConnected) fn();
+      });
+    }
+    // The phone may be drawn smaller than its own pixels: a finger's distance on the page in the phone's pixels.
+    function scaleOf(node) {
+      var s = node.closest('.app-screen') || node;
+      return s.offsetWidth ? s.getBoundingClientRect().width / s.offsetWidth || 1 : 1;
+    }
+    function rubber(past, size) {
+      return size > 0 && past > 0 ? (1 - 1 / ((past * G.rubber) / size + 1)) * size : 0;
+    }
+    // The speed of a finger over its last 80ms, in points a second; 0 when it had stopped before it was lifted.
+    function speedometer(k) {
+      var s = [];
+      return {
+        add: function (at, t) {
+          s.push([at / k, t]);
+          while (s.length > 2 && t - s[0][1] > 80) s.shift();
+        },
+        read: function (t) {
+          var a = s[0];
+          var b = s[s.length - 1];
+          if (!b || t - b[1] > 60 || b[1] <= a[1]) return 0;
+          return Math.max(-4000, Math.min(4000, ((b[0] - a[0]) / (b[1] - a[1])) * 1000));
+        }
+      };
+    }
+    // One number that a finger sets and the spring finishes; put(x) draws it. to(x, speed, done, leaves): leaves ends
+    // it as soon as it is past its place (a sheet gone off the screen).
+    function mover(put) {
+      var raf = 0;
+      var timer = 0;
+      var turn = 0;
+      var m = { x: 0 };
+      m.moving = function () {
+        return raf !== 0;
+      };
+      m.stop = function () {
+        turn++;
+        if (raf) root.cancelAnimationFrame(raf);
+        clearTimeout(timer);
+        raf = 0;
+      };
+      m.set = function (x) {
+        m.stop();
+        m.x = x;
+        put(x);
+      };
+      m.to = function (target, speed, done, leaves) {
+        m.stop();
+        var mine = turn;
+        var from = m.x;
+        var v = speed || 0;
+        var last = 0;
+        var T0 = spring.response / 1000;
+        var k = Math.pow((2 * Math.PI) / T0, 2);
+        var c = 2 * spring.damping * Math.sqrt(k);
+        function finish() {
+          if (mine !== turn) return;
+          m.set(target);
+          if (done) done();
+        }
+        if (calm) return finish();
+        function step(now) {
+          var dt = last ? Math.min(0.034, (now - last) / 1000) : 0.016;
+          last = now;
+          for (var t = 0; t < dt; t += 0.001) {
+            v += (-k * (m.x - target) - c * v) * 0.001;
+            m.x += v * 0.001;
+          }
+          if (Math.abs(m.x - target) < 0.4 && Math.abs(v) < 8) return finish();
+          if (leaves && (target > from ? m.x >= target : m.x <= target)) return finish();
+          put(m.x);
+          raf = root.requestAnimationFrame(step);
+        }
+        raf = root.requestAnimationFrame(step);
+        timer = setTimeout(finish, 2000); // a page in the background draws no frames
+      };
+      return m;
+    }
+    // A small answer once: grows to a scale and comes back with the spring.
+    function throb(node, to) {
+      if (calm || !node || !node.animate || to === 1) return;
+      var curve = H.generate && H.generate.springCurve ? H.generate.springCurve(spring.response, spring.damping) : null;
+      var up = motion ? motion.duration.fast : 150;
+      var back = curve ? curve.ms : 280;
+      node.animate(
+        [
+          { scale: '1', easing: 'ease-out' },
+          { scale: String(to), offset: up / (up + back), easing: curve ? curve.easing : 'ease-out' },
+          { scale: '1' }
+        ],
+        { duration: up + back }
+      );
+    }
+
     var app = {
       shell: shell,
       icon: icon,
@@ -916,14 +1062,20 @@
         if (!out.isConnected || st.appPulse !== p) return;
         st.appPulse = null;
         if (Date.now() - p.at > 700) return;
-        var n = out.querySelector('[data-k="' + p.k + '"]');
-        if (!n) return;
-        n.classList.add('app-pulse');
-        n.setAttribute('data-haptic', p.kind);
-        setTimeout(function () {
-          n.classList.remove('app-pulse');
-        }, 450);
+        pulseNode(out.querySelector('[data-k="' + p.k + '"]'), p.kind);
       });
+    }
+    function pulseNode(n, kind) {
+      if (!n) return;
+      n.classList.add('app-pulse');
+      n.setAttribute('data-haptic', kind);
+      setTimeout(function () {
+        n.classList.remove('app-pulse');
+      }, 450);
+    }
+    // The haptic of a gesture that changes the row in its place (no drawing follows it): its pulse shows at once.
+    function feel(kind, node) {
+      if (app.haptic(kind)) pulseNode(node, kind);
     }
 
     /* ---- the frame and the screen ---- */
@@ -979,10 +1131,13 @@
           focusLater(s, 'app-menu');
           set({ appDrawer: false });
         } else if (st.appSwipe) {
-          var k = st.appSwipe;
+          var row = openRows[st.appSwipe];
           e.preventDefault();
-          focusLater(s, k + '-more');
-          set({ appSwipe: null });
+          if (!row) set({ appSwipe: null });
+          else {
+            row.more.focus({ preventScroll: true });
+            row.show(false, 0);
+          }
         }
       });
       return s;
@@ -1102,7 +1257,8 @@
       b.setAttribute('data-pull', busy ? 'busy' : 'idle');
       var ind = el('div', 'app-pull');
       ind.setAttribute('aria-hidden', 'true');
-      ind.appendChild(el('span', 'app-spin'));
+      var spin = el('span', 'app-spin');
+      ind.appendChild(spin);
       b.appendChild(ind);
       var said = el('span', 'hw-sr', busy ? T.refreshing : st.appRefreshed === k ? T.refreshed : '');
       said.setAttribute('role', 'status');
@@ -1121,50 +1277,80 @@
             o.onRefresh(s);
           });
       }
+      // The pull, as it shows: the finger's distance through the rubber. On iOS the page makes room for the spinner;
+      // Material's sits over the page. While the page refreshes it rests at 52.
+      var rest = busy ? 52 : 0;
+      var m = mover(function (x) {
+        drawn.now['pull:' + k] = x;
+        var none = x <= 0;
+        ind.style.translate = none ? '' : '0 ' + (md ? x - 24 : x / 2 - 12) + 'px';
+        ind.style.opacity = none ? '' : String(Math.min(1, x / 36));
+        spin.style.rotate = none || busy ? '' : x * 3 + 'deg';
+        if (!md && !o.bare) b.style.paddingBlockStart = none ? '' : 'calc(var(--app-head) + ' + x + 'px)';
+      });
+      var shown = before('pull:' + k, rest);
+      m.set(shown === undefined ? rest : shown);
+      if (m.x !== rest)
+        mounted(b, function () {
+          m.to(rest, 0);
+        });
       var y0 = null;
-      var pulled = 0;
+      var on = false;
+      var base = 0;
       var id = null;
+      var scale = 1;
+      var speed = null;
       b.addEventListener('pointerdown', function (e) {
         if (busy || b.scrollTop > 0 || (e.pointerType === 'mouse' && e.button !== 0)) return;
         y0 = e.clientY;
-        pulled = 0;
         id = e.pointerId;
+        scale = scaleOf(b);
+        speed = speedometer(scale);
+        on = m.moving(); // caught on its way back
+        if (on) m.stop();
+        base = m.x;
       });
       b.addEventListener('pointermove', function (e) {
         if (y0 === null || e.pointerId !== id) return;
-        var dy = e.clientY - y0;
-        if (!pulled && dy < 8) {
-          if (dy < -4) y0 = null;
+        // The finger is a row's: swiping it, or holding it to move it.
+        if (b.querySelector('[data-drag="true"], [data-held]')) {
+          y0 = null;
           return;
         }
-        if (!pulled && b.setPointerCapture) b.setPointerCapture(id);
-        pulled = Math.max(1, Math.min(110, dy * 0.55));
-        b.style.setProperty('--app-pull', pulled + 'px');
-        b.setAttribute('data-pull', pulled >= 64 ? 'ready' : 'pulling');
+        var dy = (e.clientY - y0) / scale;
+        if (!on) {
+          if (dy < -4) y0 = null;
+          if (dy < 8) return;
+          on = true;
+          y0 = e.clientY;
+          dy = 0;
+          if (b.setPointerCapture) b.setPointerCapture(id);
+        }
+        speed.add(e.clientY, e.timeStamp);
+        m.set(Math.max(1, base + rubber(dy, b.offsetHeight)));
+        b.setAttribute('data-pull', m.x >= G.refreshAt ? 'ready' : 'pulling');
       });
-      function end() {
+      // A finger pulls the page down only while it is at its top: the browser must not take that move for a scroll.
+      b.addEventListener(
+        'touchmove',
+        function (e) {
+          if (y0 !== null && e.cancelable && (on || e.touches[0].clientY > y0)) e.preventDefault();
+        },
+        { passive: false }
+      );
+      function end(e) {
         if (y0 === null) return;
         y0 = null;
-        if (!pulled) return;
+        if (!on) return;
+        on = false;
         dragAt = Date.now();
-        var go = pulled >= 64;
-        pulled = 0;
-        b.style.removeProperty('--app-pull');
         b.setAttribute('data-pull', 'idle');
-        if (go) start();
+        if (e.type === 'pointerup' && m.x >= G.refreshAt) start();
+        else m.to(0, 0);
       }
       b.addEventListener('pointerup', end);
       b.addEventListener('pointercancel', end);
-      b.addEventListener(
-        'click',
-        function (e) {
-          if (Date.now() - dragAt < 350) {
-            e.stopPropagation();
-            e.preventDefault();
-          }
-        },
-        true
-      );
+      noTap(b);
     }
 
     /* ---- navigation ---- */
@@ -1204,6 +1390,12 @@
           bar.appendChild(b);
         });
         wrap.appendChild(bar);
+        // The icon of the tab just chosen answers once (never on the first drawing).
+        var was = before('nav:' + label, active);
+        if (was !== undefined && was !== active && bar.children[active])
+          mounted(bar, function () {
+            throb(bar.children[active].querySelector('.hw-icon, .dv-glyph'), G.tabPulse);
+          });
         if (shell.nav === 'tabbar-fab' && o.fab) wrap.appendChild(app.fab(o.fab.label, o.fab.icon, o.fab.run, o.fab));
         return wrap;
       }
@@ -1324,7 +1516,7 @@
       if (kind === 'half') handle.setAttribute('aria-expanded', String(full));
       handle.addEventListener('click', function () {
         if (Date.now() - dragAt < 350) return;
-        if (kind === 'half') set({ appSheetFull: full ? null : sk });
+        if (kind === 'half') hand.grow(!hand.full());
         else close();
       });
       box.appendChild(handle);
@@ -1348,7 +1540,7 @@
         if (n) body.appendChild(n);
       });
       box.appendChild(body);
-      drag(box, [handle, head], close, kind === 'half' && !full ? sk : null);
+      var hand = drag(box, scrim, handle, head, close, kind, sk, full);
       trap(box);
       wrap.addEventListener('keydown', function (e) {
         if (e.key !== 'Escape' || e.defaultPrevented) return;
@@ -1360,34 +1552,118 @@
       return wrap;
     };
 
-    // Dragging the sheet by its handle or head: down far enough closes it; a half sheet dragged up grows.
-    function drag(box, grips, close, grow) {
-      var y0 = null;
-      var dy = 0;
-      grips.forEach(function (g) {
+    // The sheet under a finger (its handle or its head). Its one number is its top edge in the screen: above its low
+    // stop it grows, below it goes down and the dimming behind it lightens with it; above its top stop it gives like
+    // rubber. Let go: past G.sheetDismiss of its height or with a flick down it closes from where it is, else the
+    // spring takes it to the nearest stop. → { full(), grow(on) }
+    function drag(box, scrim, handle, head, close, kind, sk, full) {
+      var half = kind === 'half';
+      var low = 0; // the top edge at the low stop (half, card, or the one stop of a full sheet)
+      var high = 0; // at the top stop
+      var bottom = 0;
+      var m = mover(function (t) {
+        box.style.insetBlockStart = Math.min(t, low) + 'px';
+        box.style.maxBlockSize = 'none';
+        box.style.translate = t > low ? '0 ' + (t - low) + 'px' : '';
+        scrim.style.opacity = t > low ? String(Math.max(0, 1 - (t - low) / (bottom - low))) : '';
+      });
+      function dress(on) {
+        if (md) {
+          if (on) box.setAttribute('data-full', 'true');
+          else box.removeAttribute('data-full');
+        } else box.classList.toggle('ios-sheet--full', on);
+      }
+      function bare() {
+        box.style.insetBlockStart = box.style.maxBlockSize = box.style.translate = '';
+        scrim.style.opacity = '';
+      }
+      // Both stops, read from the sheet's own styles; m.x is where it shows now, its entrance included.
+      function measure() {
+        var frame = box.offsetParent;
+        if (!frame || m.moving()) return;
+        var now = (box.getBoundingClientRect().top - frame.getBoundingClientRect().top) / scaleOf(box);
+        box.getAnimations().forEach(function (a) {
+          a.cancel();
+        });
+        bare();
+        bottom = frame.offsetHeight;
+        if (half) {
+          dress(true);
+          high = box.offsetTop;
+          dress(false);
+          low = box.offsetTop;
+          dress(full);
+        } else low = high = box.offsetTop;
+        m.x = now;
+      }
+      function rest(speed) {
+        m.set(m.x);
+        m.to(full ? high : low, speed || 0, bare);
+      }
+      function grow(on, speed) {
+        if (!m.moving() && speed === undefined) measure();
+        full = on;
+        dress(on);
+        handle.setAttribute('aria-label', on ? T.shrink : T.grow);
+        handle.setAttribute('aria-expanded', String(on));
+        keep({ appSheetFull: on ? sk : null });
+        rest(speed);
+      }
+      [handle, head].forEach(function (g) {
+        var y0 = null;
+        var base = 0;
+        var moved = false;
+        var caught = false;
+        var k = 1;
+        var speed = null;
         g.addEventListener('pointerdown', function (e) {
-          if (e.target.closest('button') && e.target.closest('button') !== g) return;
+          var b = e.target.closest('button');
+          if ((b && b !== g) || (e.pointerType === 'mouse' && e.button !== 0)) return;
+          caught = m.moving();
+          measure();
+          m.stop();
           y0 = e.clientY;
-          dy = 0;
+          base = m.x;
+          caught = caught || Math.abs(base - (full ? high : low)) > 1;
+          if (caught) m.set(base);
+          moved = false;
+          k = scaleOf(box);
+          speed = speedometer(k);
+          speed.add(y0, e.timeStamp);
           if (g.setPointerCapture) g.setPointerCapture(e.pointerId);
         });
         g.addEventListener('pointermove', function (e) {
           if (y0 === null) return;
-          dy = e.clientY - y0;
-          if (Math.abs(dy) > 4) box.style.translate = '0 ' + Math.max(0, dy) + 'px';
+          var dy = (e.clientY - y0) / k;
+          if (!moved && Math.abs(dy) < 4) return;
+          moved = true;
+          speed.add(e.clientY, e.timeStamp);
+          var t = base + dy;
+          m.set(t < high ? high - rubber(high - t, bottom - high) : t);
         });
-        function end() {
+        function end(e) {
           if (y0 === null) return;
           y0 = null;
-          box.style.translate = '';
-          if (Math.abs(dy) > 6) dragAt = Date.now();
-          if (dy > 90) close();
-          else if (grow && dy < -50) set({ appSheetFull: grow });
-          dy = 0;
+          if (!moved) {
+            if (caught) rest();
+            return;
+          }
+          dragAt = Date.now();
+          var v = e.type === 'pointerup' ? speed.read(e.timeStamp) : 0;
+          if (v > G.fling || (v > -G.fling && m.x - low > (bottom - low) * G.sheetDismiss))
+            m.to(bottom + 24, Math.max(v, 0), close, true);
+          else if (half) grow(v < -G.fling || Math.abs(m.x - high) < Math.abs(m.x - low), v);
+          else rest(v);
         }
         g.addEventListener('pointerup', end);
         g.addEventListener('pointercancel', end);
       });
+      return {
+        full: function () {
+          return full;
+        },
+        grow: grow
+      };
     }
 
     app.alert = function (title, body, actions, o) {
@@ -1546,49 +1822,71 @@
           if (Date.now() - dragAt < 350) return;
           r.run(e);
         });
-      var acts = r.actions && r.actions.length && shell.swipe === 'on' ? r.actions : null;
-      if (!acts) {
-        li.appendChild(main);
-        return li;
-      }
-      return swipeRow(li, main, rk, r.title, acts);
+      return rowOf(li, main, { k: rk, title: r.title, actions: r.actions });
+    }
+    // A row with its actions: a swipe and the «⋯» key when the shell's swipe is on, and a long press either way.
+    function rowOf(li, main, o) {
+      var acts = o.actions && o.actions.length ? o.actions : null;
+      if (acts && shell.swipe === 'on') swipeRow(li, main, o, acts);
+      else li.appendChild(main);
+      if (acts || o.menu) holdable(li, o, o.menu || acts);
+      return li;
     }
 
-    // A row the scene drew itself (main: its key or box, with its data-k), with swipe actions when the shell's swipe
-    // is on: the same tray, «⋯» key and drag as app.list's rows (the keys <k>-more and <k>-act-N). → the li
+    // A row the scene drew itself (main: its key or box, with its data-k), with the same actions as app.list's rows:
+    // o: { k, title, actions: [{ label, icon, tone, run, k, says, popup }], menu: the long press's own list (else the
+    // actions), more: the scene's own «⋯» key, li: its own li, move: { to(from, to) } for a list whose order is the
+    // user's }. The keys: <k>-more, <k>-act-N, <k>-menu-N. → the li
     app.swipeRow = function (main, o) {
       o = o || {};
-      var li = el('li');
-      var acts = o.actions && o.actions.length && shell.swipe === 'on' ? o.actions : null;
-      if (!acts) {
-        li.appendChild(main);
-        return li;
-      }
-      // The click that ends a drag is not a tap on the row.
-      main.addEventListener(
+      return rowOf(o.li || el('li'), main, {
+        k: o.k || main.getAttribute('data-k') || 'row',
+        title: o.title || '',
+        actions: o.actions,
+        menu: o.menu,
+        more: o.more,
+        move: o.move
+      });
+    };
+
+    // The click that ends a drag or a long press is not a tap; one from a new press or from the keyboard is.
+    function noTap(li) {
+      var downAt = 0;
+      li.addEventListener(
+        'pointerdown',
+        function () {
+          downAt = Date.now();
+        },
+        true
+      );
+      li.addEventListener(
         'click',
         function (e) {
-          if (Date.now() - dragAt < 350) {
+          if (e.detail > 0 && dragAt >= downAt && Date.now() - dragAt < 350) {
             e.stopImmediatePropagation();
             e.preventDefault();
           }
         },
         true
       );
-      return swipeRow(li, main, o.k || main.getAttribute('data-k') || 'row', o.title || '', acts);
-    };
+    }
 
-    // Swipe actions: the row slides toward the start and shows its actions at the end; «⋯» does the same.
-    function swipeRow(li, main, rk, title, acts) {
+    // Swipe actions: the row slides toward the start and shows its actions at the end; «⋯» does the same. It opens and
+    // closes in its place, so a finger can catch it on its way; one row is open at a time, and a tap elsewhere or a
+    // scroll closes it.
+    function swipeRow(li, main, o, acts) {
+      var rk = o.k;
+      var width = acts.length * 76;
+      var dir = rtl ? 1 : -1; // toward the start
       var open = st.appSwipe === rk;
-      li.className = 'app-row';
-      li.setAttribute('data-open', String(open));
-      li.style.setProperty('--app-actions-w', acts.length * 76 + 'px');
+      li.classList.add('app-row');
+      li.style.setProperty('--app-actions-w', width + 'px');
       var tray = el('div', 'app-row-actions');
-      if (!open) tray.setAttribute('inert', '');
       acts.forEach(function (a, j) {
-        var b = button('app-row-action', null, rk + '-act-' + j);
+        var b = button('app-row-action', null, a.k || rk + '-act-' + j);
         b.setAttribute('data-tone', a.tone || 'neutral');
+        if (a.says) b.setAttribute('aria-label', a.says);
+        if (a.popup) b.setAttribute('aria-haspopup', 'dialog');
         var ag = iconOf(a.icon);
         if (ag) b.appendChild(ag);
         b.appendChild(el('span', null, a.label));
@@ -1602,70 +1900,451 @@
       li.appendChild(tray);
       var front = el('div', 'app-row-main');
       front.appendChild(main);
-      var more = button('app-row-more', null, rk + '-more');
-      more.setAttribute('aria-label', fill(T.more, { name: title }));
-      more.setAttribute('aria-expanded', String(open));
-      more.appendChild(glyph('more'));
-      more.addEventListener('click', function () {
-        if (!open) {
-          app.haptic('impact', rk + '-more');
-          focusLater(li, rk + '-act-0');
-        }
-        set({ appSwipe: open ? null : rk });
-      });
+      var more = o.more;
+      if (!more) {
+        more = button('app-row-more', null, rk + '-more');
+        more.setAttribute('aria-label', fill(T.more, { name: o.title }));
+        more.appendChild(glyph('more'));
+      }
       front.appendChild(more);
       li.appendChild(front);
-      swipe(front, li, rk, open, acts.length * 76);
-      return li;
-    }
 
-    function swipe(front, li, rk, open, width) {
+      var m = mover(function (x) {
+        drawn.now['row:' + rk] = x;
+        front.style.translate = x || open ? dir * x + 'px 0' : '';
+        tray.style.visibility = x > 0 ? 'visible' : '';
+        tray.style.inlineSize = x > width ? x + 'px' : '';
+      });
+      function dress() {
+        li.setAttribute('data-open', String(open));
+        more.setAttribute('aria-expanded', String(open));
+        if (open) tray.removeAttribute('inert');
+        else tray.setAttribute('inert', '');
+      }
+      function show(on, speed) {
+        if (on !== open) {
+          open = on;
+          Object.keys(openRows).forEach(function (k) {
+            if (on && k !== rk) openRows[k].show(false, 0);
+          });
+          if (on) keep({ appSwipe: rk });
+          else if (st.appSwipe === rk) keep({ appSwipe: null });
+          // The focus does not stay in a tray that closes.
+          if (!on && tray.contains(li.getRootNode().activeElement)) more.focus({ preventScroll: true });
+          dress();
+          if (on) watch();
+        }
+        m.to(on ? width : 0, speed || 0);
+      }
+      function watch() {
+        var r = li.getRootNode();
+        var page = li.closest('.app-body');
+        var at = page ? page.scrollTop : 0;
+        function off() {
+          r.removeEventListener('pointerdown', away, true);
+          if (page) page.removeEventListener('scroll', rolled);
+        }
+        function away(e) {
+          if (open && li.isConnected && li.contains(e.target)) return;
+          off();
+          if (open && li.isConnected) show(false, 0);
+        }
+        function rolled() {
+          if (open && li.isConnected && Math.abs(page.scrollTop - at) < 8) return;
+          off();
+          if (open && li.isConnected) show(false, 0);
+        }
+        r.addEventListener('pointerdown', away, true);
+        if (page) page.addEventListener('scroll', rolled, { passive: true });
+      }
+      openRows[rk] = { show: show, more: more };
+      dress();
+      var shown = before('row:' + rk, open ? width : 0);
+      m.set(shown === undefined ? (open ? width : 0) : shown);
+      mounted(li, function () {
+        if (open) watch();
+        if (m.x !== (open ? width : 0)) m.to(open ? width : 0, 0);
+      });
+      more.addEventListener('click', function () {
+        show(!open, 0);
+        if (!open) return;
+        feel('impact', more);
+        tray.firstChild.focus({ preventScroll: true });
+      });
+
       var x0 = null;
       var y0 = 0;
-      var dx = 0;
+      var base = 0;
       var on = false;
-      var dir = rtl ? 1 : -1; // toward the start
+      var scale = 1;
+      var speed = null;
       front.addEventListener('pointerdown', function (e) {
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         x0 = e.clientX;
         y0 = e.clientY;
-        dx = 0;
-        on = false;
+        scale = scaleOf(front);
+        speed = speedometer(scale);
+        speed.add(x0, e.timeStamp);
+        on = m.moving(); // caught on its way
+        if (on) {
+          m.stop();
+          hold(e);
+        }
+        base = m.x;
       });
+      function hold(e) {
+        li.setAttribute('data-drag', 'true');
+        if (front.setPointerCapture) front.setPointerCapture(e.pointerId);
+      }
       front.addEventListener('pointermove', function (e) {
         if (x0 === null) return;
-        var mx = e.clientX - x0;
+        var dx = (e.clientX - x0) / scale;
         if (!on) {
-          if (Math.abs(e.clientY - y0) > 10) {
+          if (Math.abs(e.clientY - y0) / scale > 10 || li.hasAttribute('data-held')) x0 = null;
+          if (x0 === null || Math.abs(dx) < 10) return;
+          if (!open && dir * dx < 0) {
             x0 = null;
             return;
           }
-          if (Math.abs(mx) < 10) return;
+          // It starts from under the finger, without the first 10 points.
           on = true;
-          if (front.setPointerCapture) front.setPointerCapture(e.pointerId);
-          li.setAttribute('data-drag', 'true');
+          x0 = e.clientX;
+          dx = 0;
+          hold(e);
         }
-        dx = mx;
-        var shift = Math.max(0, Math.min(width + 24, (open ? width : 0) + dir * dx));
-        front.style.translate = dir * shift + 'px 0';
+        speed.add(e.clientX, e.timeStamp);
+        var x = Math.max(0, base + dir * dx);
+        m.set(x > width ? width + rubber(x - width, front.offsetWidth) : x);
       });
-      function end() {
+      function end(e) {
         if (x0 === null) return;
         x0 = null;
         if (!on) return;
         dragAt = Date.now();
         li.removeAttribute('data-drag');
-        var shift = (open ? width : 0) + dir * dx;
-        front.style.translate = '';
-        var now = shift > width * 0.4;
-        if (now !== open) {
-          if (now) app.haptic('impact', rk + '-more');
-          set({ appSwipe: now ? rk : null });
-        }
+        var v = e.type === 'pointerup' ? dir * speed.read(e.timeStamp) : 0;
+        var was = open;
+        show(v > G.fling || (v > -G.fling && m.x > width * G.swipeOpen), v);
+        if (open && !was) feel('impact', more);
       }
       front.addEventListener('pointerup', end);
       front.addEventListener('pointercancel', end);
+      noTap(li);
     }
+
+    /* A long press (G.hold, the finger still) on a row opens a menu of its actions beside it; a secondary click and
+       the keyboard's menu key do the same. In a list whose order is the user's (o.move), moving the finger after it
+       closes the menu and lifts the row to another place. items: [{ label, icon, tone, run }]. */
+    function holdable(li, o, items) {
+      var from = null;
+      var timer = 0;
+      var held = false;
+      var lifted = null;
+      var menu = null;
+      var scale = 1;
+      var speed = null;
+      li.setAttribute('data-holds', o.move ? 'move' : 'menu');
+      function open(quiet) {
+        if (menu) return;
+        drawn.now['menu:' + o.k] = true;
+        menu = rowMenu(li, o, items, quiet, function () {
+          menu = null;
+          drawn.now['menu:' + o.k] = false;
+        });
+      }
+      if (before('menu:' + o.k, false))
+        mounted(li, function () {
+          open(true);
+        });
+      function drop() {
+        clearTimeout(timer);
+        from = null;
+        if (held) dragAt = Date.now();
+        held = false;
+        li.removeAttribute('data-held');
+      }
+      li.addEventListener('contextmenu', function (e) {
+        e.preventDefault();
+        if (!held && !lifted) open(false);
+      });
+      li.addEventListener('pointerdown', function (e) {
+        if ((e.pointerType === 'mouse' && e.button !== 0) || li.getAttribute('data-open') === 'true') return;
+        if (li.getAttribute('data-drag') === 'true') return; // caught on its way: it is being swiped
+        from = { x: e.clientX, y: e.clientY, id: e.pointerId };
+        scale = scaleOf(li);
+        speed = speedometer(scale);
+        if (lifted) {
+          // Let go and caught again before it settled: the finger has it at once.
+          lifted.take();
+          grab(e.pointerId);
+          return;
+        }
+        timer = setTimeout(function () {
+          if (!from || !li.isConnected) return;
+          grab(from.id);
+          feel('impact', li);
+          open(false);
+        }, G.hold);
+      });
+      function grab(id) {
+        held = true;
+        li.setAttribute('data-held', '');
+        try {
+          li.setPointerCapture(id);
+        } catch (x) {
+          /* the finger is gone already */
+        }
+      }
+      li.addEventListener('pointermove', function (e) {
+        if (!from || e.pointerId !== from.id) return;
+        var dy = (e.clientY - from.y) / scale;
+        if (!held) {
+          if (Math.hypot((e.clientX - from.x) / scale, dy) > 10) {
+            clearTimeout(timer);
+            from = null;
+          }
+          return;
+        }
+        if (!o.move) return;
+        if (!lifted) {
+          if (Math.abs(dy) < 6) return;
+          if (menu) menu();
+          lifted = lift(li, o.move, function () {
+            lifted = null;
+          });
+          from.y = e.clientY;
+          dy = 0;
+        }
+        speed.add(e.clientY, e.timeStamp);
+        lifted.follow(dy);
+      });
+      li.addEventListener('pointerup', function (e) {
+        if (held && lifted) lifted.settle(speed.read(e.timeStamp), true);
+        drop();
+      });
+      li.addEventListener('pointercancel', function () {
+        if (held && lifted) lifted.settle(0, false);
+        drop();
+      });
+      // Held, the finger moves the row: the browser must not take its move for a scroll.
+      li.addEventListener(
+        'touchmove',
+        function (e) {
+          if (held && e.cancelable) e.preventDefault();
+        },
+        { passive: false }
+      );
+      if (!li.classList.contains('app-row')) noTap(li);
+    }
+
+    // The corners a row shows: its list's when that is rounded, else its own card's, else a soft 16px.
+    function cornerOf(li) {
+      var wide = li.offsetWidth * 0.9;
+      var own = [li.parentNode, li].concat(Array.prototype.slice.call(li.querySelectorAll('*'))).filter(function (n) {
+        return n.offsetWidth >= wide && parseFloat(root.getComputedStyle(n).borderTopLeftRadius) > 0;
+      })[0];
+      return own ? root.getComputedStyle(own).borderTopLeftRadius : '16px';
+    }
+
+    // The menu of a long press: over the screen, beside the row it belongs to (its copy stands out of the dimming).
+    // → a function that closes it
+    function rowMenu(li, o, items, quiet, onClose) {
+      var scr = li.closest('.app-screen');
+      var back = li.getRootNode().activeElement;
+      var k = scaleOf(li);
+      var b = scr.getBoundingClientRect();
+      var r = li.getBoundingClientRect();
+      var top = (r.top - b.top) / k;
+      var tall = r.height / k;
+      var wrap = el('div', 'app-overlay app-menu-wrap');
+      var dim = el('div', 'app-menu-dim');
+      dim.setAttribute('aria-hidden', 'true');
+      dim.addEventListener('pointerdown', function () {
+        close(true);
+      });
+      wrap.appendChild(dim);
+      var ghost = li.parentNode.cloneNode(false);
+      ghost.appendChild(li.cloneNode(true));
+      ghost.classList.add('app-menu-row');
+      ghost.setAttribute('aria-hidden', 'true');
+      ghost.setAttribute('inert', '');
+      [ghost].concat(Array.prototype.slice.call(ghost.querySelectorAll('*'))).forEach(function (n) {
+        ['data-k', 'id', 'aria-labelledby', 'aria-label', 'data-held', 'data-holds'].forEach(function (a) {
+          n.removeAttribute(a);
+        });
+      });
+      ghost.style.insetBlockStart = top + 'px';
+      ghost.style.left = (r.left - b.left) / k + 'px';
+      ghost.style.inlineSize = r.width / k + 'px';
+      ghost.style.borderRadius = cornerOf(li);
+      wrap.appendChild(ghost);
+      var box = el('div', 'app-menu');
+      box.setAttribute('role', 'menu');
+      box.setAttribute('aria-label', fill(T.more, { name: o.title }));
+      var keys = items.map(function (a, i) {
+        var it = button('app-menu-item', null, o.k + '-menu-' + i);
+        it.setAttribute('role', 'menuitem');
+        it.setAttribute('data-tone', a.tone || 'neutral');
+        it.tabIndex = i ? -1 : 0;
+        // An icon a row's action shows too: its own copy here.
+        var g = a.icon && typeof a.icon === 'object' ? a.icon.cloneNode(true) : iconOf(a.icon);
+        if (g) it.appendChild(g);
+        it.appendChild(el('span', null, a.long || a.label));
+        it.addEventListener('click', function () {
+          close(true);
+          if (typeof a.run === 'function') a.run();
+        });
+        box.appendChild(it);
+        return it;
+      });
+      wrap.appendChild(box);
+      wrap.addEventListener('keydown', function (e) {
+        var at = keys.indexOf(e.target);
+        var to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: keys.length - 1 }[e.key];
+        if (e.key === 'Escape' || e.key === 'Tab') {
+          e.preventDefault();
+          e.stopPropagation();
+          close(true);
+        } else if (to !== undefined) {
+          e.preventDefault();
+          keys[(to + keys.length) % keys.length].focus({ preventScroll: true });
+        }
+      });
+      scr.appendChild(wrap);
+      // Under the row, or over it when there is no room.
+      var under = top + tall + 8;
+      var fits = under + box.offsetHeight <= scr.offsetHeight - 24;
+      box.style.insetBlockStart = (fits ? under : Math.max(8, top - 8 - box.offsetHeight)) + 'px';
+      box.style.insetInlineStart = (rtl ? b.right - r.right : r.left - b.left) / k + 8 + 'px';
+      box.style.transformOrigin = (rtl ? '88%' : '12%') + (fits ? ' 0%' : ' 100%');
+      keys[0].focus({ preventScroll: true });
+      if (!quiet && !calm && box.animate) {
+        var curve =
+          H.generate && H.generate.springCurve ? H.generate.springCurve(spring.response, spring.damping) : null;
+        var how = { duration: curve ? curve.ms : 280, easing: curve ? curve.easing : 'ease-out' };
+        box.animate([{ scale: '0.7' }, { scale: '1' }], how);
+        box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120 });
+        dim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
+        ghost.animate([{ scale: '1' }, { scale: String(G.lift) }], {
+          duration: how.duration,
+          easing: how.easing,
+          fill: 'forwards'
+        });
+      }
+      function close(refocus) {
+        if (!wrap.isConnected && !onClose) return;
+        wrap.remove();
+        if (onClose) onClose();
+        onClose = null;
+        if (refocus && back && back.isConnected) back.focus({ preventScroll: true });
+      }
+      return close;
+    }
+
+    // A row lifted out of its list: it follows the finger, the others make room, and it settles where it is let go.
+    // Its new place is told once it is there (move.to(from, to)). → { follow(dy), settle(speed, keep), take() }
+    function lift(li, move, onDone) {
+      var ul = li.parentNode;
+      var rows = Array.prototype.slice.call(ul.children);
+      var from = rows.indexOf(li);
+      var to = from;
+      var tops = rows.map(function (n) {
+        return n.offsetTop;
+      });
+      var tall = li.offsetHeight;
+      var last = rows.length - 1;
+      var room = last > 0 ? tops[1] - tops[0] - rows[0].offsetHeight : 0; // the space between two rows
+      var first = tops[0] - tops[from];
+      var end = tops[last] + rows[last].offsetHeight - tall - tops[from];
+      var base = 0;
+      var me = mover(function (y) {
+        li.style.translate = '0 ' + y + 'px';
+      });
+      var others = rows.map(function (n, i) {
+        var o = { at: 0, m: null };
+        if (i !== from)
+          o.m = mover(function (y) {
+            n.style.translate = y ? '0 ' + y + 'px' : '';
+          });
+        return o;
+      });
+      ul.setAttribute('data-lifting', 'true');
+      li.setAttribute('data-lifted', 'true');
+      li.style.setProperty('--app-lift', String(G.lift));
+      li.style.setProperty('--app-corner', cornerOf(li));
+      function placeOf(i) {
+        if (i === from) return 0;
+        return i > from ? tops[i] + rows[i].offsetHeight - tall - tops[from] : tops[i] - tops[from];
+      }
+      function arrange(next) {
+        if (next === to) return;
+        to = next;
+        app.haptic('selection');
+        others.forEach(function (o, i) {
+          if (!o.m) return;
+          var at = i > from && i <= to ? -(tall + room) : i < from && i >= to ? tall + room : 0;
+          if (at === o.at) return;
+          o.at = at;
+          o.m.to(at, 0);
+        });
+      }
+      return {
+        follow: function (dy) {
+          var y = base + dy;
+          y = y < first ? first - rubber(first - y, tall * 2) : y > end ? end + rubber(y - end, tall * 2) : y;
+          me.set(y);
+          // The row it is over: the last one whose middle it has passed.
+          var next = from;
+          rows.forEach(function (n, i) {
+            var mid = tops[i] + n.offsetHeight / 2;
+            if (i > from && tops[from] + y + tall > mid) next = Math.max(next, i);
+            if (i < from && tops[from] + y < mid) next = Math.min(next, i);
+          });
+          arrange(next);
+        },
+        settle: function (speed, keeps) {
+          if (!keeps) arrange(from);
+          li.setAttribute('data-lifted', 'settling');
+          me.to(placeOf(to), speed, function () {
+            ul.removeAttribute('data-lifting');
+            others.concat([{ m: me }]).forEach(function (o) {
+              if (o.m) o.m.stop();
+            });
+            rows.forEach(function (n) {
+              n.style.translate = '';
+            });
+            li.removeAttribute('data-lifted');
+            onDone();
+            if (to !== from) move.to(from, to);
+          });
+        },
+        take: function () {
+          me.stop();
+          base = me.x;
+          li.setAttribute('data-lifted', 'true');
+        }
+      };
+    }
+
+    // A check box's mark that has just been ticked draws itself, from its short stroke to its long one (left to right
+    // in Arabic too), while the box fills. box holds the icon when it is on.
+    app.tick = function (box, on, k) {
+      var was = before('tick:' + k, !!on);
+      if (!on || was !== false || calm) return box;
+      mounted(box, function () {
+        var g = box.querySelector('.hw-icon, .dv-glyph, svg');
+        if (!g || !g.animate) return;
+        box.animate([{ backgroundColor: 'transparent' }, {}], {
+          duration: motion ? motion.duration.fast : 150,
+          easing: 'ease-out'
+        });
+        g.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], {
+          duration: G.tick,
+          easing: 'ease-out'
+        });
+      });
+      return box;
+    };
 
     /* ---- controls ---- */
 
@@ -1687,6 +2366,17 @@
         app.haptic('selection', k);
         if (typeof o.onChange === 'function') o.onChange(!on);
       });
+      // Just changed: it is drawn as it was for an instant, so its thumb slides across (its own transition).
+      var was = before('switch:' + k, !!on);
+      if (was !== undefined && was !== !!on && !calm)
+        mounted(b, function () {
+          b.classList.add('app-switch--was');
+          b.setAttribute('aria-checked', String(!on));
+          void b.offsetWidth;
+          root.getComputedStyle(b, '::after').translate;
+          b.classList.remove('app-switch--was');
+          b.setAttribute('aria-checked', String(!!on));
+        });
       return b;
     };
 
@@ -2974,26 +3664,43 @@
     // Swipe actions on a row, and its «⋯» key
     '.app-row { position: relative; overflow: hidden; }',
     '.app-row-actions { position: absolute; inset-block: 0; inset-inline-end: 0; display: flex; inline-size: var(--app-actions-w); }',
-    '.app-row:not([data-open="true"]):not([data-drag="true"]) .app-row-actions { visibility: hidden; }',
+    '.app-row:not([data-open="true"]) .app-row-actions { visibility: hidden; }',
     '.app-row-action { display: grid; flex: 1; place-items: center; align-content: center; gap: 2px; padding-inline: 6px; border: 0; background: var(--color-muted-text); color: var(--color-background) !important; font-size: 12px; font-weight: 600; }',
     '.app-row-action[data-tone="danger"] { background: var(--color-danger); }',
+    '.app-row-action[data-tone="info"] { background: var(--color-info); }',
     '.app-row-action[data-tone="primary"] { background: var(--color-primary); color: var(--color-on-primary) !important; }',
-    '.app-row-action .hw-icon { inline-size: 22px; block-size: 22px; padding: 0; background: none; border: 0; border-radius: 0; }',
-    '.app-row-main { position: relative; z-index: 1; display: flex; align-items: center; background: var(--app-row-bg, var(--color-background)); transition: translate 0.25s cubic-bezier(0.3, 0.7, 0.4, 1); }',
+    '.app-row-action :is(.hw-icon, .dv-glyph, svg) { inline-size: 22px; block-size: 22px; padding: 0; background: none; border: 0; border-radius: 0; }',
+    '.app-row-main { position: relative; z-index: 1; display: flex; align-items: center; flex: 1; min-inline-size: 0; background: var(--app-row-bg, var(--color-background)); touch-action: pan-y; -webkit-user-select: none; user-select: none; }',
     '.app-row-main > :first-child { flex: 1; min-inline-size: 0; }',
-    '.app-row[data-drag="true"] .app-row-main { transition: none; }',
     '.app-row[data-open="true"] .app-row-main { translate: calc(-1 * var(--app-actions-w)) 0; }',
     '.scene[dir="rtl"] .app-row[data-open="true"] .app-row-main { translate: var(--app-actions-w) 0; }',
     '.app-row-more { display: grid; place-items: center; flex: none; inline-size: 44px; block-size: 44px; margin-inline-end: 4px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--color-muted-text); }',
     '.app-row-more .dv-glyph { inline-size: 22px; block-size: 22px; }',
 
+    // A long press: the row's menu over a light dimming, and the row lifted out of its list to another place
+    '[data-holds] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }',
+    '.app-menu-dim { position: absolute; inset: 0; background: rgb(0 0 0 / 0.18); }',
+    '.app-menu-row { position: absolute; margin: 0 !important; overflow: hidden; background: var(--app-row-bg, var(--color-background)); box-shadow: var(--shadow-lg); }',
+    '.app-menu { position: absolute; inline-size: 250px; padding: 6px; border-radius: 26px; background: color-mix(in srgb, var(--app-menu-base, var(--color-background)) 92%, transparent); -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8); box-shadow: 0 16px 48px -8px rgb(0 0 0 / 0.32); }',
+    '.scene[data-mode="dark"] { --app-menu-base: var(--color-surface); }',
+    '.app-screen .app-menu-item { display: flex; align-items: center; gap: 12px; inline-size: 100%; min-block-size: 44px; padding: 8px 14px; border: 0; border-radius: 20px; background: none; color: var(--color-on-surface); font-size: 17px; text-align: start; }',
+    '.app-menu-item :is(.hw-icon, .dv-glyph, svg) { flex: none; inline-size: 20px; block-size: 20px; padding: 0; background: none; border: 0; border-radius: 0; }',
+    '.app-screen .app-menu-item:active { background: color-mix(in srgb, var(--color-on-surface) 9%, transparent); }',
+    '.app-screen .app-menu-item[data-tone="danger"] { color: var(--color-danger); }',
+    '.app-screen .app-menu-item:focus-visible { outline-offset: -3px; }',
+    '.md-screen .app-menu { inline-size: 220px; padding: 4px; border-radius: 16px; background: var(--md-s2); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 2px 6px 2px rgb(0 0 0 / 0.15), 0 1px 2px rgb(0 0 0 / 0.3); }',
+    '.md-screen .app-menu-item { min-block-size: 48px; border-radius: 12px; font-size: 16px; }',
+    '.un-screen .app-menu { border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-background); box-shadow: var(--shadow-lg); }',
+    '.un-screen .app-menu-item { border-radius: var(--radius-md); }',
+    '[data-lifting="true"] { overflow: visible !important; }',
+    '[data-lifting="true"] > li { position: relative; background: var(--app-row-bg, var(--color-background)); transition: scale 0.18s ease-out, box-shadow 0.18s ease-out; }',
+    '[data-lifting="true"] > li[data-lifted] { z-index: 3; }',
+    '[data-lifted="true"] { scale: var(--app-lift, 1.03); border-radius: var(--app-corner, 14px); box-shadow: var(--shadow-lg); cursor: grabbing; }',
+
     // Pull to refresh: the indicator follows the pull, then turns while the page refreshes
     '.app-body { position: relative; }',
     '.app-body > .hw-sr { inset-block-start: 1px; inset-inline-start: 1px; }',
-    '.app-pull { position: absolute; z-index: 2; inset-inline: 0; inset-block-start: calc(var(--app-head) - 8px); display: grid; place-items: center; block-size: 40px; pointer-events: none; opacity: 0; translate: 0 calc(var(--app-pull, 0px) - 24px); }',
-    '.app-body[data-pull="pulling"] .app-pull, .app-body[data-pull="ready"] .app-pull, .app-body[data-pull="busy"] .app-pull { opacity: 1; }',
-    '.app-body[data-pull="busy"] .app-pull { translate: 0 8px; }',
-    '.app-body:not(.app-body--bare)[data-pull="busy"] { padding-block-start: calc(var(--app-head) + 52px); }',
+    '.app-pull { position: absolute; z-index: 2; inset-inline: 0; inset-block-start: calc(var(--app-head) - 8px); display: grid; place-items: center; block-size: 40px; pointer-events: none; opacity: 0; }',
     '.app-spin { inline-size: 26px; block-size: 26px; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--color-on-surface) 14%, transparent); border-block-start-color: var(--color-muted-text); }',
     '.md-scroll .app-spin { inline-size: 40px; block-size: 40px; border-width: 9px; border-color: var(--md-s3); border-block-start-color: var(--color-primary); box-shadow: 0 2px 6px rgb(0 0 0 / 0.2); }',
     '.app-body[data-pull="ready"] .app-spin, .app-body[data-pull="busy"] .app-spin { border-block-start-color: var(--color-primary); }',
@@ -3021,6 +3728,9 @@
     '.un-screen .md-snackbar { border-radius: var(--radius-md); }',
     '.un-screen .md-switch { border: 0; background: var(--color-control-border); }',
     '.un-screen .md-switch-thumb { inset-inline-start: 4px; background: var(--color-background); }',
+    // Its switch slides in the identity's own spring; the platforms' switches keep their own time.
+    '.un-screen .app-switch .md-switch-thumb { transition: inset-inline-start var(--motion-spring-duration, 0.25s) var(--motion-spring, ease-out), background-color 0.2s; }',
+    '.app-switch.app-switch--was, .app-switch.app-switch--was::after, .app-switch.app-switch--was .md-switch-thumb { transition: none !important; }',
     '.un-screen .md-switch-thumb .dv-glyph { display: none; }',
     '.un-screen .md-switch[aria-checked="true"] .md-switch-thumb { inset-inline-start: 24px; background: var(--color-on-primary); }',
     '.un-screen .md-chip { border-color: var(--color-control-border); border-radius: var(--radius-full); }',

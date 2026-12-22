@@ -2589,3 +2589,68 @@ test('phase 8, batch 2: moving between screens follows the mobile shell and the 
   assert.doesNotMatch(still['hawiya-theme.ts'], /springDuration/);
   assert.doesNotMatch(native.files(identity('desktop-app', 'motion-medium'))['HawiyaTheme.swift'], /HawiyaScreens/);
 });
+
+test('phase 8, batch 3: gestures and small feedback follow the mobile shell and the motion personality', () => {
+  const resolve = require('../picker/js/core/resolve.js');
+  const native = require('../picker/js/core/native.js');
+  const build = require('../tools/build.js');
+  const DATA = build.select(build.load(path.join(__dirname, '..', 'library'))).data;
+  const ready = DATA.identities.find((i) => i.id === 'calm-corporate');
+  const identity = (type, motion, shell) => {
+    const selections = {};
+    for (const e of resolve.ELEMENTS) if (ready.templates[e]) selections[e] = { template: ready.templates[e] };
+    selections.motion = { template: motion };
+    if (shell) selections['mobile-shell'] = { template: shell };
+    return resolve.resolve({ name: 'x', project: { type }, selections }, DATA);
+  };
+  const make = (type, motion, shell) => generate.designMd(identity(type, motion, shell));
+  const ios = make('mobile-app', 'motion-medium', 'shell-ios');
+  assert.match(ios, /^Gestures and small feedback, in the app theme file as `HawiyaGestures`:/m);
+  assert.match(ios, /takes it on \*\*from where it is, at the speed it had\*\*/);
+  assert.match(ios, /Let go past `HawiyaGestures\.swipeOpen` \(0\.4\) of their width/);
+  assert.match(ios, /\*\*Move up\*\* and \*\*Move down\*\* for those who do not drag/);
+  assert.match(ios, /refreshes when let go past `HawiyaGestures\.refreshAt` \(64 points\)/);
+  assert.match(ios, /past `HawiyaGestures\.sheetDismiss` \(0\.5\) of its height/);
+  assert.match(ios, /within `HawiyaGestures\.tick` \(220ms\), never mirrored in Arabic/);
+  assert.match(ios, /\*\*Nothing by gesture alone:\*\*/);
+  assert.match(ios, /\| A row's actions \| `\.swipeActions\(edge: \.trailing, allowsFullSwipe: false\)`/);
+  // The simple shell has no swipe and no pull to refresh, and its full sheet closes sooner.
+  const simple = make('mobile-app', 'motion-medium', 'shell-simple');
+  assert.match(simple, /^Gestures and small feedback/m);
+  assert.doesNotMatch(simple, /HawiyaGestures\.(swipeOpen|refreshAt)/);
+  assert.match(simple, /`HawiyaGestures\.sheetDismiss` \(0\.33\)/);
+  // A tablet app gets it too; a website and a desktop app do not.
+  assert.match(make('tablet-app', 'motion-medium', 'shell-ios'), /^Gestures and small feedback/m);
+  assert.doesNotMatch(make('website', 'motion-medium'), /Gestures and small feedback/);
+  assert.doesNotMatch(make('desktop-app', 'motion-medium'), /Gestures and small feedback/);
+  // The rich haptics (Android's shell) answer the gestures as well; the light ones do not.
+  assert.match(
+    make('mobile-app', 'motion-soft', 'shell-android'),
+    /\| A row's actions open, a row lifts for reordering/
+  );
+  assert.doesNotMatch(ios, /\| A row's actions open, a row lifts for reordering/);
+
+  // The app theme files carry the same numbers and the rubber (HawiyaGestures).
+  const f = native.files(identity('mobile-app', 'motion-medium', 'shell-ios'));
+  assert.match(f['HawiyaTheme.swift'], /public static let swipeOpen: CGFloat = 0\.4/);
+  assert.match(f['HawiyaTheme.swift'], /public static func rubberBand\(_ past: CGFloat, size: CGFloat\) -> CGFloat/);
+  assert.match(f['hawiya_theme.dart'], /static const Duration hold = Duration\(milliseconds: 450\);/);
+  assert.match(f['hawiya_theme.dart'], /static double rubberBand\(double past, double size\)/);
+  assert.match(f['HawiyaTheme.kt'], /const val lift: Float = 1\.03f/);
+  assert.match(f['hawiya-theme.ts'], /tabPulse: 1\.1,/);
+  assert.match(f['hawiya-theme.ts'], /export function hawiyaRubberBand\(past: number, size: number\): number/);
+  const off = native.files(identity('mobile-app', 'motion-medium', 'shell-simple'));
+  for (const name of Object.keys(off).filter((n) => /theme/i.test(n))) {
+    assert.doesNotMatch(off[name], /swipeOpen|refreshAt/, name);
+  }
+  assert.doesNotMatch(native.files(identity('desktop-app', 'motion-medium'))['HawiyaTheme.swift'], /HawiyaGestures/);
+  // The numbers: a livelier spring pulses more; no motion lifts, pulses and draws nothing of its own.
+  const numbers = (motion, shell) => {
+    const e = identity('mobile-app', motion, shell).extensions;
+    return generate.gestureNumbers(e.motionSpec, e.app.shell);
+  };
+  assert.equal(numbers('motion-strong', 'shell-ios').tabPulse, 1.18);
+  assert.equal(numbers('motion-medium', 'shell-ios').tabPulse, 1.1);
+  const still = numbers('motion-none', 'shell-ios');
+  assert.deepEqual([still.still, still.lift, still.tabPulse, still.tick], [true, 1, 1, 0]);
+});

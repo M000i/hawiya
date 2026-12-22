@@ -365,6 +365,7 @@
       ramps: identity.tokens.color.ramps,
       brandColors: identity.tokens.color.light,
       contrastLevel: (identity.project && identity.project.contrast) || 'AA',
+      motion: ext.motionSpec || null,
       icon: function (m) {
         return draw(m, ext.icons.container);
       },

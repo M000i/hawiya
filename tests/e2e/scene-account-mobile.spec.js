@@ -345,6 +345,8 @@ test('swipe and refresh follow the app shell: an invoice’s actions by swipe or
   for (let i = 1; i <= 8; i++) await page.mouse.move(b.x + 40 + i * 25, y);
   await page.mouse.up();
   await expect(k(page, 'inv-2-more')).toHaveAttribute('aria-expanded', 'true');
+  // The row's spring first: a key still under the row would make the browser scroll, and a scroll closes the row.
+  await expect(row.locator('xpath=ancestor::*[contains(@class, "app-row-main")]')).toHaveCSS('translate', '152px');
   await k(page, 'inv-2-act-0').click();
   await expect(scene(page, '.hw-toast')).toContainText(AR.billing.downloading.replace('{no}', 'INV-2026-0085'));
   // Pulling the plan down (or its «Refresh» key) brings it up to date.
