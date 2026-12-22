@@ -82,6 +82,240 @@
       .trim();
   }
 
+  /*
+   * The chosen parts as values, read from their own code (2026-12-22). The tokens at the top of DESIGN.md, its color
+   * table and prose, and the app theme files all describe the parts from here, so the pack never holds two different
+   * descriptions of one part. partLooks(id) -> null (no chosen parts) or
+   *   { button, secondary, card, head, input, check, checked, alert, toast }, each a look or null (head: a card's colored
+   *   head; check, checked: the check box, empty and ticked):
+   *   look: { style, fill, text, border, edges, radius, topOnly, shadow, size, weight, lineHeight, underline }
+   * Colors are role names as in DESIGN.md (`on-secondary`); fill is 'transparent' for none; radius 'none' for square.
+   * A value written in a way not read here is undefined: the description then leaves it to the code.
+   */
+  function cssRule(css, sel) {
+    var d = {};
+    String(css).replace(/([^{}]+)\{([^{}]*)\}/g, function (all, sels, body) {
+      var mine = sels.split(',').some(function (x) {
+        return x.trim() === sel;
+      });
+      if (mine)
+        body.split(';').forEach(function (decl) {
+          var i = decl.indexOf(':');
+          if (i > 0) d[decl.slice(0, i).trim()] = decl.slice(i + 1).trim();
+        });
+      return all;
+    });
+    return d;
+  }
+  function cssRole(v) {
+    if (v === 'transparent' || v === 'none') return 'transparent';
+    var m = /^var\(--color-([a-z-]+)\)$/.exec(v || '');
+    var known = m && (m[1] === 'control-border' || m[1] === 'focus-ring' || ROLES.map(kebab).indexOf(m[1]) !== -1);
+    return known ? m[1] : undefined;
+  }
+  // '2px solid var(--color-primary)' -> { width, style, color }; none, 0 or a transparent line -> null.
+  function cssLine(v) {
+    if (v === undefined || v === 'none' || v === '0') return null;
+    var m = /^(\d*\.?\d+)px (solid|dashed|dotted|double) (.+)$/.exec(v);
+    var color = m && cssRole(m[3]);
+    if (!color) return undefined;
+    return color === 'transparent' ? null : { width: +m[1], style: m[2], color: color };
+  }
+  var EDGES = ['block-start', 'block-end', 'inline-start', 'inline-end'];
+  function lookOf(css, sel, textSel) {
+    var d = cssRule(css, sel);
+    var look = { fill: cssRole(d.background || d['background-color'] || 'transparent'), border: cssLine(d.border), edges: [] };
+    look.text = cssRole(d.color || cssRule(css, textSel || sel).color);
+    EDGES.forEach(function (e) {
+      var line = cssLine(d['border-' + e]);
+      if (line) look.edges.push({ side: e, width: line.width, style: line.style, color: line.color });
+    });
+    var r = d['border-radius'];
+    var m = /^var\(--radius-(sm|md|lg|full)\)( var\(--radius-\1\) 0 0)?$/.exec(r || '');
+    look.radius = m ? m[1] : r === undefined || r === '0' ? 'none' : undefined;
+    look.topOnly = !!(m && m[2]);
+    m = /^var\(--shadow-(sm|md|lg)\)$/.exec(d['box-shadow'] || '');
+    look.shadow = m ? m[1] : d['box-shadow'] === undefined || d['box-shadow'] === 'none' ? null : { css: d['box-shadow'] };
+    m = /^var\(--font-size-([a-z0-9]+)\)$/.exec(d['font-size'] || '');
+    look.size = m ? m[1] : undefined;
+    look.weight = /^[1-9]00$/.test(d['font-weight']) ? +d['font-weight'] : 400; // a button's own weight in a browser
+    look.lineHeight = /^\d*\.?\d+$/.test(d['line-height']) ? +d['line-height'] : undefined;
+    look.underline = d['text-decoration'] === 'underline';
+    return look;
+  }
+  function partLooks(id) {
+    var parts = chosenParts(id.extensions);
+    if (!parts) return null;
+    var names = id.extensions.components;
+    var out = { button: null, secondary: null, card: null, head: null, input: null, check: null, checked: null, alert: null, toast: null };
+    if (parts.button) {
+      var b = (out.button = lookOf(parts.button.css, '.hw-btn'));
+      b.style = names.button;
+      // The secondary button: the main one's look, its colors one step down.
+      out.secondary = JSON.parse(JSON.stringify(b));
+      if (b.fill) out.secondary.fill = b.fill === 'transparent' ? 'transparent' : 'surface';
+      out.secondary.text = 'accent-text';
+      if (b.border) out.secondary.border.color = 'control-border';
+    }
+    if (parts.card) {
+      out.card = lookOf(parts.card.css, '.hw-card', '.hw-card-title');
+      out.card.style = names.card;
+      var head = lookOf(parts.card.css, '.hw-card-head');
+      if (head.fill && head.fill !== 'transparent') {
+        out.head = head;
+        out.card.text = cssRole(cssRule(parts.card.css, '.hw-card-body').color); // the title sits in the head
+      }
+    }
+    if (parts.input) {
+      out.input = lookOf(parts.input.css, '.hw-input');
+      out.input.style = names.input;
+      out.check = lookOf(parts.input.css, '.hw-check>input');
+      out.checked = lookOf(parts.input.css, '.hw-check>input:checked');
+    }
+    if (parts.alert) {
+      out.alert = lookOf(parts.alert.css, '.hw-alert');
+      out.alert.style = names.alert;
+      out.toast = lookOf(parts.alert.css, '.hw-toast');
+    }
+    return out;
+  }
+  // 'on-secondary' -> 'onSecondary', the role's name in identity.json and the app theme files.
+  function camelRole(role) {
+    return role.replace(/-([a-z])/g, function (all, ch) {
+      return ch.toUpperCase();
+    });
+  }
+  /* A look in words. o.role(name) writes a color role, o.token(name) a radius or shadow name, o.unit is px or pt. */
+  function lookWords(look, o) {
+    var line = function (l) {
+      return l.width + o.unit + ' ' + (l.style === 'solid' ? '' : l.style + ' ') + o.role(l.color);
+    };
+    var SIDE = { 'block-start': 'at the top', 'block-end': 'at the bottom', 'inline-start': 'on the start side', 'inline-end': 'on the end side' };
+    var w = [];
+    if (look.fill) w.push(look.fill === 'transparent' ? 'no fill' : o.role(look.fill) + ' fill');
+    if (look.text) w.push(o.role(look.text) + ' text' + (look.underline ? ', underlined' : ''));
+    if (look.border) w.push('a ' + line(look.border) + ' line around it');
+    else if (look.border === null && !look.edges.length) w.push('no border');
+    look.edges.forEach(function (e) {
+      w.push('a ' + line(e) + ' line ' + SIDE[e.side]);
+    });
+    if (look.radius) w.push(look.radius === 'none' ? 'square corners' : o.token(look.radius) + ' corners' + (look.topOnly ? ' at the top only' : ''));
+    if (look.shadow === null) w.push('no shadow');
+    else if (typeof look.shadow === 'string') w.push('the ' + o.token(look.shadow) + ' shadow');
+    else if (look.shadow)
+      w.push(
+        'a hard shadow (' +
+          look.shadow.css.replace(/var\(--color-([a-z-]+)\)/g, function (a, r) {
+            return o.role(r);
+          }) +
+          ')'
+      );
+    return w.join(', ');
+  }
+  function mdWords(look) {
+    var code = function (x) {
+      return '`' + x + '`';
+    };
+    return lookWords(look, { role: code, token: code, unit: 'px' });
+  }
+  function andList(items) {
+    return items.length < 2 ? items.join('') : items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1];
+  }
+  // What each color role is for, with the chosen parts that take it (keys: the role names of the identity). Only the
+  // roles a part can take; the others keep their one description.
+  function roleUses(looks, screen) {
+    var filled = function (role) {
+      return [['cards', looks.card], ["the card's head", looks.head], ['form fields', looks.input], ['main buttons', looks.button], ['secondary buttons', looks.secondary]]
+        .filter(function (p) {
+          return p[1] && p[1].fill === role;
+        })
+        .map(function (p) {
+          return p[0];
+        });
+    };
+    var takes = function (base, role) {
+      return andList(base.concat(filled(role)));
+    };
+    // Which parts draw their line (a border or one edge) in a color.
+    var lined = function (list, color) {
+      return list
+        .filter(function (p) {
+          return p[1] && ((p[1].border && p[1].border.color === color) || p[1].edges.some(function (e) { return e.color === color; }));
+        })
+        .map(function (p) {
+          return p[0];
+        });
+    };
+    var main = filled('primary').indexOf('main buttons') !== -1;
+    var others = filled('primary').filter(function (x) {
+      return x !== 'main buttons';
+    });
+    var fill = looks.button && looks.button.fill;
+    var controls = lined([['check boxes', looks.check], ['radios', looks.check], ['switches', looks.check], ['form fields', looks.input], ['secondary buttons', looks.secondary], ['cards', looks.card]], 'control-border');
+    return {
+      primary: main || !looks.button
+        ? 'main action fill (one main action per screen), selected states' + (others.length ? '; fill of ' + andList(others) : '')
+        : 'selected states (a ticked box, a switch that is on)' + (others.length ? '; fill of ' + andList(others) : '') +
+          (fill ? '. Not the main button\'s fill: its style has ' + (fill === 'transparent' ? 'none' : 'the ' + fill + ' color') : ''),
+      secondary: 'second accent: badges, secondary highlights' + (filled('secondary').length ? '; fill of ' + andList(filled('secondary')) : ''),
+      background: takes([screen], 'background'),
+      surface: takes(['panels', 'menus'], 'surface'),
+      border: 'dividers and decorative borders' + (lined([['form fields', looks.input]], 'border').length ? ', and the line of the chosen form fields (not for other control boundaries)' : ' (not for control boundaries)'),
+      controlBorder: 'boundaries of ' + (controls.length ? andList(controls) : 'controls that have no style here')
+    };
+  }
+  function sentence(s) {
+    return s.charAt(0).toUpperCase() + s.slice(1) + '.';
+  }
+
+  /*
+   * What sits on a colored card. Focus rings and control borders are picked against background and surface (uiColors),
+   * so on a card filled with primary or secondary they can vanish (1.35:1 and 1.53:1 in one ready identity, and in all
+   * ten that choose such a card). onCard(id, looks) -> null when the card and its head have no color of their own, or
+   *   { part: 'card' | 'head', fill, on, weak: on is under 3:1, against(role) -> { light, dark }, stands(role) }
+   * on: the first color that reaches 3:1 on that fill in both modes, its own text color first.
+   */
+  function onCard(id, looks) {
+    var plain = [undefined, 'transparent', 'background', 'surface'];
+    var part = looks && looks.card && plain.indexOf(looks.card.fill) === -1 ? 'card' : looks && looks.head && plain.indexOf(looks.head.fill) === -1 ? 'head' : null;
+    if (!part) return null;
+    var fill = looks[part].fill;
+    var ct = c();
+    var sets = {};
+    ['light', 'dark'].forEach(function (mode) {
+      var ui = uiColors(id.tokens.color[mode]);
+      sets[mode] = { 'focus-ring': ui.focusRing, 'control-border': ui.controlBorder };
+      ROLES.forEach(function (r) {
+        sets[mode][kebab(r)] = id.tokens.color[mode][r];
+      });
+    });
+    var against = function (role) {
+      return { light: ct.ratio(sets.light[role], sets.light[fill]), dark: ct.ratio(sets.dark[role], sets.dark[fill]) };
+    };
+    var least = function (role) {
+      var r = against(role);
+      return Math.min(r.light, r.dark);
+    };
+    var on = null;
+    ['on-' + fill, 'on-surface', 'background', 'surface'].forEach(function (role) {
+      if (!sets.light[role]) return;
+      if (on === null || (least(on) < NON_TEXT_MIN && least(role) > least(on))) on = role;
+    });
+    return {
+      part: part,
+      fill: fill,
+      on: on,
+      weak: least(on) < NON_TEXT_MIN,
+      against: against,
+      // How a box with a fill of its own stands on the card: 'none' (no fill), 'same' (the card's), 'weak', 'clear'.
+      stands: function (role) {
+        if (role === 'transparent') return 'none';
+        if (role === fill) return 'same';
+        return role && least(role) >= NON_TEXT_MIN ? 'clear' : 'weak';
+      }
+    };
+  }
+
   function q(s) {
     return JSON.stringify(String(s)); // JSON strings are valid YAML double-quoted scalars
   }
@@ -333,6 +567,7 @@
   function tokensJson(id) {
     var t = id.tokens;
     var color = { $type: 'color' };
+    var looks = partLooks(id);
     ['light', 'dark'].forEach(function (mode) {
       var g = { $description: 'Colors of the ' + mode + ' mode. color.light and color.dark have the same names; use one set per mode.' };
       ROLES.forEach(function (role) {
@@ -340,7 +575,7 @@
       });
       var ui = uiColors(t.color[mode]);
       g['focus-ring'] = { $value: dtcgColor(ui.focusRing), $description: 'Keyboard focus outline; reaches 3:1 against background and surface when the identity allows it.' };
-      g['control-border'] = { $value: dtcgColor(ui.controlBorder), $description: 'Boundaries of inputs and secondary buttons (not the decorative border).' };
+      g['control-border'] = { $value: dtcgColor(ui.controlBorder), $description: (looks ? sentence(roleUses(looks, '').controlBorder).slice(0, -1) : 'Boundaries of inputs and secondary buttons') + ' (not the decorative border).' };
       color[mode] = g;
     });
     // Charts (add-ons batch 4): only for an identity that chose chart colors.
@@ -1297,6 +1532,156 @@
       .join(', ');
   }
 
+  // The words on the chosen button as a type style (its code's size, weight and line height); null without one.
+  function buttonLabel(id, looks) {
+    var b = looks && looks.button;
+    if (!b) return null;
+    var at = sizeNames(id.tokens.typeScale).indexOf(b.size || 'base');
+    return { name: 'button-label', role: 'body', size: at === -1 ? id.tokens.typeScale.base : id.tokens.typeScale.steps[at], weight: b.weight, lineHeight: b.lineHeight || mainLineHeight(id) };
+  }
+
+  // Elevation & Depth: the shadow each chosen part has.
+  function shadowWords(looks) {
+    return [['card', looks.card], ['main button', looks.button], ['form field', looks.input]]
+      .filter(function (p) {
+        return p[1];
+      })
+      .map(function (p) {
+        var sh = p[1].shadow;
+        return p[0] + ': ' + (sh === null ? 'none' : typeof sh === 'string' ? sh : 'a hard one');
+      })
+      .join('; ');
+  }
+
+  // Shapes: which corner radius goes to what, the chosen parts at theirs.
+  function shapeWords(looks, radius) {
+    var to = { none: [], sm: ['small controls', 'tags'], md: [], lg: ['dialogs'], full: ['pills', 'avatars'] };
+    [['buttons', looks.button], ['form fields', looks.input], ['cards', looks.card]].forEach(function (p) {
+      var r = p[1] ? p[1].radius : { buttons: 'md', 'form fields': 'md', cards: 'lg' }[p[0]];
+      if (r) to[r].push(p[0] + (p[1] && p[1].topOnly ? ' (the top corners only)' : ''));
+    });
+    if (!to.md.length) to.md.push('menus and other medium blocks');
+    return (
+      'Corner radius: ' +
+      (to.none.length ? 'none for ' + andList(to.none) + ' (square corners), ' : '') +
+      SIZES.map(function (r) {
+        return r + ' ' + radius[r] + 'px (' + to[r].join(', ') + ')';
+      }).join(', ') +
+      ', full for ' + andList(to.full) +
+      '. The chosen parts keep their own corners wherever they sit; any other element is never rounder than the container around it.'
+    );
+  }
+
+  /* "On a colored card" (Components): what a control, a button, an alert and a toast take on the chosen card when it, or
+   * its head, is filled with a color. Every color named here is measured, not guessed: see onCard. */
+  function onCardLines(id, looks, k) {
+    var ct = c();
+    var fill = '`' + k.fill + '`';
+    var on = '`' + k.on + '`';
+    var isCard = k.part === 'card';
+    var place = isCard ? 'the card' : "the card's head";
+    var sel = isCard ? '.hw-card' : '.hw-card-head';
+    var out = ['### On a colored card', ''];
+    out.push(
+      (isCard ? 'The chosen card is filled with ' : 'The head of the chosen card is filled with ') + fill +
+        '. `focus-ring` and `control-border` are picked for `background` and `surface`, not for it. Measured against ' + fill + ' (the edge of a control and the focus ring need ' + NON_TEXT_MIN + ':1, text ' + textMin(id) + ':1):',
+      '',
+      '| Color | Light | Dark |',
+      '|---|---|---|'
+    );
+    var seen = [k.fill];
+    [k.on, 'primary', 'focus-ring', 'control-border', 'accent-text', 'on-surface', 'muted-text'].forEach(function (role) {
+      if (seen.indexOf(role) !== -1) return;
+      seen.push(role);
+      var r = k.against(role);
+      out.push('| `' + role + '`' + (role === k.on ? ' (use this one)' : '') + ' | ' + ct.display(r.light) + ':1 | ' + ct.display(r.dark) + ':1 |');
+    });
+    out.push('');
+    if (k.weak) out.push('**Warning:** no color of this identity reaches ' + NON_TEXT_MIN + ':1 on ' + fill + ' in both modes. Adjust the colors before building.', '');
+    out.push('So on ' + place + ':', '');
+    var css = [];
+    var rule = function (s, body) {
+      css.push(s + '{' + body + '}');
+    };
+    var v = function (role) {
+      return 'var(--color-' + role + ')';
+    };
+    var ring = 'box-shadow:0 0 0 2px ' + v(k.on);
+
+    out.push('- **Switch, check box and radio:** drawn as their code draws them, on and off, inside a 2px ring in ' + on + '; the words beside them in ' + on + '.');
+    out.push('- **Keyboard focus:** the 2px outline in ' + on + ' instead of `focus-ring`; 4px away from a switch, check box or radio (outside its ring), 2px from anything else. Inside an alert, `focus-ring` as usual.');
+    // Not inside an alert: it has a fill of its own, which `focus-ring` is right for.
+    rule(sel + ' :is(a,button,input,select,textarea):not(.hw-alert *):focus-visible', 'outline:2px solid ' + v(k.on) + ';outline-offset:2px');
+    rule(sel + ' :is(.hw-check,.hw-radio,.hw-switch,.hw-field>span)', 'color:' + v(k.on));
+    rule(sel + ' :is(.hw-check,.hw-radio,.hw-switch)>input', ring);
+    rule(sel + ' :is(.hw-check,.hw-radio,.hw-switch)>input:focus-visible', 'outline-offset:4px');
+
+    var bare = looks.input && looks.input.fill === 'transparent';
+    out.push(
+      '- **Form field:** its line, its label and the words under it in ' + on + (bare ? ', and since it has no fill, the typed text and the placeholder too' : '; its fill and the text inside it stay as they are') +
+        '. An error is said by an icon and words, not by the color of the line.'
+    );
+    rule(sel + ' :is(.hw-input,.hw-select)', (bare ? 'color:' + v(k.on) + ';' : '') + 'border-color:' + v(k.on));
+    if (bare) {
+      rule(sel + ' .hw-input::placeholder', 'color:' + v(k.on));
+      rule(sel + ' .hw-select option', 'color:' + v('on-surface') + ';background:' + v('surface'));
+    }
+
+    var button = function (look, what) {
+      if (!look) return;
+      var how = k.stands(look.fill);
+      out.push(
+        '- **' + what + ':** ' +
+          (how === 'none'
+            ? 'it has no fill, so its text' + (look.border ? ' and its line' : '') + ' in ' + on
+            : how === 'same'
+              ? 'its fill is the color of ' + place + ', so the two colors swap: ' + on + ' fill, ' + fill + ' text'
+              : how === 'weak'
+                ? 'as it is, inside a 2px ring in ' + on + ' (its fill alone is under ' + NON_TEXT_MIN + ':1 here)'
+                : 'as it is; its own fill stands out here') +
+          '.'
+      );
+      return how;
+    };
+    var how = button(looks.button, 'Main button');
+    button(looks.secondary, 'Secondary button');
+    if (how === 'none') {
+      rule(sel + ' .hw-btn', 'color:' + v(k.on) + ';border-color:' + v(k.on) + ';background:transparent');
+      rule(sel + ' .hw-btn:hover', 'color:' + v(k.fill) + ';background:' + v(k.on));
+    } else if (how === 'same') rule(sel + ' .hw-btn', 'color:' + v(k.fill) + ';border-color:' + v(k.on) + ';background:' + v(k.on));
+    else if (how === 'weak') rule(sel + ' .hw-btn', ring);
+
+    out.push(
+      '- **Links, icons, captions, dividers:** ' + on + ', not `accent-text`, `muted-text` or `border`. A status is an icon in ' + on + ' next to its words.' +
+        (k.fill === 'secondary' ? ' A badge swaps its colors: ' + on + ' fill, ' + fill + ' text.' : '')
+    );
+
+    if (looks.alert && isCard) {
+      var none = looks.alert.fill === 'transparent';
+      var ringed = k.stands(none ? 'surface' : looks.alert.fill) !== 'clear';
+      out.push(
+        '- **Alert:** ' + (none ? 'it has no fill of its own, so give it a `surface` fill with `space-3` of padding, and its text and icon keep their colors' : 'it keeps its own fill, text and icon colors') +
+          (ringed ? ', inside a 2px ring in ' + on : '') + '.'
+      );
+      if (none) rule(sel + ' .hw-alert', 'background:' + v('surface') + ';padding:var(--space-3)');
+      if (ringed) rule(sel + ' .hw-alert', 'outline:2px solid ' + v(k.on));
+    }
+    if (looks.toast) {
+      var stands = k.stands(looks.toast.fill);
+      if (stands === 'clear') out.push('- **Toast:** as it is; its own fill stands out over ' + place + '.');
+      else {
+        out.push(
+          '- **Toast:** ' + (stands === 'same' ? 'it has the same fill as ' + place + ', so over it the toast would vanish' : 'its fill is under ' + NON_TEXT_MIN + ':1 over ' + place) +
+            ': always draw a 2px line in ' + on + ' around it, since one toast floats over the page and over ' + place + ' alike.'
+        );
+        rule('.hw-toast', 'outline:2px solid ' + v(k.on));
+      }
+    }
+    if (NATIVE[id.project.type]) out.push('', 'In the app theme files this color is `' + camelRole(k.on) + '`.', '');
+    else out.push('', 'The same as CSS, after the code of the parts:', '', '```css', css.join('\n'), '```', '');
+    return out;
+  }
+
   function fullDesignMd(identity) {
     var schema = checkIdentity(identity);
     var id = canonical(schema, schema, identity);
@@ -1307,6 +1692,9 @@
     var lh = mainLineHeight(id);
     var hasBelow = names.indexOf('sm') !== -1;
     var TEXT_MIN = textMin(id);
+    var looks = partLooks(id); // null for an identity made before the chosen parts: its lines stay as they were
+    var uses = looks && roleUses(looks, 'page background');
+    var colored = looks && onCard(id, looks);
 
     /* ----- front matter ----- */
     var y = ['---', 'version: alpha', 'name: ' + q(id.name)];
@@ -1320,12 +1708,12 @@
       y.push('  ' + m[1] + 'control-border: ' + q(ui[m[0]].controlBorder));
     });
     y.push('typography:');
-    function typo(name, role, px, weight, extra) {
+    function typo(name, role, px, weight, extra, height) {
       y.push('  ' + name + ':');
       y.push('    fontFamily: ' + q(role === 'numerals' ? numeralsFontName(id) : mainFontName(id, role)));
       y.push('    fontSize: ' + q(px + 'px'));
       y.push('    fontWeight: ' + weight);
-      y.push('    lineHeight: ' + q(String(lh))); // quoted: the pinned tool drops a bare number when reading it back
+      y.push('    lineHeight: ' + q(String(height || lh))); // quoted: the pinned tool drops a bare number when reading it back
       if (extra) y.push('    fontFeature: ' + q(extra));
     }
     for (var i = t.typeScale.steps.length - 1; i >= 0; i--) {
@@ -1341,6 +1729,9 @@
         typo('headline-' + nm, 'heading', px, 700);
       }
     }
+    // The words on the chosen button: its own size, weight and line height.
+    var label = buttonLabel(id, looks);
+    if (label) typo(label.name, label.role, label.size, label.weight, null, label.lineHeight);
     y.push('rounded:');
     RADII.forEach(function (r) {
       y.push('  ' + r + ': ' + q(t.radius[r] + 'px'));
@@ -1351,11 +1742,24 @@
       y.push('  space-' + k + ': ' + q(sp + 'px'));
     });
     y.push('components:');
+    if (looks) y.push('  # The buttons, card and form field below are the chosen styles, read from their code ("The chosen parts in code").', '  # This format has no border or shadow: take those from the code too.');
     function comp(name, props) {
       y.push('  ' + name + ':');
       props.forEach(function (pp) {
-        y.push('    ' + pp[0] + ': ' + q(pp[1]));
+        y.push(pp[0] === '#' ? '    # ' + pp[1] : '    ' + pp[0] + ': ' + q(pp[1]));
       });
+    }
+    // A chosen part's own values; `old` when the identity carries no code for it.
+    function chosen(name, look, typography, col, old) {
+      if (!look) return comp(name, old);
+      var props = [];
+      if (look.fill === 'transparent') props.push(['#', 'no fill of its own']);
+      else if (look.fill) props.push(['backgroundColor', col(look.fill)]);
+      if (look.text) props.push(['textColor', col(look.text)]);
+      if (typography) props.push(['typography', '{typography.' + typography + '}']);
+      if (look.radius) props.push(['rounded', look.radius === 'none' ? '0px' : '{rounded.' + look.radius + '}']);
+      if (look.topOnly) props.push(['#', 'rounded at the top corners only']);
+      comp(name, props);
     }
     var smallText = hasBelow ? '{typography.body-sm}' : '{typography.body-md}';
     [['', ''], ['-dark', 'dark-']].forEach(function (m) {
@@ -1363,13 +1767,18 @@
         return '{colors.' + m[1] + n + '}';
       };
       comp('page' + m[0], [['backgroundColor', col('background')], ['textColor', col('on-surface')], ['typography', '{typography.body-md}']]);
-      comp('button-primary' + m[0], [['backgroundColor', col('primary')], ['textColor', col('on-primary')], ['typography', '{typography.label-md}'], ['rounded', '{rounded.md}']]);
-      comp('button-secondary' + m[0], [['backgroundColor', col('surface')], ['textColor', col('accent-text')], ['typography', '{typography.label-md}'], ['rounded', '{rounded.md}']]);
+      chosen('button-primary' + m[0], looks && looks.button, label ? label.name : 'body-md', col, [['backgroundColor', col('primary')], ['textColor', col('on-primary')], ['typography', '{typography.label-md}'], ['rounded', '{rounded.md}']]);
+      chosen('button-secondary' + m[0], looks && looks.secondary, label ? label.name : 'body-md', col, [['backgroundColor', col('surface')], ['textColor', col('accent-text')], ['typography', '{typography.label-md}'], ['rounded', '{rounded.md}']]);
       comp('badge-secondary' + m[0], [['backgroundColor', col('secondary')], ['textColor', col('on-secondary')], ['typography', '{typography.label-md}'], ['rounded', '{rounded.full}']]);
-      comp('card' + m[0], [['backgroundColor', col('surface')], ['textColor', col('on-surface')], ['rounded', '{rounded.lg}']]);
+      chosen('card' + m[0], looks && looks.card, null, col, [['backgroundColor', col('surface')], ['textColor', col('on-surface')], ['rounded', '{rounded.lg}']]);
+      if (looks && looks.head) comp('card-head' + m[0], [['backgroundColor', col(looks.head.fill)]].concat(looks.head.text ? [['textColor', col(looks.head.text)]] : []));
       comp('caption' + m[0], [['backgroundColor', col('surface')], ['textColor', col('muted-text')], ['typography', smallText]]);
       comp('link' + m[0], [['backgroundColor', col('background')], ['textColor', col('accent-text')], ['typography', '{typography.body-md}']]);
-      comp('input-field' + m[0], [['backgroundColor', col('surface')], ['textColor', col('on-surface')], ['typography', '{typography.body-md}'], ['rounded', '{rounded.md}']]);
+      chosen('input-field' + m[0], looks && looks.input, 'body-md', col, [['backgroundColor', col('surface')], ['textColor', col('on-surface')], ['typography', '{typography.body-md}'], ['rounded', '{rounded.md}']]);
+      if (looks) {
+        var ticked = looks.checked && looks.checked.fill && looks.checked.text ? looks.checked : { fill: 'primary', text: 'on-primary' };
+        comp('control-checked' + m[0], [['backgroundColor', col(ticked.fill)], ['textColor', col(ticked.text)]]);
+      }
       comp('control-outline' + m[0], [['backgroundColor', col('control-border')], ['width', '1px']]);
       comp('focus-ring' + m[0], [['backgroundColor', col('focus-ring')], ['width', '2px']]);
       comp('divider' + m[0], [['backgroundColor', col('border')], ['height', '1px']]);
@@ -1427,10 +1836,10 @@
     }
     b.push('| Role | Light | Dark | Use |', '|---|---|---|---|');
     ROLES.forEach(function (role) {
-      b.push('| `' + kebab(role) + '` | ' + t.color.light[role] + ' | ' + t.color.dark[role] + ' | ' + ROLE_USE[role] + ' |');
+      b.push('| `' + kebab(role) + '` | ' + t.color.light[role] + ' | ' + t.color.dark[role] + ' | ' + (uses && uses[role] ? sentence(uses[role]) : ROLE_USE[role]) + ' |');
     });
     b.push('| `focus-ring` | ' + ui.light.focusRing + ' | ' + ui.dark.focusRing + ' | Keyboard focus outline. |');
-    b.push('| `control-border` | ' + ui.light.controlBorder + ' | ' + ui.dark.controlBorder + ' | Boundaries of inputs and secondary buttons. |');
+    b.push('| `control-border` | ' + ui.light.controlBorder + ' | ' + ui.dark.controlBorder + ' | ' + (uses ? sentence(uses.controlBorder) : 'Boundaries of inputs and secondary buttons.') + ' |');
     b.push('');
     b.push('Measured contrast (WCAG 2). The ' + id.project.contrast + ' target is ' + TEXT_MIN + ':1 for body text' + (TEXT_MIN === 7 ? ' and 4.5:1 for large text (24px, or 18.66px bold)' : ' and 3:1 for large text') + '; focus rings and control borders need ' + NON_TEXT_MIN + ':1. A pair below the body-text target is marked and may carry large text only:');
     b.push('');
@@ -1462,7 +1871,7 @@
       }).join('; ') + '.');
     });
     b.push('');
-    b.push('Focus ring: `--color-focus-ring` (Tailwind `outline-focus-ring`), the primary color when it reaches ' + NON_TEXT_MIN + ':1 against background and surface, otherwise a role with more contrast (accent text, then body text). Control boundaries: `--color-control-border` (Tailwind `border-control-border`), never the lighter decorative `border`. Both switch with the mode like every other color.');
+    b.push('Focus ring: `--color-focus-ring` (Tailwind `outline-focus-ring`), the primary color when it reaches ' + NON_TEXT_MIN + ':1 against background and surface, otherwise a role with more contrast (accent text, then body text). Control boundaries: `--color-control-border` (Tailwind `border-control-border`), never the lighter decorative `border`' + (looks && looks.input && looks.input.border && looks.input.border.color === 'border' ? ' (one exception: the chosen form field, whose own code draws its line with `border`)' : '') + '. Both switch with the mode like every other color.' + (colored ? ' On the chosen card they are too weak: "On a colored card", under Components, says what to use there.' : ''));
     var weakUi = [];
     ['light', 'dark'].forEach(function (mode) {
       var s = t.color[mode];
@@ -1605,13 +2014,14 @@
       }).join('; ') + '.');
     });
     b.push('');
-    b.push('Use sm for controls, md for cards and menus, lg for dialogs. Where a mode has no shadow, separate layers with surface color and borders instead.');
+    b.push((looks ? 'The chosen parts carry the shadow of their own code (' + shadowWords(looks) + '); use md for menus, lg for dialogs' : 'Use sm for controls, md for cards and menus, lg for dialogs') + '. Where a mode has no shadow, separate layers with surface color and borders instead.');
     if (sideShadow(t))
       b.push('These shadows fall to one side; on right-to-left pages they mirror to the other side. tokens.css and theme.css do it already: each side offset is multiplied by `--shadow-x`, which is -1 under `<html dir="rtl">`. Writing a shadow by hand, mirror its first value the same way.');
     b.push('');
 
     b.push('## Shapes', '');
-    b.push('Corner radius: sm ' + t.radius.sm + 'px (small controls, tags), md ' + t.radius.md + 'px (buttons, inputs), lg ' + t.radius.lg + 'px (cards, dialogs), full for pills and avatars. An element is never rounder than the container around it.');
+    if (looks) b.push(shapeWords(looks, t.radius));
+    else b.push('Corner radius: sm ' + t.radius.sm + 'px (small controls, tags), md ' + t.radius.md + 'px (buttons, inputs), lg ' + t.radius.lg + 'px (cards, dialogs), full for pills and avatars. An element is never rounder than the container around it.');
     b.push('');
 
     b.push('## Components', '');
@@ -1624,19 +2034,19 @@
     };
     var CODE = '"The chosen parts in code" below';
     if (parts && parts.button) {
-      b.push('- **Primary button:** the chosen style ' + named('button') + ', drawn with its code in ' + CODE + ', as it is: its fill, border, corners, padding and states. One per screen.');
-      b.push('- **Secondary button:** the same code as the primary, so the same look: a fill only if the primary has one, a border only where it has one, its corners, padding and underline. Only the colors step down: accent-text text, a surface fill where the primary is filled, control-border where it has a border. No other button look (no filled or ghost variant of your own).');
+      b.push('- **Primary button:** the chosen style ' + named('button') + ', drawn with its code in ' + CODE + ', as it is: its fill, border, corners, padding and states. That is: ' + mdWords(looks.button) + '. One per screen.');
+      b.push('- **Secondary button:** the same code as the primary, so the same look: a fill only if the primary has one, a border only where it has one, its corners, padding and underline. Only the colors step down: accent-text text, a surface fill where the primary is filled, control-border where it has a border. That is: ' + mdWords(looks.secondary) + '. No other button look (no filled or ghost variant of your own).');
     } else {
       b.push('- **Primary button:** primary fill, on-primary text, label-md, rounded md. One per screen.');
       b.push('- **Secondary button:** surface fill, accent-text text, 1px control-border outline, rounded md.');
     }
-    if (parts && parts.card) b.push('- **Card:** the chosen style ' + named('card') + ', drawn with its code in ' + CODE + '.');
+    if (parts && parts.card) b.push('- **Card:** the chosen style ' + named('card') + ', drawn with its code in ' + CODE + ': ' + mdWords(looks.card) + (looks.head ? '; its head (the title): ' + mdWords({ fill: looks.head.fill, text: looks.head.text, edges: [], shadow: undefined }) : '') + '.' + (colored ? ' What sits on it follows "On a colored card" below.' : ''));
     else b.push('- **Card:** surface fill, on-surface text, rounded lg, 1px border or the md shadow.');
-    if (parts && parts.input) b.push('- **Input field:** the chosen style ' + named('input') + ', drawn with its code in ' + CODE + ' (the text field, the list, the check box, the radio and the switch); muted-text for helper text and placeholders.');
+    if (parts && parts.input) b.push('- **Input field:** the chosen style ' + named('input') + ', drawn with its code in ' + CODE + ' (the text field, the list, the check box, the radio and the switch): ' + mdWords(looks.input) + '; muted-text for helper text and placeholders.');
     else b.push('- **Input field:** surface fill, on-surface text, 1px control-border outline, rounded md; muted-text for helper text and placeholders.');
     b.push('- **Badge:** secondary fill, on-secondary text, rounded full.');
     b.push('- **Link:** accent-text, underlined.');
-    b.push('- **Focus:** every interactive element shows a 2px focus-ring outline with a 2px offset on keyboard focus (`:focus-visible`).');
+    b.push('- **Focus:** every interactive element shows a 2px focus-ring outline with a 2px offset on keyboard focus (`:focus-visible`)' + (colored ? '; on the chosen card in another color ("On a colored card" below)' : '') + '.');
     b.push('- **Status:** a status color as an icon, border or 8px dot next to the message; the message text stays on-surface.');
     if (parts && parts.alert) b.push('- **Alerts and toasts:** the chosen style ' + named('alert') + ', drawn with its code in ' + CODE + '.');
     // The sizes of the chosen templates (B-036): written so a builder does not guess them.
@@ -1663,10 +2073,11 @@
         b.push('```css', css, '```', '');
       });
     }
+    if (colored) b.push.apply(b, onCardLines(id, looks, colored));
 
     b.push("## Do's and Don'ts", '');
-    b.push('- Do use the primary color for the single main action on each screen.');
-    b.push('- Do keep body text at ' + TEXT_MIN + ':1 or more (WCAG ' + id.project.contrast + '), and focus rings and control borders at ' + NON_TEXT_MIN + ':1 or more.');
+    b.push(looks && looks.button && looks.button.fill !== 'primary' ? '- Do use the main button, in its chosen style, for the single main action on each screen.' : '- Do use the primary color for the single main action on each screen.');
+    b.push('- Do keep body text at ' + TEXT_MIN + ':1 or more (WCAG ' + id.project.contrast + '), and focus rings and control borders at ' + NON_TEXT_MIN + ':1 or more' + (colored ? ', on the chosen card too' : '') + '.');
     b.push('- Do use only the colors, sizes, radii, shadows and spacing steps defined here; if Tailwind is used, ignore its default palette and scales.');
     b.push('- Do use CSS logical properties (`margin-inline-start`, `padding-inline-end`, `inset-inline-start`), never `left` / `right`.');
     b.push("- Don't add letter-spacing, uppercase or italic to Arabic text.");
@@ -3078,6 +3489,11 @@
       PART_KEYS.forEach(function (k) {
         if (!parts[k]) return;
         lines.push(cssLines(parts[k].css));
+        // The secondary button: the chosen button's look, its colors one step down, as DESIGN.md says.
+        if (k === 'button') {
+          var second = partLooks(id).secondary;
+          lines.push('.hw-btn.btn-second{' + (second.fill === 'surface' ? 'background:var(--color-surface);' : '') + 'color:var(--color-accent-text)' + (second.border ? ';border-color:var(--color-control-border)' : '') + '}');
+        }
         if (parts[k].reducedMotion) lines.push('@media (prefers-reduced-motion: reduce) {', cssLines(parts[k].reducedMotion), '}');
       });
     }
@@ -3136,7 +3552,7 @@
     if (parts && parts.button) {
       // The chosen button (phase 5): its own markup and code, then the same focused.
       h.push(sgPart(parts.button.html, { label: SG_LABELS.primary[0] }, mode));
-      h.push('<button type="button" class="btn btn-secondary">' + escapeHtml(SG_LABELS.secondary[0]) + '</button>');
+      h.push(sgPart(parts.button.html, { label: SG_LABELS.secondary[0] }, mode).replace('class="hw-btn"', 'class="hw-btn btn-second"'));
       h.push(sgPart(parts.button.html, { label: SG_LABELS.focused[0] }, mode).replace('class="hw-btn"', 'class="hw-btn btn-focus"'));
     } else {
       h.push('<button type="button" class="btn btn-primary">' + escapeHtml(SG_LABELS.primary[0]) + '</button>');
@@ -3279,6 +3695,9 @@
         text.push({ name: 'headline-' + nm, role: 'heading', size: px, weight: 700 });
       }
     }
+    var looks = partLooks(id);
+    var label = buttonLabel(id, looks);
+    if (label) text.push(label);
     var ramps = {};
     RAMPS.forEach(function (r) {
       ramps[r] = t.color.ramps[r].slice();
@@ -3305,11 +3724,14 @@
       sizes: ext.sizes ? JSON.parse(JSON.stringify(ext.sizes)) : null,
       motion: ext.motionSpec ? JSON.parse(JSON.stringify(ext.motionSpec)) : null,
       screens: screensSpec(id),
-      gestures: gesturesSpec(id)
+      gestures: gesturesSpec(id),
+      parts: looks && { looks: looks, uses: roleUses(looks, 'screen background'), onCard: onCard(id, looks) }
     };
   };
   generate.NATIVE_TYPES = Object.keys(NATIVE);
   generate.springCurve = springCurve;
+  generate.lookWords = lookWords;
+  generate.camelRole = camelRole;
   generate.gestureNumbers = gestureNumbers;
 
   generate.styleGuide = styleGuide;

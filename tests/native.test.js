@@ -78,6 +78,32 @@ const SAMPLES = {
     shell: Object.assign({}, SHELL_IOS, { platform: 'android', header: 'inline', sheet: 'full' })
   })
 };
+// The chosen parts' code (extensions.recipes), as the page exports it: a line at the bottom only, a link button, a dashed
+// card; corners at the top only and a colored card; a hard shadow and a double line.
+const LIBRARY = require('../tools/build.js').load(path.join(__dirname, '..', 'library')).templates;
+for (const [k, f, picks] of [
+  ['parts: link, dashed, underline', 'identity-ar-web-app', ['button-link', 'card-dashed', 'input-underline']],
+  [
+    'parts: raised, secondary, filled',
+    'identity-bilingual-landing',
+    ['button-elevated', 'card-secondary', 'input-filled']
+  ],
+  ['parts: hard shadow, head, bold', 'identity-en-dashboard', ['button-brutalist', 'card-header', 'input-bold']],
+  ['parts: double lines', 'identity-ar-web-app', ['button-double-outline', 'card-double-border', 'input-minimal']]
+]) {
+  const id = app(f);
+  id.extensions.recipes = {};
+  [
+    ['button', 'buttons'],
+    ['card', 'cards'],
+    ['input', 'inputs']
+  ].forEach(([part, element], i) => {
+    const t = LIBRARY[element].find((x) => x.id === picks[i]);
+    id.extensions.components[part] = t.id;
+    id.extensions.recipes[part] = { name: t.name, html: t.recipe.html, css: t.recipe.css };
+  });
+  SAMPLES[k] = id;
+}
 const hex6 = (h) => h.slice(1).toUpperCase();
 
 test('the four files, each ending with one newline, the same bytes every time', () => {

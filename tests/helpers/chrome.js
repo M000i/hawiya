@@ -4,7 +4,7 @@
  * Minimal headless Chrome driver over the DevTools protocol (Node's built-in WebSocket, no dependencies).
  * Tests call launch(); it resolves to null when Chrome is not installed, so the test can skip instead of failing.
  *
- *   const c = await launch();             // { open(url), eval(expr), media(features), errors(), close() } or null
+ *   const c = await launch();             // { open(url), eval(expr), media(features), focused(), errors(), close() } or null
  *   c.errors() lists page exceptions, console errors and browser log errors (CSP violations, failed loads) so far.
  */
 
@@ -99,6 +99,10 @@ async function launch() {
       },
       async media(features) {
         await send('Emulation.setEmulatedMedia', { features });
+      },
+      // A headless page is not the focused one, so :focus and :focus-visible never match without this.
+      async focused() {
+        await send('Emulation.setFocusEmulationEnabled', { enabled: true });
       },
       close() {
         try {

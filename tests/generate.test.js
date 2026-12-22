@@ -2665,3 +2665,292 @@ test('phase 8, batch 3: gestures and small feedback follow the mobile shell and 
   assert.deepEqual([still.still, still.lift, still.tabPulse, still.tick], [true, 1, 1, 0]);
   assert.doesNotMatch(native.files(identity('mobile-app', 'motion-none', 'shell-ios'))['HawiyaTheme.swift'], /func release/);
 });
+
+/* =====================================================================================================
+ * One description of each chosen part, and what sits on a colored card (2026-12-22). Four independent builders found
+ * the tokens at the top of DESIGN.md (and Flutter's theme) drawing a generic surface card and primary button while
+ * "The chosen parts in code" drew the chosen ones, and controls vanishing on a card filled with a color.
+ * ===================================================================================================== */
+
+const partsData = (() => {
+  const build = require('../tools/build.js');
+  return build.select(build.load(path.join(__dirname, '..', 'library'))).data;
+})();
+
+// A ready identity as the page exports it, for one project type; `picks` replaces some of its templates.
+function madeReady(readyId, type, picks) {
+  const resolve = require('../picker/js/core/resolve.js');
+  const ready = partsData.identities.find((i) => i.id === readyId);
+  const selections = {};
+  for (const e of resolve.ELEMENTS) if (ready.templates[e]) selections[e] = { template: ready.templates[e] };
+  for (const [e, template] of Object.entries(picks || {})) selections[e] = { template };
+  return resolve.resolve({ name: readyId, project: { type }, selections }, partsData);
+}
+
+// What a recipe's own CSS says, read here without the generator: the plain declarations of one selector.
+function declared(css, selector) {
+  const out = {};
+  for (const [, sels, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!sels.split(',').some((s) => s.trim() === selector)) continue;
+    for (const d of body.split(';')) if (d.includes(':')) out[d.slice(0, d.indexOf(':')).trim()] = d.slice(d.indexOf(':') + 1).trim();
+  }
+  return out;
+}
+const colorIn = (v) => (/var\(--color-([a-z-]+)\)/.exec(v || '') || [])[1] || null;
+const radiusIn = (v) => (/^var\(--radius-(\w+)\)/.exec(v || '') || [])[1] || 'none';
+function codeOf(id) {
+  const r = id.extensions.recipes;
+  const card = declared(r.card.css, '.hw-card');
+  const head = declared(r.card.css, '.hw-card-head');
+  const button = declared(r.button.css, '.hw-btn');
+  const input = declared(r.input.css, '.hw-input');
+  const lineOf = (d) => [d.border, d['border-block-end']].map((v) => (/^[\d.]+px /.test(v || '') ? colorIn(v) : null)).filter(Boolean)[0] || null;
+  const cardText = head.background ? '.hw-card-body' : '.hw-card-title';
+  const part = (d, text) => ({ fill: colorIn(d.background), text: text || colorIn(d.color), radius: radiusIn(d['border-radius']), line: lineOf(d) });
+  const main = part(button);
+  return {
+    card: part(card, colorIn(card.color) || colorIn(declared(r.card.css, cardText).color)),
+    head: head.background ? part(head) : null,
+    button: main,
+    secondary: { fill: main.fill && 'surface', text: 'accent-text', radius: main.radius, line: main.line && 'control-border' },
+    input: part(input)
+  };
+}
+// The components of the front matter: { name: { property: value } }.
+function frontComponents(md) {
+  const out = {};
+  let at = null;
+  for (const l of md.split('\n---\n')[0].split('\ncomponents:\n')[1].split('\n')) {
+    let m;
+    if ((m = /^ {2}([\w-]+):$/.exec(l))) at = out[m[1]] = {};
+    else if ((m = /^ {4}(\w+): "(.*)"$/.exec(l))) at[m[1]] = m[2];
+    else assert.match(l, /^ +# /, `a comment or a value: ${l}`);
+  }
+  return out;
+}
+
+function assertOneDescription(id, label) {
+  const native = require('../picker/js/core/native.js');
+  const code = codeOf(id);
+  const md = generate.designMd(id);
+
+  // 1. The tokens at the top, both modes.
+  const front = frontComponents(md);
+  for (const [suffix, prefix] of [['', ''], ['-dark', 'dark-']]) {
+    for (const [name, part] of [['card', code.card], ['card-head', code.head], ['button-primary', code.button], ['button-secondary', code.secondary], ['input-field', code.input]]) {
+      const c = front[name + suffix];
+      if (!part) {
+        assert.equal(c, undefined, `${label}: no ${name}`);
+        continue;
+      }
+      assert.equal(c.backgroundColor, part.fill ? `{colors.${prefix}${part.fill}}` : undefined, `${label}: ${name}${suffix} fill`);
+      assert.equal(c.textColor, `{colors.${prefix}${part.text}}`, `${label}: ${name}${suffix} text`);
+      if (name !== 'card-head') assert.equal(c.rounded, part.radius === 'none' ? '0px' : `{rounded.${part.radius}}`, `${label}: ${name}${suffix} corners`);
+    }
+  }
+
+  // 2. The color table: a role is said to fill a part exactly when the part's code fills it with that role.
+  const row = (role) => new RegExp('\\n\\| `' + role + '` \\|[^|]*\\|[^|]*\\| ([^|]*) \\|').exec(md)[1];
+  const WORD = { card: /\bcards\b/i, button: /\bmain buttons\b|Main action fill/i, secondary: /\bsecondary buttons\b/i, input: /\bform fields\b/i, head: /the card's head/i };
+  for (const role of ['primary', 'secondary', 'background', 'surface'])
+    for (const [k, word] of Object.entries(WORD)) assert.equal(word.test(row(role)), !!code[k] && code[k].fill === role, `${label}: ${role} and ${k}: ${row(role)}`);
+  for (const k of ['secondary', 'input', 'card']) assert.equal(WORD[k].test(row('control-border')), code[k].line === 'control-border', `${label}: control-border and ${k}: ${row('control-border')}`);
+
+  // 3. The corners in Shapes.
+  const shapes = sectionText(md, 'Shapes');
+  const bucket = { none: /none for ([^(]*) \(square/, sm: /sm [\d.]+px \((.*?)\), md/, md: /md [\d.]+px \((.*?)\), lg/, lg: /lg [\d.]+px \((.*?)\), full/, full: /full for (.*?)\. The/ };
+  for (const [k, word] of [['card', 'cards'], ['button', 'buttons'], ['input', 'form fields']])
+    for (const [r, re] of Object.entries(bucket)) {
+      const said = new RegExp('\\b' + word + '\\b').test((re.exec(shapes) || [])[1] || '');
+      assert.equal(said, code[k].radius === r, `${label}: ${word} at ${r}: ${shapes}`);
+    }
+
+  // 4. The main action and the words of each part.
+  assert.equal(sectionText(md, "Do's and Don'ts").includes('Do use the primary color for the single main action'), code.button.fill === 'primary', label);
+  const line = (start) => md.split('\n').find((l) => l.startsWith(start));
+  for (const [start, part] of [['- **Card:**', code.card], ['- **Primary button:**', code.button], ['- **Secondary button:**', code.secondary], ['- **Input field:**', code.input]])
+    assert.ok(line(start).includes((part.fill ? '`' + part.fill + '` fill' : 'no fill') + ', `' + part.text + '` text'), `${label}: ${line(start)}`);
+
+  // 5. The app theme files.
+  const files = native.files(id);
+  const role = (r) => (r ? 'c.' + r.replace(/-([a-z])/g, (_, ch) => ch.toUpperCase()) : 'Colors.transparent');
+  const corner = (r) => (r === 'none' ? 'BorderRadius.zero' : `BorderRadius.circular(HawiyaRadius.${r})`);
+  const dart = files['hawiya_theme.dart'];
+  const slot = (name) => dart.split(`    ${name}: `)[1].split('\n    ),')[0];
+  assert.ok(slot('cardTheme').includes(`\n      color: ${role(code.card.fill)},`), `${label}: Flutter card`);
+  assert.ok(slot('cardTheme').includes(`borderRadius: ${corner(code.card.radius)}`), `${label}: Flutter card corners`);
+  for (const [name, part] of [['filledButtonTheme', code.button], ['elevatedButtonTheme', code.button], ['outlinedButtonTheme', code.secondary]])
+    assert.ok(slot(name).includes(`backgroundColor: ${role(part.fill)}, foregroundColor: ${role(part.text)}, side: ${part.line ? `BorderSide(color: ${role(part.line)}` : 'BorderSide.none'}`), `${label}: ${slot(name)}`);
+  assert.ok(dart.includes(`final shape = RoundedRectangleBorder(borderRadius: ${corner(code.button.radius)});`), `${label}: Flutter button corners`);
+  assert.ok(slot('inputDecorationTheme').includes(code.input.fill ? `fillColor: ${role(code.input.fill)},` : 'filled: false,'), `${label}: Flutter field`);
+  for (const n of native.NAMES) {
+    const says = (r) => (r ? r.replace(/-([a-z])/g, (_, ch) => ch.toUpperCase()) + ' fill, ' : 'no fill, ');
+    assert.ok(files[n].includes(`- Card (${id.extensions.components.card}): ${says(code.card.fill)}`), `${label}: ${n} card`);
+    assert.ok(files[n].includes(`- Main button (${id.extensions.components.button}): ${says(code.button.fill)}`), `${label}: ${n} button`);
+    assert.doesNotMatch(files[n], /[Cc]ards, inputs, panels and secondary buttons/, `${label}: ${n}: no generic note`);
+  }
+}
+
+test('one description of the chosen parts: DESIGN.md and the app themes agree with their code, for every ready identity', () => {
+  assert.ok(partsData.identities.length >= 85, 'all the ready identities');
+  for (const { id } of partsData.identities) assertOneDescription(madeReady(id, 'mobile-app'), id);
+  // The example the builders reported.
+  const front = frontComponents(generate.designMd(madeReady('candy-land', 'mobile-app')));
+  assert.deepEqual(front.card, { backgroundColor: '{colors.secondary}', textColor: '{colors.on-secondary}', rounded: '{rounded.md}' });
+  assert.equal(front['button-primary'].backgroundColor, '{colors.surface}');
+  assert.equal(front['button-primary'].textColor, '{colors.accent-text}');
+});
+
+test('one description of the chosen parts: every card, button and form field template, not only those a ready identity picks', () => {
+  for (const element of ['cards', 'buttons', 'inputs'])
+    for (const t of partsData.templates[element]) assertOneDescription(madeReady('calm-corporate', 'mobile-app', { [element]: t.id }), t.id);
+});
+
+test("the chosen button's label: its own size and line height, the same in DESIGN.md and the app themes", () => {
+  const native = require('../picker/js/core/native.js');
+  for (const [button, step] of [['button-elevated', 0], ['button-large-solid', 1], ['button-compact-solid', -1]]) {
+    const id = madeReady('calm-corporate', 'mobile-app', { buttons: button });
+    const { steps, base } = id.tokens.typeScale;
+    const size = steps[steps.indexOf(base) + step];
+    const md = generate.designMd(id);
+    assert.match(md, new RegExp(`\\n  button-label:\\n    fontFamily: .*\\n    fontSize: "${size}px"\\n    fontWeight: 400\\n    lineHeight: "1.2"\\n`), button);
+    assert.equal(frontComponents(md)['button-primary'].typography, '{typography.button-label}');
+    assert.match(native.files(id)['hawiya_theme.dart'], new RegExp(`buttonLabel = TextStyle\\([^)]*fontSize: ${Math.round(size * 100) / 100}, fontWeight: FontWeight.w400, height: 1.2\\)`), button);
+  }
+});
+
+test('the ready identities with a colored card, and one of each kind of part, pass the official check', () => {
+  const picks = [['candy-land'], ['government'], ['fast-food'], ['calm-corporate', { cards: 'card-dashed', buttons: 'button-link', inputs: 'input-filled' }]];
+  for (const [ready, over] of picks) {
+    const report = lint(generate.designMd(madeReady(ready, 'website', over)));
+    assert.deepEqual(report.findings.filter((x) => x.severity !== 'info'), [], ready);
+  }
+});
+
+/* ---------- on a colored card ---------- */
+
+const uiRoles = (set) => {
+  const ui = generate.uiColors(set);
+  const out = { 'focus-ring': ui.focusRing, 'control-border': ui.controlBorder };
+  for (const r of ROLES) out[kebab(r)] = set[r];
+  return out;
+};
+const onSection = (md) => {
+  const at = md.indexOf('\n### On a colored card\n');
+  return at === -1 ? null : md.slice(at, md.indexOf('\n## ', at));
+};
+
+function assertOnCard(id, label) {
+  const md = generate.designMd(id);
+  const text = onSection(md);
+  const code = codeOf(id);
+  const isColor = (p) => p && ['primary', 'secondary'].includes(p.fill);
+  const colored = isColor(code.card) ? code.card : isColor(code.head) ? code.head : null;
+  if (!colored) {
+    assert.equal(text, null, `${label}: a plain card needs no such rule`);
+    return false;
+  }
+  const sets = ['light', 'dark'].map((m) => uiRoles(id.tokens.color[m]));
+  const least = (role) => Math.min(...sets.map((s) => contrastMod.ratio(s[role], s[colored.fill])));
+  // The numbers in the table are the measured ones.
+  const rows = [...text.matchAll(/\n\| `([a-z-]+)`( \(use this one\))? \| ([\d.]+):1 \| ([\d.]+):1 \|/g)];
+  assert.ok(rows.length >= 5, label);
+  for (const [, role, , light, dark] of rows)
+    assert.deepEqual([light, dark], sets.map((s) => String(contrastMod.display(contrastMod.ratio(s[role], s[colored.fill])))), `${label}: ${role}`);
+  // The color to use reaches 3:1 there in both modes; it is what the ring, the focus outline and the field take.
+  const use = rows.filter((r) => r[2]).map((r) => r[1]);
+  assert.equal(use.length, 1, label);
+  assert.ok(least(use[0]) >= 3, `${label}: ${use[0]} on ${colored.fill} = ${least(use[0])}`);
+  for (const what of ['Switch, check box and radio', 'Keyboard focus', 'Form field', 'Links, icons, captions, dividers'])
+    assert.ok(text.split('\n').find((l) => l.startsWith(`- **${what}:**`)).includes('`' + use[0] + '`'), `${label}: ${what}`);
+  // Nothing is left as it is unless its own fill reaches 3:1 there; the rest gets the ring, the line or the swap.
+  const alert = id.extensions.recipes.alert.css;
+  const fills = { 'Main button': code.button.fill, 'Secondary button': code.secondary.fill, Toast: colorIn(declared(alert, '.hw-toast').background) };
+  if (colored === code.card) fills.Alert = colorIn(declared(alert, '.hw-alert').background) || 'surface';
+  for (const [what, fill] of Object.entries(fills)) {
+    const l = text.split('\n').find((x) => x.startsWith(`- **${what}:**`));
+    assert.ok(l, `${label}: ${what}`);
+    assert.equal(l.includes('`' + use[0] + '`'), !fill || least(fill) < 3, `${label}: ${l}`);
+  }
+  return true;
+}
+
+test('on a colored card: every ready identity that has one gets a rule whose colors reach 3:1 on it, in both modes', () => {
+  const found = [];
+  for (const type of ['mobile-app', 'website'])
+    for (const { id } of partsData.identities) if (assertOnCard(madeReady(id, type), `${id} ${type}`) && type === 'website') found.push(id);
+  assert.ok(found.length >= 10 && found.includes('candy-land') && found.includes('government'), found.join(', '));
+});
+
+test('on a colored card: the same for every ready identity with each colored card template put on it', () => {
+  const colored = partsData.templates.cards.filter((t) => /\.hw-card(-head)?\{[^}]*background:var\(--color-(primary|secondary)\)/.test(t.recipe.css)).map((t) => t.id);
+  assert.ok(colored.length >= 9, colored.join(', '));
+  // One template of each kind of fill for all of them; every template on one identity.
+  for (const { id } of partsData.identities) for (const card of ['card-primary', 'card-secondary', 'card-header', 'card-header-secondary']) assert.ok(assertOnCard(madeReady(id, 'website', { cards: card }), `${id} ${card}`));
+  for (const card of colored) assert.ok(assertOnCard(madeReady('calm-corporate', 'website', { cards: card }), card));
+});
+
+test('on a colored card: the web pack carries the CSS, an app the name of the color; candy-land, the reported case', () => {
+  const web = onSection(generate.designMd(madeReady('candy-land', 'website')));
+  for (const s of ['| `primary` | 1.35:1 | 1.37:1 |', '| `control-border` | 1.53:1 | 1.08:1 |', '| `focus-ring` | 1.35:1 | 1.37:1 |', '| `on-secondary` (use this one) | 4.7:1 | 6.61:1 |'])
+    assert.ok(web.includes(s), s);
+  assert.ok(web.includes('.hw-card :is(.hw-check,.hw-radio,.hw-switch)>input{box-shadow:0 0 0 2px var(--color-on-secondary)}'));
+  assert.ok(web.includes('- **Toast:** it has the same fill as the card') && web.includes('.hw-toast{outline:2px solid var(--color-on-secondary)}'));
+  const app = onSection(generate.designMd(madeReady('candy-land', 'mobile-app')));
+  assert.ok(app.includes('In the app theme files this color is `onSecondary`.') && !app.includes('```css'));
+  const files = require('../picker/js/core/native.js').files(madeReady('candy-land', 'mobile-app'));
+  for (const [n, text] of Object.entries(files)) assert.match(text, /- On this card \(secondary\) focusRing and controlBorder are too weak: a 2(pt|dp) ring in onSecondary/, n);
+});
+
+test("on a colored card: when the card's own text color is too weak another role is taken; when none works it says so", () => {
+  const id = madeReady('candy-land', 'website');
+  for (const m of ['light', 'dark']) id.tokens.color[m].onSecondary = id.tokens.color[m].secondary;
+  id.tokens.color.dark.onSurface = '#ffffff';
+  id.tokens.color.dark.secondary = id.tokens.color.dark.onSecondary = '#4d41e4';
+  assert.ok(onSection(generate.designMd(id)).includes('| `on-surface` (use this one) |'));
+  assert.ok(!onSection(generate.designMd(id)).includes('**Warning:**'));
+  for (const r of ['onSurface', 'background', 'surface']) id.tokens.color.light[r] = id.tokens.color.light.secondary;
+  assert.match(onSection(generate.designMd(id)), /\*\*Warning:\*\* no color of this identity reaches 3:1 on `secondary`/);
+});
+
+test('on a colored card: in a real browser the CSS of the pack puts the ring, the focus outline and the line on the controls', async (t) => {
+  const c = await chrome.launch();
+  if (!c) return t.skip('Chrome not found (set CHROME_PATH to run this check)');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hawiya-card-'));
+  try {
+    await c.focused();
+    for (const [ready, input] of [['candy-land'], ['fashion-cutouts'], ['fast-food', 'input-bold']]) {
+      const id = madeReady(ready, 'website', input && { inputs: input });
+      const r = id.extensions.recipes;
+      const css = /```css\n([\s\S]*?)\n```/.exec(onSection(generate.designMd(id)))[1];
+      const page = `<!doctype html><meta charset="utf-8"><style>${generate.valueFiles(id)['tokens.css']}\n${[r.button, r.card, r.input, r.alert].map((p) => p.css).join('\n')}\n${css}</style>
+        <article class="hw-card">${r.input.html}${r.button.html}${r.alert.html}</article>`;
+      const file = path.join(dir, ready + '.html');
+      fs.writeFileSync(file, page);
+      await c.open('file://' + file);
+      const got = await c.eval(`(() => {
+        document.documentElement.style.setProperty('--motion-duration-fast', '0s');
+        const cs = (s) => getComputedStyle(document.querySelector('.hw-card ' + s));
+        const out = { fill: getComputedStyle(document.querySelector('.hw-card')).backgroundColor };
+        for (const k of ['check', 'radio', 'switch']) { out[k] = cs('.hw-' + k + '>input').boxShadow; out[k + 'Text'] = cs('.hw-' + k).color; }
+        document.querySelector('.hw-card .hw-switch>input').focus({ focusVisible: true });
+        out.focus = [cs('.hw-switch>input').outlineColor, cs('.hw-switch>input').outlineOffset];
+        document.querySelector('.hw-card .hw-input').focus();
+        out.field = [cs('.hw-input').outlineColor, cs('.hw-input').outlineStyle, cs('.hw-input').borderBlockEndColor];
+        return out; })()`);
+      const fillRole = codeOf(id).card.fill;
+      const rgb = (hex) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`;
+      const on = rgb(id.tokens.color.light[fillRole === 'primary' ? 'onPrimary' : 'onSecondary']);
+      assert.equal(got.fill, rgb(id.tokens.color.light[fillRole]), ready);
+      for (const k of ['check', 'radio', 'switch']) {
+        assert.equal(got[k], `${on} 0px 0px 0px 2px`, `${ready} ${k}`);
+        assert.equal(got[k + 'Text'], on, `${ready} ${k} words`);
+      }
+      assert.deepEqual(got.focus, [on, '4px'], ready);
+      assert.deepEqual(got.field, [on, 'solid', on], ready);
+    }
+  } finally {
+    c.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
