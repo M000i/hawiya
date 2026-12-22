@@ -44,8 +44,9 @@ function packPage(kind, o = {}) {
       .replace(/<div class="story-step" style="--i: 0">[\s\S]*?<\/div>\n\s*<img[^>]*>\n\s*<\/div>/, step)
       .replace(/<div class="story-step" style="--i: [12]">…<\/div>/g, step);
   } else if (kind === 'turn') {
-    const one = '<div class="story-text"><h3>…</h3><p>…</p></div>';
-    html = html.replace(one, [1, 2, 3].map((n) => `<div class="story-text">${text(n)}</div>`).join(''));
+    const one = '<div class="story-text" data-picture="1"><h3>…</h3><p>…</p></div>';
+    const rest = (n) => (o.rests ? ` data-picture="${o.rests[n - 1]}"` : '');
+    html = html.replace(one, [1, 2, 3].map((n) => `<div class="story-text"${rest(n)}>${text(n)}</div>`).join(''));
   } else html = html.replace('src="…"', `src="${picture('teal')}"`);
   return {
     id,
@@ -79,7 +80,8 @@ const at = (page, windows, read) =>
     async ([w, src]) => {
       const story = document.querySelector('.story');
       window.scrollTo(0, story.getBoundingClientRect().top + window.scrollY + w * window.innerHeight);
-      for (let i = 0; i < 4; i++) await new Promise((r) => window.requestAnimationFrame(r));
+      // The turn passes through the pictures between two places within a few frames.
+      for (let i = 0; i < 16; i++) await new Promise((r) => window.requestAnimationFrame(r));
       return new Function('story', `return (${src})(story)`)(story);
     },
     [windows, read.toString()]
@@ -172,7 +174,8 @@ test('turn: it draws the picture that belongs to the scroll, rests at each text,
   expect(asked.length).toBeGreaterThanOrEqual(23);
   const head = await page.evaluate(() => {
     const s = document.querySelector('.story-turn').getBoundingClientRect();
-    return (s.top - document.querySelector('.story').getBoundingClientRect().top) / window.innerHeight;
+    // The first text is in the middle a tenth of a window before the section's own top.
+    return (s.top - document.querySelector('.story').getBoundingClientRect().top) / window.innerHeight - 0.1;
   });
   expect(await at(page, head, read)).toBe(1);
   expect(await at(page, head + 0.1, read)).toBe(1); // it rests
@@ -185,6 +188,96 @@ test('turn: it draws the picture that belongs to the scroll, rests at each text,
   expect(await at(page, head + 1.6, read)).toBe(24);
   expect(await at(page, head + 0.45, read)).toBe(between); // back to where it was
   expect(errors).toEqual([]);
+});
+
+test('turn: each text rests on the picture it names, on a wide window and on a phone', async ({ page }) => {
+  const read = (s) => {
+    const c = s.querySelector('canvas');
+    return Math.round(c.getContext('2d').getImageData(20, 20, 1, 1).data[0] / 10);
+  };
+  for (const size of [wide, { width: 390, height: 844 }]) {
+    await open(page, 'turn', { rests: [1, 13, 21], size });
+    await at(page, 0, () => 0);
+    await expect(page.locator('.story')).toHaveAttribute('data-turning', '');
+    const seen = [];
+    for (const n of [0, 1, 2, 1, 0]) {
+      // The text in the middle of what the visitor sees of the page (under the product, on a phone).
+      await page.evaluate(async (k) => {
+        const t = document.querySelectorAll('.story-text')[k].getBoundingClientRect();
+        const pin = document.querySelector('.story-pin').getBoundingClientRect();
+        const top = window.innerWidth < 960 ? 64 + pin.height : 0;
+        window.scrollBy(0, (t.top + t.bottom) / 2 - (top + window.innerHeight) / 2);
+        for (let i = 0; i < 16; i++) await new Promise((r) => window.requestAnimationFrame(r));
+      }, n);
+      seen.push(await page.locator('.story').evaluate(read));
+    }
+    expect(seen).toEqual([1, 13, 21, 13, 1]);
+  }
+});
+
+test('turn: a large step turns through the pictures between; the address bar of a phone moves nothing', async ({
+  page
+}) => {
+  await open(page, 'turn', { rests: [1, 13, 23], size: { width: 390, height: 844 } });
+  await at(page, 0, () => 0);
+  await expect(page.locator('.story')).toHaveAttribute('data-turning', '');
+  const [jump, before, after] = await page.evaluate(async () => {
+    const c = document.querySelector('canvas');
+    const read = () => Math.round(c.getContext('2d').getImageData(20, 20, 1, 1).data[0] / 10);
+    const frame = () => new Promise((r) => window.requestAnimationFrame(r));
+    const texts = document.querySelectorAll('.story-text');
+    const y = (t) => t.getBoundingClientRect().top;
+    for (let i = 0; i < 16; i++) await frame();
+    const seen = [read()];
+    window.scrollBy(0, y(texts[1]) - y(texts[0]));
+    for (let i = 0; i < 16; i++) {
+      await frame();
+      if (read() !== seen.at(-1)) seen.push(read());
+    }
+    // Between two texts, where the picture is on its way: the window gets taller and shorter, svh does not.
+    window.scrollBy(0, (y(texts[1]) - y(texts[0])) / 2);
+    for (let i = 0; i < 16; i++) await frame();
+    const was = read();
+    Object.defineProperty(window, 'innerHeight', { value: 760 });
+    window.dispatchEvent(new Event('resize'));
+    window.scrollBy(0, 1);
+    for (let i = 0; i < 16; i++) await frame();
+    return [seen, was, read()];
+  });
+  expect(jump[0]).toBeLessThanOrEqual(5);
+  expect(jump.at(-1)).toBe(13);
+  expect(jump.length).toBeGreaterThan(3);
+  expect(jump).toEqual([...jump].sort((a, b) => a - b));
+  expect(before).toBeGreaterThan(13);
+  expect(Math.abs(after - before)).toBeLessThanOrEqual(2);
+});
+
+test('turn: one picture that fails is replaced by the one before it, and a phone on its side gets the still form', async ({
+  page
+}) => {
+  await page.route('http://pack.test/pictures/turn-13.webp', (route) => route.abort());
+  await open(page, 'turn', { rests: [1, 13, 20] });
+  await page.route('http://pack.test/pictures/turn-13.webp', (route) => route.abort());
+  await page.reload();
+  await at(page, 0, () => 0);
+  await expect(page.locator('.story')).toHaveAttribute('data-turning', '');
+  const read = (s) => {
+    const c = s.querySelector('canvas');
+    return Math.round(c.getContext('2d').getImageData(20, 20, 1, 1).data[0] / 10);
+  };
+  await page.evaluate(() => {
+    const t = document.querySelectorAll('.story-text')[1].getBoundingClientRect();
+    window.scrollBy(0, (t.top + t.bottom - window.innerHeight) / 2);
+  });
+  await expect.poll(() => page.locator('.story').evaluate(read)).toBe(12);
+
+  await open(page, 'turn', { size: { width: 844, height: 390 } });
+  const still = await at(page, 0.2, (s) => [
+    s.hasAttribute('data-turning'),
+    window.getComputedStyle(s.querySelector('.story-pin')).position,
+    window.getComputedStyle(s.querySelector('.story-picture')).opacity
+  ]);
+  expect(still).toEqual([false, 'static', '1']);
 });
 
 test('turn: the pictures wait until the visitor is near', async ({ page }) => {
@@ -206,6 +299,11 @@ test('turn: the pictures wait until the visitor is near', async ({ page }) => {
   await page.goto('http://pack.test/');
   await page.evaluate(() => new Promise((r) => window.requestIdleCallback(r)));
   expect(asked).toEqual([]);
+  // The story right under the first screen: still nothing before the visitor begins to scroll.
+  await page.evaluate(() => (document.querySelector('.plain').style.minBlockSize = '900px'));
+  await page.evaluate(() => new Promise((r) => setTimeout(r, 300)));
+  expect(asked).toEqual([]);
+  await page.evaluate(() => (document.querySelector('.plain').style.minBlockSize = ''));
   await page.evaluate(() => window.scrollTo(0, 2000));
   await expect.poll(() => asked.length).toBe(23);
 });

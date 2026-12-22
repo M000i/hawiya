@@ -130,7 +130,8 @@
       '      <canvas class="story-frames" aria-hidden="true"></canvas>',
       '    </div>',
       '    <div class="story-texts">',
-      '      <div class="story-text"><h3>…</h3><p>…</p></div> <!-- one for each stop, three or four in all -->',
+      '      <!-- one text for each stop, three or four in all; data-picture: the picture it rests on, the first text on 1 -->',
+      '      <div class="story-text" data-picture="1"><h3>…</h3><p>…</p></div>',
       '    </div>',
       '  </div>',
       '</section>',
@@ -152,6 +153,9 @@
       AFTER
     ]
   };
+  // What is behind a picture without a background of its own, as in the preview (scenes/story.js).
+  var STAGE =
+    '.story { --stage: radial-gradient(70% 80% at 50% 42%, color-mix(in srgb, var(--color-primary) 26%, var(--color-background)), color-mix(in srgb, var(--color-primary) 9%, var(--color-background))); } /* the stage behind a transparent picture */';
   var STORY_CSS = {
     grow: [
       '.story-picture { display: block; inline-size: 100%; block-size: auto; border-radius: var(--radius-lg); }',
@@ -176,36 +180,40 @@
       '@keyframes story-grow { from { scale: var(--motion-story-from); } }'
     ],
     turn: [
+      STAGE,
+      '.story-pin { background: var(--stage); border-radius: var(--radius-lg); }',
       '.story-picture { display: block; inline-size: 100%; block-size: auto; }',
       '.story-frames { display: none; }',
       '.story-text { margin-block: var(--space-6); }',
+      '@media (min-width: 60rem) { .story-turn { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: var(--space-8); align-items: center; } .story-texts { grid-area: 1 / 1; } .story-pin { grid-area: 1 / 2; } }',
       '',
-      '/* The movement. Without it (no script, reduced motion, print) the rules above are the whole section. */',
-      '@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {',
-      '  .story-turn { --stop: calc(var(--motion-story-length) * 100svh); --edge: calc((100svh - var(--stop)) / 2); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: var(--space-8); padding-block: var(--edge); }',
+      '/* The movement. Without it (no script, reduced motion, a phone on its side, print) the rules above are the whole section. */',
+      '@media screen and (scripting: enabled) and (min-height: 28.01rem) and (prefers-reduced-motion: no-preference) {',
+      '  .story-turn { --stop: calc(var(--motion-story-length) * 100svh); --edge: calc((100svh - var(--stop)) / 2); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: var(--space-8); align-items: start; }',
       '  .story-texts { grid-area: 1 / 1; }',
       '  .story-text { display: grid; align-content: center; min-block-size: var(--stop); margin: 0; }',
       '  .story-pin { grid-area: 1 / 2; align-self: start; position: sticky; inset-block-start: var(--edge); block-size: var(--stop); }',
       '  .story-pin > * { display: block; position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; }',
       '  .story[data-turning] .story-picture { opacity: 0; } /* the canvas shows it now; its words stay for a screen reader */',
       '}',
-      '@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) and (max-width: 60rem) {',
+      '@media screen and (scripting: enabled) and (min-height: 28.01rem) and (prefers-reduced-motion: no-preference) and (max-width: 60rem) {',
       '  /* On a phone the product stays at the top and the texts pass under it. --bar: the height of a header that stays. */',
-      '  .story-turn { --bar: 4rem; display: block; padding-block: 0; }',
-      '  .story-pin { z-index: 1; inset-block-start: var(--bar); block-size: 42svh; background: var(--color-background); }',
+      '  .story-turn { --bar: 4rem; display: block; }',
+      '  .story-pin { z-index: 1; inset-block-start: var(--bar); block-size: 38svh; }',
       '  .story-text { min-block-size: 50svh; }',
       '}'
     ],
     steps: [
+      STAGE,
       '.story-step { display: grid; gap: var(--space-4); margin-block-end: var(--space-7); }',
-      '.story-picture { display: block; inline-size: 100%; block-size: auto; border-radius: var(--radius-lg); background: var(--color-surface); }',
+      '.story-picture { display: block; inline-size: 100%; block-size: auto; border-radius: var(--radius-lg); background: var(--stage); }',
       '@media (min-width: 60rem) { .story-step { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--space-8); align-items: center; } }',
       '',
       '/* The movement, on a wide window. Without it (a phone, an older browser, reduced motion, print) the rules above are',
       '   the whole section: each step has its own picture. */',
       '@supports (animation-timeline: view()) {',
       '  @media screen and (min-width: 60rem) and (prefers-reduced-motion: no-preference) {',
-      '    .story-steps { --stop: calc(var(--motion-story-length) * 100svh); --edge: calc((100svh - var(--stop)) / 2); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: var(--space-8); padding-block: var(--edge); view-timeline: --story block; }',
+      '    .story-steps { --stop: calc(var(--motion-story-length) * 100svh); --edge: calc((100svh - var(--stop)) / 2); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: var(--space-8); padding-block: var(--edge); margin-block-start: calc(var(--space-6) - var(--edge)); view-timeline: --story block; }',
       '    .story-step { display: contents; }',
       '    .story-text { grid-column: 1; grid-row: calc(var(--i) + 1); display: grid; align-content: center; min-block-size: var(--stop); }',
       '    .story-picture { /* all in one place, each over the one before it: hence the background */',
@@ -221,35 +229,48 @@
   };
   var TURN_JS = [
     '// The turn: it only reads where the texts are and draws the picture that belongs there. The page scrolls by itself.',
+    "const calm = matchMedia('(prefers-reduced-motion: reduce), (max-height: 28rem)'); // as in the CSS: the still form",
     'const turn = (story) => {',
     "  const texts = [...story.querySelectorAll('.story-text')], pin = story.querySelector('.story-pin');",
-    "  const canvas = pin.querySelector('canvas'), pen = canvas.getContext('2d'), narrow = matchMedia('(max-width: 60rem)');",
+    "  const first = pin.querySelector('img'), canvas = pin.querySelector('canvas'), pen = canvas.getContext('2d');",
+    "  const narrow = matchMedia('(max-width: 60rem)');",
     '  // Every second picture on a phone, and for a visitor who saves data.',
     '  const every = narrow.matches || navigator.connection?.saveData ? 2 : 1;',
     "  const files = Array.from({ length: Number(story.dataset.frames) }, (_, k) => story.dataset.turn.replace('{n}', k + 1)).filter((_, k) => k % every === 0);",
-    '  let pictures = [], drawn = -1, asked = false;',
-    '  // 0 at the first text, 1 at the last; around the middle of each text it rests.',
+    '  let pictures = [], drawn = 0, asked = false;',
+    '  // The picture each text rests on (its data-picture, or spread evenly), from 0.',
+    '  const rest = texts.map((t, k) => t.dataset.picture ? t.dataset.picture - 1 : (k * (story.dataset.frames - 1)) / Math.max(1, texts.length - 1));',
+    '  // The picture for this place in the scroll; around the middle of each text it does not change.',
     '  const part = () => {',
-    '    const middle = ((narrow.matches ? pin.getBoundingClientRect().bottom : 0) + innerHeight) / 2;',
+    '    // Measured from the product, never from innerHeight: that one changes with the address bar of a phone.',
+    '    const p = pin.getBoundingClientRect(), middle = narrow.matches ? p.bottom + texts[0].offsetHeight / 2 : (p.top + p.bottom) / 2;',
     '    const at = texts.map((t) => { const b = t.getBoundingClientRect(); return (b.top + b.bottom) / 2 - middle; });',
     '    const next = at.findIndex((y) => y > 0);',
-    '    if (next < 1) return next ? 1 : 0;',
-    '    const go = Math.min(1, Math.max(0, (-at[next - 1] / (at[next] - at[next - 1]) - 0.25) * 2));',
-    '    return (next - 1 + go * go * (3 - 2 * go)) / (texts.length - 1);',
+    '    if (next < 1) return rest.at(next); // before the first text, or after the last',
+    '    const go = Math.min(1, Math.max(0, (-at[next - 1] / (at[next] - at[next - 1]) - 0.2) / 0.6));',
+    '    return rest[next - 1] + (rest[next] - rest[next - 1]) * go * go * (3 - 2 * go);',
     '  };',
+    '  const show = () => { pen.clearRect(0, 0, canvas.width, canvas.height); pen.drawImage(pictures[drawn], 0, 0, canvas.width, canvas.height); };',
     '  const draw = () => {',
     '    asked = false;',
-    '    const k = Math.round(part() * (pictures.length - 1));',
-    '    if (k === drawn) return;',
-    '    drawn = k;',
-    '    pen.clearRect(0, 0, canvas.width, canvas.height);',
-    '    pen.drawImage(pictures[k], 0, 0, canvas.width, canvas.height);',
+    '    const far = Math.min(pictures.length - 1, Math.round(part() / every)) - drawn;',
+    '    if (!far) return;',
+    '    // After a large step (a mouse, a key) it turns through the pictures between, within a few frames.',
+    '    drawn += Math.sign(far) * Math.ceil(Math.abs(far) / 4);',
+    '    show();',
+    '    follow();',
     '  };',
     '  const follow = () => { if (!asked) { asked = true; requestAnimationFrame(draw); } };',
     '  const load = async () => {',
-    '    pictures = await Promise.all(files.map(async (src) => { const p = new Image(); p.src = src; await p.decode(); return p; }));',
-    '    canvas.width = pictures[0].naturalWidth; canvas.height = pictures[0].naturalHeight;',
-    '    draw();',
+    "    first.loading = 'eager';",
+    '    pictures = await Promise.all(files.map(async (src, k) => {',
+    '      const p = k ? Object.assign(new Image(), { src }) : first;',
+    '      try { await p.decode(); return p; } catch { return null; }',
+    '    }));',
+    '    if (!pictures[0]) return;',
+    '    pictures.forEach((p, k) => { pictures[k] = p ?? pictures[k - 1]; }); // one that failed: the one before it',
+    '    canvas.width = first.naturalWidth; canvas.height = first.naturalHeight;',
+    '    show();',
     "    story.setAttribute('data-turning', '');",
     '    // It listens only while the story is in the window.',
     '    new IntersectionObserver(([e]) => {',
@@ -257,14 +278,13 @@
     '      follow();',
     '    }).observe(story);',
     '  };',
-    '  // The pictures are asked for when the page has loaded and the story is one window away. If one fails, the first stays.',
-    '  const near = new IntersectionObserver(([e]) => {',
-    '    if (e.isIntersecting) { near.disconnect(); load().catch(() => {}); }',
-    "  }, { rootMargin: '100% 0px' });",
-    "  if (document.readyState === 'complete') near.observe(story);",
-    "  else addEventListener('load', () => near.observe(story));",
+    '  // The pictures are asked for when the page has loaded, the visitor has begun to scroll and the story is one window away.',
+    "  const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); load(); } }, { rootMargin: '100% 0px' });",
+    "  const begin = () => (scrollY > 0 ? near.observe(story) : addEventListener('scroll', () => near.observe(story), { once: true, passive: true }));",
+    "  if (document.readyState === 'complete') begin();",
+    "  else addEventListener('load', begin);",
     '};',
-    "if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('.story[data-turn]').forEach(turn);"
+    "if (!calm.matches) document.querySelectorAll('.story[data-turn]').forEach(turn);"
   ];
 
   function storyLines(ext) {
@@ -306,7 +326,8 @@
           ', 1 MB in all at most (about 40 KB each: WebP or AVIF, 900px); a phone and a visitor who saves data get every second one. Each text takes `--motion-story-length` (' +
           n.storyStop +
           ') of a window; the product rests while a text is in the middle and turns between two.',
-        '- **The pictures** are one product, one light, one camera, turned by the same angle from each to the next. They are asked for only after the page has loaded and the visitor is one window away; until then, and if one fails, the first picture is there.',
+        '- **The pictures** are one product, one light, one camera, turned by the same angle from each to the next, on a transparent background and all cropped alike, the product filling about four fifths of the width. Each text rests on the picture that shows what it is about (`data-picture`). They are asked for only after the page has loaded, the visitor has begun to scroll and the story is one window away; until then the first picture is there, and one that fails is replaced by the one before it.',
+        '- **On a phone** a key that floats over the page (back to top, WhatsApp) is hidden while the story is in the window: it would cover its texts.',
         '- **No such pictures?** Say so to the user, and build the section in its still form (one picture, the texts beside it), or choose the shape `grow` in Hawiya: it needs one picture only. Never turn a flat photo with a CSS rotation.'
       );
     if (kind === 'steps')
@@ -314,7 +335,7 @@
         '- **Its size:** three to five steps, two or three short sentences each; each takes `--motion-story-length` (' +
           n.storyStop +
           ') of a window. The next picture fades in over the one before it halfway between two texts.',
-        '- **The pictures:** one for each step, all in one size (about 1000px, 1:1), with no transparent background or with the surface behind it as here.',
+        '- **The pictures:** one for each step, all in one size (about 1000px, 1:1), the product filling about four fifths of each; a transparent one shows the stage (`--stage`) behind it.',
         '- **On a phone** nothing stays in place: each step is its text and its picture under it.'
       );
     out.push(
@@ -564,14 +585,14 @@
     js = js.concat([
       '// A number that counts, the first time it is seen. The page holds its real value, twice:',
       '// <span class="sr-only">1,250</span><span aria-hidden="true" data-count="1250">1,250</span>',
-      "const format = new Intl.NumberFormat(document.documentElement.lang === 'en' ? 'en-u-nu-latn' : 'ar-u-nu-" +
-        digits +
-        "').format;",
+      "const locale = document.documentElement.lang === 'en' ? 'en-u-nu-latn' : 'ar-u-nu-" + digits + "';",
       'const count = (el, from = 0) => {',
       "  const last = el.textContent, to = Number(el.dataset.count), ms = time('--motion-count'), t0 = performance.now();",
+      "  const places = (el.dataset.count.split('.')[1] || '').length; // 1.2 counts as 0.1, 0.2 …",
+      '  const say = new Intl.NumberFormat(locale, { minimumFractionDigits: places, maximumFractionDigits: places }).format;',
       '  const step = (t) => {',
       '    const p = ms ? Math.min(1, Math.max(0, (t - t0) / ms)) : 1;',
-      '    el.textContent = p < 1 ? format(Math.round(from + (to - from) * (1 - (1 - p) ** 3))) : last;',
+      '    el.textContent = p < 1 ? say(from + (to - from) * (1 - (1 - p) ** 3)) : last;',
       '    if (p < 1) requestAnimationFrame(step);',
       '  };',
       '  if (ms) requestAnimationFrame(step);',
@@ -579,7 +600,11 @@
       '// Only the numbers still below the window: one that is already read never jumps back to 0.',
       "if ('IntersectionObserver' in window) {",
       '  const first = new IntersectionObserver((list) => {',
-      '    for (const e of list) if (e.isIntersecting) { first.unobserve(e.target); count(e.target); }',
+      '    for (const e of list) if (e.isIntersecting) {',
+      '      first.unobserve(e.target);',
+      '      // Reached by a jump, it is already in the middle of the window, and read: it stays.',
+      '      if (e.boundingClientRect.top > innerHeight / 2) count(e.target);',
+      '    }',
       '  });',
       "  for (const el of document.querySelectorAll('[data-count]'))",
       '    if (el.getBoundingClientRect().top >= innerHeight) first.observe(el);',

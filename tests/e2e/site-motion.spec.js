@@ -254,7 +254,7 @@ section { min-block-size: 700px; position: relative; } [id^="in-"] { position: a
 <body><div class="hw-top" aria-hidden="true"></div><header class="hw-header"><a href="#s4">4</a> <a href="#in-6">6</a></header>
 <section><b data-count="42">42</b></section>${[2, 3, 4, 5, 6, 7, 8]
     .map((n) => `<section id="s${n}" data-reveal><p id="in-${n}">نص</p><b data-count="1250">1,250</b></section>`)
-    .join('')}
+    .join('')}<section><i data-count="1.2">1.2</i></section>
 <script>${blocks('js')}</script>`;
   const errors = watchErrors(page);
   await page.setViewportSize({ width: 1000, height: 700 });
@@ -270,12 +270,37 @@ section { min-block-size: 700px; position: relative; } [id^="in-"] { position: a
   await still();
   expect(await top('#s4')).toBe(80);
   await expect(page.locator('#s4 b')).toHaveText('1,250');
+  // A number with a part keeps its places while it counts, and ends as it is written.
+  const said = await page.evaluate(async () => {
+    const el = document.querySelector('i');
+    const seen = [];
+    new MutationObserver(() => seen.push(el.textContent)).observe(el, { childList: true });
+    window.scrollBy(0, el.getBoundingClientRect().bottom - window.innerHeight + 40); // it comes up from below
+    const end = window.performance.now() + 4000;
+    while (window.performance.now() < end && !(seen.length > 1 && seen.at(-1) === '1.2'))
+      await new Promise((r) => window.requestAnimationFrame(r));
+    return seen;
+  });
+  expect(said.length).toBeGreaterThan(3);
+  for (const x of said) expect(x).toMatch(/^[01]\.\d$/);
+  expect(said.at(-1)).toBe('1.2');
   await page.locator('a[href="#in-6"]').click();
   await expect(page.locator('#s6')).not.toHaveAttribute('data-wait', '');
   await still();
   expect(await top('#in-6')).toBe(80);
   // The bar is over what scrolls under it, though the sections make layers of their own.
   expect(await page.evaluate(() => !!document.elementFromPoint(500, 30).closest('.hw-header'))).toBe(true);
+  // Reached by a jump, a number in the middle of the window is already read: it does not start again.
+  await page.reload();
+  const jumped = await page.evaluate(async () => {
+    const el = document.querySelector('#s5 b');
+    const seen = [];
+    new MutationObserver(() => seen.push(el.textContent)).observe(el, { childList: true });
+    el.scrollIntoView({ block: 'start' });
+    await new Promise((r) => setTimeout(r, 500));
+    return seen;
+  });
+  expect(jumped).toEqual([]);
   // Opened by a link from another page: the same place.
   await page.goto('about:blank');
   await page.goto('http://pack.test/#s5');

@@ -647,7 +647,7 @@
           H('bump', String(n.bump)) +
           ' and springs back. A chart draws itself within ' +
           H('draw', n.draw + 'ms') +
-          ', from its base or from its oldest point, once. None of these plays when a screen is only opened again, and never two at the same time on one screen: the one the user caused comes first. What changed while its screen was covered (a balance, under the transfer) waits until that screen is in view again.'
+          ', from its base or from its oldest point, once. None of these plays when a screen is only opened again, and never two at the same time on one screen (a row of figures that belong together counts as one): the one the user caused comes first. What changed while its screen was covered (a balance, under the transfer) waits until that screen is in view again.'
       );
     else
       out.push('- **Numbers and marks:** a number, a badge and a chart are at their new value at once (motion none).');
