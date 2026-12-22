@@ -18,6 +18,8 @@
  *     footer whose language menu switches the example's language;
  *   - sections fade and rise once as they come into view; cards lift under the pointer; Esc closes the drawer, the
  *     dialog and the language menu, and the focus goes back to the key that opened them.
+ * Phase 9, batch 2: with a scroll story in the identity (site.sections.story) the phone grows or turns with the scroll
+ * under the first screen, or stays while its screen changes with each feature, in place of the tabs (ctx.story).
  * Motion keeps its place when the example is drawn again (a clock shared by the drawings), and none of it runs for
  * visitors who ask for less motion, nor on the library review page (ctx.live false: the first state, no timers).
  *
@@ -132,6 +134,17 @@
           ['أهداف ادخار', 'حدّد هدفك وموعده، ونقترح عليك مبلغًا أسبوعيًا يوصلك إليه في وقته.'],
           ['تنبيهات في وقتها', 'نذكّرك قبل موعد كل فاتورة، وننبّهك حين تقترب من حدّ أي فئة.'],
           ['تقارير واضحة', 'صورة شهرية لمصروفك: أين ذهب مالك، وأين تستطيع أن توفّر.']
+        ]
+      },
+      // The scroll story (the identity's shape); the steps are the features above.
+      story: {
+        words: { label: 'قصة التطبيق', skip: 'تخطَّ العرض' },
+        grow: ['مالك كله في شاشة واحدة', 'رصيدك وميزانيتك وأهدافك وفواتيرك القادمة، من غير أن تتنقّل بين التطبيقات.'],
+        turnTitle: 'يومك مع مالك',
+        turn: [
+          ['صباحًا: نظرة واحدة', 'رصيدك وما بقي من ميزانية اليوم، قبل قهوتك.'],
+          ['ظهرًا: كل عملية في مكانها', 'تدفع بالبطاقة، فتجد العملية مصنّفة قبل أن تخرج من المتجر.'],
+          ['مساءً: خطوة نحو هدفك', 'يقترح عليك التطبيق مبلغًا صغيرًا تدّخره، وتوافق بلمسة.']
         ]
       },
       steps: {
@@ -351,6 +364,19 @@
           ['Saving goals', 'Set a goal and a date, and we suggest a weekly amount that gets you there on time.'],
           ['Timely alerts', 'A reminder before every bill is due, and a nudge when a category nears its limit.'],
           ['Clear reports', 'A monthly picture of your spending: where your money went, and where you can save.']
+        ]
+      },
+      story: {
+        words: { label: 'The app story', skip: 'Skip the show' },
+        grow: [
+          'All your money on one screen',
+          'Your balance, budget, goals and coming bills, without jumping between apps.'
+        ],
+        turnTitle: 'Your day with your money',
+        turn: [
+          ['Morning: one glance', 'Your balance and what is left of today’s budget, before your coffee.'],
+          ['Noon: every purchase in its place', 'Pay by card, and find it sorted before you leave the shop.'],
+          ['Evening: a step towards your goal', 'The app suggests a small amount to save, and you agree with one tap.']
         ]
       },
       steps: {
@@ -823,6 +849,13 @@
     '.pm-art .dv-phone { zoom: 0.56; }',
     '.pm-panel .dv-phone { zoom: 0.54; }',
     '.pm-slide--main .dv-phone { zoom: 0.52; }',
+    // In the scroll story the phone is as tall as its picture allows.
+    '.hw-story-art .pm-device .dv-phone { zoom: calc(var(--sc-view-n) * var(--pm-fill, 0.52) / 876); }',
+    '.hw-story[data-moves] .pm-device { --pm-fill: 0.66; }',
+    '.hw-story[data-moves][data-story="grow"] .pm-device { --pm-fill: 0.8; }',
+    '.pm-turning { --tilt: 4deg; --most: 38deg; }',
+    '.hw-story[data-story="turn"] .hw-story-art { perspective: 70rem; }',
+    '@container scene (max-width: 45.99rem) { .hw-story[data-story="turn"] .pm-device { --pm-fill: 0.34; } }',
     '.pm-slide--side .dv-phone { zoom: 0.4; }',
     // Numbers and the press strip.
     '.pm-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); gap: var(--space-4); padding: var(--space-5); border-radius: var(--radius-lg); background: var(--color-surface); border: 1px solid var(--color-border); text-align: center; }',
@@ -1671,6 +1704,34 @@
       })
     );
 
+    /* ------------------------------------------------------------ the scroll story */
+
+    // In the identity's shape (scenes/story.js); most identities have none. The steps are the features themselves:
+    // they take the place of the tabs below.
+    var story = H.web.storyOf ? H.web.storyOf(ctx) : 'none';
+    function storyArt(i) {
+      var ph = phone(screen(story === 'steps' ? FEATURE_SCREENS[i] : 0), fill(T.phones[1], { name: storyName(i) }), 0);
+      if (story !== 'turn') return ph;
+      var turning = el('div', 'pm-turning hw-story-turns');
+      turning.appendChild(ph);
+      return turning;
+    }
+    function storyName(i) {
+      return story === 'steps' ? T.features.tabs[i][0] : T.shots.items[0][0];
+    }
+    if (story === 'grow' || story === 'turn')
+      main.appendChild(
+        ctx.story({
+          after: '[data-section="features"]',
+          words: T.story.words,
+          head: story === 'turn' ? head(null, T.story.turnTitle) : null,
+          title: T.story.grow[0],
+          text: T.story.grow[1],
+          items: T.story.turn,
+          art: storyArt
+        })
+      );
+
     /* ------------------------------------------------------------ numbers and the press strip */
 
     var counters = [];
@@ -1734,6 +1795,13 @@
     var F = T.features;
     var features = section('features', true);
     features.appendChild(head(F.kicker, F.title, F.lead));
+    if (story === 'steps') {
+      // The phone stays and its screen changes with each feature. A story does not also come in as a section.
+      features.setAttribute('data-shown', 'true');
+      features.appendChild(
+        ctx.story({ after: '[data-anchor="how"]', words: T.story.words, items: F.tabs, art: storyArt })
+      );
+    }
     var feat = el('div', 'pm-feat');
     var tabs = el('div', 'pm-tabs');
     tabs.setAttribute('role', 'tablist');
@@ -1794,7 +1862,7 @@
     stack.appendChild(now);
     panel.appendChild(phone(stack, fill(T.phones[1], { name: F.tabs[S.feature][0] }), shown));
     feat.appendChild(panel);
-    features.appendChild(feat);
+    if (story !== 'steps') features.appendChild(feat);
     main.appendChild(features);
 
     /* ------------------------------------------------------------ how it works */

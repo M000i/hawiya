@@ -82,7 +82,24 @@ const IDENTITY_SCHEMA = {
     layout: { const: true },
     // Explicit membership in the catalog's New identities filter.
     isNew: { const: true },
-    templates: { type: 'object', minProperties: 1, propertyNames: { enum: ELEMENTS }, additionalProperties: T.$defs.id }
+    templates: {
+      type: 'object',
+      minProperties: 1,
+      propertyNames: { enum: ELEMENTS },
+      additionalProperties: T.$defs.id
+    },
+    // What the identity adjusts of its templates (as a choice's overrides: resolve.js), by element: { sections: { story } }.
+    overrides: {
+      type: 'object',
+      minProperties: 1,
+      propertyNames: { enum: ELEMENTS },
+      additionalProperties: {
+        type: 'object',
+        minProperties: 1,
+        propertyNames: { pattern: '^[a-z]+(-[a-z]+)*$' },
+        additionalProperties: { type: 'string', minLength: 1, maxLength: 60 }
+      }
+    }
   }
 };
 const checkIdentity = validate.compile(IDENTITY_SCHEMA);

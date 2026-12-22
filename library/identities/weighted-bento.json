@@ -59,5 +59,10 @@
     "desktop-shell": "deskshell-mac",
     "ext-shell": "extshell-standard",
     "ext-pages": "extpages-full"
+  },
+  "overrides": {
+    "sections": {
+      "story": "grow"
+    }
   }
 }

@@ -268,6 +268,16 @@
       ]
     },
     {
+      id: 'story',
+      key: 'gallery.sections.story.label',
+      items: [
+        { id: 'none', key: 'gallery.v.none' },
+        { id: 'grow', key: 'gallery.v.grow' },
+        { id: 'turn', key: 'gallery.v.turn' },
+        { id: 'steps', key: 'gallery.v.steps' }
+      ]
+    },
+    {
       id: 'exitOffer',
       key: 'gallery.sections.exitOffer.label',
       items: [
@@ -484,6 +494,26 @@
     '.st-costeps li{padding:2px 8px;border:1px solid var(--color-border);border-radius:99px}' +
     '.st-costeps li[aria-current]{border-color:var(--color-primary);font-weight:700}' +
     '.st-copage{display:grid;gap:8px;padding:12px}' +
+    // The scroll story's drawings: moments of it side by side, in the order they are read.
+    '.st-film{display:flex;gap:6px}' +
+    '.st-shot{position:relative;inline-size:98px;block-size:70px;overflow:hidden;border:1px solid var(--color-border);' +
+    'border-radius:8px;background:var(--color-background)}' +
+    '.st-shot>*{position:absolute;display:block}' +
+    '.st-pic{inset:0;margin:auto;inline-size:56px;block-size:40px;border-radius:6px;' +
+    'background:linear-gradient(150deg,color-mix(in srgb,var(--color-primary) 55%,var(--color-background)),var(--color-primary))}' +
+    '.st-pic[data-at="mid"]{inline-size:80px;block-size:56px}' +
+    '.st-pic[data-at="full"]{inline-size:100%;block-size:100%;border-radius:0}' +
+    '.st-pic[data-at="end"]{inset-block:10px;inset-inline:auto 8px;margin:0;inline-size:44px;block-size:52px}' +
+    '.st-pic[data-turn]{transform:perspective(160px) rotateY(var(--turn))}' +
+    '.st-pic[data-look="b"]{background:var(--color-secondary)}' +
+    '.st-pic[data-look="c"]{background:linear-gradient(150deg,var(--color-secondary),var(--color-primary))}' +
+    '.st-words{display:grid;gap:4px;inset-inline-start:8px;inline-size:34px}' +
+    '.st-words[data-at="up"]{inset-block-start:10px}.st-words[data-at="mid"]{inset-block-start:28px}' +
+    '.st-words[data-at="low"]{inset-block-start:46px}' +
+    '.st-words>span{display:block;block-size:5px;border-radius:3px;background:var(--color-on-surface);opacity:.75}' +
+    '.st-words>span:last-child{inline-size:70%;opacity:.35}' +
+    '.st-words[data-card]{inset-block-start:38px;inline-size:52px;padding:6px;border-radius:5px;' +
+    'background:var(--color-background)}' +
     '@media (prefers-reduced-motion: reduce){.st-stage *{transition:none!important;animation:none!important}}';
 
   function recipeCss(element, id) {
@@ -936,6 +966,50 @@
     box.appendChild(captioned(K, t('gallery.hero.phone'), phone));
   }
 
+  // A scroll story drawn as moments side by side, in the order they are read: the picture, and the text beside or
+  // over it. No story is one moment.
+  var STORY_ROW = SECTION_ROWS.filter(function (row) {
+    return row.id === 'story';
+  })[0];
+  function storyFilm(K, kind) {
+    var film = K.el('div', 'st-film');
+    film.setAttribute('data-story-film', kind);
+    function shot(pic, words) {
+      var s = K.el('div', 'st-shot');
+      var p = K.el('span', 'st-pic');
+      Object.keys(pic).forEach(function (k) {
+        if (k === 'turn') {
+          p.setAttribute('data-turn', '');
+          p.style.setProperty('--turn', pic.turn + 'deg');
+        } else p.setAttribute('data-' + k, pic[k]);
+      });
+      s.appendChild(p);
+      if (words) {
+        var w = K.el('span', 'st-words');
+        if (words === 'card') w.setAttribute('data-card', '');
+        else w.setAttribute('data-at', words);
+        w.appendChild(K.el('span'));
+        w.appendChild(K.el('span'));
+        s.appendChild(w);
+      }
+      film.appendChild(s);
+    }
+    if (kind === 'grow') {
+      shot({});
+      shot({ at: 'mid' });
+      shot({ at: 'full' }, 'card');
+    } else if (kind === 'turn') {
+      shot({ at: 'end', turn: -50 }, 'up');
+      shot({ at: 'end', turn: 0 }, 'mid');
+      shot({ at: 'end', turn: 50 }, 'low');
+    } else if (kind === 'steps') {
+      shot({ at: 'end' }, 'mid');
+      shot({ at: 'end', look: 'b' }, 'mid');
+      shot({ at: 'end', look: 'c' }, 'mid');
+    } else shot({ at: 'end' }, 'mid');
+    return film;
+  }
+
   // A preset's card: three of its blocks drawn small (features, testimonials, prices).
   function drawSectionsCard(host, identity) {
     var tpl = H.library.find('sections', host.getAttribute('data-site-template'));
@@ -990,6 +1064,27 @@
       kind.appendChild(list);
       box.appendChild(kind);
     });
+    // The scroll story's shapes (phase 9), and where to see the chosen one move.
+    var story = K.el('div', 'st-kind');
+    story.setAttribute('data-sections-kind', 'story');
+    story.appendChild(K.el('p', 'st-cap', t('gallery.sections.story.label')));
+    var shapes = K.el('div', 'st-variants');
+    var chosenStory = site.sections.story || 'none';
+    STORY_ROW.items.forEach(function (item) {
+      var v = captioned(K, t(item.key), storyFilm(K, item.id));
+      v.className = 'st-variant';
+      v.setAttribute('data-variant-sample', item.id);
+      if (site.sections.present && chosenStory === item.id) v.setAttribute('data-chosen', '');
+      shapes.appendChild(v);
+    });
+    story.appendChild(shapes);
+    var motionless = identity.extensions.motionSpec;
+    motionless = !!(motionless && motionless.spring && !(motionless.spring.response > 0));
+    if (motionless) story.appendChild(K.el('p', 'st-cap', t('gallery.sections.story.still')));
+    else if (chosenStory !== 'none') story.appendChild(K.el('p', 'st-cap', t('gallery.sections.story.where')));
+    if (!motionless && chosenStory === 'turn')
+      story.appendChild(K.el('p', 'st-cap', t('gallery.sections.story.pictures')));
+    box.appendChild(story);
     // The exit offer, drawn open, when the identity has it.
     if (site.sections.exitOffer === 'once') {
       var ph = page(K, 'phone');

@@ -952,7 +952,13 @@
       sectionDuration: still ? 0 : between(28, m.duration.slow * 0.16, 64) * 10, // ms
       lift: still ? 0 : between(2, m.distance / 2, 6), // px a card rises under the pointer
       zoom: still ? 1 : (100 + between(2, m.distance * 0.4, 6)) / 100, // a picture inside its frame
-      nudge: still ? 0 : between(3, m.distance / 2, 6) // px an arrow moves the way the text reads
+      nudge: still ? 0 : between(3, m.distance / 2, 6), // px an arrow moves the way the text reads
+      // The scroll story: what its picture grows from and how many windows of scrolling that takes, how many each stop
+      // of a turn or of the steps takes, and the pictures a turn is made of. A quiet identity has a smaller story.
+      storyFrom: still ? 1 : m.distance < 8 ? 0.84 : 0.55,
+      storyLength: still ? 0 : m.distance < 8 ? 0.6 : 1,
+      storyStop: still ? 0 : m.distance < 8 ? 0.65 : 0.8,
+      storyFrames: still ? 1 : m.distance < 8 ? 12 : 24
     };
   }
   var SITE_TYPES = { website: true, landing: true };
@@ -962,7 +968,12 @@
     var w = hasOwn(SITE_TYPES, id.project.type) ? siteNumbers(m) : null;
     if (!w) return [];
     var n = momentNumbers(m);
-    return [
+    var sections = id.extensions.site && id.extensions.site.sections;
+    var kind = !w.still && sections && sections.story !== 'none' && sections.story;
+    var story = [];
+    if (kind === 'grow') story.push(['--motion-story-from', String(w.storyFrom), '1']);
+    if (kind) story.push(['--motion-story-length', String(kind === 'grow' ? w.storyLength : w.storyStop), '0']);
+    return story.concat([
       ['--motion-section-distance', w.sectionDistance + 'px', '0px'],
       ['--motion-section-duration', w.sectionDuration + 'ms', '0ms'],
       ['--motion-lift', w.lift + 'px', '0px'],
@@ -978,7 +989,7 @@
       ['--motion-skeleton-pulse', n.skeletonPulse + 'ms', '0ms'],
       ['--motion-empty-drift', n.emptyDrift + 'px', '0px'],
       ['--motion-empty-cycle', n.emptyCycle + 'ms', '0ms']
-    ];
+    ]);
   }
   function motionPairs(id) {
     var m = id.extensions.motionSpec;
@@ -2799,6 +2810,8 @@
     // With the website's own motion (phase 9) the numbers have names, and an identity without motion reveals nothing.
     if (own) out.push('- **Coming into view:** ' + own.revealText(id.extensions));
     else out.push('- **Coming into view:** ' + (x.reveal === 'none' ? 'sections are simply there (no reveal).' : 'each section ' + (x.reveal === 'rise' ? 'fades in and rises by a few `--motion-distance`' : 'fades in') + ' once, the first time it comes into view, with `--motion-duration-slow` and `--motion-ease-enter`; never under reduced motion, and never hiding content from a screen reader.'));
+    // The scroll story (phase 9, batch 2); an identity made before it says nothing.
+    if (own && x.story) out.push('- **Scroll story:** ' + own.storyText(id.extensions));
     out.push('- **Exit offer:** ' + (x.exitOffer === 'once' ? 'a dialog (`role="dialog"`, `aria-modal="true"`, a title, a discount code, a main key and a quiet "No, thanks") shown **once** per visit when the pointer leaves the page through its top edge; Esc and a click outside close it, the focus goes to its main key and stays inside. Never on a phone page load, never over another dialog.' : 'none.'));
     out.push('- A long page may add a sticky in-page nav under the header (`.hw-secnav`, a `<nav aria-label>` of buttons) that scrolls to each section and marks the one being read with `aria-current="true"`.');
     out.push('');

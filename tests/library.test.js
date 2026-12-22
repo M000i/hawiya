@@ -308,6 +308,7 @@ test('every ready identity: no blocking problem and no warning of any kind, in A
       const selections = Object.fromEntries(
         build.ELEMENTS.map((e) => [e, { template: e === 'direction' ? d : ready.templates[e] }])
       );
+      for (const [e, o] of Object.entries(ready.overrides || {})) selections[e].overrides = { ...o };
       const id = resolve.resolve({ name: ready.id, selections }, sel.data);
       const problems = rules.identity(id, find).problems.map((p) => p.rule + ' ' + (p.template || p.element));
       const w = rules.warnings(id, find);
@@ -320,6 +321,19 @@ test('every ready identity: no blocking problem and no warning of any kind, in A
     [],
     'blocking problems, warnings, or elements the warnings could not check'
   );
+});
+
+// Phase 9, batch 2 (owner, 2026-12-22): the scroll story is off by default; the ready identities that show the product on
+// their first screen, and that move, start with the picture that grows. Nothing else is adjusted.
+test('ready identities: the scroll story starts only with a product on the first screen and motion', () => {
+  const product = Object.fromEntries(sel.data.templates.hero.map((t) => [t.id, t.tokens.hero.layout.$value]));
+  const moves = Object.fromEntries(sel.data.templates.motion.map((t) => [t.id, t.id !== 'motion-none']));
+  const want = sel.data.identities.filter(
+    (i) => product[i.templates.hero] === 'product' && moves[i.templates.motion]
+  );
+  assert.equal(want.length, 11);
+  for (const i of sel.data.identities)
+    assert.deepEqual(i.overrides, want.includes(i) ? { sections: { story: 'grow' } } : undefined, i.id);
 });
 
 test('picker/data is exactly what the library builds to', () => {

@@ -32,6 +32,7 @@ const H = run();
 // What each kit gives an example (picker/js/ui/preview.js builds ctx with them).
 const USES = {
   web: /ctx\.(header|footer|whatsapp|cookies|langSwitch|toTop|announce|stickyCta|hero|section|sectionNav|exitOffer|rating|payBadges|installments|productCard|invoice|qr|shareCard|emailPreview)\b|H\.web\b/,
+  story: /ctx\.story\b|H\.web\.storyOf\b/,
   devices: /ctx\.(phone|android|mac|macWindow|windows|winWindow|browser)\b|H\.devices\b|^\s{4}(device|kit):/m,
   app: /ctx\.app\b|H\.appKit\b|['" ]app-[a-z]/,
   webapp: /ctx\.(shell|table)\b|H\.webApp\b|['" ]wa-[a-z]/,
@@ -44,7 +45,14 @@ const USES = {
 };
 // A kit that brings another (loader.js): the app, desktop and extension kits are drawn in the device frames; the
 // tablet kit is the app kit's blocks in a tablet.
-const BRINGS = { app: ['devices'], desk: ['devices'], ext: ['devices'], tablet: ['devices', 'app'], pos: ['devices'], email: ['devices'] };
+const BRINGS = {
+  app: ['devices'],
+  desk: ['devices'],
+  ext: ['devices'],
+  tablet: ['devices', 'app'],
+  pos: ['devices'],
+  email: ['devices']
+};
 
 test('each example loads the kits it draws with, and no other', () => {
   const names = H.sceneLoader.names();

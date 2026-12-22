@@ -95,6 +95,7 @@
  *                     payments: [..], installments, invoice } } (its own, or for an identity made before the elements
  *                     the ones its templates would give)
  *   ctx.hero(c), ctx.section(kind, c), ctx.sectionNav(items, o), ctx.exitOffer(o)
+ *   ctx.story(o)      the scroll story in the identity's shape, or null (scenes/story.js; launch and promo)
  *                     the website kit's part B (scenes/blocks.js): the first screen and the twelve ready sections in the
  *                     identity's looks, the sticky in-page nav and the exit offer
  *   ctx.rating(value, count, o), ctx.payBadges(o), ctx.installments(total, o), ctx.productCard(c), ctx.invoice(o),
@@ -898,6 +899,8 @@
     return typeof scene.start === 'function' ? scene.start() : {};
   }
 
+  // A window under this many pixels is too short for a picture that stays while its text passes (the scroll story).
+  var SHORT = 420;
   // The height of the stage's window the scene is seen through (or of the host where there is no stage).
   function viewHeight() {
     var box = host && host.closest ? host.closest('.stage-window') : null;
@@ -1007,6 +1010,7 @@
     var view = live ? viewHeight() : 600;
     wrap.style.setProperty('--sc-view', view + 'px');
     wrap.style.setProperty('--sc-view-n', String(view)); // the same height as a plain number (a device's scale)
+    wrap.toggleAttribute('data-short', view < SHORT); // too short for a picture that stays with its text (scenes/story.js)
     var layer = el('div', 'sc-layer');
     wrap.appendChild(layer);
 
@@ -1188,6 +1192,10 @@
     };
     ctx.exitOffer = function (o) {
       return H.web && H.web.exitOffer ? H.web.exitOffer(ctx, o) : null;
+    };
+    // The scroll story (scenes/story.js, with the examples that show one): the section, or null.
+    ctx.story = function (o) {
+      return H.web && H.web.story ? H.web.story(ctx, o) : null;
     };
     // Part C (scenes/shop.js): the store and payment pieces.
     ['rating', 'payBadges', 'installments', 'productCard', 'invoice', 'qr', 'shareCard', 'emailPreview'].forEach(
@@ -1388,6 +1396,7 @@
           if (wrap) {
             wrap.style.setProperty('--sc-view', h + 'px');
             wrap.style.setProperty('--sc-view-n', String(h));
+            wrap.toggleAttribute('data-short', h < SHORT);
           }
           // A device lays itself out for the window's height (the computer's dock, say): draw it again, as it was.
           var scene = H.scenes && H.scenes[sceneName];

@@ -22,6 +22,8 @@
  * Add-ons batch 5, part B: the first screen is the identity's (ctx.hero) around the launch's own words, colours, price,
  * countdown and product (the video layout's poster plays the film); with the identity's before-and-after comparison,
  * a slider shows the first generation and Sada Pro one over the other.
+ * Phase 9, batch 2: with a scroll story in the identity (site.sections.story), the case grows or turns with the scroll
+ * under the first screen, or stays beside three steps (ctx.story, scenes/story.js).
  *
  * The text below is sample content of the product being designed, in both preview languages; it is not the tool's
  * own interface text (that lives in picker/i18n/). The DOM is built with createElement and textContent only; keys
@@ -75,6 +77,26 @@
           ['ألمنيوم معاد تدويره', 'علبة من ألمنيوم معاد تدويره بالكامل، بلمسة ناعمة لا تُبقي أثر البصمات.'],
           ['غطاء مغناطيسي', 'يُغلق بهدوء ويثبت في مكانه، فلا تسقط السماعتان في الحقيبة.'],
           ['شحن لاسلكي', 'ضعها على أي شاحن لاسلكي، أو اشحنها بكابل USB-C.']
+        ]
+      },
+      // The scroll story (the identity's shape: one of the three).
+      story: {
+        words: { label: 'قصة المنتج', skip: 'تخطَّ العرض' },
+        grow: [
+          'صغيرة في اليد، كبيرة في التفاصيل',
+          'علبة من ألمنيوم معاد تدويره، تحمل السماعتين وشحن أسبوع كامل، وتختفي في جيبك.'
+        ],
+        turnTitle: 'من كل جهة، الإتقان نفسه',
+        turn: [
+          ['من الجانب: حواف ملساء', 'سماكة صغيرة وحواف مدوّرة، فتنزلق في الجيب ولا تعلق.'],
+          ['من الأمام: ضوء واحد يكفي', 'نظرة إلى الضوء الأمامي، وتعرف أن العلبة مشحونة.'],
+          ['من الجانب الآخر: تُفتح بإصبع', 'غطاء مغناطيسي يرتفع بلمسة، ويعود إلى مكانه بهدوء.']
+        ],
+        stepsTitle: 'من جيبك إلى أذنك',
+        steps: [
+          ['تفتح العلبة', 'غطاء مغناطيسي يرتفع بإصبع واحد، والسماعتان جاهزتان قبل أن تخرجهما.'],
+          ['تخرج السماعتان', 'تتصلان بجوالك وحدهما، ولا تحتاج إلى أي إعداد.'],
+          ['وتنسى أنهما هناك', 'شكل يستقر في الأذن بلا ضغط، فلا يبقى إلا ما تسمعه.']
         ]
       },
       features: {
@@ -342,6 +364,34 @@
           ],
           ['Magnetic lid', 'It closes quietly and stays shut, so the earbuds never fall out in your bag.'],
           ['Wireless charging', 'Lay it on any wireless charger, or charge it with a USB-C cable.']
+        ]
+      },
+      story: {
+        words: { label: 'The product story', skip: 'Skip the show' },
+        grow: [
+          'Small in the hand, big on detail',
+          'A case of recycled aluminium that carries the earbuds and a full week of charge, and disappears in your pocket.'
+        ],
+        turnTitle: 'The same care on every side',
+        turn: [
+          ['From the side: smooth edges', 'Slim, with rounded edges, so it slides into a pocket and never catches.'],
+          ['From the front: one light is enough', 'A glance at the front light tells you the case is charged.'],
+          [
+            'From the other side: one finger opens it',
+            'A magnetic lid lifts at a touch and closes again without a sound.'
+          ]
+        ],
+        stepsTitle: 'From your pocket to your ear',
+        steps: [
+          [
+            'Open the case',
+            'A magnetic lid lifts with one finger, and the earbuds are ready before you take them out.'
+          ],
+          ['Take them out', 'They connect to your phone by themselves. There is nothing to set up.'],
+          [
+            'Forget they are there',
+            'A shape that rests in the ear without pressure, so all that is left is what you hear.'
+          ]
         ]
       },
       features: {
@@ -688,6 +738,10 @@
     '.lc-prod[data-size="view"] { inline-size: 17em; block-size: 13em; font-size: clamp(0.6rem, 3.3cqi, 1.15rem); }',
     '.lc-prod[data-size="order"] { inline-size: 16em; block-size: 12em; font-size: clamp(0.55rem, 2.8cqi, 1rem); }',
     '.lc-prod[data-size="film"] { inline-size: 16em; block-size: 12em; font-size: clamp(0.42rem, min(2.6cqi, calc(var(--sc-view) / 30)), 1.25rem); }',
+    '.lc-prod[data-size="story"] { inline-size: 17em; block-size: 14em; font-size: clamp(0.9rem, min(4.2cqi, calc(var(--sc-view) / 21)), 2.2rem); }',
+    '.lc-prod[data-size="story"] .lc-float { block-size: 9em; inline-size: 12em; }',
+    '.hw-story .lc-prod[data-size="hero"] { font-size: clamp(0.6rem, 2.1cqi, 1.15rem); }',
+    '.hw-story .lc-solo { font-size: clamp(1.5rem, 3.4cqi, 2.4rem); }',
     '.lc-prod[data-size="thumb"] { inline-size: 13em; block-size: 10.5em; font-size: 0.3rem; }',
     '.lc-solo { position: relative; display: block; inline-size: 5em; block-size: 7.6em; font-size: clamp(1.1rem, 5cqi, 1.7rem); }',
     '.lc-solo .lc-bud { position: absolute; inset: 0; margin: auto; }',
@@ -1603,6 +1657,39 @@
         form: { button: T.preorder }
       })
     );
+
+    // ---------- The scroll story, in the identity's shape (scenes/story.js); most identities have none ----------
+    var story = H.web.storyOf ? H.web.storyOf(ctx) : 'none';
+    if (story !== 'none') {
+      var Y = T.story;
+      page.appendChild(
+        ctx.story({
+          after: '[data-section="design"]',
+          words: Y.words,
+          head: story === 'grow' ? null : head(null, story === 'turn' ? Y.turnTitle : Y.stepsTitle),
+          title: Y.grow[0],
+          text: Y.grow[1],
+          items: Y[story],
+          // The case, for the picture that grows and the one that turns; in the steps the case, the earbuds out of it,
+          // then one earbud.
+          art: function (i) {
+            if (story === 'steps' && i === 1)
+              return product('hero', S.tint, { follow: true, buds: true, turn: -24, tilt: -10 });
+            if (story === 'steps' && i === 2) {
+              var one = el('span', 'lc-solo lc-tone');
+              one.setAttribute('aria-hidden', 'true');
+              one.setAttribute('data-tone', String(S.tint));
+              one.setAttribute('data-follow', 'true');
+              one.appendChild(bud('a'));
+              return one;
+            }
+            var it = product('story', S.tint, { follow: true, turn: story === 'turn' ? 0 : -18, tilt: -10 });
+            if (story === 'turn') it.querySelector('.lc-obj').classList.add('hw-story-turns');
+            return it;
+          }
+        })
+      );
+    }
 
     // ---------- Design: turn it, pick its colour ----------
     var design = section('design');

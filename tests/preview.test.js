@@ -39,9 +39,8 @@ test('cssVariables gives, for each mode, exactly the declarations tokens.css mak
   assert.throws(() => generate.cssVariables(ready('calm-corporate'), 'dim'), /mode must be light or dark/);
 });
 
-// Every example in picker/scenes (devices.js holds the device frames, app-kit.js the app kit, web.js, blocks.js and
-// shop.js the website kit; a
-// file still being written registers nothing).
+// Every example in picker/scenes (devices.js holds the device frames, app-kit.js the app kit, web.js, story.js,
+// blocks.js and shop.js the website kit; a file still being written registers nothing).
 const KITS = [
   'devices.js',
   'app-kit.js',
@@ -49,6 +48,7 @@ const KITS = [
   'pos-kit.js',
   'email-kit.js',
   'web.js',
+  'story.js',
   'blocks.js',
   'shop.js',
   'webapp-kit.js',

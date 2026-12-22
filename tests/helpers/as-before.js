@@ -16,6 +16,11 @@ function asBefore(extensions) {
     delete out.motionSpec.press;
     delete out.motionSpec.stagger;
   }
+  // Phase 9 (2026-12-22): the scroll story. An older identity has none, and says so once it is built again.
+  if (out.site && out.site.sections && out.site.sections.story === 'none') {
+    out.site = { ...out.site, sections: { ...out.site.sections } };
+    delete out.site.sections.story;
+  }
   return out;
 }
 module.exports = { asBefore };

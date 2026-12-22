@@ -642,12 +642,17 @@
   'gallery.sections.compare.label': 'Comparison',
   'gallery.sections.guarantee.label': 'Guarantee',
   'gallery.sections.reveal.label': 'Sections coming into view',
+  'gallery.sections.story.label': 'Scroll story',
+  'gallery.sections.story.where': 'Scroll through it in the “Product launch” and “Mobile app” examples.',
+  'gallery.sections.story.pictures':
+    'On your site, “Turns” needs a set of pictures of the product as it turns. Without them choose “Grows”: one picture is enough.',
+  'gallery.sections.story.still': 'Your identity has no motion, so it shows no scroll story.',
   'gallery.sections.exitOffer.label': 'Exit offer (once)',
   'gallery.sections.older':
     'Your identity is older than this element: the ready sections stay out of its files until you choose one here.',
   'gallery.sections.sample': "Each block in its looks; the marked one is your identity's choice",
   'gallery.sections.note':
-    'Counters, the moving strip and sections coming into view stand still for visitors who ask for less motion. The exit offer shows only once, when the pointer heads out of the page.',
+    "Counters, the moving strip, sections coming into view and the scroll story stand still for visitors who ask for less motion. The story is one section that moves with the visitor's own scroll, and never changes its speed. The exit offer shows only once, when the pointer heads out of the page.",
   'gallery.v.split': 'Side by side',
   'gallery.v.centered': 'Centered',
   'gallery.v.overlay': 'Picture behind',
@@ -685,6 +690,8 @@
   'gallery.v.banner': 'Banner',
   'gallery.v.fade': 'Fade',
   'gallery.v.rise': 'Rise',
+  'gallery.v.grow': 'Grows',
+  'gallery.v.turn': 'Turns',
   'gallery.v.once': 'Once',
   'gallery.commerce.productCard.label': 'Product card',
   'gallery.commerce.rating.label': 'Rating',
@@ -1640,6 +1647,7 @@
     'First screen: {name}; layout: {layout}, text {align}, picture: {media}, keys: {cta}, and under the keys: {trust}.',
   'describe.sections':
     'Ready sections: {name}; features: {features}, testimonials: {testimonials}, questions: {faq}, prices: {pricing}, numbers: {stats}, logos: {logos}, call to action: {cta}, team: {team}, gallery: {gallery}, contact: {contact}, comparison: {compare}, guarantee: {guarantee}; sections coming into view: {reveal}; and {exitOffer}.',
+  'describe.sections.story': "Scroll story: {story}; one section whose picture moves with the visitor's scroll.",
   'describe.commerce':
     'Store and payment: {name}; product card: {productCard}, rating: {rating}, cart: {cart}, checkout: {checkout}, payment methods: {payments}, pay later: {installments}, invoice: {invoice}.',
   'describe.commerce.payments.none': 'no payment method shown',

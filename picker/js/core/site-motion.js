@@ -10,6 +10,9 @@
  *   revealText(ext)    -> how the ready sections come into view, in one sentence (the "Ready sections" part)
  *   headerLines(ext)   -> the header while scrolling: [line, …] with its code, for shrink and for a transparent bar
  *   sectionText(ext, block, variant) -> what replaces the text of a ready section that moves by itself, or null
+ *   storyOf(ext)       -> the scroll story (batch 2): none | grow | turn | steps; none for an identity without motion
+ *   storyText(ext)     -> the story in one sentence (the "Ready sections" part)
+ *   storyLines(ext)    -> its rules and its code, for the chosen shape only (the end of lines); [] without one
  * ext is the identity's extensions. The words are English only: they go into DESIGN.md, which is written in English.
  */
 (function (root, factory) {
@@ -64,6 +67,276 @@
 
   function code(lang, text) {
     return ['```' + lang].concat(text, ['```', '']);
+  }
+
+  /* ---------- the scroll story (batch 2) ---------- */
+
+  function storyOf(ext) {
+    var n = numbers(ext);
+    var s = ext && ext.site && ext.site.sections;
+    if (!n || n.still || !s) return 'none';
+    return s.story || 'none';
+  }
+  var STORY_WORDS = {
+    grow: 'a picture of the product starts as a card and **grows** with the scroll until it fills the window; then its text comes up over it',
+    turn: 'the product **turns** with the scroll and rests at every feature, whose text passes beside it',
+    steps: 'the **steps** pass beside a picture that stays, and it changes with each one'
+  };
+  function storyText(ext) {
+    var kind = storyOf(ext);
+    if (kind === 'none') {
+      var n = numbers(ext);
+      return (
+        'none' +
+        (n && n.still ? ' (the identity has no motion)' : '') +
+        ': no section stays in place or moves with the scroll.'
+      );
+    }
+    return (
+      '`' +
+      kind +
+      '`: ' +
+      STORY_WORDS[kind] +
+      '. One section of the page, following the visitor\'s own scroll; its rules and its code are under "Motion" ("The scroll story").'
+    );
+  }
+
+  var SKIP = '  <a class="story-skip" href="#after-story">تخطَّ العرض</a> <!-- in English: Skip the show -->';
+  var AFTER = '<section id="after-story" tabindex="-1">…</section> <!-- the next section -->';
+  var SKIP_CSS = [
+    '.story { position: relative; }',
+    '.story-skip { position: absolute; z-index: 2; inset-block-start: var(--space-4); inset-inline-start: var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--color-background); color: var(--color-on-surface); }',
+    '.story-skip:not(:focus) { inline-size: 1px; block-size: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }'
+  ];
+  var STORY_HTML = {
+    grow: [
+      '<section class="story" aria-labelledby="story-title">',
+      SKIP,
+      '  <div class="story-pin">',
+      '    <img class="story-picture" src="…" alt="…" width="2400" height="1350" loading="lazy" decoding="async">',
+      '  </div>',
+      '  <div class="story-text"><h2 id="story-title">…</h2><p>…</p></div>',
+      '</section>',
+      AFTER
+    ],
+    turn: [
+      '<!-- data-turn: the pictures, {n} from 1 to data-frames; the first is the one the page shows without the turn -->',
+      '<section class="story" aria-labelledby="story-title" data-turn="/pictures/turn-{n}.webp" data-frames="FRAMES">',
+      SKIP,
+      '  <h2 id="story-title">…</h2>',
+      '  <div class="story-turn">',
+      '    <div class="story-pin">',
+      '      <img class="story-picture" src="/pictures/turn-1.webp" alt="…" width="900" height="900" loading="lazy" decoding="async">',
+      '      <canvas class="story-frames" aria-hidden="true"></canvas>',
+      '    </div>',
+      '    <div class="story-texts">',
+      '      <div class="story-text"><h3>…</h3><p>…</p></div> <!-- one for each stop, three or four in all -->',
+      '    </div>',
+      '  </div>',
+      '</section>',
+      AFTER
+    ],
+    steps: [
+      '<section class="story" aria-labelledby="story-title">',
+      SKIP,
+      '  <h2 id="story-title">…</h2>',
+      '  <div class="story-steps" style="--n: 3"> <!-- --n: how many steps, three to five; --i: which one, from 0 -->',
+      '    <div class="story-step" style="--i: 0">',
+      '      <div class="story-text"><h3>…</h3><p>…</p></div>',
+      '      <img class="story-picture" src="…" alt="…" width="1000" height="1000" loading="lazy" decoding="async">',
+      '    </div>',
+      '    <div class="story-step" style="--i: 1">…</div>',
+      '    <div class="story-step" style="--i: 2">…</div>',
+      '  </div>',
+      '</section>',
+      AFTER
+    ]
+  };
+  var STORY_CSS = {
+    grow: [
+      '.story-picture { display: block; inline-size: 100%; block-size: auto; border-radius: var(--radius-lg); }',
+      '.story-text { max-inline-size: 28rem; margin: var(--space-4) var(--space-6); padding: var(--space-6); border-radius: var(--radius-lg); background: var(--color-background); color: var(--color-on-surface); }',
+      '',
+      '/* The movement. Without it (an older browser, reduced motion, print) the rules above are the whole section. */',
+      '@supports (animation-timeline: view()) {',
+      '  @media screen and (prefers-reduced-motion: no-preference) {',
+      '    .story { --grow: calc(var(--motion-story-length) * 100svh); view-timeline: --story block; }',
+      '    .story-pin { position: sticky; inset-block-start: 0; block-size: 100svh; overflow: clip; }',
+      '    .story-picture { /* a little larger than the window, so its round corners end outside it */',
+      '      position: absolute; inset: calc(var(--radius-lg) * -1); max-inline-size: none; object-fit: cover;',
+      '      inline-size: calc(100% + 2 * var(--radius-lg)); block-size: calc(100% + 2 * var(--radius-lg));',
+      '      animation: story-grow linear both; animation-timeline: --story; animation-range: contain 0% contain var(--grow);',
+      '    }',
+      '    .story-text { position: relative; margin-block: var(--grow) 12svh; } /* it comes up once the picture is full */',
+      '  }',
+      '  @media screen and (prefers-reduced-motion: no-preference) and (max-width: 44rem) {',
+      '    .story { --grow: calc(var(--motion-story-length) * 60svh); } /* shorter on a phone */',
+      '  }',
+      '}',
+      '@keyframes story-grow { from { scale: var(--motion-story-from); } }'
+    ],
+    turn: [
+      '.story-picture { display: block; inline-size: 100%; block-size: auto; }',
+      '.story-frames { display: none; }',
+      '.story-text { margin-block: var(--space-6); }',
+      '',
+      '/* The movement. Without it (no script, reduced motion, print) the rules above are the whole section. */',
+      '@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {',
+      '  .story-turn { --stop: calc(var(--motion-story-length) * 100svh); --edge: calc((100svh - var(--stop)) / 2); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: var(--space-8); padding-block: var(--edge); }',
+      '  .story-texts { grid-area: 1 / 1; }',
+      '  .story-text { display: grid; align-content: center; min-block-size: var(--stop); margin: 0; }',
+      '  .story-pin { grid-area: 1 / 2; align-self: start; position: sticky; inset-block-start: var(--edge); block-size: var(--stop); }',
+      '  .story-pin > * { display: block; position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; }',
+      '  .story[data-turning] .story-picture { opacity: 0; } /* the canvas shows it now; its words stay for a screen reader */',
+      '}',
+      '@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) and (max-width: 60rem) {',
+      '  /* On a phone the product stays at the top and the texts pass under it. --bar: the height of a header that stays. */',
+      '  .story-turn { --bar: 4rem; display: block; padding-block: 0; }',
+      '  .story-pin { z-index: 1; inset-block-start: var(--bar); block-size: 42svh; background: var(--color-background); }',
+      '  .story-text { min-block-size: 50svh; }',
+      '}'
+    ],
+    steps: [
+      '.story-step { display: grid; gap: var(--space-4); margin-block-end: var(--space-7); }',
+      '.story-picture { display: block; inline-size: 100%; block-size: auto; border-radius: var(--radius-lg); background: var(--color-surface); }',
+      '@media (min-width: 60rem) { .story-step { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--space-8); align-items: center; } }',
+      '',
+      '/* The movement, on a wide window. Without it (a phone, an older browser, reduced motion, print) the rules above are',
+      '   the whole section: each step has its own picture. */',
+      '@supports (animation-timeline: view()) {',
+      '  @media screen and (min-width: 60rem) and (prefers-reduced-motion: no-preference) {',
+      '    .story-steps { --stop: calc(var(--motion-story-length) * 100svh); --edge: calc((100svh - var(--stop)) / 2); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: var(--space-8); padding-block: var(--edge); view-timeline: --story block; }',
+      '    .story-step { display: contents; }',
+      '    .story-text { grid-column: 1; grid-row: calc(var(--i) + 1); display: grid; align-content: center; min-block-size: var(--stop); }',
+      '    .story-picture { /* all in one place, each over the one before it: hence the background */',
+      '      grid-column: 2; grid-row: 1 / span var(--n); align-self: start; position: sticky; inset-block-start: var(--edge); block-size: var(--stop); object-fit: contain;',
+      '      animation: story-in linear both; animation-timeline: --story;',
+      '      animation-range: contain calc((var(--i) - 0.6) / (var(--n) - 1) * 100%) contain calc((var(--i) - 0.4) / (var(--n) - 1) * 100%);',
+      '    }',
+      '    .story-step:first-child .story-picture { animation: none; }',
+      '  }',
+      '}',
+      '@keyframes story-in { from { opacity: 0; } }'
+    ]
+  };
+  var TURN_JS = [
+    '// The turn: it only reads where the texts are and draws the picture that belongs there. The page scrolls by itself.',
+    'const turn = (story) => {',
+    "  const texts = [...story.querySelectorAll('.story-text')], pin = story.querySelector('.story-pin');",
+    "  const canvas = pin.querySelector('canvas'), pen = canvas.getContext('2d'), narrow = matchMedia('(max-width: 60rem)');",
+    '  // Every second picture on a phone, and for a visitor who saves data.',
+    '  const every = narrow.matches || navigator.connection?.saveData ? 2 : 1;',
+    "  const files = Array.from({ length: Number(story.dataset.frames) }, (_, k) => story.dataset.turn.replace('{n}', k + 1)).filter((_, k) => k % every === 0);",
+    '  let pictures = [], drawn = -1, asked = false;',
+    '  // 0 at the first text, 1 at the last; around the middle of each text it rests.',
+    '  const part = () => {',
+    '    const middle = ((narrow.matches ? pin.getBoundingClientRect().bottom : 0) + innerHeight) / 2;',
+    '    const at = texts.map((t) => { const b = t.getBoundingClientRect(); return (b.top + b.bottom) / 2 - middle; });',
+    '    const next = at.findIndex((y) => y > 0);',
+    '    if (next < 1) return next ? 1 : 0;',
+    '    const go = Math.min(1, Math.max(0, (-at[next - 1] / (at[next] - at[next - 1]) - 0.25) * 2));',
+    '    return (next - 1 + go * go * (3 - 2 * go)) / (texts.length - 1);',
+    '  };',
+    '  const draw = () => {',
+    '    asked = false;',
+    '    const k = Math.round(part() * (pictures.length - 1));',
+    '    if (k === drawn) return;',
+    '    drawn = k;',
+    '    pen.clearRect(0, 0, canvas.width, canvas.height);',
+    '    pen.drawImage(pictures[k], 0, 0, canvas.width, canvas.height);',
+    '  };',
+    '  const follow = () => { if (!asked) { asked = true; requestAnimationFrame(draw); } };',
+    '  const load = async () => {',
+    '    pictures = await Promise.all(files.map(async (src) => { const p = new Image(); p.src = src; await p.decode(); return p; }));',
+    '    canvas.width = pictures[0].naturalWidth; canvas.height = pictures[0].naturalHeight;',
+    '    draw();',
+    "    story.setAttribute('data-turning', '');",
+    '    // It listens only while the story is in the window.',
+    '    new IntersectionObserver(([e]) => {',
+    "      (e.isIntersecting ? addEventListener : removeEventListener)('scroll', follow, { passive: true });",
+    '      follow();',
+    '    }).observe(story);',
+    '  };',
+    '  // The pictures are asked for when the page has loaded and the story is one window away. If one fails, the first stays.',
+    '  const near = new IntersectionObserver(([e]) => {',
+    '    if (e.isIntersecting) { near.disconnect(); load().catch(() => {}); }',
+    "  }, { rootMargin: '100% 0px' });",
+    "  if (document.readyState === 'complete') near.observe(story);",
+    "  else addEventListener('load', () => near.observe(story));",
+    '};',
+    "if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('.story[data-turn]').forEach(turn);"
+  ];
+
+  function storyLines(ext) {
+    var kind = storyOf(ext);
+    if (kind === 'none') return [];
+    var n = numbers(ext);
+    var quiet = n.storyFrames < 24;
+    var out = ['### The scroll story (`' + kind + '`)', ''];
+    out.push(
+      'One section of the page: ' +
+        STORY_WORDS[kind] +
+        '. ' +
+        (kind === 'turn' ? 'Plain CSS and one small script' : 'Plain CSS, no script') +
+        ', no library.',
+      ''
+    );
+    out.push(
+      "- **Where:** the first section after the first screen, or the one that shows the product's features, on the page that presents the product (a landing page, a home page, a product's own page). Never the first screen itself, and never on a checkout, a form or an account page. One story on a page; two at most on a long one, with other sections between them.",
+      "- **The scroll is the visitor's.** The movement follows it and goes back with it, at the speed the page always has: no `wheel` or `touchmove` listener, no `preventDefault`, no `scroll-snap`, no smooth-scroll script, no `scrollTo`. The space key, the arrows, a search in the page and a link into the section work as everywhere else, because its texts are ordinary text in the ordinary flow.",
+      '- **Before it, a link to skip it** (the first thing in the section, seen when it has the focus) goes to the section after it.'
+    );
+    if (kind === 'grow')
+      out.push(
+        '- **Its size:** the picture grows from `--motion-story-from` (' +
+          n.storyFrom +
+          ' of the window' +
+          (quiet ? '; a small movement, as the identity is quiet' : '') +
+          ') over `--motion-story-length` (' +
+          n.storyLength +
+          ') windows of scrolling, 0.6 of that on a phone. The text is a card with its own background, so it reads over any picture.',
+        '- **The picture:** one, wide (about 2400px, 16:9), the product near its middle with room around it: a tall window cuts the sides. `loading="lazy"`, with its `width` and `height`.'
+      );
+    if (kind === 'turn')
+      out.push(
+        '- **Its size:** ' +
+          (quiet
+            ? '**12 pictures** of a small turn (about 60 degrees; the identity is quiet)'
+            : '**24 pictures** of one turn') +
+          ', 1 MB in all at most (about 40 KB each: WebP or AVIF, 900px); a phone and a visitor who saves data get every second one. Each text takes `--motion-story-length` (' +
+          n.storyStop +
+          ') of a window; the product rests while a text is in the middle and turns between two.',
+        '- **The pictures** are one product, one light, one camera, turned by the same angle from each to the next. They are asked for only after the page has loaded and the visitor is one window away; until then, and if one fails, the first picture is there.',
+        '- **No such pictures?** Say so to the user, and build the section in its still form (one picture, the texts beside it), or choose the shape `grow` in Hawiya: it needs one picture only. Never turn a flat photo with a CSS rotation.'
+      );
+    if (kind === 'steps')
+      out.push(
+        '- **Its size:** three to five steps, two or three short sentences each; each takes `--motion-story-length` (' +
+          n.storyStop +
+          ') of a window. The next picture fades in over the one before it halfway between two texts.',
+        '- **The pictures:** one for each step, all in one size (about 1000px, 1:1), with no transparent background or with the surface behind it as here.',
+        '- **On a phone** nothing stays in place: each step is its text and its picture under it.'
+      );
+    out.push(
+      '- **Arabic:** the texts are on the start side (the right in Arabic), the picture on the other, from the grid itself. The picture is never mirrored' +
+        (kind === 'turn' ? ', and it turns the same way in both languages' : '') +
+        '.',
+      '- **What breaks it:** an ancestor with `overflow: hidden` or `auto` ends the staying in place (use `overflow: clip`, also for a page that must not scroll sideways); so does a parent that is only as tall as the picture. Do not give the section `data-reveal`: it has its own movement. Heights are in `svh`, never `vh`: the address bar of a phone must not make the picture jump.',
+      '- **Without movement** (reduced motion, an older browser, print' +
+        (kind === 'turn' ? ', no script' : '') +
+        ') the section has its natural height, the picture in its final form and the texts with it: no empty screens to scroll through.',
+      ''
+    );
+    out = out.concat(
+      code(
+        'html',
+        STORY_HTML[kind].map(function (l) {
+          return l.replace('FRAMES', String(n.storyFrames));
+        })
+      )
+    );
+    out = out.concat(code('css', SKIP_CSS.concat(STORY_CSS[kind])));
+    return kind === 'turn' ? out.concat(code('js', TURN_JS)) : out;
   }
 
   var MARK = [
@@ -172,7 +445,9 @@
           (mode === 'rise'
             ? 'fades in and rises by `--motion-section-distance` (' +
               n.sectionDistance +
-              'px; the one movement larger than `--motion-distance`)'
+              'px; ' +
+              (storyOf(ext) === 'none' ? 'the one movement' : 'with the scroll story, the one movement') +
+              ' larger than `--motion-distance`)'
             : 'fades in, without moving,') +
           ' the first time it comes into view, in `--motion-section-duration` (' +
           n.sectionDuration +
@@ -329,7 +604,7 @@
       '  }',
       '};'
     ]);
-    return out.concat(code('js', js));
+    return out.concat(code('js', js), storyLines(ext));
   }
 
   return {
@@ -337,6 +612,9 @@
     revealText: revealText,
     headerLines: headerLines,
     sectionText: sectionText,
-    revealOf: revealOf
+    revealOf: revealOf,
+    storyOf: storyOf,
+    storyText: storyText,
+    storyLines: storyLines
   };
 });

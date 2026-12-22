@@ -88,8 +88,8 @@
  *                   identity can hold; the default template exists
  *   hero            (in schema) a first screen template is a setting whose five parts (tokens.hero: layout, align,
  *                   media, cta, trust) are values the identity can hold; the default template exists
- *   sections        (in schema) a ready sections template is a setting whose fourteen parts (tokens.sections: a variant
- *                   for each of twelve blocks, reveal, exitOffer) are values the identity can hold; the default exists
+ *   sections        (in schema) a ready sections template is a setting whose fifteen parts (tokens.sections: a variant
+ *                   for each of twelve blocks, reveal, story, exitOffer) are values the identity can hold; the default exists
  *   commerce        (in schema) a store and payment template is a setting whose six parts (tokens.commerce:
  *                   productCard, rating, cart, checkout, installments, invoice) and its list of payment methods
  *                   (extras.payments) are values the identity can hold; the default template exists
@@ -1333,6 +1333,7 @@ function identityOutputProblems(lib, counts) {
     for (const d of directions.map((t) => t.id)) {
       const selections = {};
       for (const e of ELEMENTS) selections[e] = { template: e === 'direction' ? d : value.templates[e] };
+      for (const [e, o] of Object.entries(value.overrides || {})) selections[e].overrides = { ...o };
       const dirValue = find('direction', d) && find('direction', d).tokens.direction.$value;
       const language = LANGUAGE_OF[dirValue] || d;
       let identity;

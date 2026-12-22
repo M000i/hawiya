@@ -57,5 +57,10 @@
     "desktop-shell": "deskshell-neutral",
     "ext-shell": "extshell-sidepanel",
     "ext-pages": "extpages-medium"
+  },
+  "overrides": {
+    "sections": {
+      "story": "grow"
+    }
   }
 }

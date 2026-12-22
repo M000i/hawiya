@@ -58,5 +58,10 @@
     "desktop-shell": "deskshell-compact",
     "ext-shell": "extshell-sidepanel",
     "ext-pages": "extpages-light"
+  },
+  "overrides": {
+    "sections": {
+      "story": "grow"
+    }
   }
 }

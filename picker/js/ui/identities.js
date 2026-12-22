@@ -141,12 +141,29 @@
     return n;
   }
 
-  /* Do the current choices equal this ready identity exactly (every template, no adjustment)? */
+  // What a ready identity adjusts of an element's template (its scroll story, phase 9), or undefined.
+  function adjusted(identity, element) {
+    return identity.overrides && identity.overrides[element];
+  }
+  function sameParts(a, b) {
+    var ka = Object.keys(a || {});
+    return (
+      ka.length === Object.keys(b || {}).length &&
+      ka.every(function (k) {
+        return a[k] === (b || {})[k];
+      })
+    );
+  }
+
+  /* Do the current choices equal this ready identity exactly (every template, no adjustment of the user's)? One picked
+     before the identity had an adjustment of its own is still that identity. */
   function matches(identity, choices) {
     if (choices.details) return false;
     return H.resolve.ELEMENTS.every(function (e) {
       var s = choices.selections[e];
-      return s && s.template === identity.templates[e] && !s.overrides;
+      return (
+        s && s.template === identity.templates[e] && (!s.overrides || sameParts(s.overrides, adjusted(identity, e)))
+      );
     });
   }
 
@@ -165,6 +182,7 @@
     return H.state.change(function (c) {
       H.resolve.ELEMENTS.forEach(function (e) {
         c.selections[e] = { template: identity.templates[e] };
+        if (adjusted(identity, e)) c.selections[e].overrides = JSON.parse(JSON.stringify(adjusted(identity, e)));
       });
       // The identity's motion comes with its look (its motion template); a level kept from an older draft goes.
       delete c.motion;

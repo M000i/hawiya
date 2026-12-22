@@ -34654,6 +34654,9 @@
           "reveal": {
             "$value": "fade"
           },
+          "story": {
+            "$value": "none"
+          },
           "exitOffer": {
             "$value": "none"
           }
@@ -34739,6 +34742,9 @@
           },
           "reveal": {
             "$value": "fade"
+          },
+          "story": {
+            "$value": "none"
           },
           "exitOffer": {
             "$value": "none"
@@ -34826,6 +34832,9 @@
           "reveal": {
             "$value": "rise"
           },
+          "story": {
+            "$value": "none"
+          },
           "exitOffer": {
             "$value": "once"
           }
@@ -34910,6 +34919,9 @@
             "$value": "badge"
           },
           "reveal": {
+            "$value": "none"
+          },
+          "story": {
             "$value": "none"
           },
           "exitOffer": {
@@ -34997,6 +35009,9 @@
           },
           "reveal": {
             "$value": "rise"
+          },
+          "story": {
+            "$value": "none"
           },
           "exitOffer": {
             "$value": "none"

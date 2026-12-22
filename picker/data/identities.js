@@ -313,6 +313,11 @@
       "desktop-shell": "deskshell-compact",
       "ext-shell": "extshell-simple",
       "ext-pages": "extpages-light"
+    },
+    "overrides": {
+      "sections": {
+        "story": "grow"
+      }
     }
   },
   {
@@ -902,6 +907,11 @@
       "desktop-shell": "deskshell-mac",
       "ext-shell": "extshell-standard",
       "ext-pages": "extpages-medium"
+    },
+    "overrides": {
+      "sections": {
+        "story": "grow"
+      }
     }
   },
   {
@@ -1150,6 +1160,11 @@
       "desktop-shell": "deskshell-neutral",
       "ext-shell": "extshell-sidepanel",
       "ext-pages": "extpages-medium"
+    },
+    "overrides": {
+      "sections": {
+        "story": "grow"
+      }
     }
   },
   {
@@ -2002,6 +2017,11 @@
       "desktop-shell": "deskshell-neutral",
       "ext-shell": "extshell-simple",
       "ext-pages": "extpages-light"
+    },
+    "overrides": {
+      "sections": {
+        "story": "grow"
+      }
     }
   },
   {
@@ -2125,6 +2145,11 @@
       "desktop-shell": "deskshell-mac",
       "ext-shell": "extshell-standard",
       "ext-pages": "extpages-medium"
+    },
+    "overrides": {
+      "sections": {
+        "story": "grow"
+      }
     }
   },
   {
@@ -2307,6 +2332,11 @@
       "desktop-shell": "deskshell-compact",
       "ext-shell": "extshell-sidepanel",
       "ext-pages": "extpages-light"
+    },
+    "overrides": {
+      "sections": {
+        "story": "grow"
+      }
     }
   },
   {
@@ -3281,6 +3311,11 @@
       "desktop-shell": "deskshell-mac",
       "ext-shell": "extshell-standard",
       "ext-pages": "extpages-medium"
+    },
+    "overrides": {
+      "sections": {
+        "story": "grow"
+      }
     }
   },
   {
@@ -3703,6 +3738,11 @@
       "desktop-shell": "deskshell-neutral",
       "ext-shell": "extshell-simple",
       "ext-pages": "extpages-light"
+    },
+    "overrides": {
+      "sections": {
+        "story": "grow"
+      }
     }
   },
   {
@@ -3886,6 +3926,11 @@
       "desktop-shell": "deskshell-mac",
       "ext-shell": "extshell-standard",
       "ext-pages": "extpages-medium"
+    },
+    "overrides": {
+      "sections": {
+        "story": "grow"
+      }
     }
   },
   {
@@ -4383,6 +4428,11 @@
       "desktop-shell": "deskshell-mac",
       "ext-shell": "extshell-standard",
       "ext-pages": "extpages-medium"
+    },
+    "overrides": {
+      "sections": {
+        "story": "grow"
+      }
     }
   },
   {
@@ -5121,6 +5171,11 @@
       "desktop-shell": "deskshell-mac",
       "ext-shell": "extshell-standard",
       "ext-pages": "extpages-full"
+    },
+    "overrides": {
+      "sections": {
+        "story": "grow"
+      }
     }
   },
   {

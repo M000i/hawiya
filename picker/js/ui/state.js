@@ -60,6 +60,7 @@
     var selections = {};
     H.resolve.ELEMENTS.forEach(function (e) {
       selections[e] = { template: ready.templates[e] };
+      if (ready.overrides && ready.overrides[e]) selections[e].overrides = copy(ready.overrides[e]);
     });
     // The user has decided nothing yet: every element is the starting point's, filled automatically.
     return { name: ready.name.ar, selections: selections, autoFilled: H.resolve.ELEMENTS.slice() };

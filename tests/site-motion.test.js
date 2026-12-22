@@ -46,7 +46,18 @@ test('the numbers grow with the personality, and are nothing without motion', ()
     assert.ok(x.zoom > 1 && x.zoom <= 1.06);
   }
   const none = n('motion-none');
-  assert.deepEqual(none, { still: true, sectionDistance: 0, sectionDuration: 0, lift: 0, zoom: 1, nudge: 0 });
+  assert.deepEqual(none, {
+    still: true,
+    sectionDistance: 0,
+    sectionDuration: 0,
+    lift: 0,
+    zoom: 1,
+    nudge: 0,
+    storyFrom: 1,
+    storyLength: 0,
+    storyStop: 0,
+    storyFrames: 1
+  });
   assert.equal(generate.siteNumbers(null), null);
   assert.equal(generate.siteNumbers({ duration: { slow: 200 }, distance: 4 }), null);
 });
@@ -168,4 +179,82 @@ test('without motion nothing comes in, counts or runs, whatever the sections say
   const text = own(md);
   assert.match(text, /This identity has no motion: nothing moves/);
   assert.doesNotMatch(text, /```/);
+});
+
+// The scroll story (phase 9, batch 2).
+const story = (v) => ({ sections: { template: ready.templates.sections, overrides: { story: v } } });
+const STORIES = ['grow', 'turn', 'steps'];
+
+test('the scroll story: its size follows the personality, and only a chosen one reaches tokens.css', () => {
+  const n = (motion) => generate.siteNumbers(identity('website', motion).extensions.motionSpec);
+  assert.ok(n('motion-subtle').storyFrom > n('motion-medium').storyFrom, 'a quiet picture starts larger');
+  assert.ok(n('motion-subtle').storyLength < n('motion-medium').storyLength, 'and needs less scrolling');
+  assert.ok(n('motion-subtle').storyFrames < n('motion-medium').storyFrames);
+  for (const m of ['motion-soft', 'motion-medium', 'motion-strong']) {
+    assert.ok(n(m).storyFrom >= 0.5 && n(m).storyFrom < 1, m);
+    assert.ok(n(m).storyFrames <= 24, 'never more pictures than the pack says');
+  }
+  assert.doesNotMatch(css(identity('landing', 'motion-medium', story('none'))), /motion-story/);
+  for (const kind of STORIES)
+    for (const type of ['website', 'landing']) {
+      const [first, still] = css(identity(type, 'motion-medium', story(kind))).split(
+        '@media (prefers-reduced-motion: reduce)'
+      );
+      assert.equal(/--motion-story-from: 0\.55;/.test(first), kind === 'grow', kind);
+      assert.match(first, /--motion-story-length: (1|0\.8);/);
+      // Less motion: the final form, and no windows of empty scrolling.
+      assert.match(still, /--motion-story-length: 0;/);
+      if (kind === 'grow') assert.match(still, /--motion-story-from: 1;/);
+    }
+  for (const type of ['web-app', 'mobile-app', 'dashboard'])
+    assert.doesNotMatch(css(identity(type, 'motion-medium', story('grow'))), /motion-story/, type);
+});
+
+test('the scroll story in DESIGN.md: one shape, the visitor keeps the scroll, and the keyboard and Arabic have their rules', () => {
+  const none = generate.designMd(identity('landing', 'motion-medium', story('none')));
+  // Said in one line, so a builder does not add one of its own.
+  assert.match(none, /- \*\*Scroll story:\*\* none: no section stays in place or moves with the scroll\./);
+  assert.doesNotMatch(none, /### The scroll story/);
+  for (const kind of STORIES) {
+    const id = identity('landing', 'motion-medium', story(kind));
+    const md = generate.designMd(id);
+    const text = md.slice(md.indexOf('### The scroll story (`' + kind + '`)'), md.indexOf('## Numbers & Calendar'));
+    assert.ok(text.length > 1000, kind);
+    assert.equal(md.match(/### The scroll story/g).length, 1, kind);
+    assert.match(md, /- \*\*Scroll story:\*\* /);
+    // The code never takes the scroll: no listener for the wheel or the finger, nothing prevented, nothing scrolled.
+    const code = [...text.matchAll(/```(?:html|css|js)\n([\s\S]*?)```/g)].map((m) => m[1]).join('\n');
+    assert.doesNotMatch(code, /wheel|touchmove|preventDefault|scrollTo|scroll-snap|scroll-behavior|\d+vh\b/, kind);
+    // Only the turn needs a script, and it only listens passively.
+    assert.equal(/```js/.test(text), kind === 'turn', kind);
+    if (kind === 'turn') assert.match(code, /'scroll', follow, \{ passive: true \}/);
+    assert.match(text, /never on a checkout, a form or an account page/);
+    assert.match(code, /class="story-skip" href="#after-story">تخطَّ العرض/);
+    assert.match(text, /The picture is never mirrored/);
+    assert.match(text, /no empty screens to scroll through/);
+    // Everything that moves is inside the condition of the visitor who wants motion.
+    const rules = code.slice(code.indexOf('/* The movement'));
+    assert.match(rules, /prefers-reduced-motion: no-preference/);
+    const before = code.slice(0, code.indexOf('/* The movement'));
+    assert.doesNotMatch(before, /sticky|animation|svh/, kind);
+    // Only names tokens.css has.
+    const known = css(id);
+    for (const m of text.matchAll(/--(?:motion|space|radius|color)-[a-z0-9-]*[a-z0-9]/g))
+      assert.ok(known.includes(m[0] + ':'), kind + ' ' + m[0]);
+  }
+  // The turn is honest about what it needs.
+  const turn = own(generate.designMd(identity('landing', 'motion-medium', story('turn'))));
+  assert.match(turn, /\*\*24 pictures\*\* of one turn, 1 MB in all at most/);
+  assert.match(turn, /\*\*No such pictures\?\*\* Say so to the user/);
+  assert.match(turn, /asked for only after the page has loaded/);
+});
+
+test('the scroll story: none without motion, and none for a type that is not a website', () => {
+  for (const kind of STORIES) {
+    const md = generate.designMd(identity('landing', 'motion-none', story(kind)));
+    assert.match(md, /- \*\*Scroll story:\*\* none \(the identity has no motion\)/);
+    assert.doesNotMatch(md, /### The scroll story/);
+    assert.doesNotMatch(css(identity('landing', 'motion-none', story(kind))), /motion-story/);
+    assert.doesNotMatch(generate.designMd(identity('web-app', 'motion-medium', story(kind))), /### The scroll story/);
+  }
 });

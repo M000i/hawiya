@@ -240,7 +240,10 @@
     badge: 'gallery.v.badge',
     banner: 'gallery.v.banner',
     fade: 'gallery.v.fade',
-    rise: 'gallery.v.rise'
+    rise: 'gallery.v.rise',
+    grow: 'gallery.v.grow',
+    turn: 'gallery.v.turn',
+    steps: 'gallery.v.steps'
   };
   var EXIT_WORDS = { none: 'describe.sections.exit.none', once: 'describe.sections.exit.once' };
   // The store and payment's values (part C), in the gallery's words for them.
@@ -851,10 +854,13 @@
       var m = ext.motionSpec;
       var noMotion = !!(m && m.spring && !(m.spring.response > 0));
       Object.keys(site.sections).forEach(function (k) {
-        var v = k === 'reveal' && noMotion ? 'none' : site.sections[k];
+        var v = (k === 'reveal' || k === 'story') && noMotion ? 'none' : site.sections[k];
         sw[k] = k === 'exitOffer' ? word(EXIT_WORDS, v) : word(VALUE_WORDS, v);
       });
       line(t('describe.sections', sw));
+      // The scroll story (phase 9), only where there is one.
+      if (site.sections.story && site.sections.story !== 'none' && !noMotion)
+        line(t('describe.sections.story', { story: sw.story }));
     }
     // Part C: the store and payment, one line, only for an identity that chose it.
     if (site.commerce) {

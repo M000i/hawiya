@@ -556,6 +556,25 @@ test('websites part C: one line for the store and payment, only when chosen', ()
   }
 });
 
+test('the scroll story: one line, only where there is one and the identity moves', () => {
+  for (const lang of ['ar', 'en']) {
+    const D = lang === 'ar' ? ar : en;
+    const start = D['describe.sections.story'].split('{')[0];
+    const ready = DATA.identities.find((i) => i.id === 'calm-corporate');
+    const make = (story, motion) => {
+      const selections = {};
+      for (const e of resolve.ELEMENTS) if (ready.templates[e]) selections[e] = { template: ready.templates[e] };
+      selections.motion = { template: motion };
+      selections.sections = { template: 'sections-simple', overrides: { story } };
+      return text(resolve.resolve({ name: 'x', project: { type: 'landing' }, selections }, DATA), lang);
+    };
+    for (const v of ['grow', 'turn', 'steps'])
+      assert.ok(make(v, 'motion-medium').includes(start + D['gallery.v.' + v]), lang + ' ' + v);
+    assert.ok(!make('none', 'motion-medium').includes(start), lang);
+    assert.ok(!make('grow', 'motion-none').includes(start), lang);
+  }
+});
+
 test('mobile apps: one line each for the app shell and the app icon, only when chosen', () => {
   for (const lang of ['ar', 'en']) {
     const D = DICT[lang];

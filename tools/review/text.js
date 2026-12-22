@@ -55,7 +55,7 @@
       commerceInfo:
         'بطاقة المنتج: {productCard} · التقييم: {rating} · السلة: {cart} · إتمام الطلب: {checkout} · الدفع: {payments} · الدفع لاحقًا: {installments} · الفاتورة: {invoice}',
       sectionsInfo:
-        'المزايا: {features} · الآراء: {testimonials} · الأسئلة: {faq} · الأسعار: {pricing} · الأرقام: {stats} · الشعارات: {logos} · الدعوة: {cta} · الفريق: {team} · المعرض: {gallery} · التواصل: {contact} · المقارنة: {compare} · الضمان: {guarantee} · الظهور: {reveal} · عرض المغادرة: {exitOffer}',
+        'المزايا: {features} · الآراء: {testimonials} · الأسئلة: {faq} · الأسعار: {pricing} · الأرقام: {stats} · الشعارات: {logos} · الدعوة: {cta} · الفريق: {team} · المعرض: {gallery} · التواصل: {contact} · المقارنة: {compare} · الضمان: {guarantee} · الظهور: {reveal} · قصة التمرير: {story} · عرض المغادرة: {exitOffer}',
       chartsInfo:
         'الأعمدة: {bars} · الخط: {lines}، {weight} · تحت الخط: {area} · الشبكة: {grid} · القيم: {labels} · الأرقام: {numbers} · التغيّر: {delta} · مباشر: {live}',
       webShellInfo:
@@ -230,7 +230,7 @@
       commerceInfo:
         'Product card: {productCard} · Rating: {rating} · Cart: {cart} · Checkout: {checkout} · Payment: {payments} · Pay later: {installments} · Invoice: {invoice}',
       sectionsInfo:
-        'Features: {features} · Testimonials: {testimonials} · Questions: {faq} · Prices: {pricing} · Numbers: {stats} · Logos: {logos} · Call to action: {cta} · Team: {team} · Gallery: {gallery} · Contact: {contact} · Comparison: {compare} · Guarantee: {guarantee} · Reveal: {reveal} · Exit offer: {exitOffer}',
+        'Features: {features} · Testimonials: {testimonials} · Questions: {faq} · Prices: {pricing} · Numbers: {stats} · Logos: {logos} · Call to action: {cta} · Team: {team} · Gallery: {gallery} · Contact: {contact} · Comparison: {compare} · Guarantee: {guarantee} · Reveal: {reveal} · Scroll story: {story} · Exit offer: {exitOffer}',
       chartsInfo:
         'Bars: {bars} · Line: {lines}, {weight} · Under the line: {area} · Grid: {grid} · Values: {labels} · Numbers: {numbers} · Change: {delta} · Live: {live}',
       webShellInfo:

@@ -627,11 +627,16 @@
   'gallery.sections.compare.label': 'المقارنة',
   'gallery.sections.guarantee.label': 'الضمان',
   'gallery.sections.reveal.label': 'ظهور الأقسام عند التمرير',
+  'gallery.sections.story.label': 'قصة التمرير',
+  'gallery.sections.story.where': 'جرّبها بالتمرير في مثالي «منتج جديد» و«تطبيق جوال».',
+  'gallery.sections.story.pictures':
+    'يحتاج «يدور» في موقعك إلى مجموعة صور متتابعة للمنتج وهو يدور. إن لم تتوفّر، فاختر «يكبر»: تكفيه صورة واحدة.',
+  'gallery.sections.story.still': 'هويتك بلا حركة، فلا تظهر فيها قصة التمرير.',
   'gallery.sections.exitOffer.label': 'عرض عند المغادرة (مرة واحدة)',
   'gallery.sections.older': 'هويتك أقدم من هذا العنصر: لا تدخل الأقسام الجاهزة ملفاتها حتى تختار منها هنا.',
   'gallery.sections.sample': 'كل قسم بأشكاله، والمعلَّم هو اختيار هويتك',
   'gallery.sections.note':
-    'العدّاد والشريط المتحرك والظهور عند التمرير تتوقف لمن طلب تقليل الحركة. عرض المغادرة يظهر مرة واحدة فقط حين يتجه المؤشر لمغادرة الصفحة.',
+    'العدّاد والشريط المتحرك والظهور عند التمرير وقصة التمرير تتوقف لمن طلب تقليل الحركة. القصة قسم واحد يتحرك بيد الزائر، ولا يغيّر سرعة تمريره. عرض المغادرة يظهر مرة واحدة فقط حين يتجه المؤشر لمغادرة الصفحة.',
   'gallery.v.split': 'جنبًا إلى جنب',
   'gallery.v.centered': 'في الوسط',
   'gallery.v.overlay': 'صورة خلف النص',
@@ -669,6 +674,8 @@
   'gallery.v.banner': 'لافتة',
   'gallery.v.fade': 'تلاشٍ',
   'gallery.v.rise': 'صعود',
+  'gallery.v.grow': 'يكبر',
+  'gallery.v.turn': 'يدور',
   'gallery.v.once': 'مرة واحدة',
   'gallery.commerce.productCard.label': 'بطاقة المنتج',
   'gallery.commerce.rating.label': 'التقييم',
@@ -1602,6 +1609,7 @@
     'الواجهة الأولى: {name}؛ الترتيب: {layout}، والنص {align}، والصورة: {media}، والأزرار: {cta}، وتحت الأزرار: {trust}.',
   'describe.sections':
     'الأقسام الجاهزة: {name}؛ المزايا: {features}، الآراء: {testimonials}، الأسئلة: {faq}، الأسعار: {pricing}، الأرقام: {stats}، الشعارات: {logos}، الدعوة إلى الإجراء: {cta}، الفريق: {team}، المعرض: {gallery}، التواصل: {contact}، المقارنة: {compare}، الضمان: {guarantee}؛ ظهور الأقسام عند التمرير: {reveal}؛ و{exitOffer}.',
+  'describe.sections.story': 'قصة التمرير: {story}؛ قسم واحد تتحرك صورته مع تمرير الزائر.',
   'describe.commerce':
     'المتجر والدفع: {name}؛ بطاقة المنتج: {productCard}، التقييم: {rating}، السلة: {cart}، إتمام الطلب: {checkout}، وسائل الدفع: {payments}، الدفع لاحقًا: {installments}، الفاتورة: {invoice}.',
   'describe.commerce.payments.none': 'لا وسيلة دفع ظاهرة',

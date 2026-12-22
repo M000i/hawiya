@@ -46,7 +46,8 @@ function sample(page) {
           const sec = v.querySelector('.hw-sec');
           return [
             v.getAttribute('data-variant-sample'),
-            sec.getAttribute('data-variant'),
+            // The scroll story's drawings are not a block: no variant of one (their own test: story.spec.js).
+            sec ? sec.getAttribute('data-variant') : null,
             v.hasAttribute('data-chosen')
           ];
         });
@@ -101,6 +102,7 @@ test('every block in each variant, the chosen one marked; a row adjusts the pres
       kind
     ).toEqual([simple[kind].$value]);
   }
+  expect(s.story).toEqual(resolve.SECTIONS.story.map((v) => [v, null, v === 'none']));
   expect(s.exit).toBe(false);
   await key(page, 'pricing', 'table').click();
   await key(page, 'exitOffer', 'once').click();

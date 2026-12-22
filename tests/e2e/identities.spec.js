@@ -157,7 +157,11 @@ test('one click fills all elements with a complete, valid identity and the previ
     });
     expect(result.verdict.valid, JSON.stringify(result.verdict.errors)).toBe(true);
     expect(Object.keys(result.id.selections)).toEqual(ELEMENTS);
-    for (const e of ELEMENTS) expect(result.id.selections[e]).toEqual({ template: r.templates[e] });
+    for (const e of ELEMENTS) {
+      // What the identity adjusts of its templates comes with it (the scroll story of the product ones, phase 9).
+      const own = (r.overrides || {})[e];
+      expect(result.id.selections[e]).toEqual({ template: r.templates[e], ...(own ? { overrides: own } : {}) });
+    }
     await expect(page.locator(`[data-identity="${r.id}"]`)).toHaveAttribute('aria-checked', 'true');
     await expect(page.locator('#identity-list [data-identity][aria-checked="true"]')).toHaveCount(1);
     await expect(landing).toHaveAttribute('aria-checked', 'true');

@@ -1611,12 +1611,12 @@ test('first screen: each template gives its five parts in extensions.site.hero, 
   }
 });
 
-test('ready sections: each preset gives its fourteen parts in extensions.site.sections, and each can be adjusted', () => {
+test('ready sections: each preset gives its fifteen parts in extensions.site.sections, and each can be adjusted', () => {
   assert.deepEqual(
     DATA.templates.sections.map((t) => t.id),
     ['sections-simple', 'sections-elegant', 'sections-bold', 'sections-technical', 'sections-warm']
   );
-  assert.equal(resolve.SECTION_PARTS.length, 14);
+  assert.equal(resolve.SECTION_PARTS.length, 15);
   for (const t of DATA.templates.sections) {
     const c = fromIdentity('calm-corporate');
     c.selections.sections = { template: t.id };
@@ -1647,6 +1647,16 @@ test('ready sections: each preset gives its fourteen parts in extensions.site.se
     bad.selections.sections = { template: 'sections-simple', overrides: { [k]: v } };
     refused(() => resolve.resolve(bad, FROZEN), /sections/);
   }
+});
+
+test('the scroll story: off in every preset, and an identity made before it is still a valid one', () => {
+  for (const t of DATA.templates.sections) assert.equal(t.tokens.sections.story.$value, 'none', t.id);
+  assert.deepEqual(resolve.SECTIONS.story, ['none', 'grow', 'turn', 'steps']);
+  const id = resolve.resolve(fromIdentity('calm-corporate'), FROZEN);
+  delete id.extensions.site.sections.story;
+  assert.equal(validate.check('identity', id).valid, true);
+  id.extensions.site.sections.story = 'spin';
+  assert.equal(validate.check('identity', id).valid, false);
 });
 
 test('websites part B: choices without the two take their defaults, filled automatically, and gain nothing', () => {

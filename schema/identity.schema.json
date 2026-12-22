@@ -908,6 +908,15 @@
                     "rise"
                   ]
                 },
+                "story": {
+                  "description": "Optional (phase 9): the scroll story, one section that follows the scroll: none, grow (the picture grows from a card to the whole window), turn (the product turns and rests at every feature) or steps (the picture stays and changes with each text). Never under reduced motion, nor for an identity without motion",
+                  "enum": [
+                    "none",
+                    "grow",
+                    "turn",
+                    "steps"
+                  ]
+                },
                 "exitOffer": {
                   "description": "none, or once (an offer dialog when the visitor is about to leave, shown once)",
                   "enum": [

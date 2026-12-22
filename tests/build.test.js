@@ -259,6 +259,20 @@ test('a ready identity is published only when every template it uses is publishe
   assert.equal(r.summary.identities.published, 1);
 });
 
+test('a ready identity may adjust its templates: carried to the page as written, refused when misspelled', () => {
+  const lib = copyFixture();
+  const file = path.join(lib, 'identities', 'calm.json');
+  const calm = readJson(file);
+  writeJson(file, { ...calm, overrides: { sections: { story: 'grow' } } });
+  const out = tmp();
+  builder.build({ libraryDir: lib, outDir: out });
+  assert.deepEqual(plain(loadData(out).identities[0].overrides), { sections: { story: 'grow' } });
+  for (const bad of [{}, { sections: {} }, { nothing: { story: 'grow' } }, { sections: { story: 1 } }]) {
+    writeJson(file, { ...calm, overrides: bad });
+    assert.throws(() => builder.build({ libraryDir: lib, outDir: tmp() }), undefined, JSON.stringify(bad));
+  }
+});
+
 test('same library, same bytes (build twice, in two places, at two times)', () => {
   const a = tmp();
   const b = tmp();

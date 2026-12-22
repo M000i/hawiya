@@ -49,7 +49,8 @@
  *   sections    features (grid|list|alternating), testimonials (cards|quote|video), faq (accordion|two-column),
  *               pricing (cards|table|toggle), stats (counters|inline), logos (strip|marquee), cta (band|card),
  *               team (grid|list), gallery (grid|masonry), contact (form|split), compare (table|before-after),
- *               guarantee (badge|banner), reveal (none|fade|rise), exit-offer (none|once)
+ *               guarantee (badge|banner), reveal (none|fade|rise), story (none|grow|turn|steps),
+ *               exit-offer (none|once)
  *   commerce    product-card (classic|minimal|overlay|list), rating (stars|number), cart (drawer|page),
  *               checkout (one-page|steps), installments (none|tabby|tamara|both), invoice (simple|vat),
  *               payments ("mada,visa": mada, applepay, stcpay, visa, mastercard and cod, each once, comma-separated,
@@ -124,7 +125,8 @@
  * the charts, choices that do not name one of them take its default template, filled automatically, and gain nothing
  * in their files.
  * Part B: two settings. First screen (five parts in tokens.hero) → extensions.site.hero; ready sections (a variant for
- * each of twelve blocks, plus reveal on scroll and the exit offer, in tokens.sections) → extensions.site.sections. The
+ * each of twelve blocks, plus reveal on scroll, the scroll story and the exit offer, in tokens.sections) →
+ * extensions.site.sections (story is absent from an identity made before it, 2026-12-22). The
  * same: only for a chosen template.
  * Part C: one setting. Store and payment (six parts in tokens.commerce, the payment methods as a list in
  * extras.payments) → extensions.site.commerce, only for a chosen template.
@@ -298,6 +300,7 @@
     compare: ['table', 'before-after'],
     guarantee: ['badge', 'banner'],
     reveal: ['none', 'fade', 'rise'],
+    story: ['none', 'grow', 'turn', 'steps'],
     exitOffer: ['none', 'once']
   };
   var SECTION_PARTS = [
@@ -314,6 +317,7 @@
     'compare',
     'guarantee',
     'reveal',
+    'story',
     'exitOffer'
   ];
   // The store and payment parts (add-ons batch 5, part C) and their values; payments is a list of PAYMENTS (a

@@ -86,6 +86,9 @@ const asBefore = (id) => {
   delete x.extensions.recipes;
   // Phase 8: the motion personality's spring, press and stagger, added to every motion template.
   if (x.extensions.motionSpec) for (const k of ['spring', 'press', 'stagger']) delete x.extensions.motionSpec[k];
+  // Phase 9: the scroll story. An older identity has none, and says so once it is built again.
+  const sections = x.extensions.site && x.extensions.site.sections;
+  if (sections && sections.story === 'none') delete sections.story;
   return x;
 };
 const savedRaw = (store) => JSON.parse(store.map.get(KEYS.saved));
