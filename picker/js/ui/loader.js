@@ -39,6 +39,8 @@
     web: ['js/core/brands.js', 'scenes/web.js', 'scenes/blocks.js', 'scenes/shop.js'],
     // The scroll story, only with the examples that show one (phase 9).
     story: ['scenes/story.js'],
+    // From page to page, only with the examples that have pages of their own (phase 9).
+    pages: ['scenes/pages.js'],
     // What makes the pack and the description: the files for each platform, the pack, the zip, the text.
     pack: [
       'js/core/moments.js',

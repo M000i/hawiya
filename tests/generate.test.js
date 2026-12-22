@@ -2547,7 +2547,7 @@ test('phase 8, batch 2: moving between screens follows the mobile shell and the 
   // In an app the moments table leaves the push to the platform; reduced motion keeps the back swipe.
   assert.match(ios, /\| A new screen comes in \| The platform's own push/);
   assert.match(ios, /The back swipe and the back key still work\./);
-  assert.match(make('website', 'motion-medium'), /\| Another page opens \| As the browser opens it/);
+  assert.match(make('website', 'motion-medium'), /\| Another page opens \| A short fade/);
   // Android: Material's shared axis and predictive back; the shell's inline title and full sheet.
   const droid = make('mobile-app', 'motion-soft', 'shell-android');
   assert.match(droid, /the mobile shell: \*\*android\*\*/);

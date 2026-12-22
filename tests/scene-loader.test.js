@@ -33,6 +33,7 @@ const H = run();
 const USES = {
   web: /ctx\.(header|footer|whatsapp|cookies|langSwitch|toTop|announce|stickyCta|hero|section|sectionNav|exitOffer|rating|payBadges|installments|productCard|invoice|qr|shareCard|emailPreview)\b|H\.web\b/,
   story: /ctx\.story\b|H\.web\.storyOf\b/,
+  pages: /ctx\.pages\b/,
   devices: /ctx\.(phone|android|mac|macWindow|windows|winWindow|browser)\b|H\.devices\b|^\s{4}(device|kit):/m,
   app: /ctx\.app\b|H\.appKit\b|['" ]app-[a-z]/,
   webapp: /ctx\.(shell|table)\b|H\.webApp\b|['" ]wa-[a-z]/,

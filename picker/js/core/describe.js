@@ -528,6 +528,11 @@
     return (typeof self !== 'undefined' ? self.Hawiya : window.Hawiya).patterns;
   }
 
+  function generate() {
+    if (typeof module === 'object' && module.exports) return require('./generate.js');
+    return (typeof self !== 'undefined' ? self.Hawiya : window.Hawiya).generate;
+  }
+
   function text(identity, dict, templateName, options) {
     var typeChosen = !(options && options.typeChosen === false);
     if (!identity || typeof identity !== 'object') throw new Error('Hawiya.describe: no identity');
@@ -686,7 +691,7 @@
       })
     );
     // The icon size and stroke of the chosen template (catalog plan, phase 1; B-036).
-    var sizes = ext.sizes;
+    var sizes = generate().partSizes(identity); // the sizes the chosen parts draw, as the pack's files give them
     if (sizes)
       line(
         hasOwn(sizes.icon, 'strokeWidth')

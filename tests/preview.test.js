@@ -49,6 +49,7 @@ const KITS = [
   'email-kit.js',
   'web.js',
   'story.js',
+  'pages.js',
   'blocks.js',
   'shop.js',
   'webapp-kit.js',

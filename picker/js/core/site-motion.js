@@ -6,13 +6,16 @@
  * turns them to 0, so the same code then moves nothing.
  * Browser: window.Hawiya.siteMotion (load generate.js first); Node: require.
  *
- *   lines(ext)         -> the part under "Motion", for an identity whose motion template has a spring; else []
+ *   lines(ext, o)      -> the part under "Motion", for an identity whose motion template has a spring; else [].
+ *                         o.pages false: a landing page, which has no other pages to go to
  *   revealText(ext)    -> how the ready sections come into view, in one sentence (the "Ready sections" part)
  *   headerLines(ext)   -> the header while scrolling: [line, …] with its code, for shrink and for a transparent bar
  *   sectionText(ext, block, variant) -> what replaces the text of a ready section that moves by itself, or null
  *   storyOf(ext)       -> the scroll story (batch 2): none | grow | turn | steps; none for an identity without motion
  *   storyText(ext)     -> the story in one sentence (the "Ready sections" part)
  *   storyLines(ext)    -> its rules and its code, for the chosen shape only (the end of lines); [] without one
+ *   pageLines(ext, pages) -> from page to page and the moves inside a page (batch 3), with their code (the end of
+ *                         lines); [] without motion
  * ext is the identity's extensions. The words are English only: they go into DESIGN.md, which is written in English.
  */
 (function (root, factory) {
@@ -365,6 +368,194 @@
     return kind === 'turn' ? out.concat(code('js', TURN_JS)) : out;
   }
 
+  /* ---------- from page to page (batch 3) ---------- */
+  var PAGE_HTML = [
+    '<!-- In a list (a grid, a rail, «related»): the card, the link in it and its picture. data-id: for the moves inside the page -->',
+    '<article class="card card--link card--picture" data-card data-id="oud-oil">',
+    '  <a href="/products/oud-oil"><span class="card-picture"><img src="oud-600.webp" alt="…" width="600" height="600" loading="lazy"></span><h3>…</h3></a>',
+    '</article>',
+    '<!-- At the top of its own page: the same picture, large, over the small one that is already loaded (a transparent picture goes without the background) -->',
+    '<img data-opened src="oud-1600.webp" alt="…" width="1600" height="1600" fetchpriority="high" style="background: url(oud-600.webp) center / cover">',
+    '<!-- The checkout: each step says which one it is -->',
+    '<main data-step="2">…</main>'
+  ];
+  function pageCss(stays) {
+    return [
+      '/* From page to page. Every page of the site has these rules. */',
+      '@media (prefers-reduced-motion: no-preference) {',
+      '  @view-transition { navigation: auto; } /* pages of HTML; an app calls turnPage instead */',
+      '}'
+    ].concat(
+      stays
+        ? [
+            '.hw-header { view-transition-name: header; } /* it stays in its place, over the picture */',
+            '::view-transition-group(header) { z-index: 1; }'
+          ]
+        : [],
+      [
+        '::view-transition { background: var(--color-background); }',
+        '::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--motion-page-duration); animation-timing-function: var(--motion-ease-standard); }',
+        '',
+        '/* The picture that grows. The browser moves its box; the two pictures fill it, whatever their shapes. */',
+        '::view-transition-group(opened) { overflow: clip; border-radius: var(--radius-lg); }',
+        '::view-transition-group(opened), ::view-transition-old(opened), ::view-transition-new(opened) { animation-duration: var(--motion-open-duration); }',
+        '::view-transition-old(opened), ::view-transition-new(opened) { inline-size: 100%; block-size: 100%; object-fit: cover; }',
+        '',
+        '/* The steps of the checkout. The next one comes from the side the text goes to (--way is above). */',
+        'html[data-way="next"] { --side: var(--way); }',
+        'html[data-way="back"] { --side: calc(var(--way) * -1); }',
+        'html[data-way]::view-transition-old(root) { animation-name: page-out; }',
+        'html[data-way]::view-transition-new(root) { animation-name: page-in; }',
+        '@keyframes page-out { to { opacity: 0; translate: calc(var(--side) * var(--motion-section-distance) * -1) 0; } }',
+        '@keyframes page-in { from { opacity: 0; translate: calc(var(--side) * var(--motion-section-distance)) 0; } }'
+      ]
+    );
+  }
+  // What both ways begin with: which picture goes from page to page, and which step comes after which.
+  var PAGE_BOTH = [
+    '// Both ways begin with this: which picture grows, and whether a step goes forward or back.',
+    "const bare = (address) => address.split('#')[0];",
+    "const cardLinks = (address) => [...document.links].filter((a) => bare(a.href) === bare(address) && a.closest('[data-card]'));",
+    'const inWindow = (el) => { const b = el.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; };',
+    "const cardPicture = (address) => cardLinks(address).map((a) => a.closest('[data-card]').querySelector('img')).find((img) => img && inWindow(img));",
+    "const ownPicture = () => [...document.querySelectorAll('[data-opened]')].find(inWindow);",
+    "const step = () => document.querySelector('[data-step]')?.dataset.step;",
+    'let held;',
+    'const hold = (picture) => { // one picture at a time: two with one name, and the browser drops the whole transition',
+    "  if (held) held.style.viewTransitionName = '';",
+    '  held = picture;',
+    "  if (held) held.style.viewTransitionName = 'opened';",
+    '};',
+    'const goingBy = (was) => {',
+    '  const by = step() - was;',
+    "  if (by) document.documentElement.dataset.way = by > 0 ? 'next' : 'back';",
+    '};',
+    'const done = () => { hold(null); delete document.documentElement.dataset.way; };'
+  ];
+  var PAGE_HTML_JS = [
+    '// 1. Pages of HTML. In the <head> of every page, as a classic script: not a module, no `defer`, no `async`,',
+    '//    or it comes too late for the first paint of the new page.',
+    "addEventListener('pageswap', (e) => { // this page leaves",
+    '  const to = e.activation?.entry?.url;',
+    '  if (!e.viewTransition || !to) return;',
+    '  const card = cardPicture(to);',
+    '  hold(card ?? ownPicture());',
+    "  sessionStorage.setItem('left', JSON.stringify({ from: location.href, card: Boolean(card), step: step() }));",
+    '  e.viewTransition.finished.finally(done);',
+    '});',
+    "addEventListener('pagereveal', (e) => { // this page arrives, by a link or by Back",
+    '  if (!e.viewTransition) return;',
+    "  const left = JSON.parse(sessionStorage.getItem('left') ?? '{}');",
+    '  hold(left.card ? ownPicture() : left.from && cardPicture(left.from));',
+    '  goingBy(left.step);',
+    '  e.viewTransition.finished.finally(done);',
+    '});'
+  ];
+  var PAGE_APP_JS = [
+    '// 2. An app that draws its pages itself (React and its like). Every change of page goes through turnPage, Back too, after',
+    '//    the address has changed. draw() puts the new page in the document and returns when it is there; what the page',
+    '//    still has to fetch comes after, in its own place. time() is in the code above.',
+    'const places = new Map(); // how far each address was scrolled',
+    'let here = location.href, swiped = false, running;',
+    "history.scrollRestoration = 'manual';",
+    "addEventListener('popstate', (e) => { swiped = e.hasUAVisualTransition; }, true); // the phone's own swipe has already moved the page",
+    'const turnPage = async (draw, { back = false } = {}) => {',
+    '  const from = here, to = (here = location.href), was = step(), card = cardPicture(to);',
+    '  places.set(bare(from), scrollY);',
+    '  const put = async () => {',
+    '    hold(null);',
+    '    await draw();',
+    "    scrollTo({ top: back ? places.get(bare(to)) ?? 0 : 0, behavior: 'instant' });",
+    '    hold(card ? ownPicture() : cardPicture(from));',
+    '    goingBy(was);',
+    '    // The focus: the title of the new page (<h1 tabindex="-1">), or on Back the card that was opened.',
+    "    const start = (back && cardLinks(from)[0]) || document.querySelector('h1');",
+    '    start?.focus({ preventScroll: true });',
+    '  };',
+    "  if (!document.startViewTransition || !time('--motion-page-duration') || (back && swiped)) { await null; await put(); return done(); }",
+    '  hold(card ?? ownPicture());',
+    '  const mine = (running = document.startViewTransition(put));',
+    '  await mine.finished.catch(() => {});',
+    '  if (running === mine) done();',
+    '};'
+  ];
+  var PAGE_REACT = [
+    '// React with React Router: the pages are drawn from `shown`, which follows the address through turnPage.',
+    'function Pages() {',
+    '  const live = useLocation(), kind = useNavigationType();',
+    '  const [shown, setShown] = useState(live);',
+    '  useLayoutEffect(() => {',
+    "    if (live !== shown) turnPage(() => flushSync(() => setShown(live)), { back: kind === 'POP' });",
+    '  }, [live]);',
+    '  return <Routes location={shown}>…</Routes>;',
+    '}'
+  ];
+  var MOVE_JS = [
+    '// Inside a page: `draw` changes the list (a filter, a sort, grid to list), and what stays goes to its new place from',
+    '// where it is seen now, also in the middle of the move before. What comes from outside the window fades in: no long flights.',
+    '// In React: draw = () => flushSync(() => setFilter(…)).',
+    'const rearrange = (box, draw) => {',
+    "  const things = () => [...box.querySelectorAll('[data-id]')], side = getComputedStyle(box).direction === 'rtl' ? 'right' : 'left';",
+    '  const was = new Map(things().map((n) => [n.dataset.id, n.getBoundingClientRect()]));',
+    '  draw();',
+    "  const how = { id: 'move', duration: time('--motion-duration-slow'), easing: getComputedStyle(box).getPropertyValue('--motion-ease-standard') };",
+    '  if (!how.duration) return;',
+    '  const now = things();',
+    "  for (const n of now) for (const a of n.getAnimations()) if (a.id === 'move') a.cancel();",
+    '  const places = now.map((n) => n.getBoundingClientRect());',
+    '  now.forEach((n, i) => {',
+    '    const a = was.get(n.dataset.id), b = places[i];',
+    '    if (!a || a.bottom < 0 || a.top > innerHeight) n.animate({ opacity: [0, 1] }, how); // new here',
+    "    else if (a[side] !== b[side] || a.top !== b.top) n.animate({ translate: [`${a[side] - b[side]}px ${a.top - b.top}px`, '0px 0px'] }, how);",
+    '  });',
+    '};'
+  ];
+
+  // pages: false for a landing page, which has only the moves inside it.
+  function pageLines(ext, pages) {
+    var n = numbers(ext);
+    if (!n || n.still) return [];
+    var hd = ext.site && ext.site.header;
+    var stays = !!hd && !!hd.sticky && hd.sticky !== 'none';
+    var out = [pages ? '### From page to page, and inside a page' : '### Moves inside the page', ''];
+    if (pages)
+      out.push(
+        "The browser's own view transitions: CSS and a short script, no library. A browser without them (about one visitor in ten) opens the page as it always did, and nothing is loaded to make up for it.",
+        '',
+        '- **A card becomes its page.** The picture of the card that was pressed (a product, an article, a project) grows from its place into the picture at the top of its page, in `--motion-open-duration` (' +
+          n.openDuration +
+          'ms) with `--motion-ease-standard`, while the rest changes under it. On Back it shrinks into the same card, where that card is in the window. Only the picture grows: the title and the price change with the page, and one picture at a time.',
+        '- **Every other page** changes with a short fade, `--motion-page-duration` (' +
+          n.pageDuration +
+          'ms)' +
+          (stays ? ', and the header stays in its place through it' : '') +
+          '. Pages never slide, for a site is not a row of steps; no curtain, no loading screen between them.',
+        '- **The steps of a checkout** are the exception: the next one comes in from the side the text goes to (from the left in Arabic, from the right in English) by `--motion-section-distance` (' +
+          n.sectionDistance +
+          'px), and the one before it from the other side.',
+        '- **It never makes the visitor wait.** It starts when the new page is ready, and a page that takes long opens plainly. Both pictures have their `width` and `height`, and the large one lies over the small file the card has already loaded, so what grows is never an empty frame.',
+        '- **Back brings the same list.** The filters, the order and the view are in the address (`?color=…&sort=…`), so Back, a reload and a sent link show the same things. No `unload` handler and no `Cache-Control: no-store` on these pages: then the browser brings the page back as it was, with its scroll and its focus.',
+        '- **Keyboard and screen reader:** every page has its own `<title>` and one `<h1>`. Between pages of HTML the browser does the rest; in an app the code below puts the focus on the title of the new page, and on Back on the card that was opened. Change `document.title` there too: a screen reader says it.'
+      );
+    out.push(
+      '- **Inside a page** (a filter, a sort, grid to list): what stays moves to its new place in `--motion-duration-slow`, what is new fades in there, what is gone is gone at once. No skeleton and no empty moment while the things are already in the page. The focus stays on the filter that was pressed, and the number of results is said in a `role="status"`.',
+      '- **Tabs:** the mark moves to the chosen tab (an element with a `data-id` of its own, through `rearrange`), and the panel fades in with `--motion-duration-base`; a panel never slides.',
+      '- **Under reduced motion** ' + (pages ? 'pages and lists' : 'lists') + ' change at once.',
+      ''
+    );
+    if (!pages) return out.concat(code('js', MOVE_JS));
+    out = out.concat(code('html', PAGE_HTML), code('css', pageCss(stays)), code('js', PAGE_BOTH));
+    out.push('Then **one** of the two, as the site is built:', '');
+    out = out.concat(code('js', PAGE_HTML_JS), code('js', PAGE_APP_JS), code('jsx', PAGE_REACT));
+    out.push(
+      "(React's own `<ViewTransition>` does it too, with the same names and the same CSS; never both on one page. Try Back with it: a change that comes from the browser's own key may not move there.)",
+      '',
+      'And for both, inside a page:',
+      ''
+    );
+    return out.concat(code('js', MOVE_JS));
+  }
+
   var MARK = [
     '<body>',
     '  <div class="hw-top" aria-hidden="true"></div> <!-- the top of the page: when it leaves the window, the page has moved -->',
@@ -446,7 +637,7 @@
     return out.concat(code('css', css), code('js', MARK_JS));
   }
 
-  function lines(ext) {
+  function lines(ext, o) {
     var n = numbers(ext);
     if (!n) return [];
     var mode = revealOf(ext);
@@ -634,7 +825,7 @@
       '  }',
       '};'
     ]);
-    return out.concat(code('js', js), storyLines(ext));
+    return out.concat(code('js', js), pageLines(ext, !(o && o.pages === false)), storyLines(ext));
   }
 
   return {
@@ -645,6 +836,7 @@
     revealOf: revealOf,
     storyOf: storyOf,
     storyText: storyText,
-    storyLines: storyLines
+    storyLines: storyLines,
+    pageLines: pageLines
   };
 });

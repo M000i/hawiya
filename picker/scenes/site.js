@@ -26,7 +26,7 @@
   'use strict';
 
   var H = (root.Hawiya = root.Hawiya || {});
-  var shownPage = null; // the page of the last drawing
+  var turns = {}; // from page to page (ctx.pages): what the last drawing showed
   H.scenes = H.scenes || {};
 
   var TEXT = {
@@ -800,7 +800,7 @@
     '@keyframes sc-in-rtl { from { transform: translateX(100%); } }',
     '@keyframes sc-in-ltr { from { transform: translateX(-100%); } }',
     '@keyframes sc-spin { to { transform: rotate(360deg); } }',
-    '.sc-site { display: grid; grid-template-columns: minmax(0, 1fr); }',
+    '.sc-site { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }',
     // The first screen and the ready sections are the identity's (ctx.hero, ctx.section): the site styles only its
     // own content in them.
     '.sc-main > .hw-sec { padding-block: 0; }',
@@ -815,7 +815,7 @@
     // Pages.
     '.sc-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-7); padding-block: var(--space-6); padding-inline: var(--space-5); }',
     // Another page of the example fades in; the first one, and the same one drawn again, is simply there.
-    '.sc-main[data-come] { animation: sc-fade var(--motion-duration-base, 0.25s) var(--motion-ease-enter, ease-out); }',
+    '.sc-main[data-come] { animation: sc-fade var(--motion-page-duration, 0.25s) var(--motion-ease-enter, ease-out); }',
     '.sc-block { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }',
     '.sc-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-2) var(--space-4); }',
     '.sc-head h2, .sc-block > h2 { margin: 0; font-family: var(--font-heading); font-size: var(--sc-h2); line-height: 1.3; }',
@@ -854,8 +854,8 @@
     '.sc-post { display: grid; align-content: start; gap: var(--space-2); overflow: hidden; text-align: start; background: var(--color-background); border: 1px solid var(--color-border); border-radius: var(--radius-lg); transition: box-shadow var(--motion-duration-base, 0.2s) var(--motion-ease-standard, ease), transform var(--motion-duration-base, 0.2s) var(--motion-ease-standard, ease); }',
     '.sc-post:hover { box-shadow: var(--shadow-md); transform: translateY(calc(var(--motion-lift, 2px) * -1)); }',
     '.sc-cover { display: grid; align-content: end; block-size: 6rem; padding: var(--space-2) var(--space-3); background: linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 30%, var(--color-surface)), color-mix(in srgb, var(--color-secondary) 25%, var(--color-surface))); }',
-    '.sc-post[data-cat="2"] .sc-cover, .sc-article-cover[data-cat="2"] { background: linear-gradient(135deg, color-mix(in srgb, var(--color-success) 30%, var(--color-surface)), color-mix(in srgb, var(--color-primary) 20%, var(--color-surface))); }',
-    '.sc-post[data-cat="3"] .sc-cover, .sc-article-cover[data-cat="3"] { background: linear-gradient(135deg, color-mix(in srgb, var(--color-warning) 25%, var(--color-surface)), color-mix(in srgb, var(--color-secondary) 25%, var(--color-surface))); }',
+    '.sc-cover[data-cat="2"], .sc-article-cover[data-cat="2"] { background: linear-gradient(135deg, color-mix(in srgb, var(--color-success) 30%, var(--color-surface)), color-mix(in srgb, var(--color-primary) 20%, var(--color-surface))); }',
+    '.sc-cover[data-cat="3"], .sc-article-cover[data-cat="3"] { background: linear-gradient(135deg, color-mix(in srgb, var(--color-warning) 25%, var(--color-surface)), color-mix(in srgb, var(--color-secondary) 25%, var(--color-surface))); }',
     '.sc-cat { justify-self: start; padding-inline: var(--space-2); border-radius: var(--radius-full); color: var(--color-on-surface); background: var(--color-background); font-size: var(--sc-small); font-weight: 700; }',
     '.sc-post-body { display: grid; gap: var(--space-1); padding: var(--space-1) var(--space-3) var(--space-3); }',
     '.sc-post-body strong { font-family: var(--font-heading); line-height: 1.4; }',
@@ -1040,6 +1040,7 @@
     var el = ctx.el;
     var root = el('div', 'sc-site');
     var rtl = ctx.lang === 'ar';
+    var turn = ctx.pages(turns);
 
     function fill(text, values) {
       return text.replace(/\{([a-z]+)\}/g, function (all, k) {
@@ -1107,10 +1108,13 @@
       if (lead) t.appendChild(el('p', null, lead));
       return t;
     }
-    // A new page, shown from its top. The key that was pressed keeps the focus where it still exists.
-    function go(page, patch, ev) {
+    // A new page, shown from its top. The key that was pressed keeps the focus where it still exists. back: the page
+    // before this one again, as it was left (a crumb to it).
+    function go(page, patch, ev, back) {
       var shadow = rootOf(ev);
       var opener = ev && ev.currentTarget ? ev.currentTarget.getAttribute('data-k') : null;
+      back = back && turn.from(page);
+      turn.press(ev);
       ctx.set(function (s) {
         s.page = page;
         s.drawer = false;
@@ -1118,7 +1122,7 @@
         s.search = false;
         if (patch) patch(s);
       });
-      ctx.reveal(0);
+      if (turn.settle(back)) return;
       // The key that was pressed keeps the focus if it is still there (the engine's redraw); otherwise the
       // header's key for the new page, or the menu key where the header folds.
       if (!shadow || !shadow.querySelector || shadow.querySelector('[data-k="' + opener + '"]')) return;
@@ -1157,7 +1161,10 @@
         );
       });
       card.setAttribute('data-cat', String(p.cat));
+      card.setAttribute('data-move', 'post-' + i);
       var cover = el('span', 'sc-cover');
+      cover.setAttribute('data-cat', String(p.cat));
+      cover.setAttribute('data-opens', 'post-' + i);
       cover.appendChild(el('span', 'sc-cat', T.blog.cats[p.cat]));
       card.appendChild(cover);
       var body = el('span', 'sc-post-body');
@@ -1262,9 +1269,13 @@
 
     var main = el('main', 'sc-main');
     main.setAttribute('data-page', S.page);
-    var pageKey = S.page;
-    if (ctx.live && shownPage !== null && shownPage !== pageKey) main.setAttribute('data-come', '');
-    if (ctx.live) shownPage = pageKey;
+    if (
+      turn.begin(
+        S.page === 'article' ? 'article ' + S.post : S.page,
+        [S.work, S.blog.cat, S.blog.q, S.blog.page].join(' ')
+      )
+    )
+      main.setAttribute('data-come', '');
 
     // ---------- Home ----------
     if (S.page === 'home') {
@@ -1345,6 +1356,7 @@
         if (S.work && w[1] !== S.work) return;
         shown++;
         var tile = el('div', 'sc-work');
+        tile.setAttribute('data-move', 'work-' + w[0]);
         tile.setAttribute('data-cat', String(w[1]));
         tile.appendChild(el('small', null, Hm.filters[w[1]] + ' · ' + ctx.num(w[3], { useGrouping: false })));
         tile.appendChild(el('strong', null, w[0]));
@@ -1629,13 +1641,13 @@
       var crumbs = el('nav', 'sc-crumbs');
       crumbs.appendChild(
         b(null, R.crumbs[0], 'crumb-home', function (ev) {
-          go('home', null, ev);
+          go('home', null, ev, true);
         })
       );
       crumbs.appendChild(ctx.icon('chevron'));
       crumbs.appendChild(
         b(null, R.crumbs[1], 'crumb-blog', function (ev) {
-          go('blog', null, ev);
+          go('blog', null, ev, true);
         })
       );
       crumbs.appendChild(ctx.icon('chevron'));
@@ -1656,6 +1668,7 @@
       var cover = el('div', 'sc-article-cover');
       cover.setAttribute('data-cat', String(P.cat));
       cover.setAttribute('aria-hidden', 'true');
+      cover.setAttribute('data-opened', 'post-' + S.post);
       art.appendChild(cover);
       art.appendChild(el('p', null, R.intro));
       art.appendChild(el('h2', null, R.h1));
@@ -2454,6 +2467,7 @@
       }
     });
 
+    turn.end(root);
     return root;
   }
 

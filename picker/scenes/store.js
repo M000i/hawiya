@@ -40,7 +40,7 @@
   'use strict';
 
   var H = (root.Hawiya = root.Hawiya || {});
-  var shownPage = null; // the page of the last drawing
+  var turns = {}; // from page to page (ctx.pages): what the last drawing showed
   H.scenes = H.scenes || {};
 
   var TEXT = {
@@ -1822,7 +1822,7 @@
     // ---------- Pages ----------
     '.st-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-7); padding-block: var(--space-5) var(--space-7); padding-inline: var(--space-5); }',
     // Another page of the example fades in; the first one, and the same one drawn again, is simply there.
-    '.st-main[data-come] { animation: st-fade var(--motion-duration-base, 0.25s) var(--motion-ease-enter, ease-out); }',
+    '.st-main[data-come] { animation: st-fade var(--motion-page-duration, 0.25s) var(--motion-ease-enter, ease-out); }',
     '.st-main:focus { outline: none; }',
     '.st-block { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }',
     '.st-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }',
@@ -2135,7 +2135,8 @@
     '.st-tabs { display: flex; flex-wrap: wrap; gap: var(--space-1); border-block-end: 1px solid var(--color-border); }',
     '.st-tabs > button { padding-block: var(--space-2); padding-inline: var(--space-3); margin-block-end: -1px; color: var(--color-muted-text); border-block-end: 2px solid transparent; transition: color var(--motion-duration-fast, 0.15s) var(--motion-ease-standard, ease); }',
     '.st-tabs > button:hover { color: var(--color-on-surface); }',
-    '.st-tabs > button[aria-selected="true"] { color: var(--color-on-surface); border-block-end-color: var(--color-primary); font-weight: 700; }',
+    '.st-tabs > button[aria-selected="true"] { position: relative; color: var(--color-on-surface); font-weight: 700; }',
+    '.st-tabmark { position: absolute; inset-inline: 0; inset-block-end: -2px; block-size: 2px; background: var(--color-primary); }',
     '.st-tabpanel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding-block: var(--space-4); animation: st-fade var(--motion-duration-base, 0.25s) var(--motion-ease-enter, ease-out); }',
     '.st-tabpanel > p { margin: 0; max-inline-size: 44rem; }',
     '.st-ticks { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }',
@@ -2456,6 +2457,7 @@
     // Without movement (the review page, reduce motion, an old browser) everything is shown as it ends.
     var still = !ctx.live || H.web.still(ctx) || typeof IntersectionObserver !== 'function';
     var wrap = el('div', 'st-store');
+    var turn = ctx.pages(turns);
     var pending = []; // parts that come in as they scroll
     var after = []; // what runs once this drawing is on screen
     var rails = []; // rows that scroll sideways (their place is kept across drawings)
@@ -2734,10 +2736,13 @@
       var k = prefix + '-' + pid;
       var c = el('article', 'st-card');
       c.setAttribute('data-pid', String(pid));
+      c.setAttribute('data-move', 'item-' + pid);
       c.setAttribute('data-card', CM.productCard || 'classic');
       if (!it.stock) c.setAttribute('data-out', 'true');
       var pic = el('div', 'st-card-pic');
-      pic.appendChild(art(pid));
+      var drawn = art(pid);
+      drawn.setAttribute('data-opens', 'item-' + pid);
+      pic.appendChild(drawn);
       pic.appendChild(badges(pid));
       pic.addEventListener('click', function (ev) {
         openProduct(pid, ev, true);
@@ -2746,11 +2751,11 @@
       c.appendChild(pic);
       var body = el('div', 'st-card-body');
       body.appendChild(el('span', 'st-card-cat', T.cats[it.cat][0]));
-      body.appendChild(
-        b('st-card-name', name, k + '-name', function (ev) {
-          openProduct(pid, ev, true);
-        })
-      );
+      var link = b('st-card-name', name, k + '-name', function (ev) {
+        openProduct(pid, ev, true);
+      });
+      link.setAttribute('data-title', '');
+      body.appendChild(link);
       body.appendChild(el('p', 'st-card-desc', T.items[pid][1]));
       var r = ratingOf(pid);
       // The identity's rating: five stars and the score, or ★ 4.6 (128).
@@ -3009,11 +3014,12 @@
 
     // ---------- Actions ----------
     // A new page, shown from its top. The key that was pressed keeps the focus where it is still there (the
-    // header's); otherwise the new page's title takes it.
-    function go(page, patch, ev, toTitle) {
+    // header's); otherwise the new page's title takes it. back: the page before this one again, as it was left.
+    function go(page, patch, ev, toTitle, back) {
       var shadow = rootOf(ev);
       var opener =
         ev && ev.currentTarget && ev.currentTarget.getAttribute ? ev.currentTarget.getAttribute('data-k') : null;
+      turn.press(ev);
       ctx.set(function (s) {
         s.page = page;
         s.drawer = false;
@@ -3028,7 +3034,7 @@
         s.removed = null;
         if (patch) patch(s);
       });
-      ctx.reveal(0);
+      if (turn.settle(back)) return;
       if (!shadow || !shadow.querySelector) return;
       if (!toTitle && opener && shadow.querySelector('[data-k="' + opener + '"]')) return;
       focusKey(shadow, 'page-title');
@@ -3049,6 +3055,16 @@
         ev,
         o.toTitle
       );
+    }
+    // A crumb: to the page before this one, if that is where it leads, as it was left (its filters, its place, the card
+    // that was opened); else to that page from its start.
+    function pageName(page, cat, list, query) {
+      return page === 'category' ? [page, cat, list, query].join(' ') : page;
+    }
+    function crumbTo(page, cat, ev) {
+      if (turn.from(pageName(page, cat, 'all', ''))) go(page, null, ev, false, true);
+      else if (page === 'category') openList({ cat: cat }, ev);
+      else go(page, null, ev);
     }
     function openProduct(pid, ev, toTitle, clearQ) {
       go(
@@ -3769,9 +3785,9 @@
 
     var main = el('div', 'st-main');
     main.setAttribute('data-page', S.page);
-    var pageKey = [S.page, S.pid].join(' ');
-    if (ctx.live && shownPage !== null && shownPage !== pageKey) main.setAttribute('data-come', '');
-    if (ctx.live) shownPage = pageKey;
+    var pageKey = S.page === 'product' ? 'product ' + S.pid : pageName(S.page, S.cat, S.list, S.query);
+    var listKey = [JSON.stringify(S.f), S.sort, VIEW, S.page === 'product' ? S.tab : ''].join(' ');
+    if (turn.begin(pageKey, listKey, S.page === 'checkout' ? S.co.step : null)) main.setAttribute('data-come', '');
 
     // ---------- Home ----------
     if (S.page === 'home') {
@@ -4633,14 +4649,14 @@
           [
             T.cat.home,
             function (ev) {
-              go('home', null, ev);
+              crumbTo('home', null, ev);
             },
             'crumb-home'
           ],
           [
             T.cats[it.cat][0],
             function (ev) {
-              openList({ cat: it.cat }, ev);
+              crumbTo('category', it.cat, ev);
             },
             'crumb-cat'
           ],
@@ -4657,6 +4673,7 @@
       P.views.forEach(function (v, i) {
         var sl = el('div', 'st-gal-slide');
         sl.setAttribute('data-on', String(S.pick.v === i));
+        if (S.pick.v === i) sl.setAttribute('data-opened', 'item-' + pid);
         sl.setAttribute('data-i', String(i));
         sl.setAttribute('role', 'img');
         sl.setAttribute('aria-label', fill(P.viewOf, { n: ctx.num(i + 1), total: ctx.num(P.views.length), name: v }));
@@ -4924,6 +4941,11 @@
         t.id = 'st-tab-' + i;
         t.setAttribute('aria-selected', String(S.tab === i));
         t.setAttribute('aria-controls', 'st-tabpanel');
+        if (S.tab === i) {
+          var mark = el('i', 'st-tabmark');
+          mark.setAttribute('data-move', 'tab-mark');
+          t.appendChild(mark);
+        }
         t.tabIndex = S.tab === i ? 0 : -1;
         t.addEventListener('keydown', function (e) {
           var nextK = rtl ? 'ArrowLeft' : 'ArrowRight';
@@ -5466,6 +5488,7 @@
         cw.setAttribute('data-checkout', onePage ? 'one-page' : 'steps');
         var box2 = el('section', 'st-co-main');
         box2.setAttribute('aria-labelledby', 'st-co-h');
+        box2.setAttribute('data-step', String(co.step));
         var heads = [K.address.title, K.ship.title, K.pay.title, K.review.title];
         var h2 = el('h2', null, onePage ? K.onePage : heads[co.step]);
         h2.id = 'st-co-h';
@@ -6602,6 +6625,7 @@
       });
     }
 
+    turn.end(wrap);
     return wrap;
   }
 

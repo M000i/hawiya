@@ -35,7 +35,7 @@ test('the numbers grow with the personality, and are nothing without motion', ()
   const n = (motion) => generate.siteNumbers(identity('website', motion).extensions.motionSpec);
   const list = ['motion-subtle', 'motion-medium', 'motion-strong'].map(n);
   for (let i = 1; i < list.length; i++) {
-    for (const k of ['sectionDistance', 'sectionDuration', 'lift', 'zoom', 'nudge']) {
+    for (const k of ['sectionDistance', 'sectionDuration', 'lift', 'zoom', 'nudge', 'pageDuration', 'openDuration']) {
       assert.ok(list[i][k] >= list[i - 1][k], k);
     }
   }
@@ -44,6 +44,9 @@ test('the numbers grow with the personality, and are nothing without motion', ()
     assert.ok(x.sectionDuration >= 280 && x.sectionDuration <= 640);
     assert.ok(x.lift >= 2 && x.lift <= 6);
     assert.ok(x.zoom > 1 && x.zoom <= 1.06);
+    // From page to page: short, and the picture that grows takes a little longer than the fade around it.
+    assert.ok(x.pageDuration >= 120 && x.pageDuration <= 240);
+    assert.ok(x.openDuration > x.pageDuration && x.openDuration <= 450);
   }
   const none = n('motion-none');
   assert.deepEqual(none, {
@@ -56,7 +59,9 @@ test('the numbers grow with the personality, and are nothing without motion', ()
     storyFrom: 1,
     storyLength: 0,
     storyStop: 0,
-    storyFrames: 1
+    storyFrames: 1,
+    pageDuration: 0,
+    openDuration: 0
   });
   assert.equal(generate.siteNumbers(null), null);
   assert.equal(generate.siteNumbers({ duration: { slow: 200 }, distance: 4 }), null);
@@ -133,7 +138,7 @@ test('a website speaks of the browser, never of a phone: no push of screens, no 
   const md = all.slice(all.indexOf('\n## Motion'), all.indexOf('\n## ', all.indexOf('\n## Motion') + 5));
   assert.doesNotMatch(md, /[Hh]aptic/);
   assert.doesNotMatch(md, /A new screen comes in/);
-  assert.match(md, /\| Another page opens \| As the browser opens it/);
+  assert.match(md, /\| Another page opens \| A short fade, `--motion-page-duration` \(220ms\)/);
 });
 
 test('the header that shrinks: one mark, no scroll handler, its place kept; each template its own way', () => {
@@ -257,4 +262,86 @@ test('the scroll story: none without motion, and none for a type that is not a w
     assert.doesNotMatch(css(identity('landing', 'motion-none', story(kind))), /motion-story/);
     assert.doesNotMatch(generate.designMd(identity('web-app', 'motion-medium', story(kind))), /### The scroll story/);
   }
+});
+
+// From page to page, and inside a page (phase 9, batch 3).
+const part = (md, title) => {
+  const at = md.indexOf(title);
+  return at < 0 ? '' : md.slice(at, md.indexOf('\n## ', at)).split('\n### ', 2).join('\n### ');
+};
+const blocks = (md, lang) => [...md.matchAll(new RegExp('```' + lang + '\\n([\\s\\S]*?)```', 'g'))].map((m) => m[1]);
+const PAGES = '### From page to page, and inside a page';
+const INSIDE = '### Moves inside the page';
+
+test('from page to page: a website has it, a landing page only the moves inside it, other projects and no motion neither', () => {
+  const site = generate.designMd(identity('website', 'motion-medium'));
+  const own = part(site, PAGES);
+  assert.match(own, /@view-transition \{ navigation: auto; \}/);
+  assert.match(own, /addEventListener\('pageswap'/);
+  assert.match(own, /addEventListener\('pagereveal'/);
+  assert.match(own, /const turnPage = async/);
+  assert.match(own, /const rearrange = /);
+  // Its four conditions: it never makes anyone wait, Arabic, the keyboard, and less motion.
+  assert.match(own, /It never makes the visitor wait/);
+  assert.match(own, /from the left in Arabic, from the right in English/);
+  assert.match(own, /on Back on the card that was opened/);
+  assert.match(own, /Under reduced motion\*\* pages and lists change at once/);
+  // No library, and no script that takes the scroll.
+  assert.doesNotMatch(own, /import .* from|gsap|barba|swup/i);
+
+  const land = generate.designMd(identity('landing', 'motion-medium'));
+  assert.equal(part(land, PAGES), '');
+  assert.match(part(land, INSIDE), /const rearrange = /);
+  assert.doesNotMatch(part(land, INSIDE), /view-transition|turnPage|pageswap/);
+  assert.match(land, /\| Another page opens \| As the browser opens it/);
+
+  for (const type of ['website', 'landing']) {
+    const still = generate.designMd(identity(type, 'motion-none'));
+    assert.equal(part(still, PAGES) + part(still, INSIDE), '', type);
+    assert.doesNotMatch(still, /view-transition|rearrange/, type);
+  }
+  for (const type of ['web-app', 'mobile-app', 'dashboard']) {
+    const md = generate.designMd(identity(type, 'motion-medium'));
+    assert.doesNotMatch(md, /view-transition|From page to page/, type);
+    assert.doesNotMatch(css(identity(type, 'motion-medium')), /motion-(page|open)-duration/, type);
+  }
+});
+
+test('its times are in tokens.css, a website only, and nothing under reduced motion', () => {
+  const [first, still] = css(identity('website', 'motion-subtle')).split('@media (prefers-reduced-motion: reduce)');
+  assert.match(first, /--motion-page-duration: 150ms;/);
+  assert.match(first, /--motion-open-duration: 240ms;/);
+  assert.match(still, /--motion-page-duration: 0ms;/);
+  assert.match(still, /--motion-open-duration: 0ms;/);
+  assert.doesNotMatch(css(identity('landing', 'motion-medium')), /motion-(page|open)-duration/);
+});
+
+test('the header keeps its place between pages only where it stays at the top', () => {
+  const own = (sticky) =>
+    part(generate.designMd(identity('website', 'motion-medium', header('header-classic', sticky))), PAGES);
+  for (const sticky of ['sticky', 'shrink', 'hide-on-scroll']) {
+    assert.match(own(sticky), /view-transition-name: header/, sticky);
+    assert.match(own(sticky), /the header stays in its place through it/, sticky);
+  }
+  assert.doesNotMatch(own('none'), /name: header|group\(header\)|header stays/);
+});
+
+test('every variable it uses is in tokens.css, and its code is whole beside the rest of the part', () => {
+  for (const type of ['website', 'landing'])
+    for (const kind of ['none', ...STORIES]) {
+      const id = identity(type, 'motion-medium', story(kind));
+      const md = generate.designMd(id);
+      const all = md.slice(md.indexOf("### The website's own motion"), md.indexOf('## Numbers & Calendar'));
+      const tokens = css(id);
+      const mine = part(md, type === 'website' ? PAGES : INSIDE);
+      for (const m of mine.matchAll(/--(?:motion|radius|color|space)-[a-z0-9-]+/g))
+        assert.ok(tokens.includes(m[0] + ':'), m[0] + ' is not in tokens.css');
+      // One script with all of it: no name is taken twice, and nothing it calls is missing.
+      const js = blocks(all, 'js').join('\n');
+      assert.doesNotThrow(() => new Function(js), type + ' ' + kind);
+      assert.match(js, /const time = /);
+      assert.ok(js.indexOf('const time = ') < js.indexOf('const rearrange = '));
+      const open = (mine.match(/\{/g) || []).length;
+      assert.equal(open, (mine.match(/\}/g) || []).length, 'a brace is missing');
+    }
 });

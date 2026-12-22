@@ -90,9 +90,9 @@
   // checks this list against what it calls (ctx.app, ctx.phone, ctx.header…); an example not listed needs none.
   var NEEDS = {
     landing: ['web'],
-    site: ['web'],
-    store: ['web'],
-    blog: ['web'],
+    site: ['web', 'pages'],
+    store: ['web', 'pages'],
+    blog: ['web', 'pages'],
     course: ['web'],
     event: ['web'],
     launch: ['web', 'story'],

@@ -1005,7 +1005,10 @@
       storyFrom: still ? 1 : m.distance < 8 ? 0.84 : 0.55,
       storyLength: still ? 0 : m.distance < 8 ? 0.6 : 1,
       storyStop: still ? 0 : m.distance < 8 ? 0.65 : 0.8,
-      storyFrames: still ? 1 : m.distance < 8 ? 12 : 24
+      storyFrames: still ? 1 : m.distance < 8 ? 12 : 24,
+      // From page to page: the fade between two pages, and the picture of a card that grows into its page.
+      pageDuration: still ? 0 : between(12, m.duration.base * 0.1, 24) * 10,
+      openDuration: still ? 0 : between(24, m.duration.slow * 0.12, 45) * 10
     };
   }
   var SITE_TYPES = { website: true, landing: true };
@@ -1020,6 +1023,9 @@
     var story = [];
     if (kind === 'grow') story.push(['--motion-story-from', String(w.storyFrom), '1']);
     if (kind) story.push(['--motion-story-length', String(kind === 'grow' ? w.storyLength : w.storyStop), '0']);
+    // A landing page has no other pages to go to.
+    if (id.project.type === 'website')
+      story.push(['--motion-page-duration', w.pageDuration + 'ms', '0ms'], ['--motion-open-duration', w.openDuration + 'ms', '0ms']);
     return story.concat([
       ['--motion-section-distance', w.sectionDistance + 'px', '0px'],
       ['--motion-section-duration', w.sectionDuration + 'ms', '0ms'],
@@ -1448,10 +1454,12 @@
       (screens
         ? '| A new screen comes in | The platform\'s own push, as "Moving between screens" below says; never a fade or slide of your own in its place. |'
         : site
-          ? '| Another page opens | As the browser opens it: the new page is simply there. No slide, no fade and no loading screen of your own over it. |'
+          ? project.type === 'website' && !siteNumbers(m).still
+            ? '| Another page opens | A short fade, `--motion-page-duration` (' + siteNumbers(m).pageDuration + 'ms); from a card, its picture grows into the page ("From page to page" below). No slide and no loading screen of your own over it. |'
+            : '| Another page opens | As the browser opens it: the new page is simply there. No slide, no fade and no loading screen of your own over it. |'
           : '| A new screen comes in | `--motion-duration-slow` with `--motion-ease-enter`, moving at most `--motion-distance`; the way back takes `--motion-duration-base`. |'),
       (site
-        ? '| Items are added to a list (more products, a filter) | They come in one after another, `--motion-stagger` (' + m.stagger + 'ms) apart, for the first 8 at most. A grid that is in the page from the start comes in with its section, as one piece. |'
+        ? '| Items are added to a list (more products) | They come in one after another, `--motion-stagger` (' + m.stagger + 'ms) apart, for the first 8 at most. A grid that is in the page from the start comes in with its section, as one piece. |\n| A list is filtered, sorted or changes its view | What stays moves to its new place in `--motion-duration-slow`; what is new fades in there (`rearrange` below). |'
         : '| A list or grid first appears | Its items come in one after another, `--motion-stagger` (' + m.stagger + 'ms) apart, for the first 8 at most; the rest are there at once. Never again on scroll or refresh. |'),
       '| Success (a payment, a sent form) | A check mark that draws itself with `--motion-duration-slow`, once. |',
       '| An error in a field | The field shakes sideways twice and its message appears, by the numbers under "Moments and states" below. |',
@@ -2338,7 +2346,7 @@
     if (id.project.type === 'mobile-app' && ext.motionSpec && ext.motionSpec.spring) b.push.apply(b, hapticsLines(id));
     if (moments) b.push.apply(b, moments.lines(ext, { native: !!NATIVE[id.project.type], site: hasOwn(SITE_TYPES, id.project.type), haptics: hasHaptics(id) }));
     var siteMotion = siteMotionOf(id);
-    if (siteMotion) b.push.apply(b, siteMotion.lines(ext));
+    if (siteMotion) b.push.apply(b, siteMotion.lines(ext, { pages: id.project.type === 'website' }));
     b.push('Always honor `prefers-reduced-motion: reduce`: then nothing moves (instant changes or plain fades under 100ms).');
     b.push('');
 
@@ -4173,6 +4181,7 @@
   generate.gestureNumbers = gestureNumbers;
   generate.momentNumbers = momentNumbers;
   generate.siteNumbers = siteNumbers;
+  generate.partSizes = partSizes;
   generate.chosenParts = chosenParts;
 
   generate.styleGuide = styleGuide;

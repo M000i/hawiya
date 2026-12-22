@@ -104,11 +104,18 @@ test('every buttons, cards and icons template gives its sizes to the identity, t
         assert.ok(files['tokens.css'].includes('--button-padding-block: ' + block + 'px;'), tpl.id);
         assert.ok(files['tokens.css'].includes('--button-padding-inline: ' + inline + 'px;'), tpl.id);
         assert.ok(md.includes('buttons ' + block + 'px block and ' + inline + 'px inline'), tpl.id);
+        // The description on the page says the same (2026-12-22): what is drawn, not the template's number.
+        const says = describe.text(id, en, () => null);
+        assert.ok(
+          says.includes('Button padding ' + block + 'px top and bottom and ' + inline + 'px at the sides'),
+          tpl.id
+        );
       } else if (key === 'card') {
         assert.equal(z.card.padding, tok.padding.$value.value, tpl.id);
         const pad = drawn(id, 'card', '.hw-card', 'padding') || drawn(id, 'card', '.hw-card-body', 'padding');
         assert.ok(files['tokens.css'].includes('--card-padding: ' + pad + 'px;'), tpl.id);
         assert.ok(files['theme.css'].includes('--card-padding: ' + pad + 'px;'), tpl.id);
+        assert.ok(describe.text(id, en, () => null).includes('card padding ' + pad + 'px'), tpl.id);
       } else {
         assert.equal(z.icon.size, tok.size.$value.value, tpl.id);
         assert.equal(z.icon.strokeWidth, tok.strokeWidth ? tok.strokeWidth.$value : undefined, tpl.id);

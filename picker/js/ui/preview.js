@@ -95,9 +95,11 @@
  *                     payments: [..], installments, invoice } } (its own, or for an identity made before the elements
  *                     the ones its templates would give)
  *   ctx.hero(c), ctx.section(kind, c), ctx.sectionNav(items, o), ctx.exitOffer(o)
- *   ctx.story(o)      the scroll story in the identity's shape, or null (scenes/story.js; launch and promo)
  *                     the website kit's part B (scenes/blocks.js): the first screen and the twelve ready sections in the
  *                     identity's looks, the sticky in-page nav and the exit offer
+ *   ctx.story(o)      the scroll story in the identity's shape, or null (scenes/story.js; launch and promo)
+ *   ctx.pages(seen)   from page to page: a card's picture that grows into its page, the way back, a list whose things
+ *                     go to their new places (scenes/pages.js; store, blog and site)
  *   ctx.rating(value, count, o), ctx.payBadges(o), ctx.installments(total, o), ctx.productCard(c), ctx.invoice(o),
  *   ctx.qr(), ctx.shareCard(o), ctx.emailPreview(o)
  *                     the website kit's part C (scenes/shop.js): the store and payment pieces in the identity's looks,
@@ -1196,6 +1198,10 @@
     // The scroll story (scenes/story.js, with the examples that show one): the section, or null.
     ctx.story = function (o) {
       return H.web && H.web.story ? H.web.story(ctx, o) : null;
+    };
+    // From page to page (scenes/pages.js, with the examples that have pages of their own).
+    ctx.pages = function (seen) {
+      return H.web && H.web.pages ? H.web.pages(ctx, seen) : null;
     };
     // Part C (scenes/shop.js): the store and payment pieces.
     ['rating', 'payBadges', 'installments', 'productCard', 'invoice', 'qr', 'shareCard', 'emailPreview'].forEach(

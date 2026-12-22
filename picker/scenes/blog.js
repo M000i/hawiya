@@ -1574,6 +1574,7 @@
     focus: null
   };
   var seen = {}; // the parts that came in while scrolling (they stay in)
+  var turns = {}; // from page to page (ctx.pages): what the last drawing showed
   var prev = {}; // the previous drawing: its page, its overlays, its toast
 
   function unwire() {
@@ -1656,7 +1657,7 @@
     '@keyframes bl-up { from { opacity: 0; transform: translateY(0.4rem); } 25% { opacity: 1; } to { opacity: 0; transform: translateY(-1.4rem); } }',
     '@keyframes bl-flash { from { background-color: color-mix(in srgb, var(--color-primary) 16%, transparent); } }',
     '.bl-still { animation: none !important; }',
-    '.bl { display: grid; grid-template-columns: minmax(0, 1fr); }',
+    '.bl { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }',
     '.bl-g { display: inline-flex; flex: none; inline-size: 1.15em; block-size: 1.15em; vertical-align: -0.2em; }',
     '.bl-g > svg { inline-size: 100%; block-size: 100%; }',
     '.scene[dir="rtl"] .bl-g[data-mirror="true"] > svg { transform: scaleX(-1); }',
@@ -2172,6 +2173,7 @@
     if (live) unwire();
     var was = live ? prev : {};
     var mag = el('div', 'bl');
+    var turn = ctx.pages(turns);
     mag.setAttribute('data-head', live && run.hidden && !S.drawer && !S.search ? 'hidden' : 'shown');
     mag.setAttribute('data-motion', motion ? 'on' : 'off');
     var ALL = T.articles.map(function (x, i) {
@@ -2374,12 +2376,13 @@
     }
 
     // A new page, shown from its top. The key that was pressed keeps the focus where it is still there; otherwise the
-    // new page's title takes it.
-    function go(page, patch, ev) {
+    // new page's title takes it. back: the page before this one again, as it was left.
+    function go(page, patch, ev, back) {
       var shadow = rootOf(ev);
       var opener =
         ev && ev.currentTarget && ev.currentTarget.getAttribute ? ev.currentTarget.getAttribute('data-k') : null;
       run.hidden = false;
+      turn.press(ev);
       ctx.set(function (s) {
         s.page = page;
         s.drawer = false;
@@ -2395,11 +2398,17 @@
         s.cm.errs = [false, false];
         if (patch) patch(s);
       });
-      ctx.reveal(0);
+      if (turn.settle(back)) return;
       if (!shadow || !shadow.querySelector) return;
       if (opener && shadow.querySelector('[data-k="' + opener + '"]')) return;
       var h = shadow.querySelector('.bl-main h1');
       if (h) h.focus({ preventScroll: true });
+    }
+    // A crumb: to the page before this one, if that is where it leads, as it was left; else to that page from its start.
+    function crumbTo(page, section, ev) {
+      if (turn.from(page + ':' + section)) go(page, null, ev, true);
+      else if (page === 'section') openSection(section, ev);
+      else go(page, null, ev);
     }
     function openArticle(i, ev, q) {
       go(
@@ -2543,12 +2552,15 @@
       return l;
     }
     function titleKey(i, k) {
-      return b('bl-t', T.articles[i][0], k, function (ev) {
+      var t = b('bl-t', T.articles[i][0], k, function (ev) {
         openArticle(i, ev);
       });
+      t.setAttribute('data-title', '');
+      return t;
     }
     function picture(i, size) {
       var p = art(T.articles[i][11], size);
+      p.setAttribute('data-opens', 'article-' + i);
       p.addEventListener('click', function (ev) {
         openArticle(i, ev);
       });
@@ -2582,6 +2594,7 @@
     function card(i, scope) {
       var a = A(i);
       var c = el('article', 'bl-card');
+      c.setAttribute('data-move', scope + '-' + i);
       c.appendChild(picture(i, 'md'));
       c.appendChild(saveMini(i, scope + '-save-' + i));
       c.appendChild(label(a.cat, scope + '-cat-' + i));
@@ -2595,6 +2608,7 @@
     function row(i, scope, extra) {
       var a = A(i);
       var li = el('li', 'bl-row');
+      li.setAttribute('data-move', scope + '-' + i);
       var tx = el('div', 'bl-row-text');
       tx.appendChild(label(a.cat, scope + '-cat-' + i));
       var h = el('h3', 'bl-h');
@@ -2782,12 +2796,14 @@
     var main = el('main', 'bl-main');
     main.setAttribute('data-page', S.page);
     still(main, !was.page || was.page === pageKey);
+    turn.begin(pageKey, [S.topic, S.sort].join(' '));
 
     // ---------- Home ----------
     if (S.page === 'home') {
       var F = T.front;
       var feat = A(0);
       var hero = el('section', 'bl-hero');
+      hero.setAttribute('data-move', 'article-0');
       hero.setAttribute('aria-labelledby', 'bl-hero-title');
       hero.appendChild(picture(0, 'lg'));
       var ht = el('div', 'bl-hero-text');
@@ -3147,14 +3163,14 @@
               T.home,
               'crumb-home',
               function (ev) {
-                go('home', null, ev);
+                crumbTo('home', '', ev);
               }
             ],
             [
               T.cats[a.cat],
               'crumb-cat',
               function (ev) {
-                openSection(a.cat, ev);
+                crumbTo('section', a.cat, ev);
               }
             ]
           ],
@@ -3242,6 +3258,7 @@
       }
       var apic = art(a.art, 'lg');
       apic.classList.add('bl-a-pic');
+      apic.setAttribute('data-opened', 'article-' + S.article);
       article.appendChild(apic);
 
       var grid2 = el('div', 'bl-a-grid');
@@ -4978,6 +4995,7 @@
       Promise.resolve().then(wire);
     }
 
+    turn.end(mag);
     return mag;
   }
 
