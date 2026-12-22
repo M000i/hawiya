@@ -815,8 +815,11 @@ test.describe('gestures', () => {
             })
           );
         root.querySelector('[data-k="more-3"]').click(); // closes it, with the spring
-        return new Promise((done) =>
-          setTimeout(() => {
+        return new Promise((done) => {
+          // In the first frame that shows it on its way: after a fixed time a busy computer may have shown it all.
+          const wait = (left) => {
+            const at = parseFloat(getComputedStyle(n).translate);
+            if (!(at > 0 && at < 228) && left) return window.requestAnimationFrame(() => wait(left - 1));
             n.setPointerCapture = () => {};
             send('pointerdown', 0);
             window.__caught = getComputedStyle(n).translate;
@@ -825,8 +828,9 @@ test.describe('gestures', () => {
               send('pointerup', 0);
               done();
             }, 120);
-          }, 50)
-        );
+          };
+          wait(120);
+        });
       },
       [second, x, where]
     );

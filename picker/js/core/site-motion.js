@@ -456,6 +456,15 @@
     "  document.elementFromPoint(e.clientX, e.clientY)?.closest('a[href], button, input, select, label')?.click();",
     '}, true);'
   ];
+  // Without a header that stays at the top, nothing is behind it.
+  function bothLines(stays) {
+    if (stays) return PAGE_BOTH;
+    return PAGE_BOTH.filter(function (l) {
+      return l.indexOf('const underBar') !== 0;
+    }).map(function (l) {
+      return l.replace('underBar()', '0');
+    });
+  }
   var PAGE_HTML_JS = [
     '// 1. Pages of HTML. In the <head> of every page, as a classic script: not a module, no `defer`, no `async`,',
     '//    or it comes too late for the first paint of the new page.',
@@ -611,7 +620,7 @@
       ''
     );
     if (!pages) return out.concat(code('js', MOVE_JS));
-    out = out.concat(code('html', PAGE_HTML), code('css', pageCss(stays)), code('js', PAGE_BOTH));
+    out = out.concat(code('html', PAGE_HTML), code('css', pageCss(stays)), code('js', bothLines(stays)));
     out.push('Then **one** of the two, as the site is built:', '');
     out = out.concat(code('js', PAGE_HTML_JS), code('js', PAGE_APP_JS), code('jsx', PAGE_REACT));
     out.push(

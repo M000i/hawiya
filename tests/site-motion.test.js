@@ -324,6 +324,8 @@ test('the header keeps its place between pages only where it stays at the top', 
     assert.match(own(sticky), /the header stays in its place through it/, sticky);
   }
   assert.doesNotMatch(own('none'), /name: header|group\(header\)|header stays/);
+  assert.doesNotMatch(own('none'), /hw-header|underBar/);
+  assert.match(own('none'), /return b\.bottom > 0 && b\.top < innerHeight/);
 });
 
 test('every variable it uses is in tokens.css, and its code is whole beside the rest of the part', () => {
