@@ -108,7 +108,7 @@ async function shop(page, kind, dir = 'rtl') {
 const COLORS = ${JSON.stringify(COLORS)}; const card = ${card};
 const pages = { p: ${BODY.product}, s: ${BODY.step}, list: ${BODY.list} };
 const draw = () => { const m = /^\\/([ps])\\/(\\d)/.exec(location.pathname); document.querySelector('#page').innerHTML = m ? pages[m[1]](Number(m[2])) : pages.list(/kind=odd/.test(location.search)); };
-document.addEventListener('click', (e) => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); history.pushState(null, '', a.href); turnPage(draw); });
+document.addEventListener('click', (e) => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); history.pushState({ key: String(performance.now()) }, '', a.href); turnPage(draw); });
 addEventListener('popstate', () => turnPage(draw, { back: true }));`;
     return route.fulfill({
       contentType: 'text/html',
@@ -231,6 +231,39 @@ test('quick hands: two presses at once, or Back in the middle, end at the right 
   }
 });
 
+for (const kind of ['html', 'app'])
+  test(`${kind}: a press in the middle of the move ends it, and reaches what is under it`, async ({ page }) => {
+    const errors = watchErrors(page);
+    await shop(page, kind);
+    const link = await page.locator('.hw-header a[href="/s/1"]').boundingBox();
+    const spot = [link.x + link.width / 2, link.y + link.height / 2];
+    for (const wait of [60, 160, 260]) {
+      await page.locator('a[href="/p/2"] h3').click();
+      await expect(page.locator('h1')).toHaveText('منتج 2');
+      await page.waitForTimeout(wait);
+      await page.mouse.click(...spot);
+      await expect(page.locator('h1')).toHaveText('خطوة 1');
+      await page.locator('.hw-header a[href="/"]').click();
+      await expect(page.locator('h1')).toHaveText('القائمة');
+    }
+    expect(errors).toEqual([]);
+  });
+
+test('app: each step of the history has its own place, also where one address comes twice', async ({ page }) => {
+  await shop(page, 'app');
+  await page.evaluate(() => window.scrollTo(0, 120));
+  await page.evaluate(() => document.querySelector('a[href="/p/1"]').click());
+  await expect(page.locator('h1')).toHaveText('منتج 1');
+  await page.evaluate(() => document.querySelector('.hw-header a[href="/"]').click());
+  await expect(page.locator('h1')).toHaveText('القائمة');
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await page.goBack();
+  await expect(page.locator('h1')).toHaveText('منتج 1');
+  await page.goBack();
+  await expect(page.locator('h1')).toHaveText('القائمة');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(120);
+});
+
 for (const [dir, sign] of [
   ['rtl', -1],
   ['ltr', 1]
@@ -351,10 +384,73 @@ test('inside a page: things a filter only hides do not fly in from the corner; a
   expect(seen.wide).toBeLessThanOrEqual(0);
 });
 
+test('inside a page: a thing still fading in goes on from there; a picture goes to its new size; what leaves fades in its place', async ({
+  page
+}) => {
+  await shop(page, 'app');
+  const seen = await page.evaluate(async () => {
+    const box = document.querySelector('.grid');
+    const all = [...box.children];
+    const odd = () => box.replaceChildren(...all.filter((n, i) => i % 2));
+    const every = () => box.replaceChildren(...all);
+    const hold = (part) => {
+      for (const a of document.getAnimations()) {
+        a.pause();
+        a.currentTime = a.effect.getTiming().duration * part;
+      }
+    };
+    const shown = (n) => Number(getComputedStyle(n).opacity).toFixed(2);
+    const at = (n) => [n.getBoundingClientRect().left, n.getBoundingClientRect().top].map(Math.round);
+    const place = at(all[0]);
+    /* eslint-disable no-undef */
+    rearrange(box, odd);
+    const copy = [...box.querySelectorAll('[inert]')].pop(); // the last one in is the first one there
+    const left = {
+      at: at(copy),
+      place,
+      link: copy.matches('[data-card], [data-id]'),
+      number: box.querySelectorAll('[inert]').length
+    };
+    for (const a of document.getAnimations()) a.finish();
+    await new Promise((r) => setTimeout(r, 50));
+    left.after = box.querySelectorAll('[inert]').length;
+    rearrange(box, every);
+    hold(0.4);
+    const middle = shown(all[0]);
+    rearrange(box, () => box.classList.toggle('again'));
+    hold(0);
+    const fade = [middle, shown(all[0])];
+    for (const a of document.getAnimations()) a.finish();
+    const picture = all[3].querySelector('.card-picture');
+    const size = () =>
+      [picture.getBoundingClientRect(), at(picture)].flatMap((r) => (r.width ? Math.round(r.width) : r));
+    const before = size();
+    rearrange(box, () => (box.style.gridTemplateColumns = '120px'));
+    /* eslint-enable no-undef */
+    hold(0);
+    const start = size();
+    for (const a of document.getAnimations()) a.finish();
+    return { left, fade, before, start, end: size() };
+  });
+  expect(seen.left.at).toEqual(seen.left.place);
+  expect([seen.left.link, seen.left.number, seen.left.after]).toEqual([false, 3, 0]); // the fourth was below the window
+  expect(Number(seen.fade[0])).toBeGreaterThan(0.1);
+  expect(seen.fade[1]).toBe(seen.fade[0]);
+  expect(seen.start).toEqual(seen.before);
+  expect(seen.end[0]).toBeLessThan(seen.before[0]);
+});
+
 /* ---------- the preview ---------- */
 
 const S = (page, css) => page.locator(`#preview .scene ${css}`);
 const k = (page, key) => page.locator(`#preview [data-k="${key}"]`).first();
+// No picture on its way is left. Asked in the page: right after an animation ends, `toHaveCount` sometimes never answers
+// (the page itself does, and runs nothing).
+const gone = (page) =>
+  page.waitForFunction(() => {
+    const root = [...document.querySelectorAll('#preview, #preview *')].map((n) => n.shadowRoot).find(Boolean);
+    return !root.querySelector('.hw-grow');
+  });
 // Every move made by the examples is written down, and held at `window.hold` of its time when that is set.
 async function example(page, scene, o = {}) {
   await page.setViewportSize({ width: o.width || 1440, height: 900 });
@@ -411,9 +507,9 @@ for (const [scene, cards, picture, press, crumb] of [
       const small = await boxOf(c.locator(picture));
       await page.evaluate(() => (window.hold = 0));
       await c.locator(press).first().click();
-      await expect(S(page, '.hw-grow > *')).toHaveCount(1);
+      await expect(S(page, '.hw-grow > * > *')).toHaveCount(1);
       // It starts where the card's picture was (a card under the pointer is a few pixels higher), and covers it.
-      const start = await boxOf(S(page, '.hw-grow > *'));
+      const start = await boxOf(S(page, '.hw-grow > * > *'));
       const mid = (b) => [b[0] + b[2] / 2, b[1] + b[3] / 2];
       expect(Math.abs(mid(start)[0] - mid(small)[0])).toBeLessThan(8);
       expect(Math.abs(mid(start)[1] - mid(small)[1])).toBeLessThan(12);
@@ -424,16 +520,16 @@ for (const [scene, cards, picture, press, crumb] of [
       await page.evaluate(() => {
         delete window.hold;
         const root = [...document.querySelectorAll('#preview, #preview *')].map((n) => n.shadowRoot).find(Boolean);
-        for (const a of root.querySelector('.hw-grow > *').getAnimations()) a.finish();
+        for (const a of root.querySelector('.hw-grow > * > *').getAnimations()) a.finish();
       });
-      await expect(S(page, '.hw-grow')).toHaveCount(0);
+      await gone(page);
       expect(await S(page, '[data-opened]').evaluate((n) => window.getComputedStyle(n).visibility)).toBe('visible');
       expect((await moves(page)).filter((m) => m.grown)).toHaveLength(1);
       await k(page, crumb).click();
       await expect(S(page, '[data-page="home"]')).toBeVisible();
       expect(await top(page)).toBe(place);
       expect((await moves(page)).filter((m) => m.grown)).toHaveLength(1);
-      await expect(S(page, '.hw-grow')).toHaveCount(0);
+      await gone(page);
       const focus = await S(page, cards)
         .nth(1)
         .evaluate((n) => {
@@ -456,6 +552,12 @@ test('the store: a sort and the other view move the products, the tabs move thei
   const sorted = await moves(page);
   expect(sorted.filter((m) => m.frames.translate).length).toBeGreaterThan(0);
   expect(sorted.every((m) => /^item-/.test(m.id))).toBe(true);
+  // The other view: the picture of a card goes to its new size with it.
+  await k(page, 'view-list').click();
+  const list = await moves(page);
+  expect(list.filter((m) => m.frames.scale && m.frames.scale[0] !== m.frames.scale[1]).length).toBeGreaterThan(0);
+  await k(page, 'view-grid').click();
+  await moves(page);
   // A press that changes no list moves nothing.
   await S(page, '.st-heart').first().click();
   expect(await moves(page)).toEqual([]);
@@ -466,6 +568,31 @@ test('the store: a sort and the other view move the products, the tabs move thei
   const tabs = await moves(page);
   expect(tabs.map((m) => m.id)).toEqual(['tab-mark']);
   expect(parseFloat(tabs[0].frames.translate[0])).toBeGreaterThan(0); // from the tab on its right, in Arabic
+});
+
+test('the office: a filter of the articles; what leaves fades where it was, behind the others, and is gone', async ({
+  page
+}) => {
+  await example(page, 'site');
+  await k(page, 'nav-blog').click();
+  await S(page, '.sc-post').first().scrollIntoViewIfNeeded();
+  await page.evaluate(() => document.querySelector('.stage-window').scrollBy(0, 250));
+  const place = await boxOf(S(page, '[data-move="post-0"]'));
+  await moves(page);
+  await page.evaluate(() => (window.hold = 0.2));
+  await k(page, 'cat-2').evaluate((n) => n.click());
+  await expect(S(page, '[data-move="post-0"]')).toHaveCount(0);
+  await expect(S(page, '.hw-grow.is-under')).not.toHaveCount(0);
+  const left = await boxOf(S(page, '.hw-grow.is-under > * > *').last());
+  expect(Math.abs(left[0] - place[0]) + Math.abs(left[1] - place[1])).toBeLessThan(2);
+  const made = await moves(page);
+  expect(made.some((m) => m.grown && m.frames.opacity && Number(m.frames.opacity[1]) === 0)).toBe(true);
+  await page.evaluate(() => {
+    delete window.hold;
+    const root = [...document.querySelectorAll('#preview, #preview *')].map((n) => n.shadowRoot).find(Boolean);
+    for (const n of root.querySelectorAll('.hw-grow > * > *')) for (const a of n.getAnimations()) a.finish();
+  });
+  await gone(page);
 });
 
 test('the store: a step of the checkout comes from the left in Arabic, and the one before it from the right', async ({

@@ -15,7 +15,8 @@
  * What moves, by what the nodes carry, as in the pack (core/site-motion.js, whose code this follows):
  *   data-opens="key"   the picture of a card, and data-opened="key" the same picture at the top of its page: it grows
  *                      from the one into the other, and shrinks back into its card
- *   data-move="key"    a thing in a list: it goes to its new place, or fades in when it is new there
+ *   data-move="key"    a thing in a list: it goes to its new place from where it is seen, and its picture to its new
+ *                      size; what is new fades in, and what leaves fades where it was
  *   data-step          the part a step of the checkout changes: it slides, forward or back
  * The browser's own view transitions cover the whole window, not the preview alone, so this is drawn by hand. Nothing
  * waits for it: a drawing in the middle of a move shows the end of it. An identity without motion, a visitor who asked
@@ -29,7 +30,9 @@
 
   var CSS = [
     '.hw-grow { position: absolute; z-index: 10; inset: 0; overflow: clip; pointer-events: none; }',
-    '.hw-grow > * { position: absolute !important; box-sizing: border-box; margin: 0 !important; transition: none !important; }'
+    '.hw-grow.is-under { z-index: 0; }',
+    '.hw-grow > * { display: contents !important; }',
+    '.hw-grow > * > * { position: absolute !important; box-sizing: border-box; margin: 0 !important; transition: none !important; }'
   ].join('\n');
 
   function numbers(ctx) {
@@ -58,6 +61,50 @@
       height: r.height,
       round: parseFloat(css.borderTopLeftRadius) || 0
     };
+  }
+
+  // How a thing of a list is seen: its place, how far it has faded in, and its picture's place.
+  function look(n, view) {
+    var picture = n.querySelector('[data-opens]');
+    var css = root.getComputedStyle(n);
+    return {
+      n: n,
+      box: n.parentNode,
+      at: place(n, view),
+      shown: Number(css.opacity),
+      font: css.fontSize,
+      picture: picture,
+      frame: picture && place(picture, view)
+    };
+  }
+  // A copy of a node, over the page and under the header, at a place of the window. `box`: what it stood in, for the
+  // styles that come from there.
+  function copyOf(source, box, at, font, node) {
+    var layer = document.createElement('div');
+    layer.className = 'hw-grow';
+    layer.setAttribute('aria-hidden', 'true');
+    layer.inert = true;
+    var copy = source.cloneNode(true);
+    var shell = box && box.nodeType === 1 ? box.cloneNode(false) : document.createElement('div');
+    [shell, copy].concat(Array.prototype.slice.call(copy.querySelectorAll('*'))).forEach(function (x) {
+      ['id', 'data-k', 'data-opens', 'data-opened', 'data-move', 'role', 'aria-label', 'tabindex'].forEach(
+        function (a) {
+          x.removeAttribute(a);
+        }
+      );
+    });
+    shell.appendChild(copy);
+    layer.appendChild(shell);
+    node.appendChild(layer);
+    var edge = layer.getBoundingClientRect();
+    var k = layer.offsetWidth ? edge.width / layer.offsetWidth : 1; // the preview may be drawn smaller
+    copy.style.left = (at.left - edge.left) / k + 'px';
+    copy.style.top = (at.top - edge.top) / k + 'px';
+    copy.style.right = 'auto';
+    copy.style.width = at.width / k + 'px';
+    copy.style.height = at.height / k + 'px';
+    copy.style.fontSize = font;
+    return { layer: layer, copy: copy, k: k };
   }
 
   function make(ctx, seen) {
@@ -91,7 +138,7 @@
           });
         } else if (view)
           all(old, 'data-move').forEach(function (n) {
-            was.things[n.getAttribute('data-move')] = place(n, view);
+            was.things[n.getAttribute('data-move')] = look(n, view);
           });
       }
       seen.pressed = null;
@@ -152,27 +199,12 @@
     function grow(node, picture, from, view, how) {
       var to = place(picture, view);
       if (!to) return;
-      var layer = document.createElement('div');
-      layer.className = 'hw-grow';
-      layer.setAttribute('aria-hidden', 'true');
-      var copy = picture.cloneNode(true);
-      [copy].concat(Array.prototype.slice.call(copy.querySelectorAll('*'))).forEach(function (x) {
-        ['id', 'data-k', 'data-opens', 'data-opened', 'role', 'aria-label', 'tabindex'].forEach(function (a) {
-          x.removeAttribute(a);
-        });
-      });
-      layer.appendChild(copy);
-      node.appendChild(layer);
-      var edge = layer.getBoundingClientRect();
-      var k = layer.offsetWidth ? edge.width / layer.offsetWidth : 1; // the preview may be drawn smaller
+      var over = copyOf(picture, null, to, root.getComputedStyle(picture).fontSize, node);
+      var layer = over.layer;
+      var copy = over.copy;
+      var k = over.k;
       var width = to.width / k;
       var height = to.height / k;
-      copy.style.left = (to.left - edge.left) / k + 'px';
-      copy.style.top = (to.top - edge.top) / k + 'px';
-      copy.style.right = 'auto';
-      copy.style.width = width + 'px';
-      copy.style.height = height + 'px';
-      copy.style.fontSize = root.getComputedStyle(picture).fontSize;
       var scale = Math.max(from.width / to.width, from.height / to.height);
       var x = (from.left + from.width / 2 - to.left - to.width / 2) / k;
       var y = (from.top + from.height / 2 - to.top - to.height / 2) / k;
@@ -199,18 +231,50 @@
 
     function rearrange(node, things, view, how, rtl) {
       var side = rtl ? 'right' : 'left';
+      var k = node.offsetWidth ? node.getBoundingClientRect().width / node.offsetWidth : 1;
+      var there = {};
       all(node, 'data-move')
         .map(function (n) {
-          return [n, place(n, view)];
+          return look(n, view);
         })
-        .forEach(function (x) {
-          var a = things[x[0].getAttribute('data-move')];
-          var b = x[1];
-          if (!b) return;
-          if (!a) x[0].animate({ opacity: [0, 1] }, how);
-          else if (Math.abs(a[side] - b[side]) > 0.5 || Math.abs(a.top - b.top) > 0.5)
-            x[0].animate({ translate: [a[side] - b[side] + 'px ' + (a.top - b.top) + 'px', '0px 0px'] }, how);
+        .forEach(function (b) {
+          var key = b.n.getAttribute('data-move');
+          var a = things[key];
+          there[key] = true;
+          if (!b.at) return;
+          if (!a || !a.at) return void b.n.animate({ opacity: [0, b.shown] }, how);
+          if (a.shown < b.shown) b.n.animate({ opacity: [a.shown, b.shown] }, how);
+          var x = a.at[side] - b.at[side];
+          var y = a.at.top - b.at.top;
+          if (Math.abs(x) > 0.5 || Math.abs(y) > 0.5)
+            b.n.animate({ translate: [x / k + 'px ' + y / k + 'px', '0px 0px'] }, how);
+          if (!a.frame || !b.frame || Math.abs(a.frame.width - b.frame.width) < 1) return;
+          var origin = side + ' top';
+          x = a.frame[side] - a.at[side] - b.frame[side] + b.at[side];
+          y = a.frame.top - a.at.top - b.frame.top + b.at.top;
+          b.picture.animate(
+            {
+              transformOrigin: [origin, origin],
+              translate: [x / k + 'px ' + y / k + 'px', '0px 0px'],
+              scale: [a.frame.width / b.frame.width, 1]
+            },
+            how
+          );
         });
+      Object.keys(things).forEach(function (key) {
+        var a = things[key];
+        if (there[key] || !a.at) return;
+        var over = copyOf(a.n, a.box, a.at, a.font, node);
+        over.layer.className += ' is-under'; // what moves to its place goes over what leaves it
+        node.insertBefore(over.layer, node.firstChild);
+        var fade = over.copy.animate(
+          { opacity: [a.shown, 0] },
+          { duration: ctx.motion.duration.fast, easing: how.easing, fill: 'forwards' }
+        );
+        fade.onfinish = fade.oncancel = function () {
+          over.layer.remove();
+        };
+      });
     }
 
     return {
