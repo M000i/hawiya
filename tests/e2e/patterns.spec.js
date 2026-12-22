@@ -136,6 +136,57 @@ test('a website: wide thumbnails; a bound screen’s form is the identity part, 
   expect(errors).toEqual([]);
 });
 
+test('the thumbnails and the big drawing follow the corners of the keys and fields the user picks', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await open(page);
+  await withDomain(page, 'website', 'store');
+  await expect(strip(page, 'home').locator('[data-screen-form="shop"]')).toHaveCount(1);
+  await strip(page, 'product').locator('[data-screen-form="tabs"]').click();
+  await expect.poll(() => drawn(page)).toBe('details.tabs');
+  // The home page's thumbnail (a key and a field), and the product page drawn big (a key).
+  const corners = () =>
+    page.evaluate(() => {
+      const thumb = document.querySelector('[data-screen="home"] [data-screen-form="shop"] .screen-thumb-pic');
+      return [
+        [thumb.shadowRoot, '.pt-shshop-primary'],
+        [thumb.shadowRoot, '.pt-shshop-search input'],
+        [document.getElementById('preview').shadowRoot, '.pt-tabs-add']
+      ].map(([root, s]) => {
+        const n = root.querySelector(s);
+        return n ? getComputedStyle(n).borderRadius : null;
+      });
+    });
+  // Only the parts change: the identity's tokens are the same in all three.
+  for (const [button, input, key, field] of [
+    ['button-square-solid', 'input-underline', '0', 'none'],
+    ['button-pill-solid', 'input-pill', 'full', 'full'],
+    ['button-solid', 'input-outline', 'md', 'md']
+  ]) {
+    const radius = await page.evaluate(
+      async ([b, i]) => {
+        const H = window.Hawiya;
+        const next = H.state.choices().selections;
+        next.buttons = { template: b };
+        next.inputs = { template: i };
+        await H.library.ensure(next);
+        H.state.change((c) => {
+          c.selections.buttons = next.buttons;
+          c.selections.inputs = next.inputs;
+        });
+        return H.state.identity().tokens.radius;
+      },
+      [button, input]
+    );
+    const px = (r) => (radius[r] === undefined ? '0px' : `${radius[r]}px`);
+    // A new button takes the preview to an example that shows it: back to the screen.
+    await strip(page, 'product').locator('[data-screen-form="tabs"]').click();
+    await expect.poll(corners, button).toEqual([px(key), px(field), px(key)]);
+  }
+  expect(errors).toEqual([]);
+});
+
 test('every pattern: by group with a dot on the drawn ones, a search, the forms and where the project uses it', async ({
   page
 }) => {

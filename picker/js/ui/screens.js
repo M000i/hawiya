@@ -109,10 +109,12 @@
     if (!identity || !H.generate) return;
     var M = H.preview && H.preview.mode ? H.preview.mode() : 'light';
     var L = previewLang();
-    var key = JSON.stringify(identity.tokens) + M + L;
+    // The variables themselves: some come from the chosen parts, not from the tokens (the corners of a key and a field).
+    var vars = H.generate.cssVariables(identity, M);
+    var key = JSON.stringify(vars) + M + L;
     if (key === varsKey) return;
     varsKey = key;
-    H.generate.cssVariables(identity, M).forEach(function (p) {
+    vars.forEach(function (p) {
       els.panel.style.setProperty(p[0], p[1]);
     });
     els.panel.style.setProperty('--line-height', String(identity.tokens.font.lineHeight[L]));
