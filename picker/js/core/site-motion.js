@@ -370,13 +370,17 @@
 
   /* ---------- from page to page (batch 3) ---------- */
   var PAGE_HTML = [
+    '<!-- Pages of HTML, in the <head>: the first paint waits until the page is read as far as #read, so the card or the picture is there to move to -->',
+    '<link rel="expect" href="#read" blocking="render">',
     '<!-- In a list (a grid, a rail, «related»): the card, the link in it and its picture. data-id: for the moves inside the page -->',
     '<article class="card card--link card--picture" data-card data-id="oud-oil">',
     '  <a href="/products/oud-oil"><span class="card-picture"><img src="oud-600.webp" alt="…" width="600" height="600" loading="lazy"></span><h3>…</h3></a>',
     '</article>',
-    '<!-- At the top of its own page: the same picture, large, over the small one that is already loaded (a transparent picture goes without the background) -->',
-    '<img data-opened src="oud-1600.webp" alt="…" width="1600" height="1600" fetchpriority="high" style="background: url(oud-600.webp) center / cover">',
-    '<!-- The checkout: each step says which one it is -->',
+    '<!-- At the top of its own page: the same picture, large, over the small one that is already loaded (a transparent picture goes without the background). A badge on it is in the same frame, so it goes with it -->',
+    '<div class="card-picture" data-opened><img src="oud-1600.webp" alt="…" width="1600" height="1600" fetchpriority="high" style="background: url(oud-600.webp) center / cover"></div>',
+    '<!-- Right after the list, or after the picture on its own page -->',
+    '<i id="read" hidden></i>',
+    '<!-- The steps of a checkout, each with a path of its own: each says which one it is -->',
     '<main data-step="2">…</main>'
   ];
   function pageCss(stays) {
@@ -416,9 +420,13 @@
     '// Both ways begin with this: which picture grows, and whether a step goes forward or back.',
     "const bare = (address) => address.split('#')[0];",
     "const cardLinks = (address) => [...document.links].filter((a) => bare(a.href) === bare(address) && a.closest('[data-card]'));",
-    'const inWindow = (el) => { const b = el.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; };',
-    "const cardPicture = (address) => cardLinks(address).map((a) => a.closest('[data-card]').querySelector('img')).find((img) => img && inWindow(img));",
+    "const underBar = () => Math.max(0, document.querySelector('.hw-header')?.getBoundingClientRect().bottom ?? 0); // behind the header is not seen",
+    'const inWindow = (el) => { const b = el.getBoundingClientRect(); return b.bottom > underBar() && b.top < innerHeight && b.right > 0 && b.left < innerWidth; };',
+    '// The frame, not the <img> in it: under the pointer the picture is a little larger than its frame.',
+    "const cardPicture = (address) => cardLinks(address).map((a) => a.closest('[data-card]')).map((c) => c.querySelector('.card-picture') ?? c.querySelector('img')).find((p) => p && inWindow(p));",
     "const ownPicture = () => [...document.querySelectorAll('[data-opened]')].find(inWindow);",
+    "// The card that is opened. On Back the page's own picture goes back into its card, even where a card here shows the page before it.",
+    "const opened = (to, back) => (back && document.querySelector('[data-opened]') ? undefined : cardPicture(to));",
     "const step = () => document.querySelector('[data-step]')?.dataset.step;",
     'let held;',
     'const hold = (picture) => { // one picture at a time: two with one name, and the browser drops the whole transition',
@@ -426,61 +434,88 @@
     '  held = picture;',
     "  if (held) held.style.viewTransitionName = 'opened';",
     '};',
+    'const done = () => { hold(null); delete document.documentElement.dataset.way; };',
     'const goingBy = (was) => {',
     '  const by = step() - was;',
     "  if (by) document.documentElement.dataset.way = by > 0 ? 'next' : 'back';",
-    '};',
-    'const done = () => { hold(null); delete document.documentElement.dataset.way; };'
+    '  else delete document.documentElement.dataset.way;',
+    '};'
   ];
   var PAGE_HTML_JS = [
     '// 1. Pages of HTML. In the <head> of every page, as a classic script: not a module, no `defer`, no `async`,',
     '//    or it comes too late for the first paint of the new page.',
+    'const after = (view) => { view.ready.catch(() => {}); view.finished.catch(() => {}).then(done); }; // a quick second press skips it',
     "addEventListener('pageswap', (e) => { // this page leaves",
     '  const to = e.activation?.entry?.url;',
     '  if (!e.viewTransition || !to) return;',
-    '  const card = cardPicture(to);',
+    '  const { from, entry, navigationType } = e.activation;',
+    "  const card = opened(to, navigationType === 'traverse' && entry.index < (from?.index ?? Infinity));",
     '  hold(card ?? ownPicture());',
     "  sessionStorage.setItem('left', JSON.stringify({ from: location.href, card: Boolean(card), step: step() }));",
-    '  e.viewTransition.finished.finally(done);',
+    '  after(e.viewTransition);',
     '});',
     "addEventListener('pagereveal', (e) => { // this page arrives, by a link or by Back",
     '  if (!e.viewTransition) return;',
     "  const left = JSON.parse(sessionStorage.getItem('left') ?? '{}');",
     '  hold(left.card ? ownPicture() : left.from && cardPicture(left.from));',
     '  goingBy(left.step);',
-    '  e.viewTransition.finished.finally(done);',
+    '  after(e.viewTransition);',
     '});'
   ];
   var PAGE_APP_JS = [
-    '// 2. An app that draws its pages itself (React and its like). Every change of page goes through turnPage, Back too, after',
-    '//    the address has changed. draw() puts the new page in the document and returns when it is there; what the page',
-    '//    still has to fetch comes after, in its own place. time() is in the code above.',
+    '// 2. An app that draws its pages itself (React and its like). Every change of the address goes through turnPage, Back too,',
+    '//    after it has changed. draw() puts the new page in the document and returns when it is there; what the page still has',
+    '//    to fetch comes after, in its own place. time() is in the code above, rearrange() below.',
     'const places = new Map(); // how far each address was scrolled',
-    'let here = location.href, swiped = false, running;',
+    'let here = location.href; // the address of what is in the document now',
+    'let swiped = false, newest = 0;',
     "history.scrollRestoration = 'manual';",
     "addEventListener('popstate', (e) => { swiped = e.hasUAVisualTransition; }, true); // the phone's own swipe has already moved the page",
+    'const path = (address) => new URL(address).pathname;',
+    '// A lazy picture that is drawn again comes a moment late: no empty frame goes back into its card.',
+    'const loaded = (picture) => {',
+    "  const img = picture?.querySelector('img');",
+    '  if (!img || img.complete) return;',
+    "  img.loading = 'eager';",
+    '  return Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 80))]);',
+    '};',
     'const turnPage = async (draw, { back = false } = {}) => {',
-    '  const from = here, to = (here = location.href), was = step(), card = cardPicture(to);',
+    '  const mine = ++newest, from = here, to = location.href, was = step(), swipe = back && swiped;',
+    '  swiped = false;',
     '  places.set(bare(from), scrollY);',
+    '  const inside = path(from) === path(to); // the same page with another filter in its address: only its things move',
+    '  const card = !inside && opened(to, back);',
     '  const put = async () => {',
+    '    if (mine !== newest) return; // another page was asked for since',
     '    hold(null);',
     '    await draw();',
+    '    here = to;',
     "    scrollTo({ top: back ? places.get(bare(to)) ?? 0 : 0, behavior: 'instant' });",
-    '    hold(card ? ownPicture() : cardPicture(from));',
+    '    const picture = card ? ownPicture() : cardPicture(from);',
+    '    if (back) await loaded(picture);',
+    '    hold(picture);',
     '    goingBy(was);',
     '    // The focus: the title of the new page (<h1 tabindex="-1">), or on Back the card that was opened.',
     "    const start = (back && cardLinks(from)[0]) || document.querySelector('h1');",
     '    start?.focus({ preventScroll: true });',
     '  };',
-    "  if (!document.startViewTransition || !time('--motion-page-duration') || (back && swiped)) { await null; await put(); return done(); }",
-    '  hold(card ?? ownPicture());',
-    '  const mine = (running = document.startViewTransition(put));',
-    '  await mine.finished.catch(() => {});',
-    '  if (running === mine) done();',
+    "  if (inside || !document.startViewTransition || !time('--motion-page-duration') || swipe) {",
+    '    await null;',
+    '    if (!inside) await put();',
+    "    else if (mine === newest) rearrange(document.querySelector('main'), () => { draw(); here = to; });",
+    '    if (mine === newest) done();',
+    '    return;',
+    '  }',
+    '  hold(card || ownPicture());',
+    '  const view = document.startViewTransition(put);',
+    '  view.ready.catch(() => {}); // a quick second press skips it',
+    '  await view.finished.catch(() => {});',
+    '  if (mine === newest) done();',
     '};'
   ];
   var PAGE_REACT = [
-    '// React with React Router: the pages are drawn from `shown`, which follows the address through turnPage.',
+    '// React with React Router: the pages are drawn from `shown`, which follows the address through turnPage. A filter is',
+    "// a link or navigate('?kind=…', { replace: true }): the same way.",
     'function Pages() {',
     '  const live = useLocation(), kind = useNavigationType();',
     '  const [shown, setShown] = useState(live);',
@@ -493,9 +528,10 @@
   var MOVE_JS = [
     '// Inside a page: `draw` changes the list (a filter, a sort, grid to list), and what stays goes to its new place from',
     '// where it is seen now, also in the middle of the move before. What comes from outside the window fades in: no long flights.',
-    '// In React: draw = () => flushSync(() => setFilter(…)).',
+    '// `main { overflow-x: clip; }`, or a wide thing on its way makes the page scroll sideways. In React: draw = () => flushSync(() => setFilter(…)).',
     'const rearrange = (box, draw) => {',
-    "  const things = () => [...box.querySelectorAll('[data-id]')], side = getComputedStyle(box).direction === 'rtl' ? 'right' : 'left';",
+    "  const things = () => [...box.querySelectorAll('[data-id]')].filter((n) => n.getClientRects().length); // not the ones a filter has hidden",
+    "  const side = getComputedStyle(box).direction === 'rtl' ? 'right' : 'left';",
     '  const was = new Map(things().map((n) => [n.dataset.id, n.getBoundingClientRect()]));',
     '  draw();',
     "  const how = { id: 'move', duration: time('--motion-duration-slow'), easing: getComputedStyle(box).getPropertyValue('--motion-ease-standard') };",
@@ -524,21 +560,22 @@
         '',
         '- **A card becomes its page.** The picture of the card that was pressed (a product, an article, a project) grows from its place into the picture at the top of its page, in `--motion-open-duration` (' +
           n.openDuration +
-          'ms) with `--motion-ease-standard`, while the rest changes under it. On Back it shrinks into the same card, where that card is in the window. Only the picture grows: the title and the price change with the page, and one picture at a time.',
+          'ms) with `--motion-ease-standard`, while the rest changes under it. On Back it shrinks into the same card, where that card is in the window. Only the picture grows, with what lies on it in its frame (a badge, a heart): the title and the price change with the page, and one picture at a time. Something else that covers the picture on its page (a sheet or a bar of keys on a phone) takes a `view-transition-name` of its own there, or it is hidden until the picture has arrived.',
         '- **Every other page** changes with a short fade, `--motion-page-duration` (' +
           n.pageDuration +
           'ms)' +
           (stays ? ', and the header stays in its place through it' : '') +
           '. Pages never slide, for a site is not a row of steps; no curtain, no loading screen between them.',
-        '- **The steps of a checkout** are the exception: the next one comes in from the side the text goes to (from the left in Arabic, from the right in English) by `--motion-section-distance` (' +
+        '- **Steps** (a checkout or a form in steps, where there is one) are the exception: the next one comes in from the side the text goes to (from the left in Arabic, from the right in English) by `--motion-section-distance` (' +
           n.sectionDistance +
-          'px), and the one before it from the other side.',
+          'px), and the one before it from the other side. What is the same on both stays in its place: the line of the steps and the summary beside them take a `view-transition-name` each (`steps`, `summary`). The page that says it is done is no step: it opens with the short fade, and its check draws after it (`animation-delay: var(--motion-page-duration)`).',
         '- **It never makes the visitor wait.** It starts when the new page is ready, and a page that takes long opens plainly. Both pictures have their `width` and `height`, and the large one lies over the small file the card has already loaded, so what grows is never an empty frame.',
         '- **Back brings the same list.** The filters, the order and the view are in the address (`?color=…&sort=…`), so Back, a reload and a sent link show the same things. No `unload` handler and no `Cache-Control: no-store` on these pages: then the browser brings the page back as it was, with its scroll and its focus.',
-        '- **Keyboard and screen reader:** every page has its own `<title>` and one `<h1>`. Between pages of HTML the browser does the rest; in an app the code below puts the focus on the title of the new page, and on Back on the card that was opened. Change `document.title` there too: a screen reader says it.'
+        '- **Keyboard and screen reader:** every page has its own `<title>` and one `<h1>`. Between pages of HTML the browser does the rest; in an app the code below puts the focus on the title of the new page, and on Back on the card that was opened. Change `document.title` there too: a screen reader says it. An open menu closes before the page changes.',
+        '- **In an app** the code of the sections and the numbers above runs again after a page is opened, never on Back: what was already seen is simply there. A list that is drawn again takes its pictures without `loading="lazy"`: they are already loaded.'
       );
     out.push(
-      '- **Inside a page** (a filter, a sort, grid to list): what stays moves to its new place in `--motion-duration-slow`, what is new fades in there, what is gone is gone at once. No skeleton and no empty moment while the things are already in the page. The focus stays on the filter that was pressed, and the number of results is said in a `role="status"`.',
+      '- **Inside a page** (a filter, a sort, grid to list): what stays moves to its new place in `--motion-duration-slow`, what is new fades in there, what a filter leaves out is gone at once (a thing the visitor removes leaves as "Moments and states" says). No skeleton and no empty moment while the things are already in the page. The focus stays on the filter that was pressed, and the number of results is said in a `role="status"`.',
       '- **Tabs:** the mark moves to the chosen tab (an element with a `data-id` of its own, through `rearrange`), and the panel fades in with `--motion-duration-base`; a panel never slides.',
       '- **Under reduced motion** ' + (pages ? 'pages and lists' : 'lists') + ' change at once.',
       ''
@@ -764,7 +801,8 @@
     if (mode !== 'none')
       js = js.concat([
         '// Sections: <section data-reveal>. Hidden here, and only the ones still below the window.',
-        "if ('IntersectionObserver' in window && time('--motion-section-duration')) {",
+        "const cameBack = performance.getEntriesByType('navigation')[0]?.type === 'back_forward'; // what was already seen is simply there",
+        "if ('IntersectionObserver' in window && time('--motion-section-duration') && !cameBack) {",
         "  const show = (s) => { s.removeAttribute('data-wait'); seen.unobserve(s); };",
         '  const seen = new IntersectionObserver((list) => {',
         '    for (const e of list) if (e.isIntersecting || e.boundingClientRect.top < 0) show(e.target);',

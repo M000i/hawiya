@@ -111,7 +111,7 @@ test('DESIGN.md: the first screen at once, sections hidden by the script only, t
   // What hides a section is an attribute the page does not carry: the script writes it.
   assert.match(text, /\[data-wait\] \{ opacity: 0; translate: 0 var\(--motion-section-distance\); \}/);
   assert.match(text, /s\.setAttribute\('data-wait', ''\);/);
-  assert.match(text, /if \('IntersectionObserver' in window && time\('--motion-section-duration'\)\)/);
+  assert.match(text, /if \('IntersectionObserver' in window && time\('--motion-section-duration'\) && !cameBack\)/);
   assert.doesNotMatch(text, /<section[^>]*data-wait/);
   // Every hover rule of the code is inside its condition.
   const block = text.match(/```css\n([\s\S]*?)```/)[1];

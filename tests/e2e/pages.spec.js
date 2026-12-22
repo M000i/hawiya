@@ -48,12 +48,13 @@ const COLORS = ['teal', 'tomato', 'goldenrod', 'navy', 'purple', 'green', 'brown
 const svg = (i, w, h) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="${COLORS[i]}"/></svg>`;
 const card = (i) =>
-  `<article data-card data-id="p${i}"><a href="/p/${i}"><img src="/i/${i}-300-300.svg" alt="" width="300" height="300"><h3>منتج ${i}</h3></a></article>`;
+  `<article data-card data-id="p${i}"><a href="/p/${i}"><span class="card-picture"><img src="/i/${i}-300-300.svg" alt="" width="300" height="300" loading="lazy"></span><h3>منتج ${i}</h3></a></article>`;
 const BODY = {
-  list: () => `<h1 tabindex="-1">القائمة</h1><div class="grid">${COLORS.map((c, i) => card(i)).join('')}</div>`,
+  list: (odd) =>
+    `<a href="/?kind=odd" id="odd">فردي</a><h1 tabindex="-1">القائمة</h1><div class="grid">${COLORS.map((c, i) => (odd && !(i % 2) ? '' : card(i))).join('')}</div>`,
   product: (i) =>
-    `<img data-opened src="/i/${i}-800-600.svg" alt="" width="800" height="600"><h1 tabindex="-1">منتج ${i}</h1>`,
-  step: (n) => `<main data-step="${n}"><h1 tabindex="-1">خطوة ${n}</h1><a href="/s/${n + 1}">التالي</a></main>`
+    `<div class="card-picture" data-opened style="inline-size: 800px"><img src="/i/${i}-800-600.svg" alt="" width="800" height="600"></div><h1 tabindex="-1">منتج ${i}</h1><div class="grid">${card((i + 1) % 8)}${card((i + 7) % 8)}</div>`,
+  step: (n) => `<div data-step="${n}"><h1 tabindex="-1">خطوة ${n}</h1><a href="/s/${n + 1}">التالي</a></div>`
 };
 const bodyOf = (url) => {
   const m = /^\/([ps])\/(\d)/.exec(url);
@@ -63,8 +64,8 @@ const shell = (url, dir, head, body) => `<!doctype html><html lang="${dir === 'r
 <head><meta charset="utf-8"><title>${url}</title><style>${PACK.css}
 :root { --way: 1; } [dir="rtl"] { --way: -1; }
 * { box-sizing: border-box; } body { margin: 0; } .hw-header { position: sticky; inset-block-start: 0; block-size: 64px; background: #eee; }
-.grid { display: grid; grid-template-columns: repeat(3, 300px); gap: 24px; } img { display: block; }</style>${head}</head>
-<body><header class="hw-header"><a href="/">الرئيسية</a> <a href="/s/1">الشراء</a></header><div id="page">${body}</div></body></html>`;
+.card-picture { display: block; overflow: hidden; } main { overflow-x: clip; } [hidden] { display: none; } .grid { display: grid; grid-template-columns: repeat(3, 300px); gap: 24px; } img { display: block; }</style>${head}</head>
+<body><header class="hw-header"><a href="/">الرئيسية</a> <a href="/s/1">الشراء</a></header><main id="page">${body}</main></body></html>`;
 
 // What the transition of the page that arrives is made of, read once it is ready.
 const SPY = () => {
@@ -104,8 +105,9 @@ async function shop(page, kind, dir = 'rtl') {
       kind === 'html'
         ? PACK.both + PACK.html
         : `${PACK.time}\n${PACK.both}\n${PACK.app}\n${PACK.move}
-const pages = { p: ${BODY.product}, s: ${BODY.step}, list: () => ${JSON.stringify(BODY.list())} };
-const draw = () => { const m = /^\\/([ps])\\/(\\d)/.exec(location.pathname); document.querySelector('#page').innerHTML = m ? pages[m[1]](Number(m[2])) : pages.list(); };
+const COLORS = ${JSON.stringify(COLORS)}; const card = ${card};
+const pages = { p: ${BODY.product}, s: ${BODY.step}, list: ${BODY.list} };
+const draw = () => { const m = /^\\/([ps])\\/(\\d)/.exec(location.pathname); document.querySelector('#page').innerHTML = m ? pages[m[1]](Number(m[2])) : pages.list(/kind=odd/.test(location.search)); };
 document.addEventListener('click', (e) => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); history.pushState(null, '', a.href); turnPage(draw); });
 addEventListener('popstate', () => turnPage(draw, { back: true }));`;
     return route.fulfill({
@@ -158,6 +160,76 @@ for (const kind of ['html', 'app'])
     expect((await seen(page, '/s/1')).names).toEqual(['header', 'root']);
     expect(errors).toEqual([]);
   });
+
+for (const kind of ['html', 'app'])
+  test(`${kind}: Back from one product to another that shows it: its picture goes into its own card, not the other way`, async ({
+    page
+  }) => {
+    await shop(page, kind);
+    await page.goto('http://shop.test/p/2');
+    await page.evaluate(() => delete window.seen);
+    await page.evaluate(() => document.querySelector('.grid').scrollIntoView({ block: 'end' }));
+    await page.locator('a[href="/p/3"] h3').click();
+    expect((await seen(page, '/p/3')).from).toEqual([300, 300]);
+    // Product 3 shows product 2 among its own cards, and in the window.
+    await page.evaluate(() => window.scrollTo(0, 260));
+    await page.goBack();
+    expect((await seen(page, '/p/2')).from).toEqual([800, 600]);
+  });
+
+test('app: a filter in the address moves the things of the list alone; Back from a product brings the filtered list, where it was', async ({
+  page
+}) => {
+  const errors = watchErrors(page);
+  await shop(page, 'app');
+  await page.evaluate(() => delete window.seen);
+  await page.locator('#odd').click();
+  await expect(page.locator('article')).toHaveCount(4);
+  expect(await page.evaluate(() => window.seen)).toBe(undefined);
+  // What stays moves; and the list does not jump to its top, nor does the focus leave for the title.
+  await expect(page.locator('h1')).not.toBeFocused();
+  await page.evaluate(() => {
+    window.scrollTo(0, 90);
+    document.querySelector('a[href="/p/3"]').click(); // not by the pointer, which first scrolls it into view
+  });
+  await seen(page, '/p/3');
+  await page.goBack();
+  expect((await seen(page, '/?kind=odd')).from).toEqual([800, 600]);
+  await expect(page.locator('article')).toHaveCount(4);
+  expect(await page.evaluate(() => window.scrollY)).toBe(90);
+  await expect(page.locator('a[href="/p/3"]')).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
+test('quick hands: two presses at once, or Back in the middle, end at the right page with nothing left behind', async ({
+  page
+}) => {
+  for (const kind of ['html', 'app']) {
+    const errors = watchErrors(page);
+    await page.unrouteAll();
+    await shop(page, kind);
+    await page.evaluate((app) => {
+      const second = () => document.querySelector('.hw-header a[href="/s/1"]').click();
+      document.querySelector('a[href="/p/1"]').click();
+      // In an app in the middle of the move; a page of HTML may be gone by then, and the second press with it.
+      if (app) setTimeout(second, 30);
+      else second();
+    }, kind === 'app');
+    await expect(page.locator('h1')).toHaveText('خطوة 1');
+    await page.locator('.hw-header a[href="/"]').click();
+    await page.locator('a[href="/p/4"] h3').click();
+    await page.goBack({ waitUntil: 'commit' });
+    await expect(page.locator('h1')).toHaveText('القائمة');
+    await page.waitForFunction(
+      () =>
+        !document.querySelector('[style*="view-transition"]') &&
+        !document.documentElement.dataset.way &&
+        !document.getAnimations().some((a) => a.effect && a.effect.pseudoElement)
+    );
+    expect(new URL(page.url()).pathname).toBe('/');
+    expect(errors, kind).toEqual([]);
+  }
+});
 
 for (const [dir, sign] of [
   ['rtl', -1],
@@ -249,6 +321,34 @@ test('inside a page: what stays goes from its old place to its new one, also in 
   expect(steps.again).toEqual(steps.middle);
   expect(steps.end).toEqual(steps.before);
   expect(steps.fresh).toEqual(['0', undefined]);
+});
+
+test('inside a page: things a filter only hides do not fly in from the corner; a wide one on its way does not widen the page', async ({
+  page
+}) => {
+  await shop(page, 'app');
+  const seen = await page.evaluate(() => {
+    const box = document.querySelector('.grid');
+    const first = box.children[0];
+    /* eslint-disable no-undef */
+    rearrange(box, () => (first.hidden = true));
+    const hidden = first.getAnimations().length;
+    for (const a of document.getAnimations()) a.finish();
+    rearrange(box, () => (first.hidden = false));
+    const frames = first.getAnimations()[0].effect.getKeyframes()[0];
+    for (const a of document.getAnimations()) a.finish();
+    rearrange(box, () => (box.style.gridTemplateColumns = '1fr'));
+    /* eslint-enable no-undef */
+    for (const a of document.getAnimations()) (a.pause(), (a.currentTime = 1));
+    return {
+      hidden,
+      back: [frames.opacity, frames.translate],
+      wide: document.documentElement.scrollWidth - window.innerWidth
+    };
+  });
+  expect(seen.hidden).toBe(0);
+  expect(seen.back).toEqual(['0', undefined]);
+  expect(seen.wide).toBeLessThanOrEqual(0);
 });
 
 /* ---------- the preview ---------- */
