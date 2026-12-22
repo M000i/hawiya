@@ -689,6 +689,40 @@
           'Nothing in the wishlist. Tap the heart on any product to keep it.'
         )
       ]
-    ]
+    ],
+    // What the files say when a screen is not wanted (js/core/blueprints.js, fitTo).
+    fit: {
+      always: [
+        [
+          'home s1',
+          'An offers slider that stops under the pointer',
+          'An offers slider the visitor turns; it never turns by itself'
+        ]
+      ],
+      left: {
+        search: [
+          ['nav 0', ', search', ''],
+          ['home s0', ', search', '']
+        ],
+        wishlist: [
+          ['nav 0', ', wishlist', ''],
+          ['home s0', ', wishlist', ''],
+          ['product s3', ', «Add to cart» and «Wishlist»', ' and «Add to cart»'],
+          ['copy emptyWishlist']
+        ],
+        orders: [
+          ['nav 1', ' → my orders', ''],
+          ['confirmation s3', '«Track order» and ', ''],
+          ['confirmation t0', ', and stays in «My orders»', ''],
+          ['copy emptyOrders']
+        ],
+        signin: [['nav 2']],
+        'signin+orders': [
+          ['nav 0', ', account', ''],
+          ['home s0', ', account', '']
+        ],
+        admin: [['nav 3']]
+      }
+    }
   };
 });

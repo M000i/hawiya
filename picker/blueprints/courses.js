@@ -772,6 +772,41 @@
           'The {amount} went back to the same way you paid, and your access to the course has ended.'
         )
       ]
-    ]
+    ],
+    // What the files say when a screen is not wanted (js/core/blueprints.js, fitTo).
+    fit: {
+      left: {
+        'instructor+admin': [['nav 4']],
+        certificate: [
+          ['nav 1', ' → certificate', ''],
+          ['courseDetail s0', ', length, language and certificate', ', length and language'],
+          ['enroll s1', 'the name as it goes on the certificate', 'the full name'],
+          ['myLearning s3'],
+          ['quiz a1', 'toward progress and the certificate', 'toward progress'],
+          ['copy certReady']
+        ],
+        quiz: [
+          ['certificate t0', 'lessons and quizzes', 'the lessons left'],
+          ['instructor s3'],
+          ['copy quizPassed'],
+          ['copy quizFailed']
+        ],
+        signin: [['nav 0', ', account', ''], ['catalog s0', ', account', ''], ['nav 3']],
+        instructor: [
+          [
+            'nav 4',
+            'The instructor studio and the admin dashboard are apart, and each shows only to the roles allowed',
+            'The admin dashboard is apart, and shows only to the roles allowed'
+          ]
+        ],
+        admin: [
+          [
+            'nav 4',
+            'The instructor studio and the admin dashboard are apart, and each shows only to the roles allowed',
+            'The instructor studio is apart, and shows only to the roles allowed'
+          ]
+        ]
+      }
+    }
   };
 });

@@ -829,6 +829,61 @@
           'Your volunteering application arrived. We reply within 3 working days.'
         )
       ]
-    ]
+    ],
+    // What the files say when a screen is not wanted (js/core/blueprints.js, fitTo).
+    fit: {
+      left: {
+        'zakat+gift': [['nav 2'], ['home s5']],
+        'myDonations+volunteer': [
+          [
+            'nav 3',
+            '«My donations», managing the monthly donation and volunteer applications',
+            'managing the monthly donation'
+          ]
+        ],
+        'signin+myDonations': [
+          ['nav 0', ', account', ''],
+          ['home s0', ', account', '']
+        ],
+        projects: [['nav 0', ', projects', ''], ['home s0', ', projects', ''], ['copy emptyProjects']],
+        zakat: [
+          ['nav 0', ', zakat', ''],
+          ['home s0', ', zakat', ''],
+          [
+            'nav 2',
+            'The zakat calculator ends with «Pay your zakat» into a donation of the zakat kind; gifting',
+            'Gifting'
+          ],
+          ['home s5', 'the zakat calculator and gifting', 'gifting'],
+          ['copy belowNisab']
+        ],
+        gift: [
+          ['nav 2', '; gifting starts from a project or from home', ''],
+          ['home s5', ' and gifting a donation', ''],
+          ['project s7'],
+          ['myDonations s5'],
+          ['copy giftSent']
+        ],
+        volunteer: [
+          ['nav 0', ', volunteering', ''],
+          ['home s0', ', volunteering', ''],
+          ['nav 3', ', managing the monthly donation and volunteer applications', ' and managing the monthly donation'],
+          ['copy applied']
+        ],
+        reports: [
+          ['nav 0', ', reports', ''],
+          ['home s0', ', reports', '']
+        ],
+        myDonations: [
+          ['nav 0', ', my donations', ''],
+          ['nav 1', ' → my donations', ''],
+          ['nav 3', '«My donations», managing', 'managing'],
+          ['receipt t0', ', and stays in «My donations»', ''],
+          ['signin a0'],
+          ['copy emptyDonations']
+        ],
+        signin: [['nav 3']]
+      }
+    }
   };
 });

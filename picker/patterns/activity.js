@@ -223,6 +223,14 @@
             'From 768px: the chips become a side column at the start, 220px wide, that stays in view (each kind a line with its count at the end), the events beside it, and the search field at the end of the title line.'
           ]
         ),
+        boxed: {
+          ar: ['مربع صغير مدوّر في البداية فيه رمز النوع', 'في البداية رمز النوع في حاويته'],
+          en: [
+            "a small rounded square at the start with the kind's symbol",
+            "at the start the kind's symbol in its container (Iconography)"
+          ]
+        },
+        icons: ['pt-feed-tile'],
         tree: h(
           'main.pt-feed',
           h(

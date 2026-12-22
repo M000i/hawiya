@@ -251,6 +251,7 @@
             'From 768px: all of it is one centred column at most 720px wide, with a larger greeting.'
           ]
         ),
+        icons: ['pt-aistart-icon'],
         tree: h(
           'main.pt-aistart',
           h(

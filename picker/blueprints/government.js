@@ -838,6 +838,39 @@
           'No documents yet. The documents the agency issues you show here.'
         )
       ]
-    ]
+    ],
+    // What the files say when a screen is not wanted (js/core/blueprints.js, fitTo).
+    fit: {
+      left: {
+        'appointments+documents': [['nav 3', 'my requests, documents and appointments', 'my requests']],
+        payment: [
+          ['nav 2', ' → pay the fee', ''],
+          ['service a1'],
+          ['apply s7', ' (pay the fee or wait)', ''],
+          ['notifications s0', ', a fee due', ''],
+          ['notifications s1', ', the payment', ''],
+          ['copy paid'],
+          ['copy payDeclined']
+        ],
+        appointments: [
+          ['nav 3', 'my requests, documents and appointments', 'my requests and documents'],
+          ['home s4', ', and «Your next appointments»', ''],
+          ['notifications s0', ', an appointment reminder', ''],
+          ['notifications s1', ', the appointment', ''],
+          ['copy booked']
+        ],
+        documents: [
+          ['nav 1', ', my documents', ''],
+          ['nav 3', 'my requests, documents and appointments', 'my requests and appointments'],
+          ['notifications s0', ', a document ending soon', ''],
+          ['notifications s1', ', the document', ''],
+          ['copy emptyDocuments']
+        ],
+        notifications: [
+          ['nav 1', '; notifications behind a bell at the top', ''],
+          ['payment t2', ' and a notification comes', '']
+        ]
+      }
+    }
   };
 });

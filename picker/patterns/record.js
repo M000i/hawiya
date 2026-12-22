@@ -223,6 +223,11 @@
             'A company or person profile takes the same shape: the header with the name and title, the side column with the company’s details (industry, city, CR number, VAT number, national address) and its people, the main column with the open and closed deals then the activity, and the consent details with «Export» and «Delete their data» for the admin at the end of the side column.'
           ]
         ),
+        boxed: {
+          ar: ['مربع برمز النوع', 'رمز النوع في حاويته'],
+          en: ['a square with the kind’s symbol', 'the kind’s symbol in its container (Iconography)']
+        },
+        icons: ['pt-rcside-tile'],
         tree: h(
           'main.pt-rcside',
           h(

@@ -29,9 +29,10 @@
  *   html(form, lang)             -> the form's reference markup as text (the files)
  *   build(doc, form, lang)       -> the same as DOM nodes (the preview, the thumbnails), never parsed from text
  *   frameCss(form)               -> its CSS for a frame in the page: the 768px rule asks the frame (container pt)
- *   contract(ext, type, lang, codeLang) -> per kept screen with a pattern: { screen, pattern, form, formId, layout }
- *                                   and the forms used, once each, with their code (its texts in codeLang); null
- *                                   without a blueprint or without a screen that has a drawn pattern
+ *   contract(ext, type, lang, codeLang, own) -> per kept screen with a pattern: { screen, pattern, form, formId,
+ *                                   layout } and the forms used, once each, with their code (its texts in codeLang);
+ *                                   null without a blueprint or without a screen that has a drawn pattern. own (the
+ *                                   files only) fits them to the identity's own parts: see fitted
  *   needed(ext, type)            -> the drawn patterns the kept screens take (their domain loaded)
  *   pendingFor(identity)         -> (browser) a promise while those patterns' files are loading, else null
  *   allFormIds()                 -> (Node) every drawn form's id, once each (the identity schema lists them)
@@ -578,6 +579,7 @@
         return n.forEach(function (c) {
           walk(c, depth);
         });
+      if (isNote(n)) return out.push(pad + '<!-- ' + n[1] + ' -->');
       var p = parts(n);
       var open = '<' + p.tag + (p.cls.length ? ' class="' + p.cls.join(' ') + '"' : '');
       Object.keys(p.attrs).forEach(function (k) {
@@ -598,7 +600,7 @@
         return k;
       };
       for (var i = 0; i < kids.length;) {
-        var count = Array.isArray(kids[i]) ? run(i) : 1;
+        var count = Array.isArray(kids[i]) && !isNote(kids[i]) ? run(i) : 1;
         if (count < 4) {
           for (var j = 0; j < count; j++) walk(kids[i + j], depth + 1);
         } else {
@@ -649,6 +651,161 @@
       .replace(/(\d+(?:\.\d+)?)vh\b/g, 'calc(var(--pt-vh, 1vh) * $1)');
   }
 
+  /* ---------- a form beside the parts the user chose (2026-12-22) ----------
+     A layout drew a first screen, a last call, an icon's box and a heading of its own, and DESIGN.md described the
+     chosen ones next to it: two builders found the page described twice, in two ways. In the files a layout now leaves
+     to a chosen part what that part says. own is generate.js's (layoutParts):
+       heading    what replaces the line height of a heading ('var(--line-height-heading)')
+       container  the box around an icon: none, circle, square or rounded; for the classes the form names in icons
+       parts      null, or the website parts the user chose: { header, footer, hero, stats, logos, features,
+                  testimonials, gallery, cta, product }, each { id, form, where }
+     A form whose layout says the shape of an icon's box has `boxed`: per language [the words, what they become when the
+     box is the chosen container].
+     A form that draws such parts has `site`, its layout again piece by piece (English, as DESIGN.md is):
+       { screen, line, at }                   a line about a block that goes when that screen is not wanted
+       { line } or { text }                   a line no part speaks for: the number of one in layout.en, or its words
+       { part, name, at, holds, like, text }  a line about a part: name begins it, holds is what the part contains
+                                              here (it stays whichever is chosen), at the class of its element. like:
+                                              the forms of the part the layout draws the same way; with one of those
+                                              the line is `text` and the code stays, with any other the line points at
+                                              the part and a comment stands in its place in the code. */
+  function classesOf(n, into) {
+    if (!Array.isArray(n)) return into;
+    if (typeof n[0] === 'string') {
+      if (n[0] === '!--') return into;
+      parts(n).cls.forEach(function (k) {
+        into[k] = true;
+      });
+      n = parts(n).kids;
+    }
+    n.forEach(function (k) {
+      classesOf(k, into);
+    });
+    return into;
+  }
+  function isNote(n) {
+    return Array.isArray(n) && n[0] === '!--';
+  }
+  // The tree with a comment in place of each element whose class is in notes; an element left with comments only goes.
+  function cut(n, notes) {
+    if (!Array.isArray(n)) return n;
+    if (typeof n[0] !== 'string')
+      return n.map(function (k) {
+        return cut(k, notes);
+      });
+    var p = parts(n);
+    for (var i = 0; i < p.cls.length; i++)
+      if (hasOwn(notes, p.cls[i])) return notes[p.cls[i]] ? ['!--', notes[p.cls[i]]] : [];
+    var had = flat(p.kids).length;
+    var kids = flat(
+      p.kids.map(function (k) {
+        return cut(k, notes);
+      })
+    );
+    if (had && kids.length && kids.every(isNote) && p.tag !== 'main') return kids;
+    return [n[0], p.attrs].concat(kids);
+  }
+  // CSS without the rules of classes that are no longer in the markup (one rule a line, or one @media block).
+  function cutCss(css, gone) {
+    var keep = function (text) {
+      return text.replace(/([^{}]+)\{([^{}]*)\}[ \t]*\n?/g, function (all, sel) {
+        var left = sel.split(/,(?![^(]*\))/).filter(function (x) {
+          return !(x.match(/\.[a-z][\w-]*/g) || []).some(function (k) {
+            return hasOwn(gone, k.slice(1));
+          });
+        });
+        if (!left.length) return '';
+        return left.length === sel.split(/,(?![^(]*\))/).length
+          ? all
+          : /^\s*/.exec(sel)[0] + all.replace(sel, left.join(',').trim() + ' ').trim() + '\n';
+      });
+    };
+    var out = '';
+    var at = 0;
+    css.replace(/(@[^{]+)\{((?:[^{}]*\{[^{}]*\})*\s*)\}[ \t]*\n?/g, function (all, head, body, i) {
+      out += keep(css.slice(at, i));
+      at = i + all.length;
+      if (/^@keyframes/.test(head)) out += all;
+      else {
+        var inner = keep(body);
+        if (inner.trim()) out += head + '{\n' + inner.replace(/^\s*\n/, '').replace(/\s*$/, '\n') + '}\n';
+      }
+      return all;
+    });
+    return out + keep(css.slice(at));
+  }
+  // A heading: the heading font, an h1 to h6, a title or a name, at a line height of its own under 1.5. A quote is text.
+  function headingCss(css, value) {
+    return css.replace(/([^{}]+)\{([^{}]*)\}/g, function (all, sel, body) {
+      var m = /(^|[\s;])line-height: (1\.\d+)\s*(?=;|$)/.exec(body);
+      var heading = /var\(--font-heading\)/.test(body) || /\bh[1-6]\b|-(title|name)\b/.test(sel);
+      if (!m || !heading || +m[2] < 1.2 || +m[2] > 1.5 || /quote/.test(sel)) return all;
+      return all.replace(m[0], m[1] + 'line-height: ' + value);
+    });
+  }
+  var BOX = { circle: 'var(--radius-full)', square: '0', rounded: 'var(--radius-md)' };
+  function iconCss(css, classes, container) {
+    return css.replace(/([^{}]+)\{([^{}]*)\}/g, function (all, sel, body) {
+      if (classes.indexOf(sel.trim().replace(/^\./, '')) === -1 || !/border-radius:/.test(body)) return all;
+      if (BOX[container]) return all.replace(/border-radius: [^;]+/, 'border-radius: ' + BOX[container]);
+      // No container: the icon alone, without the box, its size and its tint.
+      return (
+        sel +
+        '{ ' +
+        body.replace(/\s*(border-radius|background|border|inline-size|block-size|place-items): [^;]+;/g, '').trim() +
+        ' }'
+      );
+    });
+  }
+  // The lines of a layout. With the chosen container around its icons (iconCss) the words name that container, not the
+  // box the form draws.
+  function linesOf(f, own, lang) {
+    var words = own && own.container && f.boxed && f.boxed[lang];
+    return f.layout[lang].map(function (text) {
+      return words ? text.split(words[0]).join(words[1]) : text;
+    });
+  }
+  function fitted(f, own, unwanted) {
+    var out = { tree: f.tree, css: f.css, layout: null };
+    if (!own) return out;
+    var notes = {};
+    var lines = linesOf(f, own, 'en');
+    if (own.parts && f.site)
+      out.layout = f.site
+        .map(function (piece) {
+          if (piece.screen && unwanted(piece.screen)) {
+            notes[piece.at] = '';
+            return null;
+          }
+          var p = piece.part && own.parts[piece.part];
+          if (!p) return piece.text || lines[piece.line];
+          if (piece.like && piece.like.indexOf(p.form) !== -1) return piece.text;
+          notes[piece.at] = piece.name + ': see ' + p.where + ' (' + p.id + ')';
+          return (
+            piece.name +
+            ': the chosen one (`' +
+            p.id +
+            '`), as ' +
+            p.where +
+            ' describes it.' +
+            (piece.holds ? ' ' + piece.holds : '')
+          );
+        })
+        .filter(Boolean);
+    if (Object.keys(notes).length) {
+      out.tree = cut(f.tree, notes);
+      var left = classesOf(out.tree, {});
+      var gone = {};
+      Object.keys(classesOf(f.tree, {})).forEach(function (k) {
+        if (!hasOwn(left, k)) gone[k] = true;
+      });
+      out.css = cutCss(f.css, gone);
+    }
+    if (own.heading) out.css = headingCss(out.css, own.heading);
+    if (own.container && f.icons) out.css = iconCss(out.css, f.icons, own.container);
+    return out;
+  }
+
   /* ---------- the files ---------- */
   function blueprints() {
     return NODE ? require('./blueprints.js') : self.Hawiya && self.Hawiya.blueprints;
@@ -675,7 +832,7 @@
     return wait.length ? Promise.all(wait.map(ensure)) : null;
   }
 
-  function contract(ext, type, lang, codeLang) {
+  function contract(ext, type, lang, codeLang, own) {
     var choice = ext && ext.blueprint;
     var bp = blueprints();
     var b = choice && bp ? bp.get(choice.domain) : null;
@@ -684,6 +841,15 @@
     var C = codeLang === 'en' ? 'en' : 'ar';
     var screens = [];
     var used = [];
+    // A screen the blueprint has and the user left out.
+    var gone = function (id) {
+      return (
+        choice.screens.indexOf(id) === -1 &&
+        b.screens.some(function (x) {
+          return x.id === id;
+        })
+      );
+    };
     b.screens.forEach(function (scr) {
       if (choice.screens.indexOf(scr.id) === -1) return;
       var o = offered(b.id, scr, type);
@@ -694,7 +860,7 @@
         pattern: o.pattern.name[L],
         form: f.name[L],
         formId: o.pattern.id + '.' + f.id,
-        layout: f.layout[L].slice()
+        layout: fitted(f, own, gone).layout || linesOf(f, own, L)
       });
       if (used.indexOf(f) === -1) used.push(f);
     });
@@ -703,7 +869,8 @@
       screens: screens,
       forms: used.map(function (f) {
         var p = f.pattern;
-        return { id: p + '.' + f.id, pattern: get(p).name[L], name: f.name[L], html: html(f, C), css: f.css.trim() };
+        var x = fitted(f, own, gone);
+        return { id: p + '.' + f.id, pattern: get(p).name[L], name: f.name[L], html: html(x, C), css: x.css.trim() };
       })
     };
   }

@@ -790,6 +790,58 @@
         null,
         both('انقطع الاتصال. ما كتبته محفوظ، أعد المحاولة.', 'You are offline. What you typed is kept; try again.')
       ]
-    ]
+    ],
+    // What the files say when a screen is not wanted (js/core/blueprints.js, fitTo).
+    fit: {
+      left: {
+        'agentDashboard+listProperty': [['nav 3']],
+        'saved+listProperty': [['nav 2', 'saving, contacting or at «List your property»', 'contacting']],
+        'signin+saved+myRequests': [
+          ['nav 0', ', account', ''],
+          ['home s0', ', account', '']
+        ],
+        saved: [
+          ['nav 0', ', saved', ''],
+          ['home s0', ', saved', ''],
+          ['nav 2', 'saving, contacting or at', 'contacting or at'],
+          ['results s4', ', a save mark', ''],
+          ['results s6'],
+          [
+            'results t1',
+            ', «Remove the last filter» and «Save the search» to hear of new ones',
+            ' and «Remove the last filter»'
+          ],
+          ['property s7', ', save', ''],
+          ['signin a0', '(saving or a request)', '(a request)'],
+          ['copy searchSaved'],
+          ['copy newMatches'],
+          ['copy priceDropped'],
+          ['copy removed'],
+          ['copy emptySaved']
+        ],
+        myRequests: [
+          ['nav 0', ', my requests', ''],
+          ['home s0', ', my requests', ''],
+          ['nav 1', ' → my requests', ''],
+          ['contact t2', '«My requests» and ', '']
+        ],
+        listProperty: [
+          ['nav 0', ', «List your property»', ''],
+          ['home s0', ', «List your property»', ''],
+          ['nav 2', 'saving, contacting or at «List your property»', 'saving or contacting'],
+          ['nav 3', 'The advertiser dashboard and «List your property» show', 'The advertiser dashboard shows'],
+          ['home s5'],
+          ['signin a1']
+        ],
+        signin: [
+          ['nav 2'],
+          ['saved t1', ', with a «Sign in to keep them in your account and get alerts» line', ''],
+          ['saved a0']
+        ],
+        agentDashboard: [
+          ['nav 3', 'The advertiser dashboard and «List your property» show', '«List your property» shows']
+        ]
+      }
+    }
   };
 });

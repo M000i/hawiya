@@ -810,6 +810,29 @@
         'loyalty',
         both('مكافأتك جاهزة. استبدلها في طلبك هذا؟', 'Your reward is ready. Redeem it on this order?')
       ]
-    ]
+    ],
+    // What the files say when a screen is not wanted (js/core/blueprints.js, fitTo).
+    fit: {
+      left: {
+        'signin+kitchen': [['nav 4']],
+        'signin+orders': [['nav 0', ', Account', '']],
+        signin: [
+          ['nav 4', 'Sign-in is asked only at «Place order» or «Confirm booking», and the branch', 'The branch']
+        ],
+        kitchen: [['nav 4', ', and the branch orders board is a separate web page for its staff', '']],
+        orders: [['nav 0', ', My orders', '']],
+        reservation: [
+          ['nav 0', ', Book a table', ''],
+          ['home s4', ' and «Book a table»', ''],
+          ['nav 4', ' or «Confirm booking»', ''],
+          ['branches s4', ' and «Book here»', ''],
+          ['signin a0', ' or «Confirm booking»', ''],
+          ['signin a1', ' or the booking', ''],
+          ['copy booked']
+        ],
+        branches: [['nav 0', ', Branches', '']],
+        rewards: [['copy reward']]
+      }
+    }
   };
 });

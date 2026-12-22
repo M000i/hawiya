@@ -367,6 +367,82 @@
             'Then a centred client quote with the name, role and initials, then a last call band in the primary colour with two keys, then the footer: link and contact columns, and a last line with the copyright, the commercial registration and the VAT number.'
           ]
         ),
+        // The same layout beside the website parts the user chose (js/core/patterns.js, fitted).
+        site: [
+          {
+            part: 'header',
+            name: 'The header',
+            at: 'pt-shhero-bar',
+            holds:
+              'It holds what "Navigation" below lists. Its key is a secondary button, because the one primary button of the page is the first screen’s; on a phone the key stays beside the menu key.'
+          },
+          {
+            part: 'hero',
+            name: 'The first screen',
+            at: 'pt-shhero-first',
+            holds:
+              'It says: a small line, then one sentence in the largest size on what is offered and to whom, then a short line, then the page’s main action; where searching or giving is the action, a wide search box (property, an agency’s services) or quick giving amounts (SAR 50, 100, 500) take the place of the keys. A picture of a real project says its name and its year.'
+          },
+          {
+            part: 'stats',
+            name: 'Then the short numbers',
+            at: 'pt-shhero-stats',
+            like: ['counters'],
+            text: 'Then a band on the surface colour with the short numbers: the number large, its word under it, three in a row.'
+          },
+          {
+            part: 'logos',
+            name: 'Then the client logos',
+            at: 'pt-shhero-logos',
+            like: ['strip'],
+            text: 'In the same band, after the numbers, the client logos as grey wordmarks that wrap.'
+          },
+          {
+            part: 'features',
+            name: 'Then the services or features, under a heading with «See all» at its end',
+            at: 'pt-shhero-services',
+            like: ['grid'],
+            text: 'Then a band of service or feature cards: an icon in its container (Iconography), a title, one line and «Learn more», each card opening its page; one column on a phone, four from 768px.',
+            holds: 'Each one opens its page.'
+          },
+          {
+            text: 'The other sections the screen lists take a heading with «See all» at its end, then a row of cards: latest news, «how it works» in three steps, branches with today’s hours and «Open now», urgent projects with a progress bar.'
+          },
+          {
+            part: 'gallery',
+            name: 'Then a selection of work, under a heading and filter keys by kind (the chosen one in the primary colour)',
+            at: 'pt-shhero-work',
+            like: ['grid'],
+            text: 'Then a selection of work: a heading, filter keys by kind (the chosen one in the primary colour), then cards with a large picture, the name, the kind, the city and the year; one column on a phone, three from 768px.',
+            holds: 'Under each picture: the name, the kind, the city and the year.'
+          },
+          {
+            part: 'testimonials',
+            name: 'Then the client’s words',
+            at: 'pt-shhero-quote',
+            holds: 'With the name, the role and the initials.'
+          },
+          {
+            part: 'cta',
+            name: 'Then the last call',
+            at: 'pt-shhero-call',
+            like: ['band'],
+            text: 'Then a last call band in the primary colour, with a title, a line and its keys.',
+            holds: 'A title, a line and its keys.'
+          },
+          {
+            part: 'footer',
+            name: 'Then the footer',
+            at: 'pt-shhero-foot',
+            holds:
+              'It holds the link and contact columns, and a last line with the copyright, the commercial registration and the VAT number.'
+          }
+        ],
+        boxed: {
+          ar: ['رمز في مربع', 'رمز في حاويته'],
+          en: ['an icon in a square', 'an icon in its container (Iconography)']
+        },
+        icons: ['pt-shhero-icon'],
         tree: h(
           'main.pt-shhero',
           h(
@@ -714,6 +790,52 @@
             'The footer: link columns, the payment marks by name, the language and currency, and a last line with the copyright, the commercial registration and the VAT number.'
           ]
         ),
+        site: [
+          {
+            part: 'header',
+            name: 'The header',
+            at: 'pt-shshop-bar',
+            holds:
+              'It holds what "Navigation" below lists, the search field the widest thing in it, and the count on the cart. Under it a thin «Delivering to» line with the city, the district and «Change»: a restaurant puts the chosen branch (open or closed) and the ways to order here, a marketplace its recent searches.'
+          },
+          {
+            part: 'hero',
+            name: 'The first screen',
+            at: 'pt-shshop-offer',
+            holds:
+              'It is the running offer: a small line, a title, how long it runs, its key and its picture; one offer at a time, which never turns by itself, with dots under it when there are several, the current one wider and marked.'
+          },
+          { line: 2 },
+          { line: 3 },
+          {
+            part: 'product',
+            name: 'Then «Best sellers» with a heading and «See all», its product cards',
+            at: 'pt-shshop-products',
+            like: ['classic'],
+            text: '«Best sellers» with a heading and «See all», then product cards: two per row on a phone and four from 768px; each card has a picture with a discount mark and a wishlist key, the name, the rating and its count, the price in SAR with the old price struck through, and a quick «Add» key; a sold-out one says «Sold out» with its key disabled. A marketplace adds the seller’s name and rating, and «Viewed lately» repeats this row.',
+            holds:
+              'A discount mark on the picture, the old price struck through, «Sold out» in words with its key disabled; a marketplace adds the seller’s name and rating, and «Viewed lately» repeats this row.'
+          },
+          {
+            text: 'A limited offer: a picture, a title, a price, a countdown in hours, minutes and seconds (each number with its word), how much is sold on a bar, and a key; side by side from 768px.'
+          },
+          {
+            part: 'testimonials',
+            name: 'Then the customer reviews, under the average and the count',
+            at: 'pt-shshop-reviews',
+            like: ['cards'],
+            text: 'Then customer reviews: the average and the count, then three cards (the stars and their number, the text, the name and «Verified buyer»), one column on a phone, three in a row from 768px.',
+            holds: 'Each with the stars and their number, the text, the name and «Verified buyer».'
+          },
+          {
+            part: 'footer',
+            name: 'Then the footer',
+            at: 'pt-shshop-foot',
+            holds:
+              'It holds the link columns, the payment marks by name, the language and currency, and a last line with the copyright, the commercial registration and the VAT number.'
+          }
+        ],
+        icons: ['pt-shshop-pmark'],
         tree: h(
           'main.pt-shshop',
           h(
@@ -1165,6 +1287,29 @@
             'The footer: section links, about, contact and the publishing policy, the social accounts, and a last line with the copyright and the licence number.'
           ]
         ),
+        site: [
+          {
+            part: 'header',
+            name: 'The header',
+            at: 'pt-shfront-bar',
+            holds:
+              'It holds what "Navigation" below lists, with the paper’s name as the logo; the Hijri and Gregorian date on a small line above it from 768px.'
+          },
+          {
+            text: 'The top is the news itself, so this page has no "First screen" of the website’s parts: the story of the week, large (a wide picture, its section in the primary colour, a big title that is the page’s one <h1>, an intro, the writer and the reading time); on a phone 3 to 4 secondary stories follow as rows with a small square picture; from 768px the secondary stories stand beside it in a column at the end (the lead takes two thirds).'
+          },
+          { line: 2 },
+          { line: 3 },
+          { line: 4 },
+          { line: 5, screen: 'newsletter', at: 'pt-shfront-letter' },
+          {
+            part: 'footer',
+            name: 'Then the footer',
+            at: 'pt-shfront-foot',
+            holds:
+              'It holds what the screen’s footer line lists and the publishing policy, and a last line with the copyright and the licence number.'
+          }
+        ],
         tree: h(
           'main.pt-shfront',
           h(

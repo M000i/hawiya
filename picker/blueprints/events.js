@@ -770,6 +770,42 @@
           'You are offline. Your ticket codes work offline, and what you typed is kept.'
         )
       ]
-    ]
+    ],
+    // What the files say when a screen is not wanted (js/core/blueprints.js, fitTo).
+    fit: {
+      left: {
+        'checkIn+admin': [['nav 4']],
+        speakers: [
+          ['nav 0', 'speakers, ', ''],
+          ['eventPage s0', 'speakers, ', ''],
+          [
+            'nav 2',
+            'The speaker dialog and the booking dialog open over the page and close',
+            'The booking dialog opens over the page and closes'
+          ]
+        ],
+        myTickets: [
+          ['nav 1', ' → my tickets', ''],
+          ['nav 3', ', but «My tickets» asks for it', ''],
+          ['ticket t1', '; the tickets stay in «My tickets»', ''],
+          ['signin a0']
+        ],
+        signin: [['nav 3'], ['agenda a1', ', and move to the visitor’s account when they sign in', '']],
+        checkIn: [
+          [
+            'nav 4',
+            'The organizer dashboard and the gate screen are apart from the visitors’ pages and show only to their roles',
+            'The organizer dashboard is apart from the visitors’ pages and shows only to its role'
+          ]
+        ],
+        admin: [
+          [
+            'nav 4',
+            'The organizer dashboard and the gate screen are apart from the visitors’ pages and show only to their roles',
+            'The gate screen is apart from the visitors’ pages and shows only to its role'
+          ]
+        ]
+      }
+    }
   };
 });

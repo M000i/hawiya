@@ -955,7 +955,7 @@ test('[6.2] without recorded rules nothing changes; unsound recorded rules are r
   const id = libraryIdentity('pair-amiri-eb-garamond');
   const run = (fontFaces) => {
     const sandbox = { self: { Hawiya: { data: { fontFaces } } } };
-    for (const f of ['schemas.js', 'validate.js', 'contrast.js', 'generate.js']) vm().runInNewContext(fs.readFileSync(path.join(dir, f), 'utf8'), sandbox);
+    for (const f of ['schemas.js', 'validate.js', 'contrast.js', 'recipe.js', 'generate.js']) vm().runInNewContext(fs.readFileSync(path.join(dir, f), 'utf8'), sandbox);
     sandbox.text = JSON.stringify(id);
     return vm().runInNewContext('self.Hawiya.generate.valueFiles(JSON.parse(text))["tokens.css"]', sandbox);
   };

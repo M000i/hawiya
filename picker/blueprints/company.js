@@ -795,6 +795,55 @@
           'We use cookies the site needs to work, and others to count visits if you agree.'
         )
       ]
-    ]
+    ],
+    // What the files say when a screen is not wanted (js/core/blueprints.js, fitTo).
+    fit: {
+      oneKey: [
+        [
+          'home s1',
+          'with two keys: «Ask for a consultation» and «See our work»',
+          'with one key: «Ask for a consultation»'
+        ]
+      ],
+      left: {
+        projects: [
+          ['nav 0', ', our work', ''],
+          ['home s1', '«See our work»', '«Our services»']
+        ],
+        about: [['nav 0', ', about', '']],
+        blog: [['nav 0', ', blog', ''], ['home s5'], ['home t1'], ['copy noPosts']],
+        'quote+careers': [['user 3', 'messages, quote requests and applicants', 'messages']],
+        quote: [
+          ['summary', ' or ask for a quote, and', ', and'],
+          ['user 0', ' or asks for a quote without', ' without'],
+          ['user 3', 'messages, quote requests and applicants', 'messages and applicants'],
+          [
+            'nav 0',
+            ', contact, search, language, and a prominent «Request a quote» key',
+            ', search, language, and a prominent «Contact us» key'
+          ],
+          ['nav 1', 'a service → quote request → the request number', 'a service → contact us → the message is sent'],
+          ['home s0', '«Request a quote»', '«Contact us»'],
+          ['services s5', '«Request a quote»', '«Contact us»'],
+          [
+            'services a0',
+            '«Request a quote» from any service opens the request form with that service chosen',
+            '«Contact us» from any service opens the contact form with that service as its subject'
+          ],
+          ['services t1', 'request form', 'contact form'],
+          ['projects s5', 'request form', 'contact form'],
+          ['copy quoteSent']
+        ],
+        careers: [
+          ['nav 2', ', content, careers and privacy links', ', content and privacy links'],
+          ['user 2'],
+          ['user 3', 'messages, quote requests and applicants', 'messages and quote requests'],
+          ['copy noJobs'],
+          ['copy applied']
+        ],
+        notFound: [['copy notFound']],
+        admin: [['nav 4']]
+      }
+    }
   };
 });
