@@ -42,7 +42,8 @@ async function launch() {
   };
   try {
     let port;
-    for (let i = 0; i < 150 && !port; i++) {
+    // Up to a minute: a cold GitHub machine takes 2 seconds as a rule, and 12 or more at times.
+    for (let i = 0; i < 600 && !port; i++) {
       const f = path.join(dir, 'DevToolsActivePort');
       if (fs.existsSync(f)) port = fs.readFileSync(f, 'utf8').split('\n')[0];
       else await sleep(100);
