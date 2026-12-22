@@ -59,7 +59,7 @@
       s +
       '-go, ' +
       s +
-      '-alt { display: grid; place-items: center; min-block-size: 48px; padding-inline: var(--space-4); border-radius: var(--radius-full); font: inherit; font-weight: 700; text-decoration: none; }\n' +
+      '-alt { display: grid; place-items: center; min-block-size: 48px; padding-inline: var(--space-4); border-radius: var(--button-radius); font: inherit; font-weight: 700; text-decoration: none; }\n' +
       s +
       '-go { border: 0; background: var(--color-primary); color: var(--color-on-primary); }\n' +
       s +
@@ -149,7 +149,7 @@
           '.pt-thanks-ref p { margin: 0; display: grid; }\n' +
           '.pt-thanks-ref span { font-size: var(--font-size-sm); color: var(--color-muted-text); }\n' +
           '.pt-thanks-ref strong { font-family: var(--font-numerals); font-size: var(--font-size-xl); letter-spacing: 0.02em; }\n' +
-          '.pt-thanks-ref button { flex: none; min-block-size: 44px; padding-inline: var(--space-4); border: 1px solid var(--color-control-border); border-radius: var(--radius-full); background: var(--color-surface); color: inherit; font: inherit; font-weight: 600; }\n' +
+          '.pt-thanks-ref button { flex: none; min-block-size: 44px; padding-inline: var(--space-4); border: 1px solid var(--color-control-border); border-radius: var(--button-radius); background: var(--color-surface); color: inherit; font: inherit; font-weight: 600; }\n' +
           '.pt-thanks-card { display: grid; gap: var(--space-3); padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }\n' +
           '.pt-thanks-rows { margin: 0; display: grid; gap: var(--space-3); }\n' +
           '.pt-thanks-rows div { display: grid; grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr); gap: var(--space-3); }\n' +
@@ -264,7 +264,7 @@
           '.pt-pass-no { margin: 0; font-family: var(--font-numerals); font-weight: 700; letter-spacing: 0.08em; }\n' +
           '.pt-pass-count { margin: 0; font-size: var(--font-size-sm); color: var(--color-muted-text); }\n' +
           '.pt-pass-keys { display: grid; gap: var(--space-2); }\n' +
-          '.pt-pass-wallet, .pt-pass-share { min-block-size: 48px; padding-inline: var(--space-4); border-radius: var(--radius-full); font: inherit; font-weight: 700; }\n' +
+          '.pt-pass-wallet, .pt-pass-share { min-block-size: 48px; padding-inline: var(--space-4); border-radius: var(--button-radius); font: inherit; font-weight: 700; }\n' +
           '.pt-pass-wallet { border: 0; background: var(--color-neutral-950); color: var(--color-neutral-50); }\n' +
           '.pt-pass-share { border: 1px solid var(--color-control-border); background: var(--color-surface); color: var(--color-on-surface); }\n' +
           '.pt-pass-invoice { justify-self: center; display: grid; place-items: center; min-block-size: 44px; color: var(--color-accent-text); font-weight: 600; }\n' +
@@ -380,7 +380,7 @@
           '.pt-next-rows dd { margin: 0; font-weight: 600; }\n' +
           '.pt-next-rows div:last-child dd { font-family: var(--font-numerals); font-weight: 700; font-size: var(--font-size-lg); }\n' +
           '.pt-next-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }\n' +
-          '.pt-next-alt { display: grid; place-items: center; min-block-size: 44px; padding-inline: var(--space-4); border: 1px solid var(--color-control-border); border-radius: var(--radius-full); color: inherit; font-weight: 600; text-decoration: none; }\n' +
+          '.pt-next-alt { display: grid; place-items: center; min-block-size: 44px; padding-inline: var(--space-4); border: 1px solid var(--color-control-border); border-radius: var(--button-radius); color: inherit; font-weight: 600; text-decoration: none; }\n' +
           '.pt-next-change { display: grid; place-items: center; min-block-size: 44px; color: var(--color-accent-text); font-weight: 600; }\n' +
           '.pt-next-help p { margin: 0; font-size: var(--font-size-sm); color: var(--color-muted-text); }\n' +
           '@media (min-width: 768px) {\n  .pt-next { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; gap: var(--space-5); padding: var(--space-6); }\n  .pt-next-head { grid-column: 1 / -1; }\n  .pt-next-flow { padding: var(--space-5); }\n  .pt-next-card { grid-column: 2; grid-row: 2 / span 2; position: sticky; inset-block-start: var(--space-6); padding: var(--space-5); }\n  .pt-next-help { grid-column: 1; }\n}'

@@ -88,7 +88,7 @@
       '&-req, &-opt { font-size: var(--font-size-sm); font-weight: 400; color: var(--color-muted-text); }',
       '&-req { color: var(--color-accent-text); }',
       '&-hint { margin: 0; font-size: var(--font-size-sm); color: var(--color-muted-text); }',
-      '&-field input, &-field select { box-sizing: border-box; inline-size: 100%; min-inline-size: 0; min-block-size: 44px; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--radius-md); background: var(--color-background); color: inherit; font: inherit; }',
+      '&-field input, &-field select { box-sizing: border-box; inline-size: 100%; min-inline-size: 0; min-block-size: 44px; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--input-radius); background: var(--color-background); color: inherit; font: inherit; }',
       '&-field [dir="ltr"] { text-align: start; font-family: var(--font-numerals); }',
       '&-field input:focus-visible, &-field select:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }',
       '&-field [aria-invalid="true"] { border: 2px solid var(--color-danger); }',
@@ -122,10 +122,10 @@
   function footCss(c) {
     return rules(c, [
       '&-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }',
-      '&-next { grid-column: 1 / -1; grid-row: 1; min-block-size: 48px; padding-inline: var(--space-5); border: 0; border-radius: var(--radius-full); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-weight: 700; cursor: pointer; }',
+      '&-next { grid-column: 1 / -1; grid-row: 1; min-block-size: 48px; padding-inline: var(--space-5); border: 0; border-radius: var(--button-radius); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-weight: 700; cursor: pointer; }',
       '&-back { grid-column: 1; grid-row: 2; }',
       '&-draft { grid-column: 2; grid-row: 2; }',
-      '&-back, &-draft { min-block-size: 44px; padding-inline: var(--space-4); border: 1px solid var(--color-control-border); border-radius: var(--radius-full); background: var(--color-surface); color: var(--color-on-surface); font: inherit; font-weight: 600; cursor: pointer; }',
+      '&-back, &-draft { min-block-size: 44px; padding-inline: var(--space-4); border: 1px solid var(--color-control-border); border-radius: var(--button-radius); background: var(--color-surface); color: var(--color-on-surface); font: inherit; font-weight: 600; cursor: pointer; }',
       '&-draft { border-color: transparent; background: none; color: var(--color-accent-text); text-decoration: underline; }',
       '&-saved { grid-column: 1 / -1; grid-row: 3; margin: 0; text-align: center; font-size: var(--font-size-sm); color: var(--color-muted-text); }',
       '&-foot button:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }'
@@ -662,7 +662,7 @@
             '&-vtext h2 { margin: 0; font-size: var(--font-size-base); }',
             '&-vtext p { margin: 0; font-size: var(--font-size-sm); color: var(--color-muted-text); }',
             '&-vstate { font-weight: 700; color: var(--color-on-surface); }',
-            '&-nafath { grid-column: 1 / -1; min-block-size: 44px; padding-inline: var(--space-4); border: 0; border-radius: var(--radius-full); background: var(--color-on-surface); color: var(--color-background); font: inherit; font-weight: 700; cursor: pointer; }',
+            '&-nafath { grid-column: 1 / -1; min-block-size: 44px; padding-inline: var(--space-4); border: 0; border-radius: var(--button-radius); background: var(--color-on-surface); color: var(--color-background); font: inherit; font-weight: 700; cursor: pointer; }',
             '&-card { display: grid; gap: var(--space-5); padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }',
             '&-intro p { margin: 0; font-size: var(--font-size-sm); color: var(--color-muted-text); }',
             '&-intro h2 { margin: 0; font-family: var(--font-heading); font-size: var(--font-size-lg); }',
@@ -690,7 +690,7 @@
             '&-loading &-meter span { inline-size: 68%; }',
             '&-cancel { min-block-size: 40px; border: 0; background: none; color: var(--color-accent-text); font: inherit; font-size: var(--font-size-sm); font-weight: 600; text-decoration: underline; cursor: pointer; }',
             '&-pair { display: grid; gap: var(--space-4); }',
-            '&-add { justify-self: start; min-block-size: 44px; padding-inline: var(--space-4); border: 1px dashed var(--color-control-border); border-radius: var(--radius-md); background: var(--color-background); color: var(--color-accent-text); font: inherit; font-weight: 600; cursor: pointer; }',
+            '&-add { justify-self: start; min-block-size: 44px; padding-inline: var(--space-4); border: 1px dashed var(--color-control-border); border-radius: var(--button-radius); background: var(--color-background); color: var(--color-accent-text); font: inherit; font-weight: 600; cursor: pointer; }',
             '&-field > p&-label { margin: 0; }'
           ]) +
           fieldCss(D) +
@@ -916,7 +916,7 @@
             '&-big { display: grid; place-items: center; inline-size: 64px; block-size: 64px; border-radius: var(--radius-full); background: var(--color-success); color: var(--color-background); font-size: var(--font-size-2xl); }',
             '&-ref { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-4); border: 1px dashed var(--color-control-border); border-radius: var(--radius-md); }',
             '&-ref strong { font-size: var(--font-size-lg); font-family: var(--font-numerals); }',
-            '&-copy, &-pay { min-block-size: 44px; padding-inline: var(--space-4); border-radius: var(--radius-full); font: inherit; font-weight: 700; cursor: pointer; }',
+            '&-copy, &-pay { min-block-size: 44px; padding-inline: var(--space-4); border-radius: var(--button-radius); font: inherit; font-weight: 700; cursor: pointer; }',
             '&-copy { border: 1px solid var(--color-control-border); background: var(--color-background); color: inherit; }',
             '&-pay { border: 0; background: var(--color-primary); color: var(--color-on-primary); }',
             '&-success a { color: var(--color-accent-text); font-weight: 600; }'

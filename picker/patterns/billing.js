@@ -149,7 +149,7 @@
     return (
       '.' +
       c +
-      '-go { min-block-size: 48px; padding-inline: var(--space-5); border: 0; border-radius: var(--radius-full); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-weight: 700; }\n'
+      '-go { min-block-size: 48px; padding-inline: var(--space-5); border: 0; border-radius: var(--button-radius); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-weight: 700; }\n'
     );
   }
   function srCss(c) {
@@ -489,7 +489,7 @@
           '.pt-billhist-plan a { min-block-size: 44px; display: inline-flex; align-items: center; color: var(--color-accent-text); font-family: var(--font-body); font-weight: 600; text-decoration: none; }\n' +
           '.pt-billhist-filters { display: grid; gap: var(--space-3); }\n' +
           '.pt-billhist-year { display: flex; align-items: center; gap: var(--space-3); font-size: var(--font-size-sm); font-weight: 600; }\n' +
-          '.pt-billhist-year select { flex: 1; min-block-size: 44px; padding-inline: var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--radius-md); background: var(--color-surface); color: inherit; font-family: var(--font-numerals); font-size: var(--font-size-base); }\n' +
+          '.pt-billhist-year select { flex: 1; min-block-size: 44px; padding-inline: var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--input-radius); background: var(--color-surface); color: inherit; font-family: var(--font-numerals); font-size: var(--font-size-base); }\n' +
           '.pt-billhist-pills { display: flex; gap: var(--space-2); overflow-x: auto; }\n' +
           '.pt-billhist-pill { flex: none; min-block-size: 44px; padding-inline: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-full); background: var(--color-surface); color: inherit; font: inherit; font-size: var(--font-size-sm); }\n' +
           '.pt-billhist-pill[aria-pressed="true"] { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); font-weight: 600; }\n' +

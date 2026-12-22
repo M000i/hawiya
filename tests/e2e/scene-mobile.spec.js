@@ -788,6 +788,7 @@ test.describe('gestures', () => {
     expect(far.x).toBeGreaterThan(228);
     expect(far.x).toBeLessThan(300);
     await page.mouse.move(x + 20 + 200 * at.k, y, { steps: 3 });
+    await page.waitForTimeout(100); // the finger rests: no speed back toward closed, however slowly the moves came
     await page.mouse.up();
     await expect(scene(page, row(1))).toHaveAttribute('data-open', 'true');
     await expect(scene(page, front)).toHaveCSS('translate', '228px');
@@ -814,12 +815,18 @@ test.describe('gestures', () => {
               clientY: cy
             })
           );
-        root.querySelector('[data-k="more-3"]').click(); // closes it, with the spring
+        const more = root.querySelector('[data-k="more-3"]');
+        more.click(); // closes it, with the spring
         return new Promise((done) => {
-          // In the first frame that shows it on its way: after a fixed time a busy computer may have shown it all.
+          // In the first frame that shows it on its way. A busy computer may draw no frame until the spring has given
+          // up waiting (2 seconds) and closed it at once: then it opens and closes again.
           const wait = (left) => {
-            const at = parseFloat(getComputedStyle(n).translate);
-            if (!(at > 0 && at < 228) && left) return window.requestAnimationFrame(() => wait(left - 1));
+            const at = parseFloat(getComputedStyle(n).translate) || 0;
+            const closing = more.getAttribute('aria-expanded') === 'false';
+            if (!(closing && at > 0 && at < 228) && left) {
+              if (closing ? at === 0 : at === 228) more.click();
+              return window.requestAnimationFrame(() => wait(left - 1));
+            }
             n.setPointerCapture = () => {};
             send('pointerdown', 0);
             window.__caught = getComputedStyle(n).translate;
@@ -829,7 +836,7 @@ test.describe('gestures', () => {
               done();
             }, 120);
           };
-          wait(120);
+          window.requestAnimationFrame(() => wait(600));
         });
       },
       [second, x, where]

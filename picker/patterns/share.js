@@ -290,13 +290,13 @@
           '.pt-sxlink-switch::after { content: ""; position: absolute; inset-block-start: 3px; inset-inline-start: 3px; inline-size: 22px; block-size: 22px; border-radius: var(--radius-full); background: var(--color-surface); box-shadow: var(--shadow-sm); }\n' +
           '.pt-sxlink-switch[aria-checked="true"] { background: var(--color-primary); }\n' +
           '.pt-sxlink-switch[aria-checked="true"]::after { inset-inline-start: auto; inset-inline-end: 3px; }\n' +
-          '.pt-sxlink-create { min-block-size: 48px; border: 0; border-radius: var(--radius-full); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-weight: 700; }\n' +
+          '.pt-sxlink-create { min-block-size: 48px; border: 0; border-radius: var(--button-radius); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-weight: 700; }\n' +
           '.pt-sxlink-create[hidden] { display: none; }\n' +
           '.pt-sxlink-made { display: grid; gap: var(--space-2); }\n' +
           '.pt-sxlink-lab { font-size: var(--font-size-sm); font-weight: 600; }\n' +
           '.pt-sxlink-row { display: flex; gap: var(--space-2); }\n' +
-          '.pt-sxlink-row input { flex: 1; box-sizing: border-box; min-inline-size: 0; min-block-size: 44px; padding-inline: var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--radius-md); background: var(--color-background); color: inherit; font: inherit; font-size: var(--font-size-sm); text-align: start; }\n' +
-          '.pt-sxlink-copy { flex: none; min-block-size: 44px; padding-inline: var(--space-4); border: 0; border-radius: var(--radius-md); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-size: var(--font-size-sm); font-weight: 700; white-space: nowrap; }\n' +
+          '.pt-sxlink-row input { flex: 1; box-sizing: border-box; min-inline-size: 0; min-block-size: 44px; padding-inline: var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--input-radius); background: var(--color-background); color: inherit; font: inherit; font-size: var(--font-size-sm); text-align: start; }\n' +
+          '.pt-sxlink-copy { flex: none; min-block-size: 44px; padding-inline: var(--space-4); border: 0; border-radius: var(--button-radius); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-size: var(--font-size-sm); font-weight: 700; white-space: nowrap; }\n' +
           '.pt-sxlink-copied { background: color-mix(in srgb, var(--color-success) 16%, var(--color-surface)); color: var(--color-on-surface); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-success) 50%, var(--color-border)); }\n' +
           '.pt-sxlink-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }\n' +
           '.pt-sxlink-stop { min-block-size: 40px; padding: 0; border: 0; background: none; color: var(--color-danger); font: inherit; font-size: var(--font-size-sm); font-weight: 700; }\n' +
@@ -437,7 +437,7 @@
           '.pt-sxinvite-mails { grid-column: 1 / -1; box-sizing: border-box; inline-size: 100%; min-block-size: 44px; padding-inline: var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--radius-md); background: var(--color-background); color: inherit; font: inherit; text-align: start; }\n' +
           '.pt-sxinvite-pick, .pt-sxinvite-gpick { box-sizing: border-box; min-inline-size: 0; min-block-size: 40px; padding-inline: var(--space-2); border: 1px solid var(--color-control-border); border-radius: var(--radius-md); background: var(--color-surface); color: inherit; font: inherit; font-size: var(--font-size-sm); }\n' +
           '.pt-sxinvite-level { min-block-size: 44px; }\n' +
-          '.pt-sxinvite-go { min-block-size: 44px; padding-inline: var(--space-5); border: 0; border-radius: var(--radius-md); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-weight: 700; }\n' +
+          '.pt-sxinvite-go { min-block-size: 44px; padding-inline: var(--space-5); border: 0; border-radius: var(--button-radius); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-weight: 700; }\n' +
           '.pt-sxinvite-tick { grid-column: 1 / -1; display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-sm); color: var(--color-muted-text); }\n' +
           '.pt-sxinvite-tick input { inline-size: 18px; block-size: 18px; margin: 0; accent-color: var(--color-primary); }\n' +
           '.pt-sxinvite-part { display: grid; gap: var(--space-2); }\n' +
@@ -464,8 +464,8 @@
           '.pt-sxinvite-gpick { justify-self: start; max-inline-size: 100%; font-weight: 600; }\n' +
           '.pt-sxinvite-gline { margin: 0; font-size: var(--font-size-sm); color: var(--color-muted-text); }\n' +
           '.pt-sxinvite-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding-block-start: var(--space-4); border-block-start: 1px solid var(--color-border); }\n' +
-          '.pt-sxinvite-copy { min-block-size: 44px; padding-inline: var(--space-4); border: 1px solid var(--color-control-border); border-radius: var(--radius-full); background: var(--color-surface); color: var(--color-accent-text); font: inherit; font-weight: 700; }\n' +
-          '.pt-sxinvite-done { min-block-size: 44px; padding-inline: var(--space-6); border: 0; border-radius: var(--radius-full); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-weight: 700; }\n' +
+          '.pt-sxinvite-copy { min-block-size: 44px; padding-inline: var(--space-4); border: 1px solid var(--color-control-border); border-radius: var(--button-radius); background: var(--color-surface); color: var(--color-accent-text); font: inherit; font-weight: 700; }\n' +
+          '.pt-sxinvite-done { min-block-size: 44px; padding-inline: var(--space-6); border: 0; border-radius: var(--button-radius); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-weight: 700; }\n' +
           '@media (min-width: 768px) {\n  .pt-sxinvite { place-items: start center; padding: var(--space-7) var(--space-6); background: color-mix(in srgb, var(--color-on-surface) 6%, var(--color-background)); }\n  .pt-sxinvite-panel { inline-size: min(560px, 100%); padding: var(--space-6); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }\n  .pt-sxinvite-add { grid-template-columns: minmax(0, 1fr) auto auto; }\n  .pt-sxinvite-mails { grid-column: auto; }\n}'
       },
       {
@@ -558,7 +558,7 @@
           '.pt-sxreader-end::before, .pt-sxreader-end::after { content: ""; flex: 1 0 var(--space-5); block-size: 1px; background: var(--color-border); }\n' +
           '.pt-sxreader-cta { position: sticky; inset-block-end: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-4) var(--space-4); background: var(--color-surface); border-block-start: 1px solid var(--color-border); box-shadow: var(--shadow-md); }\n' +
           '.pt-sxreader-ask { margin: 0; font-weight: 600; }\n' +
-          '.pt-sxreader-start { display: inline-flex; align-items: center; justify-content: center; min-block-size: 48px; padding-inline: var(--space-5); border-radius: var(--radius-full); background: var(--color-primary); color: var(--color-on-primary); font-weight: 700; text-decoration: none; }\n' +
+          '.pt-sxreader-start { display: inline-flex; align-items: center; justify-content: center; min-block-size: 48px; padding-inline: var(--space-5); border-radius: var(--button-radius); background: var(--color-primary); color: var(--color-on-primary); font-weight: 700; text-decoration: none; }\n' +
           '@media (min-width: 768px) {\n  .pt-sxreader-bar { padding-inline: var(--space-6); }\n  .pt-sxreader-who { flex-basis: auto; }\n  .pt-sxreader-doc { grid-template-columns: minmax(0, 720px); justify-content: center; padding: var(--space-7) var(--space-6); }\n  .pt-sxreader-cta { inline-size: min(720px, 100% - var(--space-6) * 2); box-sizing: border-box; justify-self: center; margin-block-end: var(--space-5); padding-block: var(--space-3); padding-inline: var(--space-5) var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-full); box-shadow: var(--shadow-lg); }\n}'
       }
     ]

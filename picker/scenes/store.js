@@ -1896,7 +1896,7 @@
     '.st-card[data-out="true"] .st-card-pic .st-obj { opacity: 0.55; filter: grayscale(0.5); }',
     '.st-badges { position: absolute; inset-block-start: var(--space-2); inset-inline-start: var(--space-2); display: flex; flex-wrap: wrap; gap: var(--space-1); max-inline-size: calc(100% - 3.5rem); pointer-events: none; }',
     '.st-badge { padding-inline: var(--space-2); border-radius: var(--radius-full); color: var(--color-on-primary); background: var(--color-primary); font-size: 0.72rem; font-weight: 700; line-height: 1.7; }',
-    '.st-badge[data-tone="sale"] { color: var(--color-danger); background: color-mix(in srgb, var(--color-danger) 14%, var(--color-background)); }',
+    '.st-badge[data-tone="sale"] { color: var(--color-surface); background: var(--color-danger); }',
     '.st-badge[data-tone="out"] { color: var(--color-background); background: var(--color-on-surface); }',
     '.st-heart { position: absolute; inset-block-start: var(--space-2); inset-inline-end: var(--space-2); display: grid; place-items: center; inline-size: 2.2rem; block-size: 2.2rem; border-radius: var(--radius-full); color: var(--color-muted-text); background: color-mix(in srgb, var(--color-background) 90%, transparent); box-shadow: var(--shadow-sm); transition: transform var(--motion-duration-fast, 0.15s) var(--motion-ease-standard, ease-out), color var(--motion-duration-fast, 0.15s) var(--motion-ease-standard, ease); }',
     '.st-heart:hover { transform: scale(1.08); color: var(--color-danger); }',

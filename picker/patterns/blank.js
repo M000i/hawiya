@@ -60,10 +60,10 @@
     return (
       '.' +
       c +
-      '-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-block-size: 44px; padding-inline: var(--space-5); border: 1px solid var(--color-control-border); border-radius: var(--radius-full); background: var(--color-surface); color: inherit; font: inherit; font-weight: 600; text-decoration: none; }\n' +
+      '-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-block-size: 44px; padding-inline: var(--space-5); border: 1px solid var(--color-control-border); border-radius: var(--button-radius); background: var(--color-surface); color: inherit; font: inherit; font-weight: 600; text-decoration: none; }\n' +
       '.' +
       c +
-      '-cta { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-block-size: 44px; padding-inline: var(--space-5); border: 1px solid var(--color-primary); border-radius: var(--radius-full); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-weight: 600; text-decoration: none; }\n'
+      '-cta { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-block-size: 44px; padding-inline: var(--space-5); border: 1px solid var(--color-primary); border-radius: var(--button-radius); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-weight: 600; text-decoration: none; }\n'
     );
   }
   // The site's slim bar: its mark and name.
@@ -100,7 +100,7 @@
           [
             'شريط الموقع المعتاد في الأعلى (الشعار والاسم، ورابط «تواصل معنا» في النهاية)، وتذييله في الأسفل؛ لا قائمة جانبية ولا إعلانات.',
             'في الوسط عمود واحد في منتصف الصفحة: «404» بأرقام كبيرة جدًا بلون فاتح هادئ من الأساسي (للزينة، لا يقرؤه قارئ الشاشة)، ثم العنوان «لم نجد هذه الصفحة»، ثم سطر بسيط باهت: ربما تغيّر رابطها أو نُقلت.',
-            'ثم حقل بحث في الموقع بعنوان مخفي، بزوايا كاملة الاستدارة، وزر «ابحث» بجانبه في السطر نفسه.',
+            'ثم حقل بحث في الموقع بعنوان مخفي، وزر «ابحث» بجانبه في السطر نفسه.',
             'ثم «العودة إلى الرئيسية» زرًا أساسيًا (في معرض الأعمال يسبقه «شاهد كل الأعمال» ثانويًا).',
             'ثم قسم على خلفية أغمق قليلًا: عنوان صغير «الأكثر زيارة» وبطاقات روابط، لكل بطاقة اسم الصفحة عريضًا وسطر عنها باهت وسهم في النهاية؛ في معرض الأعمال تصير ثلاثة أعمال مختارة بصورة صغيرة واسم وسنة.',
             'على الجوال البطاقات بعضها تحت بعض؛ من 768px: «404» أكبر، والبطاقات أربعًا في سطر واحد (أو ثلاثًا للأعمال) في عمود بعرض أقصاه 960px.'
@@ -108,7 +108,7 @@
           [
             'The site’s usual bar at the top (the logo and name, and a «Contact us» link at the end), and its footer at the bottom; no side menu and no ads.',
             'In the middle, one column in the center of the page: «404» in very large numerals in a light, quiet tint of the primary (decoration, not read by screen readers), then the heading «We could not find this page», then a plain muted line: its link may have changed or it has moved.',
-            'Then a site search field with a hidden label and fully rounded corners, with a «Search» key beside it on the same line.',
+            'Then a site search field with a hidden label, with a «Search» key beside it on the same line.',
             'Then «Back to home» as the primary key (on a portfolio, «See all the work» comes first as a secondary key).',
             'Then a section on a slightly darker background: a small heading «Most visited» and link cards, each with the page name in bold, a muted line about it and an arrow at the end; on a portfolio they become three selected projects with a small picture, a name and a year.',
             'On a phone the cards stack; from 768px: a larger «404» and the cards four to a line (or three for projects) in a column at most 960px wide.'
@@ -201,7 +201,7 @@
           '.pt-bknf-say { margin: 0; max-inline-size: 40ch; color: var(--color-muted-text); }\n' +
           '.pt-bknf-search { display: flex; gap: var(--space-2); inline-size: 100%; max-inline-size: 480px; margin-block: var(--space-2); }\n' +
           '.pt-bknf-search label { flex: 1; min-inline-size: 0; }\n' +
-          '.pt-bknf-search input { box-sizing: border-box; inline-size: 100%; min-block-size: 48px; padding-inline: var(--space-4); border: 1px solid var(--color-control-border); border-radius: var(--radius-full); background: var(--color-surface); color: inherit; font: inherit; }\n' +
+          '.pt-bknf-search input { box-sizing: border-box; inline-size: 100%; min-block-size: 48px; padding-inline: var(--space-4); border: 1px solid var(--color-control-border); border-radius: var(--input-radius); background: var(--color-surface); color: inherit; font: inherit; }\n' +
           '.pt-bknf-search .pt-bknf-btn { flex: none; min-block-size: 48px; }\n' +
           '.pt-bknf-pop { display: grid; gap: var(--space-3); padding: var(--space-6) var(--space-4); background: color-mix(in srgb, var(--color-on-surface) 4%, var(--color-background)); border-block-start: 1px solid var(--color-border); }\n' +
           '.pt-bknf-pop h2 { margin: 0; font-size: var(--font-size-sm); font-weight: 600; color: var(--color-muted-text); }\n' +

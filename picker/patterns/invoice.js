@@ -43,7 +43,7 @@
       c +
       '-go, .' +
       c +
-      '-alt { min-block-size: 48px; padding-inline: var(--space-4); border-radius: var(--radius-full); font: inherit; font-weight: 700; }\n' +
+      '-alt { min-block-size: 48px; padding-inline: var(--space-4); border-radius: var(--button-radius); font: inherit; font-weight: 700; }\n' +
       '.' +
       c +
       '-go { border: 0; background: var(--color-primary); color: var(--color-on-primary); }\n' +
@@ -430,9 +430,9 @@
           '.pt-txn-rows dt { flex: none; color: var(--color-muted-text); }\n' +
           '.pt-txn-rows dd { margin: 0; min-inline-size: 0; text-align: end; font-family: var(--font-numerals); overflow-wrap: anywhere; }\n' +
           '.pt-txn-ref { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-2); }\n' +
-          '.pt-txn-copy { min-block-size: 44px; padding-inline: var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--radius-full); background: var(--color-surface); color: var(--color-accent-text); font: inherit; font-size: var(--font-size-sm); font-weight: 600; }\n' +
+          '.pt-txn-copy { min-block-size: 44px; padding-inline: var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--button-radius); background: var(--color-surface); color: var(--color-accent-text); font: inherit; font-size: var(--font-size-sm); font-weight: 600; }\n' +
           '.pt-txn-keys { display: grid; gap: var(--space-2); }\n' +
-          '.pt-txn-share, .pt-txn-report { min-block-size: 48px; border-radius: var(--radius-full); font: inherit; font-weight: 700; }\n' +
+          '.pt-txn-share, .pt-txn-report { min-block-size: 48px; border-radius: var(--button-radius); font: inherit; font-weight: 700; }\n' +
           '.pt-txn-share { border: 1px solid var(--color-control-border); background: var(--color-surface); color: var(--color-on-surface); }\n' +
           '.pt-txn-report { border: 0; background: none; color: var(--color-danger); }\n' +
           '@media (min-width: 768px) {\n  .pt-txn { grid-template-columns: minmax(0, 520px); justify-content: center; padding: var(--space-8) var(--space-6); }\n  .pt-txn-card { padding: var(--space-8) var(--space-6) var(--space-5); box-shadow: var(--shadow-sm); }\n}'

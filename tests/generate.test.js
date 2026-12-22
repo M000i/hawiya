@@ -1910,7 +1910,7 @@ test('websites part C: the Website section gains the store and payment only when
     assert.match(section, /`★ 4\.6 \(128\)`/);
     assert.match(section, /its \*\*own page\*\*/);
     assert.match(section, /\*\*on one page\*\*/);
-    assert.match(section, /mada \(its name in a neutral badge\), Apple Pay \(its name in a neutral badge\), Visa \(the mark of the icon set\), cash on delivery/);
+    assert.match(section, /mada \(its name in a neutral badge\), Apple Pay \(its name in a neutral badge\), Visa \(its mark\), cash on delivery/);
     assert.match(section, /Never redraw or imitate the logos of mada, Apple Pay, STC Pay, tabby or tamara/);
     assert.match(section, /with tabby or tamara/);
     assert.match(section, /\*\*simplified tax invoice\*\*/);

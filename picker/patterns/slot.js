@@ -331,7 +331,7 @@
           '.pt-sdays-bar p { margin: 0; display: grid; min-inline-size: 0; }\n' +
           '.pt-sdays-bar span { font-size: var(--font-size-sm); color: var(--color-muted-text); }\n' +
           '.pt-sdays-bar b { font-family: var(--font-numerals); }\n' +
-          '.pt-sdays-next { flex: none; min-block-size: 48px; padding-inline: var(--space-6); border: 0; border-radius: var(--radius-full); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-weight: 700; }\n' +
+          '.pt-sdays-next { flex: none; min-block-size: 48px; padding-inline: var(--space-6); border: 0; border-radius: var(--button-radius); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-weight: 700; }\n' +
           '@media (min-width: 768px) {\n  .pt-sdays { grid-template-columns: minmax(0, 1fr) 300px; grid-template-rows: auto auto auto 1fr; column-gap: var(--space-6); row-gap: var(--space-4); padding: var(--space-6); }\n  .pt-sdays-head { grid-column: 1 / -1; }\n  .pt-sdays-head h1 { font-size: var(--font-size-2xl); }\n  .pt-sdays-pick { grid-column: 1; grid-row: 2 / 5; }\n  .pt-sdays-sum { grid-column: 2; grid-row: 2; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-4); }\n  .pt-sdays-what { flex-direction: column; align-items: start; gap: var(--space-1); }\n  .pt-sdays-meta { flex-direction: column; }\n  .pt-sdays-change { justify-self: start; }\n  .pt-sdays-bar { grid-column: 2; grid-row: 3; position: static; flex-direction: column; align-items: stretch; margin: 0; padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: none; }\n  .pt-sdays-strip { gap: var(--space-2); }\n  .pt-sdays-day { min-block-size: 72px; }\n  .pt-sdays-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }\n}'
       },
       {
@@ -514,7 +514,7 @@
           '.pt-smonth-bring { display: grid; gap: var(--space-2); }\n' +
           '.pt-smonth-bring h3 { margin: 0; font-size: var(--font-size-base); }\n' +
           '.pt-smonth-bring ul { margin: 0; padding-inline-start: var(--space-5); display: grid; gap: var(--space-1); }\n' +
-          '.pt-smonth-confirm { min-block-size: 48px; margin-block-start: var(--space-2); border: 0; border-radius: var(--radius-full); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-weight: 700; }\n' +
+          '.pt-smonth-confirm { min-block-size: 48px; margin-block-start: var(--space-2); border: 0; border-radius: var(--button-radius); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-weight: 700; }\n' +
           '.pt-smonth-note { margin: 0; font-size: var(--font-size-sm); color: var(--color-muted-text); text-align: center; }\n' +
           '@media (min-width: 768px) {\n  .pt-smonth { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: var(--space-6); row-gap: var(--space-5); padding: var(--space-6); }\n  .pt-smonth-head, .pt-smonth-chosen, .pt-smonth-details { grid-column: 1 / -1; }\n  .pt-smonth-head h1 { font-size: var(--font-size-2xl); }\n  .pt-smonth-cal { padding: var(--space-4); }\n  .pt-smonth-details { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-6); align-items: start; }\n  .pt-smonth-details h2 { grid-column: 1 / -1; }\n}'
       },
@@ -623,7 +623,7 @@
           '.pt-snext-title a { color: var(--color-accent-text); font-weight: 600; white-space: nowrap; }\n' +
           '.pt-snext-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }\n' +
           '.pt-snext-filters label { min-inline-size: 0; display: grid; gap: var(--space-1); font-size: var(--font-size-sm); font-weight: 600; }\n' +
-          '.pt-snext-filters select { box-sizing: border-box; inline-size: 100%; min-inline-size: 0; min-block-size: 44px; padding-inline: var(--space-2); border: 1px solid var(--color-control-border); border-radius: var(--radius-md); background: var(--color-surface); color: inherit; font: inherit; font-weight: 400; }\n' +
+          '.pt-snext-filters select { box-sizing: border-box; inline-size: 100%; min-inline-size: 0; min-block-size: 44px; padding-inline: var(--space-2); border: 1px solid var(--color-control-border); border-radius: var(--input-radius); background: var(--color-surface); color: inherit; font: inherit; font-weight: 400; }\n' +
           '.pt-snext-tz { margin: 0; font-size: var(--font-size-sm); color: var(--color-muted-text); }\n' +
           '.pt-snext-days { display: grid; gap: var(--space-5); align-items: start; }\n' +
           '.pt-snext-day { display: grid; gap: var(--space-2); }\n' +
@@ -639,7 +639,7 @@
           '.pt-snext-who em { padding: 0 var(--space-2); border-radius: var(--radius-full); background: color-mix(in srgb, var(--color-success) 16%, var(--color-surface)); color: var(--color-on-surface); font-size: var(--font-size-sm); font-style: normal; font-weight: 600; }\n' +
           '.pt-snext-who > span { font-size: var(--font-size-sm); color: var(--color-muted-text); }\n' +
           '.pt-snext-go { color: var(--color-accent-text); font-size: var(--font-size-sm); font-weight: 700; white-space: nowrap; }\n' +
-          '.pt-snext-more { justify-self: center; min-block-size: 44px; display: inline-flex; align-items: center; padding-inline: var(--space-5); border: 1px solid var(--color-control-border); border-radius: var(--radius-full); color: inherit; font-weight: 600; text-decoration: none; }\n' +
+          '.pt-snext-more { justify-self: center; min-block-size: 44px; display: inline-flex; align-items: center; padding-inline: var(--space-5); border: 1px solid var(--color-control-border); border-radius: var(--button-radius); color: inherit; font-weight: 600; text-decoration: none; }\n' +
           '@media (min-width: 768px) {\n  .pt-snext { padding: var(--space-6); gap: var(--space-5); }\n  .pt-snext-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: end; column-gap: var(--space-6); }\n  .pt-snext-title h1 { font-size: var(--font-size-2xl); }\n  .pt-snext-tz { grid-column: 1 / -1; }\n  .pt-snext-days { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-6); }\n}'
       }
     ]

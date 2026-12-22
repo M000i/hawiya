@@ -109,7 +109,7 @@
       '-switch[aria-checked="true"]::after { inset-inline-start: auto; inset-inline-end: 3px; }\n' +
       '.' +
       c +
-      '-out { min-block-size: 48px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); color: var(--color-danger); font: inherit; font-weight: 600; }\n'
+      '-out { min-block-size: 48px; border: 1px solid var(--color-border); border-radius: var(--button-radius); background: var(--color-surface); color: var(--color-danger); font: inherit; font-weight: 600; }\n'
     );
   }
 
@@ -190,7 +190,7 @@
           '.pt-prof-avatar { inline-size: 88px; block-size: 88px; border-radius: var(--radius-full); background: var(--color-primary-200); border: 3px solid var(--color-surface); }\n' +
           '.pt-prof-card h1 { margin: 0; font-family: var(--font-heading); font-size: var(--font-size-xl); }\n' +
           '.pt-prof-card p { margin: 0; color: var(--color-muted-text); font-family: var(--font-numerals); }\n' +
-          '.pt-prof-edit { min-block-size: 40px; display: inline-flex; align-items: center; padding-inline: var(--space-4); border-radius: var(--radius-full); background: var(--color-primary); color: var(--color-on-primary); font-weight: 600; text-decoration: none; }\n' +
+          '.pt-prof-edit { min-block-size: 40px; display: inline-flex; align-items: center; padding-inline: var(--space-4); border-radius: var(--button-radius); background: var(--color-primary); color: var(--color-on-primary); font-weight: 600; text-decoration: none; }\n' +
           '.pt-prof-stats { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); inline-size: 100%; }\n' +
           '.pt-prof-stats li { display: grid; font-size: var(--font-size-sm); }\n' +
           '.pt-prof-stats b { font-family: var(--font-numerals); font-size: var(--font-size-xl); }\n' +
@@ -270,14 +270,14 @@
           '.pt-side-pane h1 { margin: 0; font-family: var(--font-heading); font-size: var(--font-size-xl); }\n' +
           '.pt-side-lead { margin: 0; color: var(--color-muted-text); }\n' +
           '.pt-side-field { display: grid; gap: var(--space-1); font-size: var(--font-size-sm); font-weight: 600; }\n' +
-          '.pt-side-field input { min-block-size: 44px; padding-inline: var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--radius-md); background: var(--color-surface); color: inherit; font: inherit; font-weight: 400; }\n' +
+          '.pt-side-field input { min-block-size: 44px; padding-inline: var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--input-radius); background: var(--color-surface); color: inherit; font: inherit; font-weight: 400; }\n' +
           '.pt-side-row { display: flex; align-items: center; justify-content: space-between; min-block-size: 48px; }\n' +
           '.pt-side-switch { inline-size: 48px; block-size: 28px; border: 0; border-radius: var(--radius-full); background: var(--color-border); position: relative; }\n' +
           '.pt-side-switch::after { content: ""; position: absolute; inset-block-start: 3px; inset-inline-start: 3px; inline-size: 22px; block-size: 22px; border-radius: var(--radius-full); background: var(--color-surface); }\n' +
           '.pt-side-switch[aria-checked="true"] { background: var(--color-primary); }\n' +
           '.pt-side-switch[aria-checked="true"]::after { inset-inline-start: auto; inset-inline-end: 3px; }\n' +
           '.pt-side-actions { display: flex; justify-content: flex-end; padding-block-start: var(--space-3); border-block-start: 1px solid var(--color-border); }\n' +
-          '.pt-side-actions button { min-block-size: 44px; padding-inline: var(--space-6); border: 0; border-radius: var(--radius-md); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-weight: 700; }\n' +
+          '.pt-side-actions button { min-block-size: 44px; padding-inline: var(--space-6); border: 0; border-radius: var(--button-radius); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-weight: 700; }\n' +
           '@media (min-width: 768px) {\n  .pt-side { grid-template-columns: 240px minmax(0, 560px); gap: var(--space-8); padding: var(--space-6); }\n  .pt-side-nav ul { border: 0; background: none; gap: var(--space-1); }\n  .pt-side-nav li + li { border: 0; }\n  .pt-side-nav a { min-block-size: 40px; border-radius: var(--radius-md); }\n  .pt-side-nav a[aria-current="page"] { background: var(--color-primary-50); border-inline-start: 3px solid var(--color-primary); }\n}'
       }
     ]

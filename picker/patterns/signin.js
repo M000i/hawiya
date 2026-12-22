@@ -47,10 +47,10 @@
       '-field { display: grid; gap: var(--space-1); font-size: var(--font-size-sm); font-weight: 600; }\n' +
       '.' +
       c +
-      '-field input { min-block-size: 48px; padding-inline: var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--radius-md); background: var(--color-surface); color: inherit; font: inherit; font-weight: 400; }\n' +
+      '-field input { min-block-size: 48px; padding-inline: var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--input-radius); background: var(--color-surface); color: inherit; font: inherit; font-weight: 400; }\n' +
       '.' +
       c +
-      '-submit { min-block-size: 48px; border: 0; border-radius: var(--radius-md); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-weight: 700; }\n' +
+      '-submit { min-block-size: 48px; border: 0; border-radius: var(--button-radius); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-weight: 700; }\n' +
       '.' +
       c +
       '-foot { margin: 0; text-align: center; font-size: var(--font-size-sm); color: var(--color-muted-text); }\n' +
@@ -243,12 +243,12 @@
           formCss('pt-phone') +
           '.pt-phone-form { grid-template-rows: auto auto auto auto auto 1fr; min-block-size: 100%; }\n' +
           '.pt-phone-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }\n' +
-          '.pt-phone-num { display: flex; align-items: center; direction: ltr; min-block-size: 56px; border: 2px solid var(--color-primary); border-radius: var(--radius-md); background: var(--color-surface); overflow: hidden; }\n' +
+          '.pt-phone-num { display: flex; align-items: center; direction: ltr; min-block-size: 56px; border: 2px solid var(--color-primary); border-radius: var(--input-radius); background: var(--color-surface); overflow: hidden; }\n' +
           '.pt-phone-cc { padding-inline: var(--space-3); font-family: var(--font-numerals); font-weight: 700; border-inline-end: 1px solid var(--color-border); }\n' +
           '.pt-phone-num input { flex: 1; min-inline-size: 0; border: 0; padding-inline: var(--space-3); background: none; color: inherit; font: inherit; font-family: var(--font-numerals); font-size: var(--font-size-lg); letter-spacing: .05em; }\n' +
           '.pt-phone-code { display: flex; gap: var(--space-2); justify-content: center; direction: ltr; margin: 0; padding: 0; border: 0; }\n' +
           '.pt-phone-code legend { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }\n' +
-          '.pt-phone-code input { inline-size: 56px; block-size: 64px; text-align: center; border: 1px solid var(--color-control-border); border-radius: var(--radius-md); background: var(--color-surface); color: inherit; font-family: var(--font-numerals); font-size: var(--font-size-2xl); }\n' +
+          '.pt-phone-code input { inline-size: 56px; block-size: 64px; text-align: center; border: 1px solid var(--color-control-border); border-radius: var(--input-radius); background: var(--color-surface); color: inherit; font-family: var(--font-numerals); font-size: var(--font-size-2xl); }\n' +
           '.pt-phone-timer { margin: 0; text-align: center; font-size: var(--font-size-sm); color: var(--color-muted-text); }\n' +
           '.pt-phone-submit { align-self: end; }\n' +
           '@media (min-width: 768px) {\n  .pt-phone { justify-items: center; align-content: center; }\n  .pt-phone-form { inline-size: min(400px, 100%); grid-template-rows: none; min-block-size: 0; }\n}'

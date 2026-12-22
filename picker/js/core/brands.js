@@ -12,6 +12,7 @@
  *   glyph(doc, name, icons)       <span class="hw-icon hw-brand-icon" data-glyph data-library> with the glyph as an
  *                                   inline SVG (aria-hidden: the key or badge says the name in words)
  *   iconName(name, icons)         which pack icon is drawn (e.g. "ph:whatsapp-logo"), for tests and notes
+ *   shapes(name, icons)           its drawing as data (the tests hold DESIGN.md's card marks to it)
  *
  * Only these four have glyphs: mada, Apple Pay, STC Pay, tabby and tamara have none in the installed packs, so a page
  * shows them as neutral text badges with their names, never a drawn or imitated logo or an invented brand colour. The
@@ -543,5 +544,11 @@
     return f.glyph ? f.glyph.icon : null;
   }
 
-  return { LIST: LIST.slice(), pick: pick, glyph: glyph, iconName: iconName };
+  // The glyph's drawing as data, for the tests of the pack, which holds the two card marks.
+  function shapes(name, icons) {
+    var f = find(name, icons);
+    return f.glyph ? f.glyph.shapes : null;
+  }
+
+  return { LIST: LIST.slice(), pick: pick, glyph: glyph, iconName: iconName, shapes: shapes };
 });

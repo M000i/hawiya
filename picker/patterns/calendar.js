@@ -69,7 +69,7 @@
       '-step { flex: none; inline-size: 44px; block-size: 44px; border: 1px solid var(--color-border); border-radius: var(--radius-full); background: var(--color-surface); color: inherit; font: inherit; font-size: var(--font-size-lg); }\n' +
       '.' +
       c +
-      '-today { flex: none; min-block-size: 44px; padding-inline: var(--space-4); border: 1px solid var(--color-control-border); border-radius: var(--radius-full); background: var(--color-surface); color: inherit; font: inherit; font-weight: 600; }\n'
+      '-today { flex: none; min-block-size: 44px; padding-inline: var(--space-4); border: 1px solid var(--color-control-border); border-radius: var(--button-radius); background: var(--color-surface); color: inherit; font: inherit; font-weight: 600; }\n'
     );
   }
   // A two-key switch (month or week, day or week): the pressed one is filled, not the colour alone.
@@ -708,10 +708,10 @@
           '.pt-cweek-head h1 { margin: 0; font-family: var(--font-heading); font-size: var(--font-size-xl); }\n' +
           '.pt-cweek-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }\n' +
           '.pt-cweek-who { flex: 1 1 140px; min-inline-size: 0; }\n' +
-          '.pt-cweek-who select { box-sizing: border-box; inline-size: 100%; min-block-size: 44px; padding-inline: var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--radius-full); background: var(--color-surface); color: inherit; font: inherit; }\n' +
+          '.pt-cweek-who select { box-sizing: border-box; inline-size: 100%; min-block-size: 44px; padding-inline: var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--input-radius); background: var(--color-surface); color: inherit; font: inherit; }\n' +
           viewsCss('pt-cweek') +
           '.pt-cweek-views { display: none; }\n' +
-          '.pt-cweek-add { min-block-size: 44px; padding-inline: var(--space-4); border: 0; border-radius: var(--radius-full); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-weight: 700; }\n' +
+          '.pt-cweek-add { min-block-size: 44px; padding-inline: var(--space-4); border: 0; border-radius: var(--button-radius); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-weight: 700; }\n' +
           navCss('pt-cweek') +
           srCss('pt-cweek') +
           weekStatusCss('pt-cweek') +
@@ -847,7 +847,7 @@
           '.pt-cagenda-chip small { font-family: var(--font-numerals); font-size: var(--font-size-sm); opacity: 0.75; }\n' +
           '.pt-cagenda-chip[aria-pressed="true"] { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); font-weight: 600; }\n' +
           '.pt-cagenda-kindpick { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-size-sm); font-weight: 600; }\n' +
-          '.pt-cagenda-kindpick select { flex: 1; min-inline-size: 0; min-block-size: 44px; padding-inline: var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--radius-md); background: var(--color-surface); color: inherit; font: inherit; font-weight: 400; }\n' +
+          '.pt-cagenda-kindpick select { flex: 1; min-inline-size: 0; min-block-size: 44px; padding-inline: var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--input-radius); background: var(--color-surface); color: inherit; font: inherit; font-weight: 400; }\n' +
           '.pt-cagenda-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }\n' +
           '.pt-cagenda-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }\n' +
           '.pt-cagenda-mine { border-inline-start: 4px solid var(--color-primary); }\n' +

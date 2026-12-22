@@ -20,6 +20,7 @@ const contrast = require('../picker/js/core/contrast.js');
 const describe = require('../picker/js/core/describe.js');
 const bp = require('../picker/js/core/blueprints.js');
 const pt = require('../picker/js/core/patterns.js');
+const brands = require('../picker/js/core/brands.js');
 const en = require('../picker/i18n/en.js');
 const chrome = require('./helpers/chrome.js');
 
@@ -568,4 +569,101 @@ test('the scroll story has its place beside the ready layouts, and only where th
     }
   assert.doesNotMatch(story('website', DOMAINS[0].id, 'none'), place);
   assert.doesNotMatch(story('landing', null, 'grow'), place);
+});
+
+/* Four contradictions the builders of the same shop named (2026-12-22). */
+test('the corners of a key and a field: the variables say the chosen part, and every layout takes them', () => {
+  const corner = (v) => (!v || v === '0' ? '0' : v);
+  for (const { label, id } of PACKS) {
+    const r = id.extensions.recipes;
+    const files = generate.valueFiles(id);
+    for (const [name, css, sel] of [
+      ['button-radius', r.button.css, '.hw-btn'],
+      ['input-radius', r.input.css, '.hw-input']
+    ])
+      for (const f of ['tokens.css', 'theme.css'])
+        assert.ok(
+          files[f].includes(`--${name}: ${corner(declared(css, sel)['border-radius'])};`),
+          `${label} ${f} ${name}`
+        );
+  }
+  let keys = 0;
+  let fields = 0;
+  for (const p of pt.list())
+    for (const f of (pt.get(p.id) || { forms: [] }).forms)
+      for (const [, sels, body] of f.css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        const at = `${p.id}.${f.id} ${sels.trim()}`;
+        const radius = (/border-radius: ([^;]+);/.exec(body) || [])[1];
+        const high = +(/min-block-size: (\d+)px/.exec(body) || [])[1];
+        if (!radius) continue;
+        if (/background: var\(--color-primary\);/.test(body) && high >= 40 && high <= 56) {
+          assert.equal(radius, 'var(--button-radius)', at);
+          keys++;
+        }
+        const field = (x) => /(^| )(input|select|textarea)(:not\([^)]*\))*$/.test(x.trim()) && !/switch/.test(x);
+        if (sels.split(/,(?![^(]*\))/).every(field)) {
+          assert.equal(radius, 'var(--input-radius)', at);
+          fields++;
+        }
+      }
+  assert.ok(keys >= 60, String(keys));
+  assert.ok(fields >= 40, String(fields));
+});
+
+test('a discount mark has one color in every layout, and the text says it', () => {
+  const marks = [];
+  for (const [form, cls] of [
+    ['siteHome.shop', '.pt-shshop-off'],
+    ['search.results', '.pt-srresults-badge'],
+    ['search.form', '.pt-srform-off']
+  ])
+    marks.push(declared(pt.form(...form.split('.')).css, cls));
+  for (const m of marks) {
+    assert.equal(m.background, 'var(--color-danger)');
+    assert.equal(m.color, 'var(--color-surface)');
+  }
+  for (const { label, id, md } of PACKS)
+    if (id.extensions.blueprint || id.extensions.site.commerce)
+      assert.equal(md.match(/A discount mark[^:]*: `danger` fill, `surface` text/g).length, 1, label);
+});
+
+test('the example of paying in four is in the digits of the identity', () => {
+  const id = made('clean-store', 'website', 'store', null, { commerce: 'commerce-boutique' });
+  id.extensions.site.commerce.installments = 'both';
+  const example = (numerals) =>
+    /«أو قسّمها على (.) دفعات/.exec(generate.designMd({ ...id, extensions: { ...id.extensions, numerals } }))[1];
+  assert.equal(example('latn'), '4');
+  assert.equal(example('arab'), '٤');
+});
+
+test('the marks of Visa and Mastercard: named as the preview draws them, and in the text where the icon set has none', () => {
+  const id = made('clean-store', 'website', 'store');
+  for (const [library, fill] of [
+    ['lucide', 'outline'],
+    ['phosphor', 'filled'],
+    ['tabler', 'outline'],
+    ['mingcute', 'outline'],
+    ['mingcute', 'filled']
+  ]) {
+    const icons = { ...id.extensions.icons, library, fill };
+    const commerce = { ...id.extensions.site.commerce, payments: ['mada', 'visa', 'mastercard'] };
+    const own = library === 'tabler' || library === 'mingcute';
+    const md = generate.designMd({
+      ...id,
+      extensions: { ...id.extensions, icons, site: { ...id.extensions.site, commerce } }
+    });
+    assert.doesNotMatch(md, /marks? of the icon set/);
+    for (const name of ['visa', 'mastercard']) {
+      assert.ok(line(md, '- **Card marks:**').includes('`' + brands.iconName(name, icons) + '`'), `${library} ${name}`);
+      const svg = md.split('\n').find((l) => l.endsWith(`</svg><!-- ${name} -->`));
+      assert.equal(!!svg, !own, `${library} ${name}`);
+      if (own) continue;
+      // The same drawing as the preview's, path by path.
+      const drawn = JSON.stringify(brands.shapes(name, icons));
+      const paths = [...svg.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
+      assert.ok(paths.length);
+      for (const d of paths) assert.ok(drawn.includes(d), `${name}: ${d}`);
+      assert.equal(paths.length, drawn.match(/"d":/g).length, name);
+    }
+  }
 });

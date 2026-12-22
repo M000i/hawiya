@@ -65,7 +65,7 @@
       '-title { margin: 0; font-family: var(--font-heading); font-size: var(--font-size-xl); }\n' +
       '.' +
       c +
-      '-search input { inline-size: 100%; box-sizing: border-box; min-block-size: 44px; padding-inline: var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--radius-full); background: var(--color-surface); color: inherit; font: inherit; }\n' +
+      '-search input { inline-size: 100%; box-sizing: border-box; min-block-size: 44px; padding-inline: var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--input-radius); background: var(--color-surface); color: inherit; font: inherit; }\n' +
       '.' +
       c +
       '-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }\n' +
@@ -255,7 +255,7 @@
           '.pt-sec { box-sizing: border-box; min-block-size: 100%; display: grid; align-content: start; background: var(--color-background); color: var(--color-on-surface); font-family: var(--font-body); line-height: var(--line-height); }\n' +
           '.pt-sec-head { display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-4) var(--space-2); }\n' +
           '.pt-sec-title { margin: 0; font-family: var(--font-heading); font-size: var(--font-size-xl); }\n' +
-          '.pt-sec-search input { inline-size: 100%; box-sizing: border-box; min-block-size: 44px; padding-inline: var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--radius-full); background: var(--color-surface); color: inherit; font: inherit; }\n' +
+          '.pt-sec-search input { inline-size: 100%; box-sizing: border-box; min-block-size: 44px; padding-inline: var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--input-radius); background: var(--color-surface); color: inherit; font: inherit; }\n' +
           '.pt-sec-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }\n' +
           '.pt-sec-tabs { position: sticky; inset-block-start: 0; z-index: 1; display: flex; gap: var(--space-4); overflow-x: auto; padding-inline: var(--space-4); background: var(--color-background); border-block-end: 1px solid var(--color-border); }\n' +
           '.pt-sec-tab { flex: none; padding-block: var(--space-3); color: var(--color-muted-text); text-decoration: none; border-block-end: 3px solid transparent; }\n' +

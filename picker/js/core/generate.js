@@ -1173,7 +1173,7 @@
     t.spacing.scale.forEach(function (px, i) {
       out.push(['--space-' + i, px + 'px']);
     });
-    return out.concat(sizePairs(id), motionPairs(id), detailPairs(id));
+    return out.concat(sizePairs(id), cornerPairs(id), motionPairs(id), detailPairs(id));
   }
 
   // Light and dark (catalog plan, phase 1; B-032, B-072): extensions.modes, when present, says which mode the app
@@ -1213,6 +1213,26 @@
     out.push(['--icon-size', z.icon.size + 'px']);
     if (hasOwn(z.icon, 'strokeWidth')) out.push(['--icon-stroke-width', String(z.icon.strokeWidth)]);
     return out;
+  }
+
+  /* The corners of a key and of a field: the chosen parts' own, which the layouts of the screens take (2026-12-22: 84 of
+     the 85 ready identities have keys that are not pills, and every layout drew them as pills). An identity made
+     before the chosen parts has the md corners DESIGN.md gives both; without a domain it has no layouts, and its files
+     stay as they were. */
+  function cornerPairs(id) {
+    var looks = partLooks(id);
+    if (!looks && !id.extensions.blueprint) return [];
+    var corner = function (look) {
+      var r = look && look.radius;
+      if (r === 'none') return '0';
+      r = 'var(--radius-' + (r || 'md') + ')';
+      return look && look.topOnly ? r + ' ' + r + ' 0 0' : r;
+    };
+    return [
+      { comment: "the corners of a key and of a field (text field, list): the chosen parts'" },
+      ['--button-radius', corner(looks && looks.button)],
+      ['--input-radius', corner(looks && looks.input)]
+    ];
   }
 
   function tokensCss(id) {
@@ -1303,7 +1323,7 @@
     theme.push({ comment: 'spacing unit: p-4 = 4 \u00d7 --spacing' });
     theme.push(['--spacing', t.spacing.unit + 'px']);
 
-    var light = [['color-scheme', base]].concat(shadowPairs(t, base, SHADOW_VAR), sizePairs(id), motionPairs(id), detailPairs(id));
+    var light = [['color-scheme', base]].concat(shadowPairs(t, base, SHADOW_VAR), sizePairs(id), cornerPairs(id), motionPairs(id), detailPairs(id));
     var still = motionStillPairs(id);
     var dark = [['color-scheme', 'dark']].concat(colorPairs(t, 'dark'), chartPairs(id, 'dark'), shadowPairs(t, 'dark', SHADOW_VAR));
     var lines = [
@@ -2278,7 +2298,9 @@
           (swap.card ? 'the card' + (swap.own === 'surface' ? ', a panel or a dialog' : '') : 'a panel or a dialog') + ', which ' + (swap.card && swap.own !== 'surface' ? 'is' : 'are') + ' `' + swap.own + '` too, it would vanish. There, and in any other block filled with `' + swap.own + '`, a text field and a list take a `' + swap.to + '` fill; everything else about them stays.' +
           (NATIVE[id.project.type] ? '' : ' In CSS, with the class of the block: `' + (swap.card ? '.hw-card' : '.panel') + ' :is(.hw-input,.hw-select){background:var(--color-' + swap.to + ')}`.')
       );
-    b.push('- **Badge:** secondary fill, on-secondary text, rounded full.');
+    b.push('- **Badge:** secondary fill, on-secondary text, rounded full.' +
+      // A builder found the mark in two colors: one in a home page's layout, another in the search results'.
+      (id.extensions.blueprint ? ' A discount mark ("20% off") is the one other color: `danger` fill, `surface` text, the same wherever it shows.' : ''));
     b.push('- **Link:** accent-text, underlined.');
     b.push('- **Focus:** every interactive element shows a 2px focus-ring outline with a 2px offset on keyboard focus (`:focus-visible`)' + (colored ? '; on the chosen card in another color ("On a colored card" below)' : '') + (onSite ? '; on a primary background in another color ("On a primary background" below)' : '') + '.');
     b.push('- **Status:** a status color as an icon, border or 8px dot next to the message; the message text stays on-surface.');
@@ -2550,7 +2572,7 @@
       b.push('');
       if (shapes) {
         b.push('### Reference layouts', '');
-        b.push('The layout each screen above takes, as markup and CSS in the variables of `tokens.css`. Build the screen to this shape: the same order of parts, the same columns on a phone and from 768px, the same parts that stay in view. The content, the names and the data are the screen\'s own: every section the screen lists above has its place in this shape, and where the two seem to differ, keep the section and put it where this shape has room for it. Draw the keys, fields and cards with the button, field and card styles above (their corners, ' + (looks ? 'padding, ' : '') + 'borders and states); the reference CSS gives the layout, not their look. Repeated items are written twice, then a comment.' + (layoutParts(id) && layoutParts(id).parts ? ' A comment such as `<!-- The first screen: see "First screen" (\u2026) -->` stands where one of the website\'s chosen parts goes: build that part there, as its section under "Website" says.' : ''), '');
+        b.push('The layout each screen above takes, as markup and CSS in the variables of `tokens.css`. Build the screen to this shape: the same order of parts, the same columns on a phone and from 768px, the same parts that stay in view. The content, the names and the data are the screen\'s own: every section the screen lists above has its place in this shape, and where the two seem to differ, keep the section and put it where this shape has room for it. Draw the keys, fields and cards with the button, field and card styles above (their corners, ' + (looks ? 'padding, ' : '') + 'borders and states); the reference CSS gives the layout, not their look. A key takes `--button-radius` and a field `--input-radius`, the corners of those styles; only choices (filter chips, tabs, tags, reactions), switches, counts and map pins are pills, and a key that is an icon alone is a circle where the layout draws it so. Repeated items are written twice, then a comment.' + (layoutParts(id) && layoutParts(id).parts ? ' A comment such as `<!-- The first screen: see "First screen" (\u2026) -->` stands where one of the website\'s chosen parts goes: build that part there, as its section under "Website" says.' : ''), '');
         shapes.forms.forEach(function (f) {
           b.push('#### ' + f.pattern + ': ' + f.name + ' (`' + f.id + '`)', '', '```html', f.html, '```', '', '```css', f.css, '```', '');
         });
@@ -3064,22 +3086,55 @@
     mada: 'mada (its name in a neutral badge)',
     applepay: 'Apple Pay (its name in a neutral badge)',
     stcpay: 'STC Pay (its name in a neutral badge)',
-    visa: 'Visa (the mark of the icon set)',
-    mastercard: 'Mastercard (the mark of the icon set)',
+    visa: 'Visa (its mark)',
+    mastercard: 'Mastercard (its mark)',
     cod: 'cash on delivery (in words, with its fee shown before the order is placed)'
   };
+
+  /* The marks of Visa and Mastercard. Most icon sets have neither (a builder searched lucide for them and drew their
+     own), so DESIGN.md names the two the preview draws (brands.js, whose choice this repeats: a test holds the two
+     together) and, where they are not in the identity's own set, holds them: Tabler Icons, MIT. */
+  var CARD_MARKS = {
+    visa: '<path d="m21 15l-1-6l-2.5 6M9 15l1-6M3 9h1v6h.5L7 9m9 .5a.5.5 0 0 0-.5-.5h-.75c-.721 0-1.337.521-1.455 1.233l-.09.534A1.06 1.06 0 0 0 14.25 12a1.06 1.06 0 0 1 1.045 1.233l-.09.534A1.476 1.476 0 0 1 13.75 15H13a.5.5 0 0 1-.5-.5M18 14h2.7"/>',
+    mastercard: '<path d="M11 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/><path d="M12 9.765a3 3 0 1 0 0 4.47"/><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'
+  };
+  function cardMarks(id) {
+    var c = id.extensions.site && id.extensions.site.commerce;
+    var list = c ? c.payments.filter(function (p) { return hasOwn(CARD_MARKS, p); }) : [];
+    if (!list.length) return null;
+    var i = id.extensions.icons;
+    var own = i.library === 'tabler' || i.library === 'mingcute';
+    var names = list.map(function (p) {
+      return '`' + (i.library === 'mingcute' ? 'mingcute:' + p + (i.fill === 'filled' ? '-fill' : '-line') : 'tabler:brand-' + p) + '`';
+    });
+    return { list: list, own: own, names: names };
+  }
+  function cardMarkLines(id) {
+    var m = cardMarks(id);
+    if (!m) return [];
+    var many = m.list.length > 1;
+    if (m.own) return ['- **Card marks:** ' + m.names.join(' and ') + ', from the identity\'s own icon set, in the text color, beside the name for a screen reader.'];
+    return [
+      '- **Card marks:** ' + (many ? 'these two' : 'this one') + ' (' + m.names.join(' and ') + ', Tabler Icons, MIT), in the text color, with the name for a screen reader. ' + (many ? 'They come' : 'It comes') + ' from there whatever the icon set, so do not look for ' + (many ? 'them' : 'it') + ' in the identity\'s, and do not draw another:',
+      '',
+      '```html'
+    ].concat(m.list.map(function (p) {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + CARD_MARKS[p] + '</svg><!-- ' + p + ' -->';
+    }), ['```', '']);
+  }
 
   function commerceSection(id) {
     var c = id.extensions.site.commerce;
     var tpl = id.selections.commerce && id.selections.commerce.template;
     var out = ['### Store and payment (`' + tpl + '`)', ''];
     out.push('- **Classes:** `.hw-product` with `data-card` (`.hw-product-pic`, `.hw-product-body`, `.hw-product-name`, `.hw-product-price`, `.hw-product-add`), `.hw-rating` with `data-rating`, `.hw-pays` (a list of `.hw-pay` badges), `.hw-install` (the pay-later line) and `.hw-invoice` with `data-invoice`.');
-    out.push('- **Product card:** ' + CARD_TEXT[c.productCard] + '. The whole card is not one link: the picture and the name open the product, the add key adds it, the wishlist key says `aria-pressed`.');
+    out.push('- **Product card:** ' + CARD_TEXT[c.productCard] + '. The whole card is not one link: the picture and the name open the product, the add key adds it, the wishlist key says `aria-pressed`.' + (id.extensions.blueprint ? '' : ' A discount mark on it: `danger` fill, `surface` text.'));
     out.push('- **Rating:** ' + RATING_TEXT[c.rating] + '; a screen reader hears one sentence ("Rated 4.6 out of 5 from 128 reviews").');
     out.push('- **Cart:** ' + CART_TEXT[c.cart] + '.');
     out.push('- **Checkout:** ' + CHECKOUT_TEXT[c.checkout] + '. Each shipping method shows its price and the day it arrives; the summary beside it lists the pieces, the shipping, any fee, the total and the 15% VAT it includes.');
     out.push('- **Payment methods:** ' + (c.payments.length ? c.payments.map(function (p) { return PAY_TEXT[p]; }).join(', ') : 'none listed (the page says how to pay)') + '. The card form checks only the format; the real payment goes through a certified payment gateway. Never redraw or imitate the logos of mada, Apple Pay, STC Pay, tabby or tamara, and never invent their brand colors: in the real product use each provider\'s official assets and guidelines.');
-    out.push('- **Pay later:** ' + (c.installments === 'none' ? 'none.' : 'a line under the product\'s price: "Or split it into 4 interest-free payments of SAR \u2026 with ' + (c.installments === 'both' ? 'tabby or tamara' : c.installments) + '" (in Arabic \u00ab\u0623\u0648 \u0642\u0633\u0651\u0645\u0647\u0627 \u0639\u0644\u0649 \u0664 \u062f\u0641\u0639\u0627\u062a \u0628\u0640 \u2026\u00bb), the amount in the identity\'s money format, the provider\'s name in words; at the checkout it is a way to pay named with the provider. Follow the provider\'s own widget and wording in the real product.'));
+    cardMarkLines(id).forEach(function (l) { out.push(l); });
+    out.push('- **Pay later:** ' + (c.installments === 'none' ? 'none.' : 'a line under the product\'s price: "Or split it into 4 interest-free payments of SAR \u2026 with ' + (c.installments === 'both' ? 'tabby or tamara' : c.installments) + '" (in Arabic \u00ab\u0623\u0648 \u0642\u0633\u0651\u0645\u0647\u0627 \u0639\u0644\u0649 ' + (id.extensions.numerals === 'arab' ? '\u0664' : '4') + ' \u062f\u0641\u0639\u0627\u062a \u0628\u0640 \u2026\u00bb), the amount in the identity\'s money format, the provider\'s name in words; at the checkout it is a way to pay named with the provider. Follow the provider\'s own widget and wording in the real product.'));
     out.push('- **Invoice:** ' + (c.invoice === 'vat' ? 'the look of a **simplified tax invoice** (Saudi Arabia): the seller\'s name and VAT number, the invoice number, the date and time, the lines, the total before VAT, the VAT amount (15%), the total with VAT, and a QR code. **A real e-invoice must follow the ZATCA (Fatoora) rules and be produced by a certified e-invoicing solution**, which also makes the QR code; a page may show its look but never draws a QR code of its own that claims to scan.' : 'a **simple receipt**: the store, the invoice number, the date, the lines and the total. If the business is registered for VAT, a real e-invoice must follow the ZATCA (Fatoora) rules and be produced by a certified e-invoicing solution.'));
     out.push('- **Also:** order tracking by number (a step timeline, the current step `aria-current="step"`), a wishlist, one promo code field whose success and error are announced (`role="status"` / `role="alert"`), and amounts in the identity\'s money format everywhere.');
     out.push('');
@@ -3154,7 +3209,7 @@
       out.push('');
       out.push('- **Classes:** `.hw-footer`, `.hw-footer-cols` with one `.hw-footer-col` per column (a title and a `.hw-footer-links` list), and `.hw-footer-bottom` (the rights line, the legal links and back to top).');
       if (looks && FOOTER_LOOK[comp.footer]) out.push('- **Look:** ' + FOOTER_LOOK[comp.footer].text + '.');
-      out.push('- **Content:** keep the site\'s own columns and links; add a newsletter, contact and opening hours, or a trust row only where the template draws them. A trust row shows the commercial registration number and the VAT number as plain text lines, and the accepted payment methods: mada, Apple Pay and STC Pay as their names in neutral badges, Visa and Mastercard as the marks of the icon set; in the real product use each provider\'s official assets and guidelines, never a redrawn look-alike or an invented brand color.');
+      out.push('- **Content:** keep the site\'s own columns and links; add a newsletter, contact and opening hours, or a trust row only where the template draws them. A trust row shows the commercial registration number and the VAT number as plain text lines, and the accepted payment methods: mada, Apple Pay and STC Pay as their names in neutral badges, Visa and Mastercard as their marks' + (cardMarks(id) ? ' ("Store and payment" below)' : ', if the project has them') + '; in the real product use each provider\'s official assets and guidelines, never a redrawn look-alike or an invented brand color.');
       out.push('- **Accessibility:** the footer is a `<footer>`; each list has a heading; link text says where it goes; columns stack into one on a phone.');
       out.push('');
     }

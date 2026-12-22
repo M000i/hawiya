@@ -114,6 +114,7 @@ test('every form: its name, what it suits and its layout in both languages, its 
   const sample = JSON.parse(
     fs.readFileSync(path.join(ROOT, 'tests/fixtures/identity/valid/identity-ar-web-app.json'), 'utf8')
   );
+  sample.extensions.blueprint = bp.defaults('store'); // the layouts come with a domain, and so do the corners they read
   const defined = new Set(generate.cssVariables(sample, 'light').map((p) => p[0]));
   for (const pid of DRAWN) {
     const p = pt.get(pid);

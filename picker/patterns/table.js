@@ -33,15 +33,15 @@
       '-sub { margin: 0; font-size: var(--font-size-sm); color: var(--color-muted-text); font-family: var(--font-numerals); }\n' +
       '.' +
       c +
-      '-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); min-block-size: 40px; padding-inline: var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-on-surface); font: inherit; font-size: var(--font-size-sm); font-weight: 600; white-space: nowrap; }\n' +
+      '-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); min-block-size: 40px; padding-inline: var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--button-radius); background: var(--color-surface); color: var(--color-on-surface); font: inherit; font-size: var(--font-size-sm); font-weight: 600; white-space: nowrap; }\n' +
       '.' +
       c +
-      '-add { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); min-block-size: 40px; padding-inline: var(--space-4); border: 0; border-radius: var(--radius-md); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-size: var(--font-size-sm); font-weight: 700; white-space: nowrap; }\n' +
+      '-add { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); min-block-size: 40px; padding-inline: var(--space-4); border: 0; border-radius: var(--button-radius); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-size: var(--font-size-sm); font-weight: 700; white-space: nowrap; }\n' +
       '.' +
       c +
       '-field input, .' +
       c +
-      '-field select { box-sizing: border-box; inline-size: 100%; min-block-size: 40px; padding-inline: var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--radius-md); background: var(--color-surface); color: inherit; font: inherit; font-size: var(--font-size-sm); }\n' +
+      '-field select { box-sizing: border-box; inline-size: 100%; min-block-size: 40px; padding-inline: var(--space-3); border: 1px solid var(--color-control-border); border-radius: var(--input-radius); background: var(--color-surface); color: inherit; font: inherit; font-size: var(--font-size-sm); }\n' +
       '.' +
       c +
       '-tick { inline-size: 18px; block-size: 18px; margin: 0; accent-color: var(--color-primary); }\n' +
@@ -607,7 +607,7 @@
           '.pt-tgrid-tabn { padding-inline: var(--space-2); border-radius: var(--radius-full); background: color-mix(in srgb, var(--color-on-surface) 8%, var(--color-surface)); font-size: var(--font-size-sm); font-family: var(--font-numerals); font-weight: 600; }\n' +
           '.pt-tgrid-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); }\n' +
           '.pt-tgrid-search { grid-column: 1 / -1; }\n' +
-          '.pt-tgrid-search input { border-radius: var(--radius-full); }\n' +
+          '.pt-tgrid-search input { border-radius: var(--input-radius); }\n' +
           '.pt-tgrid-view { grid-column: 1; grid-row: 2; }\n' +
           '.pt-tgrid-chips { grid-column: 1 / -1; grid-row: 3; display: flex; flex-wrap: wrap; gap: var(--space-2); }\n' +
           '.pt-tgrid-chipf, .pt-tgrid-more { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 32px; padding-inline: var(--space-3); border-radius: var(--radius-full); font: inherit; font-size: var(--font-size-sm); }\n' +
@@ -847,7 +847,7 @@
           '.pt-tgroup-viewk[aria-current="page"] { background: var(--color-surface); color: var(--color-on-surface); box-shadow: var(--shadow-sm); }\n' +
           '.pt-tgroup-tools { display: flex; flex-wrap: wrap; gap: var(--space-2); }\n' +
           '.pt-tgroup-search { flex: 1 1 100%; }\n' +
-          '.pt-tgroup-search input { border-radius: var(--radius-full); }\n' +
+          '.pt-tgroup-search input { border-radius: var(--input-radius); }\n' +
           '.pt-tgroup-add { margin-inline-start: auto; }\n' +
           '.pt-tgroup-sel { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3); border: 1px solid color-mix(in srgb, var(--color-primary) 35%, var(--color-border)); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface)); }\n' +
           '.pt-tgroup-seln { margin: 0; font-weight: 700; }\n' +

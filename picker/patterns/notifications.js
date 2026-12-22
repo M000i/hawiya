@@ -65,7 +65,7 @@
     return (
       '.' +
       c +
-      '-mark { flex: none; min-block-size: 44px; padding-inline: var(--space-4); border: 1px solid var(--color-control-border); border-radius: var(--radius-full); background: var(--color-surface); color: inherit; font: inherit; font-size: var(--font-size-sm); font-weight: 600; }\n'
+      '-mark { flex: none; min-block-size: 44px; padding-inline: var(--space-4); border: 1px solid var(--color-control-border); border-radius: var(--button-radius); background: var(--color-surface); color: inherit; font: inherit; font-size: var(--font-size-sm); font-weight: 600; }\n'
     );
   }
   var BASE =
@@ -551,7 +551,7 @@
           '.pt-ntabs-about { font-size: var(--font-size-sm); color: var(--color-muted-text); font-family: var(--font-numerals); }\n' +
           '.pt-ntabs-due { display: flex; align-items: center; gap: var(--space-1); font-size: var(--font-size-sm); font-weight: 600; color: color-mix(in srgb, var(--color-warning) 55%, var(--color-on-surface)); }\n' +
           '.pt-ntabs-due::before { content: "⏱"; }\n' +
-          '.pt-ntabs-act { justify-self: start; margin-block-start: var(--space-2); min-block-size: 44px; padding-inline: var(--space-4); border: 0; border-radius: var(--radius-full); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-weight: 700; }\n' +
+          '.pt-ntabs-act { justify-self: start; margin-block-start: var(--space-2); min-block-size: 44px; padding-inline: var(--space-4); border: 0; border-radius: var(--button-radius); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-weight: 700; }\n' +
           '.pt-ntabs-quiet { border: 1px solid var(--color-control-border); background: var(--color-surface); color: var(--color-on-surface); font-weight: 600; }\n' +
           dotCss('pt-ntabs') +
           '.pt-ntabs-dot { position: absolute; inset-block-start: var(--space-4); inset-inline-end: var(--space-4); margin-block-start: 6px; }\n' +
@@ -697,7 +697,7 @@
           '.pt-nset-switch input:focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }\n' +
           '.pt-nset-hours { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin-block-start: var(--space-1); }\n' +
           '.pt-nset-hours label { min-inline-size: 0; display: grid; gap: var(--space-1); font-size: var(--font-size-sm); font-weight: 600; }\n' +
-          '.pt-nset-hours input { box-sizing: border-box; inline-size: 100%; min-inline-size: 0; min-block-size: 44px; padding-inline: var(--space-2); border: 1px solid var(--color-control-border); border-radius: var(--radius-md); background: var(--color-background); color: inherit; font: inherit; font-family: var(--font-numerals); font-weight: 400; }\n' +
+          '.pt-nset-hours input { box-sizing: border-box; inline-size: 100%; min-inline-size: 0; min-block-size: 44px; padding-inline: var(--space-2); border: 1px solid var(--color-control-border); border-radius: var(--input-radius); background: var(--color-background); color: inherit; font: inherit; font-family: var(--font-numerals); font-weight: 400; }\n' +
           '.pt-nset-saved { margin: 0; font-size: var(--font-size-sm); color: var(--color-muted-text); }\n' +
           '@media (min-width: 768px) {\n  .pt-nset { grid-template-columns: minmax(0, 1fr) 320px; column-gap: var(--space-6); row-gap: var(--space-5); padding: var(--space-6); }\n  .pt-nset-head { grid-column: 1 / -1; }\n  .pt-nset-head h1 { font-size: var(--font-size-2xl); }\n  .pt-nset-list { grid-column: 1; grid-row: 2; }\n  .pt-nset-link { padding: var(--space-4) var(--space-5); }\n  .pt-nset-settings { grid-column: 2; grid-row: 2; align-self: start; position: sticky; inset-block-start: var(--space-6); }\n}'
       }

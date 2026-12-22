@@ -200,7 +200,7 @@
           '.pt-tl-say { padding-block-start: var(--space-1); }\n' +
           sayCss('pt-tl') +
           timeCss('pt-tl') +
-          '.pt-tl-more { justify-self: center; min-block-size: 44px; padding-inline: var(--space-5); border: 1px solid var(--color-control-border); border-radius: var(--radius-full); background: var(--color-surface); color: inherit; font: inherit; font-weight: 600; }\n' +
+          '.pt-tl-more { justify-self: center; min-block-size: 44px; padding-inline: var(--space-5); border: 1px solid var(--color-control-border); border-radius: var(--button-radius); background: var(--color-surface); color: inherit; font: inherit; font-weight: 600; }\n' +
           '@media (min-width: 768px) {\n  .pt-tl { grid-template-columns: minmax(0, 720px); justify-content: center; gap: var(--space-5); padding: var(--space-6); }\n  .pt-tl-head h1 { font-size: var(--font-size-2xl); }\n  .pt-tl-list li { grid-template-columns: 36px minmax(0, 1fr) auto; align-items: start; }\n  .pt-tl-av { grid-row: auto; }\n  .pt-tl-time { padding-block-start: var(--space-1); }\n}'
       },
       {
@@ -282,7 +282,7 @@
           '.pt-feed-head { display: grid; gap: var(--space-3); }\n' +
           '.pt-feed-head h1 { margin: 0; font-family: var(--font-heading); font-size: var(--font-size-xl); }\n' +
           srCss('pt-feed') +
-          '.pt-feed-search input { box-sizing: border-box; inline-size: 100%; min-block-size: 44px; padding-inline: var(--space-4); border: 1px solid var(--color-control-border); border-radius: var(--radius-full); background: var(--color-surface); color: inherit; font: inherit; }\n' +
+          '.pt-feed-search input { box-sizing: border-box; inline-size: 100%; min-block-size: 44px; padding-inline: var(--space-4); border: 1px solid var(--color-control-border); border-radius: var(--input-radius); background: var(--color-surface); color: inherit; font: inherit; }\n' +
           '.pt-feed-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); }\n' +
           '.pt-feed-filter { flex: none; display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: 44px; padding-inline: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-full); background: var(--color-surface); color: inherit; font: inherit; font-size: var(--font-size-sm); }\n' +
           '.pt-feed-filter[aria-pressed="true"] { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); font-weight: 600; }\n' +
@@ -298,7 +298,7 @@
           '.pt-feed-member { background: color-mix(in srgb, var(--color-success) 16%, transparent); color: color-mix(in srgb, var(--color-success) 70%, var(--color-on-surface)); }\n' +
           sayCss('pt-feed') +
           timeCss('pt-feed') +
-          '.pt-feed-more { justify-self: center; min-block-size: 44px; padding-inline: var(--space-6); border: 1px solid var(--color-control-border); border-radius: var(--radius-full); background: var(--color-surface); color: inherit; font: inherit; font-weight: 600; }\n' +
+          '.pt-feed-more { justify-self: center; min-block-size: 44px; padding-inline: var(--space-6); border: 1px solid var(--color-control-border); border-radius: var(--button-radius); background: var(--color-surface); color: inherit; font: inherit; font-weight: 600; }\n' +
           '@media (min-width: 768px) {\n  .pt-feed { grid-template-columns: 220px minmax(0, 1fr); column-gap: var(--space-6); row-gap: var(--space-5); padding: var(--space-6); }\n  .pt-feed-head { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); align-items: center; }\n  .pt-feed-head h1 { font-size: var(--font-size-2xl); }\n  .pt-feed-filters { position: sticky; inset-block-start: var(--space-6); align-self: start; flex-direction: column; flex-wrap: nowrap; gap: var(--space-1); }\n  .pt-feed-filter { justify-content: space-between; min-block-size: 44px; border-color: transparent; border-radius: var(--radius-md); background: none; }\n  .pt-feed-filter[aria-pressed="true"] { background: color-mix(in srgb, var(--color-primary) 12%, transparent); border-color: transparent; color: var(--color-accent-text); }\n}'
       },
       {
@@ -463,10 +463,10 @@
           '.pt-audit-head div { display: grid; gap: var(--space-1); min-inline-size: 0; flex: 1 1 200px; }\n' +
           '.pt-audit-head h1 { margin: 0; font-family: var(--font-heading); font-size: var(--font-size-xl); }\n' +
           '.pt-audit-head p { margin: 0; font-size: var(--font-size-sm); color: var(--color-muted-text); }\n' +
-          '.pt-audit-export { flex: none; min-block-size: 44px; padding-inline: var(--space-4); border: 1px solid var(--color-control-border); border-radius: var(--radius-full); background: var(--color-surface); color: inherit; font: inherit; font-weight: 600; }\n' +
+          '.pt-audit-export { flex: none; min-block-size: 44px; padding-inline: var(--space-4); border: 1px solid var(--color-control-border); border-radius: var(--button-radius); background: var(--color-surface); color: inherit; font: inherit; font-weight: 600; }\n' +
           '.pt-audit-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); padding: var(--space-3); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }\n' +
           '.pt-audit-filters label { min-inline-size: 0; display: grid; gap: var(--space-1); font-size: var(--font-size-sm); font-weight: 600; }\n' +
-          '.pt-audit-filters select, .pt-audit-filters input { box-sizing: border-box; inline-size: 100%; min-inline-size: 0; min-block-size: 44px; padding-inline: var(--space-2); border: 1px solid var(--color-control-border); border-radius: var(--radius-md); background: var(--color-background); color: inherit; font: inherit; font-weight: 400; }\n' +
+          '.pt-audit-filters select, .pt-audit-filters input { box-sizing: border-box; inline-size: 100%; min-inline-size: 0; min-block-size: 44px; padding-inline: var(--space-2); border: 1px solid var(--color-control-border); border-radius: var(--input-radius); background: var(--color-background); color: inherit; font: inherit; font-weight: 400; }\n' +
           '.pt-audit-filters input { font-family: var(--font-numerals); }\n' +
           srCss('pt-audit') +
           '.pt-audit-thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }\n' +

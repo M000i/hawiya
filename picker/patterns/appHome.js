@@ -122,7 +122,7 @@
           '.pt-greet-lead { display: grid; gap: var(--space-2); justify-items: start; padding: var(--space-5); border-radius: var(--radius-lg); background: var(--color-primary); color: var(--color-on-primary); }\n' +
           '.pt-greet-label, .pt-greet-big { margin: 0; }\n' +
           '.pt-greet-big { font-family: var(--font-heading); font-size: var(--font-size-2xl); font-weight: 700; }\n' +
-          '.pt-greet-lead button { min-block-size: 40px; padding-inline: var(--space-4); border: 0; border-radius: var(--radius-full); background: var(--color-surface); color: var(--color-on-surface); font: inherit; font-weight: 700; }\n' +
+          '.pt-greet-lead button { min-block-size: 40px; padding-inline: var(--space-4); border: 0; border-radius: var(--button-radius); background: var(--color-surface); color: var(--color-on-surface); font: inherit; font-weight: 700; }\n' +
           '.pt-greet-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); }\n' +
           '.pt-greet-quick a { display: grid; justify-items: center; gap: var(--space-1); color: inherit; text-decoration: none; font-size: var(--font-size-sm); }\n' +
           '.pt-greet-dot { inline-size: 52px; block-size: 52px; border-radius: var(--radius-full); background: var(--color-primary-100); }\n' +
@@ -183,7 +183,7 @@
           '.pt-find' +
           BASE +
           '.pt-find-title { margin: 0; font-family: var(--font-heading); font-size: var(--font-size-2xl); }\n' +
-          '.pt-find-box input { inline-size: 100%; box-sizing: border-box; min-block-size: 56px; padding-inline: var(--space-4); border: 2px solid var(--color-primary); border-radius: var(--radius-lg); background: var(--color-surface); color: inherit; font: inherit; font-size: var(--font-size-lg); box-shadow: var(--shadow-md); }\n' +
+          '.pt-find-box input { inline-size: 100%; box-sizing: border-box; min-block-size: 56px; padding-inline: var(--space-4); border: 2px solid var(--color-primary); border-radius: var(--input-radius); background: var(--color-surface); color: inherit; font: inherit; font-size: var(--font-size-lg); box-shadow: var(--shadow-md); }\n' +
           '.pt-find-sr { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }\n' +
           '.pt-find-chips { display: flex; gap: var(--space-2); flex-wrap: wrap; }\n' +
           '.pt-find-chips button { min-block-size: 36px; padding-inline: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-full); background: var(--color-surface); color: inherit; font: inherit; font-size: var(--font-size-sm); }\n' +

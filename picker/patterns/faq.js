@@ -293,14 +293,14 @@
         ),
         layout: both(
           [
-            'في الأعلى العنوان وسطر قصير، ثم حقل بحث عريض بزوايا دائرية، ثم أزرار التصنيفات («الكل»، «الطلبات والشحن»، «الدفع»…) تلتف في أسطر، والمختار بلون الأساسي.',
+            'في الأعلى العنوان وسطر قصير، ثم حقل بحث عريض، ثم أزرار التصنيفات («الكل»، «الطلبات والشحن»، «الدفع»…) تلتف في أسطر، والمختار بلون الأساسي.',
             'ثم الأسئلة في مجموعات، فوق كل مجموعة عنوان صغير بلون باهت؛ أسئلة المجموعة في بطاقة واحدة يفصلها خط رفيع.',
             'كل سؤال صف ينطوي (details وsummary): السؤال بخط عريض في البداية، وفي النهاية دائرة فيها «+» تصير «−» بخلفية الأساسي حين يُفتح؛ الجواب تحته بلون أهدأ. أول سؤال مفتوح.',
             'في الأسفل شريط «لم تجد إجابتك؟» بخلفية خفيفة من لون الأساسي: سطر بساعات خدمة العملاء، ثم أزرار التواصل («تحدّث معنا» أساسي، «واتساب» و«اتصل» بإطار) تلتف على الجوال.',
             'من 768px: عمود واحد في الوسط بعرض أقصاه 760px، والعنوان والبحث في الوسط.'
           ],
           [
-            'At the top the title and a short line, then a wide rounded search field, then the category keys («All», «Orders and shipping», «Payment»…) wrapping onto lines, the chosen one in the primary colour.',
+            'At the top the title and a short line, then a wide search field, then the category keys («All», «Orders and shipping», «Payment»…) wrapping onto lines, the chosen one in the primary colour.',
             'Then the questions in groups, each under a small muted heading; a group’s questions sit in one card split by thin lines.',
             'Each question is a folding row (details and summary): the question in bold at the start, and at the end a circle with «+» that turns to «−» on the primary colour when open; the answer under it in a quieter colour. The first question is open.',
             'At the bottom a «Didn’t find your answer?» band on a light tint of the primary colour: a line with customer care hours, then the contact keys (a primary «Chat with us», outlined «WhatsApp» and «Call») that wrap on a phone.',
@@ -387,7 +387,7 @@
           '.pt-fqacc-head h1 { margin: 0; font-family: var(--font-heading); font-size: var(--font-size-2xl); }\n' +
           '.pt-fqacc-head p { margin: 0; color: var(--color-muted-text); }\n' +
           '.pt-fqacc-search { margin-block-start: var(--space-2); }\n' +
-          '.pt-fqacc-search input { box-sizing: border-box; inline-size: 100%; min-block-size: 52px; padding-inline: var(--space-5); border: 1px solid var(--color-control-border); border-radius: var(--radius-full); background: var(--color-surface); color: inherit; font: inherit; box-shadow: var(--shadow-sm); }\n' +
+          '.pt-fqacc-search input { box-sizing: border-box; inline-size: 100%; min-block-size: 52px; padding-inline: var(--space-5); border: 1px solid var(--color-control-border); border-radius: var(--input-radius); background: var(--color-surface); color: inherit; font: inherit; box-shadow: var(--shadow-sm); }\n' +
           '.pt-fqacc-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }\n' +
           '.pt-fqacc-chip { min-block-size: 36px; padding-inline: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-full); background: var(--color-surface); color: inherit; font: inherit; font-size: var(--font-size-sm); }\n' +
           '.pt-fqacc-chip[aria-pressed="true"] { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); font-weight: 700; }\n' +
@@ -399,7 +399,7 @@
           '.pt-fqacc-help h2 { margin: 0; font-family: var(--font-heading); font-size: var(--font-size-lg); }\n' +
           '.pt-fqacc-help p { margin: 0; color: var(--color-muted-text); }\n' +
           '.pt-fqacc-keys { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-block-start: var(--space-2); }\n' +
-          '.pt-fqacc-primary, .pt-fqacc-ghost { display: inline-flex; align-items: center; gap: var(--space-1); min-block-size: 44px; padding-inline: var(--space-4); border-radius: var(--radius-full); font-weight: 700; text-decoration: none; }\n' +
+          '.pt-fqacc-primary, .pt-fqacc-ghost { display: inline-flex; align-items: center; gap: var(--space-1); min-block-size: 44px; padding-inline: var(--space-4); border-radius: var(--button-radius); font-weight: 700; text-decoration: none; }\n' +
           '.pt-fqacc-primary { background: var(--color-primary); color: var(--color-on-primary); }\n' +
           '.pt-fqacc-ghost { border: 1px solid var(--color-control-border); background: var(--color-surface); color: var(--color-on-surface); }\n' +
           '.pt-fqacc-ghost span[dir] { font-family: var(--font-numerals); }\n' +
@@ -519,7 +519,7 @@
           srCss('pt-fqtopics') +
           '.pt-fqtopics-head { display: grid; gap: var(--space-3); }\n' +
           '.pt-fqtopics-head h1 { margin: 0; font-family: var(--font-heading); font-size: var(--font-size-2xl); }\n' +
-          '.pt-fqtopics-search input { box-sizing: border-box; inline-size: 100%; min-block-size: 48px; padding-inline: var(--space-4); border: 1px solid var(--color-control-border); border-radius: var(--radius-md); background: var(--color-surface); color: inherit; font: inherit; }\n' +
+          '.pt-fqtopics-search input { box-sizing: border-box; inline-size: 100%; min-block-size: 48px; padding-inline: var(--space-4); border: 1px solid var(--color-control-border); border-radius: var(--input-radius); background: var(--color-surface); color: inherit; font: inherit; }\n' +
           '.pt-fqtopics-body { display: grid; gap: var(--space-5); min-inline-size: 0; }\n' +
           '.pt-fqtopics-nav h2 { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }\n' +
           '.pt-fqtopics-nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }\n' +
@@ -543,7 +543,7 @@
           '.pt-fqtopics-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-block-start: var(--space-4); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--color-surface); border: 1px solid var(--color-border); }\n' +
           '.pt-fqtopics-more p { margin: 0; display: grid; }\n' +
           '.pt-fqtopics-more p span { font-size: var(--font-size-sm); color: var(--color-muted-text); }\n' +
-          '.pt-fqtopics-more a { display: inline-flex; align-items: center; min-block-size: 44px; padding-inline: var(--space-4); border-radius: var(--radius-full); background: var(--color-primary); color: var(--color-on-primary); font-weight: 700; text-decoration: none; }\n' +
+          '.pt-fqtopics-more a { display: inline-flex; align-items: center; min-block-size: 44px; padding-inline: var(--space-4); border-radius: var(--button-radius); background: var(--color-primary); color: var(--color-on-primary); font-weight: 700; text-decoration: none; }\n' +
           '@media (min-width: 768px) {\n  .pt-fqtopics { grid-template-columns: minmax(0, 1040px); justify-content: center; padding: var(--space-7) var(--space-6); gap: var(--space-6); }\n  .pt-fqtopics-head { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); align-items: center; }\n  .pt-fqtopics-body { grid-template-columns: 240px minmax(0, 720px); gap: var(--space-7); align-items: start; }\n  .pt-fqtopics-nav { position: sticky; inset-block-start: var(--space-4); }\n  .pt-fqtopics-nav h2 { position: static; inline-size: auto; block-size: auto; overflow: visible; clip-path: none; margin: 0; margin-block-end: var(--space-2); font-size: var(--font-size-sm); color: var(--color-muted-text); }\n  .pt-fqtopics-nav ul { display: grid; gap: var(--space-1); }\n  .pt-fqtopics-nav a { display: flex; justify-content: space-between; min-block-size: 44px; border: 0; border-inline-start: 3px solid transparent; border-radius: var(--radius-md); background: none; font-size: var(--font-size-base); }\n  .pt-fqtopics-nav a[aria-current="page"] { border-inline-start-color: var(--color-primary); }\n  .pt-fqtopics-main > h2 { font-size: var(--font-size-2xl); }\n}'
       },
       {
