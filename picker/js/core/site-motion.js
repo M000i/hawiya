@@ -165,6 +165,7 @@
       '@supports (animation-timeline: view()) {',
       '  @media screen and (prefers-reduced-motion: no-preference) {',
       '    .story { --grow: calc(var(--motion-story-length) * 100svh); view-timeline: --story block; }',
+      '    section.story { padding-inline: 0; } /* edge to edge, also in a page that pads its sections */',
       '    .story-pin { position: sticky; inset-block-start: 0; block-size: 100svh; overflow: clip; }',
       '    .story-picture { /* a little larger than the window, so its round corners end outside it */',
       '      position: absolute; inset: calc(var(--radius-lg) * -1); max-inline-size: none; object-fit: cover;',
@@ -302,7 +303,11 @@
       ''
     );
     out.push(
-      "- **Where:** the first section after the first screen, or the one that shows the product's features, on the page that presents the product (a landing page, a home page, a product's own page). Never the first screen itself, and never on a checkout, a form or an account page. One story on a page; two at most on a long one, with other sections between them.",
+      "- **Where:** the first section after the first screen, or the one that shows the product's features, on the page that presents the product (a landing page, a home page, a product's own page). Never the first screen itself, and never on a checkout, a form or an account page. One story on a page; two at most on a long one, with other sections between them." +
+        // The screens' layouts (patterns.js) say "the same order of parts" and know nothing of it.
+        (ext.blueprint
+          ? ' The layouts of the screens ("Reference layouts") do not draw it: put it there as a child of the outermost element, between two of their parts, whose order stays.'
+          : ''),
       "- **The scroll is the visitor's.** The movement follows it and goes back with it, at the speed the page always has: no `wheel` or `touchmove` listener, no `preventDefault`, no `scroll-snap`, no smooth-scroll script, no `scrollTo`. The space key, the arrows, a search in the page and a link into the section work as everywhere else, because its texts are ordinary text in the ordinary flow.",
       '- **Before it, a link to skip it** (the first thing in the section, seen when it has the focus) goes to the section after it.'
     );

@@ -54,7 +54,7 @@ function packPage(kind, o = {}) {
     body: `<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>x</title>
 <style>${generate.valueFiles(id)['tokens.css'].replace(/@import[^;]*;/g, '')}</style>
 <style>${block('css')} *, *::before { box-sizing: border-box; } body { margin: 0; } .plain, #after-story { min-block-size: 900px; }</style>
-<body><section class="plain"><h1>أول</h1><a href="#x">رابط</a></section>${html}${o.script === false ? '' : `<script>${block('js')}</script>`}`
+<body>${o.root ? `<style>${o.root}</style><main class="root">` : ''}<section class="plain"><h1>أول</h1><a href="#x">رابط</a></section>${html}${o.root ? '</main>' : ''}${o.script === false ? '' : `<script>${block('js')}</script>`}`
   };
 }
 const wide = { width: 1280, height: 800 };
@@ -125,6 +125,34 @@ test('grow: the picture grows with the scroll, goes back with it, and the text c
     })
   ).toEqual([true, true]);
   expect(errors).toEqual([]);
+});
+
+test('in a page that pads its sections, as the ready layouts do: it stays in place, and the grown picture reaches both edges', async ({
+  page
+}) => {
+  // The page's own rules come after the story's, with the same weight as `.story`.
+  const root =
+    '.root { display: grid; align-content: start; } .root > * { min-inline-size: 0; padding-inline: max(var(--space-4), calc((100% - 1120px) / 2)); }';
+  for (const size of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 }
+  ])
+    // On a phone the steps are still: each has its own picture.
+    for (const kind of size.width < 700 ? ['grow', 'turn'] : ['grow', 'turn', 'steps']) {
+      await open(page, kind, { root, size });
+      // Where the grown picture is full: a phone's story is shorter.
+      const seen = await at(page, size.width < 700 ? 0.6 : 1, (s) => {
+        const pinned = s.querySelector('.story-pin') || s.querySelector('.story-picture');
+        const p = s.querySelector('.story-picture').getBoundingClientRect();
+        const t = pinned.getBoundingClientRect();
+        return {
+          stays: t.top >= -1 && t.top < window.innerHeight / 2,
+          edges: p.left <= 0 && p.right >= window.innerWidth,
+          sideways: document.documentElement.scrollWidth > window.innerWidth
+        };
+      });
+      expect(seen, `${kind} ${size.width}`).toEqual({ stays: true, edges: kind === 'grow', sideways: false });
+    }
 });
 
 test('steps: the picture stays and changes with each text, forward and back', async ({ page }) => {

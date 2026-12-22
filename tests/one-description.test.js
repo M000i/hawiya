@@ -551,3 +551,21 @@ test('an identity made before the parts’ code keeps its files, and the page’
     pt.form('siteHome', 'hero').layout.en
   );
 });
+
+/* The scroll story (phase 9, batch 2) came after the layouts, which say "the same order of parts" and do not draw it. */
+test('the scroll story has its place beside the ready layouts, and only where there are layouts', () => {
+  const story = (type, domain, kind) => {
+    const id = made('clean-store', type, domain);
+    id.extensions.site.sections.story = kind;
+    return generate.designMd(id);
+  };
+  const place = /The layouts of the screens \("Reference layouts"\) do not draw it: put it there/;
+  for (const b of DOMAINS)
+    for (const kind of ['grow', 'turn', 'steps']) {
+      const md = story('website', b.id, kind);
+      assert.match(md, place, `${b.id} ${kind}`);
+      assert.match(md, /^### Reference layouts$/m, b.id);
+    }
+  assert.doesNotMatch(story('website', DOMAINS[0].id, 'none'), place);
+  assert.doesNotMatch(story('landing', null, 'grow'), place);
+});
